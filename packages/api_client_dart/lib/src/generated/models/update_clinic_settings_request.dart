@@ -10,12 +10,15 @@ part 'update_clinic_settings_request.g.dart';
 
 @JsonSerializable()
 class UpdateClinicSettingsRequest {
-  const UpdateClinicSettingsRequest({required this.idleMinutes});
+  const UpdateClinicSettingsRequest({this.idleMinutes, this.myPatientsOnly});
 
   factory UpdateClinicSettingsRequest.fromJson(Map<String, Object?> json) =>
       _$UpdateClinicSettingsRequestFromJson(json);
 
-  final IdleMinutes idleMinutes;
+  @JsonKey(includeIfNull: false)
+  final IdleMinutes? idleMinutes;
+  @JsonKey(includeIfNull: false)
+  final bool? myPatientsOnly;
 
   Map<String, Object?> toJson() => _$UpdateClinicSettingsRequestToJson(this);
 }

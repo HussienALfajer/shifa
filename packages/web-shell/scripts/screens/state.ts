@@ -97,7 +97,12 @@ export function createWorld(over: Partial<World> = {}): World {
     invitations: w.myInvitations(),
     members: w.members(),
     branches: w.branches(),
-    settings: { idleMinutes: 15, source: 'organization', locked: false },
+    settings: {
+      idleMinutes: 15,
+      source: 'organization',
+      locked: false,
+      myPatientsOnly: { value: false, source: 'default', locked: false },
+    },
     mfa: w.mfaStatus(),
     sessions: w.sessions(),
     codes,

@@ -2,7 +2,7 @@
 // tenant, branch and person of a scope the guard issued (@CurrentScope()) or a verified link
 // (linkScope()). Anything else throws before any SQL is sent.
 import { Inject, Injectable } from '@nestjs/common';
-import type { ShifaDb, Tx } from '@shifa/db';
+import { auditEvent, type ShifaDb, type Tx } from '@shifa/db';
 import { SHIFA_DB } from '../platform/database.module.ts';
 import { isIssuedScope, type RequestScope } from './scope.ts';
 
@@ -32,11 +32,55 @@ export function withScope<T>(
   );
 }
 
+/**
+ * The only events `recordRead()` writes: the audit of a read, which a support session's READ ONLY
+ * transaction cannot hold (A-03-07: `patient.chart_viewed`, spec A-03 criterion 18).
+ */
+export const READ_AUDIT_EVENTS = ['patient.chart_viewed'] as const;
+export type ReadAuditEvent = (typeof READ_AUDIT_EVENTS)[number];
+
+export interface ReadAudit {
+  event: ReadAuditEvent;
+  targetId: string;
+  requestId: string;
+  data: Record<string, string | boolean | null | readonly string[]>;
+}
+
 @Injectable()
 export class TenantDb {
   constructor(@Inject(SHIFA_DB) private readonly db: ShifaDb) {}
 
   run<T>(scope: RequestScope, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return withScope(this.db, scope, fn);
+  }
+
+  /**
+   * One read-audit row in the scope's clinic, actor the scope's person, in its own transaction,
+   * which is not READ ONLY even for a support scope: the audit of a read is not the read's work
+   * (ADR-0050, as the guard's `support.request` row). Only READ_AUDIT_EVENTS, into `audit_event`
+   * (append-only for every role). Other scopes write their read row in the read's transaction.
+   */
+  recordRead(scope: RequestScope, row: ReadAudit): Promise<void> {
+    if (!isIssuedScope(scope)) return Promise.reject(new ScopeBindingError());
+    if (!(READ_AUDIT_EVENTS as readonly string[]).includes(row.event)) {
+      return Promise.reject(new Error('not a read-audit event'));
+    }
+    return this.db.withTenant(
+      {
+        tenantId: scope.tenantId,
+        ...(scope.branchId === null ? {} : { branchId: scope.branchId }),
+        userId: scope.userId,
+      },
+      async (tx) => {
+        await tx.insert(auditEvent).values({
+          tenantId: scope.tenantId,
+          actorId: scope.userId,
+          targetId: row.targetId,
+          event: row.event,
+          requestId: row.requestId,
+          data: row.data,
+        });
+      },
+    );
   }
 }

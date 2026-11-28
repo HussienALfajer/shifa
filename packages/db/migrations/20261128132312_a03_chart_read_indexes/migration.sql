@@ -1,0 +1,2 @@
+CREATE INDEX "audit_event_tenant_id_target_id_at_chart_viewed_idx" ON "audit_event" ("tenant_id","target_id","at") WHERE "event" = 'patient.chart_viewed';--> statement-breakpoint
+CREATE INDEX "audit_event_tenant_id_actor_id_at_chart_viewed_idx" ON "audit_event" ("tenant_id","actor_id","at") WHERE "event" = 'patient.chart_viewed';

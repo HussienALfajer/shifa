@@ -13,6 +13,9 @@ SessionView _$SessionViewFromJson(Map<String, dynamic> json) => SessionView(
   idleMinutes: (json['idleMinutes'] as num).toInt(),
   mfa: $enumDecode(_$MfaStateEnumMap, json['mfa']),
   mfaRequired: json['mfaRequired'] as bool,
+  permissions: (json['permissions'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList(),
   platformAdmin: json['platformAdmin'] as bool,
   roles: (json['roles'] as List<dynamic>)
       .map((e) => SessionRoleAssignment.fromJson(e as Map<String, dynamic>))
@@ -33,6 +36,7 @@ Map<String, dynamic> _$SessionViewToJson(SessionView instance) =>
       'idleMinutes': instance.idleMinutes,
       'mfa': instance.mfa,
       'mfaRequired': instance.mfaRequired,
+      'permissions': instance.permissions,
       'platformAdmin': instance.platformAdmin,
       'roles': instance.roles,
       'sessionId': instance.sessionId,

@@ -108,7 +108,11 @@ describe('by name (criteria 4, 24)', () => {
   });
 
   it('answers an empty list for a name nobody has', async () => {
-    expect(await found(world, reception, 'زبرجد')).toEqual({ results: [], truncated: false });
+    expect(await found(world, reception, 'زبرجد')).toEqual({
+      results: [],
+      truncated: false,
+      limitedToMyPatients: false,
+    });
   });
 });
 

@@ -14,6 +14,7 @@ export * from './name-key.ts';
 export * from './onboarding.ts';
 export * from './patient-fields.ts';
 export * from './patient-links.ts';
+export * from './patient-reads.ts';
 export * from './patients.ts';
 export * from './phone.ts';
 export * from './places.ts';

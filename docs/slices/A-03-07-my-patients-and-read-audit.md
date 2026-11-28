@@ -1,6 +1,6 @@
 # A-03-07 "My patients only" and the chart-read audit
 
-Status: Planned · Tier: T0 · Branch: `feat/A-03-07-my-patients-and-read-audit`
+Status: Built · Tier: T0 · Branch: `claude/exciting-albattani-a3bb50` (the cloud session's branch; planned as `feat/A-03-07-my-patients-and-read-audit`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 11, 18, 19; from A-03-01: criteria 23, 25, 33, 36, 41 · Requirements: CLN-27, CLN-45, PLT-44, PLT-47 · Decisions: OD-140, OD-141, ADR-0050
 
 Sixth API slice of A-03, after A-03-06 (the read row records whether sensitive fields were included).
@@ -36,8 +36,32 @@ Estimated hand-written lines: ~2,900 (contracts ~200, database ~150, setting and
   - write `patient.chart_viewed` for every answer carrying a chart that has no audit row of its own (the no-op edit, the replay), or answer them without the chart.
 - Tests: one per route above with "my patients only" on (404) and one read row per no-op edit and replay.
 
+## Contract rows delivered
+Each proven by a contract test in `apps/api/test/patients/my-patients.test.ts`, `chart-reads.test.ts` and `allowed.test.ts`:
+- `GET /auth/session` `permissions[]` (an override applied; empty without a clinic) and the summary's `allowed` per role, chart state and support session;
+- `limitedToMyPatients` in `GET /patients/count` and `POST /patients/search`; the visibility rule in search, the count, `familySize`, `POST /patients/family`, the summary's `family`, `GET /patients/:id` (404), `PATCH`, archive, restore and a replayed create (404); the hidden candidate shape on `POST /patients/duplicates` and the 409 `possible_duplicate`;
+- `GET /patients/:id/reads` (page numbers, `pageSize` ≤ 50, `support=only`, `total`, `supportTotal`, `sensitiveIncluded`, the super admin's name);
+- `GET /patients/recent`; `patients.my_patients_only` in `GET`/`PATCH /clinic/settings`; `GET /patients/my-patients/impact`.
+- Not yet: `GET /patients/:id/merge-preview` (the route comes with A-03-08, which applies the same predicate).
+
+## Decisions taken in the build
+- **Index, not a table:** the log and the recent list read `audit_event` through two partial indexes (`event = 'patient.chart_viewed'`) on `(tenant_id, target_id, at)` and `(tenant_id, actor_id, at)`. The plan check (`chart-reads.test.ts`, 10,000 other chart reads in the clinic, under `shifa_app` and RLS) uses the first; no `patient_read` table was needed. Append-only by the table's own rules.
+- **Read row:** actor = the audit row's actor; `data` = `roles` (the role keys in the scope, sorted), `branchId` (null for a clinic-wide session), `sensitiveIncluded` (a sensitive custom field with a value was in the answer) and, in a support session, `grantId`. No name, label or value.
+- **Which answers are reads:** `GET /patients/:id`, an edit that changes nothing and a replayed registration (each one row). The registration, a real edit, the archive and the restore have their own audit rows and write none.
+- **Support sessions:** their transactions are READ ONLY, so the row is written right after the read by `TenantDb.recordRead()` (access layer; `patient.chart_viewed` only, `audit_event` only), before the answer is sent; a failure fails the request. Every other scope writes it in the read's transaction.
+- **Who is limited:** roles in the scope (`rolesInScope`) holding `doctor` and not `owner`, with the setting on; their membership must be on the chart's treating doctors. A support session reads as the owner and is never limited.
+- **Search:** the rule is applied to the hits before the 20 are cut (each path still reads its own capped candidates first; backlog).
+
+## Changes forced during the build (reported to the owner)
+- **`PATCH /clinic/settings` field name:** the contract row named the request field `patients.my_patients_only`; the API uses `myPatientsOnly` (boolean), as it uses `idleMinutes` for `session.idle_minutes`. `idleMinutes` became optional (one key or both; nothing sent answers 400). `GET /clinic/settings` gains `myPatientsOnly` (`value`, `source`, `locked`). Contract rows updated.
+- **Registering beside a hidden candidate:** a hidden candidate has no id to acknowledge, so it counts as acknowledged once `acknowledgedCandidateIds` is sent at all (the screen sends the visible ids, or `[]`, when «تحققت» is ticked). The `patient.duplicate_registered` row still names every candidate. Contract row updated.
+- **The impact route** is `clinic.settings.manage` (the setting's screen); `ownerDoctors` counts doctors who also hold the owner role clinic-wide.
+
+## Database
+- `20261128132312_a03_chart_read_indexes` (expand): the two partial indexes above. Non-concurrent `CREATE INDEX` on `audit_event`: the table is small before Release 1; on a large table, build them `CONCURRENTLY` by hand first. Rollback: drop both indexes (no other reader).
+
 ## Stopped at
-Planned.
+Built (contracts, database, API); reviews next.
 
 ## Evidence
 - `verify` (full): <summary line>

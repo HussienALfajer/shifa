@@ -17,6 +17,7 @@ import { and, eq, gt, isNull, lt, ne, or } from 'drizzle-orm';
 import {
   type MfaState,
   mustEnrolMfa,
+  PermissionCheck,
   type Principal,
   parsePrincipal,
   SessionExpiredError,
@@ -88,6 +89,7 @@ export class SessionsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
     @Inject(SupportSessions) private readonly support: SupportSessions,
+    @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
   /**
@@ -179,6 +181,8 @@ export class SessionsService {
           tenantId: r.tenantId,
           branchId: r.branchId,
         })),
+      // A-03-07 (criterion 23): the keys the guard would grant now, overrides applied.
+      permissions: this.permissions.keysOf(principal),
       idleMinutes,
       idleExpiresAt: new Date(lastActive.getTime() + idleMinutes * MINUTE_MS).toISOString(),
       // A support session ends with its grant, before 12 hours (A-02-05).

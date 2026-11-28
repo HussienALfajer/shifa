@@ -1,0 +1,133 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e33ccc15-685b-4215-bb2d-b25f613794de",
+  "prevIds": [
+    "cf95cb8d-daf1-4d7e-92f0-e2ad1cd04f6f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_event",
+        "audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "e|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|rel|public.audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_event",
+        "n|sch|public",
+        "n|col|public.audit_event.tenant_id",
+        "n|col|public.audit_event.target_id",
+        "n|col|public.audit_event.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_event",
+        "audit_event_tenant_id_actor_id_at_chart_viewed_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_event_tenant_id_actor_id_at_chart_viewed_idx",
+        "n|idx|public.audit_event_tenant_id_actor_id_at_chart_viewed_idx",
+        "e|idx|public.audit_event_tenant_id_actor_id_at_chart_viewed_idx",
+        "n|rel|public.audit_event_tenant_id_actor_id_at_chart_viewed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_event",
+        "n|sch|public",
+        "n|col|public.audit_event.tenant_id",
+        "n|col|public.audit_event.actor_id",
+        "n|col|public.audit_event.at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_event",
+        "name": "audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "target_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"event\" = 'patient.chart_viewed'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_event",
+        "name": "audit_event_tenant_id_actor_id_at_chart_viewed_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "actor_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"event\" = 'patient.chart_viewed'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

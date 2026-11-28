@@ -1,6 +1,8 @@
-// The chart routes (spec A-03; slice A-03-02). Every handler takes the scope the guard checked
-// (@CurrentScope()) and nothing else decides the clinic. Paths carry chart ids only; names,
-// phones and dates travel in bodies.
+// The chart routes (spec A-03; slices A-03-02 to A-03-07). Every handler takes the scope the
+// guard checked (@CurrentScope()) and nothing else decides the clinic. Paths carry chart ids only;
+// names, phones and dates travel in bodies. The member's roles in the scope and the keys behind a
+// summary's `allowed` come from the principal (A-03-07); "my patients only" is applied in the
+// services, inside each transaction.
 import {
   Body,
   Controller,
@@ -11,9 +13,12 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
+  type ChartReadPage,
   type DuplicateCandidates,
+  type MyPatientsImpact,
   type PatientChart,
   type PatientCount,
   type PatientDoctors,
@@ -26,11 +31,16 @@ import {
   patientsDuplicates,
   patientsFamily,
   patientsGet,
+  patientsMyPatientsImpact,
+  patientsReads,
+  patientsRecent,
   patientsRestore,
   patientsSearch,
   patientsUpdate,
+  type RecentPatients,
   type RequestBody,
   type RequestParams,
+  type RequestQuery,
 } from '@shifa/contracts';
 import {
   CurrentPrincipal,
@@ -43,9 +53,11 @@ import {
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
+import type { MemberAccess } from './charts.ts';
 import { rolesInScope } from './fields/fields.controller.ts';
 import { PatientLinksService } from './links.service.ts';
 import { PatientsService } from './patients.service.ts';
+import { PatientReadsService } from './reads.service.ts';
 import { PatientSearchService } from './search.service.ts';
 
 /** A member past a limit is logged by ids (a scraper can be named; never what they typed). */
@@ -60,6 +72,7 @@ const limitedLog = (scope: RequestScope, request: RequestMeta) => () => {
 export class PatientsController {
   constructor(
     @Inject(PatientsService) private readonly patients: PatientsService,
+    @Inject(PatientReadsService) private readonly reads: PatientReadsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
     @Inject(PatientSearchService) private readonly searches: PatientSearchService,
     @Inject(PatientLinksService) private readonly links: PatientLinksService,
@@ -72,7 +85,30 @@ export class PatientsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<PatientCount> {
-    return this.patients.count(scope, this.permissions.holds(principal, 'patients.archive'));
+    return this.reads.count(
+      scope,
+      rolesInScope(principal, scope),
+      this.permissions.holds(principal, 'patients.archive'),
+    );
+  }
+
+  /** Criterion 25 (A-03-07): the member's own recently opened charts. */
+  @RequirePermission('patients.view')
+  @Contract(patientsRecent)
+  @Get('recent')
+  recent(
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<RecentPatients> {
+    return this.reads.recent(scope, rolesInScope(principal, scope));
+  }
+
+  /** Criterion 41 (A-03-07): the owner's settings screen, numbers only. */
+  @RequirePermission('clinic.settings.manage')
+  @Contract(patientsMyPatientsImpact)
+  @Get('my-patients/impact')
+  impact(@CurrentScope() scope: RequestScope): Promise<MyPatientsImpact> {
+    return this.reads.impact(scope);
   }
 
   /** Criteria 4–6, 21, 24 (A-03-03): a read by POST, so the term stays out of the URL. */
@@ -108,9 +144,11 @@ export class PatientsController {
   duplicates(
     @Body() body: RequestBody<typeof patientsDuplicates>,
     @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<DuplicateCandidates> {
-    return this.links.duplicates(scope, body, limitedLog(scope, request));
+    const roles = rolesInScope(principal, scope);
+    return this.links.duplicates(scope, roles, body, limitedLog(scope, request));
   }
 
   /** Criteria 9, 29 (A-03-04): a read by POST, so the phone stays out of the URL. */
@@ -122,9 +160,11 @@ export class PatientsController {
   family(
     @Body() body: RequestBody<typeof patientsFamily>,
     @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientFamily> {
-    return this.links.family(scope, body, limitedLog(scope, request));
+    const roles = rolesInScope(principal, scope);
+    return this.links.family(scope, roles, body, limitedLog(scope, request));
   }
 
   /** Criterion 10 (A-03-04): names and `active` only, for those who register. */
@@ -144,9 +184,10 @@ export class PatientsController {
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientChart> {
-    return this.patients.create(scope, rolesInScope(principal, scope), body, request.requestId);
+    return this.patients.create(scope, this.#access(principal, scope), body, request.requestId);
   }
 
+  /** Criteria 12, 18 (A-03-07): writes one `patient.chart_viewed` row. */
   @RequirePermission('patients.view')
   @Contract(patientsGet)
   @Get(':id')
@@ -154,8 +195,22 @@ export class PatientsController {
     @Param() params: RequestParams<typeof patientsGet>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<PatientChart> {
-    return this.patients.get(scope, rolesInScope(principal, scope), params.id);
+    return this.reads.get(scope, this.#access(principal, scope), params.id, request.requestId);
+  }
+
+  /** Criteria 19, 33, 36 (A-03-07): the owner's log of who opened the chart. */
+  @RequirePermission('patients.read_log.view')
+  @Contract(patientsReads)
+  @Get(':id/reads')
+  readLog(
+    @Param() params: RequestParams<typeof patientsReads>,
+    @Query() query: RequestQuery<typeof patientsReads>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ChartReadPage> {
+    return this.reads.reads(scope, rolesInScope(principal, scope), params.id, query);
   }
 
   @RequirePermission('patients.manage')
@@ -168,8 +223,8 @@ export class PatientsController {
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientChart> {
-    const roles = rolesInScope(principal, scope);
-    return this.patients.update(scope, roles, params.id, body, request.requestId);
+    const access = this.#access(principal, scope);
+    return this.patients.update(scope, access, params.id, body, request.requestId);
   }
 
   @RequirePermission('patients.archive')
@@ -183,10 +238,10 @@ export class PatientsController {
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientChart> {
-    const roles = rolesInScope(principal, scope);
+    const access = this.#access(principal, scope);
     return this.patients.archive(
       scope,
-      roles,
+      access,
       params.id,
       body.expectedUpdatedAt,
       request.requestId,
@@ -204,13 +259,27 @@ export class PatientsController {
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientChart> {
-    const roles = rolesInScope(principal, scope);
+    const access = this.#access(principal, scope);
     return this.patients.restore(
       scope,
-      roles,
+      access,
       params.id,
       body.expectedUpdatedAt,
       request.requestId,
     );
+  }
+
+  /** The member's roles in the scope, the keys behind `allowed`, and a support grant (A-03-07). */
+  #access(principal: Principal, scope: RequestScope): MemberAccess {
+    return {
+      roles: rolesInScope(principal, scope),
+      holds: {
+        manage: this.permissions.holds(principal, 'patients.manage'),
+        archive: this.permissions.holds(principal, 'patients.archive'),
+        merge: this.permissions.holds(principal, 'patients.merge'),
+        readLog: this.permissions.holds(principal, 'patients.read_log.view'),
+      },
+      grantId: principal.support?.grantId ?? null,
+    };
   }
 }

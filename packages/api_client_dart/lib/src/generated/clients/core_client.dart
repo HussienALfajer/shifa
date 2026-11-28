@@ -16,6 +16,8 @@ import '../models/branch.dart';
 import '../models/branch_list.dart';
 import '../models/capabilities.dart';
 import '../models/change_password_request.dart';
+import '../models/chart_read_page.dart';
+import '../models/chart_reads_filter.dart';
 import '../models/city.dart';
 import '../models/city_list.dart';
 import '../models/clinic_created.dart';
@@ -54,6 +56,7 @@ import '../models/mfa_passed.dart';
 import '../models/mfa_status.dart';
 import '../models/my_announcements.dart';
 import '../models/my_clinics.dart';
+import '../models/my_patients_impact.dart';
 import '../models/my_profile.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
@@ -75,6 +78,7 @@ import '../models/patient_state_change_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/session_list.dart';
@@ -237,11 +241,11 @@ abstract class CoreClient {
   @GET('/clinic/places')
   Future<ClinicPlaces> clinicPlaces();
 
-  /// The clinic’s settings (automatic sign-out)
+  /// The clinic’s settings (automatic sign-out, my patients only)
   @GET('/clinic/settings')
   Future<ClinicSettings> clinicSettings();
 
-  /// Change the clinic’s automatic sign-out (15, 30 or 60 minutes)
+  /// Change the clinic’s automatic sign-out or “my patients only”
   @PATCH('/clinic/settings')
   Future<ClinicSettings> clinicUpdateSettings({
     @Body() required UpdateClinicSettingsRequest body,
@@ -371,13 +375,21 @@ abstract class CoreClient {
     @Path('key') required PatientFieldKey key,
   });
 
+  /// What “my patients only” covers: numbers of doctors and charts
+  @GET('/patients/my-patients/impact')
+  Future<MyPatientsImpact> patientsMyPatientsImpact();
+
+  /// The charts this member opened last (at most 8; writes no read row)
+  @GET('/patients/recent')
+  Future<RecentPatients> patientsRecent();
+
   /// Find charts by name, phone, file number or previous file number
   @POST('/patients/search')
   Future<PatientSearchResults> patientsSearch({
     @Body() required PatientSearchRequest body,
   });
 
-  /// A chart’s summary (identity part)
+  /// A chart’s summary; writes one patient.chart_viewed audit row
   @GET('/patients/{id}')
   Future<PatientChart> patientsGet({@Path('id') required String id});
 
@@ -393,6 +405,15 @@ abstract class CoreClient {
   Future<PatientChart> patientsArchive({
     @Path('id') required String id,
     @Body() required PatientStateChangeRequest body,
+  });
+
+  /// Who opened this chart, newest first, by page (writes no read row)
+  @GET('/patients/{id}/reads')
+  Future<ChartReadPage> patientsReads({
+    @Path('id') required String id,
+    @Query('page') int? page,
+    @Query('pageSize') int? pageSize,
+    @Query('support') ChartReadsFilter? support,
   });
 
   /// Restore an archived chart

@@ -44,4 +44,10 @@ export type { Role } from './roles.ts';
 export { PRODUCTION_GRANTS } from './roles.ts';
 export { CurrentScope, linkScope, type RequestScope } from './scope.ts';
 export { SUPPORT_AUDIT, type SupportAuditPort, type SupportRequest } from './support.ts';
-export { TenantDb, withScope } from './tenant-db.ts';
+export {
+  READ_AUDIT_EVENTS,
+  type ReadAudit,
+  type ReadAuditEvent,
+  TenantDb,
+  withScope,
+} from './tenant-db.ts';

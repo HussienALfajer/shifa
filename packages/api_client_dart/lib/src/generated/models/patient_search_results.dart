@@ -10,11 +10,16 @@ part 'patient_search_results.g.dart';
 
 @JsonSerializable()
 class PatientSearchResults {
-  const PatientSearchResults({required this.results, required this.truncated});
+  const PatientSearchResults({
+    required this.limitedToMyPatients,
+    required this.results,
+    required this.truncated,
+  });
 
   factory PatientSearchResults.fromJson(Map<String, Object?> json) =>
       _$PatientSearchResultsFromJson(json);
 
+  final bool limitedToMyPatients;
   final List<PatientSearchResult> results;
   final bool truncated;
 

@@ -76,6 +76,7 @@ describe('a merged chart (finding 1)', () => {
     expect(PatientCount.parse((await countOf(world, fresh.owner.cookie)).json())).toEqual({
       active: 1,
       archived: 0,
+      limitedToMyPatients: false,
     });
   });
 });
@@ -157,6 +158,7 @@ describe('another clinic (security review L4)', () => {
     expect(PatientCount.parse((await countOf(world, theirs.owner.cookie)).json())).toEqual({
       active: 0,
       archived: 1,
+      limitedToMyPatients: false,
     });
   });
 });

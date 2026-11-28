@@ -26,6 +26,7 @@ export const SESSION: SessionView = {
   tenantId: '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0a03',
   branchId: null,
   roles: [],
+  permissions: [],
   idleMinutes: 15,
   idleExpiresAt: '2026-11-24T10:15:00.000Z',
   absoluteExpiresAt: '2026-11-24T22:00:00.000Z',

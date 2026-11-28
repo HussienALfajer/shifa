@@ -68,6 +68,12 @@ export const SessionView = z
     tenantId: z.uuid().nullable(),
     branchId: z.uuid().nullable(),
     roles: z.array(SessionRoleAssignment),
+    /**
+     * A-03-07 (criterion 23): the permission keys this person holds in the active clinic and
+     * branch, the member's sensitive overrides applied (empty without a clinic), sorted. The
+     * screens show only what these allow; the server still checks each route.
+     */
+    permissions: z.array(z.string()),
     /** The idle limit that applies: the clinic's setting, or 15 without a clinic. */
     idleMinutes: z.int().min(1),
     /** When the session ends unless another request comes first (warning one minute before). */

@@ -271,7 +271,9 @@ describe('counts on the super admin’s list (criterion 24)', () => {
 describe('the idle setting after the column drop (criterion 10)', () => {
   it('is still read and written through the cascade, and locked by the super admin', async () => {
     const set = await patch(world.app, '/clinic/settings', { idleMinutes: 60 }, owner());
-    expect(set.json()).toEqual({ idleMinutes: 60, source: 'organization', locked: false });
+    // A-03-07: "my patients only" beside it, untouched.
+    const mine = { myPatientsOnly: { value: false, source: 'default', locked: false } };
+    expect(set.json()).toEqual({ idleMinutes: 60, source: 'organization', locked: false, ...mine });
     const lock = await put(
       world.app,
       `/platform/clinics/${clinic.clinicId}/settings/session.idle_minutes/lock`,
@@ -280,6 +282,6 @@ describe('the idle setting after the column drop (criterion 10)', () => {
     );
     expect(lock.statusCode, lock.body).toBe(200);
     const read = await get(world.app, '/clinic/settings', owner());
-    expect(read.json()).toEqual({ idleMinutes: 15, source: 'organization', locked: true });
+    expect(read.json()).toEqual({ idleMinutes: 15, source: 'organization', locked: true, ...mine });
   });
 });

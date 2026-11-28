@@ -165,17 +165,36 @@ export const InvitationRequest = z
 export const IdleMinutes = z.literal([15, 30, 60]).meta({ id: 'IdleMinutes' });
 
 /**
+ * "My patients only" as the owner sees it (A-03-07; contract row «مرضاي فقط»): on or off, where
+ * the value comes from, and whether the super admin locked it.
+ */
+export const MyPatientsOnlySetting = z
+  .object({ value: z.boolean(), source: SettingSource, locked: z.boolean() })
+  .meta({ id: 'MyPatientsOnlySetting' });
+export type MyPatientsOnlySetting = z.infer<typeof MyPatientsOnlySetting>;
+
+/**
  * The clinic's settings as the owner sees them (A-02 criterion 10, slice A-02-04): the idle sign-out
  * resolved through the settings cascade, where it comes from (`default`, `organization`, or
  * `platform`/`plan`) and whether the super admin locked it (choices disabled, no «حفظ»).
  */
 export const ClinicSettings = z
-  .object({ idleMinutes: IdleMinutes, source: SettingSource, locked: z.boolean() })
+  .object({
+    idleMinutes: IdleMinutes,
+    source: SettingSource,
+    locked: z.boolean(),
+    /** A-03-07: `patients.my_patients_only` (criterion 11), with its own source and lock. */
+    myPatientsOnly: MyPatientsOnlySetting,
+  })
   .meta({ id: 'ClinicSettings' });
 export type ClinicSettings = z.infer<typeof ClinicSettings>;
 
+/** One setting or both; nothing sent answers 400 (A-03-07 made `idleMinutes` optional). */
 export const UpdateClinicSettingsRequest = z
-  .object({ idleMinutes: IdleMinutes })
+  .object({ idleMinutes: IdleMinutes.optional(), myPatientsOnly: z.boolean().optional() })
+  .refine((b) => b.idleMinutes !== undefined || b.myPatientsOnly !== undefined, {
+    path: ['idleMinutes'],
+  })
   .meta({ id: 'UpdateClinicSettingsRequest' });
 export type UpdateClinicSettingsRequest = z.infer<typeof UpdateClinicSettingsRequest>;
 
@@ -325,7 +344,7 @@ export const clinicSettings = defineContract({
   operationId: 'clinicSettings',
   method: 'GET',
   path: '/clinic/settings',
-  summary: 'The clinic’s settings (automatic sign-out)',
+  summary: 'The clinic’s settings (automatic sign-out, my patients only)',
   responses: { 200: ClinicSettings },
 });
 
@@ -333,7 +352,7 @@ export const clinicUpdateSettings = defineContract({
   operationId: 'clinicUpdateSettings',
   method: 'PATCH',
   path: '/clinic/settings',
-  summary: 'Change the clinic’s automatic sign-out (15, 30 or 60 minutes)',
+  summary: 'Change the clinic’s automatic sign-out or “my patients only”',
   request: { body: UpdateClinicSettingsRequest },
   // 400 `validation_failed`: not 15, 30 or 60; 403: not the clinic's owner (A-01-11); 409
   // `setting_locked`: the super admin locked it (A-02-04).

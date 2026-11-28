@@ -20,10 +20,11 @@ import { ApiError } from '../../platform/errors.ts';
 import { damascusToday } from './birth.ts';
 import { phoneAt } from './chart-input.ts';
 import { doctorChoices } from './doctors.ts';
-import { candidateView, duplicateQuery, findCandidates } from './duplicates.ts';
+import { candidateViews, duplicateQuery, findCandidates } from './duplicates.ts';
 import { familyOn } from './family.ts';
 import { MemberLimit } from './member-limit.ts';
 import { backfillNameKeys } from './name-keys.ts';
+import { viewerOf } from './visibility.ts';
 
 /** Duplicate checks and family previews a member may make per window, together. */
 export const FORM_CHECK_LIMIT = { max: 60, windowMs: 60_000 } as const;
@@ -54,6 +55,7 @@ export class PatientLinksService {
    */
   async duplicates(
     scope: RequestScope,
+    roles: readonly string[],
     input: DuplicateCheckRequest,
     onLimited: () => void,
   ): Promise<DuplicateCandidates> {
@@ -64,13 +66,18 @@ export class PatientLinksService {
     }
     return this.tenants.run(scope, async (tx) => {
       await capped(tx);
-      return { candidates: (await findCandidates(tx, query)).map(candidateView) };
+      const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+      return { candidates: await candidateViews(tx, await findCandidates(tx, query), viewer) };
     });
   }
 
-  /** Criteria 9, 29: the holder and members on the phone (400 on `body.phone` until complete). */
+  /**
+   * Criteria 9, 11, 29: the holder and members on the phone that the member may see (400 on
+   * `body.phone` until complete).
+   */
   family(
     scope: RequestScope,
+    roles: readonly string[],
     input: PatientFamilyRequest,
     onLimited: () => void,
   ): Promise<PatientFamily> {
@@ -78,7 +85,8 @@ export class PatientLinksService {
     this.#take(scope, onLimited);
     return this.tenants.run(scope, async (tx) => {
       await capped(tx);
-      return familyOn(tx, phone, input.excludeId ?? null);
+      const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+      return familyOn(tx, phone, input.excludeId ?? null, viewer);
     });
   }
 

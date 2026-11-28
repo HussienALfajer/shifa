@@ -273,7 +273,7 @@ describe('count (criterion 22)', () => {
     const fresh = await world.clinic();
     const res = await countOf(world, fresh.owner.cookie);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ active: 0, archived: 0 });
+    expect(res.json()).toEqual({ active: 0, archived: 0, limitedToMyPatients: false });
   });
 
   it('active and archived for the owner; archived 0 for everyone else', async () => {
@@ -281,8 +281,16 @@ describe('count (criterion 22)', () => {
     const a = await registered(world, fresh.owner.cookie);
     await registered(world, fresh.owner.cookie);
     await archive(world, fresh.owner.cookie, a.id, a.updatedAt);
-    expect((await countOf(world, fresh.owner.cookie)).json()).toEqual({ active: 1, archived: 1 });
+    expect((await countOf(world, fresh.owner.cookie)).json()).toEqual({
+      active: 1,
+      archived: 1,
+      limitedToMyPatients: false,
+    });
     const member = await activeMember(world, fresh, [{ role: 'accountant', branchId: null }]);
-    expect((await countOf(world, member.cookie)).json()).toEqual({ active: 1, archived: 0 });
+    expect((await countOf(world, member.cookie)).json()).toEqual({
+      active: 1,
+      archived: 0,
+      limitedToMyPatients: false,
+    });
   });
 });

@@ -16,7 +16,7 @@ const SUBSCRIPTION = 'GET /clinic/subscription';
 
 /** The super admin locked the idle limit at 60 minutes (A-02-04's cascade). */
 const lockedAt60 = (w: World) => {
-  w.settings = { idleMinutes: 60, source: 'organization', locked: true };
+  w.settings = { ...w.settings, idleMinutes: 60, source: 'organization', locked: true };
 };
 
 /** Locked meanwhile: the save is refused and the next read shows the lock. */
@@ -59,7 +59,7 @@ export const settingsA02: Scenario[] = [
     id: 'IdleDefault',
     title: 'مهلة عدم النشاط من الإعداد الافتراضي',
     world: (w) => {
-      w.settings = { idleMinutes: 30, source: 'default', locked: false };
+      w.settings = { ...w.settings, idleMinutes: 30, source: 'default', locked: false };
     },
   }),
   settings({ id: 'IdleLocked', title: 'المهلة مقفلة من الإدارة', world: lockedAt60 }),

@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'family_member.dart';
+import 'patient_allowed.dart';
 import 'patient_branch.dart';
 import 'patient_chart_field.dart';
 import 'patient_merged_into.dart';
@@ -18,6 +19,7 @@ part 'patient_chart.g.dart';
 @JsonSerializable()
 class PatientChart {
   const PatientChart({
+    required this.allowed,
     required this.archivedAt,
     required this.archivedByName,
     required this.birthDate,
@@ -49,6 +51,7 @@ class PatientChart {
   factory PatientChart.fromJson(Map<String, Object?> json) =>
       _$PatientChartFromJson(json);
 
+  final PatientAllowed allowed;
   @JsonKey(includeIfNull: true)
   final DateTime? archivedAt;
   @JsonKey(includeIfNull: true)

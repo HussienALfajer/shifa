@@ -56,6 +56,21 @@ export const OWNER_PHONE = phone();
 
 export const SESSION_ID = id(41);
 
+/** The owner's effective keys (A-03-07: `permissions[]` in the session), sorted. */
+export const OWNER_PERMISSIONS = [
+  'branches.manage',
+  'clinic.capabilities.view',
+  'clinic.settings.manage',
+  'members.manage',
+  'members.view',
+  'patients.archive',
+  'patients.fields.manage',
+  'patients.manage',
+  'patients.merge',
+  'patients.read_log.view',
+  'patients.view',
+];
+
 /** The owner, signed in with the second factor passed, in the main branch. */
 export function ownerSession(over: Partial<SessionView> = {}): SessionView {
   return {
@@ -67,6 +82,7 @@ export function ownerSession(over: Partial<SessionView> = {}): SessionView {
     tenantId: TENANT,
     branchId: B_MAIN.id,
     roles: [{ role: 'owner', tenantId: TENANT, branchId: null }],
+    permissions: OWNER_PERMISSIONS,
     idleMinutes: 15,
     idleExpiresAt: at(minutes(15)),
     absoluteExpiresAt: at(minutes(11 * 60)),

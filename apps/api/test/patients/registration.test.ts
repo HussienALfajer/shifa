@@ -221,7 +221,8 @@ describe('the client’s id (criterion 3)', () => {
     const next = await registered(world, reception);
     expect(next.fileNumber).toBe(first.json<ChartBody>().fileNumber + 1);
     const rows = (await patientAudit(clinic)).filter((r) => r.targetId === input.id);
-    expect(rows).toHaveLength(1);
+    // One `patient.created`; the replay is a read (A-03-07: one `patient.chart_viewed`).
+    expect(rows.map((r) => r.event)).toEqual(['patient.created', 'patient.chart_viewed']);
   });
 
   it('two saves of the same id at once give one chart', async () => {

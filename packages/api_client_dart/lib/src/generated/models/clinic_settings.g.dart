@@ -10,6 +10,9 @@ ClinicSettings _$ClinicSettingsFromJson(Map<String, dynamic> json) =>
     ClinicSettings(
       idleMinutes: $enumDecode(_$IdleMinutesEnumMap, json['idleMinutes']),
       locked: json['locked'] as bool,
+      myPatientsOnly: MyPatientsOnlySetting.fromJson(
+        json['myPatientsOnly'] as Map<String, dynamic>,
+      ),
       source: $enumDecode(_$SettingSourceEnumMap, json['source']),
     );
 
@@ -17,6 +20,7 @@ Map<String, dynamic> _$ClinicSettingsToJson(ClinicSettings instance) =>
     <String, dynamic>{
       'idleMinutes': instance.idleMinutes,
       'locked': instance.locked,
+      'myPatientsOnly': instance.myPatientsOnly,
       'source': instance.source,
     };
 

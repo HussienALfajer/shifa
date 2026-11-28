@@ -7,6 +7,7 @@ part of 'patient_chart.dart';
 // **************************************************************************
 
 PatientChart _$PatientChartFromJson(Map<String, dynamic> json) => PatientChart(
+  allowed: PatientAllowed.fromJson(json['allowed'] as Map<String, dynamic>),
   archivedAt: json['archivedAt'] == null
       ? null
       : DateTime.parse(json['archivedAt'] as String),
@@ -51,6 +52,7 @@ PatientChart _$PatientChartFromJson(Map<String, dynamic> json) => PatientChart(
 
 Map<String, dynamic> _$PatientChartToJson(PatientChart instance) =>
     <String, dynamic>{
+      'allowed': instance.allowed,
       'archivedAt': instance.archivedAt?.toIso8601String(),
       'archivedByName': instance.archivedByName,
       'birthDate': instance.birthDate,

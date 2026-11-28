@@ -8,6 +8,7 @@ import { patient, type Tx } from '@shifa/db';
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { type ChartRow, memberOf } from './cards.ts';
+import { onlyVisible, type Viewer, visibleChart } from './visibility.ts';
 
 /** The active charts on `phone` (E.164) but `excludeId`, by file number. */
 async function chartsOn(tx: Tx, phone: string, excludeId: string | null): Promise<ChartRow[]> {
@@ -19,13 +20,17 @@ async function chartsOn(tx: Tx, phone: string, excludeId: string | null): Promis
     .orderBy(asc(patient.fileNumber));
 }
 
-/** The holder (the first chart marked `holder`) and the others (contract `POST /patients/family`). */
+/**
+ * The holder (the first chart marked `holder`) and the others (contract `POST /patients/family`),
+ * among the charts `viewer` may see (A-03-07).
+ */
 export async function familyOn(
   tx: Tx,
   phone: string,
   excludeId: string | null,
+  viewer: Viewer,
 ): Promise<PatientFamily> {
-  const charts = await chartsOn(tx, phone, excludeId);
+  const charts = await onlyVisible(tx, viewer, await chartsOn(tx, phone, excludeId));
   const holder = charts.find((c) => c.relation === 'holder') ?? null;
   return {
     holder: holder ? memberOf(holder) : null,
@@ -33,20 +38,33 @@ export async function familyOn(
   };
 }
 
-/** A chart's family for its summary: the other active charts on its phone, holder first. */
-export async function familyOf(tx: Tx, row: ChartRow): Promise<FamilyMember[]> {
-  const { holder, members } = await familyOn(tx, row.contactPhone, row.id);
+/**
+ * A chart's family for its summary: the other active charts on its phone that `viewer` may see,
+ * holder first.
+ */
+export async function familyOf(tx: Tx, row: ChartRow, viewer: Viewer): Promise<FamilyMember[]> {
+  const { holder, members } = await familyOn(tx, row.contactPhone, row.id, viewer);
   return holder ? [holder, ...members] : members;
 }
 
-/** Active charts per contact phone (search results' `familySize`). */
-export async function familySizes(tx: Tx, phones: readonly string[]): Promise<Map<string, number>> {
+/** Active charts per contact phone that `viewer` may see (search results' `familySize`). */
+export async function familySizes(
+  tx: Tx,
+  phones: readonly string[],
+  viewer: Viewer,
+): Promise<Map<string, number>> {
   const distinct = [...new Set(phones)];
   if (distinct.length === 0) return new Map();
   const rows = await tx
     .select({ phone: patient.contactPhone, count: sql<number>`count(*)::int` })
     .from(patient)
-    .where(and(inArray(patient.contactPhone, distinct), eq(patient.state, 'active')))
+    .where(
+      and(
+        inArray(patient.contactPhone, distinct),
+        eq(patient.state, 'active'),
+        visibleChart(viewer),
+      ),
+    )
     .groupBy(patient.contactPhone);
   return new Map(rows.map((r) => [r.phone, r.count]));
 }

@@ -8,6 +8,7 @@ import { PatientFieldsService } from './fields/fields.service.ts';
 import { PatientLinksService } from './links.service.ts';
 import { PatientsController } from './patients.controller.ts';
 import { PatientsService } from './patients.service.ts';
+import { PatientReadsService } from './reads.service.ts';
 import { PatientSearchService } from './search.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -27,7 +28,13 @@ export class PatientsModule {
       imports: [identity, entitlements],
       // The fields controller first: `/patients/fields` before `/patients/:id`.
       controllers: [PatientFieldsController, PatientsController],
-      providers: [PatientsService, PatientSearchService, PatientLinksService, PatientFieldsService],
+      providers: [
+        PatientsService,
+        PatientReadsService,
+        PatientSearchService,
+        PatientLinksService,
+        PatientFieldsService,
+      ],
     };
   }
 }

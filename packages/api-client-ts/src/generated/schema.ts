@@ -437,14 +437,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The clinic’s settings (automatic sign-out) */
+        /** The clinic’s settings (automatic sign-out, my patients only) */
         get: operations["clinicSettings"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the clinic’s automatic sign-out (15, 30 or 60 minutes) */
+        /** Change the clinic’s automatic sign-out or “my patients only” */
         patch: operations["clinicUpdateSettings"];
         trace?: never;
     };
@@ -857,6 +857,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/my-patients/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What “my patients only” covers: numbers of doctors and charts */
+        get: operations["patientsMyPatientsImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The charts this member opened last (at most 8; writes no read row) */
+        get: operations["patientsRecent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/search": {
         parameters: {
             query?: never;
@@ -881,7 +915,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A chart’s summary (identity part) */
+        /** A chart’s summary; writes one patient.chart_viewed audit row */
         get: operations["patientsGet"];
         put?: never;
         post?: never;
@@ -903,6 +937,23 @@ export interface paths {
         put?: never;
         /** Archive a chart (never deleted) */
         post: operations["patientsArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{id}/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who opened this chart, newest first, by page (writes no read row) */
+        get: operations["patientsReads"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1671,6 +1722,25 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        ChartReadEntry: {
+            actorName: string | null;
+            /** Format: date-time */
+            at: string;
+            branchName: string | null;
+            roles: components["schemas"]["SessionRole"][];
+            sensitiveIncluded: boolean;
+            support: boolean;
+            supportAgentName: string | null;
+        };
+        ChartReadPage: {
+            page: number;
+            pageSize: number;
+            reads: components["schemas"]["ChartReadEntry"][];
+            supportTotal: number;
+            total: number;
+        };
+        /** @enum {string} */
+        ChartReadsFilter: "all" | "only";
         City: {
             archivedAt: string | null;
             areas: components["schemas"]["Area"][];
@@ -1738,6 +1808,7 @@ export interface components {
         ClinicSettings: {
             idleMinutes: components["schemas"]["IdleMinutes"];
             locked: boolean;
+            myPatientsOnly: components["schemas"]["MyPatientsOnlySetting"];
             source: components["schemas"]["SettingSource"];
         };
         /** @enum {string} */
@@ -2081,6 +2152,17 @@ export interface components {
             id: string;
             roles: components["schemas"]["InvitationRole"][];
         };
+        MyPatientsImpact: {
+            chartsWithoutDoctor: number;
+            doctorsCovered: number;
+            doctorsTotal: number;
+            ownerDoctors: number;
+        };
+        MyPatientsOnlySetting: {
+            locked: boolean;
+            source: components["schemas"]["SettingSource"];
+            value: boolean;
+        };
         MyProfile: {
             name: string;
             phoneE164: string;
@@ -2120,6 +2202,13 @@ export interface components {
             unit: components["schemas"]["AgeUnit"];
             value: number;
         };
+        PatientAllowed: {
+            archive: boolean;
+            edit: boolean;
+            merge: boolean;
+            readLog: boolean;
+            restore: boolean;
+        };
         PatientBranch: {
             /** Format: uuid */
             id: string;
@@ -2137,6 +2226,7 @@ export interface components {
             state: components["schemas"]["PatientState"];
         };
         PatientChart: {
+            allowed: components["schemas"]["PatientAllowed"];
             archivedAt: string | null;
             archivedByName: string | null;
             birthDate: string;
@@ -2186,6 +2276,7 @@ export interface components {
         PatientCount: {
             active: number;
             archived: number;
+            limitedToMyPatients: boolean;
         };
         PatientDoctors: {
             doctors: components["schemas"]["TreatingDoctor"][];
@@ -2339,6 +2430,7 @@ export interface components {
             state: components["schemas"]["PatientState"];
         };
         PatientSearchResults: {
+            limitedToMyPatients: boolean;
             results: components["schemas"]["PatientSearchResult"][];
             truncated: boolean;
         };
@@ -2374,6 +2466,22 @@ export interface components {
             mine: components["schemas"]["SupportGrantView"] | null;
             /** Format: date-time */
             now: string;
+        };
+        RecentPatient: {
+            birthDate: string;
+            birthDateEstimated: boolean;
+            contactPhone: string;
+            displayName: string;
+            fileNumber: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            openedAt: string;
+            sex: components["schemas"]["Sex"];
+            state: components["schemas"]["PatientState"];
+        };
+        RecentPatients: {
+            items: components["schemas"]["RecentPatient"][];
         };
         RecoveryCodes: {
             recoveryCodes: string[];
@@ -2418,6 +2526,7 @@ export interface components {
             idleMinutes: number;
             mfa: components["schemas"]["MfaState"];
             mfaRequired: boolean;
+            permissions: string[];
             platformAdmin: boolean;
             roles: components["schemas"]["SessionRoleAssignment"][];
             /** Format: uuid */
@@ -2603,7 +2712,8 @@ export interface components {
             type?: components["schemas"]["ClinicType"];
         };
         UpdateClinicSettingsRequest: {
-            idleMinutes: components["schemas"]["IdleMinutes"];
+            idleMinutes?: components["schemas"]["IdleMinutes"];
+            myPatientsOnly?: boolean;
         };
         UpdateMemberRequest: {
             name?: string;
@@ -5333,6 +5443,82 @@ export interface operations {
             };
         };
     };
+    patientsMyPatientsImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPatientsImpact"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientsRecent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentPatients"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     patientsSearch: {
         parameters: {
             query?: never;
@@ -5584,6 +5770,68 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientsReads: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                support?: components["schemas"]["ChartReadsFilter"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartReadPage"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

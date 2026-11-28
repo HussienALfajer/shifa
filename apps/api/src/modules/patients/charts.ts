@@ -1,9 +1,10 @@
 // The chart rows of one clinic (spec A-03 criteria 1–3, 12, 32), read and written in the
 // transaction TenantDb opened for the guard's scope. This module is the only writer of `patient`
 // and `patient_file_counter` (A-03-03 adds the name tokens to the same write path; A-03-04 the
-// family and treating doctors to the summary).
+// family and treating doctors to the summary; A-03-07 "my patients only" to every lookup and
+// `allowed` to the summary).
 import { createHash } from 'node:crypto';
-import type { PatientChart, StaleChange } from '@shifa/contracts';
+import type { PatientAllowed, PatientChart, StaleChange } from '@shifa/contracts';
 import { patientDisplayName } from '@shifa/contracts';
 import { branch, membership, patient, patientFileCounter, type Tx } from '@shifa/db';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
@@ -12,15 +13,24 @@ import { treatingDoctorsOf } from './doctors.ts';
 import { familyOf } from './family.ts';
 import { loadFields } from './fields/field-store.ts';
 import { chartFieldsOf } from './fields/field-values.ts';
+import { type Viewer, viewerOf, visibleChart } from './visibility.ts';
 
 export type ChartRow = typeof patient.$inferSelect;
 
+/**
+ * The chart `viewer` may see (A-03-07: a chart hidden by "my patients only" is not found, so every
+ * route that loads one answers 404 as for no chart, and a stale write learns nothing).
+ */
 export async function findChart(
   tx: Tx,
   id: string,
+  viewer: Viewer,
   { lock = false } = {},
 ): Promise<ChartRow | undefined> {
-  const query = tx.select().from(patient).where(eq(patient.id, id));
+  const query = tx
+    .select()
+    .from(patient)
+    .where(and(eq(patient.id, id), visibleChart(viewer)));
   const [row] = lock ? await query.for('update') : await query;
   return row;
 }
@@ -81,7 +91,7 @@ export function nextStamp(now: Date, previous?: Date): Date {
 }
 
 /** Members' names as the clinic typed them, by user id (absent: not a member here). */
-async function namesOf(tx: Tx, userIds: readonly string[]): Promise<Map<string, string>> {
+export async function namesOf(tx: Tx, userIds: readonly string[]): Promise<Map<string, string>> {
   const ids = [...new Set(userIds)];
   if (ids.length === 0) return new Map();
   const rows = await tx
@@ -107,10 +117,46 @@ export async function staleError(tx: Tx, row: ChartRow): Promise<ApiError> {
   return ApiError.stale(await staleChange(tx, row));
 }
 
-/** Who reads a summary: the member's roles in the scope, and the clock's now (A-03-06). */
+/**
+ * What the member may do with charts (A-03-07): their roles in the scope, the keys behind the
+ * summary's `allowed`, and the support grant they read under (null outside a support session).
+ */
+export interface MemberAccess {
+  roles: readonly string[];
+  holds: { manage: boolean; archive: boolean; merge: boolean; readLog: boolean };
+  grantId: string | null;
+}
+
+/** Who reads a summary: the member, what they see, and the clock's now (A-03-06, A-03-07). */
 export interface ChartReader {
   roles: readonly string[];
   now: Date;
+  access: MemberAccess;
+  viewer: Viewer;
+}
+
+/** The reader of a request's answers, in `tx` (what "my patients only" lets them see). */
+export async function readerIn(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  access: MemberAccess,
+  now: Date,
+): Promise<ChartReader> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, access.roles);
+  return { roles: access.roles, now, access, viewer };
+}
+
+/** Criterion 23: the actions this chart's state, the member and the session allow. */
+export function allowedOf(row: Pick<ChartRow, 'state'>, access: MemberAccess): PatientAllowed {
+  const writes = access.grantId === null;
+  const active = row.state === 'active' && writes;
+  return {
+    edit: active && access.holds.manage,
+    archive: active && access.holds.archive,
+    restore: writes && row.state === 'archived' && access.holds.archive,
+    merge: active && access.holds.merge,
+    readLog: access.holds.readLog,
+  };
 }
 
 /** The chart's summary, read in `tx`: the custom fields `reader`'s roles may view (A-03-06). */
@@ -155,9 +201,10 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
     archivedByName: row.archivedBy ? (names.get(row.archivedBy) ?? null) : null,
     mergedInto: merged ?? null,
     relation: row.relation,
-    family: await familyOf(tx, row),
+    family: await familyOf(tx, row, reader.viewer),
     treatingDoctors: await treatingDoctorsOf(tx, row.id),
     fields: await chartFieldsOf(tx, row.id, await loadFields(tx, reader.now), reader.roles),
+    allowed: allowedOf(row, reader.access),
   };
 }
 
