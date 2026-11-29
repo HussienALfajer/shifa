@@ -24,6 +24,7 @@ import {
   teamWorld,
 } from '../team/support.ts';
 import { recentOf, setMyPatientsOnly } from './reads-support.ts';
+import { fieldOf } from './values-support.ts';
 import {
   archive,
   type ChartBody,
@@ -152,6 +153,24 @@ describe('on (criterion 11)', () => {
     expect(byNumber.results).toEqual([]);
   });
 
+  it('a searchable custom field value finds only the doctor’s charts too', async () => {
+    const card = await fieldOf(world.app, clinic.owner.cookie, 'text', { searchable: true });
+    const value = 'بطاقة مرضاي ٤٢';
+    const at = (doctorId: string) =>
+      registered(world, reception.cookie, {
+        treatingDoctorIds: [doctorId],
+        fields: { [card.key]: value },
+      });
+    const own = await at(doctor.membershipId);
+    const hidden = await at(other.membershipId);
+    const byField = (r: { results: readonly { id: string; matchedBy: string }[] }) =>
+      r.results.filter((h) => h.matchedBy === 'custom_field').map((h) => h.id);
+    expect(byField(await found(world, doctor.cookie, value))).toEqual([own.id]);
+    expect(byField(await found(world, ownerDoctor, value)).sort()).toEqual(
+      sorted(own.id, hidden.id),
+    );
+  });
+
   it('the summary of a hidden chart answers 404 not_found, like a chart that does not exist', async () => {
     const hidden = await chartOf(world, doctor.cookie, theirs.id);
     expect(hidden.statusCode).toBe(404);
@@ -261,7 +280,12 @@ describe('on (criterion 11)', () => {
     }
   });
 
-  it('archive and restore answer 404 for what the member cannot see (owner sees all)', async () => {
+  // A limited doctor holds no `patients.archive` (not sensitive, so no override grants it): the
+  // guard answers 403 before the visibility rule; the rule in archive and restore is reached only
+  // by a doctor-with-archive role, which Release 1 has none of (backlog).
+  it('archive and restore: a doctor is refused, the owner who is a doctor sees all', async () => {
+    const refused = await archive(world, doctor.cookie, theirs.id, theirs.updatedAt);
+    expect(refused.statusCode, refused.body).toBe(403);
     const res = await archive(world, clinic.owner.cookie, theirs.id, theirs.updatedAt);
     expect(res.statusCode, res.body).toBe(200);
     const archived = res.json<ChartBody>();

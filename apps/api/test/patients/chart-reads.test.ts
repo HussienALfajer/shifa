@@ -131,6 +131,9 @@ describe('one row per summary read (criterion 18)', () => {
     const rows = await viewRows(clinic, chart.id);
     expect(rows.map((r) => r.data['sensitiveIncluded'])).toEqual([false, true]);
     expect(rows.map((r) => r.data['roles'])).toEqual([['receptionist'], ['accountant']]);
+    // The owner's log carries the same flag, newest first (criterion 36).
+    const log = await readPage(world, owner, chart.id);
+    expect(log.reads.map((r) => r.sensitiveIncluded)).toEqual([true, false]);
     // No value, no field label, no name in the row.
     const text = JSON.stringify(rows);
     expect(text).not.toContain('دين');
