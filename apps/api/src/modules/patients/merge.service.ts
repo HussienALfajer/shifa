@@ -129,14 +129,23 @@ export class PatientMergeService {
       const latest = keep.updatedAt > other.updatedAt ? keep.updatedAt : other.updatedAt;
       const at = nextStamp(reader.now, latest);
       await runMergeSteps(tx, { tenantId: scope.tenantId, keepId: keep.id, otherId: other.id });
-      // The other releases a previous number the kept chart takes (it is unique in the clinic).
-      const released = identity.previousFileNumber === other.previousFileNumber;
+      // A previous number is unique in the clinic. When the kept chart takes the other's, the two
+      // swap while both are active, so the number left behind stays on the merged row and keeps
+      // leading to the kept chart in search (review N1).
+      const swap = taken.includes('previousFileNumber');
+      if (swap) {
+        await tx.update(patient).set({ previousFileNumber: null }).where(eq(patient.id, other.id));
+        await tx
+          .update(patient)
+          .set({ previousFileNumber: identity.previousFileNumber })
+          .where(eq(patient.id, keep.id));
+      }
       await tx
         .update(patient)
         .set({
           state: 'merged',
           mergedIntoId: keep.id,
-          ...(released ? { previousFileNumber: null } : {}),
+          ...(swap ? { previousFileNumber: keep.previousFileNumber } : {}),
           updatedBy: scope.userId,
           updatedAt: at,
         })

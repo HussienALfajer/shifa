@@ -76,6 +76,8 @@ export function mergedIdentity(
     previousFileNumber: from('previousFileNumber').previousFileNumber,
   };
   const left = from('contactPhone') === keep ? other.contactPhone : keep.contactPhone;
+  // The second phone is never the contact phone (review N2): the phone left behind takes its place.
+  if (identity.secondPhone === identity.contactPhone) identity.secondPhone = null;
   if (identity.secondPhone === null && left !== identity.contactPhone) identity.secondPhone = left;
   return { identity, taken };
 }

@@ -1,9 +1,10 @@
 -- A-03-08 (expand; spec A-03 criterion 8, OD-139): a merged chart in the database. Runs as
 -- shifa_owner. No new table or column: `patient.merged_into_id` and `patient_merged_check` exist
 -- since A-03-02. Two invoker triggers (no SECURITY DEFINER; RLS applies to their lookups):
--- - patient_merge_guard (BEFORE UPDATE ON patient): a merged chart's row is never updated again,
---   and a chart becoming merged must lead to an active chart (same clinic: patient_merged_into_fk
---   holds tenant_id). Both refuse with SQLSTATE 23514 and a named constraint.
+-- - patient_merge_guard (BEFORE INSERT OR UPDATE ON patient): a merged chart's row is never
+--   updated again, and a chart written as merged must lead to an active chart (same clinic:
+--   patient_merged_into_fk holds tenant_id). Both refuse with SQLSTATE 23514 and a named
+--   constraint. A later data migration that updates every chart must skip merged ones.
 -- - patient_merged_child_guard (BEFORE INSERT OR UPDATE on every chart table of A-03): no new or
 --   changed row of a merged chart. Deletes stay allowed (merge steps, the custom field purge).
 --   Later chart tables (A-04 to A-07) add this trigger with their merge step.
@@ -14,7 +15,7 @@ CREATE FUNCTION public.patient_merge_guard() RETURNS trigger
   LANGUAGE plpgsql
   AS $$
 BEGIN
-  IF OLD.state = 'merged' THEN
+  IF TG_OP = 'UPDATE' AND OLD.state = 'merged' THEN
     RAISE EXCEPTION 'a merged chart is read-only'
       USING ERRCODE = '23514', CONSTRAINT = 'patient_merged_read_only';
   END IF;
@@ -30,7 +31,7 @@ END $$;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.patient_merge_guard() FROM PUBLIC;
 --> statement-breakpoint
-CREATE TRIGGER patient_merge_guard BEFORE UPDATE ON "patient"
+CREATE TRIGGER patient_merge_guard BEFORE INSERT OR UPDATE ON "patient"
   FOR EACH ROW EXECUTE FUNCTION public.patient_merge_guard();
 --> statement-breakpoint
 CREATE FUNCTION public.patient_merged_child_guard() RETURNS trigger

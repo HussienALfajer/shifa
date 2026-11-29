@@ -163,6 +163,31 @@ export function allowedOf(row: Pick<ChartRow, 'state'>, access: MemberAccess): P
   };
 }
 
+/** A merge chain is followed at most this far (as search and the recent list do). */
+const MERGE_HOPS = 5;
+
+/**
+ * The chart a merged chart leads to at the end of its chain (A-03-08 review N4: A into B, then B
+ * into C leads to C), if `viewer` may see it (A-03-07 security review I1); null otherwise.
+ */
+async function leadsTo(
+  tx: Tx,
+  row: ChartRow,
+  viewer: Viewer,
+): Promise<{ id: string; fileNumber: number } | null> {
+  let next = row.mergedIntoId;
+  for (let hop = 0; next !== null && hop < MERGE_HOPS; hop += 1) {
+    const [current]: ChartRow[] = await tx
+      .select()
+      .from(patient)
+      .where(and(eq(patient.id, next), visibleChart(viewer)));
+    if (!current) return null;
+    if (current.state !== 'merged') return { id: current.id, fileNumber: current.fileNumber };
+    next = current.mergedIntoId;
+  }
+  return null;
+}
+
 /** The chart's summary, read in `tx`: the custom fields `reader`'s roles may view (A-03-06). */
 export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Promise<PatientChart> {
   const names = await namesOf(
@@ -175,12 +200,7 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
         .from(branch)
         .where(eq(branch.id, row.registeredBranchId))
     : [];
-  const [merged] = row.mergedIntoId
-    ? await tx
-        .select({ id: patient.id, fileNumber: patient.fileNumber })
-        .from(patient)
-        .where(and(eq(patient.id, row.mergedIntoId), visibleChart(reader.viewer)))
-    : [];
+  const merged = await leadsTo(tx, row, reader.viewer);
   return {
     id: row.id,
     displayName: patientDisplayName(row),
@@ -207,14 +227,12 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
     relation: row.relation,
     family: await familyOf(tx, row, reader.viewer),
     treatingDoctors: await treatingDoctorsOf(tx, row.id),
-    // A merged chart's values moved to the kept chart (A-03-08): its fields follow that chart,
-    // when the member may see it (A-03-07 security review I1).
-    fields: await chartFieldsOf(
-      tx,
-      merged?.id ?? row.id,
-      await loadFields(tx, reader.now),
-      reader.roles,
-    ),
+    // A merged chart's values moved to the kept chart (A-03-08): it shows none, so a read of it
+    // never shows the kept chart's values outside that chart's own read log (review B1).
+    fields:
+      row.state === 'merged'
+        ? []
+        : await chartFieldsOf(tx, row.id, await loadFields(tx, reader.now), reader.roles),
     allowed: allowedOf(row, reader.access),
   };
 }
