@@ -1,8 +1,8 @@
 // A-03 criteria 18, 19, 25, 33, 36 (A-03-07; OD-141): the chart-read audit and its log.
-// - Every answer carrying a chart's summary that has no audit row of its own writes exactly one
-//   `patient.chart_viewed` row in the read's transaction (actor, role keys, branch, chart id,
-//   `sensitiveIncluded`): `GET /patients/:id`, an edit that changes nothing, a replayed create.
-//   A failed read writes none; search, the count, family, duplicates, the recent list and the log
+// - Every answer carrying a chart's summary writes exactly one `patient.chart_viewed` row in its
+//   transaction (actor, role keys, branch, chart id, `sensitiveIncluded`): `GET /patients/:id`,
+//   the registration and its replay, an edit (changing something or nothing), the archive and the
+//   restore (security review M2), beside the write's own audit row. A failed read writes none; search, the count, family, duplicates, the recent list and the log
 //   write none.
 // - In a support session the row is marked support (the grant id; A-02 criterion 14).
 // - `GET /patients/:id/reads` (owner, support reads): newest first, page numbers, 50 a page at
@@ -20,6 +20,7 @@ import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
 import { readPage, readsOf, recentOf, supportTabOn, viewRows } from './reads-support.ts';
 import {
+  archive,
   type ChartBody,
   candidates,
   chartInput,
@@ -30,6 +31,7 @@ import {
   found,
   register,
   registered,
+  restore,
 } from './support.ts';
 import { fieldOf } from './values-support.ts';
 
@@ -61,19 +63,20 @@ afterAll(async () => {
 describe('one row per summary read (criterion 18)', () => {
   it('GET /patients/:id writes exactly one row with actor, roles, branch and the chart', async () => {
     const chart = await registered(world, reception.cookie);
-    expect(await viewRows(clinic, chart.id)).toEqual([]);
+    // The registration's answer is the first read.
+    expect(await viewRows(clinic, chart.id)).toHaveLength(1);
     const res = await chartOf(world, reception.cookie, chart.id);
     expect(res.statusCode, res.body).toBe(200);
     const rows = await viewRows(clinic, chart.id);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({
       actorId: reception.userId,
       targetId: chart.id,
       data: { roles: ['receptionist'], branchId: clinic.branchId, sensitiveIncluded: false },
     });
-    expect(rows[0]?.requestId).toEqual(expect.any(String));
+    expect(rows[1]?.requestId).toEqual(expect.any(String));
     await chartOf(world, reception.cookie, chart.id);
-    expect(await viewRows(clinic, chart.id)).toHaveLength(2);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(3);
   });
 
   it('search, the count, family, duplicates, recent and the log write none', async () => {
@@ -97,26 +100,46 @@ describe('one row per summary read (criterion 18)', () => {
     expect((await viewRows(clinic)).length).toBe(before);
   });
 
-  it('a no-op edit and a replayed create write one row; a real edit and a create none', async () => {
+  // Security review M2: every answer carrying the summary is a read, writes included, so a stale
+  // probe followed by a real edit still shows in «من فتح هذا الملف».
+  it('every answer carrying the chart writes one row: create, no-op edit, replay, real edit', async () => {
     const input = chartInput(world.phone());
     const created = await register(world, reception.cookie, input);
     expect(created.statusCode, created.body).toBe(201);
     const chart = created.json<ChartBody>();
-    expect(await viewRows(clinic, chart.id)).toHaveLength(0);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(1);
     const noOp = await edit(world, reception.cookie, chart.id, {
       expectedUpdatedAt: chart.updatedAt,
     });
     expect(noOp.statusCode, noOp.body).toBe(200);
-    expect(await viewRows(clinic, chart.id)).toHaveLength(1);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(2);
     const replay = await register(world, reception.cookie, input);
     expect(replay.statusCode, replay.body).toBe(201);
-    expect(await viewRows(clinic, chart.id)).toHaveLength(2);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(3);
     const changed = await edit(world, reception.cookie, chart.id, {
       motherName: 'سلمى',
       expectedUpdatedAt: chart.updatedAt,
     });
     expect(changed.statusCode, changed.body).toBe(200);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(4);
+    // A refused write (409 stale) answers no chart and writes none.
+    const stale = await edit(world, reception.cookie, chart.id, {
+      motherName: 'هدى',
+      expectedUpdatedAt: chart.updatedAt,
+    });
+    expect(stale.statusCode, stale.body).toBe(409);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(4);
+  });
+
+  it('the archive and the restore write one row each', async () => {
+    const chart = await registered(world, reception.cookie);
+    const gone = await archive(world, owner, chart.id, chart.updatedAt);
+    expect(gone.statusCode, gone.body).toBe(200);
     expect(await viewRows(clinic, chart.id)).toHaveLength(2);
+    const back = await restore(world, owner, chart.id, gone.json<ChartBody>().updatedAt);
+    expect(back.statusCode, back.body).toBe(200);
+    const rows = await viewRows(clinic, chart.id);
+    expect(rows.map((r) => r.data['roles'])).toEqual([['receptionist'], ['owner'], ['owner']]);
   });
 
   it('records whether sensitive fields were in the answer, by role', async () => {
@@ -129,11 +152,12 @@ describe('one row per summary read (criterion 18)', () => {
     await chartOf(world, reception.cookie, chart.id);
     await chartOf(world, accountant.cookie, chart.id);
     const rows = await viewRows(clinic, chart.id);
-    expect(rows.map((r) => r.data['sensitiveIncluded'])).toEqual([false, true]);
-    expect(rows.map((r) => r.data['roles'])).toEqual([['receptionist'], ['accountant']]);
+    // The owner's registration, then reception's and the accountant's openings.
+    expect(rows.map((r) => r.data['sensitiveIncluded'])).toEqual([true, false, true]);
+    expect(rows.map((r) => r.data['roles'])).toEqual([['owner'], ['receptionist'], ['accountant']]);
     // The owner's log carries the same flag, newest first (criterion 36).
     const log = await readPage(world, owner, chart.id);
-    expect(log.reads.map((r) => r.sensitiveIncluded)).toEqual([true, false]);
+    expect(log.reads.map((r) => r.sensitiveIncluded)).toEqual([true, false, true]);
     // No value, no field label, no name in the row.
     const text = JSON.stringify(rows);
     expect(text).not.toContain('دين');
@@ -147,16 +171,17 @@ describe('a support session (criteria 18, 19; A-02 criterion 14)', () => {
     const { grantId, tab } = await supportTabOn(world, clinic);
     const res = await chartOf(world, tab, chart.id);
     expect(res.statusCode, res.body).toBe(200);
+    // Reception's registration, then the support opening.
     const rows = await viewRows(clinic, chart.id);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.data).toMatchObject({ roles: ['owner'], grantId, branchId: null });
+    expect(rows).toHaveLength(2);
+    expect(rows[1]?.data).toMatchObject({ roles: ['owner'], grantId, branchId: null });
     const [grant] = await su()
       .select({ adminName: supportAccessGrant.adminName })
       .from(supportAccessGrant)
       .where(eq(supportAccessGrant.id, grantId));
     await chartOf(world, owner, chart.id);
     const log = await readPage(world, owner, chart.id);
-    expect(log.reads).toHaveLength(2);
+    expect(log.reads).toHaveLength(3);
     expect(log.reads[1]).toMatchObject({
       actorName: null,
       roles: ['owner'],
@@ -165,14 +190,14 @@ describe('a support session (criteria 18, 19; A-02 criterion 14)', () => {
       branchName: null,
     });
     expect(log.reads[0]).toMatchObject({ support: false, supportAgentName: null });
-    expect(log).toMatchObject({ total: 2, supportTotal: 1 });
+    expect(log).toMatchObject({ total: 3, supportTotal: 1 });
     // The support session reads the log too, and that writes no row.
     const fromSupport = await readsOf(world, tab, chart.id);
     expect(fromSupport.statusCode, fromSupport.body).toBe(200);
-    expect(await viewRows(clinic, chart.id)).toHaveLength(2);
+    expect(await viewRows(clinic, chart.id)).toHaveLength(3);
     const only = await readPage(world, owner, chart.id, '?support=only');
     expect(only.reads.map((r) => r.support)).toEqual([true]);
-    expect(only).toMatchObject({ total: 2, supportTotal: 1 });
+    expect(only).toMatchObject({ total: 3, supportTotal: 1 });
   });
 });
 
@@ -184,7 +209,8 @@ describe('the log (criteria 19, 33, 36; contract `GET /patients/:id/reads`)', ()
     const [branchRow] = await su()
       .execute<{ name: string }>(sql`select name from branch where id = ${clinic.branchId}::uuid`)
       .then((r) => r.rows);
-    expect(page).toMatchObject({ page: 1, pageSize: 5, total: 1, supportTotal: 0 });
+    // The registration's answer and the opening.
+    expect(page).toMatchObject({ page: 1, pageSize: 5, total: 2, supportTotal: 0 });
     expect(page.reads[0]).toMatchObject({
       actorName: 'موظف تجريبي',
       roles: ['receptionist'],
@@ -199,12 +225,13 @@ describe('the log (criteria 19, 33, 36; contract `GET /patients/:id/reads`)', ()
     const chart = await registered(world, reception.cookie);
     for (let i = 0; i < 53; i += 1) await chartOf(world, reception.cookie, chart.id);
     const first = await readPage(world, owner, chart.id);
-    expect(first).toMatchObject({ page: 1, pageSize: 50, total: 53, supportTotal: 0 });
+    // 53 openings and the registration.
+    expect(first).toMatchObject({ page: 1, pageSize: 50, total: 54, supportTotal: 0 });
     expect(first.reads).toHaveLength(50);
     const times = first.reads.map((r) => Date.parse(r.at));
     expect([...times].sort((a, b) => b - a)).toEqual(times);
     const second = await readPage(world, owner, chart.id, '?page=2&pageSize=50');
-    expect(second.reads).toHaveLength(3);
+    expect(second.reads).toHaveLength(4);
     expect(Date.parse(second.reads[0]?.at ?? '')).toBeLessThanOrEqual(times[49] ?? 0);
     const past = await readPage(world, owner, chart.id, '?page=9');
     expect(past.reads).toEqual([]);
@@ -283,7 +310,7 @@ describe('the log query plan (criterion 19)', () => {
     );
     expect(plan).toContain('audit_event_tenant_id_target_id_at_chart_viewed_idx');
     expect(plan).not.toMatch(/"Node Type":"Seq Scan"[^}]*"Relation Name":"audit_event"/);
-    // The rows written here belong to no chart of the clinic: the log stays as it was.
-    expect((await readPage(world, owner, chart.id)).total).toBe(0);
+    // The rows written here belong to no chart of the clinic: the log holds the registration only.
+    expect((await readPage(world, owner, chart.id)).total).toBe(1);
   });
 });

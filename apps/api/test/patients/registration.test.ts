@@ -151,8 +151,9 @@ describe('register (criterion 1)', () => {
   it('writes one patient.created row with ids only', async () => {
     const chart = await registered(world, reception, { previousFileNumber: 'P-900' });
     const rows = (await patientAudit(clinic)).filter((r) => r.targetId === chart.id);
-    expect(rows.map((r) => r.event)).toEqual(['patient.created']);
-    expect(rows[0]?.data).toEqual({});
+    // The answer carries the chart, so it is also a read (A-03-07 security review M2).
+    expect(rows.map((r) => r.event).sort()).toEqual(['patient.chart_viewed', 'patient.created']);
+    expect(rows.find((r) => r.event === 'patient.created')?.data).toEqual({});
   });
 });
 
@@ -221,8 +222,12 @@ describe('the client’s id (criterion 3)', () => {
     const next = await registered(world, reception);
     expect(next.fileNumber).toBe(first.json<ChartBody>().fileNumber + 1);
     const rows = (await patientAudit(clinic)).filter((r) => r.targetId === input.id);
-    // One `patient.created`; the replay is a read (A-03-07: one `patient.chart_viewed`).
-    expect(rows.map((r) => r.event)).toEqual(['patient.created', 'patient.chart_viewed']);
+    // One `patient.created`; each answer is a read (A-03-07: one `patient.chart_viewed` each).
+    expect(rows.map((r) => r.event).sort()).toEqual([
+      'patient.chart_viewed',
+      'patient.chart_viewed',
+      'patient.created',
+    ]);
   });
 
   it('two saves of the same id at once give one chart', async () => {

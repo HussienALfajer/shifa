@@ -198,7 +198,7 @@ export class PatientsService {
           });
         }
         // A doctor who registers is on the list (criterion 10), so they see what they saved.
-        return chartView(tx, row, reader);
+        return this.#read(tx, scope, row, reader, requestId);
       });
     } catch (err) {
       if (violates(err, PREVIOUS_NUMBER_KEY)) throw previousTaken();
@@ -296,7 +296,7 @@ export class PatientsService {
         for (const part of doctorRows(doctors)) {
           await audit(tx, scope, 'patient.doctors_changed', id, requestId, { ...part });
         }
-        return chartView(tx, row, reader);
+        return this.#read(tx, scope, row, reader, requestId);
       });
     } catch (err) {
       if (violates(err, PREVIOUS_NUMBER_KEY)) throw previousTaken();
@@ -329,7 +329,7 @@ export class PatientsService {
         .returning();
       if (!row) throw new NotFoundException();
       await audit(tx, scope, 'patient.archived', id, requestId);
-      return chartView(tx, row, reader);
+      return this.#read(tx, scope, row, reader, requestId);
     });
   }
 
@@ -371,11 +371,14 @@ export class PatientsService {
         requestId,
         relation === current.relation ? {} : { relation: true },
       );
-      return chartView(tx, row, reader);
+      return this.#read(tx, scope, row, reader, requestId);
     });
   }
 
-  /** An answer that only reads the chart: its summary and one `patient.chart_viewed` row. */
+  /**
+   * Every answer that carries the chart's summary (criterion 18; security review M2): the summary
+   * and one `patient.chart_viewed` row, beside the write's own audit row if any.
+   */
   async #read(
     tx: Tx,
     scope: RequestScope,
