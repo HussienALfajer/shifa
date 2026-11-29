@@ -943,6 +943,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge another chart into this one; cannot be undone */
+        post: operations["patientsMerge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{id}/merge-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare two charts before merging them */
+        get: operations["patientsMergePreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{id}/reads": {
         parameters: {
             query?: never;
@@ -1965,7 +1999,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -2095,6 +2129,48 @@ export interface components {
         };
         /** @enum {string} */
         MembershipStatus: "pending" | "active" | "deactivated";
+        MergeChoices: {
+            [key: string]: components["schemas"]["MergeSide"];
+        };
+        MergeDifference: {
+            field: components["schemas"]["MergeField"];
+            keepEstimated?: boolean;
+            keepValue: string | null;
+            otherEstimated?: boolean;
+            otherValue: string | null;
+        };
+        /** @enum {string} */
+        MergeField: "givenName" | "fatherName" | "familyName" | "motherName" | "contactPhone" | "secondPhone" | "sex" | "birthDate" | "previousFileNumber";
+        MergeFilledField: {
+            key: string;
+            label: string;
+        };
+        MergeJoinedDoctor: {
+            name: string;
+        };
+        MergePreviewCard: {
+            birthDate: string;
+            birthDateEstimated: boolean;
+            branchName: string | null;
+            contactPhone: string;
+            /** Format: date-time */
+            createdAt: string;
+            displayName: string;
+            fileNumber: number;
+            /** Format: uuid */
+            id: string;
+            readCount: number;
+            sex: components["schemas"]["Sex"];
+            state: components["schemas"]["PatientState"];
+        };
+        /** @enum {string} */
+        MergeSide: "keep" | "other";
+        MergeStamps: {
+            /** Format: date-time */
+            keep: string;
+            /** Format: date-time */
+            other: string;
+        };
         MfaEnrolled: {
             recoveryCodes: string[];
             session: components["schemas"]["SessionView"];
@@ -2398,6 +2474,55 @@ export interface components {
         };
         /** @enum {string} */
         PatientMatchKind: "name" | "name_variant" | "name_order" | "phone" | "phone_tail" | "file_number" | "previous_file_number" | "custom_field";
+        PatientMergePreview: {
+            differences: components["schemas"]["MergeDifference"][];
+            doctorsJoined: components["schemas"]["MergeJoinedDoctor"][];
+            expectedUpdatedAt: components["schemas"]["MergeStamps"];
+            familyPhone: string;
+            fieldsFilled: components["schemas"]["MergeFilledField"][];
+            keep: components["schemas"]["MergePreviewCard"];
+            other: components["schemas"]["MergePreviewCard"];
+            sameCount: number;
+        };
+        PatientMergeRequest: {
+            choices: components["schemas"]["MergeChoices"];
+            expectedUpdatedAt: components["schemas"]["MergeStamps"];
+            /** Format: uuid */
+            otherId: string;
+        };
+        PatientMergeResult: {
+            allowed: components["schemas"]["PatientAllowed"];
+            archivedAt: string | null;
+            archivedByName: string | null;
+            birthDate: string;
+            birthDateEstimated: boolean;
+            contactPhone: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdByName: string | null;
+            displayName: string;
+            family: components["schemas"]["FamilyMember"][];
+            familyName: string | null;
+            fatherName: string | null;
+            fields: components["schemas"]["PatientChartField"][];
+            fileNumber: number;
+            givenName: string;
+            /** Format: uuid */
+            id: string;
+            mergedFileNumbers: number[];
+            mergedInto: components["schemas"]["PatientMergedInto"] | null;
+            motherName: string | null;
+            previousFileNumber: string | null;
+            registeredBranch: components["schemas"]["PatientBranch"] | null;
+            relation: components["schemas"]["PatientRelation"] | null;
+            secondPhone: string | null;
+            sex: components["schemas"]["Sex"];
+            state: components["schemas"]["PatientState"];
+            treatingDoctors: components["schemas"]["TreatingDoctor"][];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string | null;
+        };
         PatientMergedInto: {
             fileNumber: number;
             /** Format: uuid */
@@ -2406,6 +2531,9 @@ export interface components {
         /** @enum {string} */
         PatientRelation: "holder" | "son" | "daughter" | "husband" | "wife" | "father" | "mother" | "brother" | "sister" | "other";
         PatientSearchRequest: {
+            /** Format: uuid */
+            excludeId?: string;
+            forMerge?: boolean;
             includeArchived?: boolean;
             term: string;
         };
@@ -5730,6 +5858,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientChart"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientsMerge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientMergeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientMergeResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientsMergePreview: {
+        parameters: {
+            query: {
+                keep?: string;
+                other: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientMergePreview"];
                 };
             };
             /** @description Bad request */

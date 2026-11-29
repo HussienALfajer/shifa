@@ -36,7 +36,8 @@ export interface ValueWriter {
   at: Date;
 }
 
-const holds = (roles: readonly string[], allowed: readonly string[]) =>
+/** True when one of `roles` is in `allowed` (a field's view or edit roles). */
+export const holds = (roles: readonly string[], allowed: readonly string[]) =>
   allowed.some((role) => roles.includes(role));
 
 const pathOf = (key: string) => `body.fields.${key}`;

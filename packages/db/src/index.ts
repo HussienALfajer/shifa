@@ -15,6 +15,7 @@ export {
   TENANT_EVENTS,
 } from './audit.ts';
 export { type AuthDb, createAuthDb } from './auth.ts';
+export { type ChartForeignKey, chartForeignKeys } from './chart-keys.ts';
 export { type CreateDbOptions, createDb, type ShifaDb } from './client.ts';
 export {
   type CreatedClinic,

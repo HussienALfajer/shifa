@@ -72,6 +72,9 @@ import '../models/patient_field_definitions.dart';
 import '../models/patient_field_key.dart';
 import '../models/patient_field_order_request.dart';
 import '../models/patient_form_fields.dart';
+import '../models/patient_merge_preview.dart';
+import '../models/patient_merge_request.dart';
+import '../models/patient_merge_result.dart';
 import '../models/patient_search_request.dart';
 import '../models/patient_search_results.dart';
 import '../models/patient_state_change_request.dart';
@@ -405,6 +408,21 @@ abstract class CoreClient {
   Future<PatientChart> patientsArchive({
     @Path('id') required String id,
     @Body() required PatientStateChangeRequest body,
+  });
+
+  /// Merge another chart into this one; cannot be undone
+  @POST('/patients/{id}/merge')
+  Future<PatientMergeResult> patientsMerge({
+    @Path('id') required String id,
+    @Body() required PatientMergeRequest body,
+  });
+
+  /// Compare two charts before merging them
+  @GET('/patients/{id}/merge-preview')
+  Future<PatientMergePreview> patientsMergePreview({
+    @Path('id') required String id,
+    @Query('other') required String other,
+    @Query('keep') String? keep,
   });
 
   /// Who opened this chart, newest first, by page (writes no read row)

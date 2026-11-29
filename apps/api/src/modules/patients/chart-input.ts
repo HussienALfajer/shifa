@@ -74,7 +74,8 @@ export function editOf(
   };
 }
 
-export type AuditData = Record<string, boolean | readonly string[]>;
+/** Flags, ids and changed keys (a single id as a string: A-03-08's merged chart). */
+export type AuditData = Record<string, boolean | string | readonly string[]>;
 
 /** One row in the clinic: actor, chart, request; `data` ids or changed keys only. */
 export async function audit(

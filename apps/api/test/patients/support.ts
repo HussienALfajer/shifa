@@ -35,6 +35,8 @@ export interface ChartBody {
   relation: string | null;
   family: FamilyCard[];
   treatingDoctors: { memberId: string; name: string; active: boolean }[];
+  /** A-03-07: the actions this member may take (A-03-08: all false on a merged chart). */
+  allowed: Record<'edit' | 'archive' | 'restore' | 'merge' | 'readLog', boolean>;
 }
 
 /** A chart in an answer (`PatientCard`), with its relation in a family list (A-03-04). */

@@ -125,6 +125,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.searchableLimit: 'searchable_limit',
   ErrorCode.typeFixed: 'type_fixed',
   ErrorCode.fieldNotEditable: 'field_not_editable',
+  ErrorCode.patientNotActive: 'patient_not_active',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

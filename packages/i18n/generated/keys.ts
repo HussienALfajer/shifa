@@ -1192,6 +1192,7 @@ export type ErrorsKey =
   | 'patient_archived'
   | 'patient_id_taken'
   | 'patient_merged'
+  | 'patient_not_active'
   | 'patient_not_archived'
   | 'payload_too_large'
   | 'permission_not_sensitive'

@@ -1,6 +1,6 @@
 # A-03-08 Merge of two charts and the chart foreign-key registry
 
-Status: Planned · Tier: T0 · Branch: `feat/A-03-08-merge`
+Status: Built · Tier: T0 · Branch: `claude/build-slice-a-03-08-xefwvm` (cloud session branch; planned as `feat/A-03-08-merge`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 8, 4 (merged number leads to the kept chart), 20 (merged); from A-03-01: criteria 34, 35 · Requirements: CLN-41 (merge part) · Decisions: OD-139
 
 Last API slice of A-03, after A-03-07: it needs every table that refers to a chart.
@@ -31,10 +31,17 @@ Estimated hand-written lines: ~2,800 (contracts ~250, database ~150, registry an
 - New estimate: ~2,990 (contracts ~280, database ~150, registry and check ~400, preview and merge ~920, tests ~1,240).
 
 ## Stopped at
-Planned.
+Built: contracts, database, API (all layers of the plan); reviewed. Web, Flutter and end-to-end: none (UI in A-03-10).
+
+## What was built
+- **Contracts** (`packages/contracts/src/patient-merge.ts`): `MergeField` (nine identity fields; `birthDate` carries its estimate flag), `MergePreviewQuery` (`other`, `keep`), `PatientMergePreview` (cards with `createdAt`, `branchName`, `readCount`; `differences[]`, `sameCount`, `fieldsFilled[]`, `doctorsJoined[]`, `familyPhone`, `expectedUpdatedAt`), `PatientMergeRequest` (`otherId`, `choices`, `expectedUpdatedAt`), `PatientMergeResult` (the summary with `mergedFileNumbers[]`); error code `patient_not_active` (Arabic message added); `excludeId` and `forMerge` on `PatientSearchRequest`. Change reported to the owner: each `birthDate` difference also carries `keepEstimated`/`otherEstimated`, so the RadioGroup can show «~» (additive; the drawing's row shows the age with «~» already).
+- **Database** (migration `20261129111926_a03_patient_merge`, expand, custom SQL; no table or column): trigger `patient_merge_guard` (a merged chart's row is never updated again, 23514 `patient_merged_read_only`; a chart becomes merged only into an active chart of its clinic, 23514 `patient_merged_into_active`), trigger `patient_merged_child_guard` on `patient_name_token`, `patient_treating_doctor`, `patient_field_value` (no new or changed row of a merged chart; deletes stay allowed for merge steps and the field purge). Invoker functions, no SECURITY DEFINER. Rollback: drop the four triggers and two functions (in the migration header). `chartForeignKeys(db)` reads the chart foreign keys from `pg_constraint`.
+- **API** (`modules/patients/merge*.ts`, `fields/field-merge.ts`): the merge step registry (name tokens dropped, doctors joined once, field values moved where the kept chart is empty, the rest deleted) and `assertMergeStepsRegistered`, run at start-up in `main.ts` after the setting check; `GET /patients/:id/merge-preview` (older chart kept by default; one `patient.chart_viewed` row per chart, no field values in it) and `POST /patients/:id/merge` (`patients.merge`, owner): one transaction, both charts locked in id order, 409 `patient_not_active` then 409 `stale`, steps, the other chart merged (it releases a previous number the kept chart takes), the kept chart takes the chosen identity, the kept phone decides the family (the left-behind contact phone becomes the second phone when there is none; a holder merged on the chosen phone hands the mark over), tokens rewritten, audit `patient.merged` (`mergedId`, `fields` taken: keys only). A merged chart's summary: `mergedInto` (visibility applied, A-03-07 security review I1), every `allowed` false (A-03-07 review N5), fields of the kept chart; the name-key backfill skips merged charts. Search: `forMerge` (403 without `patients.merge`; archived charts only on an exact file number), `excludeId`.
+- Route matrix rows: `GET /patients/:id/merge-preview` and `POST /patients/:id/merge`, owner only.
 
 ## Evidence
-- `verify` (full): <summary line>
+- Tests written first and locked: `apps/api/test/patients/merge.test.ts`, `merge-rules.test.ts`, `merge-steps.test.ts`, `packages/db/test/patient-merge.test.ts`; red for the right reason (404 routes, no trigger), then 24 + 4 green.
+- `verify` (fast, affected): <summary line>
 - Reviewer and security-reviewer findings fixed: <list>
 
 ## Notes for the next session

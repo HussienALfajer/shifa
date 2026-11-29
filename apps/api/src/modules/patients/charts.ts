@@ -148,6 +148,10 @@ export async function readerIn(
 
 /** Criterion 23: the actions this chart's state, the member and the session allow. */
 export function allowedOf(row: Pick<ChartRow, 'state'>, access: MemberAccess): PatientAllowed {
+  // A merged chart only leads to the kept one: every action false (A-03-08, contract "Merged").
+  if (row.state === 'merged') {
+    return { edit: false, archive: false, restore: false, merge: false, readLog: false };
+  }
   const writes = access.grantId === null;
   const active = row.state === 'active' && writes;
   return {
@@ -175,7 +179,7 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
     ? await tx
         .select({ id: patient.id, fileNumber: patient.fileNumber })
         .from(patient)
-        .where(and(eq(patient.id, row.mergedIntoId)))
+        .where(and(eq(patient.id, row.mergedIntoId), visibleChart(reader.viewer)))
     : [];
   return {
     id: row.id,
@@ -203,7 +207,14 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
     relation: row.relation,
     family: await familyOf(tx, row, reader.viewer),
     treatingDoctors: await treatingDoctorsOf(tx, row.id),
-    fields: await chartFieldsOf(tx, row.id, await loadFields(tx, reader.now), reader.roles),
+    // A merged chart's values moved to the kept chart (A-03-08): its fields follow that chart,
+    // when the member may see it (A-03-07 security review I1).
+    fields: await chartFieldsOf(
+      tx,
+      merged?.id ?? row.id,
+      await loadFields(tx, reader.now),
+      reader.roles,
+    ),
     allowed: allowedOf(row, reader.access),
   };
 }

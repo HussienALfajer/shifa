@@ -1,0 +1,37 @@
+// A-03 criterion 8 (A-03-08): every table that refers to a chart registers a merge step, and a
+// start-up check refuses a chart foreign key without one. The check reads the catalog
+// (`chartForeignKeys`) and compares it with the registry of the patients module.
+import { chartForeignKeys } from '@shifa/db';
+import { ownerDb, testDb } from '@shifa/db/testing';
+import { sql } from 'drizzle-orm';
+import { afterAll, describe, expect, it } from 'vitest';
+import { assertMergeStepsRegistered, MERGE_STEP_KEYS } from '../../src/modules/patients/index.ts';
+
+const db = testDb();
+
+afterAll(async () => {
+  await ownerDb().execute(sql`drop table if exists merge_probe`);
+});
+
+describe('the start-up check of chart foreign keys', () => {
+  it('finds the A-03 chart foreign keys, each with a registered step', async () => {
+    const keys = await chartForeignKeys(db);
+    expect(keys.map((k) => k.constraint).sort()).toEqual([
+      'patient_field_value_patient_fk',
+      'patient_name_token_patient_fk',
+      'patient_treating_doctor_patient_fk',
+    ]);
+    expect(() => assertMergeStepsRegistered(keys)).not.toThrow();
+    expect([...MERGE_STEP_KEYS].sort()).toEqual(keys.map((k) => k.constraint).sort());
+  });
+
+  it('refuses a table whose chart foreign key has no step, naming the constraint', async () => {
+    await ownerDb().execute(sql`create table if not exists merge_probe (
+      id uuid primary key, tenant_id uuid not null, patient_id uuid not null,
+      constraint merge_probe_patient_fk foreign key (tenant_id, patient_id)
+        references patient (tenant_id, id))`);
+    const keys = await chartForeignKeys(db);
+    expect(keys.map((k) => k.constraint)).toContain('merge_probe_patient_fk');
+    expect(() => assertMergeStepsRegistered(keys)).toThrow(/merge_probe_patient_fk/);
+  });
+});
