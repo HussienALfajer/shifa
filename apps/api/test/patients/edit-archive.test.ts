@@ -225,8 +225,9 @@ describe('archive and restore (criteria 13, 28)', () => {
     );
     expect(twice.statusCode).toBe(409);
     expect(codeOf(twice)).toBe('patient_not_archived');
+    // The writes' own rows; each answer's `patient.chart_viewed` is tested in chart-reads.test.ts.
     const events = (await patientAudit(clinic))
-      .filter((r) => r.targetId === chart.id)
+      .filter((r) => r.targetId === chart.id && r.event !== 'patient.chart_viewed')
       .map((r) => [r.event, r.data]);
     expect(events).toEqual([
       ['patient.created', {}],

@@ -1,6 +1,6 @@
 # A-03-07 "My patients only" and the chart-read audit
 
-Status: Built · Tier: T0 · Branch: `claude/exciting-albattani-a3bb50` (the cloud session's branch; planned as `feat/A-03-07-my-patients-and-read-audit`)
+Status: Built · Tier: T0 · Branch: `claude/youthful-heisenberg-3hrmz2` (cloud session branch, from `claude/exciting-albattani-a3bb50`; planned as `feat/A-03-07-my-patients-and-read-audit`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 11, 18, 19; from A-03-01: criteria 23, 25, 33, 36, 41 · Requirements: CLN-27, CLN-45, PLT-44, PLT-47 · Decisions: OD-140, OD-141, ADR-0050
 
 Sixth API slice of A-03, after A-03-06 (the read row records whether sensitive fields were included).
@@ -61,11 +61,12 @@ Each proven by a contract test in `apps/api/test/patients/my-patients.test.ts`, 
 - `20261128132312_a03_chart_read_indexes` (expand): the two partial indexes above. Non-concurrent `CREATE INDEX` on `audit_event`: the table is small before Release 1; on a large table, build them `CONCURRENTLY` by hand first. Rollback: drop both indexes (no other reader).
 
 ## Stopped at
-Built (contracts, database, API); reviews next.
+Built and reviewed (contracts, database, API); PR open. Finished in a second cloud session after the first ran out of limits.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Reviewer and security-reviewer findings fixed: <list>
+- `verify` (fast, affected; Docker in the session): all steps pass on the final tree, api tests included; CI's `verify (full)` is the merge gate. A first run timed out once in `route-matrix.test.ts`'s `beforeAll` (90 s) while the reviews ran beside it; it passed alone and on the rerun.
+- Reviewer: B1 fixed (`sensitiveIncluded: true` asserted through `GET /patients/:id/reads`); N4 fixed (a custom field search test with the setting on); N3 test renamed to what it proves (a doctor holds no `patients.archive`); N1, N2, N3, N5, N6, N7 in the backlog.
+- Security reviewer: M2 fixed (every answer carrying the summary writes `patient.chart_viewed`, writes included, tested with the stale-then-edit sequence, archive and restore); M1, L1, L2 and I3 put to the owner as [OD-147](../open-decisions.md); L3 (`recordRead` trusts its caller for `grantId`), I1 (`mergedInto` for A-03-08), I2 (weak search oracles) and I4 (non-concurrent index build, noted above) recorded in the backlog.
 
 ## Notes for the next session
 - From A-03-06 (security review, informational): every `PatientChart` answer now carries custom field values, sensitive ones included, with no `patient.chart_viewed` row yet. Derive `sensitiveIncluded` from what `chartFieldsOf` returned, and decide whether the create, edit, archive and restore answers count as reads.

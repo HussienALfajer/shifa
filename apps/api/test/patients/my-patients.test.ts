@@ -24,7 +24,6 @@ import {
   teamWorld,
 } from '../team/support.ts';
 import { recentOf, setMyPatientsOnly } from './reads-support.ts';
-import { fieldOf } from './values-support.ts';
 import {
   archive,
   type ChartBody,
@@ -41,6 +40,7 @@ import {
   registered,
   restore,
 } from './support.ts';
+import { fieldOf } from './values-support.ts';
 
 const clock = testClock();
 let world: TeamWorld;
