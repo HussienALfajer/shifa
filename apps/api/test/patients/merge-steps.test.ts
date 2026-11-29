@@ -21,7 +21,9 @@ describe('the start-up check of chart foreign keys', () => {
       'patient_name_token_patient_fk',
       'patient_treating_doctor_patient_fk',
     ]);
-    expect(() => assertMergeStepsRegistered(keys)).not.toThrow();
+    expect(() => {
+      assertMergeStepsRegistered(keys);
+    }).not.toThrow();
     expect([...MERGE_STEP_KEYS].sort()).toEqual(keys.map((k) => k.constraint).sort());
   });
 
@@ -32,6 +34,8 @@ describe('the start-up check of chart foreign keys', () => {
         references patient (tenant_id, id))`);
     const keys = await chartForeignKeys(db);
     expect(keys.map((k) => k.constraint)).toContain('merge_probe_patient_fk');
-    expect(() => assertMergeStepsRegistered(keys)).toThrow(/merge_probe_patient_fk/);
+    expect(() => {
+      assertMergeStepsRegistered(keys);
+    }).toThrow(/merge_probe_patient_fk/);
   });
 });

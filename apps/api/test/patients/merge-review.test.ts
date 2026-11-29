@@ -7,8 +7,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
-import { merged } from './merge-support.ts';
-import { chartOf, found, registered } from './support.ts';
+import { merged, previewed } from './merge-support.ts';
+import { chartOf, found, patientAudit, registered } from './support.ts';
 import { chartIn, fieldOf } from './values-support.ts';
 
 const clock = testClock();
@@ -59,6 +59,45 @@ describe('previous numbers (N1)', () => {
       const { results } = await found(world, owner, term);
       expect(results.map((r) => r.id)).toEqual([keep.id]);
     }
+  });
+});
+
+describe('audit (security review M2, L3)', () => {
+  it('the preview writes one read row per chart, without sensitive values', async () => {
+    const keep = await registered(world, reception);
+    const other = await registered(world, reception);
+    const readsOf = async () =>
+      (await patientAudit(clinic)).filter(
+        (r) => r.event === 'patient.chart_viewed' && [keep.id, other.id].includes(r.targetId ?? ''),
+      );
+    // The registrations' own answers are reads too; only the preview's rows are counted.
+    const before = new Set((await readsOf()).map((r) => r.id));
+    await previewed(world, owner, keep.id, other.id);
+    const reads = (await readsOf()).filter((r) => !before.has(r.id));
+    expect(reads.map((r) => r.targetId).sort()).toEqual([keep.id, other.id].sort());
+    expect(reads.map((r) => (r.data as { sensitiveIncluded?: boolean }).sensitiveIncluded)).toEqual(
+      [false, false],
+    );
+  });
+
+  it('the kept chart’s implicit changes are audited as an edit: second phone, fields, doctors', async () => {
+    const doctor = await activeMember(world, clinic, [{ role: 'doctor', branchId: null }]);
+    const field = await fieldOf(world.app, owner, 'text');
+    const keep = await registered(world, reception);
+    const other = await registered(world, reception, {
+      fields: { [field.key]: 'قيمة' },
+      treatingDoctorIds: [doctor.membershipId],
+    });
+    await merged(world, owner, keep.id, other.id);
+    const rows = (await patientAudit(clinic)).filter((r) => r.targetId === keep.id);
+    expect(rows.find((r) => r.event === 'patient.edited')?.data).toEqual({
+      secondPhone: true,
+      fields: [field.key],
+    });
+    expect(rows.find((r) => r.event === 'patient.doctors_changed')?.data).toEqual({
+      added: [doctor.membershipId],
+      removed: [],
+    });
   });
 });
 

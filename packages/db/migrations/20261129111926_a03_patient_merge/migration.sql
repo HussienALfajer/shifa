@@ -13,18 +13,23 @@
 -- public.patient_merge_guard(), public.patient_merged_child_guard().
 CREATE FUNCTION public.patient_merge_guard() RETURNS trigger
   LANGUAGE plpgsql
+  SET search_path = pg_catalog, public
   AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.state = 'merged' THEN
     RAISE EXCEPTION 'a merged chart is read-only'
       USING ERRCODE = '23514', CONSTRAINT = 'patient_merged_read_only';
   END IF;
-  IF NEW.state = 'merged' AND NOT EXISTS (
-    SELECT 1 FROM "patient" p
+  IF NEW.state = 'merged' THEN
+    -- FOR SHARE: a concurrent merge of the target waits, so two charts never merge into each
+    -- other (security review L1).
+    PERFORM 1 FROM public.patient p
      WHERE p.tenant_id = NEW.tenant_id AND p.id = NEW.merged_into_id AND p.state = 'active'
-  ) THEN
-    RAISE EXCEPTION 'a chart is merged into an active chart only'
-      USING ERRCODE = '23514', CONSTRAINT = 'patient_merged_into_active';
+       FOR SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'a chart is merged into an active chart only'
+        USING ERRCODE = '23514', CONSTRAINT = 'patient_merged_into_active';
+    END IF;
   END IF;
   RETURN NEW;
 END $$;
@@ -36,12 +41,16 @@ CREATE TRIGGER patient_merge_guard BEFORE INSERT OR UPDATE ON "patient"
 --> statement-breakpoint
 CREATE FUNCTION public.patient_merged_child_guard() RETURNS trigger
   LANGUAGE plpgsql
+  SET search_path = pg_catalog, public
   AS $$
+DECLARE
+  chart_state text;
 BEGIN
-  IF EXISTS (
-    SELECT 1 FROM "patient" p
-     WHERE p.tenant_id = NEW.tenant_id AND p.id = NEW.patient_id AND p.state = 'merged'
-  ) THEN
+  -- FOR SHARE: a merge of this chart in progress is waited for, then its state is seen.
+  SELECT p.state INTO chart_state FROM public.patient p
+   WHERE p.tenant_id = NEW.tenant_id AND p.id = NEW.patient_id
+     FOR SHARE;
+  IF chart_state = 'merged' THEN
     RAISE EXCEPTION 'a merged chart is read-only'
       USING ERRCODE = '23514', CONSTRAINT = 'patient_merged_read_only';
   END IF;

@@ -33,7 +33,7 @@ import {
   readerIn,
   staleError,
 } from './charts.ts';
-import { treatingDoctorsOf } from './doctors.ts';
+import { doctorRows, treatingDoctorsOf } from './doctors.ts';
 import { relationOn } from './family.ts';
 import { fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
@@ -128,6 +128,13 @@ export class PatientMergeService {
       const { identity, taken } = mergedIdentity(keep, other, input.choices);
       const latest = keep.updatedAt > other.updatedAt ? keep.updatedAt : other.updatedAt;
       const at = nextStamp(reader.now, latest);
+      // What the steps change on the kept chart, audited as an edit would be (security review M2).
+      const filled = await fieldsFilledBy(tx, keep.id, other.id, await loadFields(tx, reader.now));
+      const keptDoctors = new Set((await treatingDoctorsOf(tx, keep.id)).map((d) => d.memberId));
+      const joined = (await treatingDoctorsOf(tx, other.id))
+        .map((d) => d.memberId)
+        .filter((id) => !keptDoctors.has(id))
+        .sort();
       await runMergeSteps(tx, { tenantId: scope.tenantId, keepId: keep.id, otherId: other.id });
       // A previous number is unique in the clinic. When the kept chart takes the other's, the two
       // swap while both are active, so the number left behind stays on the merged row and keeps
@@ -172,6 +179,23 @@ export class PatientMergeService {
         mergedId: other.id,
         fields: taken,
       });
+      // The kept chart's changes the owner did not choose field by field: the second phone filled,
+      // the relation decided by the phone, custom fields filled (keys only), doctors joined.
+      const implicit: Record<string, true> = {
+        ...(row.secondPhone !== keep.secondPhone && !taken.includes('secondPhone')
+          ? { secondPhone: true }
+          : {}),
+        ...(row.relation !== keep.relation ? { relation: true } : {}),
+      };
+      if (Object.keys(implicit).length > 0 || filled.length > 0) {
+        await audit(tx, scope, 'patient.edited', keep.id, requestId, {
+          ...implicit,
+          ...(filled.length > 0 ? { fields: filled.map((f) => f.key) } : {}),
+        });
+      }
+      for (const part of doctorRows({ added: joined, removed: [] })) {
+        await audit(tx, scope, 'patient.doctors_changed', keep.id, requestId, { ...part });
+      }
       return this.#result(tx, scope, row, reader, requestId);
     });
   }
