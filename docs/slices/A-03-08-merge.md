@@ -41,8 +41,11 @@ Built: contracts, database, API (all layers of the plan); reviewed. Web, Flutter
 
 ## Evidence
 - Tests written first and locked: `apps/api/test/patients/merge.test.ts`, `merge-rules.test.ts`, `merge-steps.test.ts`, `packages/db/test/patient-merge.test.ts`; red for the right reason (404 routes, no trigger), then 24 + 4 green.
-- `verify` (fast, affected): <summary line>
-- Reviewer and security-reviewer findings fixed: <list>
+- Review tests (not locked): `apps/api/test/patients/merge-review.test.ts` (7 cases: B1, N1, N2, N4, N8, M2, L3). All merge tests: API 31 passed, database 4 passed.
+- Locked-test changes, none to an assertion: `patient-merge.test.ts` error helper's type gained `constraint` (owner's approval in the session, file unlocked for that one line and locked again); Biome's import sort in `merge-rules.test.ts` and ESLint's `--fix` braces in `merge-steps.test.ts` (formatter and lint autofix only).
+- `verify` (fast, affected; Docker in the session): <summary line>
+- Reviewer: B1 fixed (a merged chart's summary shows no custom field values; they were the kept chart's, read without a row on it); N1 fixed (a taken previous number swaps, both still find the kept chart); N2 fixed (the second phone is never the contact phone); N4 fixed (`mergedInto` follows the chain); N6 fixed (the merge guard also checks inserts); N8 tests added; N3, N5, N7, N9 in the backlog.
+- Security reviewer: M1 fixed (as B1; the merged chart's own read history in the backlog); M2 fixed (the kept chart's implicit changes are audited as an edit: `patient.edited` with `secondPhone`, `relation` and the filled field keys, `patient.doctors_changed` with the joined doctors); L1 fixed (both triggers lock the chart they check `FOR SHARE`); L2 fixed (`search_path` pinned, `public.patient`); L3 partly (the preview's read rows tested; support and override paths in the backlog); I1–I4 in the backlog.
 
 ## Notes for the next session
 - From A-03-03: `patient_name_token_patient_fk` is a chart foreign key: register its merge step (the merged chart's tokens are deleted; the kept chart's are rewritten with `writeNameKey` when the chosen name parts change). Search already answers a merged chart's file or previous number with the kept chart and `mergedFileNumber`; add `excludeId` and `forMerge` to `PatientSearchRequest`.
