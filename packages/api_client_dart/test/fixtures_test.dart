@@ -78,6 +78,8 @@ final _decoders = <String, Object Function(_Json)>{
   'ChartReadPage': (json) => ChartReadPage.fromJson(json).toJson(),
   'RecentPatients': (json) => RecentPatients.fromJson(json).toJson(),
   'MyPatientsImpact': (json) => MyPatientsImpact.fromJson(json).toJson(),
+  // A-03-08: the merge preview.
+  'PatientMergePreview': (json) => PatientMergePreview.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

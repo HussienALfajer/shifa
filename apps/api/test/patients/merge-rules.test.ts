@@ -7,7 +7,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
-import { mergeOf, merged, previewed, previewOf, statusAndCode } from './merge-support.ts';
+import { merged, mergeOf, previewed, previewOf, statusAndCode } from './merge-support.ts';
 import { archive, chartOf, edit, found, registered, search } from './support.ts';
 import { chartIn } from './values-support.ts';
 

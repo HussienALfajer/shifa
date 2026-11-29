@@ -18,7 +18,8 @@ const db = testDb();
 const [PHONE = '+963930000001'] = syntheticPhones(2026_12_08, 1);
 const scope = (tenantId: string) => ({ tenantId, userId: ACTOR });
 const cause = (err: unknown) =>
-  (err as { cause?: { code?: string; constraint?: string } }).cause ?? (err as { code?: string });
+  (err as { cause?: { code?: string; constraint?: string } }).cause ??
+  (err as { code?: string; constraint?: string });
 
 const chart = (tenantId: string, id: string, fileNumber: number) => ({
   tenantId,

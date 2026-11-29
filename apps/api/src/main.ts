@@ -15,12 +15,12 @@ import {
   EntitlementCatalogue,
   PRODUCTION_ENTITLEMENTS,
 } from './modules/entitlements/index.ts';
+import { assertMergeStepsRegistered } from './modules/patients/index.ts';
 import {
   assertSettingKeysKnown,
   PRODUCTION_SETTINGS,
   SettingCatalogue,
 } from './modules/settings/index.ts';
-import { assertMergeStepsRegistered } from './modules/patients/index.ts';
 import { describeError, errorClass } from './platform/errors.ts';
 import { createLogger } from './platform/logging.ts';
 import { flushErrors, reportError } from './telemetry/errors.ts';

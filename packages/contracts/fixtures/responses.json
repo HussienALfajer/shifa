@@ -1711,6 +1711,16 @@
       }
     },
     {
+      "name": "a merge of an archived chart, refused",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "patient_not_active",
+          "message": "An archived or merged chart cannot be merged"
+        }
+      }
+    },
+    {
       "name": "a possible duplicate refused, with its candidate",
       "schema": "ErrorEnvelope",
       "body": {
