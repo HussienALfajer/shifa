@@ -5,7 +5,8 @@
 // - a similar full name with a birth year within 2 years: every typed word (two or more) a whole
 //   word of the chart's name, in any part and order, by intersecting equality scans of the name
 //   token index (A-03-03, ADR-0052; texteq is leakproof, OD-42).
-// Merged charts are never candidates; archived ones are, marked by their state. Names, phones and
+// Merged charts are never candidates; archived ones are, marked by their state; one hidden from the
+// member by "my patients only" shows its file number only (A-03-07). Names, phones and
 // dates stay in the query parameters: nothing here is logged or audited but chart ids.
 import {
   type DuplicateCandidate,
@@ -21,6 +22,7 @@ import { and, asc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
 import { ApiError } from '../../platform/errors.ts';
 import { birthOf } from './birth.ts';
 import { type ChartRow, cardOf } from './cards.ts';
+import { type Viewer, visibleIds } from './visibility.ts';
 
 /** Candidates answered at most. */
 export const MAX_CANDIDATES = 5;
@@ -147,24 +149,50 @@ export async function findCandidates(tx: Tx, q: DuplicateQuery): Promise<Candida
   return found.slice(0, MAX_CANDIDATES);
 }
 
-/** A candidate as the answer shows it (the hidden shape comes with A-03-07). */
-export function candidateView(c: Candidate): DuplicateCandidate {
-  return { visible: true, fileNumber: c.row.fileNumber, reason: c.reason, card: cardOf(c.row) };
+/**
+ * The candidates as `viewer` is shown them (criterion 11, A-03-07): a chart they may see with its
+ * card; one hidden by "my patients only" with its file number only, no id, no card.
+ */
+export async function candidateViews(
+  tx: Tx,
+  candidates: readonly Candidate[],
+  viewer: Viewer,
+): Promise<DuplicateCandidate[]> {
+  const visible = await visibleIds(
+    tx,
+    viewer,
+    candidates.map((c) => c.row.id),
+  );
+  return candidates.map((c) =>
+    visible.has(c.row.id)
+      ? { visible: true, fileNumber: c.row.fileNumber, reason: c.reason, card: cardOf(c.row) }
+      : { visible: false, fileNumber: c.row.fileNumber, reason: c.reason, card: null },
+  );
 }
 
 /**
- * The server's re-check of a save (criteria 7, 27): any candidate not in `acknowledged` answers
- * 409 `possible_duplicate` with every candidate; else the ids registered anyway (maybe none).
+ * The server's re-check of a save (criteria 7, 11, 27): any candidate `viewer` may see that is not
+ * in `acknowledged` answers 409 `possible_duplicate` with every candidate as they see them. A
+ * hidden candidate has no id to send: it counts as acknowledged once the member acknowledged at
+ * all (`acknowledged` sent, the screen's «تحققت» ticked). Else the ids registered anyway (every
+ * candidate, hidden ones too: audit data, never answered).
  */
 export async function acknowledgedCandidates(
   tx: Tx,
   q: DuplicateQuery,
   acknowledged: readonly string[] | undefined,
+  viewer: Viewer,
 ): Promise<string[]> {
   const candidates = await findCandidates(tx, q);
+  const visible = await visibleIds(
+    tx,
+    viewer,
+    candidates.map((c) => c.row.id),
+  );
   const ok = new Set(acknowledged ?? []);
-  if (candidates.some((c) => !ok.has(c.row.id))) {
-    throw ApiError.possibleDuplicate(candidates.map(candidateView));
-  }
+  const open = candidates.some((c) =>
+    visible.has(c.row.id) ? !ok.has(c.row.id) : acknowledged === undefined,
+  );
+  if (open) throw ApiError.possibleDuplicate(await candidateViews(tx, candidates, viewer));
   return candidates.map((c) => c.row.id);
 }

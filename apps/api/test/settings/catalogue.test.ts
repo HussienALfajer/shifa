@@ -27,7 +27,16 @@ describe('setting catalogue', () => {
   it('declares session.idle_minutes (organization; 15, 30, 60; default 30; lockable)', () => {
     expect(IDLE_MINUTES_KEY).toBe('session.idle_minutes');
     const catalogue = new SettingCatalogue(PRODUCTION_SETTINGS);
-    expect(catalogue.definitions().map((d) => d.key)).toEqual(['session.idle_minutes']);
+    expect(catalogue.definitions().map((d) => d.key)).toEqual([
+      'session.idle_minutes',
+      // A-03-07 (spec A-03 criterion 11): boolean, default off, organization, lockable.
+      'patients.my_patients_only',
+    ]);
+    expect(catalogue.get('patients.my_patients_only')).toMatchObject({
+      defaultValue: false,
+      overridableBy: ['organization'],
+      lockable: true,
+    });
     const idle = catalogue.get('session.idle_minutes');
     expect(idle).toMatchObject({
       defaultValue: 30,

@@ -74,6 +74,10 @@ final _decoders = <String, Object Function(_Json)>{
   'PatientFieldDefinitions': (json) =>
       PatientFieldDefinitions.fromJson(json).toJson(),
   'PatientFormFields': (json) => PatientFormFields.fromJson(json).toJson(),
+  // A-03-07: the chart read log, the recent list, "my patients only" impact.
+  'ChartReadPage': (json) => ChartReadPage.fromJson(json).toJson(),
+  'RecentPatients': (json) => RecentPatients.fromJson(json).toJson(),
+  'MyPatientsImpact': (json) => MyPatientsImpact.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

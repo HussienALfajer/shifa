@@ -2,7 +2,8 @@
 // chart (the id is the client's, so a retry or A-05's offline registration needs no new id),
 // gets the clinic's next file number, opens and edits it; the owner archives and restores it.
 // A-03-03 adds search; A-03-04 the relation, the family and treating doctors (their own routes in
-// patient-links.ts). Later A-03 slices add custom fields and the read audit.
+// patient-links.ts); A-03-06 custom fields; A-03-07 `allowed`, "my patients only" and the read
+// audit (its routes in patient-reads.ts).
 // Privacy (spec, "Money, abuse and privacy"): names, phones, dates of birth and previous numbers
 // travel in bodies only; paths carry chart ids.
 import { z } from 'zod';
@@ -37,6 +38,22 @@ export {
 export const PatientBranch = z
   .object({ id: z.uuid(), name: z.string() })
   .meta({ id: 'PatientBranch' });
+
+/**
+ * What this member may do with this chart now (A-03-07; criterion 23): from their effective
+ * permissions, the chart's state and the session (a support session reads: only `readLog`). The
+ * server still enforces each.
+ */
+export const PatientAllowed = z
+  .object({
+    edit: z.boolean(),
+    archive: z.boolean(),
+    restore: z.boolean(),
+    merge: z.boolean(),
+    readLog: z.boolean(),
+  })
+  .meta({ id: 'PatientAllowed' });
+export type PatientAllowed = z.infer<typeof PatientAllowed>;
 
 /** The chart a merged chart leads to (A-03-08). */
 export const PatientMergedInto = z
@@ -88,6 +105,8 @@ export const PatientChart = z
      * and order, empty ones with `value: null`. Only the summary carries values; a card never.
      */
     fields: z.array(PatientChartField),
+    /** A-03-07 (criterion 23): the buttons and menu items to show. */
+    allowed: PatientAllowed,
   })
   .meta({ id: 'PatientChart' });
 export type PatientChart = z.infer<typeof PatientChart>;
@@ -170,12 +189,20 @@ export const PatientStateChangeRequest = z
   .meta({ id: 'PatientStateChangeRequest' });
 export type PatientStateChangeRequest = z.infer<typeof PatientStateChangeRequest>;
 
-/** The page line and the first-patient state (criterion 22). Visibility comes with A-03-07. */
+/**
+ * The page line and the first-patient state (criterion 22): the charts this member may see
+ * ("my patients only" applied, A-03-07).
+ */
 export const PatientCount = z
   .object({
     active: z.int().min(0),
     /** 0 for a member who may not archive (only the owner sees archived charts). */
     archived: z.int().min(0),
+    /**
+     * A-03-07 (criteria 11, 22): this member is limited by `patients.my_patients_only` now (a
+     * doctor who is not an owner, with the setting on) → «تظهر لك ملفات مرضاك فقط».
+     */
+    limitedToMyPatients: z.boolean(),
   })
   .meta({ id: 'PatientCount' });
 export type PatientCount = z.infer<typeof PatientCount>;
@@ -244,9 +271,16 @@ export const PatientSearchResult = z
   .meta({ id: 'PatientSearchResult' });
 export type PatientSearchResult = z.infer<typeof PatientSearchResult>;
 
-/** At most 20 results, best first; `truncated` when more charts matched (criterion 21). */
+/**
+ * At most 20 results, best first; `truncated` when more charts matched (criterion 21);
+ * `limitedToMyPatients` as in the count (A-03-07).
+ */
 export const PatientSearchResults = z
-  .object({ results: z.array(PatientSearchResult).max(20), truncated: z.boolean() })
+  .object({
+    results: z.array(PatientSearchResult).max(20),
+    truncated: z.boolean(),
+    limitedToMyPatients: z.boolean(),
+  })
   .meta({ id: 'PatientSearchResults' });
 export type PatientSearchResults = z.infer<typeof PatientSearchResults>;
 
@@ -285,8 +319,9 @@ export const patientsGet = defineContract({
   operationId: 'patientsGet',
   method: 'GET',
   path: '/patients/:id',
-  summary: 'A chart’s summary (identity part)',
+  summary: 'A chart’s summary; writes one patient.chart_viewed audit row',
   request: { params: PatientIdParams },
+  // 404 `not_found`: no such chart, another clinic's, or hidden by "my patients only" (A-03-07).
   responses: { 200: PatientChart, 404: ErrorEnvelope },
 });
 

@@ -40,6 +40,7 @@ const sessionView = {
   tenantId: null,
   branchId: null,
   roles: [],
+  permissions: [],
   idleMinutes: 15,
   idleExpiresAt: NOW,
   absoluteExpiresAt: NOW,

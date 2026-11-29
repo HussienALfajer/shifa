@@ -1,25 +1,26 @@
-// Charts (spec A-03 criteria 1–3, 7, 9, 10, 12, 13, 16, 17, 20, 22, 27–29, 32; slices A-03-02,
-// A-03-04, A-03-06). Every call runs in the scope the guard checked (TenantDb) and writes its
-// audit row in the same transaction. Audit data holds no name, phone, date, previous number or
+// Chart writes (spec A-03 criteria 1–3, 7, 9–11, 13, 16–18, 20, 27–29, 32; slices A-03-02,
+// A-03-04, A-03-06, A-03-07). Every call runs in the scope the guard checked (TenantDb) and writes
+// its audit row in the same transaction. Audit data holds no name, phone, date, previous number or
 // field value: a chart's id, an edit's changed keys and custom field keys, the candidate ids of a
-// chart registered anyway, the member ids of a doctor change. No read audit yet:
-// `GET /patients/:id` gains its `patient.chart_viewed` row in A-03-07, before any screen reads a
-// chart (A-03-09). Every save that sets a name part rewrites the chart's name key and tokens in
-// the same transaction (A-03-03, ADR-0052). A save that sets the phone decides the relation under
-// a lock on that phone (family.ts); a save that sets a name, the phone or the birth re-checks
-// duplicates (duplicates.ts); treating doctors are set in doctors.ts; custom field values in
-// fields/field-values.ts, after the purge of expired fields. Every answer shows the fields the
-// member's roles (in the scope) may view.
+// chart registered anyway, the member ids of a doctor change. "My patients only" applies to every
+// chart loaded (404 for a hidden one, A-03-07); an answer carrying a chart with no audit row of
+// its own (an edit that changed nothing, a replayed registration) writes `patient.chart_viewed`
+// (criterion 18; reads.ts). Every save that sets a name part rewrites the chart's name key and
+// tokens in the same transaction (A-03-03, ADR-0052). A save that sets the phone decides the
+// relation under a lock on that phone (family.ts); a save that sets a name, the phone or the
+// birth re-checks duplicates (duplicates.ts); treating doctors are set in doctors.ts; custom field
+// values in fields/field-values.ts, after the purge of expired fields. Every answer shows the
+// fields the member's roles (in the scope) may view. The count and the summary are read in
+// reads.service.ts.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreatePatientRequest,
   cleanPatientNamePart,
   type PatientChart,
-  type PatientCount,
   type UpdatePatientRequest,
 } from '@shifa/contracts';
 import { patient, type Tx } from '@shifa/db';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
@@ -41,8 +42,10 @@ import {
   type ChartRow,
   chartView,
   findChart,
+  type MemberAccess,
   nextStamp,
   PREVIOUS_NUMBER_KEY,
+  readerIn,
   registeringBranch,
   requestHash,
   staleError,
@@ -55,6 +58,8 @@ import { relationOn, restoredRelation } from './family.ts';
 import { loadFields, purgeExpired } from './fields/field-store.ts';
 import { planFieldValues, writeFieldValues } from './fields/field-values.ts';
 import { namesChanged, writeNameKey } from './name-keys.ts';
+import { chartViewRow, writeChartView } from './reads.ts';
+import { SEES_ALL } from './visibility.ts';
 
 /**
  * The fields whose change re-checks duplicates (criterion 7; contract row "Edit": the ids are sent
@@ -99,43 +104,34 @@ export class PatientsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  /** Active and archived charts (criterion 22); `archived` only for those who may archive. */
-  count(scope: RequestScope, withArchived: boolean): Promise<PatientCount> {
-    return this.tenants.run(scope, async (tx) => {
-      const rows = await tx
-        .select({ state: patient.state, count: sql<number>`count(*)::int` })
-        .from(patient)
-        .groupBy(patient.state);
-      const of = (state: ChartRow['state']) => rows.find((r) => r.state === state)?.count ?? 0;
-      return { active: of('active'), archived: withArchived ? of('archived') : 0 };
-    });
-  }
-
   /**
    * Criteria 1–3, 7, 9, 10, 16, 17: the chart with the clinic's next file number, its relation on
    * the phone, its treating doctors (a doctor who registers is added) and its custom field values.
-   * The same id and body again returns the stored chart and takes no number; another body with that
-   * id answers 409.
+   * The same id and body again returns the stored chart and takes no number (and is a read: one
+   * `patient.chart_viewed` row); another body with that id answers 409; a stored chart the member
+   * no longer sees answers 404 (criterion 11).
    */
   async create(
     scope: RequestScope,
-    roles: readonly string[],
+    access: MemberAccess,
     input: CreatePatientRequest,
     requestId: string,
   ): Promise<PatientChart> {
+    const { roles } = access;
     const contactPhone = phoneAt(input.contactPhone, 'body.contactPhone');
     const secondPhone = optionalPhone(input.secondPhone, 'body.secondPhone') ?? null;
     const birth = birthOf(input, damascusToday(this.clock));
     if (!birth) throw new RequestValidationError([{ path: 'body.birthDate', code: 'custom' }]);
     const hash = requestHash(input);
-    const reader = this.#reader(roles);
+    const now = this.clock.now();
     // Only the member who registered it replays (security review M1): the hash covers `fields`, so
     // another member's guesses would learn values they may not view.
-    const replay = (tx: Tx, row: ChartRow) => {
+    const replay = async (tx: Tx, row: ChartRow, reader: ChartReader) => {
       if (row.createdBy !== scope.userId || row.createHash !== hash) {
         throw new ApiError(409, 'patient_id_taken');
       }
-      return chartView(tx, row, reader);
+      if (!(await findChart(tx, row.id, reader.viewer))) throw new NotFoundException();
+      return this.#read(tx, scope, row, reader, requestId);
     };
     const identity = {
       id: input.id,
@@ -147,10 +143,12 @@ export class PatientsService {
     };
     try {
       return await this.tenants.run(scope, async (tx) => {
-        const existing = await findChart(tx, input.id);
-        if (existing) return replay(tx, existing);
-        await purgeExpired(tx, scope.tenantId, reader.now, requestId);
-        const fields = await loadFields(tx, reader.now);
+        const reader = await readerIn(tx, scope, access, now);
+        // Any chart with this id, seen or not: the id is taken either way.
+        const existing = await findChart(tx, input.id, SEES_ALL);
+        if (existing) return replay(tx, existing, reader);
+        await purgeExpired(tx, scope.tenantId, now, requestId);
+        const fields = await loadFields(tx, now);
         const values = await planFieldValues(tx, roles, null, fields, input.fields);
         const relation = await relationOn(tx, scope.tenantId, contactPhone, input.id, {
           requested: input.relation,
@@ -160,9 +158,10 @@ export class PatientsService {
           tx,
           savedQuery(identity),
           input.acknowledgedCandidateIds,
+          reader.viewer,
         );
         const fileNumber = await takeFileNumber(tx, scope.tenantId);
-        const at = nextStamp(reader.now);
+        const at = nextStamp(now);
         const [row] = await tx
           .insert(patient)
           .values({
@@ -198,54 +197,48 @@ export class PatientsService {
             candidateIds: anyway,
           });
         }
-        return chartView(tx, row, reader);
+        // A doctor who registers is on the list (criterion 10), so they see what they saved.
+        return this.#read(tx, scope, row, reader, requestId);
       });
     } catch (err) {
       if (violates(err, PREVIOUS_NUMBER_KEY)) throw previousTaken();
       // A save of the same id at the same moment won: answer as a replay of it.
       if (violates(err, CHART_KEY)) {
         return this.tenants.run(scope, async (tx) => {
-          const row = await findChart(tx, input.id);
+          const row = await findChart(tx, input.id, SEES_ALL);
           if (!row) throw err;
-          return replay(tx, row);
+          return replay(tx, row, await readerIn(tx, scope, access, now));
         });
       }
       throw err;
     }
   }
 
-  /** Criterion 12: the summary (A-03-07 adds the read audit). */
-  get(scope: RequestScope, roles: readonly string[], id: string): Promise<PatientChart> {
-    return this.tenants.run(scope, async (tx) => {
-      const row = await findChart(tx, id);
-      if (!row) throw new NotFoundException();
-      return chartView(tx, row, this.#reader(roles));
-    });
-  }
-
   /**
    * Criteria 7, 9, 10, 12, 16, 17, 28: the fields given, with the registration's checks; 409 on a
    * stale save. A new phone moves the chart to that family; `treatingDoctorIds` replaces the list;
-   * custom field keys sent are written, `null` clears.
+   * custom field keys sent are written, `null` clears. An edit that changes nothing is a read.
    */
   async update(
     scope: RequestScope,
-    roles: readonly string[],
+    access: MemberAccess,
     id: string,
     input: UpdatePatientRequest,
     requestId: string,
   ): Promise<PatientChart> {
+    const { roles } = access;
     const next = editOf(input);
     const birth = birthOf(input, damascusToday(this.clock));
     if (birth)
       Object.assign(next, { birthDate: birth.birthDate, birthDateEstimated: birth.estimated });
-    const reader = this.#reader(roles);
+    const now = this.clock.now();
     try {
       return await this.tenants.run(scope, async (tx) => {
-        const current = await this.#writable(tx, id, input.expectedUpdatedAt);
-        const at = nextStamp(reader.now, current.updatedAt);
-        await purgeExpired(tx, scope.tenantId, reader.now, requestId);
-        const fields = input.fields === undefined ? [] : await loadFields(tx, reader.now);
+        const reader = await readerIn(tx, scope, access, now);
+        const current = await this.#writable(tx, reader, id, input.expectedUpdatedAt);
+        const at = nextStamp(now, current.updatedAt);
+        await purgeExpired(tx, scope.tenantId, now, requestId);
+        const fields = input.fields === undefined ? [] : await loadFields(tx, now);
         const values = input.fields && (await planFieldValues(tx, roles, id, fields, input.fields));
         const phone = next.contactPhone ?? current.contactPhone;
         const moved = phone !== current.contactPhone;
@@ -268,6 +261,7 @@ export class PatientsService {
               tx,
               savedQuery({ ...current, ...next, id }),
               input.acknowledgedCandidateIds,
+              reader.viewer,
             )
           : [];
         const writer = { tenantId: scope.tenantId, userId: scope.userId, at };
@@ -278,7 +272,7 @@ export class PatientsService {
             : await setTreatingDoctors(tx, scope, id, input.treatingDoctorIds);
         const doctorsChanged = doctors.added.length + doctors.removed.length > 0;
         if (changed.length === 0 && written.length === 0 && !doctorsChanged) {
-          return chartView(tx, current, reader);
+          return this.#read(tx, scope, current, reader, requestId);
         }
         const [row] = await tx
           .update(patient)
@@ -302,7 +296,7 @@ export class PatientsService {
         for (const part of doctorRows(doctors)) {
           await audit(tx, scope, 'patient.doctors_changed', id, requestId, { ...part });
         }
-        return chartView(tx, row, reader);
+        return this.#read(tx, scope, row, reader, requestId);
       });
     } catch (err) {
       if (violates(err, PREVIOUS_NUMBER_KEY)) throw previousTaken();
@@ -313,14 +307,14 @@ export class PatientsService {
   /** Criteria 13, 28: the owner archives an active chart; it is never deleted. */
   archive(
     scope: RequestScope,
-    roles: readonly string[],
+    access: MemberAccess,
     id: string,
     expectedUpdatedAt: string,
     requestId: string,
   ): Promise<PatientChart> {
     return this.tenants.run(scope, async (tx) => {
-      const current = await this.#writable(tx, id, expectedUpdatedAt);
-      const reader = this.#reader(roles);
+      const reader = await readerIn(tx, scope, access, this.clock.now());
+      const current = await this.#writable(tx, reader, id, expectedUpdatedAt);
       const at = nextStamp(reader.now, current.updatedAt);
       const [row] = await tx
         .update(patient)
@@ -335,26 +329,26 @@ export class PatientsService {
         .returning();
       if (!row) throw new NotFoundException();
       await audit(tx, scope, 'patient.archived', id, requestId);
-      return chartView(tx, row, reader);
+      return this.#read(tx, scope, row, reader, requestId);
     });
   }
 
   /** Criterion 13: the owner restores an archived chart. */
   restore(
     scope: RequestScope,
-    roles: readonly string[],
+    access: MemberAccess,
     id: string,
     expectedUpdatedAt: string,
     requestId: string,
   ): Promise<PatientChart> {
     return this.tenants.run(scope, async (tx) => {
-      const current = await findChart(tx, id, { lock: true });
+      const reader = await readerIn(tx, scope, access, this.clock.now());
+      const current = await findChart(tx, id, reader.viewer, { lock: true });
       if (!current) throw new NotFoundException();
       if (current.state !== 'archived') throw new ApiError(409, 'patient_not_archived');
       if (Date.parse(expectedUpdatedAt) !== current.updatedAt.getTime()) {
         throw await staleError(tx, current);
       }
-      const reader = this.#reader(roles);
       const relation = await restoredRelation(tx, scope.tenantId, current);
       const [row] = await tx
         .update(patient)
@@ -377,18 +371,37 @@ export class PatientsService {
         requestId,
         relation === current.relation ? {} : { relation: true },
       );
-      return chartView(tx, row, reader);
+      return this.#read(tx, scope, row, reader, requestId);
     });
   }
 
-  /** The reader of this request's answers: the member's roles and the clock's now. */
-  #reader(roles: readonly string[]): ChartReader {
-    return { roles, now: this.clock.now() };
+  /**
+   * Every answer that carries the chart's summary (criterion 18; security review M2): the summary
+   * and one `patient.chart_viewed` row, beside the write's own audit row if any.
+   */
+  async #read(
+    tx: Tx,
+    scope: RequestScope,
+    row: ChartRow,
+    reader: ChartReader,
+    requestId: string,
+  ): Promise<PatientChart> {
+    const view = await chartView(tx, row, reader);
+    await writeChartView(tx, scope, chartViewRow(view, scope, reader.access, requestId));
+    return view;
   }
 
-  /** The chart, locked: active, and unchanged since `expectedUpdatedAt` (else 409). */
-  async #writable(tx: Tx, id: string, expectedUpdatedAt: string): Promise<ChartRow> {
-    const current = await findChart(tx, id, { lock: true });
+  /**
+   * The chart, locked: one the member may see (else 404, before any other check), active, and
+   * unchanged since `expectedUpdatedAt` (else 409).
+   */
+  async #writable(
+    tx: Tx,
+    reader: ChartReader,
+    id: string,
+    expectedUpdatedAt: string,
+  ): Promise<ChartRow> {
+    const current = await findChart(tx, id, reader.viewer, { lock: true });
     if (!current) throw new NotFoundException();
     if (current.state === 'merged') throw new ApiError(409, 'patient_merged');
     if (current.state === 'archived') throw new ApiError(409, 'patient_archived');

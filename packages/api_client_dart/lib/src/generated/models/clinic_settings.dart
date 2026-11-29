@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'idle_minutes.dart';
+import 'my_patients_only_setting.dart';
 import 'setting_source.dart';
 
 part 'clinic_settings.g.dart';
@@ -14,6 +15,7 @@ class ClinicSettings {
   const ClinicSettings({
     required this.idleMinutes,
     required this.locked,
+    required this.myPatientsOnly,
     required this.source,
   });
 
@@ -22,6 +24,7 @@ class ClinicSettings {
 
   final IdleMinutes idleMinutes;
   final bool locked;
+  final MyPatientsOnlySetting myPatientsOnly;
   final SettingSource source;
 
   Map<String, Object?> toJson() => _$ClinicSettingsToJson(this);

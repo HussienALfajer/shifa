@@ -9,12 +9,16 @@ part of 'update_clinic_settings_request.dart';
 UpdateClinicSettingsRequest _$UpdateClinicSettingsRequestFromJson(
   Map<String, dynamic> json,
 ) => UpdateClinicSettingsRequest(
-  idleMinutes: $enumDecode(_$IdleMinutesEnumMap, json['idleMinutes']),
+  idleMinutes: $enumDecodeNullable(_$IdleMinutesEnumMap, json['idleMinutes']),
+  myPatientsOnly: json['myPatientsOnly'] as bool?,
 );
 
 Map<String, dynamic> _$UpdateClinicSettingsRequestToJson(
   UpdateClinicSettingsRequest instance,
-) => <String, dynamic>{'idleMinutes': instance.idleMinutes};
+) => <String, dynamic>{
+  'idleMinutes': ?instance.idleMinutes,
+  'myPatientsOnly': ?instance.myPatientsOnly,
+};
 
 const _$IdleMinutesEnumMap = {
   IdleMinutes.value15: 15,

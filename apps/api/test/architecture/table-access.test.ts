@@ -119,7 +119,9 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     membership:
       'read: the summary names who registered, last saved and archived the chart (A-03 criterion 32); treating doctors are doctor members, active or not (A-03 criterion 10)',
     roleAssignment:
-      'read: only members holding the doctor role are treating doctors, and a doctor who registers a chart is added (A-03 criterion 10)',
+      'read: only members holding the doctor role are treating doctors, and a doctor who registers a chart is added (A-03 criterion 10); the impact of "my patients only" counts doctors who are owners (A-03 criterion 41)',
+    supportAccessGrant:
+      'read: the chart read log names the super admin of a support session’s opening (A-03 criterion 19)',
   },
   places: {
     branch:

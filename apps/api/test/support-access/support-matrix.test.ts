@@ -81,6 +81,8 @@ beforeAll(async () => {
   });
   const chartId = chart.json<{ id?: string }>().id ?? ANY_ID;
   samples.set('GET /patients/:id', `/patients/${chartId}`);
+  // A-03-07: the chart's read log, as the owner reads it.
+  samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
 });
 
 afterAll(async () => {

@@ -37,12 +37,27 @@ export interface SettingDefinition {
 /** The clinic's idle sign-out (A-01a criterion 9, OD-77), the first key (criterion 10). */
 export const IDLE_MINUTES_KEY = 'session.idle_minutes';
 
+/**
+ * "My patients only" (spec A-03 criterion 11, OD-140; slice A-03-07): a doctor who is not an
+ * owner sees only the charts listing them.
+ */
+export const MY_PATIENTS_ONLY_KEY = 'patients.my_patients_only';
+
 export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
   {
     key: IDLE_MINUTES_KEY,
     description: 'automatic sign-out after this many idle minutes (15, 30 or 60)',
     schema: IdleMinutes,
     defaultValue: 30,
+    overridableBy: ['organization'],
+    lockable: true,
+    sensitivity: 'normal',
+  },
+  {
+    key: MY_PATIENTS_ONLY_KEY,
+    description: 'doctors who are not owners see only the charts that list them',
+    schema: z.boolean(),
+    defaultValue: false,
     overridableBy: ['organization'],
     lockable: true,
     sensitivity: 'normal',

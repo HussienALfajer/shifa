@@ -291,16 +291,19 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   'POST /invitations/decline': async (ctx) => ({ body: { token: await ctx.invitationToken() } }),
 };
 
-/** @RequirePermission of an owner key (members.*, clinic.settings.manage; A-01-04). */
-const ownerOnly: MatrixRow = {
+/** Signed in, but refused: a gated probe whose feature or flag is off for the clinic. */
+const refusedForEveryone: MatrixRow = {
   anonymous: 401,
-  owner: 200,
+  owner: 403,
   doctor: 403,
   receptionist: 403,
   assistant: 403,
   accountant: 403,
   platform_admin: 403,
 };
+
+/** @RequirePermission of an owner key (members.*, clinic.settings.manage; A-01-04). */
+const ownerOnly: MatrixRow = { ...refusedForEveryone, owner: 200 };
 
 /** A-02-03 `clinic.capabilities.view`: every clinic role, never a super admin. */
 const clinicMember: MatrixRow = {
@@ -315,17 +318,6 @@ const clinicMember: MatrixRow = {
 
 /** A-03-02 `patients.manage`: every clinic role but the accountant. */
 const patientManagers: MatrixRow = { ...clinicMember, accountant: 403 };
-
-/** Signed in, but refused: a gated probe whose feature or flag is off for the clinic. */
-const refusedForEveryone: MatrixRow = {
-  anonymous: 401,
-  owner: 403,
-  doctor: 403,
-  receptionist: 403,
-  assistant: 403,
-  accountant: 403,
-  platform_admin: 403,
-};
 
 /** Routes that exist only when NODE_ENV=test; never in production or the OpenAPI document. */
 export const TEST_ONLY_ROUTES: ReadonlySet<string> = new Set(['GET /_test/fail']);
@@ -461,6 +453,10 @@ export const EXPECTED_MATRIX: Matrix = {
   'PUT /patients/fields/order': ownerOnly,
   'POST /patients/fields/:key/archive': ownerOnly,
   'POST /patients/fields/:key/restore': ownerOnly,
+  // A-03-07: recent charts (patients.view); read log, "my patients only" impact (owner)
+  'GET /patients/recent': clinicMember,
+  'GET /patients/:id/reads': ownerOnly,
+  'GET /patients/my-patients/impact': ownerOnly,
   // invitations (A-01-04): the token is the credential to view; answering needs a session
   'POST /invitations/view': everyone,
   'POST /invitations/accept': signedIn,

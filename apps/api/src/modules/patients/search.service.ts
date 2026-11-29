@@ -36,6 +36,7 @@ import {
   displayNameOf,
   PER_PATH,
 } from './search.ts';
+import { type Viewer, viewerOf, visibleIds } from './visibility.ts';
 
 /** Searches a member may make per window (spec: a per-member rate limit). */
 export const SEARCH_LIMIT = { max: 60, windowMs: 60_000 } as const;
@@ -242,28 +243,41 @@ export class PatientSearchService {
       await tx.execute(
         sql`select set_config('statement_timeout', ${String(STATEMENT_TIMEOUT_MS)}, true)`,
       );
-      return answer(tx, await findHits(tx, query, roles));
+      const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+      return answer(tx, await findHits(tx, query, roles), viewer);
     });
   }
 }
 
 /**
- * The first hit of each chart, in path order; at most 20, `truncated` when more matched; each
- * with its family size (A-03-04).
+ * The first hit of each chart `viewer` may see (A-03-07), in path order; at most 20, `truncated`
+ * when more matched; each with its family size (A-03-04). Each path reads its own capped
+ * candidates before this filter, so a limited doctor can miss a chart of theirs behind many
+ * others' (backlog: the visibility predicate inside the path queries).
  */
 async function answer(
   tx: Tx,
   { hits, capped }: { hits: readonly Hit[]; capped: boolean },
+  viewer: Viewer,
 ): Promise<PatientSearchResults> {
+  const visible = await visibleIds(
+    tx,
+    viewer,
+    hits.map((h) => h.row.id),
+  );
   const seen = new Set<string>();
-  const unique = hits.filter((h) => !seen.has(h.row.id) && seen.add(h.row.id));
+  const unique = hits.filter(
+    (h) => visible.has(h.row.id) && !seen.has(h.row.id) && seen.add(h.row.id),
+  );
   const shown = unique.slice(0, SHOWN);
   const sizes = await familySizes(
     tx,
     shown.map((h) => h.row.contactPhone),
+    viewer,
   );
   return {
     results: shown.map((h) => resultOf(h, sizes)),
     truncated: capped || unique.length > SHOWN,
+    limitedToMyPatients: viewer.limited,
   };
 }

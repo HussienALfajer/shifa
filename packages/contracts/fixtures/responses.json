@@ -590,7 +590,8 @@
       "body": {
         "idleMinutes": 30,
         "source": "default",
-        "locked": false
+        "locked": false,
+        "myPatientsOnly": { "value": false, "source": "default", "locked": false }
       }
     },
     {
@@ -599,7 +600,8 @@
       "body": {
         "idleMinutes": 60,
         "source": "organization",
-        "locked": true
+        "locked": true,
+        "myPatientsOnly": { "value": true, "source": "organization", "locked": true }
       }
     },
     {
@@ -750,6 +752,7 @@
           "tenantId": null,
           "branchId": null,
           "roles": [],
+          "permissions": [],
           "idleMinutes": 15,
           "idleExpiresAt": "2026-11-23T08:15:00.000Z",
           "absoluteExpiresAt": "2026-11-23T20:00:00.000Z",
@@ -786,6 +789,7 @@
             "branchId": null
           }
         ],
+        "permissions": ["patients.manage", "patients.view"],
         "idleMinutes": 30,
         "idleExpiresAt": "2026-11-23T08:30:00.000Z",
         "absoluteExpiresAt": "2026-11-23T20:00:00.000Z",
@@ -810,6 +814,7 @@
             "branchId": null
           }
         ],
+        "permissions": ["patients.read_log.view", "patients.view"],
         "idleMinutes": 15,
         "idleExpiresAt": "2026-11-23T08:15:00.000Z",
         "absoluteExpiresAt": "2026-11-23T09:00:00.000Z",
@@ -886,6 +891,7 @@
         "tenantId": null,
         "branchId": null,
         "roles": [],
+        "permissions": [],
         "idleMinutes": 15,
         "idleExpiresAt": "2026-11-23T08:15:00.000Z",
         "absoluteExpiresAt": "2026-11-23T20:00:00.000Z",
@@ -969,6 +975,7 @@
           "tenantId": null,
           "branchId": null,
           "roles": [],
+          "permissions": [],
           "idleMinutes": 15,
           "idleExpiresAt": "2026-11-23T08:15:00.000Z",
           "absoluteExpiresAt": "2026-11-23T20:00:00.000Z",
@@ -1653,7 +1660,14 @@
             "sensitive": false,
             "options": []
           }
-        ]
+        ],
+        "allowed": {
+          "edit": true,
+          "archive": true,
+          "restore": false,
+          "merge": true,
+          "readLog": true
+        }
       }
     },
     {
@@ -1792,7 +1806,7 @@
     {
       "name": "the clinic's chart counts",
       "schema": "PatientCount",
-      "body": { "active": 1284, "archived": 0 }
+      "body": { "active": 1284, "archived": 0, "limitedToMyPatients": false }
     },
     {
       "name": "a chart saved by someone else meanwhile",
@@ -1885,7 +1899,67 @@
             "relation": "holder"
           }
         ],
-        "truncated": false
+        "truncated": false,
+        "limitedToMyPatients": false
+      }
+    },
+    {
+      "name": "the chart's read log: a member's opening and a support session's",
+      "schema": "ChartReadPage",
+      "body": {
+        "reads": [
+          {
+            "at": "2026-11-27T10:05:00.000Z",
+            "actorName": null,
+            "roles": ["owner"],
+            "branchName": null,
+            "support": true,
+            "supportAgentName": "مدير تجريبي",
+            "sensitiveIncluded": true
+          },
+          {
+            "at": "2026-11-27T10:00:00.000Z",
+            "actorName": "موظف تجريبي",
+            "roles": ["doctor"],
+            "branchName": "الفرع الرئيسي",
+            "support": false,
+            "supportAgentName": null,
+            "sensitiveIncluded": false
+          }
+        ],
+        "page": 1,
+        "pageSize": 5,
+        "total": 38,
+        "supportTotal": 1
+      }
+    },
+    {
+      "name": "the charts this member opened recently",
+      "schema": "RecentPatients",
+      "body": {
+        "items": [
+          {
+            "id": "0b6f2f4e-5d7a-4c1e-9a3b-2f1e0d9c8b7a",
+            "displayName": "ريم أحمد الحلبي",
+            "fileNumber": 1043,
+            "sex": "female",
+            "birthDate": "1996-11-27",
+            "birthDateEstimated": true,
+            "contactPhone": "+963930012345",
+            "state": "active",
+            "openedAt": "2026-11-27T10:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the impact of my patients only",
+      "schema": "MyPatientsImpact",
+      "body": {
+        "doctorsCovered": 3,
+        "doctorsTotal": 4,
+        "ownerDoctors": 1,
+        "chartsWithoutDoctor": 12
       }
     },
     {

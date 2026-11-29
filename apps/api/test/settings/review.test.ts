@@ -61,6 +61,8 @@ describe('a lock whose value went invalid (N4)', () => {
       idleMinutes: 30,
       source: 'default',
       locked: true,
+      // A-03-07: "my patients only" beside it, untouched.
+      myPatientsOnly: { value: false, source: 'default', locked: false },
     });
     const res = await patch(
       world.app,
@@ -76,7 +78,11 @@ describe('a lock whose value went invalid (N4)', () => {
       world.admin.cookie,
     );
     expect(admin.json()).toMatchObject({
-      settings: [{ key: IDLE, locked: true, lockedBy: 'organization' }],
+      settings: [
+        { key: IDLE, locked: true, lockedBy: 'organization' },
+        // A-03-07: "my patients only", untouched.
+        { key: 'patients.my_patients_only', locked: false },
+      ],
     });
     // The super admin can still unlock it.
     const unlocked = await del(

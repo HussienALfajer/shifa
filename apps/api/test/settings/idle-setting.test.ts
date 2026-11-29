@@ -37,6 +37,8 @@ afterAll(async () => {
   await world.app.app.close();
 });
 
+/** A-03-07: "my patients only" beside the idle sign-out, untouched here. */
+const MINE = { myPatientsOnly: { value: false, source: 'default', locked: false } } as const;
 const settingsOf = async (cookie: string) => {
   const res = await get(world.app, '/clinic/settings', cookie);
   expect(res.statusCode, res.body).toBe(200);
@@ -64,6 +66,7 @@ describe('the owner’s setting through the cascade', () => {
       idleMinutes: 30,
       source: 'default',
       locked: false,
+      ...MINE,
     });
   });
 
@@ -89,6 +92,7 @@ describe('the owner’s setting through the cascade', () => {
       idleMinutes: 15,
       source: 'organization',
       locked: false,
+      ...MINE,
     });
     expect((await get(world.app, '/auth/session', doctor.cookie)).json()).toMatchObject({
       idleMinutes: 15,
@@ -113,6 +117,7 @@ describe('the owner’s setting through the cascade', () => {
       idleMinutes: 60,
       source: 'organization',
       locked: true,
+      ...MINE,
     });
     const refused = await patch(
       world.app,
@@ -140,6 +145,7 @@ describe('the owner’s setting through the cascade', () => {
       idleMinutes: 30,
       source: 'default',
       locked: false,
+      ...MINE,
     });
     const res = await patch(
       world.app,
@@ -148,7 +154,7 @@ describe('the owner’s setting through the cascade', () => {
       clinic.owner.cookie,
     );
     expect(res.statusCode, res.body).toBe(200);
-    expect(res.json()).toEqual({ idleMinutes: 60, source: 'organization', locked: false });
+    expect(res.json()).toEqual({ idleMinutes: 60, source: 'organization', locked: false, ...MINE });
   });
 });
 
@@ -163,6 +169,7 @@ describe('values from before the cascade (backfill)', () => {
         idleMinutes: minutes,
         source: 'organization',
         locked: false,
+        ...MINE,
       });
       const doctor = await activeMember(world, clinic, [{ role: 'doctor', branchId: null }]);
       expect((await get(world.app, '/auth/session', doctor.cookie)).json()).toMatchObject({

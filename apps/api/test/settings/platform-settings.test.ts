@@ -79,6 +79,16 @@ describe('GET /platform/clinics/:id/settings (rows `set`, `setClinic`)', () => {
           lockable: true,
           choices: [15, 30, 60],
         },
+        // A-03-07: "my patients only" (criterion 11).
+        {
+          key: 'patients.my_patients_only',
+          value: false,
+          source: 'default',
+          locked: false,
+          lockedBy: null,
+          lockable: true,
+          choices: null,
+        },
         {
           key: NOT_LOCKABLE,
           value: 'quiet',

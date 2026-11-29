@@ -73,6 +73,8 @@ export const A03_PATIENT_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'POST /patients/family': (ctx) => ({ body: { phone: ctx.nextPhone() } }),
   'GET /patients/:id': async (ctx) => ({ url: `/patients/${(await ctx.chart()).id}` }),
+  // A-03-07: the chart's read log (owner)
+  'GET /patients/:id/reads': async (ctx) => ({ url: `/patients/${(await ctx.chart()).id}/reads` }),
   'PATCH /patients/:id': async (ctx) => {
     const chart = await ctx.chart();
     return {

@@ -25,4 +25,15 @@ export class PermissionCheck {
     const scope = { tenantId: principal.tenantId, branchId: principal.branchId };
     return isGranted(principal, key, scope, this.grants, this.catalogue);
   }
+
+  /**
+   * Every catalogue key `principal` holds in its active clinic and branch, sorted (A-03-07: the
+   * session's `permissions[]`, criterion 23); none without a clinic.
+   */
+  keysOf(principal: Principal): string[] {
+    return this.catalogue
+      .keys()
+      .filter((key) => this.holds(principal, key as PermissionKey))
+      .sort();
+  }
 }

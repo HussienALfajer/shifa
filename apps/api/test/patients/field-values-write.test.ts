@@ -265,7 +265,10 @@ describe('replay and audit (criterion 3; contract row "Save new")', () => {
       expectedUpdatedAt: chart.updatedAt,
       fields: { [field.key]: 'سري-456' },
     });
-    const rows = (await patientAudit(clinic)).filter((r) => r.targetId === chart.id);
+    // The writes' own rows; each answer's `patient.chart_viewed` is tested in chart-reads.test.ts.
+    const rows = (await patientAudit(clinic)).filter(
+      (r) => r.targetId === chart.id && r.event !== 'patient.chart_viewed',
+    );
     expect(rows.map((r) => [r.event, r.data])).toEqual([
       ['patient.created', { fields: [field.key] }],
       ['patient.edited', { fields: [field.key] }],

@@ -121,6 +121,9 @@ export const TENANT_EVENTS = [
   'patient_field.archived',
   'patient_field.restored',
   'patient_field.purged',
+  // A-03-07: one per answer carrying a chart's summary (criterion 18); data: role keys, branch,
+  // whether sensitive fields were included, and a support session's grant id
+  'patient.chart_viewed',
 ] as const;
 
 export type AuditEventName =

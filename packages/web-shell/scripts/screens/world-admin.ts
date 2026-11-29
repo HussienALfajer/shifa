@@ -38,6 +38,7 @@ export function adminSession(over: Partial<SessionView> = {}): SessionView {
     tenantId: null,
     branchId: null,
     roles: [],
+    permissions: [],
     idleMinutes: 15,
     idleExpiresAt: at(15 * MINUTE),
     absoluteExpiresAt: at(11 * 60 * MINUTE),

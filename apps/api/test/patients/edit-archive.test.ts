@@ -225,8 +225,9 @@ describe('archive and restore (criteria 13, 28)', () => {
     );
     expect(twice.statusCode).toBe(409);
     expect(codeOf(twice)).toBe('patient_not_archived');
+    // The writes' own rows; each answer's `patient.chart_viewed` is tested in chart-reads.test.ts.
     const events = (await patientAudit(clinic))
-      .filter((r) => r.targetId === chart.id)
+      .filter((r) => r.targetId === chart.id && r.event !== 'patient.chart_viewed')
       .map((r) => [r.event, r.data]);
     expect(events).toEqual([
       ['patient.created', {}],
@@ -273,7 +274,7 @@ describe('count (criterion 22)', () => {
     const fresh = await world.clinic();
     const res = await countOf(world, fresh.owner.cookie);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ active: 0, archived: 0 });
+    expect(res.json()).toEqual({ active: 0, archived: 0, limitedToMyPatients: false });
   });
 
   it('active and archived for the owner; archived 0 for everyone else', async () => {
@@ -281,8 +282,16 @@ describe('count (criterion 22)', () => {
     const a = await registered(world, fresh.owner.cookie);
     await registered(world, fresh.owner.cookie);
     await archive(world, fresh.owner.cookie, a.id, a.updatedAt);
-    expect((await countOf(world, fresh.owner.cookie)).json()).toEqual({ active: 1, archived: 1 });
+    expect((await countOf(world, fresh.owner.cookie)).json()).toEqual({
+      active: 1,
+      archived: 1,
+      limitedToMyPatients: false,
+    });
     const member = await activeMember(world, fresh, [{ role: 'accountant', branchId: null }]);
-    expect((await countOf(world, member.cookie)).json()).toEqual({ active: 1, archived: 0 });
+    expect((await countOf(world, member.cookie)).json()).toEqual({
+      active: 1,
+      archived: 0,
+      limitedToMyPatients: false,
+    });
   });
 });

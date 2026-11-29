@@ -19,6 +19,7 @@ class SessionView {
     required this.idleMinutes,
     required this.mfa,
     required this.mfaRequired,
+    required this.permissions,
     required this.platformAdmin,
     required this.roles,
     required this.sessionId,
@@ -37,6 +38,7 @@ class SessionView {
   final int idleMinutes;
   final MfaState mfa;
   final bool mfaRequired;
+  final List<String> permissions;
   final bool platformAdmin;
   final List<SessionRoleAssignment> roles;
   final String sessionId;

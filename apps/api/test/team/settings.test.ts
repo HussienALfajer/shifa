@@ -14,6 +14,8 @@ import {
 } from './support.ts';
 
 const clock = testClock();
+/** A-03-07: "my patients only" beside the idle sign-out, untouched here. */
+const MINE = { myPatientsOnly: { value: false, source: 'default', locked: false } } as const;
 let world: TeamWorld;
 let clinic: Clinic;
 
@@ -30,7 +32,7 @@ describe('clinic settings: automatic sign-out', () => {
   it('reads the default (30) and lets only the owner change it', async () => {
     const read = await get(world.app, '/clinic/settings', clinic.owner.cookie);
     expect(read.statusCode).toBe(200);
-    expect(read.json()).toEqual({ idleMinutes: 30, source: 'default', locked: false });
+    expect(read.json()).toEqual({ idleMinutes: 30, source: 'default', locked: false, ...MINE });
 
     const doctor = await activeMember(world, clinic, [{ role: 'doctor', branchId: null }]);
     expect((await get(world.app, '/clinic/settings', doctor.cookie)).statusCode).toBe(403);
@@ -40,6 +42,7 @@ describe('clinic settings: automatic sign-out', () => {
       idleMinutes: 30,
       source: 'default',
       locked: false,
+      ...MINE,
     });
   });
 
@@ -59,7 +62,7 @@ describe('clinic settings: automatic sign-out', () => {
       clinic.owner.cookie,
     );
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ idleMinutes: 15, source: 'organization', locked: false });
+    expect(res.json()).toEqual({ idleMinutes: 15, source: 'organization', locked: false, ...MINE });
     expect((await get(world.app, '/auth/session', doctor.cookie)).json()).toMatchObject({
       idleMinutes: 15,
     });

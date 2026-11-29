@@ -506,6 +506,101 @@
         ],
         "type": "object"
       },
+      "ChartReadEntry": {
+        "properties": {
+          "actorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "branchName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/SessionRole"
+            },
+            "type": "array"
+          },
+          "sensitiveIncluded": {
+            "type": "boolean"
+          },
+          "support": {
+            "type": "boolean"
+          },
+          "supportAgentName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "actorName",
+          "roles",
+          "branchName",
+          "support",
+          "supportAgentName",
+          "sensitiveIncluded"
+        ],
+        "type": "object"
+      },
+      "ChartReadPage": {
+        "properties": {
+          "page": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/ChartReadEntry"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "supportTotal": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reads",
+          "page",
+          "pageSize",
+          "total",
+          "supportTotal"
+        ],
+        "type": "object"
+      },
+      "ChartReadsFilter": {
+        "enum": [
+          "all",
+          "only"
+        ],
+        "type": "string"
+      },
       "City": {
         "properties": {
           "archivedAt": {
@@ -817,6 +912,9 @@
           "locked": {
             "type": "boolean"
           },
+          "myPatientsOnly": {
+            "$ref": "#/components/schemas/MyPatientsOnlySetting"
+          },
           "source": {
             "$ref": "#/components/schemas/SettingSource"
           }
@@ -824,7 +922,8 @@
         "required": [
           "idleMinutes",
           "source",
-          "locked"
+          "locked",
+          "myPatientsOnly"
         ],
         "type": "object"
       },
@@ -2659,6 +2758,56 @@
         ],
         "type": "object"
       },
+      "MyPatientsImpact": {
+        "properties": {
+          "chartsWithoutDoctor": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "doctorsCovered": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "doctorsTotal": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownerDoctors": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "doctorsCovered",
+          "doctorsTotal",
+          "ownerDoctors",
+          "chartsWithoutDoctor"
+        ],
+        "type": "object"
+      },
+      "MyPatientsOnlySetting": {
+        "properties": {
+          "locked": {
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SettingSource"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "source",
+          "locked"
+        ],
+        "type": "object"
+      },
       "MyProfile": {
         "properties": {
           "name": {
@@ -2853,6 +3002,33 @@
         ],
         "type": "object"
       },
+      "PatientAllowed": {
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "edit": {
+            "type": "boolean"
+          },
+          "merge": {
+            "type": "boolean"
+          },
+          "readLog": {
+            "type": "boolean"
+          },
+          "restore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "edit",
+          "archive",
+          "restore",
+          "merge",
+          "readLog"
+        ],
+        "type": "object"
+      },
       "PatientBranch": {
         "properties": {
           "id": {
@@ -2916,6 +3092,9 @@
       },
       "PatientChart": {
         "properties": {
+          "allowed": {
+            "$ref": "#/components/schemas/PatientAllowed"
+          },
           "archivedAt": {
             "anyOf": [
               {
@@ -3093,7 +3272,8 @@
           "relation",
           "family",
           "treatingDoctors",
-          "fields"
+          "fields",
+          "allowed"
         ],
         "type": "object"
       },
@@ -3199,11 +3379,15 @@
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
+          },
+          "limitedToMyPatients": {
+            "type": "boolean"
           }
         },
         "required": [
           "active",
-          "archived"
+          "archived",
+          "limitedToMyPatients"
         ],
         "type": "object"
       },
@@ -4099,6 +4283,9 @@
       },
       "PatientSearchResults": {
         "properties": {
+          "limitedToMyPatients": {
+            "type": "boolean"
+          },
           "results": {
             "items": {
               "$ref": "#/components/schemas/PatientSearchResult"
@@ -4112,7 +4299,8 @@
         },
         "required": [
           "results",
-          "truncated"
+          "truncated",
+          "limitedToMyPatients"
         ],
         "type": "object"
       },
@@ -4255,6 +4443,71 @@
           "now",
           "mine",
           "grants"
+        ],
+        "type": "object"
+      },
+      "RecentPatient": {
+        "properties": {
+          "birthDate": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "birthDateEstimated": {
+            "type": "boolean"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "fileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PatientState"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "fileNumber",
+          "sex",
+          "birthDate",
+          "birthDateEstimated",
+          "contactPhone",
+          "state",
+          "openedAt"
+        ],
+        "type": "object"
+      },
+      "RecentPatients": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecentPatient"
+            },
+            "maxItems": 8,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -4448,6 +4701,12 @@
           "mfaRequired": {
             "type": "boolean"
           },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "platformAdmin": {
             "type": "boolean"
           },
@@ -4499,6 +4758,7 @@
           "tenantId",
           "branchId",
           "roles",
+          "permissions",
           "idleMinutes",
           "idleExpiresAt",
           "absoluteExpiresAt",
@@ -5332,11 +5592,11 @@
         "properties": {
           "idleMinutes": {
             "$ref": "#/components/schemas/IdleMinutes"
+          },
+          "myPatientsOnly": {
+            "type": "boolean"
           }
         },
-        "required": [
-          "idleMinutes"
-        ],
         "type": "object"
       },
       "UpdateMemberRequest": {
@@ -7226,7 +7486,7 @@
             "description": "Forbidden"
           }
         },
-        "summary": "The clinic’s settings (automatic sign-out)",
+        "summary": "The clinic’s settings (automatic sign-out, my patients only)",
         "x-permission": "clinic.settings.manage"
       },
       "patch": {
@@ -7293,7 +7553,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Change the clinic’s automatic sign-out (15, 30 or 60 minutes)",
+        "summary": "Change the clinic’s automatic sign-out or “my patients only”",
         "x-permission": "clinic.settings.manage"
       }
     },
@@ -8684,6 +8944,84 @@
         "x-permission": "patients.fields.manage"
       }
     },
+    "/patients/my-patients/impact": {
+      "get": {
+        "operationId": "patientsMyPatientsImpact",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPatientsImpact"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "What “my patients only” covers: numbers of doctors and charts",
+        "x-permission": "clinic.settings.manage"
+      }
+    },
+    "/patients/recent": {
+      "get": {
+        "operationId": "patientsRecent",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentPatients"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The charts this member opened last (at most 8; writes no read row)",
+        "x-permission": "patients.view"
+      }
+    },
     "/patients/search": {
       "post": {
         "operationId": "patientsSearch",
@@ -8820,7 +9158,7 @@
             "description": "Not found"
           }
         },
-        "summary": "A chart’s summary (identity part)",
+        "summary": "A chart’s summary; writes one patient.chart_viewed audit row",
         "x-permission": "patients.view"
       },
       "patch": {
@@ -9002,6 +9340,105 @@
         },
         "summary": "Archive a chart (never deleted)",
         "x-permission": "patients.archive"
+      }
+    },
+    "/patients/{id}/reads": {
+      "get": {
+        "operationId": "patientsReads",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "support",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ChartReadsFilter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartReadPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "Who opened this chart, newest first, by page (writes no read row)",
+        "x-permission": "patients.read_log.view"
       }
     },
     "/patients/{id}/restore": {
