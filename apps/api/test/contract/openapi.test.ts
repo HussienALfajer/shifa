@@ -284,6 +284,8 @@ describe('OpenAPI document', () => {
       '/patients/search',
       '/patients/{id}',
       '/patients/{id}/archive',
+      '/patients/{id}/merge',
+      '/patients/{id}/merge-preview',
       '/patients/{id}/reads',
       '/patients/{id}/restore',
       '/platform/announcements',

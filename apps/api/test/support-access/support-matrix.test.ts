@@ -83,6 +83,19 @@ beforeAll(async () => {
   samples.set('GET /patients/:id', `/patients/${chartId}`);
   // A-03-07: the chart's read log, as the owner reads it.
   samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
+  // A-03-08: the merge preview of two of the clinic's charts (a read; its rows via recordRead).
+  const second = await request(world, 'POST', '/patients', world.owner, {
+    id: '00000000-0000-4000-8000-0000000000c2',
+    givenName: 'مريضة',
+    contactPhone: nextPhone(),
+    sex: 'female',
+    age: { value: 30, unit: 'years' },
+  });
+  const secondId = second.json<{ id?: string }>().id ?? ANY_ID;
+  samples.set(
+    'GET /patients/:id/merge-preview',
+    `/patients/${chartId}/merge-preview?other=${secondId}`,
+  );
 });
 
 afterAll(async () => {
