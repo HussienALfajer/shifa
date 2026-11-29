@@ -8,11 +8,20 @@ part 'patient_search_request.g.dart';
 
 @JsonSerializable()
 class PatientSearchRequest {
-  const PatientSearchRequest({required this.term, this.includeArchived});
+  const PatientSearchRequest({
+    required this.term,
+    this.excludeId,
+    this.forMerge,
+    this.includeArchived,
+  });
 
   factory PatientSearchRequest.fromJson(Map<String, Object?> json) =>
       _$PatientSearchRequestFromJson(json);
 
+  @JsonKey(includeIfNull: false)
+  final String? excludeId;
+  @JsonKey(includeIfNull: false)
+  final bool? forMerge;
   @JsonKey(includeIfNull: false)
   final bool? includeArchived;
   final String term;

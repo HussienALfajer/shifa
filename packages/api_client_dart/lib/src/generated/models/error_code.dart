@@ -162,7 +162,9 @@ enum ErrorCode {
   @JsonValue('type_fixed')
   typeFixed('type_fixed'),
   @JsonValue('field_not_editable')
-  fieldNotEditable('field_not_editable');
+  fieldNotEditable('field_not_editable'),
+  @JsonValue('patient_not_active')
+  patientNotActive('patient_not_active');
 
   const ErrorCode(this.json);
 

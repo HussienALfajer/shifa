@@ -6059,6 +6059,10 @@
   "@errorsPatientMerged": {
     "description": "errors.patient_merged"
   },
+  "errorsPatientNotActive": "لا يُدمج ملف مؤرشف أو مدموج.",
+  "@errorsPatientNotActive": {
+    "description": "errors.patient_not_active"
+  },
   "errorsPatientNotArchived": "هذا الملف غير مؤرشف.",
   "@errorsPatientNotArchived": {
     "description": "errors.patient_not_archived"

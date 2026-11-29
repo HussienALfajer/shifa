@@ -5,7 +5,7 @@
 // TypeScript, never in SQL (ADR-0034).
 import { NAME_KEY_VERSION, nameTokens, normaliseName, patientDisplayName } from '@shifa/contracts';
 import { patient, patientNameToken, type Tx } from '@shifa/db';
-import { eq, lt } from 'drizzle-orm';
+import { and, eq, lt, ne } from 'drizzle-orm';
 
 interface NameParts {
   id: string;
@@ -56,7 +56,8 @@ export async function backfillNameKeys(tx: Tx, batch: number): Promise<number> {
       familyName: patient.familyName,
     })
     .from(patient)
-    .where(lt(patient.nameKeyVersion, NAME_KEY_VERSION))
+    // A merged chart is read-only and keeps no tokens (A-03-08): never rewritten.
+    .where(and(lt(patient.nameKeyVersion, NAME_KEY_VERSION), ne(patient.state, 'merged')))
     .limit(batch)
     .for('update', { skipLocked: true });
   for (const row of rows) await writeNameKey(tx, row);

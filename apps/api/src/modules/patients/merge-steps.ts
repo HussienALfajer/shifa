@@ -1,0 +1,82 @@
+// The merge step registry (spec A-03 criterion 8; slice A-03-08): every table whose foreign key
+// refers to a chart registers here, by that foreign key's name, what a merge does with the other
+// chart's rows. Steps run in this order inside the merge's transaction, after both charts are
+// locked and before the other chart becomes merged (the database then refuses new rows of it:
+// `patient_merged_child_guard`). The start-up check (`assertMergeStepsRegistered`, main.ts) reads
+// the catalog's chart foreign keys (`chartForeignKeys` of @shifa/db) and refuses to start on one
+// without a step, so a later table (A-04 appointments, A-05 queue, A-06 invoices, A-07 visits)
+// cannot forget its own.
+import type { ChartForeignKey } from '@shifa/db';
+import { patientNameToken, patientTreatingDoctor, type Tx } from '@shifa/db';
+import { and, eq, inArray } from 'drizzle-orm';
+import { mergeFieldValues } from './fields/field-merge.ts';
+
+/** The two charts of a merge, in the clinic of `tx`. */
+export interface MergeContext {
+  readonly tenantId: string;
+  readonly keepId: string;
+  readonly otherId: string;
+}
+
+export interface MergeStep {
+  /** The chart foreign key this step answers for. */
+  readonly constraint: string;
+  readonly run: (tx: Tx, merge: MergeContext) => Promise<void>;
+}
+
+/** Treating doctors (A-03-04): the other's doctors join the kept list once; its rows go. */
+async function joinDoctors(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+  const rows = await tx
+    .select()
+    .from(patientTreatingDoctor)
+    .where(inArray(patientTreatingDoctor.patientId, [keepId, otherId]));
+  const kept = new Set(rows.filter((r) => r.patientId === keepId).map((r) => r.memberId));
+  const joining = rows.filter((r) => r.patientId === otherId && !kept.has(r.memberId));
+  if (joining.length > 0) {
+    await tx.insert(patientTreatingDoctor).values(
+      joining.map((r) => ({
+        tenantId,
+        patientId: keepId,
+        memberId: r.memberId,
+        addedBy: r.addedBy,
+        addedAt: r.addedAt,
+      })),
+    );
+  }
+  await tx.delete(patientTreatingDoctor).where(eq(patientTreatingDoctor.patientId, otherId));
+}
+
+/**
+ * Name tokens (A-03-03): the other's are deleted, so a name search never finds a merged chart;
+ * the kept chart's are rewritten by the merge when its chosen name parts change.
+ */
+async function dropTokens(tx: Tx, { tenantId, otherId }: MergeContext): Promise<void> {
+  await tx
+    .delete(patientNameToken)
+    .where(and(eq(patientNameToken.tenantId, tenantId), eq(patientNameToken.patientId, otherId)));
+}
+
+export const MERGE_STEPS: readonly MergeStep[] = [
+  { constraint: 'patient_name_token_patient_fk', run: dropTokens },
+  { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
+  { constraint: 'patient_field_value_patient_fk', run: mergeFieldValues },
+];
+
+export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));
+
+/**
+ * Throws, naming each, when a chart foreign key of the catalog has no merge step (the API does not
+ * start; criterion 8).
+ */
+export function assertMergeStepsRegistered(keys: readonly ChartForeignKey[]): void {
+  const missing = keys.filter((k) => !MERGE_STEP_KEYS.has(k.constraint));
+  if (missing.length > 0) {
+    const names = missing.map((k) => `${k.table}.${k.constraint}`).join(', ');
+    throw new Error(`chart foreign keys without a merge step: ${names}`);
+  }
+}
+
+/** Runs every step in order. */
+export async function runMergeSteps(tx: Tx, merge: MergeContext): Promise<void> {
+  for (const step of MERGE_STEPS) await step.run(tx, merge);
+}

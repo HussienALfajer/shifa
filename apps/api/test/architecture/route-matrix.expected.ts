@@ -456,6 +456,9 @@ export const EXPECTED_MATRIX: Matrix = {
   // A-03-07: recent charts (patients.view); read log, "my patients only" impact (owner)
   'GET /patients/recent': clinicMember,
   'GET /patients/:id/reads': ownerOnly,
+  // A-03-08: the merge preview and the merge (patients.merge)
+  'GET /patients/:id/merge-preview': ownerOnly,
+  'POST /patients/:id/merge': ownerOnly,
   'GET /patients/my-patients/impact': ownerOnly,
   // invitations (A-01-04): the token is the credential to view; answering needs a session
   'POST /invitations/view': everyone,

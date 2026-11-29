@@ -86,6 +86,22 @@ export const A03_PATIENT_SAMPLES: Readonly<Record<string, Sample>> = {
     const chart = await ctx.chart();
     return { url: `/patients/${chart.id}/archive`, body: { expectedUpdatedAt: chart.updatedAt } };
   },
+  // A-03-08: the merge preview and the merge (owner), two fresh charts per call
+  'GET /patients/:id/merge-preview': async (ctx) => {
+    const [a, b] = [await ctx.chart(), await ctx.chart()];
+    return { url: `/patients/${a.id}/merge-preview?other=${b.id}` };
+  },
+  'POST /patients/:id/merge': async (ctx) => {
+    const [keep, other] = [await ctx.chart(), await ctx.chart()];
+    return {
+      url: `/patients/${keep.id}/merge`,
+      body: {
+        otherId: other.id,
+        choices: {},
+        expectedUpdatedAt: { keep: keep.updatedAt, other: other.updatedAt },
+      },
+    };
+  },
   'POST /patients/:id/restore': async (ctx) => {
     const chart = await ctx.chart('archived');
     return { url: `/patients/${chart.id}/restore`, body: { expectedUpdatedAt: chart.updatedAt } };

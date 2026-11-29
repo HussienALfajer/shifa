@@ -6,6 +6,7 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import { PatientFieldsController } from './fields/fields.controller.ts';
 import { PatientFieldsService } from './fields/fields.service.ts';
 import { PatientLinksService } from './links.service.ts';
+import { PatientMergeService } from './merge.service.ts';
 import { PatientsController } from './patients.controller.ts';
 import { PatientsService } from './patients.service.ts';
 import { PatientReadsService } from './reads.service.ts';
@@ -34,6 +35,7 @@ export class PatientsModule {
         PatientSearchService,
         PatientLinksService,
         PatientFieldsService,
+        PatientMergeService,
       ],
     };
   }

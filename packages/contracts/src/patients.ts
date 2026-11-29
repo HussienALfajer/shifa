@@ -219,6 +219,13 @@ export const PatientSearchRequest = z
   .object({
     term: z.string().max(100).regex(/\S/u),
     includeArchived: z.boolean().optional(),
+    /** A-03-08 (the merge picker): this chart is left out of the results. */
+    excludeId: z.uuid().optional(),
+    /**
+     * A-03-08 (the merge picker; needs `patients.merge`, 403 otherwise): merged charts are never
+     * returned, archived ones only on an exact file number.
+     */
+    forMerge: z.boolean().optional(),
   })
   .meta({ id: 'PatientSearchRequest' });
 export type PatientSearchRequest = z.infer<typeof PatientSearchRequest>;

@@ -1,5 +1,6 @@
 // Process entry point (bootstrap only): config, logger, database, app, signals.
 import {
+  chartForeignKeys,
   createAuthDb,
   createDb,
   createPlatformDb,
@@ -14,6 +15,7 @@ import {
   EntitlementCatalogue,
   PRODUCTION_ENTITLEMENTS,
 } from './modules/entitlements/index.ts';
+import { assertMergeStepsRegistered } from './modules/patients/index.ts';
 import {
   assertSettingKeysKnown,
   PRODUCTION_SETTINGS,
@@ -89,6 +91,8 @@ async function main(): Promise<void> {
     );
     // A-02 criterion 8: a platform or plan setting value for a key the code does not declare.
     assertSettingKeysKnown(new SettingCatalogue(PRODUCTION_SETTINGS), await settingKeysInUse(db));
+    // A-03 criterion 8: every table referring to a chart has a merge step.
+    assertMergeStepsRegistered(await chartForeignKeys(db));
   } catch (err) {
     logger.fatal({ err: describeError(err) }, 'database check failed at startup');
     await db.close().catch(() => undefined);

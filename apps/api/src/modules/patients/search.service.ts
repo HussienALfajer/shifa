@@ -130,6 +130,13 @@ export interface SearchQuery {
    */
   readonly unjoined: readonly string[] | null;
   readonly states: readonly ChartRow['state'][];
+  /**
+   * The states an exact file number finds: as `states`, and archived ones too for the merge picker
+   * (A-03-08: archived charts only on an exact file number, merged ones never).
+   */
+  readonly numberStates: readonly ChartRow['state'][];
+  /** A chart left out of the results (the merge picker's own chart). */
+  readonly excludeId: string | null;
 }
 
 /**
@@ -143,8 +150,10 @@ export function parseSearch(input: PatientSearchRequest): SearchQuery {
   const digits = digitsOf(term);
   const words = digits === null ? nameWordsOf(key) : [];
   if (digits === null && words.length === 0 && !/\p{Nd}/u.test(term)) throw tooShort();
+  const forMerge = input.forMerge === true;
   const states: ChartRow['state'][] =
-    input.includeArchived === true ? ['active', 'archived'] : ['active'];
+    input.includeArchived === true && !forMerge ? ['active', 'archived'] : ['active'];
+  const numberStates: ChartRow['state'][] = forMerge ? ['active', 'archived'] : states;
   const separate = nameWordsOf(
     term
       .split(/\s+/u)
@@ -152,7 +161,16 @@ export function parseSearch(input: PatientSearchRequest): SearchQuery {
       .join(' '),
   );
   const unjoined = words.length > 0 && separate.join(' ') !== words.join(' ') ? separate : null;
-  return { term, key, digits, words, unjoined, states };
+  return {
+    term,
+    key,
+    digits,
+    words,
+    unjoined,
+    states,
+    numberStates,
+    excludeId: input.excludeId ?? null,
+  };
 }
 
 /** The name path: tokens, the words one by one, then the typo fallback. */
@@ -180,7 +198,7 @@ export async function findHits(
   const add = (row: ChartRow, matchedBy: PatientMatchKind, more: Partial<Hit> = {}) =>
     hits.push({ row, matchedBy, matchedParts: [], mergedFileNumber: null, ...more });
   if (q.digits !== null && q.digits.length <= FILE_NUMBER_DIGITS) {
-    const hit = await byFileNumber(tx, Number(q.digits), q.states);
+    const hit = await byFileNumber(tx, Number(q.digits), q.numberStates);
     if (hit) add(hit.row, 'file_number', { mergedFileNumber: hit.mergedFileNumber });
   }
   if (/\p{Nd}/u.test(q.term)) {
@@ -244,7 +262,9 @@ export class PatientSearchService {
         sql`select set_config('statement_timeout', ${String(STATEMENT_TIMEOUT_MS)}, true)`,
       );
       const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
-      return answer(tx, await findHits(tx, query, roles), viewer);
+      const { hits, capped } = await findHits(tx, query, roles);
+      const kept = hits.filter((h) => h.row.id !== query.excludeId);
+      return answer(tx, { hits: kept, capped }, viewer);
     });
   }
 }

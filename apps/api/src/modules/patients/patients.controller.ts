@@ -23,6 +23,8 @@ import {
   type PatientCount,
   type PatientDoctors,
   type PatientFamily,
+  type PatientMergePreview,
+  type PatientMergeResult,
   type PatientSearchResults,
   patientsArchive,
   patientsCount,
@@ -31,6 +33,8 @@ import {
   patientsDuplicates,
   patientsFamily,
   patientsGet,
+  patientsMerge,
+  patientsMergePreview,
   patientsMyPatientsImpact,
   patientsReads,
   patientsRecent,
@@ -56,6 +60,7 @@ import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts'
 import type { MemberAccess } from './charts.ts';
 import { rolesInScope } from './fields/fields.controller.ts';
 import { PatientLinksService } from './links.service.ts';
+import { PatientMergeService } from './merge.service.ts';
 import { PatientsService } from './patients.service.ts';
 import { PatientReadsService } from './reads.service.ts';
 import { PatientSearchService } from './search.service.ts';
@@ -76,6 +81,7 @@ export class PatientsController {
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
     @Inject(PatientSearchService) private readonly searches: PatientSearchService,
     @Inject(PatientLinksService) private readonly links: PatientLinksService,
+    @Inject(PatientMergeService) private readonly merges: PatientMergeService,
   ) {}
 
   @RequirePermission('patients.view')
@@ -124,6 +130,10 @@ export class PatientsController {
     @ClientRequest() request: RequestMeta,
   ): Promise<PatientSearchResults> {
     if (body.includeArchived === true && !this.permissions.holds(principal, 'patients.archive')) {
+      throw new ForbiddenException();
+    }
+    // A-03-08: the merge picker is the owner's.
+    if (body.forMerge === true && !this.permissions.holds(principal, 'patients.merge')) {
       throw new ForbiddenException();
     }
     // A member past the limit is logged by ids (a scraper can be named; never the term).
@@ -267,6 +277,37 @@ export class PatientsController {
       body.expectedUpdatedAt,
       request.requestId,
     );
+  }
+
+  /** Criteria 8, 34, 35 (A-03-08): both charts compared before a merge. */
+  @RequirePermission('patients.merge')
+  @Contract(patientsMergePreview)
+  @Get(':id/merge-preview')
+  mergePreview(
+    @Param() params: RequestParams<typeof patientsMergePreview>,
+    @Query() query: RequestQuery<typeof patientsMergePreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PatientMergePreview> {
+    const access = this.#access(principal, scope);
+    return this.merges.preview(scope, access, params.id, query, request.requestId);
+  }
+
+  /** Criteria 8, 20, 34, 35 (A-03-08): merges another chart into this one. */
+  @RequirePermission('patients.merge')
+  @Contract(patientsMerge)
+  @HttpCode(200)
+  @Post(':id/merge')
+  merge(
+    @Param() params: RequestParams<typeof patientsMerge>,
+    @Body() body: RequestBody<typeof patientsMerge>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PatientMergeResult> {
+    const access = this.#access(principal, scope);
+    return this.merges.merge(scope, access, params.id, body, request.requestId);
   }
 
   /** The member's roles in the scope, the keys behind `allowed`, and a support grant (A-03-07). */
