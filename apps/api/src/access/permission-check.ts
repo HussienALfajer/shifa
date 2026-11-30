@@ -10,7 +10,7 @@ import {
   type PermissionKey,
 } from './permissions.ts';
 import { isGranted, type Principal } from './principal.ts';
-import type { RoleGrants } from './roles.ts';
+import type { Role, RoleGrants } from './roles.ts';
 
 @Injectable()
 export class PermissionCheck {
@@ -42,6 +42,56 @@ export class PermissionCheck {
     );
     if (granting.some((r) => r.branchId === null)) return null;
     return new Set(granting.flatMap((r) => (r.branchId ? [r.branchId] : [])));
+  }
+
+  /**
+   * The roles of `principal` that grant a non-sensitive `key` in `branchId` of its active clinic
+   * (clinic-wide roles and roles of that branch), and whether a role grants it in another branch
+   * (A-04-04: a booking of the doctor's own calendar when only the doctor role grants it there).
+   */
+  rolesGranting(
+    principal: Principal,
+    key: PermissionKey,
+    branchId: string,
+  ): { here: readonly Role[]; elsewhere: boolean } {
+    if (this.catalogue.isSensitive(key)) throw new Error(`rolesGranting: ${key} is sensitive`);
+    const granting = principal.roles.filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        principal.tenantId !== null &&
+        r.tenantId === principal.tenantId &&
+        this.grants[r.role].includes(key),
+    );
+    const here = granting.filter((r) => r.branchId === null || r.branchId === branchId);
+    return { here: here.map((r) => r.role), elsewhere: granting.length > here.length };
+  }
+
+  /**
+   * Whether `principal` holds `key` in `branchId` of its active clinic (role grants there, then a
+   * sensitive key's override), whatever its active branch (A-04-04: the booking's branch).
+   */
+  holdsIn(principal: Principal, key: PermissionKey, branchId: string): boolean {
+    if (principal.tenantId === null) return false;
+    const scope = { tenantId: principal.tenantId, branchId };
+    return isGranted(principal, key, scope, this.grants, this.catalogue);
+  }
+
+  /**
+   * Whether a sensitive `key` that `principal` holds in `branchId` comes only from the doctor
+   * role's default there (no other role grants it, no member switch turned it on): A-04-04's
+   * overbook of a doctor's own calendar.
+   */
+  heldOnlyAsDoctor(principal: Principal, key: PermissionKey, branchId: string): boolean {
+    if (principal.overrides?.some((o) => o.key === key && o.granted)) return false;
+    const roles = principal.roles.filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        principal.tenantId !== null &&
+        r.tenantId === principal.tenantId &&
+        (r.branchId === null || r.branchId === branchId) &&
+        this.grants[r.role].includes(key),
+    );
+    return roles.length > 0 && roles.every((r) => r.role === 'doctor');
   }
 
   /**

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book a slot or the next queue number for a chart */
+        post: operations["appointmentsCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/mfa": {
         parameters: {
             query?: never;
@@ -1650,6 +1667,23 @@ export interface paths {
         patch: operations["schedulingExceptionsUpdate"];
         trace?: never;
     };
+    "/scheduling/free-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A doctor’s free slots and queue shifts for a type in a branch */
+        get: operations["schedulingFreeTime"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scheduling/rooms": {
         parameters: {
             query?: never;
@@ -2000,6 +2034,55 @@ export interface components {
         AnnouncementStatus: "scheduled" | "active" | "ended";
         /** @enum {string} */
         AnnouncementTarget: "all" | "selected";
+        AppointmentCard: {
+            /** Format: uuid */
+            branchId: string;
+            doctor: components["schemas"]["AppointmentDoctor"];
+            /** Format: date-time */
+            end: string;
+            /** Format: uuid */
+            id: string;
+            overbooked: boolean;
+            patient: components["schemas"]["AppointmentPatient"];
+            queue: components["schemas"]["AppointmentQueue"] | null;
+            room: components["schemas"]["AppointmentRoom"] | null;
+            source: components["schemas"]["AppointmentSource"];
+            /** Format: date-time */
+            start: string;
+            status: components["schemas"]["AppointmentStatus"];
+            type: components["schemas"]["AppointmentTypeRef"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AppointmentDoctor: {
+            /** Format: uuid */
+            memberId: string;
+            name: string;
+        };
+        AppointmentPatient: {
+            displayName: string;
+            fileNumber: number;
+            /** Format: uuid */
+            id: string;
+        };
+        AppointmentQueue: {
+            /** Format: date-time */
+            expectedAt: string;
+            number: number;
+            /** Format: date-time */
+            shiftEnd: string;
+            /** Format: date-time */
+            shiftStart: string;
+        };
+        AppointmentRoom: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        AppointmentSource: "phone" | "in_person";
+        /** @enum {string} */
+        AppointmentStatus: "booked" | "confirmed" | "cancelled";
         AppointmentType: {
             archivedAt: string | null;
             bufferMinutes: number;
@@ -2023,6 +2106,13 @@ export interface components {
         AppointmentTypeList: {
             counts: components["schemas"]["AppointmentTypeCounts"];
             items: components["schemas"]["AppointmentType"][];
+        };
+        AppointmentTypeRef: {
+            colour: string;
+            durationMinutes: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         ArchiveBranchPreview: {
             lastBranch: boolean;
@@ -2220,6 +2310,24 @@ export interface components {
             startsAt: string;
             target: components["schemas"]["AnnouncementTarget"];
         };
+        CreateAppointmentRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: uuid */
+            id: string;
+            note: string | null;
+            overbook: boolean;
+            /** Format: uuid */
+            patientId: string;
+            queue: components["schemas"]["QueueChoice"] | null;
+            roomId: string | null;
+            source: components["schemas"]["AppointmentSource"];
+            start: string | null;
+            /** Format: uuid */
+            typeId: string;
+        };
         CreateAppointmentTypeRequest: {
             bufferMinutes: number;
             colour: components["schemas"]["BookingColour"];
@@ -2363,7 +2471,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -2410,6 +2518,33 @@ export interface components {
             reason: string | null;
             updatedAt: string | null;
             updatedByName: string | null;
+        };
+        FreeSlot: {
+            freeRoomIds: string[];
+            shiftId: components["schemas"]["WallTime"];
+            /** Format: date-time */
+            start: string;
+            taken?: boolean;
+        };
+        FreeTime: {
+            days: components["schemas"]["FreeTimeDay"][];
+            earliest: string | null;
+            nextFreeDate: string | null;
+            timeZone: string;
+        };
+        FreeTimeDay: {
+            date: string;
+            queues: components["schemas"]["QueueOccurrence"][];
+            shifts: components["schemas"]["FreeTimeShift"][];
+            slots: components["schemas"]["FreeSlot"][];
+        };
+        FreeTimeShift: {
+            end: components["schemas"]["WallTime"];
+            mode: components["schemas"]["ShiftMode"];
+            overbookLimit: number;
+            overbookUsed: number;
+            shiftId: components["schemas"]["WallTime"];
+            start: components["schemas"]["WallTime"];
         };
         HealthStatus: {
             /** @constant */
@@ -2978,6 +3113,21 @@ export interface components {
             /** Format: date-time */
             now: string;
         };
+        QueueChoice: {
+            date: string;
+            shiftId: components["schemas"]["WallTime"];
+        };
+        QueueOccurrence: {
+            capacity: number;
+            date: string;
+            end: components["schemas"]["WallTime"];
+            /** Format: date-time */
+            nextExpectedAt: string;
+            nextNumber: number;
+            shiftId: components["schemas"]["WallTime"];
+            start: components["schemas"]["WallTime"];
+            taken: number;
+        };
         RecentPatient: {
             birthDate: string;
             birthDateEstimated: boolean;
@@ -3464,7 +3614,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type";
         /** @description A wall-clock time `HH:mm` of the branch’s zone. */
         WallTime: string;
         WeeklyShift: {
@@ -3483,6 +3633,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    appointmentsCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCard"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     authMfaStatus: {
         parameters: {
             query?: never;
@@ -9678,6 +9897,69 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    schedulingFreeTime: {
+        parameters: {
+            query: {
+                branchId: string;
+                doctorId: string;
+                from: string;
+                includeTaken?: string;
+                to: string;
+                typeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeTime"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

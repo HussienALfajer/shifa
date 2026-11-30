@@ -7,8 +7,8 @@
 // without a step, so a later table (A-04 appointments, A-05 queue, A-06 invoices, A-07 visits)
 // cannot forget its own.
 import type { ChartForeignKey } from '@shifa/db';
-import { patientNameToken, patientTreatingDoctor, type Tx } from '@shifa/db';
-import { and, eq, inArray } from 'drizzle-orm';
+import { appointment, patientNameToken, patientTreatingDoctor, type Tx } from '@shifa/db';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
@@ -56,10 +56,26 @@ async function dropTokens(tx: Tx, { tenantId, otherId }: MergeContext): Promise<
     .where(and(eq(patientNameToken.tenantId, tenantId), eq(patientNameToken.patientId, otherId)));
 }
 
+/**
+ * Appointments (A-04-04): the other chart's bookings, every status, belong to the kept chart; their
+ * times, numbers and history stay (the double-booking constraints do not look at the chart).
+ */
+async function moveAppointments(
+  tx: Tx,
+  { tenantId, keepId, otherId }: MergeContext,
+): Promise<void> {
+  await tx
+    .update(appointment)
+    // A stamp, so a form opened before the merge answers 409 `stale` (security review L4).
+    .set({ patientId: keepId, updatedAt: sql`greatest(now(), ${appointment.updatedAt})` })
+    .where(and(eq(appointment.tenantId, tenantId), eq(appointment.patientId, otherId)));
+}
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
   { constraint: 'patient_field_value_patient_fk', run: mergeFieldValues },
+  { constraint: 'appointment_patient_fk', run: moveAppointments },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

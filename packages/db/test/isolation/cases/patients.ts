@@ -22,7 +22,7 @@ const CHARTS = generatePatientCharts({
 const HASH = 'a'.repeat(64);
 const ACTOR = fixtureId('isolation chart actor');
 /** The same ids in both clinics: a chart id is unique within its clinic only (criterion 3). */
-const chartId = (n: number) => fixtureId(`isolation chart ${String(n)}`);
+export const chartId = (n: number) => fixtureId(`isolation chart ${String(n)}`);
 
 export const patientCase = defineIsolationCase({
   table: 'patient',
@@ -66,7 +66,7 @@ export const patientCase = defineIsolationCase({
 });
 
 /** A-03-03: the charts the name tokens belong to, written in each clinic before the seed. */
-async function prepareCharts(ctx: PrepareContext): Promise<void> {
+export async function prepareCharts(ctx: PrepareContext): Promise<void> {
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) =>
       tx.insert(patient).values({

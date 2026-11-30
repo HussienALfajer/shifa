@@ -31,6 +31,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'patients.read_log.view',
     'scheduling.setup.manage',
     'appointments.manage',
+    'appointments.overbook',
     'schedules.manage',
     'schedules.manage_own',
   ],
@@ -40,6 +41,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'patients.view',
     'patients.manage',
     'appointments.manage',
+    'appointments.overbook',
     'schedules.manage_own',
   ],
   receptionist: [

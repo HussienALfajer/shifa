@@ -229,6 +229,7 @@ describe('OpenAPI document', () => {
   it('the production document lists only production routes', () => {
     const prod = buildOpenApiDocument(production.app);
     expect(Object.keys(prod.paths).sort()).toEqual([
+      '/appointments',
       '/auth/mfa',
       '/auth/mfa/challenge',
       '/auth/mfa/enrol/confirm',
@@ -325,6 +326,7 @@ describe('OpenAPI document', () => {
       '/scheduling/doctors',
       '/scheduling/exceptions',
       '/scheduling/exceptions/{id}',
+      '/scheduling/free-time',
       '/scheduling/rooms',
       '/scheduling/rooms/order',
       '/scheduling/rooms/{id}',

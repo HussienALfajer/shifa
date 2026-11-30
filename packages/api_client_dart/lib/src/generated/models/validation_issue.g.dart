@@ -47,4 +47,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.capacityRange: 'capacity_range',
   ValidationIssueReason.effectiveDate: 'effective_date',
   ValidationIssueReason.range: 'range',
+  ValidationIssueReason.past: 'past',
+  ValidationIssueReason.notOffered: 'not_offered',
+  ValidationIssueReason.roomNotOfType: 'room_not_of_type',
 };

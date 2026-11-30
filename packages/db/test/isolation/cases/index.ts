@@ -2,6 +2,11 @@
 // index (see /rls-policy) and list it here; the coverage test fails until you do.
 import type { IsolationCase } from '../define.ts';
 import { announcementTargetCase, usageDailyCase } from './announcements.ts';
+import {
+  appointmentCase,
+  appointmentEventCase,
+  appointmentQueueCounterCase,
+} from './appointments.ts';
 import { auditEventCase } from './audit-event.ts';
 import { branchCase } from './branch.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
@@ -67,4 +72,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   scheduleWeekCase,
   scheduleShiftCase,
   scheduleExceptionCase,
+  appointmentCase,
+  appointmentEventCase,
+  appointmentQueueCounterCase,
 ];

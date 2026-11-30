@@ -114,6 +114,12 @@ export const ErrorCode = z
     'shift_overlap',
     'exception_overlap',
     'exception_past',
+    // booking (A-04-04)
+    'slot_taken',
+    'outside_hours',
+    'shift_full',
+    'overbook_limit',
+    'appointment_id_taken',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -154,6 +160,10 @@ export const ValidationIssueReason = z
     'capacity_range',
     'effective_date',
     'range',
+    // booking (A-04-04)
+    'past',
+    'not_offered',
+    'room_not_of_type',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -367,6 +377,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   shift_overlap: 'The doctor works in another branch at this time',
   exception_overlap: 'The doctor already has a leave or extra shift at this time',
   exception_past: 'An ended exception cannot change',
+  slot_taken: 'This time was just booked',
+  outside_hours: 'The doctor does not work at this time',
+  shift_full: 'This shift has no number left',
+  overbook_limit: 'The doctor’s extra bookings for this shift are used up',
+  appointment_id_taken: 'This appointment id holds another booking',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

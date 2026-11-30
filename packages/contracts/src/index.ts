@@ -1,5 +1,6 @@
 // Public surface of @shifa/contracts: named Zod schemas and route contracts (ADR-0013).
 export * from './announcements.ts';
+export * from './appointments.ts';
 export * from './branches.ts';
 export * from './capabilities.ts';
 export * from './define.ts';

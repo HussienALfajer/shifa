@@ -95,4 +95,8 @@ export const CLINIC_ROWS: Matrix = {
   'PATCH /scheduling/exceptions/:id': scheduleWeek,
   'DELETE /scheduling/exceptions/:id': scheduleWeek,
   'GET /scheduling/shifts': scheduleWeek,
+  // A-04-04: free time and booking (appointments.manage); a doctor caller reaches another
+  // doctor's calendar: 404 (OD-155)
+  'GET /scheduling/free-time': { ...patientManagers, doctor: 404 },
+  'POST /appointments': { ...patientManagers, doctor: 404 },
 };

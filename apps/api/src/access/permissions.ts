@@ -40,6 +40,9 @@ export const PRODUCTION_PERMISSIONS = [
   // either key holds; the handlers check these two.
   { key: 'schedules.manage', sensitive: false },
   { key: 'schedules.manage_own', sensitive: false },
+  // A-04-04 (spec A-04 criterion 14, Permissions; PLT-46): «حجز إضافي», booking over a conflict or
+  // past capacity. Sensitive: the owner and the doctor by default, switchable per member (OD-78).
+  { key: 'appointments.overbook', sensitive: true },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

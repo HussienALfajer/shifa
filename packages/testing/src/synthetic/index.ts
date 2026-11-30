@@ -1,3 +1,4 @@
+export { type SyntheticAppointment, syntheticAppointments } from './appointments.ts';
 export {
   generatePatientCharts,
   monthsBefore,

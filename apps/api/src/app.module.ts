@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
 import { AccessModule, type PermissionDefinition } from './access/index.ts';
 import { AnnouncementsModule } from './modules/announcements/index.ts';
+import { AppointmentsModule } from './modules/appointments/index.ts';
 import { BranchesModule } from './modules/branches/index.ts';
 import { CapabilitiesModule } from './modules/capabilities/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
@@ -102,6 +103,7 @@ export class AppModule {
         PlacesModule.register({ platformDb, identity }),
         PatientsModule.register({ identity, entitlements }),
         SchedulingModule.register({ identity }),
+        AppointmentsModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

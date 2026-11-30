@@ -1,0 +1,86 @@
+// What booking (A-04-04, A-04-05) needs of charts, through the patients module's public surface:
+// the chart a member may book ("my patients only" applies, A-03-07; an archived or merged chart is
+// not booked: not found), the chart as an appointment names it (id, name, file number: as a search
+// result shows it, no `patient.chart_viewed` row), and the booked doctor added to the chart's
+// treating doctors (A-03 criterion 10) with its `patient.doctors_changed` row. All in the caller's
+// transaction (RLS).
+import { patientDisplayName } from '@shifa/contracts';
+import { patient, patientTreatingDoctor, type Tx } from '@shifa/db';
+import { inArray } from 'drizzle-orm';
+import type { RequestScope } from '../../access/index.ts';
+import { audit } from './chart-input.ts';
+import { findChart } from './charts.ts';
+import { activeDoctors } from './doctors.ts';
+import { viewerOf } from './visibility.ts';
+
+/** A chart as an appointment names it. */
+export interface BookedChart {
+  id: string;
+  displayName: string;
+  fileNumber: number;
+}
+
+const bookedOf = (row: typeof patient.$inferSelect): BookedChart => ({
+  id: row.id,
+  displayName: patientDisplayName(row),
+  fileNumber: row.fileNumber,
+});
+
+/** The active chart `id` that the member (`roles` in the scope) may see, or null. */
+export async function chartToBook(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+  id: string,
+): Promise<BookedChart | null> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  const row = await findChart(tx, id, viewer);
+  if (row?.state !== 'active') return null;
+  return bookedOf(row);
+}
+
+/**
+ * The charts `ids` as appointments name them (any state; ids not found are left out). Unfiltered:
+ * callers have checked the member may see each (a booking's chart, its replay); A-04-05's calendar
+ * reads must apply "my patients only" and criterion 38 before naming a chart.
+ */
+export async function bookedCharts(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, BookedChart>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(patient)
+    .where(inArray(patient.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, bookedOf(r)]));
+}
+
+/** True when `memberId` is an active doctor member of the clinic (A-03 criterion 10). */
+export async function isActiveDoctor(tx: Tx, memberId: string): Promise<boolean> {
+  return (await activeDoctors(tx, [memberId])).has(memberId);
+}
+
+/**
+ * Adds `memberId` (an active doctor) to the chart's treating doctors when missing, with its audit
+ * row. Two bookings of one chart and doctor at the same moment add the doctor once (the list's
+ * unique key; the second insert does nothing and writes no row).
+ */
+export async function joinTreatingDoctor(
+  tx: Tx,
+  scope: RequestScope,
+  chartId: string,
+  memberId: string,
+  requestId: string,
+): Promise<void> {
+  const [added] = await tx
+    .insert(patientTreatingDoctor)
+    .values({ tenantId: scope.tenantId, patientId: chartId, memberId, addedBy: scope.userId })
+    .onConflictDoNothing()
+    .returning({ id: patientTreatingDoctor.id });
+  if (!added) return;
+  await audit(tx, scope, 'patient.doctors_changed', chartId, requestId, {
+    added: [memberId],
+    removed: [],
+  });
+}

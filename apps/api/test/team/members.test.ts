@@ -164,6 +164,8 @@ describe('team list and member detail', () => {
       isLastOwner: true,
       permissions: [
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
+        // A-04-04: «حجز إضافي», the owner's by default
+        { key: 'appointments.overbook', roleDefault: true, granted: true, overridden: false },
       ],
     });
   });
@@ -185,7 +187,10 @@ describe('editing roles and toggles', () => {
     const url = `/team/members/${member.membershipId}`;
     const detail = await get(world.app, url, clinic.owner.cookie);
     expect(detail.json()).toMatchObject({
-      permissions: [{ key: 'clinical.notes.view', roleDefault: true, granted: true }],
+      permissions: [
+        { key: 'clinical.notes.view', roleDefault: true, granted: true },
+        { key: 'appointments.overbook', roleDefault: false, granted: false },
+      ],
     });
 
     const off = await patch(
@@ -198,6 +203,7 @@ describe('editing roles and toggles', () => {
     expect(off.json()).toMatchObject({
       permissions: [
         { key: 'clinical.notes.view', roleDefault: true, granted: false, overridden: true },
+        { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
       ],
     });
 
@@ -214,6 +220,7 @@ describe('editing roles and toggles', () => {
       roles: [{ role: 'receptionist', branchId: clinic.branchId }],
       permissions: [
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
+        { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
       ],
     });
   });

@@ -146,6 +146,8 @@ export const TENANT_EVENTS = [
   'schedule.exception_created',
   'schedule.exception_edited',
   'schedule.exception_removed',
+  // A-04-04: a booking (overbooked flag, source, queue number; no name, phone or note)
+  'appointment.created',
 ] as const;
 
 export type AuditEventName =

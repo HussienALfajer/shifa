@@ -34,7 +34,7 @@ const production = new PermissionCatalogue(PRODUCTION_PERMISSIONS);
 const tenantScope = { tenantId: TENANT_A, branchId: null };
 
 describe('the A-01 catalogue and grants', () => {
-  it('lists the A-01 keys; only clinical.notes.view is sensitive', () => {
+  it('lists the keys; clinical.notes.view and appointments.overbook are sensitive', () => {
     expect(PRODUCTION_PERMISSIONS.map((p) => [p.key, p.sensitive])).toEqual([
       ['members.view', false],
       ['members.manage', false],
@@ -58,12 +58,15 @@ describe('the A-01 catalogue and grants', () => {
       // A-04-03: every doctor's hours (owner, receptionist) and one's own (owner, doctor)
       ['schedules.manage', false],
       ['schedules.manage_own', false],
+      // A-04-04: «حجز إضافي», sensitive (owner and doctor by default, switchable per member)
+      ['appointments.overbook', true],
     ]);
   });
 
   it('grants the owner the management keys; notes to doctor and assistant only', () => {
     expect([...PRODUCTION_GRANTS.owner].sort()).toEqual([
       'appointments.manage',
+      'appointments.overbook',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
@@ -85,7 +88,13 @@ describe('the A-01 catalogue and grants', () => {
     // the receptionist every doctor's.
     const clinical = ['clinical.notes.view', 'clinic.capabilities.view'];
     const charts = ['patients.view', 'patients.manage', 'appointments.manage'];
-    expect(PRODUCTION_GRANTS.doctor).toEqual([...clinical, ...charts, 'schedules.manage_own']);
+    // A-04-04: the owner and the doctor overbook by default (sensitive, switchable).
+    expect(PRODUCTION_GRANTS.doctor).toEqual([
+      ...clinical,
+      ...charts,
+      'appointments.overbook',
+      'schedules.manage_own',
+    ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([...clinical, ...charts]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.
     expect(PRODUCTION_GRANTS.receptionist).toEqual([

@@ -180,7 +180,17 @@ enum ErrorCode {
   @JsonValue('exception_overlap')
   exceptionOverlap('exception_overlap'),
   @JsonValue('exception_past')
-  exceptionPast('exception_past');
+  exceptionPast('exception_past'),
+  @JsonValue('slot_taken')
+  slotTaken('slot_taken'),
+  @JsonValue('outside_hours')
+  outsideHours('outside_hours'),
+  @JsonValue('shift_full')
+  shiftFull('shift_full'),
+  @JsonValue('overbook_limit')
+  overbookLimit('overbook_limit'),
+  @JsonValue('appointment_id_taken')
+  appointmentIdTaken('appointment_id_taken');
 
   const ErrorCode(this.json);
 

@@ -78,6 +78,10 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     schedule_shift: ['SELECT', 'INSERT', 'DELETE'],
     // A-04-03: exceptions removed softly, never deleted
     schedule_exception: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-04-04: appointments cancelled, never deleted; their history append-only; counters kept
+    appointment: ['SELECT', 'INSERT', 'UPDATE'],
+    appointment_event: ['SELECT', 'INSERT'],
+    appointment_queue_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

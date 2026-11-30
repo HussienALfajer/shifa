@@ -7,6 +7,14 @@ export {
   announcementDismissal,
   announcementTarget,
 } from './announcements.ts';
+export {
+  APPOINTMENT_EVENT_KINDS,
+  APPOINTMENT_SOURCES,
+  APPOINTMENT_STATUSES,
+  appointment,
+  appointmentEvent,
+  appointmentQueueCounter,
+} from './appointments.ts';
 export { auditEvent } from './audit.ts';
 export {
   ADDON_MODES,
