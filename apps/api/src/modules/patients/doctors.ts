@@ -56,7 +56,7 @@ export async function doctorChoices(tx: Tx): Promise<TreatingDoctor[]> {
 }
 
 /** The active doctor members among `ids`. */
-async function activeDoctors(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+export async function activeDoctors(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const rows = await tx
     .select({ id: membership.id })

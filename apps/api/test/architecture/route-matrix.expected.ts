@@ -8,6 +8,7 @@
 // another doctor's week).
 
 import type { Role } from '../../src/access/roles.ts';
+import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
   A02_CONSOLE_SAMPLES,
@@ -131,6 +132,8 @@ export interface SampleContext {
   doctorSchedule(): Promise<DoctorSchedule>;
   /** A fresh leave of a fresh doctor of the callers' clinic, with its updatedAt (A-04-03). */
   doctorLeave(): Promise<{ id: string; updatedAt: string }>;
+  /** A fresh active doctor of the callers' clinic with slots every day from 2099 (A-04-04). */
+  bookingDoctor(): Promise<BookingDoctor>;
 }
 
 export interface SampleRequest {
@@ -236,6 +239,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   ...A03_PATIENT_SAMPLES,
   ...A04_SCHEDULING_SAMPLES,
   ...A04_SCHEDULE_SAMPLES,
+  ...A04_BOOKING_SAMPLES,
   'PUT /platform/flags/:key': () => ({
     url: '/platform/flags/test.flag_on',
     body: { mode: 'on', reason: 'سبب تجريبي للمصفوفة' },

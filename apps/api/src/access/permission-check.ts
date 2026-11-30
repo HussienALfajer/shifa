@@ -10,7 +10,7 @@ import {
   type PermissionKey,
 } from './permissions.ts';
 import { isGranted, type Principal } from './principal.ts';
-import type { RoleGrants } from './roles.ts';
+import type { Role, RoleGrants } from './roles.ts';
 
 @Injectable()
 export class PermissionCheck {
@@ -42,6 +42,28 @@ export class PermissionCheck {
     );
     if (granting.some((r) => r.branchId === null)) return null;
     return new Set(granting.flatMap((r) => (r.branchId ? [r.branchId] : [])));
+  }
+
+  /**
+   * The roles of `principal` that grant a non-sensitive `key` in `branchId` of its active clinic
+   * (clinic-wide roles and roles of that branch), and whether a role grants it in another branch
+   * (A-04-04: a booking of the doctor's own calendar when only the doctor role grants it there).
+   */
+  rolesGranting(
+    principal: Principal,
+    key: PermissionKey,
+    branchId: string,
+  ): { here: readonly Role[]; elsewhere: boolean } {
+    if (this.catalogue.isSensitive(key)) throw new Error(`rolesGranting: ${key} is sensitive`);
+    const granting = principal.roles.filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        principal.tenantId !== null &&
+        r.tenantId === principal.tenantId &&
+        this.grants[r.role].includes(key),
+    );
+    const here = granting.filter((r) => r.branchId === null || r.branchId === branchId);
+    return { here: here.map((r) => r.role), elsewhere: granting.length > here.length };
   }
 
   /**

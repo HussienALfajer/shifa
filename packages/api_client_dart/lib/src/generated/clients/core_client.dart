@@ -10,6 +10,7 @@ import '../models/add_member_request.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
+import '../models/appointment_card.dart';
 import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/archive_branch_preview.dart';
@@ -34,6 +35,7 @@ import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
 import '../models/create_announcement_request.dart';
+import '../models/create_appointment_request.dart';
 import '../models/create_appointment_type_request.dart';
 import '../models/create_branch_request.dart';
 import '../models/create_clinic_request.dart';
@@ -50,6 +52,7 @@ import '../models/exception_kind.dart';
 import '../models/exception_when.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
+import '../models/free_time.dart';
 import '../models/health_status.dart';
 import '../models/invitation_request.dart';
 import '../models/invitation_view.dart';
@@ -140,6 +143,12 @@ part 'core_client.g.dart';
 @RestApi()
 abstract class CoreClient {
   factory CoreClient(Dio dio, {String? baseUrl}) = _CoreClient;
+
+  /// Book a slot or the next queue number for a chart
+  @POST('/appointments')
+  Future<AppointmentCard> appointmentsCreate({
+    @Body() required CreateAppointmentRequest body,
+  });
 
   /// Whether TOTP is enrolled, since when, and recovery codes left
   @GET('/auth/mfa')
@@ -746,6 +755,17 @@ abstract class CoreClient {
   Future<ScheduleException> schedulingExceptionsUpdate({
     @Path('id') required String id,
     @Body() required UpdateScheduleExceptionRequest body,
+  });
+
+  /// A doctor’s free slots and queue shifts for a type in a branch
+  @GET('/scheduling/free-time')
+  Future<FreeTime> schedulingFreeTime({
+    @Query('branchId') required String branchId,
+    @Query('doctorId') required String doctorId,
+    @Query('from') required String from,
+    @Query('to') required String to,
+    @Query('typeId') required String typeId,
+    @Query('includeTaken') String? includeTaken,
   });
 
   /// A branch’s rooms, chairs and devices by order

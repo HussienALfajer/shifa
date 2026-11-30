@@ -2453,9 +2453,124 @@
           }
         }
       }
+    },
+    {
+      "name": "a queue appointment card",
+      "schema": "AppointmentCard",
+      "body": {
+        "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+        "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+        "patient": {
+          "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+          "displayName": "ريم أحمد الحلبي",
+          "fileNumber": 1042
+        },
+        "type": {
+          "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4",
+          "name": "استشارة جديدة",
+          "durationMinutes": 20,
+          "colour": "teal"
+        },
+        "room": null,
+        "start": "2026-12-09T14:00:00.000Z",
+        "end": "2026-12-09T18:00:00.000Z",
+        "queue": {
+          "number": 13,
+          "expectedAt": "2026-12-09T15:36:00.000Z",
+          "shiftStart": "2026-12-09T14:00:00.000Z",
+          "shiftEnd": "2026-12-09T18:00:00.000Z"
+        },
+        "status": "booked",
+        "overbooked": false,
+        "source": "phone",
+        "updatedAt": "2026-12-01T08:15:00.000Z"
+      }
+    },
+    {
+      "name": "free time with a taken slot and a queue occurrence",
+      "schema": "FreeTime",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "days": [
+          {
+            "date": "2026-12-09",
+            "shifts": [
+              {
+                "shiftId": "09:00",
+                "start": "09:00",
+                "end": "13:00",
+                "mode": "slot",
+                "overbookUsed": 1,
+                "overbookLimit": 2
+              }
+            ],
+            "slots": [
+              {
+                "start": "2026-12-09T07:15:00.000Z",
+                "shiftId": "09:00",
+                "freeRoomIds": ["6f708192-a3b4-4dc5-8e6f-708192a3b4c5"]
+              },
+              {
+                "start": "2026-12-09T07:30:00.000Z",
+                "shiftId": "09:00",
+                "freeRoomIds": [],
+                "taken": true
+              }
+            ],
+            "queues": [
+              {
+                "shiftId": "17:00",
+                "date": "2026-12-09",
+                "start": "17:00",
+                "end": "21:00",
+                "capacity": 30,
+                "taken": 12,
+                "nextNumber": 13,
+                "nextExpectedAt": "2026-12-09T15:36:00.000Z"
+              }
+            ]
+          }
+        ],
+        "nextFreeDate": null,
+        "earliest": "2026-12-09T07:15:00.000Z"
+      }
+    },
+    {
+      "name": "error slot_taken",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "slot_taken", "message": "This time was just booked" } }
     }
   ],
   "invalid": [
+    {
+      "name": "an appointment card with an unknown status",
+      "schema": "AppointmentCard",
+      "body": {
+        "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+        "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+        "patient": {
+          "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+          "displayName": "ريم أحمد",
+          "fileNumber": 1042
+        },
+        "type": {
+          "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4",
+          "name": "مراجعة",
+          "durationMinutes": 15,
+          "colour": "blue"
+        },
+        "room": null,
+        "start": "2026-12-09T07:00:00.000Z",
+        "end": "2026-12-09T07:15:00.000Z",
+        "queue": null,
+        "status": "arrived",
+        "overbooked": false,
+        "source": "phone",
+        "updatedAt": "2026-12-01T08:15:00.000Z"
+      }
+    },
     {
       "name": "a week shift in an unknown mode",
       "schema": "Schedule",

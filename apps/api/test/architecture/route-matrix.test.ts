@@ -32,6 +32,7 @@ import {
 } from '../access/probe.ts';
 import { PASSWORD, seedPerson } from '../identity/support.ts';
 import { buildTestApp, type TestApp } from '../support.ts';
+import { bookingDoctorOf } from './route-matrix.appointments.ts';
 import {
   type Caller,
   EXPECTED_MATRIX,
@@ -263,6 +264,7 @@ async function observe(app: TestApp): Promise<Observed> {
         clearTypes: () => clearTypesOf(TENANT_A),
         doctorSchedule: () => doctorScheduleOf(TENANT_A),
         doctorLeave: () => doctorLeaveOf(TENANT_A),
+        bookingDoctor: () => bookingDoctorOf(TENANT_A),
       };
       const sample = (await SAMPLE_REQUESTS[route]?.(ctx)) ?? {};
       const headers =

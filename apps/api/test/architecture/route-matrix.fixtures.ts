@@ -4,6 +4,8 @@
 import { randomUUID } from 'node:crypto';
 import {
   announcement,
+  appointment,
+  appointmentEvent,
   appointmentType,
   appointmentTypeDoctor,
   appointmentTypeRoom,
@@ -274,6 +276,9 @@ export async function appointmentTypeOf(
 /** Removes every appointment type of `tenantId` with its links (the starter needs none). */
 export async function clearTypesOf(tenantId: string): Promise<void> {
   const db = superuserDb(workerDatabaseName());
+  // A-04-04: the matrix's bookings refer to types; they go first (history, then appointments).
+  await db.delete(appointmentEvent).where(eq(appointmentEvent.tenantId, tenantId));
+  await db.delete(appointment).where(eq(appointment.tenantId, tenantId));
   await db.delete(appointmentTypeDoctor).where(eq(appointmentTypeDoctor.tenantId, tenantId));
   await db.delete(appointmentTypeRoom).where(eq(appointmentTypeRoom.tenantId, tenantId));
   await db.delete(appointmentType).where(eq(appointmentType.tenantId, tenantId));

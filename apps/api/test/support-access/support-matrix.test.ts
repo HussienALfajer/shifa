@@ -91,6 +91,20 @@ beforeAll(async () => {
     'GET /scheduling/shifts',
     `/scheduling/shifts?branchId=${branchId}&doctorId=${doctorId}&from=2099-01-03&to=2099-01-09`,
   );
+  // A-04-04: the doctor's free time for a type the owner adds (a read).
+  const type = await request(world, 'POST', '/scheduling/appointment-types', world.owner, {
+    name: 'استشارة الدعم',
+    durationMinutes: 20,
+    bufferMinutes: 0,
+    colour: 'teal',
+    doctorIds: null,
+    roomIds: [],
+  });
+  const typeId = type.json<{ id?: string }>().id ?? ANY_ID;
+  samples.set(
+    'GET /scheduling/free-time',
+    `/scheduling/free-time?branchId=${branchId}&doctorId=${doctorId}&typeId=${typeId}&from=2099-01-05&to=2099-01-06`,
+  );
   // A-03-02: a chart of the clinic, registered by the owner.
   const chart = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c1',

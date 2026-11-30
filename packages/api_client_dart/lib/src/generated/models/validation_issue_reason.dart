@@ -21,7 +21,13 @@ enum ValidationIssueReason {
   @JsonValue('effective_date')
   effectiveDate('effective_date'),
   @JsonValue('range')
-  range('range');
+  range('range'),
+  @JsonValue('past')
+  past('past'),
+  @JsonValue('not_offered')
+  notOffered('not_offered'),
+  @JsonValue('room_not_of_type')
+  roomNotOfType('room_not_of_type');
 
   const ValidationIssueReason(this.json);
 

@@ -140,6 +140,11 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.shiftOverlap: 'shift_overlap',
   ErrorCode.exceptionOverlap: 'exception_overlap',
   ErrorCode.exceptionPast: 'exception_past',
+  ErrorCode.slotTaken: 'slot_taken',
+  ErrorCode.outsideHours: 'outside_hours',
+  ErrorCode.shiftFull: 'shift_full',
+  ErrorCode.overbookLimit: 'overbook_limit',
+  ErrorCode.appointmentIdTaken: 'appointment_id_taken',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

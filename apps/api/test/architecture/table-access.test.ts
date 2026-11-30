@@ -77,6 +77,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'scheduleException',
     'auditEvent',
   ],
+  // A-04-04: appointments, their history and the queue counters (audited per booking)
+  appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -136,6 +138,12 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'read: only members holding the doctor role are treating doctors, and a doctor who registers a chart is added (A-03 criterion 10); the impact of "my patients only" counts doctors who are owners (A-03 criterion 41)',
     supportAccessGrant:
       'read: the chart read log names the super admin of a support session’s opening (A-03 criterion 19)',
+    appointment:
+      'a merge moves the other chart’s appointments to the kept chart (A-03 criterion 8, A-04-04)',
+  },
+  appointments: {
+    membership:
+      'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
   },
   places: {
     branch:
@@ -152,6 +160,10 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 
 /** Exception tables a module also writes, each with its reason. */
 const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  patients: {
+    appointment:
+      'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',
+  },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',
   },
