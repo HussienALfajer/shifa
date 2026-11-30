@@ -81,12 +81,15 @@ Parts 1 and 2 were built in one pass: the queue and overbook paths share the boo
 - `apps/api/test/appointments/queue-overbook.test.ts` (setup only): the file adds more doctors than the plan's 10 practitioners, so its `beforeAll` lifts `limits.practitioners` (helper `openPractitionerLimit`); no assertion changed.
 
 ## Stopped at
-Built and green (both parts); review next.
+Built, reviewed and green; PR open.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` on the final tree (4db57a4's parent, cloud session with Docker): `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` (the API and database suites against PostgreSQL 18 and PgBouncer), `e2e` (build) all PASS, "all green". Earlier runs failed on: the Arabic messages of the five new error codes (i18n test), formatting, lint, the Dart client's fixture decoders and error-code count, and three tests that pin the route list, the chart keys and the sensitive toggles; each fixed on the branch.
+- Concurrency (`apps/api/test/appointments/concurrency.test.ts`): 50 parallel bookings of one slot → 1 × 201, 49 × 409 `slot_taken`; one room across two doctors → 1 created, 9 refused; one doctor across two branches → 409; two desks × 15 bookings of one queue occurrence → numbers 1–30 without duplicates or gaps, the 31st 409 `shift_full`; 6 parallel overbookings with a cap of 2 → 2 created, 4 × 409 `overbook_limit`.
+- API: `apps/api/test/appointments` (8 files, 69 tests) with the route matrix, the support matrix, table access, module imports, the catalogue and the OpenAPI tests; the leak test `apps/api/test/telemetry/appointments-leak.test.ts`.
+- Isolation suite: three new cases (`appointment`, `appointment_event`, `appointment_queue_counter`), direct and pooled, with RLS presence and privileges: `@shifa/db` isolation, architecture, privileges and schema keys 157 tests pass.
+- Contract rows proven: «موعد جديد» free times (`days[].shifts[]` with `overbookUsed`, `overbookLimit`; `slots[]` with `freeRoomIds` in order and `taken` only with `includeTaken`; `nextFreeDate`; `earliest`; 400 `range`, `not_offered`), queue shifts (`capacity`, `taken`, `nextNumber`, `nextExpectedAt`), overbook (403 without the key, 409 `overbook_limit`), save (`AppointmentCard`, `slot_taken`, `outside_hours`, `shift_full`, `overbook_limit`, `appointment_id_taken`, 400 note, room, type, 404 chart, the replay).
+- Reviewer and security reviewer findings: see "Review (2026-11-30)" above; every blocking finding and M1 fixed; OD-160 and OD-161 asked of the owner; four items in `docs/backlog.md`.
 
 ## Notes for the next session
 - Keep one writer of `appointment` (a repository) so part 2 and A-04-05 add their paths to it.
