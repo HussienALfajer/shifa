@@ -49,6 +49,9 @@ export interface ShellPages {
   team?: ComponentType;
   /** Clinic web only: the owner's branches (A-01-08 checkpoint 4). */
   branches?: ComponentType;
+  /** Clinic web only: «المرضى» and a chart, `/patients/$id` (A-03-09). */
+  patients?: ComponentType;
+  patient?: ComponentType;
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
@@ -210,6 +213,12 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   }
   if (app === 'clinic' && pages.branches) {
     children.push(route('/branches', 'signed-in', pages.branches));
+  }
+  if (app === 'clinic' && pages.patients) {
+    children.push(route('/patients', 'signed-in', pages.patients));
+  }
+  if (app === 'clinic' && pages.patient) {
+    children.push(route('/patients/$id', 'signed-in', pages.patient));
   }
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));

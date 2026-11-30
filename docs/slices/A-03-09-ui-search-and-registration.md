@@ -1,6 +1,6 @@
 # A-03-09 UI code 1, reception: search, registration and the chart
 
-Status: Planned · Tier: T1 · Branch: `feat/A-03-09-ui-search-and-registration`
+Status: In progress · Tier: T1 · Branch: `feat/A-03-09-ui-search-and-registration`
 Spec: [A-03](../specs/patients/A-03-patients.md) screens «المرضى», «مريض جديد» / edit and «ملف المريض»; criteria 1–4, 7, 9–13, 16 and 21–33 as seen on screen · Requirements: CLN-01 (identity), CLN-39 to CLN-44 · Decisions: ADR-0040, ADR-0046, ADR-0047
 
 First UI code slice of A-03, after every API slice (A-03-02 to A-03-08) and the component slice A-03-12 are merged. Re-planned at A-03-01 checkpoint 3 (owner, 2026-11-27): two UI slices instead of three, each above the ~4,000-line budget by the owner's choice (ADR-0032: CI warns, never fails); the components were moved to A-03-12.
@@ -29,7 +29,7 @@ Estimated hand-written lines: ~4,450 (search ~900, form ~1,380, chart summary ~1
 - New estimate: ~4,450, about 450 over the budget (owner's choice).
 
 ## Stopped at
-Planned.
+Web layer built (search, registration and edit, chart summary), page tests green; journeys, screenshots and review next (cloud session, branch `claude/bold-ptolemy-db9hp3`).
 
 ## Evidence
 - `verify` (full): <summary line>

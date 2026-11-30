@@ -433,6 +433,7 @@
   "navLabel": "القائمة الرئيسية",
   "navMenu": "القائمة",
   "navHome": "الرئيسية",
+  "navPatients": "المرضى",
   "navClinicSettings": "إعدادات العيادة",
   "navAccount": "حسابي",
   "headerCodesLeft": "{count, plural, zero {لا رموز استرداد} one {بقي رمز استرداد واحد} two {بقي رمزا استرداد} few {بقيت {count} رموز استرداد} many {بقي {count} رمز استرداد} other {بقي {count} رمز استرداد}}",

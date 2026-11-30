@@ -27,18 +27,19 @@ import { isOwner, useActiveClinic, useMfaStatus, useProfile, useSignedIn } from 
 
 export const LOW_CODES = 2;
 
-type Place = 'home' | 'account' | 'settings' | 'team' | 'branches';
+type Place = 'home' | 'patients' | 'account' | 'settings' | 'team' | 'branches';
 
 /** The owner's places: a member has no item for them. */
 const OWNER_ONLY: ReadonlySet<Place> = new Set(['team', 'branches', 'settings']);
 
 const ITEMS: {
   place: Place;
-  to: '/' | '/account' | '/settings' | '/team' | '/branches';
+  to: '/' | '/patients' | '/account' | '/settings' | '/team' | '/branches';
   icon: IconName;
   key: CommonKey;
 }[] = [
   { place: 'home', to: '/', icon: 'house', key: 'navHome' },
+  { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   { place: 'settings', to: '/settings', icon: 'gear', key: 'navClinicSettings' },
@@ -63,11 +64,14 @@ export function AppFrame({
   current,
   title,
   description,
+  actions,
   children,
 }: {
   current: Place;
   title: string;
   description: string;
+  /** Beside the title, at the end of the line («مريض جديد», A-03-09). */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const text = useText();
@@ -91,7 +95,9 @@ export function AppFrame({
   const shown = (place: Place) =>
     (!OWNER_ONLY.has(place) || owner) &&
     (place !== 'branches' || multiBranch) &&
-    (place !== 'account' || !support);
+    (place !== 'account' || !support) &&
+    // «المرضى» with `patients.view` (A-03-09; criterion 23).
+    (place !== 'patients' || session?.permissions.includes('patients.view') === true);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       {session && support && <SupportSessionBanner session={session} />}
@@ -139,7 +145,8 @@ export function AppFrame({
         )}
         <span className="flex-1" />
         {session && <CodesBadge userId={userId} />}
-        <Avatar name={profile?.name ?? ''} size="sm" />
+        {/* Once the name is known: an image named "" fails axe (role-img-alt) while GET /me runs. */}
+        {profile && <Avatar name={profile.name} size="sm" />}
       </header>
       <div className="relative flex min-h-0 flex-1">
         {showNav && (
@@ -177,10 +184,16 @@ export function AppFrame({
           </nav>
         )}
         <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5 md:px-8 md:py-7">
-          <div className="flex flex-col gap-1">
-            <h1 className="m-0 text-heading-md leading-heading font-semibold">{title}</h1>
-            <p className="m-0 text-data leading-body text-text-muted">{description}</p>
-          </div>
+          {/* A page whose record header is its heading (a patient's chart, A-03-09) passes none. */}
+          {title !== '' && (
+            <div className="flex flex-wrap items-start gap-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h1 className="m-0 text-heading-md leading-heading font-semibold">{title}</h1>
+                <p className="m-0 text-data leading-body text-text-muted">{description}</p>
+              </div>
+              {actions}
+            </div>
+          )}
           <ReadOnlyRefused />
           {ownerEnded && (
             <Callout tone="success" title={text('ownerSupportEndedTitle')}>
