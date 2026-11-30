@@ -1,6 +1,6 @@
 # A-04-01 Design slice: every A-04 screen and the screen-to-API contract
 
-Status: Planned · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-04-01-design-and-screen-contract`
+Status: In progress (checkpoint 1 drawn, awaiting the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-04-01-design-and-screen-contract` (built in a cloud session on its assigned branch, `docs/process/cloud-sessions.md` §4)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md), section "Screens" (all of it), criteria 1–20 as seen on screen · Requirements: SCH-01 to SCH-06, SCH-09, SCH-13 to SCH-16, SCH-18, PLT-04, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, OD-70, OD-80, OD-149 to OD-155
 
 First slice of A-04 (ADR-0047): nothing of A-04 is built before its drawings, contract and improvements are approved. It writes no product code, so it may run beside the A-03 UI code slice A-03-10.
@@ -38,11 +38,61 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Not started.
+Checkpoint 1 drawn, checked and published (2026-11-30); the contract's checkpoint 1 rows drafted. Waiting for the owner's review of the five screens, the two proposed components, the spec gaps and the improvements below. Checkpoint 2 (settings) starts after the answers.
+
+## Checkpoint 1 (reception and doctors)
+### What is drawn
+"Shifa Screens · Clinic web", page "Proposals", below the A-03 rows: one row per screen, the desktop board (1440) with its state panel, then the tablet (1024) and the phone (390), then the two proposed components and their sheets. The design system's copy on the canvas was refreshed to version `1795803185-f463` (its bundle now holds RecordList, RecordHeader, DescriptionList, EditableList and the Drawer «wide» built in A-03-12; tokens unchanged). Layout from tokens in `a04/a04.css` on top of `a02/a02.css` and `a03/a03.css`. Data: «مجمع النجار الطبي», فرع الشهباء, Wednesday 2 December 2026, now 10:40 (Asia/Damascus); doctors د. لينا العلي (slots 09:00–13:00), د. باسل الخطيب (10:00–14:00, leave from 12:00), د. سامر حداد (slots 09:00–13:00 and a queue shift 17:00–21:00, capacity 30); types استشارة جديدة 20 د, مراجعة 15 د, إجراء صغير 45 د, تخطيط قلب 30 د.
+- `A04Calendar` «المواعيد» (15 states): the branch's day with a column per doctor (time rows 08:00–21:00, working bands white and the rest shaded, appointment blocks in the type's colour with a check when confirmed, two overlapping blocks side by side with the overbooked one dashed and marked «إضافي», the queue shift as one block «12 من 30» with its numbers in order, leave hatched «إجازة», the now line), the date bar (previous, next, «اليوم»), «يوم / أسبوع», the doctor filter, «موعد جديد», the link «مواعيد تحتاج نقلاً» with its count, and the colour legend. States: reception, owner, a doctor (only their own column, «مواعيدي»), the accountant (read only), a support session, a reception member of one branch (فرع الجميلية), one doctor's week (Saturday to Friday, today marked, a leave day, a full queue, Friday «لا دوام»), one doctor's day (the filter), another day («اليوم» enabled), a branch closure («عطلة رسمية», Callout, no booking), a day off, no hours yet («اضبط أوقات العمل»; for a doctor «أوقات عملي»), loading, error.
+- `A04Book` «موعد جديد» / «نقل» (19 states): the wide panel over «المواعيد» on desktop and tablet, a full page on the phone. Sections: المريض (the chosen chart with its next appointment, improvement 1; or search with «اختيار»; or «تسجيل سريع»), الموعد (doctor, type, date, room chosen automatically and changeable, the free times as SlotPicker, or the queue shifts with «الرقم التالي 13 · ~18:36»), تفاصيل (source «هاتف» / «حضوري», a 200-character administrative note); the footer repeats the choice. States: slot chosen, blank, search results, quick registration, queue, computing free times, no free time (the next free day offered), the shift full (the next occurrence offered), slot taken meanwhile (409, the time struck through), outside the hours (409), overbook by a doctor (taken times shown dashed, the Callout), the overbook question (AlertDialog), saving, offline (nothing saved, nothing queued), no answer (safe retry with the same id), saved (slot), saved (queue number), reschedule (the old time struck through), a doctor booking in their own calendar.
+- `A04Detail` (11 states): a 400 px panel over «المواعيد», a page on the phone: the patient (name, file number, sex, age, phone), status Badge (the visit-queue tones booked, confirmed, cancelled), «إضافي», the source, the time or the queue number with its expected time, the details (DescriptionList), «تأكيد», «نقل», «إلغاء الموعد», «فتح الملف», and «سجل الموعد». States: booked, confirmed, overbooked, queue number, cancel with a reason (RadioGroup inside the panel), cancelled («موعد جديد لها»), someone else changed it (409 `stale`, who and when), the accountant read only, a support session, loading, not found or hidden.
+- `A04NeedsMoving` «مواعيد تحتاج نقلاً» (6 states): the rule (nothing is cancelled automatically), RecordList oldest first with the cause as a Badge (doctor leave, branch closure, hours changed, archived room, the doctor no longer in the branch), the time, the doctor, «إلغاء» and «نقل». States: reception, a doctor (their own only), after a move, none, loading, error.
+- `A04ChartCard` (6 states): «ملف المريض» with its «المواعيد» card where A-03-01 left the dashed place: upcoming appointments (date and time or queue number, status, doctor, type, branch; each opens the detail), «5 مواعيد سابقة · آخرها …», «موعد جديد». States: upcoming and past, upcoming only, past only, none, the accountant (no «موعد جديد»), loading.
+- Proposed components: `A04CalendarGrid` and `A04SlotPicker` (sources the screens mount), sheets `A04SheetCalendarGrid` and `A04SheetSlotPicker`.
+
+In Play: appointment blocks open the detail, a white working band opens «موعد جديد» (improvement 2), «حفظ الموعد» runs saving then saved, «تغيير» and «تسجيل سريع» switch the patient step, the detail's «تأكيد» and «إلغاء الموعد» act, the state panel reaches every state. A choice inside a bundle component cannot tell the board (the components are islands); those states are reached from the state panel.
+
+### Design system check
+- Shifa Design System found by name, README read, canvas copy refreshed (bundle, its stylesheet, tokens.css, tokens.json) and its record updated to `1795803185-f463`.
+- Real components on every screen: Button, IconButton, Select, DatePicker, Switch, SegmentedControl, Textarea (with its counter), Input, RadioGroup, NumberInput, Badge (visit-queue tones for statuses), CountBadge, Callout, EmptyState, Skeleton, AlertDialog, PageBanner, Menu, Avatar, Icon, RecordList, RecordHeader, DescriptionList. What no bundle component holds is one of the two proposed components, each drawn once from tokens and mounted from that one source by the screens and its sheet. The form panel stays drawn from the Drawer's tokens (as in A-03), since the bundle's Drawer takes text fields only.
+- Static check of every A-04 board, both components, both sheets and `a04/a04.css`: 0 literal colours, 0 unknown `--shifa-` names (local variables only: `--cal-hour`, `--cal-times`, `--cal-offset`, `--hue-bg`, `--hue-fg`); one literal length, the 358 px narrow specimen.
+- Every state of the five screens rendered in Chromium on the three sizes, light and dark, with a local copy of the canvas runtime (342 renders): 0 page errors, 0 unfilled values, nothing wider than its window (the calendar scrolls inside its own box when columns do not fit). The first render found text crushed inside 30–45 minute blocks and the now label on the wrong side; both fixed before the result above.
+
+### Spec gaps (answers go into the spec after approval)
+1. **The booking palette.** Criterion 3 names "a colour from the fixed booking palette", but the design system has no such tokens. Proposed: the six avatar hues (green, blue, gold, violet, cyan, sand; `shifa-color-avatar-*-bg` and `-fg`, already contrast-tested in light and dark) are the booking palette, stored as a key on the type. Drawn so.
+2. **Reaching «مواعيد تحتاج نقلاً».** The spec lists the screen but not its entry. Proposed: a link with a count on «المواعيد» (the calendar answer carries `needsMovingCount`, in the member's scope). Drawn so.
+3. **No room for queue bookings.** A queue booking has no fixed time, so it cannot take part in the room's exclusion constraint. Proposed: queue bookings take no room in A-04 (the form says «لا يحتاج الدور غرفة»).
+4. **Quick registration in the booking.** Proposed fields: given, father and family names, contact phone, sex, age; the duplicate check of A-03 applies; the rest is completed on the chart later.
+5. **Taken times for overbooking.** The free-time route shows taken starts only with `includeTaken`, which needs `appointments.overbook`; anyone else never sees them.
+6. **The next free day.** When a date has no free start, the free-time answer gives `nextFreeDate` (within 31 days) and the form offers it as a button.
+7. **Cancel reasons.** The four keys of criterion 15 only, no free text (a note could carry clinical or personal detail).
+8. **Cancelled queue numbers** are left out of the queue block, so the numbers show a gap (1, 2, 4); never renumbered, never reused (criterion 13).
+9. **`stale` names who changed and when** (`updatedByName`, `updatedAt`), as A-03 gap 7.
+10. **Source keys:** `phone` and `in_person` («هاتف», «حضوري»); A-05 and A-11 add theirs.
+
+### Improvements (each accepted or declined by the owner; estimates are hand-written lines)
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 1 | The chosen patient's next appointment in the form («لها موعد في 09/12»), against booking twice by mistake | none (uses the chart card's route) · none · booking form | ~60 | A-04-07 |
+| 2 | Book from the calendar: a white working band opens «موعد جديد» with the doctor, date and nearest time filled | none · CalendarGrid link bands · calendar, booking form | ~120 | A-04-06, A-04-07 |
+| 3 | The now line on today's day view, with the time in the branch zone | none · CalendarGrid · calendar | ~50 | A-04-06 |
+| 4 | The type colour legend under the calendar | none · none · calendar | ~40 | A-04-07 |
+| 5 | «موعد آخر للمريضة نفسها» after saving: a new form with the patient kept | none · none · saved state | ~30 | A-04-07 |
+
+### Component changes (proposed)
+1. **RecordList: visit-queue tones in a row's badges.** The screens show appointment statuses with the Badge's locked visit-queue tones (`queue-booked`, `queue-confirmed`, `queue-cancelled`) inside RecordList rows (the chart card); the bundle renders them, but `RecordListItem` types its badge tone without them. Widen the type and add the case to its sheet and stories. Estimate ~40 lines in A-04-06.
+
+### Missing components (proposed; each on its sheet, every state, light and dark, Arabic RTL and English LTR, both densities, a 358 px width)
+1. **CalendarGrid** «شبكة التقويم» (sheet `A04SheetCalendarGrid`, source `A04CalendarGrid`): time rows and a column per doctor (day) or per day (week); working bands (links to book unless read-only), hatched leave and closure with a label, a day off, appointment blocks in the type's hue (time, name, type; three heights: one line under 45 minutes, two under 60, three from 60), «إضافي» dashed, confirmed with a check, two overlapping side by side, the queue block («12 من 30», its numbers, «+ 4»; full in the warning colour), the now line, today's column marked; loading and empty; scrolls sideways when columns do not fit (150 px each). Estimate ~650 lines (component, stories, tests, screenshots) in A-04-06.
+2. **SlotPicker** «اختيار الوقت» (sheet `A04SheetSlotPicker`, source `A04SlotPicker`): the TimeInput slot grid (OD-70, OD-73) laid flat in the form, free starts only, grouped by part of the day; states free, chosen, taken (for overbooking), gone (taken meanwhile); in queue mode the shifts with a fill bar, «الرقم التالي 13 · ~18:36» or «ممتلئ»; loading, empty with the next free day. One radio group, arrows move (code). Estimate ~400 lines in A-04-06.
+- Not new components: the patient step (Input, RecordList, the A-03 quick registration fields), the detail panel (DescriptionList, Badge, RadioGroup, the Drawer's tokens), «مواعيد تحتاج نقلاً» (RecordList with tools), the chart card (RecordList, RecordHeader).
+- Candidates left for checkpoint 2: the weekly shift editor row and the colour swatch picker.
 
 ## Evidence
+- Checkpoint 1 renders (2026-11-30): five A-04 boards, 57 states × light and dark × three sizes = 342 renders in Chromium with a local copy of the canvas runtime, 0 page errors, 0 unfilled values, nothing wider than its window; both sheets rendered with 0 page errors.
+- Token and component check (2026-11-30): 0 literal colours, 0 unknown tokens on the five boards (all sizes), both components, both sheets and `a04/a04.css`.
 - Owner approval per checkpoint: —
-- Design system check (literal colours, unknown tokens, renders): —
+- Improvements accepted / declined: —
 
 ## Notes for the next session
 - The A-03 contract (`docs/specs/patients/A-03-screen-contract.md`) is the form to copy; A-03-01 is the model slice.
