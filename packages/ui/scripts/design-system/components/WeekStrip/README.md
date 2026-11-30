@@ -9,7 +9,7 @@ Coded from the sheet the owner approved on 2026-11-30 (Shifa Screens · Clinic w
 - Not for booking or for appointments (use CalendarGrid).
 
 ## Look
-A title, then seven lanes from Saturday on one axis of the branch's hours (08–24 by default), the day names at the start; in Arabic the axis starts at the right. A shift by time in the brand colour, a shift by queue number dashed in the info colour, the doctor's hours in another branch hatched (read only), a conflict in the danger colour. Hour ticks above every 2 hours (every 4 when compact or narrower than 480 px). Below, the legend of the kinds present and the week's days and hours («6 أيام · 32 ساعة في الأسبوع»).
+A title, then seven lanes from Saturday on one axis of the branch's hours (08–24 by default), the day names at the start; in Arabic the axis starts at the right. A shift by time in the brand colour, a shift by queue number dashed in the info colour, the doctor's hours in another branch hatched (read only), a conflict in the danger colour. Hour ticks above every 2 hours (every 4 when compact or narrower than 480 px). A segment outside the axis is cut to it (its words keep its own times). Below, the legend (by time and by queue always, other branch and conflict when present) and the week's days and hours («6 أيام · 32 ساعة في الأسبوع»).
 
 ## Behaviour
 Read only: nothing inside takes focus. A group named by its title; each lane an image with its whole day in words («الثلاثاء: بالوقت 09:00–13:00، فرع آخر 17:00–20:00», «الجمعة: لا عمل»). The axis is hidden from screen readers; the legend and the sum are read as text. Busy while loading.

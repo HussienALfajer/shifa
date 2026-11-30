@@ -38,7 +38,7 @@ Built, tested and synced into the bundle sources; PR open. Left for after the me
 - Design system: `compound-a04.tsx` (callbacks become local state on a board), types in `index-a04.d.ts` (appended by `bundle.ts`; the joined `index.d.ts` passes `tsc --strict`), README and preview per component (group «Scheduling»), entries in `BUNDLE_COMPONENTS` and `bundle-entry.tsx`.
 
 ## Differences from the drawings (explained)
-1. **A short block (under 45 minutes) shows its time and name only**, as drawn, and its «إضافي» pill and check at the line's end; its type is not drawn. Its full name («10:15 name، type، حجز إضافي، مؤكد») is the link's or button's.
+1. **A block's lines follow its drawn height, not its minutes**: the sheet's 45 and 60 minutes at 64 px an hour become 48 and 64 px, so a compact hour shows two lines. A one-line block shows its time and name, and its «إضافي» pill and check at the line's end; its type is not drawn. Its full name («10:15 name، type، حجز إضافي، مؤكد») is the link's or button's.
 2. **A block's type and «إضافي» are drawn from data attributes, not text** (`before:content-sub`, `before:content-mark`), and «إضافي» is also kept as hidden text. axe's label-in-name rule (WCAG 2.5.3) wants the words seen to run in the order of the name, and its icon-ligature check drops connected Arabic words at random (it compares a word's width with its letters' widths), so any third text node could fall out of order. Only the time and the name are text; they always start the name.
 3. **A queue block is a group named by its count with a button laid over it**, not one link: its numbers and names cannot be part of a name «دور 17:00 إلى 21:00: 12 من 30».
 4. **Every block is at least 24 px tall** (axe target-size): a 15-minute block is 16 px at 64 px an hour.
@@ -50,14 +50,19 @@ Built, tested and synced into the bundle sources; PR open. Left for after the me
 ## Locked test changes (OD-148)
 Written first and locked: `swatch-picker.test.tsx` (9 cases × 2 directions), `week-strip.test.tsx` (8 × 2), `slot-picker.test.tsx` (9 × 2), `calendar-grid.test.tsx` (14 × 2 time view, 3 × 2 month), `record-list.queue-tone.test.tsx` (1 × 2). All failed first on the missing modules (the queue-tone test passed at once: the code type already allowed the tones; the change is the design-system type). Changed after locking, each the smallest change, no assertion removed or loosened:
 1. `swatch-picker.test.tsx`: a swatch is found by its colour's name with `exact: false` (Vitest matches role names exactly; a used colour's name goes on with its count, which the naming test asserts in full).
-2. `swatch-picker.test.tsx` and `calendar-grid.test.tsx` (month): the first Tab stop is asserted by `tabindex` (one `0`, on the first colour / today) instead of a Tab press: the test before tabs out of the page, so a Tab would start outside the document; the month test then reaches today from the next day by the keyboard, so its focus ring is checked as before.
+2. `swatch-picker.test.tsx` («with nothing chosen») and `calendar-grid.test.tsx` (month «one Tab stop»): the test before tabs out of the page, so a Tab would start outside the document. First changed to read the stop's `tabindex`; the reviewer (B2) found that reason outside OD-148, so the real Tab press is back, from a button rendered before the component (a fixed starting point), and the focus ring is checked after it as before.
 3. `slot-picker.test.tsx`: «written left to right» is asserted on the span inside the radio (`[dir="ltr"]`), not on the radio or an ancestor (difference 7).
-4. `calendar-grid.test.tsx` and `swatch-picker.test.tsx`: type-only fixes for `tsc` (`noUncheckedIndexedAccess`) and lint (`must()` instead of non-null assertions).
+4. `calendar-grid.test.tsx` and `swatch-picker.test.tsx`: type-only fixes for `tsc` (`noUncheckedIndexedAccess`) and lint (`must()` instead of non-null assertions; the month's `cell()` through the same `one()` helper to stay under 400 lines).
+The locked tests were committed with the code in one commit, so these changes cannot be diffed against a locked commit (review B2; the backlog item from A-03-10 applies).
 
 ## Evidence
 - `verify` and `verify full --part ui`: —
 - Screenshots compared with the sheets: —
-- Reviewer findings: —
+- Reviewer (2026-11-30), fixed or answered, with regression tests in `calendar-grid.review.test.tsx`:
+  - B1 blocks crushed their lines in compact: a block's lines now follow its drawn height (one line under 48 px, two under 64, three from 64; a compact hour shows two), every line keeps its height (`*:shrink-0`) and the block clips whole lines; queue blocks too.
+  - B2 a locked-test change for test order: the real Tab press restored from a fixed starting button (above).
+  - N1 WeekStrip cuts segments to its axis (their words keep their own times) and guards `to === from`; N5 the month's today is `aria-current="date"`, not selected; N6 SlotPicker guards capacity 0 and hides «الرقم التالي» without a number; N7 SlotPicker's outer group is named only while loading or empty; N8 a RecordList story with the queue tones (`AppointmentStatuses`) and its README line; N9 the legend shows «بالوقت» and «بأرقام الدور» always, as drawn (wording fixed).
+  - N2, N3, N4 to `docs/backlog.md` (hours outside the grid, bands with leave removed by the API, the pressed time).
 
 ## Notes for the next session
 - The booking palette's colours become design tokens through the tokens pipeline (0.4-01), never literals.

@@ -94,7 +94,7 @@ export function CalendarMonth({
                 }}
                 role="gridcell"
                 {...(day.ariaLabel === undefined ? {} : { 'aria-label': day.ariaLabel })}
-                aria-selected={day.today === true}
+                {...(day.today === true ? { 'aria-current': 'date' as const } : {})}
                 data-date={day.date}
                 tabIndex={day.date === stop ? 0 : -1}
                 onFocus={() => {

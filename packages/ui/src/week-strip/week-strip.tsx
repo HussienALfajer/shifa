@@ -2,7 +2,7 @@
 // 2026-11-30 ("Shifa Screens · Clinic web", page "Proposals", A04SheetWeekStrip): a doctor's
 // week on one axis of the branch's hours (08–24 by default), seven lanes from Saturday. A shift by
 // time in the brand colour, a shift by queue number dashed, the doctor's hours in another branch
-// hatched (read only), a conflict in the danger colour. A legend of the kinds present and the
+// hatched (read only), a conflict in the danger colour. A legend (by time and by queue always, the other two when present) and the
 // week's days and hours below. In Arabic the axis starts at the right.
 //
 // Read only: nothing inside takes focus. Each lane is an image with its whole day in words
@@ -77,8 +77,14 @@ export function WeekStrip({
 }: WeekStripProps) {
   const words = WEEK_WORDS[useDirection()];
   const name = label ?? words.title;
-  const span = to - from;
+  const span = Math.max(1, to - from);
   const pct = (h: number) => `${String(((h - from) / span) * 100)}%`;
+  /** A segment drawn within the axis (an other branch's hours may start before it); its words keep its own times. */
+  const drawn = (s: WeekStripSegment) => {
+    const start = Math.max(from, hours(s.from));
+    const end = Math.min(to, hours(s.to));
+    return end > start ? { start, end } : undefined;
+  };
 
   let minutes = 0;
   let working = 0;
@@ -148,17 +154,21 @@ export function WeekStrip({
                   aria-label={lane.aria}
                   className="relative h-5 rounded-mark bg-bg-app in-data-[density=compact]:h-3"
                 >
-                  {lane.segs.map((s) => (
-                    <span
-                      key={`${s.kind}${s.from}`}
-                      style={{
-                        insetInlineStart: pct(hours(s.from)),
-                        width: `${String(((hours(s.to) - hours(s.from)) / span) * 100)}%`,
-                        ...(s.kind === 'other' ? HATCH : {}),
-                      }}
-                      className={cn('absolute inset-y-0 rounded-mark border', KIND[s.kind])}
-                    />
-                  ))}
+                  {lane.segs.map((s) => {
+                    const at = drawn(s);
+                    if (at === undefined) return null;
+                    return (
+                      <span
+                        key={`${s.kind}${s.from}`}
+                        style={{
+                          insetInlineStart: pct(at.start),
+                          width: `${String(((at.end - at.start) / span) * 100)}%`,
+                          ...(s.kind === 'other' ? HATCH : {}),
+                        }}
+                        className={cn('absolute inset-y-0 rounded-mark border', KIND[s.kind])}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             ))}

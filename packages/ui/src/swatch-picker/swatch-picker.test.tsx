@@ -133,15 +133,19 @@ describe.each(DIRS)('SwatchPicker in %s', (dir) => {
 
   it('with nothing chosen, Tab enters on the first colour and a press chooses', async () => {
     const onChange = vi.fn();
-    const screen = await renderDir(<Picker start={null} onChange={onChange} />, { dir });
+    // Tab starts from a button before the picker: the test before tabbed out of the page.
+    const screen = await renderDir(
+      <>
+        <button type="button">قبل</button>
+        <Picker start={null} onChange={onChange} />
+      </>,
+      { dir },
+    );
     const radios = [...document.querySelectorAll('[role="radio"]')];
     expect(radios.every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
-    // The one Tab stop is the first colour (the test before tabbed out of the page, so a Tab here
-    // would start outside the document).
-    expect(radios.map((r) => r.getAttribute('tabindex'))).toEqual([
-      '0',
-      ...Array<string>(7).fill('-1'),
-    ]);
+    screen.getByRole('button', { name: 'قبل' }).element().focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(radios[0]);
     await userEvent.click(screen.getByRole('radio', swatch(NAMES[dir][4])));
     expect(onChange).toHaveBeenCalledWith('rose');
     await screen.unmount();

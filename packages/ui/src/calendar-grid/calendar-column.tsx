@@ -16,6 +16,8 @@ export interface CalendarColumnProps {
   start: number;
   words: CalendarWords;
   readOnly: boolean;
+  /** How tall an hour is drawn (64 px, 48 compact): a block's lines follow its drawn height. */
+  hourPx: number;
   onBook?: ((request: CalendarBookRequest) => void) | undefined;
   onOpen?: ((id: string, event?: MouseEvent<HTMLAnchorElement>) => void) | undefined;
 }
@@ -105,6 +107,7 @@ export function CalendarGridColumn({
   start,
   words,
   readOnly,
+  hourPx,
   onBook,
   onOpen,
 }: CalendarColumnProps) {
@@ -118,8 +121,11 @@ export function CalendarGridColumn({
   const bookable = !readOnly && onBook !== undefined;
 
   const block = (b: CalendarBlock) => {
-    const minutes = (hoursOf(b.to) - hoursOf(b.from)) * 60;
-    const short = minutes < 45;
+    // Lines by the height drawn (the sheet's 45 and 60 minutes at 64 px an hour): one under
+    // 48 px, two under 64, three from 64; so a compact hour (48 px) shows two.
+    const drawn = (hoursOf(b.to) - hoursOf(b.from)) * hourPx;
+    const lines = drawn < 48 ? 1 : drawn < 64 ? 2 : 3;
+    const short = lines === 1;
     const hue = b.hue ?? 'teal';
     const label = [
       `${b.from} ${b.title}`,
@@ -157,8 +163,8 @@ export function CalendarGridColumn({
           'text-start font-ui text-caption leading-heading no-underline hover:shadow-dropdown',
           HUE_CLASSES[hue],
           b.extra === true && cn('border-2 border-dashed', HUE_STRONG_BORDER[hue]),
-          minutes < 45 && 'flex-row items-center gap-2 py-0',
-          minutes >= 45 && minutes < 60 && 'gap-0',
+          short && 'flex-row items-center gap-2 py-0',
+          lines === 2 && 'gap-0',
           // A tall block's lines keep their height and the block clips them, as drawn.
           !short && '*:shrink-0',
           FOCUS,
@@ -179,12 +185,12 @@ export function CalendarGridColumn({
         <span
           className={cn(
             'min-w-0 truncate font-semibold',
-            minutes >= 60 ? 'text-data' : 'text-caption',
+            lines === 3 ? 'text-data' : 'text-caption',
           )}
         >
           {` ${b.title}`}
         </span>
-        {b.sub !== undefined && minutes >= 60 && (
+        {b.sub !== undefined && lines === 3 && (
           <span aria-hidden="true" data-sub={b.sub} className="truncate before:content-sub" />
         )}
         {b.extra === true && <span className="sr-only">{` ${words.extra}`}</span>}
@@ -206,7 +212,8 @@ export function CalendarGridColumn({
         data-slot="calendar-queue"
         style={{ top: top(q.from), height: span(q.from, q.to), ...LANE[2] }}
         className={cn(
-          'absolute z-2 flex flex-col gap-1 overflow-hidden rounded-input border border-dashed border-border-strong bg-selection-subtle p-2',
+          // Whole lines: the block clips the numbers that do not fit.
+          'absolute z-2 flex flex-col gap-1 overflow-hidden rounded-input border border-dashed border-border-strong bg-selection-subtle p-2 *:shrink-0',
           'text-start font-ui text-caption leading-heading text-text-default',
         )}
       >

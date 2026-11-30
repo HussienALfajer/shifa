@@ -142,7 +142,9 @@ export function SlotPicker({
   return (
     <div
       role="group"
-      aria-label={name}
+      // Named only while there are no times to choose: the radio group carries the name then,
+      // so it is not heard twice.
+      {...(shown ? {} : { 'aria-label': name })}
       aria-busy={loading || undefined}
       className={cn('flex flex-col gap-3 font-ui text-text-default', className)}
     >
@@ -227,7 +229,10 @@ export function SlotPicker({
         group(
           shifts.map((shift) => {
             const full = shift.taken >= shift.capacity && shift.overbook !== true;
-            const pct = Math.min(100, Math.round((shift.taken / shift.capacity) * 100));
+            const pct =
+              shift.capacity > 0
+                ? Math.min(100, Math.round((shift.taken / shift.capacity) * 100))
+                : 100;
             return (
               <BaseRadio
                 key={shift.id}
@@ -269,17 +274,19 @@ export function SlotPicker({
                   {full ? (
                     <Badge tone="warning">{words.full}</Badge>
                   ) : (
-                    <>
-                      <span className="text-caption leading-heading text-text-muted">
-                        {words.next}
-                      </span>
-                      <b className="text-heading-sm leading-heading tabular-nums">{shift.next}</b>
-                      {shift.eta !== undefined && (
-                        <bdi dir="ltr" className="text-caption leading-heading text-text-muted">
-                          ~{shift.eta}
-                        </bdi>
-                      )}
-                    </>
+                    shift.next !== undefined && (
+                      <>
+                        <span className="text-caption leading-heading text-text-muted">
+                          {words.next}
+                        </span>
+                        <b className="text-heading-sm leading-heading tabular-nums">{shift.next}</b>
+                        {shift.eta !== undefined && (
+                          <bdi dir="ltr" className="text-caption leading-heading text-text-muted">
+                            ~{shift.eta}
+                          </bdi>
+                        )}
+                      </>
+                    )
                   )}
                 </span>
               </BaseRadio>

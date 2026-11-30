@@ -103,7 +103,6 @@ function must<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 
-/** The element of `selector`, or a failed test. */
 const one = (selector: string) => must(document.querySelector<HTMLElement>(selector), selector);
 
 const poll = (fn: () => unknown, message: string) => expect.poll(fn, { timeout: 500, message });
@@ -366,11 +365,7 @@ function month(): CalendarMonthDay[][] {
 
 describe.each(DIRS)('CalendarGrid month view in %s', (dir) => {
   const rtl = dir === 'rtl';
-  const cell = (date: string) =>
-    document.querySelector<HTMLElement>(`[data-date="${date}"]`) ??
-    (() => {
-      throw new Error(`no day ${date}`);
-    })();
+  const cell = (date: string) => one(`[data-date="${date}"]`);
 
   it('is a grid with weekday headers from Saturday and a cell per day', async () => {
     const screen = await renderDir(
@@ -396,23 +391,22 @@ describe.each(DIRS)('CalendarGrid month view in %s', (dir) => {
 
   it('one Tab stop on today; arrows by day in reading order and by week; Enter picks', async () => {
     const onPickDay = vi.fn();
+    // Tab starts from a button before the grid: the other direction's run tabbed out of the page.
     const screen = await renderDir(
-      <CalendarGrid
-        aria-label="كانون الأول 2026"
-        view="month"
-        weeks={month()}
-        onPickDay={onPickDay}
-      />,
+      <>
+        <button type="button">قبل</button>
+        <CalendarGrid
+          aria-label="كانون الأول 2026"
+          view="month"
+          weeks={month()}
+          onPickDay={onPickDay}
+        />
+      </>,
       { dir },
     );
-    // The one Tab stop is today. The run in the other direction tabbed out of the page, so a Tab
-    // here would start outside the document: the stop is read, then reached by the keyboard from
-    // the next day (a mouse press earlier in the file keeps a programmatic focus ring hidden).
-    const stops = [...document.querySelectorAll('[role="gridcell"][tabindex="0"]')];
-    expect(stops).toEqual([cell('2026-12-02')]);
-    cell('2026-12-03').focus();
-    await userEvent.keyboard(`{${arrows(dir).backward}}`);
-    await poll(() => document.activeElement, 'today').toBe(cell('2026-12-02'));
+    screen.getByRole('button', { name: 'قبل' }).element().focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(cell('2026-12-02'));
     await expectFocusRing(cell('2026-12-02'));
     await userEvent.keyboard(`{${arrows(dir).forward}}`);
     await poll(() => document.activeElement, 'next day').toBe(cell('2026-12-03'));

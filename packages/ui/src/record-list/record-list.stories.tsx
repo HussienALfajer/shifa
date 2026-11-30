@@ -260,6 +260,41 @@ export const TilesAndTools: Story = {
   ),
 };
 
+/** A chart's «المواعيد» card (A-04-01): each appointment's status in the visit-queue tones. */
+export const AppointmentStatuses: Story = {
+  render: () => (
+    <RecordList
+      aria-label="المواعيد"
+      layout="stack"
+      size="sm"
+      items={[
+        {
+          id: 'a1',
+          title: 'الأربعاء 2 كانون الأول · 10:15',
+          icon: 'calendar',
+          href: '#a1',
+          details: [{ text: name(0) }, { badge: 'مؤكد', tone: 'queue-confirmed' }],
+        },
+        {
+          id: 'a2',
+          title: 'السبت 5 كانون الأول · 09:30',
+          icon: 'calendar',
+          href: '#a2',
+          details: [{ text: name(1) }, { badge: 'محجوز', tone: 'queue-booked' }],
+        },
+        {
+          id: 'a3',
+          title: 'الاثنين 23 تشرين الثاني · 11:00',
+          icon: 'calendar',
+          href: '#a3',
+          dim: true,
+          details: [{ text: name(2) }, { badge: 'ملغى', tone: 'queue-cancelled' }],
+        },
+      ]}
+    />
+  ),
+};
+
 /** Loading, empty, and the table on a phone (358 px): two lines. */
 export const LoadingEmptyPhone: Story = {
   render: () => (

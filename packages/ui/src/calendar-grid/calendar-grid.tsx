@@ -266,6 +266,7 @@ export function CalendarGrid({
                   start={from}
                   words={words}
                   readOnly={readOnly}
+                  hourPx={density === 'compact' ? 48 : 64}
                   onBook={onBook}
                   onOpen={onOpen}
                 />
