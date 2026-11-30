@@ -178,7 +178,12 @@ export function PatientFormHost({
     onTarget(next);
   };
   const done = ({ kind, chart }: Saved) => {
-    void queryClient.invalidateQueries({ queryKey: patientsKey(tenantId) });
+    // The count, the recent list and the read log; never the chart on screen: reading it again
+    // writes another audited opening the member did not ask for (review B2).
+    void queryClient.invalidateQueries({
+      queryKey: patientsKey(tenantId),
+      predicate: (query) => query.queryKey[3] !== 'chart',
+    });
     if (kind === 'updated') onEdited?.(chart);
     else setSaved(chart);
   };

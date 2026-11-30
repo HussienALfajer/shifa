@@ -115,6 +115,14 @@ export function PatientForm({
   const askRelation = family !== null && family.holder !== null;
   /** The candidates the member can see: their ids are what "register anyway" acknowledges. */
   const visibleIds = candidates.flatMap((c) => (c.visible && c.card !== null ? [c.card.id] : []));
+  // A tick answers the list it was given: a new list (another name typed, a late lookup, a 409)
+  // must be ticked again (review B1).
+  const listKey = candidates.map((c) => `${c.card?.id ?? ''}:${String(c.fileNumber)}`).join('|');
+  const [ackedList, setAckedList] = useState(listKey);
+  if (ackedList !== listKey) {
+    setAckedList(listKey);
+    setAck(false);
+  }
 
   const change = (next: Partial<Draft>) => {
     // A control that reports its own value back (a date picker filled from the chart) changes
@@ -137,7 +145,8 @@ export function PatientForm({
       case 'validation_failed': {
         const next = problemsOf((body['details'] as { path: string }[] | undefined) ?? []);
         setProblems(next);
-        setNotice({ kind: 'invalid' });
+        // A refusal on no field the form shows still says that nothing was saved (review N2).
+        setNotice(problemCount(next) > 0 ? { kind: 'invalid' } : { kind: 'failed' });
         return;
       }
       case 'doctor_not_member':
@@ -187,24 +196,19 @@ export function PatientForm({
   async function send() {
     setBusy(true);
     setNotice(null);
-    const acknowledged = visibleIds;
+    // Only what the member ticked; hidden candidates count once the list is sent (contract).
+    const acknowledged = candidates.length > 0 && ack ? visibleIds : null;
     try {
       if (editing === null) {
         const { data, error, response } = await shell.api.POST('/patients', {
-          body: createBody(
-            id,
-            draft,
-            fields,
-            askRelation,
-            candidates.length > 0 ? acknowledged : [],
-          ),
+          body: createBody(id, draft, fields, askRelation, acknowledged),
         });
         if (data) onSaved({ kind: 'created', chart: data });
         else refused(error, response.status);
       } else {
         const { data, error, response } = await shell.api.PATCH('/patients/{id}', {
           params: { path: { id: editing.id } },
-          body: updateBody(draft, editing, fields, candidates.length > 0 ? acknowledged : []),
+          body: updateBody(draft, editing, fields, acknowledged, askRelation),
         });
         if (data) onSaved({ kind: 'updated', chart: data });
         else refused(error, response.status);
@@ -255,7 +259,8 @@ export function PatientForm({
           tone="danger"
           title={text('failedTitle')}
           action={
-            <Button variant="secondary" size="sm" disabled={!online} onClick={() => void send()}>
+            // Through save(): the checks and the tick again, the same id (review B1).
+            <Button variant="secondary" size="sm" disabled={!online} onClick={save}>
               {text('retry')}
             </Button>
           }

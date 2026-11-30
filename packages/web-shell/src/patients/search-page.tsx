@@ -33,6 +33,8 @@ import { usePatientText } from './text.ts';
 import { useSearch } from './use-search.ts';
 
 const MAX_RESULTS = 20;
+/** The contract's term length (`PatientSearchRequest.term`, 1–100). */
+const TERM_MAX = 100;
 const GROUPED = new Intl.NumberFormat(FORMAT_LOCALE);
 
 export function PatientsPage() {
@@ -56,7 +58,9 @@ export function PatientsPage() {
   const list = useRef<HTMLDivElement>(null);
 
   const total = count.data;
-  const none = total?.active === 0 && total.archived === 0;
+  // No chart at all (criterion 22); a doctor limited to their own charts keeps the box and the
+  // «مرضاي فقط» notice even with none of theirs yet (review N4).
+  const none = total?.active === 0 && total.archived === 0 && !total.limitedToMyPatients;
   const limited =
     total?.limitedToMyPatients === true ||
     (state.kind === 'done' && state.answer.limitedToMyPatients);
@@ -157,6 +161,7 @@ export function PatientsPage() {
                     placeholder={text('searchPlaceholder')}
                     dir="auto"
                     autoComplete="off"
+                    maxLength={TERM_MAX}
                     value={term}
                     onValueChange={setTerm}
                     onKeyDown={onKey}

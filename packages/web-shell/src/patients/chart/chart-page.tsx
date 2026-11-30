@@ -316,6 +316,7 @@ function Chart({ id }: { id: string }) {
           }}
           onEdited={(next) => {
             setForm(null);
+            setStale(null);
             replace(next);
             toast.show({ type: 'success', title: text('editedToast') });
           }}

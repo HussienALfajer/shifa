@@ -21,6 +21,9 @@ import { useShell } from '../../providers.tsx';
 import type { PatientChart } from '../data.ts';
 import { usePatientText } from '../text.ts';
 
+/** The refusals that mean the chart is not what the screen shows: read it again. */
+const RELOAD = new Set(['patient_archived', 'patient_merged', 'patient_not_archived', 'not_found']);
+
 export interface Stale {
   name: string | null;
   at: string;
@@ -121,7 +124,12 @@ export function StateQuestion({
       return;
     }
     // Already archived, merged or restored by someone else: the chart, read again, says what it is.
-    onStale(null);
+    if (RELOAD.has(errorFacts(error).code)) {
+      onStale(null);
+      return;
+    }
+    // Anything else (a 5xx): the dialog stays open with `errorText` (review N3).
+    throw new Error('archive or restore failed');
   }
 
   return (

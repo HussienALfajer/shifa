@@ -190,7 +190,12 @@ export function createBody(
   d: Draft,
   fields: readonly FormField[],
   askRelation: boolean,
-  acknowledged: string[],
+  /**
+   * The ids the member ticked «تحققت…» for, or null when nothing was acknowledged: then the key
+   * is left out, since the server takes its presence as acknowledging hidden candidates
+   * (review B1); unseen candidates come back as 409 `possible_duplicate`.
+   */
+  acknowledged: string[] | null,
 ): Schemas['CreatePatientRequest'] {
   const values = fieldValues(d, fields);
   return {
@@ -207,7 +212,7 @@ export function createBody(
     ...(askRelation && d.relation !== null ? { relation: d.relation } : {}),
     treatingDoctorIds: d.doctors,
     ...(Object.keys(values).length > 0 ? { fields: values } : {}),
-    acknowledgedCandidateIds: acknowledged,
+    ...(acknowledged === null ? {} : { acknowledgedCandidateIds: acknowledged }),
   } as Schemas['CreatePatientRequest'];
 }
 
@@ -231,7 +236,10 @@ export function updateBody(
   d: Draft,
   chart: PatientChart,
   fields: readonly FormField[],
-  acknowledged: string[],
+  /** As for the create: null leaves the key out. */
+  acknowledged: string[] | null,
+  /** The new phone's family has a holder: the relation shown is sent (review B3). */
+  askRelation: boolean,
 ): Schemas['UpdatePatientRequest'] {
   const body: Record<string, unknown> = { expectedUpdatedAt: chart.updatedAt };
   if (cleanPatientNamePart(d.given) !== chart.givenName)
@@ -253,7 +261,15 @@ export function updateBody(
   else if (d.birthDate !== null && d.birthDate !== chart.birthDate) body['birthDate'] = d.birthDate;
   const previous = d.previous.trim() === '' ? null : d.previous.trim();
   if (previous !== chart.previousFileNumber) body['previousFileNumber'] = previous;
-  if (d.relation !== chart.relation && d.relation !== null) body['relation'] = d.relation;
+  // A phone change moves the chart to that family and the server keeps no relation unless one
+  // is sent: the one the form shows goes with it (criteria 9, 29).
+  const moved = 'contactPhone' in body;
+  const shown = d.relation !== null && d.relation !== 'holder' ? d.relation : null;
+  if (moved) {
+    if (askRelation && shown !== null) body['relation'] = shown;
+  } else if (d.relation !== chart.relation && d.relation !== null) {
+    body['relation'] = d.relation;
+  }
   const before = chart.treatingDoctors.map((t) => t.memberId).sort();
   if (JSON.stringify([...d.doctors].sort()) !== JSON.stringify(before)) {
     body['treatingDoctorIds'] = d.doctors;
@@ -268,7 +284,9 @@ export function updateBody(
   );
   const values = fieldValues(d, fields, changed);
   if (Object.keys(values).length > 0) body['fields'] = values;
-  if (identityChanged(d, chart)) body['acknowledgedCandidateIds'] = acknowledged;
+  if (identityChanged(d, chart) && acknowledged !== null) {
+    body['acknowledgedCandidateIds'] = acknowledged;
+  }
   return body as Schemas['UpdatePatientRequest'];
 }
 

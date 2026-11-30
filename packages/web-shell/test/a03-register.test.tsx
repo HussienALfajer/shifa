@@ -120,8 +120,9 @@ describe('«مريض جديد» (A03Register)', () => {
       contactPhone: PHONE,
       sex: 'male',
       age: { value: 45, unit: 'years' },
-      acknowledgedCandidateIds: [],
     });
+    // Nothing acknowledged: the key is absent (review B1, owner's consent 2026-11-30).
+    expect(body).not.toHaveProperty('acknowledgedCandidateIds');
     expect(String(body['id'])).toMatch(/^[0-9a-f-]{36}$/);
     expect(textOf(form())).toContain('سُجّل الملف 1285');
     await click(button(form(), 'فرد آخر من العائلة'));
