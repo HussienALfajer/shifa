@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn, checked and published (2026-11-30); the contract's checkpoint 1 rows drafted. Waiting for the owner's review of the five screens, the two proposed components, the spec gaps and the improvements below. Checkpoint 2 (settings) starts after the answers.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved with its changes (the last republish of the canvas waits for the owner's permission); next «موعد جديد / نقل», after reading its research. Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -89,7 +89,14 @@ The owner reviews checkpoint 1 one screen at a time, as in A-03-01. Before testi
 Owner's decision (2026-11-30): improvements 6 to 9 accepted, the month view too (recommended against). Drawn the same day:
 - `list` (the new default for reception), `rooms`, `month` and `print` added to the board's states (19 states); tablet opens on the list, the phone still on a doctor's own day.
 - Re-checked: the calendar's 19 states × light and dark × three sizes = 114 renders, 0 page errors, 0 unfilled values, nothing wider than its window; the CalendarGrid sheet re-rendered with the room and month specimens; 0 literal colours, 0 unknown tokens. The print sheet's doctor headings first rendered squeezed (the runtime drops `colspan`): changed to one table per doctor.
-- Still open on this screen: spec gaps 1 (palette), 2 (entry to «تحتاج نقلاً») and 8 (cancelled queue numbers), improvements 2 to 4, and CalendarGrid itself; the owner tests the screen next.
+- Owner's answers after testing (2026-11-30):
+  - **Spec gap 1, the booking palette:** a new palette, not the avatar hues. Eight hues (teal, blue, indigo, plum, rose, amber, olive, slate) as proposed tokens `shifa-color-booking-<hue>-bg`, `-fg`, `-border`, light and dark; text on its fill ≥ 6.1:1 and the border on the surface ≥ 3:1 in both themes. Drawn on the canvas from a marked proposal block in `a04/a04.css` (the only literal colours there) until A-04-02 adds them to `packages/tokens`; swatches on the CalendarGrid sheet. Types: استشارة جديدة teal, مراجعة blue, إجراء صغير amber, تخطيط قلب plum.
+  - **Spec gap 2, reaching «تحتاج نقلاً»:** the owner asked for it to be clearer, since it is work that must be done. Now a warning Callout bar across the calendar, the whole bar a link («4 مواعيد تحتاج نقلاً», the causes, «لا يُلغى شيء تلقائيًا»; for a doctor, their own count), and a side-menu item «تحتاج نقلاً» with its count on every A-04 screen.
+  - **Previous and next arrows were reversed** (owner's catch): in RTL «السابق» sits on the right and points right (`caret-back`), «التالي» on the left points left (`caret-forward`). Fixed.
+  - Spec gap 8 (cancelled queue numbers leave a gap, never renumbered) kept as drawn; the owner did not ask for a change.
+  - Improvements 2, 3 and 4 accepted. CalendarGrid approved, with its room columns and month mode.
+- Re-checked after these changes: all five A-04 boards (every state, three sizes, light and dark: 366 renders), 0 page errors, 0 unfilled values, nothing wider than its window; unknown token names only the 24 proposed booking tokens.
+- «المواعيد» approved (2026-11-30).
 
 | # | Improvement | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|
