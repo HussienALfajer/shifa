@@ -32,7 +32,13 @@ Tests written first: each status change and reason, cancelled cannot be confirme
 
 Tests written first: day and week shapes in the branch zone, a DST zone day (1, 18); doctor sees only their own, branch-scoped role only its branches, accountant read-only, support read (18, route matrix); a hidden chart shows as busy without a name; chart card upcoming and past count, none, upcoming only (19); contract tests of both; leak test (no names in logs or spans of the calendar route).
 
-Estimated hand-written lines: ~6,200 (part 1 ~3,600, part 2 ~2,600; shared appointment reads counted once).
+Estimated hand-written lines: ~8,100 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (part 1 ~3,600, part 2 ~2,600; shared appointment reads counted once).
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Contract rows to deliver and prove** ([screen contract](../specs/scheduling/A-04-screen-contract.md)): appointment detail (with `clinicPhone`, `history[].channel`), confirm with `channel`, cancel with reason keys, reschedule (a queue move takes the next number), 409 `appointment_past` and `stale` with who and when; «مواعيد تحتاج نقلاً» (`counts`, `cause` and `doctorId` filters, `nearest`, `causeAt`, nearest first, the count route); calendar day (`groupBy=room`), week and month routes; the chart card (`lastTypeIdByDoctor`, `cancelledCount`, the doctor and branch restrictions) and `GET /patients/:id/appointments/history`; and every preview: schedule save, exception, type limits, room archive, branch zone.
+- **Spec criteria added:** 34–38 (lifecycle rules, WhatsApp and call links need only `clinicPhone`, confirmation channel, «تحتاج نقلاً» entry and order and filters and nearest move, the calendar's list, room, print and month views, the chart card rules and full history), and the preview parts of 22–24, 27, 29, 30.
+- **Drawings:** `A04Detail`, `A04NeedsMoving`, `A04Calendar`, `A04ChartCard`, and the settings boards for the previews.
+- Re-estimated (2026-11-30): ~8,100 lines (+~1,900: five preview routes ~500, month route ~250, room grouping ~150, needs-moving filters, counts and nearest ~250, chart card rules and history ~300, confirmation channel, `appointment_past` and queue moves ~250, `clinicPhone` and `lastTypeIdByDoctor` ~100, more tests ~100); part 1 ~4,300, part 2 ~3,800. Above the budget by the owner's choice (eight slices kept, 2026-11-30).
 
 ## Stopped at
 Not started.

@@ -1,6 +1,6 @@
 # A-04-01 Design slice: every A-04 screen and the screen-to-API contract
 
-Status: In progress (checkpoint 1 drawn, awaiting the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-04-01-design-and-screen-contract` (built in a cloud session on its assigned branch, `docs/process/cloud-sessions.md` §4)
+Status: In review (three checkpoints approved by the owner 2026-11-30) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-04-01-design-and-screen-contract` (built in a cloud session on its assigned branch, `docs/process/cloud-sessions.md` §4)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md), section "Screens" (all of it), criteria 1–20 as seen on screen · Requirements: SCH-01 to SCH-06, SCH-09, SCH-13 to SCH-16, SCH-18, PLT-04, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, OD-70, OD-80, OD-149 to OD-155
 
 First slice of A-04 (ADR-0047): nothing of A-04 is built before its drawings, contract and improvements are approved. It writes no product code, so it may run beside the A-03 UI code slice A-03-10.
@@ -39,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 approved as a whole (2026-11-30). Checkpoint 2 (settings) researched and drawn under ADR-0053, reviewed one screen at a time and **approved as a whole (2026-11-30)**: spec gaps 19–37 and improvements 22–36 kept, the SwatchPicker and WeekStrip sheets drawn and mounted, the settings rows written in the contract. Checkpoint 3: the spec amendments written (criteria 21–38, 2026-11-30); next the re-plan of A-04-02 to A-04-08 with `/slice-plan`, the final slice count shown to the owner.
+All three checkpoints approved by the owner (2026-11-30): checkpoint 1 (reception and doctors), checkpoint 2 (settings, under ADR-0053), checkpoint 3 (spec criteria 21–38 written; the re-plan: eight slices kept, OD-157, ~44,150 lines, each later slice file has a «From A-04-01» section). Next: the reviewer agent, then the PR.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -259,13 +259,18 @@ Approved as drawn: spec gaps 36–37 and improvement 36 kept. **Checkpoint 2 app
 2. **WeekStrip** «الأسبوع في لمحة» (sheet `A04SheetWeekStrip`, source `A04WeekStrip`, mounted on `A04Hours`): seven lanes, Saturday first, on the branch's hours (08–24), with slot, queue, other-branch (hatched, read only) and conflict segments, a legend and the week's days and hours; states a week, a conflict, no other branch (a temporary week), empty, loading; light and dark, RTL and LTR, both densities, 358 px (a tick every 4 hours). Kept with «أوقات العمل» (improvement 22).
 - Not new components: the shift row (TimeInput, SegmentedControl, NumberInput, IconButton in a styled row), the type card (a Card layout with the CalendarGrid block), the forms (Drawer «wide» as in checkpoint 1).
 
+## Checkpoint 3 (re-plan)
+- Spec amendments: criteria 21–38 in [spec A-04](../specs/scheduling/A-04-appointments.md), each naming the gaps and improvements it carries; verification row 21–38 added.
+- Re-estimate with the contract and the accepted improvements: A-04-02 ~4,000, A-04-03 ~7,400, A-04-04 ~7,150, A-04-05 ~8,100, A-04-06 ~2,200, A-04-07 ~9,200, A-04-08 ~4,900; total with this slice ~44,150 (was ~36,450). Splitting A-04-05 and A-04-07 into ten slices was recommended; the owner kept eight (OD-157, 2026-11-30).
+- Each later slice file gained «From A-04-01»: its contract rows, the spec criteria added, its drawings, the new estimate.
+
 ## Evidence
 - Checkpoint 2 renders (2026-11-30): five boards, 63 states × light and dark × three sizes = 378 renders, 0 page errors, 0 unfilled values, nothing wider than its window, rerun after mounting the two components; both sheets rendered with 0 page errors; 0 unknown tokens and no literal colour outside the booking palette block.
 - Contract: the settings rows (checkpoint 2) written in `docs/specs/scheduling/A-04-screen-contract.md` (2026-11-30).
 - Checkpoint 1 renders (2026-11-30): five A-04 boards, 57 states × light and dark × three sizes = 342 renders in Chromium with a local copy of the canvas runtime, 0 page errors, 0 unfilled values, nothing wider than its window; both sheets rendered with 0 page errors.
 - Token and component check (2026-11-30): 0 literal colours, 0 unknown tokens on the five boards (all sizes), both components, both sheets and `a04/a04.css`.
-- Owner approval per checkpoint: —
-- Improvements accepted / declined: —
+- Owner approval per checkpoint: checkpoint 1, 2026-11-30; checkpoint 2, 2026-11-30; checkpoint 3 (eight slices, ~44,150 lines), 2026-11-30.
+- Improvements accepted / declined: 1–36 accepted; recommended against and not drawn: moving a whole day at once, per-shift overbook caps, recurring leave, room colours, a fixed doctor per room, moving booked appointments on a zone change.
 
 ## Notes for the next session
 - The A-03 contract (`docs/specs/patients/A-03-screen-contract.md`) is the form to copy; A-03-01 is the model slice.

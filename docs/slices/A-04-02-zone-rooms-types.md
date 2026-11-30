@@ -23,7 +23,13 @@ The owner sets each branch's time zone, keeps the branch's rooms, chairs and dev
 5. **End-to-end** — none; API tests only.
 
 Tests written first: zone helper (Damascus, a zone with a DST gap and overlap, day bounds) (1); default zone on new and existing branches, invalid zone 400, audit (1, 20); room name unique after folding per branch, kinds, order, archive and restore, never deleted (2); type ranges, folded uniqueness, doctor and room limits, archive keeps the row (3); route matrix for `scheduling.setup.manage` and the zone, support read-only; isolation cases for the four tables; leak test (no names in audit).
-Estimated hand-written lines: ~3,400 (contracts ~350, database ~450, zone helper ~300, API ~900, tests ~1,400).
+Estimated hand-written lines: ~4,000 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (contracts ~350, database ~450, zone helper ~300, API ~900, tests ~1,400).
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Contract rows to deliver and prove** ([screen contract](../specs/scheduling/A-04-screen-contract.md)): «أنواع المواعيد» (cards, starter sets, add and edit, archive and restore), «الغرف والكراسي» (list with `countsByBranch`, add and rename, `PUT /scheduling/rooms/order`, archive and restore), the branch time zone (`timeZone` on `GET /branches` and `PATCH /branches/:id`). The previews (type limits, room archive, zone change) are A-04-05's rows.
+- **Spec criteria added:** 21 (the booking palette as eight keys; add the `shifa-color-booking-<key>-bg`, `-fg`, `-border` tokens, light and dark, to `packages/tokens` from the marked block in the canvas's `a04/a04.css`, with the contrast test), 22 (zone field data), 23 (rooms order, today count, required-by types), 24 (use count and last use, starter sets per specialty, 409 `types_exist`).
+- **Drawings:** `A04Types`, `A04Rooms`, `A04BranchZone` on the "Proposals" page.
+- Re-estimated (2026-11-30): ~4,000 lines (+~600: tokens and their test ~150, starter sets ~150, use counts and room counts ~150, room order ~150).
 
 ## Stopped at
 Not started.

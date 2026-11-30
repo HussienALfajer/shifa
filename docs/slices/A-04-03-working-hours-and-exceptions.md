@@ -40,7 +40,13 @@ Tests written first: several shifts a day, same-day overlap refused (4); `shift_
 
 Tests written first: resolver unit tests — several shifts a day, whole-day leave, leave over part of a shift, closure over all doctors, extra shift added, leave and closure win over an extra shift, a week change inside the range, a zone with a DST gap and overlap, 24:00 end, 31-day cap (6, edge cases); API tests of each kind, precedence through `GET /scheduling/shifts`, who may create and remove (7, route matrix), soft removal and audit (20); isolation case; leak test (no reason text in audit).
 
-Estimated hand-written lines: ~6,400 (part 1 ~3,450, part 2 ~2,950; shared contracts, permissions and fixtures counted once).
+Estimated hand-written lines: ~7,400 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (part 1 ~3,450, part 2 ~2,950; shared contracts, permissions and fixtures counted once).
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Contract rows to deliver and prove** ([screen contract](../specs/scheduling/A-04-screen-contract.md)): «أوقات العمل» (doctor list with `status`, `weeklyMinutes`, `pendingFrom`; a doctor's week with `current`, `pending`, `temporary`, `otherBranches[]`, `overbookLimit`; save with `invalid_shift` reasons and `shift_overlap` details; cancel the pending change), «الإجازات والاستثناءات» (list with `when`, filters, `affectedCount`, `inactive`; add, edit, remove with `exception_overlap`, `exception_past`, reason keys). The affected-bookings previews are A-04-05's rows.
+- **Spec criteria added:** 25–30 (settings tabs and own pages, the overbook cap per doctor × branch 0–10 default 2, one pending change, the temporary week with `effectiveUntil` resolved by the day resolver, validation reasons, other branches' shifts, exception shapes and reasons).
+- **Drawings:** `A04Hours`, `A04Exceptions`, the WeekStrip sheet.
+- Re-estimated (2026-11-30): ~7,400 lines (+~1,000: `effectiveUntil` in the resolver and its tests ~300, the pending change ~200, the overbook cap on the schedule ~100, `otherBranches[]` ~100, exception overlap, past and reason keys ~300); part 1 ~4,000, part 2 ~3,400. Above the budget by the owner's choice (eight slices kept, 2026-11-30).
 
 ## Stopped at
 Not started.
