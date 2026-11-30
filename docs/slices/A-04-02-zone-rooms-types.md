@@ -63,12 +63,14 @@ Estimated hand-written lines: ~3,900 (re-estimated at A-04-01 checkpoint 3; see 
 - `packages/tokens/test/booking.test.ts`: `modes['dark']` instead of `modes.dark` (TypeScript `noPropertyAccessFromIndexSignature`). Typecheck only.
 
 ## Stopped at
-API layer built and green; reviewers and PR next.
+Built, reviewed and green; PR open.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` on 4bc421d (cloud session, sandbox off, Docker running; the shallow clone has no merge base, so `verify` checked every package): `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` (495 s, the API and database suites against PostgreSQL 18 and PgBouncer included), `e2e` (build) all PASS, "all green".
+- Isolation suite: four new cases (`room`, `appointment_type`, `appointment_type_doctor`, `appointment_type_room`), direct and pooled, pass with the RLS presence and privileges tests (`@shifa/db`: isolation, architecture and privileges 140 tests).
+- Scheduling API tests: `apps/api/test/scheduling/` six files, 48 tests (zone 11 unit; rooms, types, branch zone, contract and access, review); route matrix, table access, support matrix, catalogue and OpenAPI tests updated and passing.
+- Contract rows proven: «أنواع المواعيد» cards, starter sets, add and edit (`name_taken` with `existingName`, ranges, unknown colour, doctors and rooms), archive and restore (`already_archived`, `not_archived`, `name_taken`, `stale`); «الغرف والكراسي» list (`countsByBranch`, `typeNames`, archived), add and rename, order (`order_changed`), archive and restore; the branch zone on `GET /branches` and `PATCH /branches/:id` (`reason` `time_zone`, `stale`, audit); A04Book's types and rooms reads by booking roles.
+- Reviewer and security reviewer findings: see "Review (2026-11-30)" above; every blocking finding fixed, nothing left for `docs/backlog.md`.
 
 ## Notes for the next session
 - An archived room's future appointments are listed by A-04-05 («مواعيد تحتاج نقلاً»), not here.
