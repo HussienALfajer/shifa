@@ -17,6 +17,8 @@ describe('the start-up check of chart foreign keys', () => {
   it('finds the A-03 chart foreign keys, each with a registered step', async () => {
     const keys = await chartForeignKeys(db);
     expect(keys.map((k) => k.constraint).sort()).toEqual([
+      // A-04-04: appointments move to the kept chart
+      'appointment_patient_fk',
       'patient_field_value_patient_fk',
       'patient_name_token_patient_fk',
       'patient_treating_doctor_patient_fk',
