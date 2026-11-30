@@ -2540,6 +2540,38 @@
       "name": "error slot_taken",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "slot_taken", "message": "This time was just booked" } }
+    },
+    {
+      "name": "error outside_hours",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "outside_hours", "message": "The doctor does not work at this time" }
+      }
+    },
+    {
+      "name": "error shift_full",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "shift_full", "message": "This shift has no number left" } }
+    },
+    {
+      "name": "error overbook_limit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "overbook_limit",
+          "message": "The doctor’s extra bookings for this shift are used up"
+        }
+      }
+    },
+    {
+      "name": "error appointment_id_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "appointment_id_taken",
+          "message": "This appointment id holds another booking"
+        }
+      }
     }
   ],
   "invalid": [
