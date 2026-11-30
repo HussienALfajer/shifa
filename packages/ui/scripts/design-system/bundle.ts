@@ -85,6 +85,10 @@ export const BUNDLE_COMPONENTS = [
   'RecordHeader',
   'DescriptionList',
   'EditableList',
+  'CalendarGrid',
+  'SlotPicker',
+  'SwatchPicker',
+  'WeekStrip',
 ] as const;
 
 /** The "Shifa Components" canvas: one sheet per component, every state, working in Play (ADR-0048). */
@@ -170,7 +174,7 @@ export async function buildBundle(out: string): Promise<void> {
       readFileSync(join(here, file), 'utf8').replace(/^[\s\S]*?import type[^\n]*\n/, '');
     writeFileSync(
       join(dir, 'index.d.ts'),
-      `${readFileSync(join(here, 'index.d.ts'), 'utf8')}\n${tail('index-data.d.ts')}\n${tail('index-a03.d.ts')}`,
+      `${readFileSync(join(here, 'index.d.ts'), 'utf8')}\n${tail('index-data.d.ts')}\n${tail('index-a03.d.ts')}\n${tail('index-a04.d.ts')}`,
     );
     for (const name of BUNDLE_COMPONENTS) {
       mkdirSync(join(dir, name), { recursive: true });

@@ -1,0 +1,40 @@
+<!-- @dsCard group="Scheduling" height=760 subtitle="Free times with 10:15 chosen and «أقرب وقت متاح»; a time just taken; the queue shifts with a full one · RTL light, LTR dark compact" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" data-density="compact" dir="ltr" lang="en"><div class="a"></div></section>
+</div>
+<script>
+  var M = ['09:15', '09:30', '09:45', '10:15', '10:30', '11:00', '11:15', '11:45'];
+  var ar = document.querySelector('[lang="ar"]');
+  window.Shifa.mount(ar.querySelector('.a'), 'SlotPicker', {
+    meta: '20 د · كل 15 د', defaultValue: '10:15',
+    earliest: { label: 'أقرب وقت متاح: اليوم 09:15', note: 'أول وقت حر من الآن، ولو في يوم لاحق' },
+    foot: 'الأوقات بتوقيت دمشق.',
+    slots: M.concat(['12:00', '12:15']).map(function (t) { return { time: t }; })
+  });
+  window.Shifa.mount(ar.querySelector('.b'), 'SlotPicker', {
+    mode: 'queue',
+    shifts: [
+      { id: 'wed', title: 'الأربعاء 2 كانون الأول · 17:00–21:00', sub: 'دور مسائي · 12 من 30 محجوز', taken: 12, capacity: 30, next: 13, eta: '18:36' },
+      { id: 'mon', title: 'الاثنين 7 كانون الأول · 17:00–21:00', sub: 'دور مسائي · 30 من 30 محجوز', taken: 30, capacity: 30 }
+    ]
+  });
+  window.Shifa.mount(document.querySelector('[lang="en"] .a'), 'SlotPicker', {
+    meta: '20 min · every 15 min',
+    slots: M.map(function (t) { return t === '10:15' ? { time: t, state: 'gone' } : t === '09:45' ? { time: t, state: 'taken' } : { time: t }; })
+  });
+</script>
+</body>
+</html>

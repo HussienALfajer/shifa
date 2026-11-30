@@ -1,0 +1,26 @@
+<!-- @dsCard group="Scheduling" height=420 subtitle="«نيلي» chosen with usage counts; disabled; English compact · RTL light, LTR dark compact" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" data-density="compact" dir="ltr" lang="en"><div class="a"></div></section>
+</div>
+<script>
+  var counts = { teal: 1, blue: 1, plum: 2, rose: 1, amber: 1, olive: 1 };
+  var ar = document.querySelector('[lang="ar"]');
+  window.Shifa.mount(ar.querySelector('.a'), 'SwatchPicker', { defaultValue: 'indigo', counts: counts, hint: 'ألوان لوحة الحجز الثابتة. الرقم: كم نوعًا يستعمل اللون.' });
+  window.Shifa.mount(ar.querySelector('.b'), 'SwatchPicker', { defaultValue: 'plum', counts: counts, disabled: true, hint: 'جلسة الدعم ترى ولا تغيّر.' });
+  window.Shifa.mount(document.querySelector('[lang="en"] .a'), 'SwatchPicker', { defaultValue: 'amber', counts: counts });
+</script>
+</body>
+</html>

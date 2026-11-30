@@ -1,0 +1,29 @@
+<!-- @dsCard group="Scheduling" height=620 subtitle="A week with the other branch; a conflict; English compact · RTL light, LTR dark compact" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" data-density="compact" dir="ltr" lang="en"><div class="a"></div></section>
+</div>
+<script>
+  var AM = { from: '09:00', to: '13:00', kind: 'slot' };
+  var PM = { from: '17:00', to: '21:00', kind: 'queue' };
+  var week = [[AM], [AM], [AM, PM], [AM, { from: '17:00', to: '20:00', kind: 'other' }], [AM, PM], [AM, { from: '16:00', to: '19:00', kind: 'other' }], []];
+  var conflict = [[AM], [AM], [AM, PM], [AM, { from: '16:00', to: '20:00', kind: 'conflict' }, { from: '17:00', to: '20:00', kind: 'other' }], [AM, PM], [AM], []];
+  var ar = document.querySelector('[lang="ar"]');
+  window.Shifa.mount(ar.querySelector('.a'), 'WeekStrip', { days: week, otherLabel: 'فرع الجميلية (للعلم، لا يُعدَّل هنا)' });
+  window.Shifa.mount(ar.querySelector('.b'), 'WeekStrip', { days: conflict, label: 'تعارض مع فرع آخر' });
+  window.Shifa.mount(document.querySelector('[lang="en"] .a'), 'WeekStrip', { days: week });
+</script>
+</body>
+</html>
