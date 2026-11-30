@@ -11,13 +11,12 @@ import type {
   SetScheduleRequest,
 } from '@shifa/contracts';
 import { minutesOf, timeOf } from '@shifa/contracts';
-import { branch, schedule, scheduleShift, scheduleWeek, type Tx } from '@shifa/db';
+import { branch, schedule, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { firstClash, type OtherWeek } from './overlap.ts';
 import type { ScheduleReach } from './schedule-access.ts';
 import {
   activeSchedule,
@@ -31,13 +30,15 @@ import {
   otherSchedules,
   type ScheduleRow,
   saveSchedule,
-  shiftRows,
+  shiftView,
   weekEnd,
   weekSet,
   weeksOf,
   weekView,
+  writeWeek,
 } from './schedule-store.ts';
 import { assertFresh, auditSetup, nextStamp } from './setup-store.ts';
+import { assertWeeksFree, checkedWeek } from './week-check.ts';
 import { addDays, todayIn } from './zone.ts';
 
 const DEFAULTS = { stepMinutes: 15, overbookLimit: 2 } as const;
@@ -127,49 +128,52 @@ export class SchedulesService {
             (w.row.effectiveFrom === from || (from > today && w.row.effectiveFrom > today))
           : w.row.effectiveUntil !== null && w.row.effectiveUntil >= today,
       );
-      const kept = own.filter((w) => !replaced.includes(w)).map((w) => w.row);
-      const draft = { effectiveFrom: from, effectiveUntil: until };
-      const to = weekEnd(draft, [...kept, draft], addDays);
-      await this.#checkOtherBranches(tx, memberId, input.branchId, {
-        from,
-        to,
-        shifts: input.shifts.map((s) => ({
-          weekday: s.weekday,
-          start: minutesOf(s.start),
-          end: minutesOf(s.end),
-        })),
-      });
+      // A temporary week replaced after it started keeps its past days (review, non-blocking 5).
+      const cut = replaced.filter(
+        (w) => w.row.effectiveUntil !== null && w.row.effectiveFrom < today,
+      );
+      const kept = [
+        ...own.filter((w) => !replaced.includes(w)).map(checkedWeek),
+        ...cut.map((w) => ({ ...checkedWeek(w), until: addDays(today, -1) })),
+      ];
+      const shifts = input.shifts.map((s) => ({
+        weekday: s.weekday,
+        start: minutesOf(s.start),
+        end: minutesOf(s.end),
+      }));
+      // Every remaining week, with the end the change gives it (review B1).
+      await assertWeeksFree(
+        tx,
+        memberId,
+        input.branchId,
+        [...kept, { from, until, shifts }],
+        today,
+      );
       const at = nextStamp(this.clock.now(), current?.updatedAt);
       const saved = await saveSchedule(tx, scope, current, { ...input, memberId }, at);
       await deleteWeeks(
         tx,
         replaced.map((w) => w.row.id),
       );
-      const [week] = await tx
-        .insert(scheduleWeek)
-        .values({
-          tenantId: scope.tenantId,
-          scheduleId: saved.id,
-          effectiveFrom: from,
-          effectiveUntil: until,
-          createdBy: scope.userId,
-        })
-        .returning();
-      if (!week) throw new Error('week not written');
-      if (input.shifts.length > 0) {
-        await tx.insert(scheduleShift).values(
-          shiftRows(input.shifts).map((s) => ({
-            ...s,
-            tenantId: scope.tenantId,
-            weekId: week.id,
-          })),
-        );
+      for (const w of cut) {
+        await writeWeek(tx, scope, saved.id, {
+          from: w.row.effectiveFrom,
+          until: addDays(today, -1),
+          shifts: w.shifts.map(shiftView),
+        });
       }
+      await writeWeek(tx, scope, saved.id, { from, until, shifts: input.shifts });
+      // The step and the cap only when they change (security review L3).
+      const before = current ?? { stepMinutes: 15, overbookLimit: 2 };
       await auditSetup(tx, scope, 'schedule.changed', saved.id, requestId, {
         memberId,
         branchId: input.branchId,
         effectiveFrom: from,
         effectiveUntil: until,
+        ...(input.stepMinutes === before.stepMinutes ? {} : { stepMinutes: input.stepMinutes }),
+        ...(input.overbookLimit === before.overbookLimit
+          ? {}
+          : { overbookLimit: input.overbookLimit }),
       });
       return this.#view(tx, home, memberId, saved);
     });
@@ -194,6 +198,9 @@ export class SchedulesService {
       const weeks = (await weeksOf(tx, [current.id])).get(current.id) ?? [];
       const pending = weekSet(weeks, today).pending;
       if (!pending) throw new NotFoundException();
+      // The current week runs on without its end: checked again (review B1).
+      const left = weeks.filter((w) => w !== pending).map(checkedWeek);
+      await assertWeeksFree(tx, memberId, branchId, left, today);
       await deleteWeeks(tx, [pending.row.id]);
       const at = nextStamp(this.clock.now(), current.updatedAt);
       await tx
@@ -237,9 +244,11 @@ export class SchedulesService {
         doctors: doctors.map((d) => {
           const row = schedules.get(d.memberId);
           const list = row ? (weeks.get(row.id) ?? []) : [];
-          // Some week in effect today or later holds a shift.
+          const rows = list.map((w) => w.row);
+          // Some week in effect today or later holds a shift (a replaced week ends before the
+          // next one: review, non-blocking 1).
           const hasSchedule = list.some(
-            (w) => w.shifts.length > 0 && (w.row.effectiveUntil ?? '9999-12-31') >= today,
+            (w) => w.shifts.length > 0 && (weekEnd(w.row, rows, addDays) ?? '9999-12-31') >= today,
           );
           return { memberId: d.memberId, name: d.name, hasSchedule };
         }),
@@ -265,50 +274,6 @@ export class SchedulesService {
       throw new NotFoundException();
     }
     if (!(await isDoctorOf(tx, memberId, branchId))) throw new NotFoundException();
-  }
-
-  /** 409 `shift_overlap` when a shift meets the doctor's shift in another branch. */
-  async #checkOtherBranches(
-    tx: Tx,
-    memberId: string,
-    branchId: string,
-    week: {
-      from: string;
-      to: string | null;
-      shifts: { weekday: number; start: number; end: number }[];
-    },
-  ): Promise<void> {
-    const others = await otherSchedules(tx, memberId, branchId);
-    const weeks = await weeksOf(
-      tx,
-      others.map((o) => o.schedule.id),
-    );
-    const dated: OtherWeek[] = others.flatMap(({ schedule: row, branchName }) => {
-      const list = weeks.get(row.id) ?? [];
-      const rows = list.map((w) => w.row);
-      return list.map((w) => ({
-        branchId: row.branchId,
-        branchName,
-        from: w.row.effectiveFrom,
-        to: weekEnd(w.row, rows, addDays),
-        shifts: w.shifts.map((s) => ({
-          weekday: s.weekday,
-          start: s.startMinute,
-          end: s.endMinute,
-        })),
-      }));
-    });
-    const clash = firstClash(week, dated);
-    if (!clash) return;
-    throw ApiError.shiftOverlap({
-      weekday: clash.shift.weekday,
-      start: timeOf(clash.shift.start),
-      end: timeOf(clash.shift.end),
-      otherBranchId: clash.branchId,
-      otherBranchName: clash.branchName,
-      otherStart: timeOf(clash.other.start),
-      otherEnd: timeOf(clash.other.end),
-    });
   }
 
   async #view(

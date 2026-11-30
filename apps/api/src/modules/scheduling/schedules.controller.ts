@@ -75,7 +75,7 @@ export class SchedulesController {
 
   @RequirePermission('appointments.manage')
   @Contract(schedulingScheduleGet)
-  @Get('schedules/:memberId')
+  @Get('schedules/:id')
   get(
     @Param() params: RequestParams<typeof schedulingScheduleGet>,
     @Query() query: RequestQuery<typeof schedulingScheduleGet>,
@@ -83,12 +83,12 @@ export class SchedulesController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<Schedule> {
     const reach = this.#reach(principal, query.branchId);
-    return this.schedules.get(scope, reach, params.memberId, query.branchId);
+    return this.schedules.get(scope, reach, params.id, query.branchId);
   }
 
   @RequirePermission('appointments.manage')
   @Contract(schedulingScheduleSet)
-  @Put('schedules/:memberId')
+  @Put('schedules/:id')
   set(
     @Param() params: RequestParams<typeof schedulingScheduleSet>,
     @Body() body: RequestBody<typeof schedulingScheduleSet>,
@@ -97,13 +97,13 @@ export class SchedulesController {
     @ClientRequest() request: RequestMeta,
   ): Promise<Schedule> {
     const reach = this.#reach(principal, body.branchId);
-    return this.schedules.set(scope, reach, params.memberId, body, request.requestId);
+    return this.schedules.set(scope, reach, params.id, body, request.requestId);
   }
 
   @RequirePermission('appointments.manage')
   @Contract(schedulingSchedulePendingCancel)
   @HttpCode(204)
-  @Delete('schedules/:memberId/pending')
+  @Delete('schedules/:id/pending')
   async cancelPending(
     @Param() params: RequestParams<typeof schedulingSchedulePendingCancel>,
     @Query() query: RequestQuery<typeof schedulingSchedulePendingCancel>,
@@ -115,7 +115,7 @@ export class SchedulesController {
     await this.schedules.cancelPending(
       scope,
       reach,
-      params.memberId,
+      params.id,
       query.branchId,
       query.expectedUpdatedAt,
       request.requestId,

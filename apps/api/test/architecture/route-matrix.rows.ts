@@ -84,9 +84,9 @@ export const CLINIC_ROWS: Matrix = {
   // only their own week (another doctor's: 404); the assistant holds neither (403). The branch's
   // list is for schedules.manage; the booking's doctor list for every booking role.
   'GET /scheduling/schedules': scheduleManagers,
-  'GET /scheduling/schedules/:memberId': scheduleWeek,
-  'PUT /scheduling/schedules/:memberId': scheduleWeek,
-  'DELETE /scheduling/schedules/:memberId/pending': scheduleWeek,
+  'GET /scheduling/schedules/:id': scheduleWeek,
+  'PUT /scheduling/schedules/:id': scheduleWeek,
+  'DELETE /scheduling/schedules/:id/pending': scheduleWeek,
   'GET /scheduling/doctors': patientManagers,
   // A-04-03 part 2: exceptions and the resolved shifts, the same reach (a doctor lists their own
   // leave and extra shifts with the branch's closures)

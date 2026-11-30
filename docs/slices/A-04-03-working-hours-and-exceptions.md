@@ -1,6 +1,6 @@
 # A-04-03 Working hours and exceptions: the week, leave, extra shifts, closures and the day resolver
 
-Status: Planned · Tier: T0 · Branch: `feat/A-04-03-working-hours-and-exceptions`
+Status: In review · Tier: T0 · Branch: `feat/A-04-03-working-hours-and-exceptions`
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 4, 5 (the effective date; the listing is A-04-05), 6, 7, 20 (schedule changed, exception created and removed); edge cases on DST and midnight · Requirements: SCH-01, SCH-02, SCH-09 · Decisions: OD-151, OD-152, OD-153, OD-154
 
 After [A-04-02](A-04-02-zone-rooms-types.md) (serialised schema). Two planned slices merged by the owner (2026-11-30), above the ~4,000-line budget by the owner's choice (ADR-0032: CI warns, never fails); each part ends at a checkpoint with its tests green.
@@ -72,18 +72,31 @@ Estimated hand-written lines: ~7,300 (re-estimated at A-04-01 checkpoint 3; see 
 6. `PATCH /scheduling/exceptions/:id` takes the dates, times and details (the kind, doctor and branch stay); `DELETE` takes `expectedUpdatedAt` in the query and answers 200 with the item (`removedAt`); items gain `removedAt`; pages of 50, `past` newest first.
 7. `GET /scheduling/shifts?branchId=&doctorId=&from=&to=` (the plan's route) added to the contract.
 8. An extra shift that overlaps the doctor's own weekly shift in the same branch is accepted and adds only the part outside it (the spec names no rule).
+9. The doctor's id in the hours routes' path is `:id` (`/scheduling/schedules/:id`), not `:memberId`, so a support session's request audit names it (security review L2); the URLs are the same.
 The screen contract records these under the settings section's note; no drawing changes.
+
+### Review (2026-11-30)
+`reviewer` and `security-reviewer` on the two checkpoint commits and the tree. Fixed on the branch, with `apps/api/test/scheduling/hours-contract.test.ts` (6 tests) and `hours-review.test.ts` (9 tests):
+- **Blocking B1 (reviewer):** replacing or cancelling the scheduled change moved the current week's end without a check, so it could overlap the doctor's later week in another branch. Now every remaining week of the schedule is checked with its new end (`week-check.ts`), on the save and the cancel.
+- **Blocking B2 (reviewer):** contract rows were not proven field by field. Every answer of the ten routes now parses with its contract schema; PATCH's `exception_past`, `stale`, `exception_overlap`, `shift_overlap`, the list's filters, pages, `total`, `past` order and `createdByName`, and `branch_archived` are tested.
+- **Medium M1 (security):** a branch-scoped receptionist could set or remove a leave that also emptied the doctor's hours in branches they do not hold. A leave is now the doctor's own, or set by a manager of every active branch where the doctor works (a clinic-wide doctor's by a clinic-wide manager); others get 403 `branch_not_held` (or 404).
+- **L1 (security):** `archiveLeftSchedules` takes the doctor's lock, so a save racing a role change cannot leave an active schedule behind. **L2:** the `:id` parameter (change 9). **L3:** a change of the step or the cap is in the `schedule.changed` row; whether a doctor may change their own cap at all is OD-159 (open, asked of the owner).
+- **Non-blocking, fixed:** `hasSchedule` ignores a replaced week; a week save meets the doctor's extra shifts in other branches; an exception never starts in the past (`from`, reason `effective_date`; an edit that keeps `from` may keep a started one); a temporary week replaced after it started keeps its past days (rewritten to end yesterday); the resolver's comment now says a time in a spring gap moves forward by the gap's length (the zone helper's rule, tested), not that it is clamped.
+- **Backlog:** another branch's name and times reach a branch-scoped role (L4, informational, as improvement 22 asks); the flaky wall-time test of patient-field patterns.
 
 ## Locked test changes
 - `apps/api/test/scheduling/schedules.test.ts` («a temporary week elsewhere is checked only within its dates»): the second doctor's temporary week ends on day +11 instead of +9, so it holds every weekday whatever today is; with +5…+9 a Thursday shift has no shared date on some days, and the code rightly found no overlap. The assertion is unchanged.
 
 ## Stopped at
-Parts 1 and 2 built; checkpoint 2 verify, then review.
+Built, reviewed and green; PR open.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` at checkpoint 1 (commit 09277bc) and checkpoint 2 (233c8aa), cloud session with Docker: `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` (the API and database suites against PostgreSQL 18 and PgBouncer), `e2e` (build) all PASS, "all green". Each checkpoint's first run failed once on the unrelated wall-time test `patient-field-pattern-cost.test.ts` (268 and 524 ms against 200 ms while the e2e build ran beside it) and passed on the re-run (backlog).
+- After the review fixes: see the PR's final `verify`.
+- Isolation suite: four new cases (`schedule`, `schedule_week`, `schedule_shift`, `schedule_exception`), direct and pooled, with RLS presence and privileges: `@shifa/db` isolation, architecture and privileges 148 tests pass.
+- API: the scheduling suite (`apps/api/test/scheduling`, 15 files) with the route matrix, table access, support matrix, catalogue and OpenAPI tests: 317 tests pass; the resolver's unit tests 13. Contracts 508, TS client 184, Dart client 181, `@shifa/testing` 241.
+- Contract rows proven: «أوقات العمل» (doctor list with `status`, `days`, `weeklyMinutes`, `pendingFrom`; a doctor's week with `current`, `pending`, `temporary`, `otherBranches`, `overbookLimit`; save with each `reason` and `shift_overlap`; cancel the scheduled change), «الإجازات والاستثناءات» (list with `when`, filters, pages, `inactive`; add, edit, remove with `exception_overlap`, `exception_past`, `effective_date`, `range`, `stale`), the booking's `GET /scheduling/doctors`.
+- Reviewer and security reviewer findings: see "Review (2026-11-30)" above; every blocking finding and M1 fixed; OD-159 asked of the owner; two items in `docs/backlog.md`.
 
 ## Notes for the next session
 - The day resolver that turns weeks and exceptions into a date's shifts is part 2; keep the week tables free of derived rows.

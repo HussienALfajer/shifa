@@ -105,11 +105,11 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /scheduling/schedules': async (ctx) => ({
     url: `/scheduling/schedules?branchId=${(await ctx.doctorSchedule()).branchId}`,
   }),
-  'GET /scheduling/schedules/:memberId': async (ctx) => {
+  'GET /scheduling/schedules/:id': async (ctx) => {
     const s = await ctx.doctorSchedule();
     return { url: `/scheduling/schedules/${s.memberId}?branchId=${s.branchId}` };
   },
-  'PUT /scheduling/schedules/:memberId': async (ctx) => {
+  'PUT /scheduling/schedules/:id': async (ctx) => {
     const s = await ctx.doctorSchedule();
     return {
       url: `/scheduling/schedules/${s.memberId}`,
@@ -123,7 +123,7 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
       },
     };
   },
-  'DELETE /scheduling/schedules/:memberId/pending': async (ctx) => {
+  'DELETE /scheduling/schedules/:id/pending': async (ctx) => {
     const s = await ctx.doctorSchedule();
     return {
       url: `/scheduling/schedules/${s.memberId}/pending?branchId=${s.branchId}&expectedUpdatedAt=${s.updatedAt}`,

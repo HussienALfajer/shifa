@@ -15913,13 +15913,13 @@
         "x-permission": "appointments.manage"
       }
     },
-    "/scheduling/schedules/{memberId}": {
+    "/scheduling/schedules/{id}": {
       "get": {
         "operationId": "schedulingScheduleGet",
         "parameters": [
           {
             "in": "path",
-            "name": "memberId",
+            "name": "id",
             "required": true,
             "schema": {
               "format": "uuid",
@@ -15998,7 +15998,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "memberId",
+            "name": "id",
             "required": true,
             "schema": {
               "format": "uuid",
@@ -16083,13 +16083,13 @@
         "x-permission": "appointments.manage"
       }
     },
-    "/scheduling/schedules/{memberId}/pending": {
+    "/scheduling/schedules/{id}/pending": {
       "delete": {
         "operationId": "schedulingSchedulePendingCancel",
         "parameters": [
           {
             "in": "path",
-            "name": "memberId",
+            "name": "id",
             "required": true,
             "schema": {
               "format": "uuid",

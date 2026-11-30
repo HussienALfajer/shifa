@@ -205,6 +205,32 @@ export const shiftRows = (shifts: readonly WeeklyShift[]) =>
     capacity: s.mode === 'queue' ? s.capacity : null,
   }));
 
+/** Adds a week of `scheduleId` with its shifts. */
+export async function writeWeek(
+  tx: Tx,
+  scope: RequestScope,
+  scheduleId: string,
+  week: { from: string; until: string | null; shifts: readonly WeeklyShift[] },
+): Promise<void> {
+  const [row] = await tx
+    .insert(scheduleWeek)
+    .values({
+      tenantId: scope.tenantId,
+      scheduleId,
+      effectiveFrom: week.from,
+      effectiveUntil: week.until,
+      createdBy: scope.userId,
+    })
+    .returning({ id: scheduleWeek.id });
+  if (!row) throw new Error('week not written');
+  if (week.shifts.length === 0) return;
+  await tx
+    .insert(scheduleShift)
+    .values(
+      shiftRows(week.shifts).map((s) => ({ ...s, tenantId: scope.tenantId, weekId: row.id })),
+    );
+}
+
 /** Deletes weeks with their shifts. */
 export async function deleteWeeks(tx: Tx, weekIds: readonly string[]): Promise<void> {
   if (weekIds.length === 0) return;
@@ -317,6 +343,9 @@ export async function archiveLeftSchedules(
   requestId: string,
   at: Date,
 ): Promise<void> {
+  // The doctor's lock, as a week save takes it: a save racing this cannot leave an active
+  // schedule behind (security review L1).
+  await lockDoctor(tx, scope.tenantId, memberId);
   const active = await tx
     .select()
     .from(schedule)

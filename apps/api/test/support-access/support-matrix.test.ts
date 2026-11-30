@@ -82,7 +82,7 @@ beforeAll(async () => {
   const doctorId = doctor.json<{ member?: { id: string } }>().member?.id ?? ANY_ID;
   samples.set('GET /scheduling/schedules', `/scheduling/schedules?branchId=${branchId}`);
   samples.set(
-    'GET /scheduling/schedules/:memberId',
+    'GET /scheduling/schedules/:id',
     `/scheduling/schedules/${doctorId}?branchId=${branchId}`,
   );
   samples.set('GET /scheduling/doctors', `/scheduling/doctors?branchId=${branchId}`);

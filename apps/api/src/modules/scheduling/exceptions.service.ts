@@ -121,9 +121,13 @@ export class ExceptionsService {
           throw new NotFoundException();
         }
         if (!(await isDoctorOf(tx, memberId, home.id))) throw new NotFoundException();
+        if (input.kind === 'leave') await this.#assertLeaveReach(tx, scope, access, memberId);
         await lockDoctor(tx, scope.tenantId, memberId);
       }
-      if (input.to < todayIn(home.timeZone, this.clock)) throw refused('body.to', 'effective_date');
+      // Nothing starts in the past (review, non-blocking 4); «غياب طارئ اليوم» starts today.
+      if (input.from < todayIn(home.timeZone, this.clock)) {
+        throw refused('body.from', 'effective_date');
+      }
       const fields = rowFields(input);
       await assertNoOverlap(tx, {
         id: null,
@@ -176,6 +180,9 @@ export class ExceptionsService {
         );
       }
       if (input.to < current.today) throw refused('body.to', 'effective_date');
+      if (input.from !== current.row.dateFrom && input.from < current.today) {
+        throw refused('body.from', 'effective_date');
+      }
       const fields = rowFields(input);
       await assertNoOverlap(tx, {
         id,
@@ -282,7 +289,8 @@ export class ExceptionsService {
       .for('update');
     if (!row) throw new NotFoundException();
     if (row.kind === 'leave') {
-      if (!(await this.#mayChangeLeave(tx, scope, access, row))) throw new NotFoundException();
+      if (row.memberId === null) throw new NotFoundException();
+      await this.#assertLeaveReach(tx, scope, access, row.memberId);
     } else {
       const reach = reachIn(access, row.branchId ?? '');
       if (row.kind === 'closure' && reach !== 'all') throw new ApiError(403, 'forbidden');
@@ -299,25 +307,38 @@ export class ExceptionsService {
     return { row, today };
   }
 
-  /** A manager in a branch where the doctor works, or the doctor themself. */
-  async #mayChangeLeave(
+  /**
+   * A leave holds in every branch, so it is the doctor's own, or set by a manager of every active
+   * branch where the doctor works: a clinic-wide doctor's by a clinic-wide manager (security
+   * review M1). A manager of only some of them: 403 `branch_not_held`; anyone else: 404.
+   */
+  async #assertLeaveReach(
     tx: Tx,
     scope: RequestScope,
     access: ScheduleAccess,
-    row: ExceptionRow,
-  ): Promise<boolean> {
-    if (row.memberId === null) return false;
+    memberId: string,
+  ): Promise<void> {
+    if (ownsAnywhere(access) && (await memberOfUser(tx, scope.userId)) === memberId) return;
+    if (access.all === null) return;
     const roles = await tx
       .select({ branchId: roleAssignment.branchId })
       .from(roleAssignment)
-      .where(and(eq(roleAssignment.membershipId, row.memberId), eq(roleAssignment.role, 'doctor')));
+      .leftJoin(branch, eq(branch.id, roleAssignment.branchId))
+      .where(
+        and(
+          eq(roleAssignment.membershipId, memberId),
+          eq(roleAssignment.role, 'doctor'),
+          isNull(branch.archivedAt),
+        ),
+      );
     const clinicWide = roles.some((r) => r.branchId === null);
     const branches = roles.flatMap((r) => (r.branchId ? [r.branchId] : []));
-    // A doctor of every branch is a doctor of any branch the manager holds.
-    const manages =
-      access.all === null || (clinicWide ? access.all.size > 0 : managesAny(access, branches));
-    if (manages) return true;
-    return ownsAnywhere(access) && (await memberOfUser(tx, scope.userId)) === row.memberId;
+    const every = !clinicWide && branches.length > 0 && branches.every((b) => access.all?.has(b));
+    if (every) return;
+    if (clinicWide ? access.all.size > 0 : managesAny(access, branches)) {
+      throw new ApiError(403, 'branch_not_held');
+    }
+    throw new NotFoundException();
   }
 }
 

@@ -8,9 +8,10 @@
 //      (source `extra`).
 //   3. Leave of the doctor (whole days, or a time range of one day) and closures of the branch
 //      (whole days) take their time away from both: leave and closure win over an extra shift.
-//   4. Wall clock → instants in the branch's zone: a start in a spring gap moves to the first
-//      valid instant, one in an autumn overlap takes the earlier (zone.ts); a shift ends no later
-//      than 24:00, the next day's first instant.
+//   4. Wall clock → instants in the branch's zone (zone.ts, Temporal's `compatible`): a time in a
+//      spring gap moves forward by the gap's length (02:30 → 03:30 when 02:00–03:00 is skipped),
+//      one in an autumn overlap takes the earlier instant; a shift ends no later than 24:00, the
+//      next day's first instant. A shift is dropped only if its end is not after its start.
 import type { ShiftMode } from '@shifa/contracts';
 import { addDays, dayBounds, instantOf } from './zone.ts';
 
@@ -170,7 +171,7 @@ export function resolveShifts(input: ResolveInput): ResolvedShift[] {
     for (const s of dayShifts(input, date)) {
       const start = instantAt(date, s.startMinute, input.zone);
       const end = instantAt(date, s.endMinute, input.zone);
-      // A shift wholly inside a spring gap has no time.
+      // Both ends move by a gap alike, so this guards only a degenerate shift.
       if (end.getTime() > start.getTime()) out.push({ ...s, date, start, end });
     }
   }

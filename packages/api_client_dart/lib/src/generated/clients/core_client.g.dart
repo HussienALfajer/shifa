@@ -3363,7 +3363,7 @@ class _CoreClient implements CoreClient {
 
   @override
   Future<Schedule> schedulingScheduleGet({
-    required String memberId,
+    required String id,
     required String branchId,
   }) async {
     final _extra = <String, dynamic>{};
@@ -3374,7 +3374,7 @@ class _CoreClient implements CoreClient {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/scheduling/schedules/${memberId}',
+            '/scheduling/schedules/${id}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -3393,7 +3393,7 @@ class _CoreClient implements CoreClient {
 
   @override
   Future<Schedule> schedulingScheduleSet({
-    required String memberId,
+    required String id,
     required SetScheduleRequest body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -3405,7 +3405,7 @@ class _CoreClient implements CoreClient {
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/scheduling/schedules/${memberId}',
+            '/scheduling/schedules/${id}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -3424,7 +3424,7 @@ class _CoreClient implements CoreClient {
 
   @override
   Future<void> schedulingSchedulePendingCancel({
-    required String memberId,
+    required String id,
     required String branchId,
     required DateTime expectedUpdatedAt,
   }) async {
@@ -3439,7 +3439,7 @@ class _CoreClient implements CoreClient {
       Options(method: 'DELETE', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/scheduling/schedules/${memberId}/pending',
+            '/scheduling/schedules/${id}/pending',
             queryParameters: queryParameters,
             data: _data,
           )

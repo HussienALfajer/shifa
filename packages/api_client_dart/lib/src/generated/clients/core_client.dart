@@ -793,23 +793,23 @@ abstract class CoreClient {
   });
 
   /// A doctor’s week in a branch: current, scheduled change and temporary week
-  @GET('/scheduling/schedules/{memberId}')
+  @GET('/scheduling/schedules/{id}')
   Future<Schedule> schedulingScheduleGet({
-    @Path('memberId') required String memberId,
+    @Path('id') required String id,
     @Query('branchId') required String branchId,
   });
 
   /// Save a doctor’s week in a branch from a date
-  @PUT('/scheduling/schedules/{memberId}')
+  @PUT('/scheduling/schedules/{id}')
   Future<Schedule> schedulingScheduleSet({
-    @Path('memberId') required String memberId,
+    @Path('id') required String id,
     @Body() required SetScheduleRequest body,
   });
 
   /// Cancel a doctor’s scheduled change in a branch
-  @DELETE('/scheduling/schedules/{memberId}/pending')
+  @DELETE('/scheduling/schedules/{id}/pending')
   Future<void> schedulingSchedulePendingCancel({
-    @Path('memberId') required String memberId,
+    @Path('id') required String id,
     @Query('branchId') required String branchId,
     @Query('expectedUpdatedAt') required DateTime expectedUpdatedAt,
   });

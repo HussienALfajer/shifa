@@ -145,7 +145,8 @@ export type BookingDoctorList = z.infer<typeof BookingDoctorList>;
 
 export const BranchQuery = z.object({ branchId: z.uuid() }).meta({ id: 'BranchQuery' });
 
-export const ScheduleParams = z.object({ memberId: z.uuid() }).meta({ id: 'ScheduleParams' });
+/** The doctor member's id (`id`: a support session's request audit names it, A-02 criterion 14). */
+export const ScheduleParams = z.object({ id: z.uuid() }).meta({ id: 'ScheduleParams' });
 
 type Ctx = z.core.$RefinementCtx<SetScheduleRequestShape>;
 
@@ -231,7 +232,7 @@ export const schedulingSchedulesList = defineContract({
 export const schedulingScheduleGet = defineContract({
   operationId: 'schedulingScheduleGet',
   method: 'GET',
-  path: '/scheduling/schedules/:memberId',
+  path: '/scheduling/schedules/:id',
   summary: 'A doctor’s week in a branch: current, scheduled change and temporary week',
   // 404: not a doctor of this branch, or another doctor's for a member with own hours only.
   request: { params: ScheduleParams, query: BranchQuery },
@@ -241,7 +242,7 @@ export const schedulingScheduleGet = defineContract({
 export const schedulingScheduleSet = defineContract({
   operationId: 'schedulingScheduleSet',
   method: 'PUT',
-  path: '/scheduling/schedules/:memberId',
+  path: '/scheduling/schedules/:id',
   summary: 'Save a doctor’s week in a branch from a date',
   // 400 with a shift reason or `effective_date`; 409 `shift_overlap`, `stale`.
   request: { params: ScheduleParams, body: SetScheduleRequest },
@@ -251,7 +252,7 @@ export const schedulingScheduleSet = defineContract({
 export const schedulingSchedulePendingCancel = defineContract({
   operationId: 'schedulingSchedulePendingCancel',
   method: 'DELETE',
-  path: '/scheduling/schedules/:memberId/pending',
+  path: '/scheduling/schedules/:id/pending',
   summary: 'Cancel a doctor’s scheduled change in a branch',
   // 404: nothing scheduled; 409 `stale`.
   request: { params: ScheduleParams, query: CancelPendingQuery },

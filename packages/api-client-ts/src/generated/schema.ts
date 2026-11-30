@@ -1753,7 +1753,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/scheduling/schedules/{memberId}": {
+    "/scheduling/schedules/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1771,7 +1771,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/scheduling/schedules/{memberId}/pending": {
+    "/scheduling/schedules/{id}/pending": {
         parameters: {
             query?: never;
             header?: never;
@@ -10162,7 +10162,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                memberId: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -10220,7 +10220,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                memberId: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -10294,7 +10294,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                memberId: string;
+                id: string;
             };
             cookie?: never;
         };
