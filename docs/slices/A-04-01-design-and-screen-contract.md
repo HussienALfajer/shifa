@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» decided and redrawn (its republish waits for the owner's permission); next «مواعيد تحتاج نقلاً». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» approved; next «مواعيد تحتاج نقلاً». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -135,6 +135,7 @@ Owner's decisions (2026-11-30):
 - Improvement 15 accepted: «اتصال» (a `tel:` link) beside the patient on tablet and phone.
 - Improvement 16 accepted: the confirmation records its channel («هاتف / واتساب / حضوري», chosen beside «تأكيد», WhatsApp preselected after a message), shown in the history («أُكِّد · واتساب · سمر قدور»).
 - Re-checked: the detail's 14 states × light and dark × three sizes = 84 renders, 0 page errors, 0 unfilled values, nothing wider than its window.
+- Published and approved by the owner (2026-11-30).
 
 | # | Improvement | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|
