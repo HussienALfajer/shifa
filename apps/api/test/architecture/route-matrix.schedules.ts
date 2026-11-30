@@ -1,5 +1,5 @@
 // Fixtures and samples of the route matrix for the A-04-03 working-hours routes: a fresh doctor
-// of the callers' clinic in a fresh branch, with a schedule whose usual week waits for a later
+// of the callers' clinic in one shared branch (reads share one doctor), with a schedule whose usual week waits for a later
 // date (the scheduled change), written as the superuser so each call sees access only. The
 // callers are not members, so a doctor caller reaches another doctor's week: 404.
 import { randomUUID } from 'node:crypto';
@@ -30,16 +30,31 @@ export interface DoctorSchedule {
   updatedAt: string;
 }
 
-/** A new doctor of `tenantId` in a new branch, their schedule there with a scheduled change. */
+/** One branch per clinic for every matrix doctor (the matrix's setup hook has a time limit). */
+const branches = new Map<string, Promise<string>>();
+
+function branchOf(tenantId: string): Promise<string> {
+  let id = branches.get(tenantId);
+  if (!id) {
+    id = superuserDb(workerDatabaseName())
+      .insert(branch)
+      .values({ tenantId, name: 'فرع الأوقات' })
+      .returning({ id: branch.id })
+      .then(([row]) => {
+        if (!row) throw new Error('branch not written');
+        return row.id;
+      });
+    branches.set(tenantId, id);
+  }
+  return id;
+}
+
+/** A new doctor of `tenantId` in the matrix branch, their schedule there with a scheduled change. */
 export async function doctorScheduleOf(tenantId: string): Promise<DoctorSchedule> {
   const db = superuserDb(workerDatabaseName());
   const actor = fixtureId('matrix schedule owner');
   const at = new Date();
-  const [home] = await db
-    .insert(branch)
-    .values({ tenantId, name: 'فرع الأوقات' })
-    .returning({ id: branch.id });
-  if (!home) throw new Error('branch not written');
+  const home = { id: await branchOf(tenantId) };
   const memberId = randomUUID();
   await db.insert(membership).values({
     id: memberId,
@@ -101,12 +116,19 @@ const leaveFields = {
   reasonText: null,
 };
 
+/** One doctor for every read (reads change nothing); writes take a fresh one each. */
+let shared: Promise<DoctorSchedule> | undefined;
+const readSchedule = (ctx: Parameters<Sample>[0]): Promise<DoctorSchedule> => {
+  shared ??= ctx.doctorSchedule();
+  return shared;
+};
+
 export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /scheduling/schedules': async (ctx) => ({
-    url: `/scheduling/schedules?branchId=${(await ctx.doctorSchedule()).branchId}`,
+    url: `/scheduling/schedules?branchId=${(await readSchedule(ctx)).branchId}`,
   }),
   'GET /scheduling/schedules/:id': async (ctx) => {
-    const s = await ctx.doctorSchedule();
+    const s = await readSchedule(ctx);
     return { url: `/scheduling/schedules/${s.memberId}?branchId=${s.branchId}` };
   },
   'PUT /scheduling/schedules/:id': async (ctx) => {
@@ -130,11 +152,11 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
     };
   },
   'GET /scheduling/doctors': async (ctx) => ({
-    url: `/scheduling/doctors?branchId=${(await ctx.doctorSchedule()).branchId}`,
+    url: `/scheduling/doctors?branchId=${(await readSchedule(ctx)).branchId}`,
   }),
   // Part 2: exceptions and the resolved shifts (a doctor caller reaches another doctor's: 404)
   'GET /scheduling/exceptions': async (ctx) => ({
-    url: `/scheduling/exceptions?branchId=${(await ctx.doctorSchedule()).branchId}`,
+    url: `/scheduling/exceptions?branchId=${(await readSchedule(ctx)).branchId}`,
   }),
   'POST /scheduling/exceptions': async (ctx) => {
     const s = await ctx.doctorSchedule();
@@ -152,7 +174,7 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
     return { url: `/scheduling/exceptions/${leave.id}?expectedUpdatedAt=${leave.updatedAt}` };
   },
   'GET /scheduling/shifts': async (ctx) => {
-    const s = await ctx.doctorSchedule();
+    const s = await readSchedule(ctx);
     return {
       url: `/scheduling/shifts?branchId=${s.branchId}&doctorId=${s.memberId}&from=2099-01-03&to=2099-01-09`,
     };
