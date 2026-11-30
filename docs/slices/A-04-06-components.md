@@ -1,6 +1,6 @@
 # A-04-06 Components for scheduling
 
-Status: In review · Tier: T1 · Branch: `feat/A-04-06-components` (built in a cloud session on its assigned branch, `claude/build-slice-a-04-06-docs-aoum28`, `docs/process/cloud-sessions.md` §4)
+Status: Done · Tier: T1 · Branch: `feat/A-04-06-components` (built in a cloud session on its assigned branch, `claude/build-slice-a-04-06-docs-aoum28`, `docs/process/cloud-sessions.md` §4)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) (the components its screens need) · Decisions: ADR-0039, ADR-0040, ADR-0046, ADR-0047, ADR-0048
 
 On the A-03-12 model: the components the owner approves at [A-04-01](A-04-01-design-and-screen-contract.md) are built ahead of the UI code slices, in one PR. It touches only `packages/ui` and the design system, no schema and no API contract, so it may run in its own worktree beside the API slices once A-04-01 is merged. The list and the estimate are fixed at A-04-01 checkpoint 3.
@@ -27,7 +27,10 @@ Estimated hand-written lines: ~2,200 (re-estimated at A-04-01 checkpoint 3; see 
 - Re-estimated (2026-11-30): ~2,200 lines (CalendarGrid ~900, SlotPicker ~450, SwatchPicker ~250, WeekStrip ~300, the RecordList tone change ~50, sync and sheets ~250).
 
 ## Stopped at
-Built, tested and synced into the bundle sources; PR open. Left for after the merge, started by the owner (`docs/process/ui-screenshots.md`): the publish of the Shifa Design System, a sheet and playground per component on "Shifa Components", and the four proposal sheets (`A04Sheet…`) marked superseded on "Shifa Screens · Clinic web" (the drawn sources `A04CalendarGrid`, `A04SlotPicker`, `A04SwatchPicker`, `A04WeekStrip` stay there while the A-04 screens import them).
+Done. Merged as #215 (2026-11-30). After the owner started it the same day:
+- The Shifa Design System synced (version `1796068858-6749`, `lastChange.via` `main@d570f71`): the four components with README and preview, the bundle, types, the RecordList README and the booking palette tokens of A-04-02.
+- "Shifa Components" got a sheet and a playground for CalendarGrid, SlotPicker, SwatchPicker and WeekStrip in a new «Scheduling» group (`canvas/sheets-a04.ts`, `data-a04.ts`, `playground-a04.ts`; 54 boards, 698 combinations, 0 problems in `check.ts`), and the system copy refreshed (canvas version `1796070905-f4a9`). The month view is on the CalendarGrid sheet only: `view` is the board's own tweak.
+- The four proposal sheets (`A04Sheet…`) on "Shifa Screens · Clinic web" are retitled superseded. The drawn sources (`A04CalendarGrid`, `A04SlotPicker`, `A04SwatchPicker`, `A04WeekStrip`) stay there while the A-04 screens import them; A-04-07 and A-04-08 build the screens on the real components.
 
 ## Built
 - `src/calendar-grid/` (`calendar-grid.tsx` the root, time view and arrow keys; `calendar-column.tsx` bands, shades, blocks and queues; `calendar-month.tsx`; `types.ts`; `words.ts`; `story-data.ts` for the stories), `src/slot-picker/` (with `words.ts`), `src/swatch-picker/`, `src/week-strip/` (with `words.ts`); exported from `src/index.ts`.
