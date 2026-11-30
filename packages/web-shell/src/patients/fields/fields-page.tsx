@@ -31,6 +31,7 @@ import {
   type FieldDefinition,
   type FieldDefinitions,
   holds,
+  patientsKey,
   useFieldDefinitions,
 } from '../data.ts';
 import { usePatientText } from '../text.ts';
@@ -60,7 +61,11 @@ function Fields({ tenantId, readOnly }: { tenantId: string; readOnly: boolean })
   const [panel, setPanel] = useState<Panel>(null);
   const [note, setNote] = useState<string | null>(null);
   const data = list.data;
-  const reload = () => void queryClient.invalidateQueries({ queryKey: definitionsKey(tenantId) });
+  // The registration form's fields follow every change at once (review N1).
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: definitionsKey(tenantId) });
+    void queryClient.invalidateQueries({ queryKey: [...patientsKey(tenantId), 'form-fields'] });
+  };
 
   async function move(sections: Section[], s: number, i: number, by: -1 | 1) {
     if (!data) return;

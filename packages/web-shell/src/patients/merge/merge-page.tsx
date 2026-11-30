@@ -18,7 +18,7 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from '@shifa/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
@@ -74,6 +74,7 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
   const text = usePatientText();
   const { shell } = useShell();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [other, setOther] = useState<string | null>(null);
   const [keep, setKeep] = useState<string | null>(null);
   const [choices, setChoices] = useState<Partial<Record<MergeField, MergeSide>>>({});
@@ -81,6 +82,8 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
   const [failed, setFailed] = useState<'stale' | 'lost' | null>(null);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  /** The chart this merge folded in, from the preview it was sent with (review B2). */
+  const [mergedNumber, setMergedNumber] = useState(0);
 
   const preview = useQuery({
     queryKey: [...patientsKey(tenantId), 'merge-preview', id, other, keep],
@@ -150,7 +153,8 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
 
   if (done) {
     const keptNumber = done.fileNumber;
-    const merged = done.mergedFileNumbers.at(-1) ?? 0;
+    // `mergedFileNumbers` is sorted by number, not by when: the one merged now is the preview's.
+    const merged = mergedNumber;
     return (
       <AppFrame current="patients" title="" description="">
         {head}
@@ -329,7 +333,10 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
                     const { data: result, error } = await sendMerge(shell, data, choices);
                     if (result) {
                       setAsking(false);
+                      setMergedNumber(data.other.fileNumber);
                       setDone(result);
+                      // The count, recent list and both charts changed (review N2).
+                      void queryClient.invalidateQueries({ queryKey: patientsKey(tenantId) });
                       return;
                     }
                     const code = errorFacts(error).code;

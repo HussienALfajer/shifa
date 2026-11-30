@@ -211,8 +211,8 @@ export function SettingsPage() {
         <IdleCard tenantId={session.tenantId} />
         <SubscriptionCard tenantId={session.tenantId} />
       </div>
-      <PatientsSettings tenantId={session.tenantId} />
       <OwnerSupportLog session={session} />
+      <PatientsSettings tenantId={session.tenantId} />
       <SettingsBranchesCard
         tenantId={session.tenantId}
         userId={session.userId}

@@ -3,7 +3,18 @@
 // charts, a page of the read log, the clinic's field definitions with their limits, and the
 // clinic's settings with "my patients only". Typed from the contracts; synthetic data only.
 import type { Schemas } from '@shifa/api-client-ts';
-import { card, chart, DOCTOR, EDITOR, ID, OLD_DOCTOR, PHONE, person, REEM } from './a03-support.ts';
+import {
+  card,
+  chart,
+  DOCTOR,
+  EDITOR,
+  ID,
+  OLD_DOCTOR,
+  PHONE,
+  person,
+  phone,
+  REEM,
+} from './a03-support.ts';
 import { type FakeApi, json } from './support.ts';
 
 export type Preview = Schemas['PatientMergePreview'];
@@ -12,7 +23,7 @@ export type Definitions = Schemas['PatientFieldDefinitions'];
 export type ReadEntry = Schemas['ChartReadEntry'];
 
 export const TWIN = person('female');
-export const OTHER_PHONE = '+963944001720';
+export const OTHER_PHONE = phone();
 export const OTHER = { id: ID(77), fileNumber: 1077 };
 export const ARCHIVED = { id: ID(14), fileNumber: 214 };
 

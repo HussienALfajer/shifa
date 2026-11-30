@@ -138,9 +138,10 @@ function defaultValueOf(d: Draft): NonNullable<CreateBody['default']> | null {
 
 function optionsOf(d: Draft): NonNullable<CreateBody['options']> {
   return d.options.map((o) => ({
-    ...(o.id.startsWith('new-') ? {} : { id: o.id }),
     label: o.label,
-    ...(o.archived ? { archived: true } : {}),
+    // An existing choice always carries its state: the API reads a missing flag as unchanged, so
+    // a restored choice must say `archived: false` (review B1).
+    ...(o.id.startsWith('new-') ? {} : { id: o.id, archived: o.archived }),
   }));
 }
 

@@ -80,7 +80,10 @@ function MyPatientsCard({ tenantId }: { tenantId: string }) {
   if (setting) {
     if (locked) source = text('mySourceAdmin');
     else if (setting.source === 'organization') source = text('mySourceClinic');
-    else source = text(setting.value ? 'mySourceDefaultOn' : 'mySourceDefaultOff');
+    // Set by the administration for the platform or the plan, without a lock (review N4).
+    else if (setting.source === 'platform' || setting.source === 'plan') {
+      source = text('mySourceAdmin');
+    } else source = text(setting.value ? 'mySourceDefaultOn' : 'mySourceDefaultOff');
   }
   const numbers = impact.data;
 
