@@ -59,7 +59,7 @@ import {
   supportHandoffToken,
   totpState,
 } from './route-matrix.fixtures.ts';
-import { doctorScheduleOf } from './route-matrix.schedules.ts';
+import { doctorLeaveOf, doctorScheduleOf } from './route-matrix.schedules.ts';
 
 const CALLERS: readonly Caller[] = ['anonymous', ...ROLES];
 
@@ -262,6 +262,7 @@ async function observe(app: TestApp): Promise<Observed> {
         appointmentType: (state) => appointmentTypeOf(TENANT_A, state),
         clearTypes: () => clearTypesOf(TENANT_A),
         doctorSchedule: () => doctorScheduleOf(TENANT_A),
+        doctorLeave: () => doctorLeaveOf(TENANT_A),
       };
       const sample = (await SAMPLE_REQUESTS[route]?.(ctx)) ?? {};
       const headers =

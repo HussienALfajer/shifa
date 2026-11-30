@@ -2336,6 +2336,89 @@
       }
     },
     {
+      "name": "a branch's leave, extra shifts and closures",
+      "schema": "ScheduleExceptionList",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "items": [
+          {
+            "id": "5e3f1a2b-9c4d-4e5f-8a6b-7c8d9e0f1a2b",
+            "kind": "extra",
+            "branchId": "8a7b6c5d-4e3f-4a1b-9c8d-7e6f5a4b3c2d",
+            "memberId": "3c1d9e2a-7b4f-4a8e-9c6d-1e2f3a4b5c6d",
+            "doctorName": "د. سامر",
+            "from": "2026-12-06",
+            "to": "2026-12-06",
+            "startTime": "17:00",
+            "endTime": "20:00",
+            "mode": "queue",
+            "stepMinutes": null,
+            "capacity": 20,
+            "reasonKey": null,
+            "reasonText": null,
+            "inactive": true,
+            "createdByName": "سمر قدور",
+            "createdAt": "2026-11-30T09:00:00.000Z",
+            "updatedAt": "2026-11-30T09:00:00.000Z",
+            "removedAt": null
+          },
+          {
+            "id": "6f4a2b3c-0d5e-4f6a-9b7c-8d9e0f1a2b3c",
+            "kind": "closure",
+            "branchId": "8a7b6c5d-4e3f-4a1b-9c8d-7e6f5a4b3c2d",
+            "memberId": null,
+            "doctorName": null,
+            "from": "2026-12-25",
+            "to": "2026-12-25",
+            "startTime": null,
+            "endTime": null,
+            "mode": null,
+            "stepMinutes": null,
+            "capacity": null,
+            "reasonKey": "other",
+            "reasonText": "صيانة المولدة",
+            "inactive": false,
+            "createdByName": null,
+            "createdAt": "2026-11-30T09:00:00.000Z",
+            "updatedAt": "2026-11-30T09:00:00.000Z",
+            "removedAt": null
+          }
+        ],
+        "total": 2
+      }
+    },
+    {
+      "name": "a doctor's resolved shifts",
+      "schema": "ResolvedShiftList",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "shifts": [
+          {
+            "date": "2026-12-05",
+            "start": "2026-12-05T06:00:00.000Z",
+            "end": "2026-12-05T07:00:00.000Z",
+            "startTime": "09:00",
+            "endTime": "10:00",
+            "mode": "slot",
+            "stepMinutes": 15,
+            "capacity": null,
+            "source": "week"
+          },
+          {
+            "date": "2026-12-06",
+            "start": "2026-12-06T14:00:00.000Z",
+            "end": "2026-12-06T21:00:00.000Z",
+            "startTime": "17:00",
+            "endTime": "24:00",
+            "mode": "queue",
+            "stepMinutes": null,
+            "capacity": 30,
+            "source": "extra"
+          }
+        ]
+      }
+    },
+    {
       "name": "error exception_overlap",
       "schema": "ErrorEnvelope",
       "body": {

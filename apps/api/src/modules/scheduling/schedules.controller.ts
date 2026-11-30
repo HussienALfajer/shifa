@@ -30,7 +30,13 @@ import {
 import { Contract } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
-import { type ScheduleReach, SchedulesService } from './schedules.service.ts';
+import {
+  reachIn,
+  reachOrNull,
+  type ScheduleAccess,
+  type ScheduleReach,
+} from './schedule-access.ts';
+import { SchedulesService } from './schedules.service.ts';
 
 const inBranch = (held: ReadonlySet<string> | null, branchId: string): boolean =>
   held === null || held.has(branchId);
@@ -42,14 +48,16 @@ export class SchedulesController {
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
+  #access(principal: Principal): ScheduleAccess {
+    return {
+      all: this.permissions.branchesHolding(principal, 'schedules.manage'),
+      own: this.permissions.branchesHolding(principal, 'schedules.manage_own'),
+    };
+  }
+
   /** Whose weeks the member sets in `branchId`, or the refusal. */
   #reach(principal: Principal, branchId: string): ScheduleReach {
-    const all = this.permissions.branchesHolding(principal, 'schedules.manage');
-    if (inBranch(all, branchId)) return 'all';
-    const own = this.permissions.branchesHolding(principal, 'schedules.manage_own');
-    if (inBranch(own, branchId)) return 'own';
-    if ((all?.size ?? 0) + (own?.size ?? 0) > 0) throw new ApiError(403, 'branch_not_held');
-    throw new ApiError(403, 'forbidden');
+    return reachIn(this.#access(principal), branchId);
   }
 
   @RequirePermission('appointments.manage')
@@ -126,9 +134,7 @@ export class SchedulesController {
     if (!inBranch(booking, query.branchId)) throw new ApiError(403, 'branch_not_held');
     // A doctor books their own calendar only (OD-155): `schedules.manage_own` without
     // `schedules.manage` in the branch.
-    const all = this.permissions.branchesHolding(principal, 'schedules.manage');
-    const own = this.permissions.branchesHolding(principal, 'schedules.manage_own');
-    const selfOnly = !inBranch(all, query.branchId) && inBranch(own, query.branchId);
+    const selfOnly = reachOrNull(this.#access(principal), query.branchId) === 'own';
     return this.schedules.bookingDoctors(scope, query.branchId, selfOnly);
   }
 }

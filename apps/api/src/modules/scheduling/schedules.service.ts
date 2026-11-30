@@ -18,6 +18,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { firstClash, type OtherWeek } from './overlap.ts';
+import type { ScheduleReach } from './schedule-access.ts';
 import {
   activeSchedule,
   activeSchedules,
@@ -38,9 +39,6 @@ import {
 } from './schedule-store.ts';
 import { assertFresh, auditSetup, nextStamp } from './setup-store.ts';
 import { addDays, todayIn } from './zone.ts';
-
-/** Whose weeks the member sets in the branch the request names. */
-export type ScheduleReach = 'all' | 'own';
 
 const DEFAULTS = { stepMinutes: 15, overbookLimit: 2 } as const;
 

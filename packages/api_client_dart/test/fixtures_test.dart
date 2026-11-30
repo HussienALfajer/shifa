@@ -87,6 +87,10 @@ final _decoders = <String, Object Function(_Json)>{
   'Schedule': (json) => Schedule.fromJson(json).toJson(),
   'ScheduleDoctorList': (json) => ScheduleDoctorList.fromJson(json).toJson(),
   'BookingDoctorList': (json) => BookingDoctorList.fromJson(json).toJson(),
+  // A-04-03: leave, extra shifts and closures; a doctor's resolved shifts.
+  'ScheduleExceptionList': (json) =>
+      ScheduleExceptionList.fromJson(json).toJson(),
+  'ResolvedShiftList': (json) => ResolvedShiftList.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

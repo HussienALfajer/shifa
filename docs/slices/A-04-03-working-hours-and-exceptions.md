@@ -56,17 +56,29 @@ Estimated hand-written lines: ~7,300 (re-estimated at A-04-01 checkpoint 3; see 
 - **API** (`modules/scheduling`): `GET /scheduling/schedules?branchId=`, `GET` and `PUT /scheduling/schedules/:memberId`, `DELETE /scheduling/schedules/:memberId/pending?branchId=&expectedUpdatedAt=`, `GET /scheduling/doctors?branchId=`. A save holds the doctor's transaction lock and checks every week of the doctor's other active branches whose dates meet the new week's dates, on the weekdays those shared dates hold (`overlap.ts`). One usual week per date (a second save replaces it), one scheduled change (a later usual week replaces it), one temporary week not yet ended. Permissions `schedules.manage` (owner, receptionist) and `schedules.manage_own` (owner, doctor); audit `schedule.changed` (member, branch, dates; `cancelled` for a cancelled change) and `schedule.archived`.
 - **A doctor who leaves a branch**: the team module's role change and deactivation call `archiveLeftSchedules` (exported by the scheduling module, same transaction): every active schedule in a branch where the member is no longer a doctor is archived with a `schedule.archived` row; a later save starts a new schedule.
 
+### Part 2 — exceptions and the day resolver (checkpoint 2, 2026-11-30)
+- **Day resolver** `apps/api/src/modules/scheduling/resolve.ts` (pure; exported with `shiftsOf` from `day-plan.ts` for A-04-04 and A-04-05): per date the temporary week holding it, else the latest usual week; its shifts on the weekday; extra shifts added where no weekly shift runs; leave (whole days or a time range) and closures subtracted from both (they win over extra shifts, splitting a shift when inside it); wall clock → instants through `zone.ts` (a start in a spring gap moves forward, an overlap takes the earlier instant, 24:00 is the next day's first instant); at most 31 dates.
+- **Contracts** `packages/contracts/src/schedule-exceptions.ts`: `ExceptionKind`, `ExceptionReasonKey`, `ScheduleException` (`inactive`, `removedAt`), `ScheduleExceptionList`, create (kind rules with reasons `range`, `capacity_range`) and update requests, `exceptionIssues()` for an edit against the stored kind, `ResolvedShift(List)`; five routes.
+- **Database** (expand): `20261130191006_a04_schedule_exceptions` (`schedule_exception`: kind, doctor, branch, dates, minutes, mode, step, capacity, reason key and text, `removed_at`; a CHECK per kind) and `…191007_…_policies` (ENABLE + FORCE RLS, no DELETE). Rollback: drop the policy and revoke; the table goes with a contract migration. Classification, privileges, isolation case.
+- **API**: `GET/POST /scheduling/exceptions`, `PATCH/DELETE /scheduling/exceptions/:id`, `GET /scheduling/shifts`. Two leaves, or two extra shifts (any branch), of one doctor overlapping → 409 `exception_overlap`; an extra shift over the doctor's resolved weekly shift in another branch → 409 `shift_overlap`; an extra shift inside a leave or closure is saved and `inactive`; a date already passed → 400 `effective_date`; an ended exception → 409 `exception_past`; removal soft. Audit `schedule.exception_created|edited|removed` (kind, dates, doctor and branch ids; never the typed reason).
+- **Generator** `packages/testing/src/synthetic/schedules.ts` (`syntheticHours(dataset, today)`): a week per practitioner role (both modes; a second branch of the same doctor in the afternoons), and a leave, an extra shift and a closure per clinic. Derived without drawing from the dataset's streams, so the golden hash is unchanged.
+
 ### Contract changes forced during the build (reported to the owner)
 1. One permission key per route: the hours routes carry `appointments.manage` (held by every holder of `schedules.manage` or `schedules.manage_own`) and the handler checks the two keys in the branch the request names (as A-04-02's lists). The assistant passes the guard and is refused 403 `forbidden` by the handler; the route matrix gains a 404 class for a doctor reaching another doctor's week.
 2. `PUT /scheduling/schedules/:memberId` takes `expectedUpdatedAt: null` before the first save (`Schedule.updatedAt` is null then).
 3. `DELETE …/pending` carries `expectedUpdatedAt` in the query (a DELETE has no body in this API).
 4. A time zone per branch, but the cross-branch check compares wall clocks (one zone per clinic in practice).
+5. A leave holds in every branch: stored without a branch (the item's `branchId` is null); the add's `branchId` is the screen's branch, used for access. A manager edits a leave when they manage a branch where the doctor works.
+6. `PATCH /scheduling/exceptions/:id` takes the dates, times and details (the kind, doctor and branch stay); `DELETE` takes `expectedUpdatedAt` in the query and answers 200 with the item (`removedAt`); items gain `removedAt`; pages of 50, `past` newest first.
+7. `GET /scheduling/shifts?branchId=&doctorId=&from=&to=` (the plan's route) added to the contract.
+8. An extra shift that overlaps the doctor's own weekly shift in the same branch is accepted and adds only the part outside it (the spec names no rule).
+The screen contract records these under the settings section's note; no drawing changes.
 
 ## Locked test changes
 - `apps/api/test/scheduling/schedules.test.ts` («a temporary week elsewhere is checked only within its dates»): the second doctor's temporary week ends on day +11 instead of +9, so it holds every weekday whatever today is; with +5…+9 a Thursday shift has no shared date on some days, and the code rightly found no overlap. The assertion is unchanged.
 
 ## Stopped at
-Part 1 built and green (checkpoint 1); part 2 (exceptions and the day resolver) next.
+Parts 1 and 2 built; checkpoint 2 verify, then review.
 
 ## Evidence
 - `verify` (full): —

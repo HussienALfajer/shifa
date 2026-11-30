@@ -4,7 +4,7 @@
 // are replaced by delete and add, never updated. The same doctor, branch and dates in both
 // clinics: nothing is unique across clinics.
 import { eq, isNull } from 'drizzle-orm';
-import { schedule, scheduleShift, scheduleWeek } from '../../../src/index.ts';
+import { schedule, scheduleException, scheduleShift, scheduleWeek } from '../../../src/index.ts';
 import { fixtureId } from '../../../test-harness/index.ts';
 import { defineIsolationCase, type PrepareContext } from '../define.ts';
 import { parentsOf, prepareBranches, prepareMemberships } from './parents.ts';
@@ -77,6 +77,41 @@ export const scheduleWeekCase = defineIsolationCase({
     'the weeks of schedules': (tx) => tx.select().from(scheduleWeek),
     'weeks from a date': (tx) =>
       tx.select().from(scheduleWeek).where(eq(scheduleWeek.effectiveFrom, FROM)),
+  },
+});
+
+export const scheduleExceptionCase = defineIsolationCase({
+  table: 'schedule_exception',
+  prepare: prepareParents,
+  withoutPrivilege: ['delete'],
+  seed: async (tx, tenantId) => {
+    await tx.insert(scheduleException).values([
+      {
+        tenantId,
+        kind: 'leave',
+        memberId: parentsOf(tenantId).membership,
+        dateFrom: FROM,
+        dateTo: FROM,
+        reasonKey: 'travel',
+        createdBy: ACTOR,
+        updatedBy: ACTOR,
+      },
+      {
+        tenantId,
+        kind: 'closure',
+        branchId: parentsOf(tenantId).branch,
+        dateFrom: FROM,
+        dateTo: FROM,
+        reasonKey: 'holiday',
+        createdBy: ACTOR,
+        updatedBy: ACTOR,
+      },
+    ]);
+  },
+  paths: {
+    'every exception (lists, overlaps, the resolver)': (tx) => tx.select().from(scheduleException),
+    'the exceptions not removed': (tx) =>
+      tx.select().from(scheduleException).where(isNull(scheduleException.removedAt)),
   },
 });
 

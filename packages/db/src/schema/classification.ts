@@ -230,6 +230,8 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   schedule: { kind: 'tenant' },
   schedule_week: { kind: 'tenant' },
   schedule_shift: { kind: 'tenant' },
+  // A-04-03: leave, extra shifts and closures (criteria 6, 30); removed softly, never deleted.
+  schedule_exception: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

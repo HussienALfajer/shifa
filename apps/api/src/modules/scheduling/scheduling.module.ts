@@ -3,6 +3,8 @@
 // and A-04-05. Tenant
 // work through TenantDb (the guard's scope); the clock from identity.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
+import { ExceptionsController } from './exceptions.controller.ts';
+import { ExceptionsService } from './exceptions.service.ts';
 import { RoomsService } from './rooms.service.ts';
 import { SchedulesController } from './schedules.controller.ts';
 import { SchedulesService } from './schedules.service.ts';
@@ -18,8 +20,8 @@ export class SchedulingModule {
     return {
       module: SchedulingModule,
       imports: [identity],
-      controllers: [SchedulingController, SchedulesController],
-      providers: [RoomsService, AppointmentTypesService, SchedulesService],
+      controllers: [SchedulingController, SchedulesController, ExceptionsController],
+      providers: [RoomsService, AppointmentTypesService, SchedulesService, ExceptionsService],
     };
   }
 }

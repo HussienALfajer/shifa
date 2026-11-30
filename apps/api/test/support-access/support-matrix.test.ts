@@ -86,6 +86,11 @@ beforeAll(async () => {
     `/scheduling/schedules/${doctorId}?branchId=${branchId}`,
   );
   samples.set('GET /scheduling/doctors', `/scheduling/doctors?branchId=${branchId}`);
+  samples.set('GET /scheduling/exceptions', `/scheduling/exceptions?branchId=${branchId}`);
+  samples.set(
+    'GET /scheduling/shifts',
+    `/scheduling/shifts?branchId=${branchId}&doctorId=${doctorId}&from=2099-01-03&to=2099-01-09`,
+  );
   // A-03-02: a chart of the clinic, registered by the owner.
   const chart = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c1',

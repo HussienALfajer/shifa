@@ -88,4 +88,11 @@ export const CLINIC_ROWS: Matrix = {
   'PUT /scheduling/schedules/:memberId': scheduleWeek,
   'DELETE /scheduling/schedules/:memberId/pending': scheduleWeek,
   'GET /scheduling/doctors': patientManagers,
+  // A-04-03 part 2: exceptions and the resolved shifts, the same reach (a doctor lists their own
+  // leave and extra shifts with the branch's closures)
+  'GET /scheduling/exceptions': { ...scheduleManagers, doctor: 200 },
+  'POST /scheduling/exceptions': scheduleWeek,
+  'PATCH /scheduling/exceptions/:id': scheduleWeek,
+  'DELETE /scheduling/exceptions/:id': scheduleWeek,
+  'GET /scheduling/shifts': scheduleWeek,
 };

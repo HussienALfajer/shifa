@@ -56,3 +56,10 @@ export {
   TURKISH_MOBILE_E164,
 } from './phones.ts';
 export { createRandom, InvalidSeedError, type Random } from './random.ts';
+export {
+  type SyntheticHours,
+  type SyntheticSchedule,
+  type SyntheticScheduleException,
+  type SyntheticWeeklyShift,
+  syntheticHours,
+} from './schedules.ts';

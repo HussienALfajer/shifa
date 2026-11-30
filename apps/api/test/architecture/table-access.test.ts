@@ -73,6 +73,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'schedule',
     'scheduleWeek',
     'scheduleShift',
+    // A-04-03 part 2: leave, extra shifts and closures
+    'scheduleException',
     'auditEvent',
   ],
 };

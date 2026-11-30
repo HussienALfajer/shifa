@@ -102,6 +102,80 @@ export const scheduleWeek = pgTable(
   ],
 );
 
+export const EXCEPTION_KINDS = ['leave', 'extra', 'closure'] as const;
+export const LEAVE_REASONS = ['travel', 'sick', 'personal', 'conference', 'other'] as const;
+export const CLOSURE_REASONS = ['holiday', 'power', 'maintenance', 'other'] as const;
+
+const keys = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
+
+/**
+ * Leave of a doctor (whole days, or a time range of one day; every branch), an extra shift of a
+ * doctor in a branch (one date, times, slot or queue), a closure of a branch (whole days, all its
+ * doctors). Removed softly (`removed_at`): the audit and A-04-05's «مواعيد تحتاج نقلاً» keep the
+ * history. `reason_text` is the closure's «أخرى» text, for the team only.
+ */
+export const scheduleException = pgTable(
+  'schedule_exception',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    kind: text('kind').$type<(typeof EXCEPTION_KINDS)[number]>().notNull(),
+    /** The doctor member (leave, extra); null for a closure. */
+    memberId: uuid('member_id'),
+    /** The branch (extra, closure); null for leave, which holds in every branch. */
+    branchId: uuid('branch_id'),
+    dateFrom: date('date_from', { mode: 'string' }).notNull(),
+    dateTo: date('date_to', { mode: 'string' }).notNull(),
+    /** Minutes of the branch's wall clock; null: whole days. */
+    startMinute: integer('start_minute'),
+    endMinute: integer('end_minute'),
+    mode: text('mode').$type<(typeof SHIFT_MODES)[number]>(),
+    stepMinutes: integer('step_minutes'),
+    capacity: integer('capacity'),
+    reasonKey: text('reason_key'),
+    reasonText: text('reason_text'),
+    createdBy: uuid('created_by').notNull(),
+    updatedBy: uuid('updated_by').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    removedAt: timestamp('removed_at', { withTimezone: true }),
+  },
+  (t) => [
+    unique('schedule_exception_tenant_id_id_key').on(t.tenantId, t.id),
+    foreignKey({
+      name: 'schedule_exception_member_fk',
+      columns: [t.tenantId, t.memberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    foreignKey({
+      name: 'schedule_exception_branch_fk',
+      columns: [t.tenantId, t.branchId],
+      foreignColumns: [branch.tenantId, branch.id],
+    }),
+    index('schedule_exception_tenant_id_member_id_date_idx').on(t.tenantId, t.memberId, t.dateTo),
+    index('schedule_exception_tenant_id_branch_id_date_idx').on(t.tenantId, t.branchId, t.dateTo),
+    check('schedule_exception_kind_check', sql`${t.kind} in (${sql.raw(keys(EXCEPTION_KINDS))})`),
+    check('schedule_exception_dates_check', sql`${t.dateTo} >= ${t.dateFrom}`),
+    check(
+      'schedule_exception_times_check',
+      sql`(${t.startMinute} is null and ${t.endMinute} is null) or (${t.dateFrom} = ${t.dateTo} and ${t.startMinute} >= 0 and ${t.endMinute} <= 1440 and ${t.endMinute} > ${t.startMinute})`,
+    ),
+    check(
+      'schedule_exception_leave_check',
+      sql`${t.kind} <> 'leave' or (${t.memberId} is not null and ${t.branchId} is null and ${t.mode} is null and ${t.reasonKey} in (${sql.raw(keys(LEAVE_REASONS))}) and ${t.reasonText} is null)`,
+    ),
+    check(
+      'schedule_exception_closure_check',
+      sql`${t.kind} <> 'closure' or (${t.memberId} is null and ${t.branchId} is not null and ${t.startMinute} is null and ${t.mode} is null and ${t.reasonKey} in (${sql.raw(keys(CLOSURE_REASONS))}) and ((${t.reasonKey} = 'other') = (${t.reasonText} is not null)) and char_length(coalesce(${t.reasonText}, '')) <= 80)`,
+    ),
+    check(
+      'schedule_exception_extra_check',
+      sql`${t.kind} <> 'extra' or (${t.memberId} is not null and ${t.branchId} is not null and ${t.startMinute} is not null and ${t.reasonKey} is null and ((${t.mode} = 'slot' and ${t.capacity} is null and (${t.stepMinutes} is null or ${t.stepMinutes} in (5, 10, 15, 20, 30))) or (${t.mode} = 'queue' and ${t.stepMinutes} is null and ${t.capacity} between 1 and 300)))`,
+    ),
+    check('schedule_exception_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
+  ],
+);
+
 /** A shift of a week: weekday 0 Saturday … 6 Friday (OD-61), minutes of the branch's clock. */
 export const scheduleShift = pgTable(
   'schedule_shift',

@@ -129,6 +129,8 @@ export interface SampleContext {
   clearTypes(): Promise<void>;
   /** A fresh doctor of the callers' clinic with a scheduled change in a fresh branch (A-04-03). */
   doctorSchedule(): Promise<DoctorSchedule>;
+  /** A fresh leave of a fresh doctor of the callers' clinic, with its updatedAt (A-04-03). */
+  doctorLeave(): Promise<{ id: string; updatedAt: string }>;
 }
 
 export interface SampleRequest {

@@ -76,6 +76,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     schedule: ['SELECT', 'INSERT', 'UPDATE'],
     schedule_week: ['SELECT', 'INSERT', 'DELETE'],
     schedule_shift: ['SELECT', 'INSERT', 'DELETE'],
+    // A-04-03: exceptions removed softly, never deleted
+    schedule_exception: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {
