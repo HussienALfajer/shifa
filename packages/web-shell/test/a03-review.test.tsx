@@ -112,11 +112,11 @@ describe('B1: candidates are acknowledged only by the tick', () => {
 
   it('retries a lost answer through the same checks', async () => {
     const api = patientsApi();
-    let lookups = 0;
-    api.answers['/api/patients/duplicates'] = () => {
-      lookups += 1;
-      return json(200, { candidates: lookups > 1 ? [candidate(43)] : [] });
-    };
+    // The candidate appears only after the first save: however many lookups a slow run makes
+    // while the form is filled, none returns it before then.
+    let late = false;
+    api.answers['/api/patients/duplicates'] = () =>
+      json(200, { candidates: late ? [candidate(43)] : [] });
     api.answers[CREATE] = () => Promise.reject(new TypeError('network'));
     const root = await openForm(api);
     await fill(root);
@@ -124,6 +124,7 @@ describe('B1: candidates are acknowledged only by the tick', () => {
     await flush(60);
     expect(api.bodies[CREATE]).toHaveLength(1);
     // A late lookup brings a candidate: retry must not send it unticked.
+    late = true;
     await typeInto(control(root, 'الكنية'), 'الحسن');
     await flush(450);
     await click(button(root, 'إعادة المحاولة'));
