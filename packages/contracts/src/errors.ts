@@ -110,6 +110,10 @@ export const ErrorCode = z
     'already_archived',
     'not_archived',
     'order_changed',
+    // working hours and exceptions (A-04-03)
+    'shift_overlap',
+    'exception_overlap',
+    'exception_past',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -136,9 +140,22 @@ export type ValidationIssueCode = z.infer<typeof ValidationIssueCode>;
 
 /**
  * Which rule failed, where one field has several causes (A-04 screen contract, "Validation"):
- * `time_zone` a zone the runtime does not know (A-04-02). Later A-04 slices add their keys.
+ * `time_zone` a zone the runtime does not know (A-04-02); a weekly shift's `overlap_same_day`,
+ * `end_before_start`, `after_midnight`, `shorter_than_step`, `capacity_range`, a week's or an
+ * exception's `effective_date` and an exception's `range` (A-04-03). Later slices add their keys.
  */
-export const ValidationIssueReason = z.enum(['time_zone']).meta({ id: 'ValidationIssueReason' });
+export const ValidationIssueReason = z
+  .enum([
+    'time_zone',
+    'overlap_same_day',
+    'end_before_start',
+    'after_midnight',
+    'shorter_than_step',
+    'capacity_range',
+    'effective_date',
+    'range',
+  ])
+  .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
 
 /** One invalid field: where it is and what is wrong. Never carries the submitted value. */
@@ -204,6 +221,24 @@ export const StaleChange = z
   .meta({ id: 'StaleChange' });
 export type StaleChange = z.infer<typeof StaleChange>;
 
+/**
+ * The doctor's shift in another branch that a saved shift overlaps on the same weekday: with 409
+ * `shift_overlap` (A-04 criteria 4, 28). Times are wall-clock `HH:mm`; the branch name is the one
+ * the clinic typed.
+ */
+export const ShiftOverlap = z
+  .object({
+    weekday: z.int().min(0).max(6),
+    start: z.string(),
+    end: z.string(),
+    otherBranchId: z.uuid(),
+    otherBranchName: z.string(),
+    otherStart: z.string(),
+    otherEnd: z.string(),
+  })
+  .meta({ id: 'ShiftOverlap' });
+export type ShiftOverlap = z.infer<typeof ShiftOverlap>;
+
 export const ErrorBody = z
   .object({
     code: ErrorCode,
@@ -232,6 +267,8 @@ export const ErrorBody = z
      * (A-04-02; a room in its branch, an appointment type in the clinic).
      */
     existingName: z.string().optional(),
+    /** The other branch's shift: only with `shift_overlap` (A-04-03). */
+    shiftOverlap: ShiftOverlap.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -327,6 +364,9 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   already_archived: 'This record is already archived',
   not_archived: 'This record is not archived',
   order_changed: 'The list changed since it was ordered',
+  shift_overlap: 'The doctor works in another branch at this time',
+  exception_overlap: 'The doctor already has a leave or extra shift at this time',
+  exception_past: 'An ended exception cannot change',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

@@ -59,6 +59,7 @@ import {
   supportHandoffToken,
   totpState,
 } from './route-matrix.fixtures.ts';
+import { doctorLeaveOf, doctorScheduleOf } from './route-matrix.schedules.ts';
 
 const CALLERS: readonly Caller[] = ['anonymous', ...ROLES];
 
@@ -260,6 +261,8 @@ async function observe(app: TestApp): Promise<Observed> {
         room: (state) => roomOf(TENANT_A, state),
         appointmentType: (state) => appointmentTypeOf(TENANT_A, state),
         clearTypes: () => clearTypesOf(TENANT_A),
+        doctorSchedule: () => doctorScheduleOf(TENANT_A),
+        doctorLeave: () => doctorLeaveOf(TENANT_A),
       };
       const sample = (await SAMPLE_REQUESTS[route]?.(ctx)) ?? {};
       const headers =
@@ -317,6 +320,13 @@ let withTestAuth: TestApp;
 let withProductionAuth: TestApp;
 let observed: Observed;
 
+/**
+ * The setup calls every route as every caller (about 29 s alone at A-04-03's ~190 routes, roughly
+ * three times that on a loaded CI runner): past the 90 s hook limit of `vitest.config.ts`, which
+ * was set when it took about 20 s. It grows with each route.
+ */
+const MATRIX_SETUP_TIMEOUT_MS = 240_000;
+
 beforeAll(async () => {
   await seedPeople();
   clinicId = (await clinicWithLink()).clinicId;
@@ -343,7 +353,7 @@ beforeAll(async () => {
     testRoutes: true,
   });
   observed = await observe(withTestAuth);
-});
+}, MATRIX_SETUP_TIMEOUT_MS);
 
 afterAll(async () => {
   await withTestAuth.app.close();

@@ -24,6 +24,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       : LimitReached.fromJson(json['limitReached'] as Map<String, dynamic>),
   place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
+  shiftOverlap: json['shiftOverlap'] == null
+      ? null
+      : ShiftOverlap.fromJson(json['shiftOverlap'] as Map<String, dynamic>),
   stale: json['stale'] == null
       ? null
       : StaleChange.fromJson(json['stale'] as Map<String, dynamic>),
@@ -43,6 +46,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'message': instance.message,
   'place': ?instance.place,
   'reason': ?instance.reason,
+  'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
   'supportEnded': ?instance.supportEnded,
   'until': ?instance.until?.toIso8601String(),
@@ -133,6 +137,9 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.alreadyArchived: 'already_archived',
   ErrorCode.notArchived: 'not_archived',
   ErrorCode.orderChanged: 'order_changed',
+  ErrorCode.shiftOverlap: 'shift_overlap',
+  ErrorCode.exceptionOverlap: 'exception_overlap',
+  ErrorCode.exceptionPast: 'exception_past',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

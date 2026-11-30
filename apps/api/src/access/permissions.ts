@@ -34,6 +34,12 @@ export const PRODUCTION_PERMISSIONS = [
   // active types and the rooms of its branches with it now.
   { key: 'scheduling.setup.manage', sensitive: false },
   { key: 'appointments.manage', sensitive: false },
+  // A-04-03 (spec A-04 criterion 7, Permissions; PLT-46): every doctor's hours and exceptions and
+  // the branch closures (owner, receptionist; a support session reads); one's own hours and
+  // exceptions (owner, doctor). The routes carry `appointments.manage`, which every holder of
+  // either key holds; the handlers check these two.
+  { key: 'schedules.manage', sensitive: false },
+  { key: 'schedules.manage_own', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

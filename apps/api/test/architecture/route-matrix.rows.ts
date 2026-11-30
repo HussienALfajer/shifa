@@ -26,6 +26,12 @@ const clinicMember: MatrixRow = {
 /** `patients.manage`, `appointments.manage`: every clinic role but the accountant. */
 const patientManagers: MatrixRow = { ...clinicMember, accountant: 403 };
 
+/** `schedules.manage` in the handler: the owner and the receptionist. */
+const scheduleManagers: MatrixRow = { ...ownerOnly, receptionist: 200 };
+
+/** A doctor's week: as `scheduleManagers`; a doctor caller reaches another doctor's: 404. */
+const scheduleWeek: MatrixRow = { ...scheduleManagers, doctor: 404 };
+
 export const CLINIC_ROWS: Matrix = {
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
@@ -73,4 +79,20 @@ export const CLINIC_ROWS: Matrix = {
   'PATCH /scheduling/appointment-types/:id': ownerOnly,
   'POST /scheduling/appointment-types/:id/archive': ownerOnly,
   'POST /scheduling/appointment-types/:id/restore': ownerOnly,
+  // A-04-03: working hours. The routes carry appointments.manage; the handler lets
+  // schedules.manage (owner, receptionist) reach every doctor and schedules.manage_own (doctor)
+  // only their own week (another doctor's: 404); the assistant holds neither (403). The branch's
+  // list is for schedules.manage; the booking's doctor list for every booking role.
+  'GET /scheduling/schedules': scheduleManagers,
+  'GET /scheduling/schedules/:id': scheduleWeek,
+  'PUT /scheduling/schedules/:id': scheduleWeek,
+  'DELETE /scheduling/schedules/:id/pending': scheduleWeek,
+  'GET /scheduling/doctors': patientManagers,
+  // A-04-03 part 2: exceptions and the resolved shifts, the same reach (a doctor lists their own
+  // leave and extra shifts with the branch's closures)
+  'GET /scheduling/exceptions': { ...scheduleManagers, doctor: 200 },
+  'POST /scheduling/exceptions': scheduleWeek,
+  'PATCH /scheduling/exceptions/:id': scheduleWeek,
+  'DELETE /scheduling/exceptions/:id': scheduleWeek,
+  'GET /scheduling/shifts': scheduleWeek,
 };

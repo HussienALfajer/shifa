@@ -138,6 +138,14 @@ export const TENANT_EVENTS = [
   'scheduling.type.archived',
   'scheduling.type.restored',
   'branch.time_zone_changed',
+  // A-04-03 (criterion 20): a doctor's week saved or its scheduled change cancelled, a schedule
+  // archived when its doctor leaves the branch; leave, extra shifts and closures (the schedule's
+  // or exception's id; data: ids, dates, kinds and keys, never times, reasons typed or names)
+  'schedule.changed',
+  'schedule.archived',
+  'schedule.exception_created',
+  'schedule.exception_edited',
+  'schedule.exception_removed',
 ] as const;
 
 export type AuditEventName =

@@ -14,6 +14,7 @@ import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
+import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
 import '../models/capabilities.dart';
@@ -39,11 +40,14 @@ import '../models/create_clinic_request.dart';
 import '../models/create_patient_field_request.dart';
 import '../models/create_patient_request.dart';
 import '../models/create_room_request.dart';
+import '../models/create_schedule_exception_request.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
 import '../models/ended_sessions.dart';
 import '../models/entitlement_item.dart';
+import '../models/exception_kind.dart';
+import '../models/exception_when.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
 import '../models/health_status.dart';
@@ -88,15 +92,21 @@ import '../models/platform_support_grants.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/resolved_shift_list.dart';
 import '../models/room.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
+import '../models/schedule.dart';
+import '../models/schedule_doctor_list.dart';
+import '../models/schedule_exception.dart';
+import '../models/schedule_exception_list.dart';
 import '../models/scheduling_archive_request.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
+import '../models/set_schedule_request.dart';
 import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
@@ -123,6 +133,7 @@ import '../models/update_member_request.dart';
 import '../models/update_patient_field_request.dart';
 import '../models/update_patient_request.dart';
 import '../models/update_room_request.dart';
+import '../models/update_schedule_exception_request.dart';
 
 part 'core_client.g.dart';
 
@@ -701,6 +712,42 @@ abstract class CoreClient {
     @Body() required SchedulingArchiveRequest body,
   });
 
+  /// The doctors the booking form offers in a branch
+  @GET('/scheduling/doctors')
+  Future<BookingDoctorList> schedulingDoctors({
+    @Query('branchId') required String branchId,
+  });
+
+  /// A branch’s leave, extra shifts and closures by date
+  @GET('/scheduling/exceptions')
+  Future<ScheduleExceptionList> schedulingExceptionsList({
+    @Query('branchId') required String branchId,
+    @Query('page') int? page = 1,
+    @Query('when') ExceptionWhen? whenValue = ExceptionWhen.upcoming,
+    @Query('doctorId') String? doctorId,
+    @Query('kind') ExceptionKind? kind,
+  });
+
+  /// Add a leave, an extra shift or a closure
+  @POST('/scheduling/exceptions')
+  Future<ScheduleException> schedulingExceptionsCreate({
+    @Body() required CreateScheduleExceptionRequest body,
+  });
+
+  /// Remove a leave, an extra shift or a closure (kept in the history)
+  @DELETE('/scheduling/exceptions/{id}')
+  Future<ScheduleException> schedulingExceptionsRemove({
+    @Path('id') required String id,
+    @Query('expectedUpdatedAt') required DateTime expectedUpdatedAt,
+  });
+
+  /// Edit a leave, an extra shift or a closure
+  @PATCH('/scheduling/exceptions/{id}')
+  Future<ScheduleException> schedulingExceptionsUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateScheduleExceptionRequest body,
+  });
+
   /// A branch’s rooms, chairs and devices by order
   @GET('/scheduling/rooms')
   Future<RoomList> schedulingRoomsList({
@@ -737,6 +784,43 @@ abstract class CoreClient {
   Future<Room> schedulingRoomsRestore({
     @Path('id') required String id,
     @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// The doctors of a branch with the state of their week
+  @GET('/scheduling/schedules')
+  Future<ScheduleDoctorList> schedulingSchedulesList({
+    @Query('branchId') required String branchId,
+  });
+
+  /// A doctor’s week in a branch: current, scheduled change and temporary week
+  @GET('/scheduling/schedules/{id}')
+  Future<Schedule> schedulingScheduleGet({
+    @Path('id') required String id,
+    @Query('branchId') required String branchId,
+  });
+
+  /// Save a doctor’s week in a branch from a date
+  @PUT('/scheduling/schedules/{id}')
+  Future<Schedule> schedulingScheduleSet({
+    @Path('id') required String id,
+    @Body() required SetScheduleRequest body,
+  });
+
+  /// Cancel a doctor’s scheduled change in a branch
+  @DELETE('/scheduling/schedules/{id}/pending')
+  Future<void> schedulingSchedulePendingCancel({
+    @Path('id') required String id,
+    @Query('branchId') required String branchId,
+    @Query('expectedUpdatedAt') required DateTime expectedUpdatedAt,
+  });
+
+  /// A doctor’s shifts in a branch on some dates, after leave, extra shifts and closures
+  @GET('/scheduling/shifts')
+  Future<ResolvedShiftList> schedulingShifts({
+    @Query('branchId') required String branchId,
+    @Query('doctorId') required String doctorId,
+    @Query('from') required String from,
+    @Query('to') required String to,
   });
 
   /// The clinic’s members with roles, scope and status

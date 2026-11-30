@@ -225,6 +225,13 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   appointment_type: { kind: 'tenant' },
   appointment_type_doctor: { kind: 'tenant' },
   appointment_type_room: { kind: 'tenant' },
+  // A-04-03: a doctor's schedule per branch (archived, never deleted), its weeks by effective
+  // date and their shifts (both replaced by delete and add, never updated; criteria 4, 5, 27).
+  schedule: { kind: 'tenant' },
+  schedule_week: { kind: 'tenant' },
+  schedule_shift: { kind: 'tenant' },
+  // A-04-03: leave, extra shifts and closures (criteria 6, 30); removed softly, never deleted.
+  schedule_exception: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

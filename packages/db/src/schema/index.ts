@@ -60,6 +60,16 @@ export {
   tenant,
 } from './platform.ts';
 export {
+  CLOSURE_REASONS,
+  EXCEPTION_KINDS,
+  LEAVE_REASONS,
+  SHIFT_MODES,
+  schedule,
+  scheduleException,
+  scheduleShift,
+  scheduleWeek,
+} from './schedules.ts';
+export {
   appointmentType,
   appointmentTypeDoctor,
   appointmentTypeRoom,
