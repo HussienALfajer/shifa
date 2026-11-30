@@ -25,7 +25,7 @@ Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web system, super 
 `/spec` → `/slice-plan` (plan mode, fresh session) → `/build-slice` → `reviewer` agent (+ `security-reviewer` for T0) → PR. One slice per session and per PR. Every PR gets auto-merge and auto-fix (ADR-0028). UI is drawn in the Shifa design project and approved by the owner before it is coded: specs list screens in words; a design slice then draws every screen before the API, with a screen-to-API contract and costed improvements the owner accepts one by one; API slices deliver that contract and UI code slices come last (ADR-0047); screens use the whole API with all its data, and a missing component is drawn with them, on its own with every state and on its screens, approved or changed there (ADR-0046); tokens and components reach that project from the repository only (ADR-0040). Every new design (sheet, screen, prototype, deck) installs the **Shifa Design System** (find it by name; read its README first) and follows the **Shifa Guide** rules; never another system or an own palette.
 
 ## Non-negotiables
-- Repository content (code, docs, commit messages) is English. The product UI is Arabic-first (RTL). Reports to the owner are in Arabic.
+- Repository content (code, docs, commit messages) is English. The product UI is Arabic-first (RTL). Reports and every question to the owner (`AskUserQuestion` cards, wrap-up asks and buttons) are in Arabic; code identifiers stay as they are.
 - No real patient data anywhere in this repository or the development environment; synthetic data only (`docs/compliance/data-handling.md`).
 - This repository is public (ADR-0026): never commit secrets, credentials, production hosts or private notes. `docs/research/archive/2026-11-08-r4-claude-code-method/project_*.md` stay local and git-ignored.
 - Do not guess open decisions; ask the owner and record the answer in `docs/open-decisions.md`.
@@ -52,7 +52,7 @@ End every substantial task with these sections, in this order:
 
 ## Enforced by hooks (`.claude/hooks/`)
 - Secret files (`.env*`, keys, dumps) are allowed (ADR-0028); never commit them.
-- Edits are refused for generated files, `pnpm-lock.yaml`, `docs/research/archive/`, accepted ADRs on `main` (only the `Status:` line may change; write a superseding ADR), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`).
+- Edits are refused for generated files, `pnpm-lock.yaml`, `docs/research/archive/`, accepted ADRs on `main` (only the `Status:` line may change; write a superseding ADR), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`; a locked test that must change follows `/build-slice` step 2 without asking, OD-148).
 - Shell writes into `apps/`, `packages/`, `tooling/`, `scripts/`, `.claude/` are refused: use Edit/Write so the formatter hook runs. The guard reads command text, so it cannot see `cd apps && echo > x` or `cp`/`node -e` writes: do not use them.
 - `--no-verify`, force pushes and pushes to `main` are refused.
 - On stop, uncommitted code changes must pass `verify` (fast), unless `.claude/state/red-phase` exists (red phase of `/build-slice`).

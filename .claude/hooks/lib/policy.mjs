@@ -77,7 +77,7 @@ export function checkEdit(
     return `${repoPath} is a merged migration; add a new migration instead (expand → migrate → contract).`;
   }
   if (lockedTests.some((t) => t.toLowerCase() === repoPath.toLowerCase())) {
-    return `${repoPath} is a locked test for the current slice; make the implementation pass it, or ask the owner if the test is wrong.`;
+    return `${repoPath} is a locked test for the current slice; make the implementation pass it. If the test itself is wrong (lint only, or wrong behaviour), follow /build-slice step 2 (OD-148): unlock it, make the smallest change, relock it and record it in the slice file; do not ask the owner.`;
   }
   return null;
 }

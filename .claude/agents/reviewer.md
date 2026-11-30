@@ -23,5 +23,6 @@ Always check:
 - Screen-to-API contract (ADR-0047): every contract row the slice file names is delivered as drawn (fields, errors, statuses) and proven by a contract test; a UI code slice uses each row and works around none in the client.
 - Migrations follow expand → migrate → contract; nothing destructive.
 - Tests assert behaviour, not implementation, and would fail if the feature broke.
+- Locked tests (OD-148): diff every test the slice locked against its first locked commit; each change is listed under "Locked test changes" in the slice file with a valid reason (lint or format only, or behaviour the spec, an open decision or a review finding shows was wrong), and none deletes, skips or loosens an assertion. Anything else is blocking.
 
 Do not edit files or commit. Use Bash only to read (git, tests, `pnpm verify`).

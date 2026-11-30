@@ -41,7 +41,7 @@ const summary = (run.stdout || run.stderr || String(run.error ?? ''))
 process.stdout.write(
   JSON.stringify({
     decision: 'block',
-    reason: `verify (fast) failed for uncommitted code changes. Fix the cause, then stop again. If you are waiting for the owner on purpose (for example a wrong locked test), say so and stop.\n${summary}`,
+    reason: `verify (fast) failed for uncommitted code changes. Fix the cause, then stop again. If you are waiting for the owner on purpose, say so and stop (a wrong locked test is not a reason: see /build-slice step 2).\n${summary}`,
   }),
 );
 process.exit(0);

@@ -35,7 +35,7 @@ Read with `ui-sdk.md`. Copy the closest component: Select (a field with a list),
 - UI SDK writes some attributes over your props (a segment's `placeholder`); an element given to `render` keeps its own props over UI SDK's.
 - A change callback can be refused: `onOpenChange(open, details)` with `details.cancel()` keeps a popup open (Escape that steps back inside it).
 - Playwright's `getByRole(…, { name })` matches by substring: a month name «تشرين الثاني» also finds the heading «تشرين الثاني 2026»; pass `exact: true`.
-- Lint the tests before locking them; a locked test changes only with the owner's approval.
+- Lint the tests before locking them; a locked test changes only as `/build-slice` step 2 allows (OD-148), recorded in the slice file.
 
 ## Design system
 A public component needs a folder in `scripts/design-system/components/<Name>/` (README and preview) and an entry in `BUNDLE_COMPONENTS` and `bundle-entry.tsx`. A composed component (Tabs, Menu) takes its content as data in `scripts/design-system/compound.tsx`; its parts are listed in `PARTS`.
