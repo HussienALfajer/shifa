@@ -13,7 +13,12 @@ import {
   type NestInterceptor,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { type Contract, type ValidationIssue, ValidationIssueCode } from '@shifa/contracts';
+import {
+  type Contract,
+  type ValidationIssue,
+  ValidationIssueCode,
+  ValidationIssueReason,
+} from '@shifa/contracts';
 import type { FastifyRequest } from 'fastify';
 import type { Observable } from 'rxjs';
 import type { z } from 'zod';
@@ -39,10 +44,23 @@ function issueCode(code: string): ValidationIssue['code'] {
  * path segments the schema does not declare (record or catchall keys) become `*`.
  */
 function toIssues(part: string, schema: z.ZodType, error: z.ZodError): ValidationIssue[] {
-  return error.issues.map((issue) => ({
-    path: [part, ...declaredPath(schema, issue.path)].join('.'),
-    code: issueCode(issue.code),
-  }));
+  return error.issues.map((issue) => {
+    const reason = reasonOf(issue);
+    return {
+      path: [part, ...declaredPath(schema, issue.path)].join('.'),
+      code: issueCode(issue.code),
+      ...(reason ? { reason } : {}),
+    };
+  });
+}
+
+/** A catalogued rule key a schema's refinement names in its `params` (A-04-02: `time_zone`). */
+function reasonOf(issue: z.core.$ZodIssue): ValidationIssueReason | undefined {
+  if (issue.code !== 'custom') return undefined;
+  const parsed = ValidationIssueReason.safeParse(
+    (issue.params as { reason?: unknown } | undefined)?.reason,
+  );
+  return parsed.success ? parsed.data : undefined;
 }
 
 @Injectable()

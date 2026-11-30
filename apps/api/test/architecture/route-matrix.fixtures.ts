@@ -4,13 +4,18 @@
 import { randomUUID } from 'node:crypto';
 import {
   announcement,
+  appointmentType,
+  appointmentTypeDoctor,
+  appointmentTypeRoom,
   area,
+  branch,
   city,
   createClinic,
   membership,
   patient,
   patientField,
   platformAdmin,
+  room,
   settingValue,
   supportAccessGrant,
   tenantOverride,
@@ -197,6 +202,81 @@ export async function fieldOf(
     .returning({ key: patientField.key, updatedAt: patientField.updatedAt });
   if (!row) throw new Error('field not written');
   return { key: row.key, updatedAt: row.updatedAt.toISOString() };
+}
+
+const freshName = (prefix: string) => `${prefix} ${randomUUID().slice(0, 8)}`;
+
+/**
+ * A fresh room of `tenantId` in a fresh branch (so the order names it alone), written as the
+ * superuser (A-04-02), archived for a restore.
+ */
+export async function roomOf(
+  tenantId: string,
+  state: 'active' | 'archived' = 'active',
+): Promise<{ id: string; branchId: string; updatedAt: string }> {
+  const db = superuserDb(workerDatabaseName());
+  const at = new Date();
+  const actor = fixtureId('matrix room owner');
+  const [home] = await db
+    .insert(branch)
+    .values({ tenantId, name: 'فرع الغرف' })
+    .returning({ id: branch.id });
+  if (!home) throw new Error('branch not written');
+  const name = freshName('غرفة');
+  const [row] = await db
+    .insert(room)
+    .values({
+      tenantId,
+      branchId: home.id,
+      name,
+      nameKey: name,
+      kind: 'room',
+      position: 0,
+      archivedAt: state === 'archived' ? at : null,
+      createdBy: actor,
+      updatedBy: actor,
+      createdAt: at,
+      updatedAt: at,
+    })
+    .returning({ id: room.id, updatedAt: room.updatedAt });
+  if (!row) throw new Error('room not written');
+  return { id: row.id, branchId: home.id, updatedAt: row.updatedAt.toISOString() };
+}
+
+/** A fresh appointment type of `tenantId` written as the superuser (A-04-02). */
+export async function appointmentTypeOf(
+  tenantId: string,
+  state: 'active' | 'archived' = 'active',
+): Promise<{ id: string; updatedAt: string }> {
+  const at = new Date();
+  const actor = fixtureId('matrix type owner');
+  const name = freshName('نوع');
+  const [row] = await superuserDb(workerDatabaseName())
+    .insert(appointmentType)
+    .values({
+      tenantId,
+      name,
+      nameKey: name,
+      durationMinutes: 20,
+      bufferMinutes: 0,
+      colour: 'teal',
+      archivedAt: state === 'archived' ? at : null,
+      createdBy: actor,
+      updatedBy: actor,
+      createdAt: at,
+      updatedAt: at,
+    })
+    .returning({ id: appointmentType.id, updatedAt: appointmentType.updatedAt });
+  if (!row) throw new Error('type not written');
+  return { id: row.id, updatedAt: row.updatedAt.toISOString() };
+}
+
+/** Removes every appointment type of `tenantId` with its links (the starter needs none). */
+export async function clearTypesOf(tenantId: string): Promise<void> {
+  const db = superuserDb(workerDatabaseName());
+  await db.delete(appointmentTypeDoctor).where(eq(appointmentTypeDoctor.tenantId, tenantId));
+  await db.delete(appointmentTypeRoom).where(eq(appointmentTypeRoom.tenantId, tenantId));
+  await db.delete(appointmentType).where(eq(appointmentType.tenantId, tenantId));
 }
 
 /** Purges every field of `tenantId` (tombstones). */

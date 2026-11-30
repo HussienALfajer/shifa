@@ -71,6 +71,8 @@ beforeAll(async () => {
   const branchId = branches.json<{ active: { id: string }[] }>().active[0]?.id ?? ANY_ID;
   samples.set('GET /team/members/:id', `/team/members/${memberId}`);
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
+  // A-04-02: a branch's rooms (the branch is required).
+  samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);
   // A-03-02: a chart of the clinic, registered by the owner.
   const chart = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c1',

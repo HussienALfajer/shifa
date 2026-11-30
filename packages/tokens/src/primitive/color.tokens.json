@@ -44,6 +44,65 @@
         "dark": { "$value": { "colorSpace": "srgb", "components": [0.0549, 0.0824, 0.0745], "alpha": 0.64, "hex": "#0e1513" } }
       }
     },
+    "calendar": {
+      "$description": "The booking palette's steps (A-04 criterion 21), behind color.booking.*: light 100 fill, 900 text, 600 edge; dark 900 fill, 200 text, 400 edge.",
+      "teal": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.898, 0.9608, 0.9569], "hex": "#e5f5f4" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.7373, 0.902, 0.8863], "hex": "#bce6e2" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.4471, 0.7922, 0.7569], "hex": "#72cac1" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.2196, 0.5804, 0.5451], "hex": "#38948b" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.0941, 0.2471, 0.2314], "hex": "#183f3b" } }
+      },
+      "blue": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.8902, 0.9255, 0.9686], "hex": "#e3ecf7" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.7216, 0.8118, 0.9176], "hex": "#b8cfea" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.4118, 0.6078, 0.8275], "hex": "#699bd3" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.1804, 0.3843, 0.6196], "hex": "#2e629e" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.0784, 0.1647, 0.2627], "hex": "#142a43" } }
+      },
+      "indigo": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.898, 0.902, 0.9608], "hex": "#e5e6f5" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.7373, 0.749, 0.902], "hex": "#bcbfe6" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.4471, 0.4706, 0.7922], "hex": "#7278ca" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.2196, 0.2431, 0.5804], "hex": "#383e94" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.0941, 0.102, 0.2471], "hex": "#181a3f" } }
+      },
+      "plum": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.949, 0.9059, 0.9529], "hex": "#f2e7f3" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.8667, 0.7569, 0.8824], "hex": "#ddc1e1" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.7176, 0.4863, 0.7529], "hex": "#b77cc0" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.502, 0.2588, 0.5412], "hex": "#80428a" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.2118, 0.1098, 0.2314], "hex": "#361c3b" } }
+      },
+      "rose": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.9647, 0.8941, 0.9176], "hex": "#f6e4ea" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.9098, 0.7294, 0.7882], "hex": "#e8bac9" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.8118, 0.4314, 0.5569], "hex": "#cf6e8e" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.6, 0.2, 0.3333], "hex": "#993355" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.2549, 0.0863, 0.1412], "hex": "#411624" } }
+      },
+      "amber": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.9804, 0.9412, 0.8824], "hex": "#faf0e1" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.9451, 0.8549, 0.6941], "hex": "#f1dab1" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.8863, 0.6902, 0.3529], "hex": "#e2b05a" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.6784, 0.4745, 0.1216], "hex": "#ad791f" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.2902, 0.2, 0.051], "hex": "#4a330d" } }
+      },
+      "olive": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.9451, 0.9529, 0.9059], "hex": "#f1f3e7" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.8588, 0.8824, 0.7569], "hex": "#dbe1c1" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.698, 0.7529, 0.4863], "hex": "#b2c07c" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.4824, 0.5412, 0.2588], "hex": "#7b8a42" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.2039, 0.2314, 0.1098], "hex": "#343b1c" } }
+      },
+      "slate": {
+        "100": { "$value": { "colorSpace": "srgb", "components": [0.9176, 0.9294, 0.9412], "hex": "#eaedf0" } },
+        "200": { "$value": { "colorSpace": "srgb", "components": [0.7922, 0.8235, 0.8471], "hex": "#cad2d8" } },
+        "400": { "$value": { "colorSpace": "srgb", "components": [0.5647, 0.6235, 0.6784], "hex": "#909fad" } },
+        "600": { "$value": { "colorSpace": "srgb", "components": [0.3412, 0.4039, 0.4588], "hex": "#576775" } },
+        "900": { "$value": { "colorSpace": "srgb", "components": [0.1451, 0.1725, 0.1961], "hex": "#252c32" } }
+      }
+    },
     "signal": {
       "$description": "Status and clinical hues, kept apart from the brand palette. Steps: 50 soft fill, 200 border, 600 solid, 700 text (light theme); 900 soft fill, 800 border, 400 solid, 300 text (dark theme).",
       "green": {

@@ -48,8 +48,29 @@ export class ApiError extends HttpException {
     readonly candidates?: readonly DuplicateCandidate[],
     /** The field keys the member may not edit: only with `field_not_editable` (A-03-06). */
     readonly fieldKeys?: readonly string[],
+    /** The name that holds a folded duplicate: only with `name_taken` (A-04-02). */
+    readonly existingName?: string,
   ) {
     super(CODE_MESSAGES[code] ?? code, status);
+  }
+
+  /** 409 `name_taken` with the active record's name, as the clinic typed it (A-04-02). */
+  static nameTaken(existingName: string): ApiError {
+    const none = undefined;
+    return new ApiError(
+      409,
+      'name_taken',
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      existingName,
+    );
   }
 
   /** 403 `field_not_editable` with the keys (`cf_…`) the member's roles may not edit (A-03-06). */
@@ -101,6 +122,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
           ? { candidates: exception.candidates.map((c) => ({ ...c })) }
           : {}),
         ...(exception.fieldKeys ? { fieldKeys: [...exception.fieldKeys] } : {}),
+        ...(exception.existingName === undefined ? {} : { existingName: exception.existingName }),
       },
     };
   }

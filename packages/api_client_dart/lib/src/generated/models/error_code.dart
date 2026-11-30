@@ -164,7 +164,17 @@ enum ErrorCode {
   @JsonValue('field_not_editable')
   fieldNotEditable('field_not_editable'),
   @JsonValue('patient_not_active')
-  patientNotActive('patient_not_active');
+  patientNotActive('patient_not_active'),
+  @JsonValue('name_taken')
+  nameTaken('name_taken'),
+  @JsonValue('types_exist')
+  typesExist('types_exist'),
+  @JsonValue('already_archived')
+  alreadyArchived('already_archived'),
+  @JsonValue('not_archived')
+  notArchived('not_archived'),
+  @JsonValue('order_changed')
+  orderChanged('order_changed');
 
   const ErrorCode(this.json);
 

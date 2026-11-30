@@ -19,6 +19,8 @@ class Branch {
     required this.memberCount,
     required this.name,
     required this.phone,
+    required this.timeZone,
+    required this.updatedAt,
   });
 
   factory Branch.fromJson(Map<String, Object?> json) => _$BranchFromJson(json);
@@ -36,6 +38,8 @@ class Branch {
   final String name;
   @JsonKey(includeIfNull: true)
   final String? phone;
+  final String timeZone;
+  final DateTime updatedAt;
 
   Map<String, Object?> toJson() => _$BranchToJson(this);
 }

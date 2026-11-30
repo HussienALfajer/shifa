@@ -67,6 +67,11 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     patient_field: ['SELECT', 'INSERT', 'UPDATE'],
     patient_field_option: ['SELECT', 'INSERT', 'UPDATE'],
     patient_field_value: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
+    // A-04-02: rooms and appointment types, archived, never deleted; their links replaced
+    room: ['SELECT', 'INSERT', 'UPDATE'],
+    appointment_type: ['SELECT', 'INSERT', 'UPDATE'],
+    appointment_type_doctor: ['SELECT', 'INSERT', 'DELETE'],
+    appointment_type_room: ['SELECT', 'INSERT', 'DELETE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

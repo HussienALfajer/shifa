@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BranchPlace } from './places.ts';
+import { IanaTimeZone } from './scheduling.ts';
 
 /** A name as typed: 1 to 200 characters, not only spaces. */
 const BranchName = z.string().max(200).regex(/\S/);
@@ -35,6 +36,13 @@ export const Branch = z
     /** Its city and area (A-02-06), each null when not chosen («لم تُحدَّد المدينة»). */
     city: BranchPlace.nullable(),
     area: BranchPlace.nullable(),
+    /**
+     * Its IANA zone (A-04 criterion 1; `Asia/Damascus` by default): every time of the branch is
+     * shown and computed in it.
+     */
+    timeZone: z.string(),
+    /** Its last save: the edit's `expectedUpdatedAt` (A-04-02). */
+    updatedAt: z.iso.datetime(),
   })
   .meta({ id: 'Branch' });
 export type Branch = z.infer<typeof Branch>;
@@ -50,17 +58,25 @@ export const CreateBranchRequest = z
     address: BranchAddress.nullable().optional(),
     phone: BranchPhoneInput.nullable().optional(),
     ...placeFields,
+    /** Left out: `Asia/Damascus`. */
+    timeZone: IanaTimeZone.optional(),
   })
   .meta({ id: 'CreateBranchRequest' });
 export type CreateBranchRequest = z.infer<typeof CreateBranchRequest>;
 
-/** Only the fields given change; `null` clears the address or phone. */
+/**
+ * Only the fields given change; `null` clears the address or phone. `expectedUpdatedAt` (A-04-02,
+ * optional so earlier forms keep working): the branch's `updatedAt` the form read; 409 `stale`
+ * when someone saved since.
+ */
 export const UpdateBranchRequest = z
   .object({
     name: BranchName.optional(),
     address: BranchAddress.nullable().optional(),
     phone: BranchPhoneInput.nullable().optional(),
     ...placeFields,
+    timeZone: IanaTimeZone.optional(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
   })
   .meta({ id: 'UpdateBranchRequest' });
 export type UpdateBranchRequest = z.infer<typeof UpdateBranchRequest>;
@@ -103,7 +119,8 @@ export const branchesUpdate = defineContract({
   path: '/branches/:id',
   summary: 'Rename a branch or change its address, phone, city and area',
   request: { params: BranchIdParams, body: UpdateBranchRequest },
-  // 400 `validation_failed`; 409 `branch_archived` or `place_archived` (with `place`).
+  // 400 `validation_failed` (an unknown zone: reason `time_zone`); 409 `branch_archived`,
+  // `place_archived` (with `place`) or `stale` (A-04-02).
   responses: { 200: Branch, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 

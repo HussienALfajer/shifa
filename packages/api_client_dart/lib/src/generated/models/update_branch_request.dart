@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'iana_time_zone.dart';
+
 part 'update_branch_request.g.dart';
 
 @JsonSerializable()
@@ -12,8 +14,10 @@ class UpdateBranchRequest {
     this.address,
     this.areaId,
     this.cityId,
+    this.expectedUpdatedAt,
     this.name,
     this.phone,
+    this.timeZone,
   });
 
   factory UpdateBranchRequest.fromJson(Map<String, Object?> json) =>
@@ -26,9 +30,13 @@ class UpdateBranchRequest {
   @JsonKey(includeIfNull: false)
   final String? cityId;
   @JsonKey(includeIfNull: false)
+  final DateTime? expectedUpdatedAt;
+  @JsonKey(includeIfNull: false)
   final String? name;
   @JsonKey(includeIfNull: false)
   final String? phone;
+  @JsonKey(includeIfNull: false)
+  final IanaTimeZone? timeZone;
 
   Map<String, Object?> toJson() => _$UpdateBranchRequestToJson(this);
 }

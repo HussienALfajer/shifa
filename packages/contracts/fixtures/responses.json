@@ -410,7 +410,9 @@
               "id": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
               "name": "الشهباء",
               "archived": true
-            }
+            },
+            "timeZone": "Asia/Damascus",
+            "updatedAt": "2026-11-20T08:00:00.000Z"
           }
         ],
         "archived": [
@@ -422,7 +424,9 @@
             "archivedAt": "2026-11-24T10:00:00.000Z",
             "memberCount": 0,
             "city": null,
-            "area": null
+            "area": null,
+            "timeZone": "Europe/Istanbul",
+            "updatedAt": "2026-11-24T10:00:00.000Z"
           }
         ]
       }
@@ -1718,6 +1722,125 @@
           "code": "patient_not_active",
           "message": "An archived or merged chart cannot be merged"
         }
+      }
+    },
+    {
+      "name": "a folded duplicate name, with the name that holds it",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "name_taken",
+          "message": "Another active record here has this name",
+          "existingName": "كرسي 1"
+        }
+      }
+    },
+    {
+      "name": "error types_exist",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "types_exist",
+          "message": "The clinic already has appointment types"
+        }
+      }
+    },
+    {
+      "name": "error already_archived",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_archived", "message": "This record is already archived" }
+      }
+    },
+    {
+      "name": "error not_archived",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_archived", "message": "This record is not archived" } }
+    },
+    {
+      "name": "error order_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "order_changed", "message": "The list changed since it was ordered" }
+      }
+    },
+    {
+      "name": "an unknown time zone, with the reason",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Bad request",
+          "details": [{ "path": "body.timeZone", "code": "custom", "reason": "time_zone" }]
+        }
+      }
+    },
+    {
+      "name": "a branch's rooms, one archived",
+      "schema": "RoomList",
+      "body": {
+        "items": [
+          {
+            "id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+            "branchId": "8e2d7a3b-4c5f-4d6e-9f7a-1b2c3d4e5f60",
+            "name": "كرسي 1",
+            "kind": "chair",
+            "order": 0,
+            "typeNames": ["حشوة"],
+            "archivedAt": null,
+            "updatedAt": "2026-11-30T08:00:00.000Z"
+          },
+          {
+            "id": "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a",
+            "branchId": "8e2d7a3b-4c5f-4d6e-9f7a-1b2c3d4e5f60",
+            "name": "جهاز الأشعة",
+            "kind": "device",
+            "order": 1,
+            "typeNames": [],
+            "archivedAt": "2026-11-30T09:00:00.000Z",
+            "updatedAt": "2026-11-30T09:00:00.000Z"
+          }
+        ],
+        "countsByBranch": [
+          { "branchId": "8e2d7a3b-4c5f-4d6e-9f7a-1b2c3d4e5f60", "active": 1, "archived": 1 }
+        ]
+      }
+    },
+    {
+      "name": "the clinic's appointment types",
+      "schema": "AppointmentTypeList",
+      "body": {
+        "items": [
+          {
+            "id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "name": "حشوة",
+            "durationMinutes": 45,
+            "bufferMinutes": 10,
+            "colour": "blue",
+            "doctorIds": ["6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b9c"],
+            "doctorNames": ["د. سامر"],
+            "roomIds": ["3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f"],
+            "roomNames": ["كرسي 1"],
+            "roomBranchIds": ["8e2d7a3b-4c5f-4d6e-9f7a-1b2c3d4e5f60"],
+            "archivedAt": null,
+            "updatedAt": "2026-11-30T08:00:00.000Z"
+          },
+          {
+            "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+            "name": "مراجعة",
+            "durationMinutes": 15,
+            "bufferMinutes": 0,
+            "colour": "slate",
+            "doctorIds": null,
+            "doctorNames": [],
+            "roomIds": [],
+            "roomNames": [],
+            "roomBranchIds": [],
+            "archivedAt": null,
+            "updatedAt": "2026-11-30T08:00:00.000Z"
+          }
+        ],
+        "counts": { "active": 2, "archived": 0 }
       }
     },
     {

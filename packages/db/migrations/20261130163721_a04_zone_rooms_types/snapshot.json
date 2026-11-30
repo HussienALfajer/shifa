@@ -1,0 +1,1693 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "70187f4e-7e92-471d-b6d5-74acbd396e6c",
+  "prevIds": [
+    "958e303c-23a1-4f21-b567-0123951503d1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type"
+      ],
+      "writes": [
+        "s|tbl|public.appointment_type",
+        "n|tbl|public.appointment_type",
+        "e|tbl|public.appointment_type",
+        "n|rel|public.appointment_type",
+        "n|type|public.appointment_type",
+        "n|rel|public.appointment_type_pkey",
+        "n|rel|public.appointment_type_tenant_id_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_doctor"
+      ],
+      "writes": [
+        "s|tbl|public.appointment_type_doctor",
+        "n|tbl|public.appointment_type_doctor",
+        "e|tbl|public.appointment_type_doctor",
+        "n|rel|public.appointment_type_doctor",
+        "n|type|public.appointment_type_doctor",
+        "n|rel|public.appointment_type_doctor_pkey",
+        "n|rel|public.appointment_type_doctor_tenant_id_type_id_member_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_room"
+      ],
+      "writes": [
+        "s|tbl|public.appointment_type_room",
+        "n|tbl|public.appointment_type_room",
+        "e|tbl|public.appointment_type_room",
+        "n|rel|public.appointment_type_room",
+        "n|type|public.appointment_type_room",
+        "n|rel|public.appointment_type_room_pkey",
+        "n|rel|public.appointment_type_room_tenant_id_type_id_room_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room"
+      ],
+      "writes": [
+        "s|tbl|public.room",
+        "n|tbl|public.room",
+        "e|tbl|public.room",
+        "n|rel|public.room",
+        "n|type|public.room",
+        "n|rel|public.room_pkey",
+        "n|rel|public.room_tenant_id_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "branch",
+        "time_zone"
+      ],
+      "writes": [
+        "s|col|public.branch.time_zone",
+        "n|col|public.branch.time_zone",
+        "e|col|public.branch.time_zone"
+      ],
+      "reads": [
+        "n|tbl|public.branch",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "branch",
+        "updated_by"
+      ],
+      "writes": [
+        "s|col|public.branch.updated_by",
+        "n|col|public.branch.updated_by",
+        "e|col|public.branch.updated_by"
+      ],
+      "reads": [
+        "n|tbl|public.branch",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment_type",
+        "appointment_type_tenant_id_name_key_active_key"
+      ],
+      "writes": [
+        "s|idx|public.appointment_type_tenant_id_name_key_active_key",
+        "n|idx|public.appointment_type_tenant_id_name_key_active_key",
+        "e|idx|public.appointment_type_tenant_id_name_key_active_key",
+        "n|rel|public.appointment_type_tenant_id_name_key_active_key"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type",
+        "n|sch|public",
+        "n|col|public.appointment_type.tenant_id",
+        "n|col|public.appointment_type.name_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment_type_doctor",
+        "appointment_type_doctor_tenant_id_member_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_type_doctor_tenant_id_member_id_idx",
+        "n|idx|public.appointment_type_doctor_tenant_id_member_id_idx",
+        "e|idx|public.appointment_type_doctor_tenant_id_member_id_idx",
+        "n|rel|public.appointment_type_doctor_tenant_id_member_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_doctor",
+        "n|sch|public",
+        "n|col|public.appointment_type_doctor.tenant_id",
+        "n|col|public.appointment_type_doctor.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment_type_room",
+        "appointment_type_room_tenant_id_room_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_type_room_tenant_id_room_id_idx",
+        "n|idx|public.appointment_type_room_tenant_id_room_id_idx",
+        "e|idx|public.appointment_type_room_tenant_id_room_id_idx",
+        "n|rel|public.appointment_type_room_tenant_id_room_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_room",
+        "n|sch|public",
+        "n|col|public.appointment_type_room.tenant_id",
+        "n|col|public.appointment_type_room.room_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room",
+        "room_tenant_id_branch_id_name_key_active_key"
+      ],
+      "writes": [
+        "s|idx|public.room_tenant_id_branch_id_name_key_active_key",
+        "n|idx|public.room_tenant_id_branch_id_name_key_active_key",
+        "e|idx|public.room_tenant_id_branch_id_name_key_active_key",
+        "n|rel|public.room_tenant_id_branch_id_name_key_active_key"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.branch_id",
+        "n|col|public.room.name_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room",
+        "room_tenant_id_branch_id_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.room_tenant_id_branch_id_position_idx",
+        "n|idx|public.room_tenant_id_branch_id_position_idx",
+        "e|idx|public.room_tenant_id_branch_id_position_idx",
+        "n|rel|public.room_tenant_id_branch_id_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.branch_id",
+        "n|col|public.room.position"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type.appointment_type_tenant_id_tenant_id_fkey",
+        "n|fk|public.appointment_type.appointment_type_tenant_id_tenant_id_fkey",
+        "e|fk|public.appointment_type.appointment_type_tenant_id_tenant_id_fkey",
+        "n|con|public.appointment_type.appointment_type_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.appointment_type.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_doctor"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_doctor.appointment_type_doctor_tenant_id_tenant_id_fkey",
+        "n|fk|public.appointment_type_doctor.appointment_type_doctor_tenant_id_tenant_id_fkey",
+        "e|fk|public.appointment_type_doctor.appointment_type_doctor_tenant_id_tenant_id_fkey",
+        "n|con|public.appointment_type_doctor.appointment_type_doctor_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_doctor",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.appointment_type_doctor.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_doctor"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_doctor.appointment_type_doctor_type_fk",
+        "n|fk|public.appointment_type_doctor.appointment_type_doctor_type_fk",
+        "e|fk|public.appointment_type_doctor.appointment_type_doctor_type_fk",
+        "n|con|public.appointment_type_doctor.appointment_type_doctor_type_fk"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_doctor",
+        "n|sch|public",
+        "n|tbl|public.appointment_type",
+        "n|sch|public",
+        "n|col|public.appointment_type_doctor.tenant_id",
+        "n|col|public.appointment_type_doctor.type_id",
+        "n|col|public.appointment_type.tenant_id",
+        "n|col|public.appointment_type.id",
+        "e|uniqueness|public.appointment_type.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_doctor"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_doctor.appointment_type_doctor_member_fk",
+        "n|fk|public.appointment_type_doctor.appointment_type_doctor_member_fk",
+        "e|fk|public.appointment_type_doctor.appointment_type_doctor_member_fk",
+        "n|con|public.appointment_type_doctor.appointment_type_doctor_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_doctor",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.appointment_type_doctor.tenant_id",
+        "n|col|public.appointment_type_doctor.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_room"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_room.appointment_type_room_tenant_id_tenant_id_fkey",
+        "n|fk|public.appointment_type_room.appointment_type_room_tenant_id_tenant_id_fkey",
+        "e|fk|public.appointment_type_room.appointment_type_room_tenant_id_tenant_id_fkey",
+        "n|con|public.appointment_type_room.appointment_type_room_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_room",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.appointment_type_room.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_room"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_room.appointment_type_room_type_fk",
+        "n|fk|public.appointment_type_room.appointment_type_room_type_fk",
+        "e|fk|public.appointment_type_room.appointment_type_room_type_fk",
+        "n|con|public.appointment_type_room.appointment_type_room_type_fk"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_room",
+        "n|sch|public",
+        "n|tbl|public.appointment_type",
+        "n|sch|public",
+        "n|col|public.appointment_type_room.tenant_id",
+        "n|col|public.appointment_type_room.type_id",
+        "n|col|public.appointment_type.tenant_id",
+        "n|col|public.appointment_type.id",
+        "e|uniqueness|public.appointment_type.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_type_room"
+      ],
+      "writes": [
+        "s|fk|public.appointment_type_room.appointment_type_room_room_fk",
+        "n|fk|public.appointment_type_room.appointment_type_room_room_fk",
+        "e|fk|public.appointment_type_room.appointment_type_room_room_fk",
+        "n|con|public.appointment_type_room.appointment_type_room_room_fk"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_type_room",
+        "n|sch|public",
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.appointment_type_room.tenant_id",
+        "n|col|public.appointment_type_room.room_id",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.id",
+        "e|uniqueness|public.room.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room"
+      ],
+      "writes": [
+        "s|fk|public.room.room_tenant_id_tenant_id_fkey",
+        "n|fk|public.room.room_tenant_id_tenant_id_fkey",
+        "e|fk|public.room.room_tenant_id_tenant_id_fkey",
+        "n|con|public.room.room_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.room.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room"
+      ],
+      "writes": [
+        "s|fk|public.room.room_branch_fk",
+        "n|fk|public.room.room_branch_fk",
+        "e|fk|public.room.room_branch_fk",
+        "n|con|public.room.room_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "branch"
+      ],
+      "writes": [
+        "s|ck|public.branch.branch_time_zone_check",
+        "n|ck|public.branch.branch_time_zone_check",
+        "e|ck|public.branch.branch_time_zone_check",
+        "n|con|public.branch.branch_time_zone_check"
+      ],
+      "reads": [
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.branch.time_zone"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "appointment_type",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "appointment_type_doctor",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "appointment_type_room",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "name_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "duration_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "buffer_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "colour",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "all_doctors",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "type_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "type_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch",
+        "name": "time_zone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Asia/Damascus'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "name_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_tenant_id_name_key_active_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"archived_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_tenant_id_member_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_tenant_id_room_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_tenant_id_branch_id_name_key_active_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"archived_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_tenant_id_branch_id_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_type_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment_type",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_type_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment_type",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_room_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_tenant_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_doctor",
+        "name": "appointment_type_doctor_tenant_id_type_id_member_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "type_id",
+          "member_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type_room",
+        "name": "appointment_type_room_tenant_id_type_id_room_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "type_id",
+          "room_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_tenant_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_name_check",
+        "value": "char_length(\"name\") between 1 and 60 and \"name\" = btrim(\"name\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_name_key_check",
+        "value": "char_length(\"name_key\") between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_duration_check",
+        "value": "\"duration_minutes\" between 5 and 240",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_buffer_check",
+        "value": "\"buffer_minutes\" between 0 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_colour_check",
+        "value": "\"colour\" in ('teal', 'blue', 'indigo', 'plum', 'rose', 'amber', 'olive', 'slate')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_type",
+        "name": "appointment_type_updated_at_check",
+        "value": "\"updated_at\" >= \"created_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch",
+        "name": "branch_time_zone_check",
+        "value": "char_length(\"time_zone\") between 1 and 64 and \"time_zone\" ~ '^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_name_check",
+        "value": "char_length(\"name\") between 1 and 60 and \"name\" = btrim(\"name\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_name_key_check",
+        "value": "char_length(\"name_key\") between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_kind_check",
+        "value": "\"kind\" in ('room', 'chair', 'device')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_position_check",
+        "value": "\"position\" between 0 and 9999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_updated_at_check",
+        "value": "\"updated_at\" >= \"created_at\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

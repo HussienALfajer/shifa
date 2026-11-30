@@ -1145,6 +1145,7 @@ export type CommonKey =
   | 'usageYesterday';
 export type ErrorsKey =
   | 'account_shared'
+  | 'already_archived'
   | 'announcement_ended'
   | 'announcement_link'
   | 'bad_request'
@@ -1179,9 +1180,12 @@ export type ErrorsKey =
   | 'mfa_not_enrolled'
   | 'mfa_not_owed'
   | 'mfa_not_started'
+  | 'name_taken'
   | 'no_clinic'
   | 'not_acceptable'
+  | 'not_archived'
   | 'not_found'
+  | 'order_changed'
   | 'owner_account_exists'
   | 'owner_mfa_platform'
   | 'owner_role_protected'
@@ -1218,6 +1222,7 @@ export type ErrorsKey =
   | 'support_read_only'
   | 'too_many_requests'
   | 'type_fixed'
+  | 'types_exist'
   | 'unauthorized'
   | 'unprocessable_entity'
   | 'unsupported_media_type'

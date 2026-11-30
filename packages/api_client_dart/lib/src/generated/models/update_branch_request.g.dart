@@ -11,8 +11,12 @@ UpdateBranchRequest _$UpdateBranchRequestFromJson(Map<String, dynamic> json) =>
       address: json['address'] as String?,
       areaId: json['areaId'] as String?,
       cityId: json['cityId'] as String?,
+      expectedUpdatedAt: json['expectedUpdatedAt'] == null
+          ? null
+          : DateTime.parse(json['expectedUpdatedAt'] as String),
       name: json['name'] as String?,
       phone: json['phone'] as String?,
+      timeZone: json['timeZone'] as IanaTimeZone?,
     );
 
 Map<String, dynamic> _$UpdateBranchRequestToJson(
@@ -21,6 +25,8 @@ Map<String, dynamic> _$UpdateBranchRequestToJson(
   'address': ?instance.address,
   'areaId': ?instance.areaId,
   'cityId': ?instance.cityId,
+  'expectedUpdatedAt': ?instance.expectedUpdatedAt?.toIso8601String(),
   'name': ?instance.name,
   'phone': ?instance.phone,
+  'timeZone': ?instance.timeZone,
 };

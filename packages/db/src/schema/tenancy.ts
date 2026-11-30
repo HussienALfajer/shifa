@@ -75,9 +75,20 @@ export const branch = pgTable(
     updatedAt: updatedAt(),
     cityId: uuid('city_id').references(() => city.id),
     areaId: uuid('area_id'),
+    /**
+     * Its IANA zone (A-04 criterion 1, OD-150): the API checks the name against the runtime's
+     * zone data; the table checks its shape. Existing branches take the default.
+     */
+    timeZone: text('time_zone').notNull().default('Asia/Damascus'),
+    /** Who saved it last (A-04-02, 409 `stale`); null before this column and for platform writes. */
+    updatedBy: uuid('updated_by'),
   },
   (t) => [
     unique('branch_tenant_id_id_key').on(t.tenantId, t.id),
+    check(
+      'branch_time_zone_check',
+      sql`char_length(${t.timeZone}) between 1 and 64 and ${t.timeZone} ~ '^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$'`,
+    ),
     nameCheck('branch', t.name),
     check('branch_phone_check', sql`${t.phone} ~ ${sql.raw(E164_CHECK)}`),
     foreignKey({

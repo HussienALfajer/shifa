@@ -10,6 +10,8 @@ import '../models/add_member_request.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
+import '../models/appointment_type.dart';
+import '../models/appointment_type_list.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/branch.dart';
@@ -31,10 +33,12 @@ import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
 import '../models/create_announcement_request.dart';
+import '../models/create_appointment_type_request.dart';
 import '../models/create_branch_request.dart';
 import '../models/create_clinic_request.dart';
 import '../models/create_patient_field_request.dart';
 import '../models/create_patient_request.dart';
+import '../models/create_room_request.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
@@ -84,6 +88,10 @@ import '../models/platform_support_grants.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/room.dart';
+import '../models/room_list.dart';
+import '../models/room_order_request.dart';
+import '../models/scheduling_archive_request.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
@@ -94,6 +102,7 @@ import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
 import '../models/sign_in_request.dart';
+import '../models/starter_set_request.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
@@ -106,12 +115,14 @@ import '../models/totp_reenrol_confirm.dart';
 import '../models/totp_reenrol_start.dart';
 import '../models/type_preview.dart';
 import '../models/update_announcement_request.dart';
+import '../models/update_appointment_type_request.dart';
 import '../models/update_branch_request.dart';
 import '../models/update_clinic_request.dart';
 import '../models/update_clinic_settings_request.dart';
 import '../models/update_member_request.dart';
 import '../models/update_patient_field_request.dart';
 import '../models/update_patient_request.dart';
+import '../models/update_room_request.dart';
 
 part 'core_client.g.dart';
 
@@ -649,6 +660,83 @@ abstract class CoreClient {
   @POST('/platform/support-grants/{id}/handoff')
   Future<SupportHandoff> platformSupportHandoff({
     @Path('id') required String id,
+  });
+
+  /// The clinic’s appointment types by name
+  @GET('/scheduling/appointment-types')
+  Future<AppointmentTypeList> schedulingTypesList({
+    @Query('archived') String? archived,
+  });
+
+  /// Add an appointment type
+  @POST('/scheduling/appointment-types')
+  Future<AppointmentType> schedulingTypesCreate({
+    @Body() required CreateAppointmentTypeRequest body,
+  });
+
+  /// Add a specialty’s starter set of types to a clinic that has none
+  @POST('/scheduling/appointment-types/starter')
+  Future<AppointmentTypeList> schedulingTypesStarter({
+    @Body() required StarterSetRequest body,
+  });
+
+  /// Edit an appointment type
+  @PATCH('/scheduling/appointment-types/{id}')
+  Future<AppointmentType> schedulingTypesUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateAppointmentTypeRequest body,
+  });
+
+  /// Archive an appointment type: booked appointments keep it
+  @POST('/scheduling/appointment-types/{id}/archive')
+  Future<AppointmentType> schedulingTypesArchive({
+    @Path('id') required String id,
+    @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// Restore an archived appointment type
+  @POST('/scheduling/appointment-types/{id}/restore')
+  Future<AppointmentType> schedulingTypesRestore({
+    @Path('id') required String id,
+    @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// A branch’s rooms, chairs and devices by order
+  @GET('/scheduling/rooms')
+  Future<RoomList> schedulingRoomsList({
+    @Query('branchId') required String branchId,
+    @Query('archived') String? archived,
+  });
+
+  /// Add a room, chair or device to a branch (last in its order)
+  @POST('/scheduling/rooms')
+  Future<Room> schedulingRoomsCreate({@Body() required CreateRoomRequest body});
+
+  /// Order a branch’s active rooms
+  @PUT('/scheduling/rooms/order')
+  Future<RoomList> schedulingRoomsOrder({
+    @Body() required RoomOrderRequest body,
+  });
+
+  /// Rename a room or change its kind
+  @PATCH('/scheduling/rooms/{id}')
+  Future<Room> schedulingRoomsUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateRoomRequest body,
+  });
+
+  /// Archive a room: no longer offered; never deleted
+  @POST('/scheduling/rooms/{id}/archive')
+  Future<Room> schedulingRoomsArchive({
+    @Path('id') required String id,
+    @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// Restore an archived room (last in its branch’s order)
+  @POST('/scheduling/rooms/{id}/restore')
+  Future<Room> schedulingRoomsRestore({
+    @Path('id') required String id,
+    @Body() required SchedulingArchiveRequest body,
   });
 
   /// The clinic’s members with roles, scope and status

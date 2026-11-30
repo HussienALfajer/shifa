@@ -104,6 +104,12 @@ export const ErrorCode = z
     'field_not_editable',
     // merge (A-03-08)
     'patient_not_active',
+    // scheduling setup: rooms and appointment types (A-04-02)
+    'name_taken',
+    'types_exist',
+    'already_archived',
+    'not_archived',
+    'order_changed',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -128,12 +134,21 @@ export const ValidationIssueCode = z
   .meta({ id: 'ValidationIssueCode' });
 export type ValidationIssueCode = z.infer<typeof ValidationIssueCode>;
 
+/**
+ * Which rule failed, where one field has several causes (A-04 screen contract, "Validation"):
+ * `time_zone` a zone the runtime does not know (A-04-02). Later A-04 slices add their keys.
+ */
+export const ValidationIssueReason = z.enum(['time_zone']).meta({ id: 'ValidationIssueReason' });
+export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
+
 /** One invalid field: where it is and what is wrong. Never carries the submitted value. */
 export const ValidationIssue = z
   .object({
     /** `params.id`, `query.limit`, `body.items.0.name`; `body` for the body as a whole. */
     path: z.string(),
     code: ValidationIssueCode,
+    /** The rule's key when the field's schema names one (A-04-02: `time_zone`). */
+    reason: ValidationIssueReason.optional(),
   })
   .meta({ id: 'ValidationIssue' });
 export type ValidationIssue = z.infer<typeof ValidationIssue>;
@@ -212,6 +227,11 @@ export const ErrorBody = z
     candidates: z.array(DuplicateCandidate).optional(),
     /** The field keys (`cf_…`) the member may not edit: only with `field_not_editable` (A-03-06). */
     fieldKeys: z.array(z.string()).optional(),
+    /**
+     * The name that holds a folded duplicate, as the clinic typed it: only with `name_taken`
+     * (A-04-02; a room in its branch, an appointment type in the clinic).
+     */
+    existingName: z.string().optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -302,6 +322,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   doctor_not_member: 'A treating doctor must be a doctor member of this clinic',
   field_not_editable: 'Your roles may not edit one of these clinic fields',
   patient_not_active: 'An archived or merged chart cannot be merged',
+  name_taken: 'Another active record here has this name',
+  types_exist: 'The clinic already has appointment types',
+  already_archived: 'This record is already archived',
+  not_archived: 'This record is not archived',
+  order_changed: 'The list changed since it was ordered',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

@@ -80,6 +80,9 @@ final _decoders = <String, Object Function(_Json)>{
   'MyPatientsImpact': (json) => MyPatientsImpact.fromJson(json).toJson(),
   // A-03-08: the merge preview.
   'PatientMergePreview': (json) => PatientMergePreview.fromJson(json).toJson(),
+  // A-04-02: a branch's rooms and the clinic's appointment types.
+  'RoomList': (json) => RoomList.fromJson(json).toJson(),
+  'AppointmentTypeList': (json) => AppointmentTypeList.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

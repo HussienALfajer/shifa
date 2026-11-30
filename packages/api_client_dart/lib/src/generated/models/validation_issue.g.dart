@@ -10,10 +10,18 @@ ValidationIssue _$ValidationIssueFromJson(Map<String, dynamic> json) =>
     ValidationIssue(
       code: $enumDecode(_$ValidationIssueCodeEnumMap, json['code']),
       path: json['path'] as String,
+      reason: $enumDecodeNullable(
+        _$ValidationIssueReasonEnumMap,
+        json['reason'],
+      ),
     );
 
 Map<String, dynamic> _$ValidationIssueToJson(ValidationIssue instance) =>
-    <String, dynamic>{'code': instance.code, 'path': instance.path};
+    <String, dynamic>{
+      'code': instance.code,
+      'path': instance.path,
+      'reason': ?instance.reason,
+    };
 
 const _$ValidationIssueCodeEnumMap = {
   ValidationIssueCode.invalidType: 'invalid_type',
@@ -28,4 +36,8 @@ const _$ValidationIssueCodeEnumMap = {
   ValidationIssueCode.invalidValue: 'invalid_value',
   ValidationIssueCode.custom: 'custom',
   ValidationIssueCode.areaNotInCity: 'area_not_in_city',
+};
+
+const _$ValidationIssueReasonEnumMap = {
+  ValidationIssueReason.timeZone: 'time_zone',
 };

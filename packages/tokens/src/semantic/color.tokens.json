@@ -138,6 +138,49 @@
         "bg": { "$value": "{color.signal.sand.50}", "$extensions": { "shifa": { "modes": { "dark": "{color.signal.sand.900}" } } } },
         "fg": { "$value": "{color.signal.sand.700}", "$extensions": { "shifa": { "modes": { "dark": "{color.signal.sand.300}" } } } }
       }
+    },
+    "booking": {
+      "$description": "Appointment blocks in their type's colour (A-04 criterion 21): the fill, the text on it (at least 6.1 : 1) and the edge (at least 3 : 1 on the surface), light and dark. A colour may repeat across types and carries no meaning; never red.",
+      "teal": {
+        "bg": { "$value": "{color.calendar.teal.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.teal.900}" } } } },
+        "fg": { "$value": "{color.calendar.teal.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.teal.200}" } } } },
+        "border": { "$value": "{color.calendar.teal.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.teal.400}" } } } }
+      },
+      "blue": {
+        "bg": { "$value": "{color.calendar.blue.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.blue.900}" } } } },
+        "fg": { "$value": "{color.calendar.blue.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.blue.200}" } } } },
+        "border": { "$value": "{color.calendar.blue.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.blue.400}" } } } }
+      },
+      "indigo": {
+        "bg": { "$value": "{color.calendar.indigo.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.indigo.900}" } } } },
+        "fg": { "$value": "{color.calendar.indigo.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.indigo.200}" } } } },
+        "border": { "$value": "{color.calendar.indigo.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.indigo.400}" } } } }
+      },
+      "plum": {
+        "bg": { "$value": "{color.calendar.plum.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.plum.900}" } } } },
+        "fg": { "$value": "{color.calendar.plum.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.plum.200}" } } } },
+        "border": { "$value": "{color.calendar.plum.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.plum.400}" } } } }
+      },
+      "rose": {
+        "bg": { "$value": "{color.calendar.rose.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.rose.900}" } } } },
+        "fg": { "$value": "{color.calendar.rose.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.rose.200}" } } } },
+        "border": { "$value": "{color.calendar.rose.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.rose.400}" } } } }
+      },
+      "amber": {
+        "bg": { "$value": "{color.calendar.amber.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.amber.900}" } } } },
+        "fg": { "$value": "{color.calendar.amber.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.amber.200}" } } } },
+        "border": { "$value": "{color.calendar.amber.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.amber.400}" } } } }
+      },
+      "olive": {
+        "bg": { "$value": "{color.calendar.olive.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.olive.900}" } } } },
+        "fg": { "$value": "{color.calendar.olive.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.olive.200}" } } } },
+        "border": { "$value": "{color.calendar.olive.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.olive.400}" } } } }
+      },
+      "slate": {
+        "bg": { "$value": "{color.calendar.slate.100}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.slate.900}" } } } },
+        "fg": { "$value": "{color.calendar.slate.900}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.slate.200}" } } } },
+        "border": { "$value": "{color.calendar.slate.600}", "$extensions": { "shifa": { "modes": { "dark": "{color.calendar.slate.400}" } } } }
+      }
     }
   }
 }

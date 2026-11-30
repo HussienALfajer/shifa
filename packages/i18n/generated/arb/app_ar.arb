@@ -5871,6 +5871,10 @@
   "@errorsAccountShared": {
     "description": "errors.account_shared"
   },
+  "errorsAlreadyArchived": "مؤرشف مسبقًا. أعد تحميل القائمة.",
+  "@errorsAlreadyArchived": {
+    "description": "errors.already_archived"
+  },
   "errorsAnnouncementEnded": "انتهى هذا الإعلان.",
   "@errorsAnnouncementEnded": {
     "description": "errors.announcement_ended"
@@ -6007,6 +6011,10 @@
   "@errorsMfaNotStarted": {
     "description": "errors.mfa_not_started"
   },
+  "errorsNameTaken": "هذا الاسم مستخدم هنا. اختر اسمًا آخر.",
+  "@errorsNameTaken": {
+    "description": "errors.name_taken"
+  },
   "errorsNoClinic": "لا توجد عيادة متاحة لحسابك.",
   "@errorsNoClinic": {
     "description": "errors.no_clinic"
@@ -6015,9 +6023,17 @@
   "@errorsNotAcceptable": {
     "description": "errors.not_acceptable"
   },
+  "errorsNotArchived": "ليس مؤرشفًا. أعد تحميل القائمة.",
+  "@errorsNotArchived": {
+    "description": "errors.not_archived"
+  },
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
     "description": "errors.not_found"
+  },
+  "errorsOrderChanged": "تغيّرت القائمة منذ فتحتها. أعد تحميلها ثم رتّبها.",
+  "@errorsOrderChanged": {
+    "description": "errors.order_changed"
   },
   "errorsOwnerAccountExists": "أنشأ مالك العيادة حسابه، فلا يُعدَّل رقمه من هنا.",
   "@errorsOwnerAccountExists": {
@@ -6162,6 +6178,10 @@
   "errorsTypeFixed": "لا يتغيّر نوع الحقل بعد إنشائه.",
   "@errorsTypeFixed": {
     "description": "errors.type_fixed"
+  },
+  "errorsTypesExist": "للعيادة أنواع مواعيد. تُضاف المجموعة الجاهزة لعيادة بلا أنواع فقط.",
+  "@errorsTypesExist": {
+    "description": "errors.types_exist"
   },
   "errorsUnauthorized": "انتهت الجلسة أو لم تسجّل الدخول. سجّل الدخول للمتابعة.",
   "@errorsUnauthorized": {

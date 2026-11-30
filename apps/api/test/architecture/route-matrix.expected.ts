@@ -6,7 +6,12 @@
 // 500 = the route fails on purpose (test-only routes only).
 
 import type { Role } from '../../src/access/roles.ts';
-import { A02_CONSOLE_SAMPLES, A03_PATIENT_SAMPLES } from './route-matrix.samples.ts';
+import { CLINIC_ROWS } from './route-matrix.rows.ts';
+import {
+  A02_CONSOLE_SAMPLES,
+  A03_PATIENT_SAMPLES,
+  A04_SCHEDULING_SAMPLES,
+} from './route-matrix.samples.ts';
 
 export type Caller = 'anonymous' | Role;
 export type Expected = 200 | 401 | 403 | 500;
@@ -113,6 +118,12 @@ export interface SampleContext {
    * earlier ones are purged, so creates stay within `limits.custom_fields` (A-03-05).
    */
   field(state?: 'active' | 'archived'): Promise<{ key: string; updatedAt: string }>;
+  /** A fresh room of the callers' clinic in a fresh branch, active or archived (A-04-02). */
+  room(state?: 'active' | 'archived'): Promise<{ id: string; branchId: string; updatedAt: string }>;
+  /** A fresh appointment type of the callers' clinic, active or archived (A-04-02). */
+  appointmentType(state?: 'active' | 'archived'): Promise<{ id: string; updatedAt: string }>;
+  /** Removes every appointment type of the callers' clinic (the starter set needs none). */
+  clearTypes(): Promise<void>;
 }
 
 export interface SampleRequest {
@@ -216,6 +227,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   'POST /auth/support/session': async (ctx) => ({ body: { token: await ctx.handoffToken() } }),
   ...A02_CONSOLE_SAMPLES,
   ...A03_PATIENT_SAMPLES,
+  ...A04_SCHEDULING_SAMPLES,
   'PUT /platform/flags/:key': () => ({
     url: '/platform/flags/test.flag_on',
     body: { mode: 'on', reason: 'سبب تجريبي للمصفوفة' },
@@ -315,9 +327,6 @@ const clinicMember: MatrixRow = {
   accountant: 200,
   platform_admin: 403,
 };
-
-/** A-03-02 `patients.manage`: every clinic role but the accountant. */
-const patientManagers: MatrixRow = { ...clinicMember, accountant: 403 };
 
 /** Routes that exist only when NODE_ENV=test; never in production or the OpenAPI document. */
 export const TEST_ONLY_ROUTES: ReadonlySet<string> = new Set(['GET /_test/fail']);
@@ -429,37 +438,8 @@ export const EXPECTED_MATRIX: Matrix = {
   'POST /branches/:id/archive': ownerOnly,
   // A-01-12: branches.manage (OD-105)
   'POST /branches/:id/restore': ownerOnly,
-  // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
-  // patients.archive (owner only)
-  'GET /patients/count': clinicMember,
-  // A-03-03: search, a read by POST (patients.view; includeArchived also needs patients.archive)
-  'POST /patients/search': clinicMember,
-  'POST /patients': patientManagers,
-  'GET /patients/:id': clinicMember,
-  'PATCH /patients/:id': patientManagers,
-  'POST /patients/:id/archive': ownerOnly,
-  'POST /patients/:id/restore': ownerOnly,
-  // A-03-04: the duplicate check and the family preview (reads by POST) and the doctors to pick,
-  // all for those who register (patients.manage)
-  'POST /patients/duplicates': patientManagers,
-  'POST /patients/family': patientManagers,
-  'GET /patients/doctors': patientManagers,
-  // A-03-05: custom fields. The member's view for every clinic role (patients.view); the
-  // definitions and their changes for the owner (patients.fields.manage)
-  'GET /patients/fields': clinicMember,
-  'GET /patients/fields/definitions': ownerOnly,
-  'POST /patients/fields': ownerOnly,
-  'PATCH /patients/fields/:key': ownerOnly,
-  'PUT /patients/fields/order': ownerOnly,
-  'POST /patients/fields/:key/archive': ownerOnly,
-  'POST /patients/fields/:key/restore': ownerOnly,
-  // A-03-07: recent charts (patients.view); read log, "my patients only" impact (owner)
-  'GET /patients/recent': clinicMember,
-  'GET /patients/:id/reads': ownerOnly,
-  // A-03-08: the merge preview and the merge (patients.merge)
-  'GET /patients/:id/merge-preview': ownerOnly,
-  'POST /patients/:id/merge': ownerOnly,
-  'GET /patients/my-patients/impact': ownerOnly,
+  // A-03 charts and A-04 scheduling (route-matrix.rows.ts)
+  ...CLINIC_ROWS,
   // invitations (A-01-04): the token is the credential to view; answering needs a session
   'POST /invitations/view': everyone,
   'POST /invitations/accept': signedIn,

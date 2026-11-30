@@ -15,6 +15,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
+  existingName: json['existingName'] as String?,
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
@@ -36,6 +37,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'candidates': ?instance.candidates,
   'code': instance.code,
   'details': ?instance.details,
+  'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'limitReached': ?instance.limitReached,
   'message': instance.message,
@@ -126,6 +128,11 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.typeFixed: 'type_fixed',
   ErrorCode.fieldNotEditable: 'field_not_editable',
   ErrorCode.patientNotActive: 'patient_not_active',
+  ErrorCode.nameTaken: 'name_taken',
+  ErrorCode.typesExist: 'types_exist',
+  ErrorCode.alreadyArchived: 'already_archived',
+  ErrorCode.notArchived: 'not_archived',
+  ErrorCode.orderChanged: 'order_changed',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
