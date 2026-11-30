@@ -38,7 +38,15 @@ Tests written first: free-time unit tests — multi-shift day, leave and closure
 
 Tests written first: occurrences with capacity, taken and expected times, extra queue shifts, leave removes an occurrence (9); concurrency: two receptionists × 30 bookings of one occurrence → numbers 1–30 without duplicates or gaps, the 31st `shift_full`; a cancelled number is not reused (13); overbook by owner, doctor, receptionist with and without the switch, over a slot and past capacity, flag, number after the last, audit row (14, 20); an overbooked appointment cancelled frees nothing (edge case; the cancel itself is A-04-05; written here against the repository); route matrix; isolation case.
 
-Estimated hand-written lines: ~6,450 (part 1 ~3,850, part 2 ~2,600; the booking write path and fixtures counted once).
+Estimated hand-written lines: ~7,150 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (part 1 ~3,850, part 2 ~2,600; the booking write path and fixtures counted once).
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Contract rows to deliver and prove** ([screen contract](../specs/scheduling/A-04-screen-contract.md)): «موعد جديد» / «نقل» rows of checkpoint 1 (free time with `earliest`, `nextFreeDate`, `includeTaken`, `overbookUsed` and `overbookLimit`; create with `slot_taken`, `outside_hours`, `shift_full`, `overbook_limit`, `appointment_id_taken`).
+- **Spec criteria added:** 26 (409 `overbook_limit` past the cap), 31 (queue bookings take no room; quick registration fields), 32 (never a past start, `earliest`, `nextFreeDate`, `includeTaken` with `appointments.overbook`), 33 (source keys).
+- **For A-04-05:** the free-time function also serves «نقل إلى أقرب وقت» (`nearest` per item, criterion 36); keep it callable per appointment.
+- **Drawings:** `A04Book` and the SlotPicker sheet.
+- Re-estimated (2026-11-30): ~7,150 lines (+~700: the overbook cap check and its concurrency test ~250, `earliest` and `nextFreeDate` ~200, `includeTaken` ~100, past starts in the zone ~150); part 1 ~4,250, part 2 ~2,900. Above the budget by the owner's choice.
+- **Where the plan above differs from the contract, the contract wins** (reviewer, 2026-11-30): one route `GET /scheduling/free-time` answers slots, queue occurrences and `days[].shifts[]` with `overbookUsed` and `overbookLimit` (no `/appointments/free-slots` or `/appointments/queue-occurrences`); a queue booking sends `queue` (`shiftId`, `date`) and answers a nested `queue` (`number`, `expectedAt`, `shiftStart`, `shiftEnd`); a replayed create with the same id and body answers 200 with the stored appointment; an unavailable room or a type the doctor does not offer is 400 `validation_failed`; an overbook without the permission is 403 `forbidden`.
 
 ## Stopped at
 Not started.

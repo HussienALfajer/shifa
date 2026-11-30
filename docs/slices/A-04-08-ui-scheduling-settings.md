@@ -15,7 +15,12 @@ The owner sets the branch zone, rooms and appointment types, and each doctor's w
 4. **End-to-end** (real backend): the owner sets Dr. Samer's week in two modes and books into it (the spec's first story); a closure is refused for a doctor without `schedules.manage`. Screenshots compared with the drawings; axe.
 
 Tests written first: the two journeys; a form test per contract error; list states.
-Estimated hand-written lines: ~3,900 (hours ~1,300, exceptions ~800, types and rooms ~900, zone ~100, journeys and tests ~800); re-estimated at A-04-01 checkpoint 3.
+Estimated hand-written lines: ~4,900 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (hours ~1,300, exceptions ~800, types and rooms ~900, zone ~100, journeys and tests ~800); re-estimated at A-04-01 checkpoint 3.
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Screens and states to build** (drawings on the "Proposals" page, rows in the [screen contract](../specs/scheduling/A-04-screen-contract.md)): `A04Hours` (16 states, with «أوقات عملي»), `A04Exceptions` (15, with «إجازاتي»), `A04Types` (12), `A04Rooms` (12), `A04BranchZone` (8), and the «إعدادات المواعيد» tabs.
+- **Spec criteria added:** 21–30 on the screens: templates and copy a day, the temporary week, capacity and hours, the preview dialogs, the holiday list (static, estimated Islamic dates), «غياب طارئ اليوم», the type cards as calendar blocks, starter sets, the zone list from `Intl.supportedValuesOf('timeZone')` with Arabic labels.
+- Re-estimated (2026-11-30): ~4,900 lines (+~1,000: tabs and own pages ~180, week editor aids ~300, exception extras ~230, types and rooms extras ~200, zone ~90); checkpoints: hours and exceptions, then types, rooms and zone.
 
 ## Stopped at
 Not started.

@@ -18,7 +18,13 @@ Each with `/ui-component`, from its approved sheet on "Shifa Screens · Clinic w
 For each: RTL and LTR, light and dark, both densities, axe, stories, screenshots (baselines), the bundle entry with its README and preview; then the design system sync (`pnpm design-system:build` and the publish in `docs/process/ui-screenshots.md`, started by the owner) and a sheet per component on "Shifa Components" (ADR-0048). The proposal sheets are marked superseded.
 
 Tests written first: component tests from each sheet's states (keyboard and screen reader behaviour included).
-Estimated hand-written lines: ~1,800 (calendar grid ~700, blocks ~450, shift row ~400, swatch picker ~250); fixed at A-04-01 checkpoint 3.
+Estimated hand-written lines: ~2,200 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (calendar grid ~700, blocks ~450, shift row ~400, swatch picker ~250); fixed at A-04-01 checkpoint 3.
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Approved components, each from its sheet on the "Proposals" page:** CalendarGrid (`A04SheetCalendarGrid`: day and week time grid, doctor or room columns, month mode with `onPickDay`, working bands as links, blocks in the booking palette, the queue block, leave and closure shades, the now line), SlotPicker (`A04SheetSlotPicker`: slots, groups, taken and gone, queue shifts, `earliest`), SwatchPicker (`A04SheetSwatchPicker`), WeekStrip (`A04SheetWeekStrip`). The weekly shift row is not a component (TimeInput, SegmentedControl, NumberInput in a layout).
+- **Component change:** RecordList's badge tone type accepts the visit-queue tones (the bundle already renders them).
+- **Needs from A-04-02:** the booking tokens in `packages/tokens`.
+- Re-estimated (2026-11-30): ~2,200 lines (CalendarGrid ~900, SlotPicker ~450, SwatchPicker ~250, WeekStrip ~300, the RecordList tone change ~50, sync and sheets ~250).
 
 ## Stopped at
 Not started.

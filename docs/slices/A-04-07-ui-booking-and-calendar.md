@@ -25,7 +25,12 @@ Tests written first: the four journeys; a form test per contract error; detail a
 
 Tests written first: the two journeys; calendar states from the contract rows; needs-moving causes and actions.
 
-Estimated hand-written lines: ~7,100 (part 1 ~3,800, part 2 ~3,300; shared fixtures and journey set-up counted once); re-estimated at A-04-01 checkpoint 3.
+Estimated hand-written lines: ~9,200 (re-estimated at A-04-01 checkpoint 3; see «From A-04-01»). Earlier estimate: (part 1 ~3,800, part 2 ~3,300; shared fixtures and journey set-up counted once); re-estimated at A-04-01 checkpoint 3.
+
+## From A-04-01 (design slice, owner 2026-11-30)
+- **Screens and states to build** (drawings on the "Proposals" page, rows in the [screen contract](../specs/scheduling/A-04-screen-contract.md)): `A04Book` (20 states), `A04Detail` (14), `A04NeedsMoving` (8), `A04ChartCard` (9), `A04Calendar` (19: list default for reception, day, rooms, week, month, print, closure, day off, no hours, read-only roles), on desktop, tablet and phone.
+- **Spec criteria added:** 31–38 on the screens, including the WhatsApp message link, the call link, the confirmation channel, the needs-moving bar and menu count, the nearest move, and the chart card's full history.
+- Re-estimated (2026-11-30): ~9,200 lines (+~2,100: list, room, month and print views ~750, booking additions ~350, WhatsApp, call and channel ~200, needs-moving filters and nearest move ~250, chart card rules and history ~300, more states and journeys ~250); part 1 ~4,700 (booking, detail, needs moving, chart card), part 2 ~4,500 (the calendar). Above the budget by the owner's choice (eight slices kept, 2026-11-30).
 
 ## Stopped at
 Not started.
