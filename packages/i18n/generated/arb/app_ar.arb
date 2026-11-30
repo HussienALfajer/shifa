@@ -6287,6 +6287,31 @@
       }
     }
   },
+  "patientsArchiveField": "أرشفة الحقل",
+  "@patientsArchiveField": {
+    "description": "patients.archiveField"
+  },
+  "patientsArchiveFieldAsk": "أرشفة حقل «{label}»؟",
+  "@patientsArchiveFieldAsk": {
+    "description": "patients.archiveFieldAsk",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchiveFieldText": "يختفي من النموذج والملف ويتوقف عن أن يكون مطلوبًا. تستطيع استعادته خلال {days} بقيمه؛ بعدها يُحذف هو وقيمه في {charts}.",
+  "@patientsArchiveFieldText": {
+    "description": "patients.archiveFieldText",
+    "placeholders": {
+      "charts": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "patientsArchivedCandidateText": "الأفضل أن يستعيده المالك؛ وإن سجّلت ملفًا جديدًا سُجّل ذلك",
   "@patientsArchivedCandidateText": {
     "description": "patients.archivedCandidateText"
@@ -6299,6 +6324,38 @@
         "type": "String"
       }
     }
+  },
+  "patientsArchivedFieldLine": "أُرشف {date} · يُحذف بعد {days} مع قيمه في {charts}",
+  "@patientsArchivedFieldLine": {
+    "description": "patients.archivedFieldLine",
+    "placeholders": {
+      "charts": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedFieldsList": "الحقول المؤرشفة",
+  "@patientsArchivedFieldsList": {
+    "description": "patients.archivedFieldsList"
+  },
+  "patientsArchivedFieldsText": "مخفية من النموذج والملف. تُستعاد خلال {days}، ثم تُحذف هي وقيمها.",
+  "@patientsArchivedFieldsText": {
+    "description": "patients.archivedFieldsText",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedFieldsTitle": "المؤرشفة",
+  "@patientsArchivedFieldsTitle": {
+    "description": "patients.archivedFieldsTitle"
   },
   "patientsArchivedOn": "أُرشف في {date}",
   "@patientsArchivedOn": {
@@ -6383,6 +6440,19 @@
   "@patientsChartActions": {
     "description": "patients.chartActions"
   },
+  "patientsChartBack": "ملف المريض",
+  "@patientsChartBack": {
+    "description": "patients.chartBack"
+  },
+  "patientsChartBackNamed": "ملف {name}",
+  "@patientsChartBackNamed": {
+    "description": "patients.chartBackNamed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "patientsChartFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
   "@patientsChartFailedText": {
     "description": "patients.chartFailedText"
@@ -6394,6 +6464,15 @@
   "patientsChartLoading": "جارٍ فتح الملف",
   "@patientsChartLoading": {
     "description": "patients.chartLoading"
+  },
+  "patientsChartsCount": "{count, plural, zero {لا ملف} one {ملف واحد} two {ملفين} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}}",
+  "@patientsChartsCount": {
+    "description": "patients.chartsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "patientsChoiceEmpty": "لا خيار بهذا الاسم",
   "@patientsChoiceEmpty": {
@@ -6431,6 +6510,15 @@
   "@patientsColSexAge": {
     "description": "patients.colSexAge"
   },
+  "patientsDaysCount": "{count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@patientsDaysCount": {
+    "description": "patients.daysCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientsDoctorLeftText": "لم يعد في الفريق · يبقى على الملف",
   "@patientsDoctorLeftText": {
     "description": "patients.doctorLeftText"
@@ -6467,6 +6555,27 @@
   "patientsEdit": "تعديل",
   "@patientsEdit": {
     "description": "patients.edit"
+  },
+  "patientsEditNone": "لا يعدّله أحد",
+  "@patientsEditNone": {
+    "description": "patients.editNone"
+  },
+  "patientsEditRolesHint": "لا يعدّله إلا من يراه.",
+  "@patientsEditRolesHint": {
+    "description": "patients.editRolesHint"
+  },
+  "patientsEditRolesLabel": "يعدّله",
+  "@patientsEditRolesLabel": {
+    "description": "patients.editRolesLabel"
+  },
+  "patientsEditSome": "يعدّله {roles}",
+  "@patientsEditSome": {
+    "description": "patients.editSome",
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
   },
   "patientsEditSub": "{name} · التغييرات تُسجَّل في سجل العيادة.",
   "@patientsEditSub": {
@@ -6509,6 +6618,18 @@
   "@patientsErrFieldGeneric": {
     "description": "patients.errFieldGeneric"
   },
+  "patientsErrFieldLabel": "اكتب اسم الحقل.",
+  "@patientsErrFieldLabel": {
+    "description": "patients.errFieldLabel"
+  },
+  "patientsErrFieldLabelTaken": "اسم مستعمل في حقل آخر.",
+  "@patientsErrFieldLabelTaken": {
+    "description": "patients.errFieldLabelTaken"
+  },
+  "patientsErrFieldSection": "اكتب القسم.",
+  "@patientsErrFieldSection": {
+    "description": "patients.errFieldSection"
+  },
   "patientsErrGivenMissing": "اكتب اسم المريض.",
   "@patientsErrGivenMissing": {
     "description": "patients.errGivenMissing"
@@ -6516,6 +6637,18 @@
   "patientsErrName": "حروف عربية أو لاتينية فقط، مع مسافة أو شرطة، حتى 40 حرفًا.",
   "@patientsErrName": {
     "description": "patients.errName"
+  },
+  "patientsErrOptions": "يحتاج خيارين على الأقل، دون تكرار.",
+  "@patientsErrOptions": {
+    "description": "patients.errOptions"
+  },
+  "patientsErrOptionsDuplicate": "خيار مكرر: لكل خيار اسم مختلف.",
+  "@patientsErrOptionsDuplicate": {
+    "description": "patients.errOptionsDuplicate"
+  },
+  "patientsErrPattern": "تعبير غير صالح أو غير آمن.",
+  "@patientsErrPattern": {
+    "description": "patients.errPattern"
   },
   "patientsErrPhone": "رقم غير كامل: الرقم السوري 10 أرقام يبدأ بـ 09، والتركي يبدأ بـ ‎+90.",
   "@patientsErrPhone": {
@@ -6529,9 +6662,21 @@
   "@patientsErrPreviousTaken": {
     "description": "patients.errPreviousTaken"
   },
+  "patientsErrRoles": "اختر دورًا واحدًا على الأقل.",
+  "@patientsErrRoles": {
+    "description": "patients.errRoles"
+  },
+  "patientsErrRule": "قيمة غير مقبولة.",
+  "@patientsErrRule": {
+    "description": "patients.errRule"
+  },
   "patientsErrSex": "اختر الجنس.",
   "@patientsErrSex": {
     "description": "patients.errSex"
+  },
+  "patientsExpression": "التعبير المنتظم",
+  "@patientsExpression": {
+    "description": "patients.expression"
   },
   "patientsFailedEditText": "لم يصل الرد من الخادم. ما كتبته باقٍ هنا؛ أعد المحاولة.",
   "@patientsFailedEditText": {
@@ -6592,6 +6737,145 @@
   "@patientsFather": {
     "description": "patients.father"
   },
+  "patientsFieldAddedToast": "أُضيف الحقل",
+  "@patientsFieldAddedToast": {
+    "description": "patients.fieldAddedToast"
+  },
+  "patientsFieldArchivedToast": "أُرشف الحقل",
+  "@patientsFieldArchivedToast": {
+    "description": "patients.fieldArchivedToast"
+  },
+  "patientsFieldCheck": "التحقق",
+  "@patientsFieldCheck": {
+    "description": "patients.fieldCheck"
+  },
+  "patientsFieldClash": "الحقل الحساس لا يكون قابلًا للبحث. أطفئ أحدهما.",
+  "@patientsFieldClash": {
+    "description": "patients.fieldClash"
+  },
+  "patientsFieldDefault": "القيمة الافتراضية",
+  "@patientsFieldDefault": {
+    "description": "patients.fieldDefault"
+  },
+  "patientsFieldDefaultChoice": "الخيار الافتراضي",
+  "@patientsFieldDefaultChoice": {
+    "description": "patients.fieldDefaultChoice"
+  },
+  "patientsFieldDefaultHint": "يُختار مسبقًا في نموذج التسجيل.",
+  "@patientsFieldDefaultHint": {
+    "description": "patients.fieldDefaultHint"
+  },
+  "patientsFieldEditSub": "المفتاح {key} ثابت لا يتغير. التعديل يُسجَّل في سجل العيادة.",
+  "@patientsFieldEditSub": {
+    "description": "patients.fieldEditSub",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldEditTitle": "تعديل «{label}»",
+  "@patientsFieldEditTitle": {
+    "description": "patients.fieldEditTitle",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldFailedText": "لم يصل الرد من الخادم، ولم يُحفظ الحقل. أعد المحاولة.",
+  "@patientsFieldFailedText": {
+    "description": "patients.fieldFailedText"
+  },
+  "patientsFieldGoneToast": "حُذف الحقل قبل لحظات؛ حُمّلت القائمة من جديد.",
+  "@patientsFieldGoneToast": {
+    "description": "patients.fieldGoneToast"
+  },
+  "patientsFieldInvalidText": "راجع ما تحته خط أحمر.",
+  "@patientsFieldInvalidText": {
+    "description": "patients.fieldInvalidText"
+  },
+  "patientsFieldLabel": "الاسم بالعربية",
+  "@patientsFieldLabel": {
+    "description": "patients.fieldLabel"
+  },
+  "patientsFieldLabelEn": "بالإنجليزية",
+  "@patientsFieldLabelEn": {
+    "description": "patients.fieldLabelEn"
+  },
+  "patientsFieldNew": "حقل جديد",
+  "@patientsFieldNew": {
+    "description": "patients.fieldNew"
+  },
+  "patientsFieldNewSub": "يظهر في نموذج التسجيل وملف كل مريض، في قسمه.",
+  "@patientsFieldNewSub": {
+    "description": "patients.fieldNewSub"
+  },
+  "patientsFieldOptions": "الخيارات",
+  "@patientsFieldOptions": {
+    "description": "patients.fieldOptions"
+  },
+  "patientsFieldOptionsOf": "خيارات «{label}»",
+  "@patientsFieldOptionsOf": {
+    "description": "patients.fieldOptionsOf",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldRaceText": "وصلت العيادة إلى حد الحقول قبل لحظات (أُضيف حقل من جهاز آخر). أرشف حقلًا ثم احفظ.",
+  "@patientsFieldRaceText": {
+    "description": "patients.fieldRaceText"
+  },
+  "patientsFieldRaceTitle": "لم يُحفظ الحقل",
+  "@patientsFieldRaceTitle": {
+    "description": "patients.fieldRaceTitle"
+  },
+  "patientsFieldRestoredToast": "استُعيد الحقل",
+  "@patientsFieldRestoredToast": {
+    "description": "patients.fieldRestoredToast"
+  },
+  "patientsFieldRules": "القواعد",
+  "@patientsFieldRules": {
+    "description": "patients.fieldRules"
+  },
+  "patientsFieldSavedToast": "حُفظ الحقل",
+  "@patientsFieldSavedToast": {
+    "description": "patients.fieldSavedToast"
+  },
+  "patientsFieldSec": "الحقل",
+  "@patientsFieldSec": {
+    "description": "patients.fieldSec"
+  },
+  "patientsFieldSection": "القسم",
+  "@patientsFieldSection": {
+    "description": "patients.fieldSection"
+  },
+  "patientsFieldSectionHint": "يجمع الحقول تحت عنوان في النموذج والملف. اكتب قسمًا موجودًا أو جديدًا؛ ترتيب الحقول من القائمة.",
+  "@patientsFieldSectionHint": {
+    "description": "patients.fieldSectionHint"
+  },
+  "patientsFieldStaleText": "حفظه أحد قبل لحظات. حمّل الأحدث ثم عدّل من جديد.",
+  "@patientsFieldStaleText": {
+    "description": "patients.fieldStaleText"
+  },
+  "patientsFieldStaleTitle": "تغيّر الحقل",
+  "@patientsFieldStaleTitle": {
+    "description": "patients.fieldStaleTitle"
+  },
+  "patientsFieldType": "النوع",
+  "@patientsFieldType": {
+    "description": "patients.fieldType"
+  },
+  "patientsFieldTypeHintEdit": "لا يتغير النوع بعد الإنشاء: أنشئ حقلًا جديدًا إن احتجت نوعًا آخر.",
+  "@patientsFieldTypeHintEdit": {
+    "description": "patients.fieldTypeHintEdit"
+  },
+  "patientsFieldTypeHintNew": "يثبت بعد الحفظ.",
+  "@patientsFieldTypeHintNew": {
+    "description": "patients.fieldTypeHintNew"
+  },
   "patientsFieldsBy": "أضافها المالك",
   "@patientsFieldsBy": {
     "description": "patients.fieldsBy"
@@ -6600,9 +6884,79 @@
   "@patientsFieldsCardText": {
     "description": "patients.fieldsCardText"
   },
+  "patientsFieldsEmptyText": "أضف أول حقل، مثل «جهة الإحالة» أو «شركة التأمين»، فيظهر في نموذج التسجيل وفي ملف كل مريض.",
+  "@patientsFieldsEmptyText": {
+    "description": "patients.fieldsEmptyText"
+  },
+  "patientsFieldsEmptyTitle": "لا حقول بعد",
+  "@patientsFieldsEmptyTitle": {
+    "description": "patients.fieldsEmptyTitle"
+  },
+  "patientsFieldsFailedText": "لم يصل الرد من الخادم.",
+  "@patientsFieldsFailedText": {
+    "description": "patients.fieldsFailedText"
+  },
+  "patientsFieldsFailedTitle": "تعذّر تحميل الحقول",
+  "@patientsFieldsFailedTitle": {
+    "description": "patients.fieldsFailedTitle"
+  },
+  "patientsFieldsFullText": "هذا حد خطتك. أرشف حقلًا لا تحتاجه (يبقى محسوبًا {days} ثم يُحذف)، أو تواصل مع إدارة شفاء لزيادة الحد.",
+  "@patientsFieldsFullText": {
+    "description": "patients.fieldsFullText",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldsFullTitle": "وصلت إلى {max} حقلًا",
+  "@patientsFieldsFullTitle": {
+    "description": "patients.fieldsFullTitle",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldsLine": "حقول إدارية تضيفها إلى ملف كل مريض: جهة الإحالة، التأمين، ما تحتاجه عيادتك. يملؤها الاستقبال عند التسجيل.",
+  "@patientsFieldsLine": {
+    "description": "patients.fieldsLine"
+  },
+  "patientsFieldsLinkText": "حقول إدارية في نموذج التسجيل وفي الملف.",
+  "@patientsFieldsLinkText": {
+    "description": "patients.fieldsLinkText"
+  },
+  "patientsFieldsLoading": "جارٍ تحميل الحقول",
+  "@patientsFieldsLoading": {
+    "description": "patients.fieldsLoading"
+  },
+  "patientsFieldsMedicalText": "لا تضف حقولًا للتشخيص أو الأدوية أو الحساسية: لها مكانها الآمن في الملف الطبي. هذه الحقول للإدارة فقط.",
+  "@patientsFieldsMedicalText": {
+    "description": "patients.fieldsMedicalText"
+  },
+  "patientsFieldsMedicalTitle": "ليست للبيانات الطبية",
+  "@patientsFieldsMedicalTitle": {
+    "description": "patients.fieldsMedicalTitle"
+  },
   "patientsFieldsNotClinical": "للإدارة فقط: لا تكتب هنا تشخيصًا أو دواءً أو ملاحظة طبية.",
   "@patientsFieldsNotClinical": {
     "description": "patients.fieldsNotClinical"
+  },
+  "patientsFieldsSearchUse": "{used} من {max} قابلة للبحث",
+  "@patientsFieldsSearchUse": {
+    "description": "patients.fieldsSearchUse",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFieldsTitle": "حقول ملف المريض",
+  "@patientsFieldsTitle": {
+    "description": "patients.fieldsTitle"
   },
   "patientsFileLabel": "ملف",
   "@patientsFileLabel": {
@@ -6624,6 +6978,18 @@
   "patientsFirstTitle": "سجّل أول مريض",
   "@patientsFirstTitle": {
     "description": "patients.firstTitle"
+  },
+  "patientsFlagPrint": "في الطباعة",
+  "@patientsFlagPrint": {
+    "description": "patients.flagPrint"
+  },
+  "patientsFlagRequired": "مطلوب",
+  "@patientsFlagRequired": {
+    "description": "patients.flagRequired"
+  },
+  "patientsFlagSearchable": "قابل للبحث",
+  "@patientsFlagSearchable": {
+    "description": "patients.flagSearchable"
   },
   "patientsFormLoading": "جارٍ تحضير النموذج",
   "@patientsFormLoading": {
@@ -6783,13 +7149,386 @@
   "@patientsMatchPreviousFileNumber": {
     "description": "patients.matchPreviousFileNumber"
   },
+  "patientsMaxLength": "أكثر عدد أحرف",
+  "@patientsMaxLength": {
+    "description": "patients.maxLength"
+  },
+  "patientsMaxValue": "أكبر قيمة",
+  "@patientsMaxValue": {
+    "description": "patients.maxValue"
+  },
   "patientsMerge": "دمج مع ملف آخر",
   "@patientsMerge": {
     "description": "patients.merge"
   },
+  "patientsMergeApproxBirth": "~{year} (عمر {age})",
+  "@patientsMergeApproxBirth": {
+    "description": "patients.mergeApproxBirth",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeAsk": "دمج الملف {other} في الملف {keep}؟",
+  "@patientsMergeAsk": {
+    "description": "patients.mergeAsk",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeAskText": "لا يمكن التراجع عن الدمج. يبقى الملف {keep} بالقيم التي اخترتها، ويصير {other} مدموجًا للقراءة فقط ويقود إليه. لا يُحذف أي منهما.",
+  "@patientsMergeAskText": {
+    "description": "patients.mergeAskText",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeBecomes": "يصير مدموجًا",
+  "@patientsMergeBecomes": {
+    "description": "patients.mergeBecomes"
+  },
+  "patientsMergeBirthHint": "التاريخ الدقيق أدق من العمر التقريبي.",
+  "@patientsMergeBirthHint": {
+    "description": "patients.mergeBirthHint"
+  },
+  "patientsMergeButton": "دمج {other} في {keep}",
+  "@patientsMergeButton": {
+    "description": "patients.mergeButton",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeCardMeta": "سُجّل {date} في {branch} · {reads}",
+  "@patientsMergeCardMeta": {
+    "description": "patients.mergeCardMeta",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "reads": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeCardMetaNoBranch": "سُجّل {date} · {reads}",
+  "@patientsMergeCardMetaNoBranch": {
+    "description": "patients.mergeCardMetaNoBranch",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reads": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeChoose": "اختيار",
+  "@patientsMergeChoose": {
+    "description": "patients.mergeChoose"
+  },
+  "patientsMergeConfirm": "دمج نهائيًا",
+  "@patientsMergeConfirm": {
+    "description": "patients.mergeConfirm"
+  },
+  "patientsMergeDoctors": "الأطباء المعالجون",
+  "@patientsMergeDoctors": {
+    "description": "patients.mergeDoctors"
+  },
+  "patientsMergeDoctorsValue": "{names} (من الملفين)",
+  "@patientsMergeDoctorsValue": {
+    "description": "patients.mergeDoctorsValue",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeDoneLine": "تم الدمج.",
+  "@patientsMergeDoneLine": {
+    "description": "patients.mergeDoneLine"
+  },
+  "patientsMergeDoneMeta": "دُمج إليه الملف {other} الآن",
+  "@patientsMergeDoneMeta": {
+    "description": "patients.mergeDoneMeta",
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeDoneText": "رقم {other} في البحث يقود الآن إلى {keep}، وصفحته للقراءة فقط. سُجّل الدمج في سجل العيادة.",
+  "@patientsMergeDoneText": {
+    "description": "patients.mergeDoneText",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeDoneTitle": "دُمج الملف {other} في الملف {keep}",
+  "@patientsMergeDoneTitle": {
+    "description": "patients.mergeDoneTitle",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeFailedText": "تغيّر أحد الملفين منذ فتحت هذه الصفحة. راجع الاختيارات بعد التحميل ثم ادمج من جديد.",
+  "@patientsMergeFailedText": {
+    "description": "patients.mergeFailedText"
+  },
+  "patientsMergeFailedTitle": "لم يتم الدمج",
+  "@patientsMergeFailedTitle": {
+    "description": "patients.mergeFailedTitle"
+  },
+  "patientsMergeFamilyNote": "الهاتف الباقي يحدد العائلة: يبقى الملف على عائلة {phone}، وتبقى عائلة الرقم الآخر كما هي.",
+  "@patientsMergeFamilyNote": {
+    "description": "patients.mergeFamilyNote",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeFieldsText": "يظهر هنا ما يختلف فقط. المتطابق يبقى كما هو، والافتراضي قيمة الملف الباقي.",
+  "@patientsMergeFieldsText": {
+    "description": "patients.mergeFieldsText"
+  },
+  "patientsMergeFieldsTitle": "3. ما يبقى من كل حقل",
+  "@patientsMergeFieldsTitle": {
+    "description": "patients.mergeFieldsTitle"
+  },
+  "patientsMergeFileN": "الملف {number}",
+  "@patientsMergeFileN": {
+    "description": "patients.mergeFileN",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeFilled": "حقول العيادة الفارغة",
+  "@patientsMergeFilled": {
+    "description": "patients.mergeFilled"
+  },
+  "patientsMergeFilledValue": "تُملأ من {number}: {labels}",
+  "@patientsMergeFilledValue": {
+    "description": "patients.mergeFilledValue",
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeFrom": "من {number}",
+  "@patientsMergeFrom": {
+    "description": "patients.mergeFrom",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeJoined": "ما يُجمع",
+  "@patientsMergeJoined": {
+    "description": "patients.mergeJoined"
+  },
+  "patientsMergeJoinedTitle": "4. ما يُجمع تلقائيًا",
+  "@patientsMergeJoinedTitle": {
+    "description": "patients.mergeJoinedTitle"
+  },
+  "patientsMergeKeepHint": "الافتراضي الملف الأقدم: سُجّل أولًا وله تاريخ أطول.",
+  "@patientsMergeKeepHint": {
+    "description": "patients.mergeKeepHint"
+  },
+  "patientsMergeKeepText": "يبقى رقمه، ويصير الآخر «مدموجًا» للقراءة فقط ويقود إليه. لا يُحذف شيء.",
+  "@patientsMergeKeepText": {
+    "description": "patients.mergeKeepText"
+  },
+  "patientsMergeKeepTitle": "2. أي ملف يبقى؟",
+  "@patientsMergeKeepTitle": {
+    "description": "patients.mergeKeepTitle"
+  },
+  "patientsMergeKeeps": "يبقى",
+  "@patientsMergeKeeps": {
+    "description": "patients.mergeKeeps"
+  },
+  "patientsMergeKeptFile": "الملف الباقي",
+  "@patientsMergeKeptFile": {
+    "description": "patients.mergeKeptFile"
+  },
   "patientsMergeLater": "قريبًا",
   "@patientsMergeLater": {
     "description": "patients.mergeLater"
+  },
+  "patientsMergeLaterLabel": "ما يُضاف لاحقًا إلى الملف",
+  "@patientsMergeLaterLabel": {
+    "description": "patients.mergeLaterLabel"
+  },
+  "patientsMergeLaterValue": "كل ما يشير إلى {other} ينتقل إلى {keep} (المواعيد والزيارات حين تُبنى)",
+  "@patientsMergeLaterValue": {
+    "description": "patients.mergeLaterValue",
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeLine": "المالك وحده يدمج. لا يُحذف أي ملف، ولا يمكن التراجع.",
+  "@patientsMergeLine": {
+    "description": "patients.mergeLine"
+  },
+  "patientsMergeList": "ملفات للدمج",
+  "@patientsMergeList": {
+    "description": "patients.mergeList"
+  },
+  "patientsMergeLoading": "جارٍ تحميل المقارنة",
+  "@patientsMergeLoading": {
+    "description": "patients.mergeLoading"
+  },
+  "patientsMergeLostText": "لم يصل الرد من الخادم، ولم يُدمج شيء. أعد المحاولة.",
+  "@patientsMergeLostText": {
+    "description": "patients.mergeLostText"
+  },
+  "patientsMergeMergedFile": "الملف الذي يُدمج",
+  "@patientsMergeMergedFile": {
+    "description": "patients.mergeMergedFile"
+  },
+  "patientsMergeNoDiff": "لا اختلاف بين الملفين في البيانات الأساسية.",
+  "@patientsMergeNoDiff": {
+    "description": "patients.mergeNoDiff"
+  },
+  "patientsMergeNoneText": "جرّب الهاتف أو رقم الملف.",
+  "@patientsMergeNoneText": {
+    "description": "patients.mergeNoneText"
+  },
+  "patientsMergeNoneTitle": "لا ملف آخر يطابق «{term}»",
+  "@patientsMergeNoneTitle": {
+    "description": "patients.mergeNoneTitle",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeNotActiveAny": "أحد الملفين مؤرشف أو مدموج. استعد المؤرشف أولًا من صفحته؛ والملف المدموج لا يُدمج ثانية: ادمج الملف الذي يقود إليه.",
+  "@patientsMergeNotActiveAny": {
+    "description": "patients.mergeNotActiveAny"
+  },
+  "patientsMergeNotActiveText": "الملف {number} مؤرشف. استعده أولًا من صفحته، ثم ادمجه. والملف المدموج لا يُدمج ثانية: ادمج الملف الذي يقود إليه.",
+  "@patientsMergeNotActiveText": {
+    "description": "patients.mergeNotActiveText",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeNotActiveTitle": "لا يُدمج ملف مؤرشف أو مدموج",
+  "@patientsMergeNotActiveTitle": {
+    "description": "patients.mergeNotActiveTitle"
+  },
+  "patientsMergeNothing": "لا شيء",
+  "@patientsMergeNothing": {
+    "description": "patients.mergeNothing"
+  },
+  "patientsMergeOlder": "الأقدم · {date}",
+  "@patientsMergeOlder": {
+    "description": "patients.mergeOlder",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergeOpenings": "{count, plural, zero {لم يُفتح بعد} one {فتح واحد} two {فتحان} few {{count} فتحات} many {{count} فتحًا} other {{count} فتح}}",
+  "@patientsMergeOpenings": {
+    "description": "patients.mergeOpenings",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsMergePhoneHint": "يحدد العائلة. الرقم الآخر يمكن أن يبقى «هاتفًا ثانيًا».",
+  "@patientsMergePhoneHint": {
+    "description": "patients.mergePhoneHint"
+  },
+  "patientsMergePickText": "ابحث كما في «المرضى». يظهر هنا الملفات الفعّالة فقط، دون هذا الملف.",
+  "@patientsMergePickText": {
+    "description": "patients.mergePickText"
+  },
+  "patientsMergePickTitle": "1. اختر الملف الآخر",
+  "@patientsMergePickTitle": {
+    "description": "patients.mergePickTitle"
+  },
+  "patientsMergeSame": "{count, plural, zero {لا حقل متطابق} one {حقل واحد متطابق} two {حقلان متطابقان} few {{count} حقول متطابقة} many {{count} حقلًا متطابقًا} other {{count} حقل متطابق}}",
+  "@patientsMergeSame": {
+    "description": "patients.mergeSame",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsMergeSearch": "ابحث عن الملف الآخر",
+  "@patientsMergeSearch": {
+    "description": "patients.mergeSearch"
+  },
+  "patientsMergeStepChoices": "الاختيارات",
+  "@patientsMergeStepChoices": {
+    "description": "patients.mergeStepChoices"
+  },
+  "patientsMergeStepDone": "الدمج",
+  "@patientsMergeStepDone": {
+    "description": "patients.mergeStepDone"
+  },
+  "patientsMergeStepPick": "الملف الآخر",
+  "@patientsMergeStepPick": {
+    "description": "patients.mergeStepPick"
+  },
+  "patientsMergeSteps": "خطوات الدمج",
+  "@patientsMergeSteps": {
+    "description": "patients.mergeSteps"
+  },
+  "patientsMergeTitle": "دمج ملفين للمريض نفسه",
+  "@patientsMergeTitle": {
+    "description": "patients.mergeTitle"
   },
   "patientsMergedInThis": "الملف {number} دُمج في هذا الملف",
   "@patientsMergedInThis": {
@@ -6799,6 +7538,10 @@
         "type": "String"
       }
     }
+  },
+  "patientsMergedNumbers": "الملفات المدموجة إليه",
+  "@patientsMergedNumbers": {
+    "description": "patients.mergedNumbers"
   },
   "patientsMergedText": "الملف {number} للقراءة فقط ولا يُحذف. كل ما يُضاف من الآن يُضاف إلى الملف {kept}، ورقم {number} في البحث يقود إليه.",
   "@patientsMergedText": {
@@ -6821,6 +7564,47 @@
       }
     }
   },
+  "patientsMeterFields": "الحقول",
+  "@patientsMeterFields": {
+    "description": "patients.meterFields"
+  },
+  "patientsMeterFieldsNote": "يُحسب الحقل المؤرشف حتى يُحذف بعد {days}.",
+  "@patientsMeterFieldsNote": {
+    "description": "patients.meterFieldsNote",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMeterSearchNote": "قيمتها تُبحث في «المرضى». الحساس لا يكون قابلًا للبحث.",
+  "@patientsMeterSearchNote": {
+    "description": "patients.meterSearchNote"
+  },
+  "patientsMeterSearchable": "قابلة للبحث",
+  "@patientsMeterSearchable": {
+    "description": "patients.meterSearchable"
+  },
+  "patientsMeterUse": "{used} من {max}",
+  "@patientsMeterUse": {
+    "description": "patients.meterUse",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMinLength": "أقل عدد أحرف",
+  "@patientsMinLength": {
+    "description": "patients.minLength"
+  },
+  "patientsMinValue": "أصغر قيمة",
+  "@patientsMinValue": {
+    "description": "patients.minValue"
+  },
   "patientsMineText": "فعّل مالك العيادة «مرضاي فقط»: ترى الملفات التي أنت من أطبائها المعالجين، وتبقى بقية ملفات العيادة مخفية عنك.",
   "@patientsMineText": {
     "description": "patients.mineText"
@@ -6836,6 +7620,143 @@
   "patientsMother": "اسم الأم",
   "@patientsMother": {
     "description": "patients.mother"
+  },
+  "patientsMoveDown": "نقل «{label}» للأسفل",
+  "@patientsMoveDown": {
+    "description": "patients.moveDown",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMoveUp": "نقل «{label}» للأعلى",
+  "@patientsMoveUp": {
+    "description": "patients.moveUp",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMyFailedText": "لم يصل الرد من الخادم، وبقي الإعداد كما كان. أعد المحاولة.",
+  "@patientsMyFailedText": {
+    "description": "patients.myFailedText"
+  },
+  "patientsMyFailedTitle": "لم يُحفظ الإعداد",
+  "@patientsMyFailedTitle": {
+    "description": "patients.myFailedTitle"
+  },
+  "patientsMyImpact": "أثر الإعداد",
+  "@patientsMyImpact": {
+    "description": "patients.myImpact"
+  },
+  "patientsMyImpactCharts": "ملفات بلا طبيب معالج",
+  "@patientsMyImpactCharts": {
+    "description": "patients.myImpactCharts"
+  },
+  "patientsMyImpactChartsOff": "{charts} لن يراها أي طبيب يشمله الإعداد",
+  "@patientsMyImpactChartsOff": {
+    "description": "patients.myImpactChartsOff",
+    "placeholders": {
+      "charts": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMyImpactChartsOn": "{charts} لا يراها أي طبيب يشمله الإعداد",
+  "@patientsMyImpactChartsOn": {
+    "description": "patients.myImpactChartsOn",
+    "placeholders": {
+      "charts": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMyImpactDoctors": "أطباء يشملهم",
+  "@patientsMyImpactDoctors": {
+    "description": "patients.myImpactDoctors"
+  },
+  "patientsMyImpactDoctorsValue": "{covered} من {total}",
+  "@patientsMyImpactDoctorsValue": {
+    "description": "patients.myImpactDoctorsValue",
+    "placeholders": {
+      "covered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMyImpactOwners": "{count, plural, zero {لا طبيب مالك} one {طبيب واحد مالك أيضًا فيرى كل الملفات} two {طبيبان مالكان أيضًا فيريان كل الملفات} few {{count} أطباء مالكون أيضًا فيرون كل الملفات} many {{count} طبيبًا مالكًا أيضًا يرون كل الملفات} other {{count} طبيب مالك أيضًا يرون كل الملفات}}",
+  "@patientsMyImpactOwners": {
+    "description": "patients.myImpactOwners",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsMyImpactSeen": "ما يرونه في البحث والعائلة",
+  "@patientsMyImpactSeen": {
+    "description": "patients.myImpactSeen"
+  },
+  "patientsMyImpactSeenValue": "مرضاهم فقط؛ ملف غيرهم يجيب «غير موجود»",
+  "@patientsMyImpactSeenValue": {
+    "description": "patients.myImpactSeenValue"
+  },
+  "patientsMyLocked": "مقفل من الإدارة",
+  "@patientsMyLocked": {
+    "description": "patients.myLocked"
+  },
+  "patientsMyLockedMeanwhile": "قفلت إدارة شفاء هذا الإعداد قبل لحظات، فلم يُحفظ.",
+  "@patientsMyLockedMeanwhile": {
+    "description": "patients.myLockedMeanwhile"
+  },
+  "patientsMyLockedText": "قفلت إدارة شفاء هذا الإعداد لعيادتك. تواصل معها إن أردت تغييره.",
+  "@patientsMyLockedText": {
+    "description": "patients.myLockedText"
+  },
+  "patientsMySavedOff": "أُطفئ «مرضاي فقط». يرى الأطباء كل الملفات من طلبهم التالي.",
+  "@patientsMySavedOff": {
+    "description": "patients.mySavedOff"
+  },
+  "patientsMySavedOn": "فُعّل «مرضاي فقط». يسري على الأطباء من طلبهم التالي.",
+  "@patientsMySavedOn": {
+    "description": "patients.mySavedOn"
+  },
+  "patientsMySourceAdmin": "من: الإدارة",
+  "@patientsMySourceAdmin": {
+    "description": "patients.mySourceAdmin"
+  },
+  "patientsMySourceClinic": "اختارته عيادتك.",
+  "@patientsMySourceClinic": {
+    "description": "patients.mySourceClinic"
+  },
+  "patientsMySourceDefaultOff": "الإعداد الافتراضي لشفاء (مطفأ). فعّله ليصير إعداد عيادتك.",
+  "@patientsMySourceDefaultOff": {
+    "description": "patients.mySourceDefaultOff"
+  },
+  "patientsMySourceDefaultOn": "الإعداد الافتراضي لشفاء (مفعّل).",
+  "@patientsMySourceDefaultOn": {
+    "description": "patients.mySourceDefaultOn"
+  },
+  "patientsMySwitch": "يرى الطبيب ملفات مرضاه فقط",
+  "@patientsMySwitch": {
+    "description": "patients.mySwitch"
+  },
+  "patientsMySwitchDesc": "مرضاه: الملفات التي هو من أطبائها المعالجين. لا يمس المالك ولا الاستقبال ولا المساعد ولا المحاسب، ولا طبيبًا هو مالك أيضًا.",
+  "@patientsMySwitchDesc": {
+    "description": "patients.mySwitchDesc"
+  },
+  "patientsMyText": "من يرى أي ملف من الأطباء.",
+  "@patientsMyText": {
+    "description": "patients.myText"
+  },
+  "patientsMyTitle": "مرضاي فقط",
+  "@patientsMyTitle": {
+    "description": "patients.myTitle"
   },
   "patientsNewPatient": "مريض جديد",
   "@patientsNewPatient": {
@@ -6857,6 +7778,10 @@
   "@patientsNo": {
     "description": "patients.no"
   },
+  "patientsNoDefault": "بلا افتراضي",
+  "@patientsNoDefault": {
+    "description": "patients.noDefault"
+  },
   "patientsNoDoctorsText": "يُضاف الطبيب حين يسجّل ملفًا أو يُختار في «تعديل».",
   "@patientsNoDoctorsText": {
     "description": "patients.noDoctorsText"
@@ -6864,6 +7789,10 @@
   "patientsNoDoctorsTitle": "لا طبيب معالج بعد",
   "@patientsNoDoctorsTitle": {
     "description": "patients.noDoctorsTitle"
+  },
+  "patientsNoRole": "لا دور بهذا الاسم",
+  "@patientsNoRole": {
+    "description": "patients.noRole"
   },
   "patientsNoneText": "تأكد من الكتابة، أو ابحث بالهاتف.",
   "@patientsNoneText": {
@@ -6959,9 +7888,50 @@
       }
     }
   },
+  "patientsOptionUse": "في {charts}",
+  "@patientsOptionUse": {
+    "description": "patients.optionUse",
+    "placeholders": {
+      "charts": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsOptional": "اختياري",
+  "@patientsOptional": {
+    "description": "patients.optional"
+  },
+  "patientsOrderStale": "تغيّرت القائمة قبل لحظات، فحُمّلت من جديد. أعد النقل إن احتجت.",
+  "@patientsOrderStale": {
+    "description": "patients.orderStale"
+  },
   "patientsPageTitle": "المرضى",
   "@patientsPageTitle": {
     "description": "patients.pageTitle"
+  },
+  "patientsPattern": "شكل القيمة",
+  "@patientsPattern": {
+    "description": "patients.pattern"
+  },
+  "patientsPatternAny": "أي نص",
+  "@patientsPatternAny": {
+    "description": "patients.patternAny"
+  },
+  "patientsPatternCustom": "مخصّص (تعبير منتظم)",
+  "@patientsPatternCustom": {
+    "description": "patients.patternCustom"
+  },
+  "patientsPatternDigits": "أرقام فقط",
+  "@patientsPatternDigits": {
+    "description": "patients.patternDigits"
+  },
+  "patientsPatternHint": "«أرقام فقط» يرفض رقم بطاقة فيه حرف. «مخصّص» لمن يعرف التعابير المنتظمة.",
+  "@patientsPatternHint": {
+    "description": "patients.patternHint"
+  },
+  "patientsPatternLetters": "حروف فقط",
+  "@patientsPatternLetters": {
+    "description": "patients.patternLetters"
   },
   "patientsPhone": "هاتف التواصل",
   "@patientsPhone": {
@@ -6991,9 +7961,17 @@
   "@patientsPrint": {
     "description": "patients.print"
   },
+  "patientsPrintDesc": "يُحفظ الآن، وتستعمله الطباعة حين تُبنى.",
+  "@patientsPrintDesc": {
+    "description": "patients.printDesc"
+  },
   "patientsPrintLater": "لاحقًا",
   "@patientsPrintLater": {
     "description": "patients.printLater"
+  },
+  "patientsPrintSwitch": "يظهر في الطباعة",
+  "@patientsPrintSwitch": {
+    "description": "patients.printSwitch"
   },
   "patientsRateText": "انتظر دقيقة ثم أعد المحاولة. يحمي هذا الحدّ ملفات المرضى من النسخ الجماعي.",
   "@patientsRateText": {
@@ -7006,6 +7984,74 @@
   "patientsReadAt": "الوقت",
   "@patientsReadAt": {
     "description": "patients.readAt"
+  },
+  "patientsReadLogAll": "الكل",
+  "@patientsReadLogAll": {
+    "description": "patients.readLogAll"
+  },
+  "patientsReadLogBranch": "الفرع",
+  "@patientsReadLogBranch": {
+    "description": "patients.readLogBranch"
+  },
+  "patientsReadLogEmptyText": "حين يفتح أحد هذا الملف يظهر هنا: من، ودوره، وفرعه، ومتى.",
+  "@patientsReadLogEmptyText": {
+    "description": "patients.readLogEmptyText"
+  },
+  "patientsReadLogEmptyTitle": "لا قراءات بعد",
+  "@patientsReadLogEmptyTitle": {
+    "description": "patients.readLogEmptyTitle"
+  },
+  "patientsReadLogFailedText": "لم يصل الرد من الخادم.",
+  "@patientsReadLogFailedText": {
+    "description": "patients.readLogFailedText"
+  },
+  "patientsReadLogFailedTitle": "تعذّر تحميل السجل",
+  "@patientsReadLogFailedTitle": {
+    "description": "patients.readLogFailedTitle"
+  },
+  "patientsReadLogFilter": "من",
+  "@patientsReadLogFilter": {
+    "description": "patients.readLogFilter"
+  },
+  "patientsReadLogFoot": "لا يُحذف شيء من هذا السجل، ولا يظهر فيه ما فُتح من الملف: فقط من فتحه ومتى. «مع الحقول الحساسة» تعني أن الفاتح يرى حقلًا حساسًا من حقول العيادة.",
+  "@patientsReadLogFoot": {
+    "description": "patients.readLogFoot"
+  },
+  "patientsReadLogFull": "السجل كاملًا",
+  "@patientsReadLogFull": {
+    "description": "patients.readLogFull"
+  },
+  "patientsReadLogLine": "كل فتح لملخص الملف، الأحدث أولًا. البحث وفحص التشابه لا يُسجَّلان.",
+  "@patientsReadLogLine": {
+    "description": "patients.readLogLine"
+  },
+  "patientsReadLogPages": "صفحات السجل",
+  "@patientsReadLogPages": {
+    "description": "patients.readLogPages"
+  },
+  "patientsReadLogRole": "الدور",
+  "@patientsReadLogRole": {
+    "description": "patients.readLogRole"
+  },
+  "patientsReadLogSensitive": "مع الحقول الحساسة",
+  "@patientsReadLogSensitive": {
+    "description": "patients.readLogSensitive"
+  },
+  "patientsReadLogSupport": "الدعم الفني",
+  "@patientsReadLogSupport": {
+    "description": "patients.readLogSupport"
+  },
+  "patientsReadLogSupportNote": "أنت في جلسة دعم: فتحك لهذا الملف سُجّل باسمك وعليه «الدعم الفني»، ويراه المالك هنا.",
+  "@patientsReadLogSupportNote": {
+    "description": "patients.readLogSupportNote"
+  },
+  "patientsReadLogSupportRole": "فريق شفاء، في جلسة دعم",
+  "@patientsReadLogSupportRole": {
+    "description": "patients.readLogSupportRole"
+  },
+  "patientsReadOnly": "للقراءة فقط",
+  "@patientsReadOnly": {
+    "description": "patients.readOnly"
   },
   "patientsReadRole": "الدور والفرع",
   "@patientsReadRole": {
@@ -7109,6 +8155,14 @@
   "@patientsRelationPick": {
     "description": "patients.relationPick"
   },
+  "patientsReloadLatest": "تحميل الأحدث",
+  "@patientsReloadLatest": {
+    "description": "patients.reloadLatest"
+  },
+  "patientsRequiredDesc": "يُطلب عند التسجيل والتعديل. الحقل المؤرشف لا يُطلب.",
+  "@patientsRequiredDesc": {
+    "description": "patients.requiredDesc"
+  },
   "patientsRequiredNote": "الحقول عليها * مطلوبة",
   "@patientsRequiredNote": {
     "description": "patients.requiredNote"
@@ -7137,6 +8191,10 @@
         "type": "String"
       }
     }
+  },
+  "patientsRestoreField": "استعادة",
+  "@patientsRestoreField": {
+    "description": "patients.restoreField"
   },
   "patientsRestoredToast": "استُعيد الملف {number}",
   "@patientsRestoredToast": {
@@ -7177,6 +8235,42 @@
   "@patientsRetry": {
     "description": "patients.retry"
   },
+  "patientsRoleAccountant": "المحاسب",
+  "@patientsRoleAccountant": {
+    "description": "patients.roleAccountant"
+  },
+  "patientsRoleAssistant": "المساعد",
+  "@patientsRoleAssistant": {
+    "description": "patients.roleAssistant"
+  },
+  "patientsRoleDoctor": "الطبيب",
+  "@patientsRoleDoctor": {
+    "description": "patients.roleDoctor"
+  },
+  "patientsRoleOwner": "المالك",
+  "@patientsRoleOwner": {
+    "description": "patients.roleOwner"
+  },
+  "patientsRoleReceptionist": "الاستقبال",
+  "@patientsRoleReceptionist": {
+    "description": "patients.roleReceptionist"
+  },
+  "patientsRolesJoin": "{list} و{last}",
+  "@patientsRolesJoin": {
+    "description": "patients.rolesJoin",
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsRolesSec": "من يراه ومن يعدّله",
+  "@patientsRolesSec": {
+    "description": "patients.rolesSec"
+  },
   "patientsSaveAnyway": "حفظ ملف جديد على أي حال",
   "@patientsSaveAnyway": {
     "description": "patients.saveAnyway"
@@ -7184,6 +8278,10 @@
   "patientsSaveEdit": "حفظ التعديل",
   "@patientsSaveEdit": {
     "description": "patients.saveEdit"
+  },
+  "patientsSaveField": "حفظ الحقل",
+  "@patientsSaveField": {
+    "description": "patients.saveField"
   },
   "patientsSaveNew": "حفظ الملف",
   "@patientsSaveNew": {
@@ -7239,6 +8337,31 @@
   "@patientsSearchShort": {
     "description": "patients.searchShort"
   },
+  "patientsSearchableDesc": "يُبحث بقيمته في «المرضى». {used} من {max} مستعملة.",
+  "@patientsSearchableDesc": {
+    "description": "patients.searchableDesc",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSearchableFull": "وصلت العيادة إلى {max} حقول قابلة للبحث. أطفئ البحث في حقل آخر أولًا.",
+  "@patientsSearchableFull": {
+    "description": "patients.searchableFull",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSearchableType": "الاختيارات و«نعم أو لا» لا يُبحث بها.",
+  "@patientsSearchableType": {
+    "description": "patients.searchableType"
+  },
   "patientsSearching": "جارٍ البحث",
   "@patientsSearching": {
     "description": "patients.searching"
@@ -7263,9 +8386,30 @@
   "@patientsSecSexAge": {
     "description": "patients.secSexAge"
   },
+  "patientsSectionCount": "{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {{count} حقول} many {{count} حقلًا} other {{count} حقل}}",
+  "@patientsSectionCount": {
+    "description": "patients.sectionCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientsSensitive": "حساس",
   "@patientsSensitive": {
     "description": "patients.sensitive"
+  },
+  "patientsSensitiveDesc": "يظهر في ملخص الملف فقط، لمن يراه، ولا يظهر في القوائم أو البحث.",
+  "@patientsSensitiveDesc": {
+    "description": "patients.sensitiveDesc"
+  },
+  "patientsSettingsBack": "إعدادات العيادة",
+  "@patientsSettingsBack": {
+    "description": "patients.settingsBack"
+  },
+  "patientsSettingsPatients": "المرضى",
+  "@patientsSettingsPatients": {
+    "description": "patients.settingsPatients"
   },
   "patientsSex": "الجنس",
   "@patientsSex": {
@@ -7396,6 +8540,38 @@
   "@patientsTipsLabel": {
     "description": "patients.tipsLabel"
   },
+  "patientsTypeDate": "تاريخ",
+  "@patientsTypeDate": {
+    "description": "patients.typeDate"
+  },
+  "patientsTypeLongText": "نص طويل",
+  "@patientsTypeLongText": {
+    "description": "patients.typeLongText"
+  },
+  "patientsTypeMulti": "اختيار متعدد",
+  "@patientsTypeMulti": {
+    "description": "patients.typeMulti"
+  },
+  "patientsTypeNumber": "رقم",
+  "@patientsTypeNumber": {
+    "description": "patients.typeNumber"
+  },
+  "patientsTypePhone": "هاتف",
+  "@patientsTypePhone": {
+    "description": "patients.typePhone"
+  },
+  "patientsTypeSingle": "اختيار واحد",
+  "@patientsTypeSingle": {
+    "description": "patients.typeSingle"
+  },
+  "patientsTypeText": "نص",
+  "@patientsTypeText": {
+    "description": "patients.typeText"
+  },
+  "patientsTypeYesNo": "نعم أو لا",
+  "@patientsTypeYesNo": {
+    "description": "patients.typeYesNo"
+  },
   "patientsUnitMonths": "أشهر",
   "@patientsUnitMonths": {
     "description": "patients.unitMonths"
@@ -7403,6 +8579,23 @@
   "patientsUnitYears": "سنوات",
   "@patientsUnitYears": {
     "description": "patients.unitYears"
+  },
+  "patientsViewAll": "يراه الكل",
+  "@patientsViewAll": {
+    "description": "patients.viewAll"
+  },
+  "patientsViewRolesLabel": "يراه",
+  "@patientsViewRolesLabel": {
+    "description": "patients.viewRolesLabel"
+  },
+  "patientsViewSome": "يراه {roles}",
+  "@patientsViewSome": {
+    "description": "patients.viewSome",
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
   },
   "patientsWithArchived": "مع المؤرشفة",
   "@patientsWithArchived": {

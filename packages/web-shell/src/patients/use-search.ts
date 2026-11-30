@@ -18,7 +18,11 @@ export type SearchState =
 
 export const SEARCH_PAUSE_MS = 300;
 
-export function useSearch(term: string, includeArchived: boolean) {
+/**
+ * `mergeFrom`: the merge picker's search (A-03-10, contract row "Pick the other chart"): this chart
+ * left out, merged charts never returned, archived ones only on an exact file number.
+ */
+export function useSearch(term: string, includeArchived: boolean, mergeFrom?: string) {
   const { shell } = useShell();
   const [state, setState] = useState<SearchState>({ kind: 'idle' });
   const asked = useRef(0);
@@ -37,7 +41,10 @@ export function useSearch(term: string, includeArchived: boolean) {
       const trimmed = typed.trim();
       try {
         const { data, error, response } = await shell.api.POST('/patients/search', {
-          body: { term: trimmed, includeArchived: archived },
+          body:
+            mergeFrom === undefined
+              ? { term: trimmed, includeArchived: archived }
+              : { term: trimmed, excludeId: mergeFrom, forMerge: true },
         });
         if (ticket !== asked.current) return;
         if (data) setState({ kind: 'done', answer: data, term: trimmed });
@@ -49,7 +56,7 @@ export function useSearch(term: string, includeArchived: boolean) {
         if (ticket === asked.current) setState({ kind: 'error' });
       }
     },
-    [shell],
+    [shell, mergeFrom],
   );
 
   useEffect(() => {

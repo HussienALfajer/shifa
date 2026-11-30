@@ -28,8 +28,13 @@ Estimated hand-written lines: ~4,440 (merge ~800, read log ~350, fields page and
 - Drawings: `A03Merge`, `A03ReadLog`, `A03Fields`, `A03MyPatients` (approved 2026-11-27).
 - New estimate: ~4,440, about 440 over the budget (owner's choice).
 
+## Locked test changes
+Each under OD-148 (the test asserted what the component or the API never does; no assertion was loosened):
+- `test/a03-read-log.test.tsx`: a `querySelector` typed `<HTMLElement>` (type check only). The DataTable is a virtualised `role="grid"`, not a `<table>`, and draws only the rows in view: the header and the drawn rows are read from the grid, a page's size from the Pagination's summary («عرض 101–127 من 127») or the grid's `aria-rowcount`. The receptionist's case answers its chart with `allowed.readLog: false`, as the API does, so the chart it lands on reads no log. The fixture marks every fifth opening sensitive, so «نعم» is in the drawn rows.
+- `test/a03-fields.test.tsx`: the API answers a taken label and a duplicate choice with the code `custom` (`fields.service.ts`, `field-draft.ts`), not the invented `taken` and `duplicate`; a RecordList tool at its section's end is `aria-disabled` (kept focusable by design), not `disabled`.
+
 ## Stopped at
-Planned.
+Web built and page tests green (four screens, 51 tests); end-to-end journeys and the comparison with the drawings next.
 
 ## Evidence
 - `verify` (full): <summary line>

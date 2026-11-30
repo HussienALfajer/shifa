@@ -125,6 +125,46 @@ export function useDoctors(tenantId: string, enabled: boolean) {
   });
 }
 
+export type FieldDefinition = Schemas['PatientFieldDefinition'];
+export type FieldDefinitions = Schemas['PatientFieldDefinitions'];
+
+export const definitionsKey = (tenantId: string) =>
+  [...patientsKey(tenantId), 'field-definitions'] as const;
+export const impactKey = (tenantId: string) =>
+  [...patientsKey(tenantId), 'my-patients-impact'] as const;
+
+/** The owner's view of the clinic's fields with the limits (A-03-10, `A03Fields`). */
+export function useFieldDefinitions(tenantId: string, enabled = true) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: definitionsKey(tenantId),
+    queryFn: async () => {
+      const { data } = await shell.api.GET('/patients/fields/definitions');
+      if (!data) throw new Error('GET /patients/fields/definitions failed');
+      return data;
+    },
+    enabled,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
+/** "My patients only" in numbers (A-03-10, `A03MyPatients`, improvement 7). */
+export function useMyPatientsImpact(tenantId: string, enabled: boolean) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: impactKey(tenantId),
+    queryFn: async () => {
+      const { data } = await shell.api.GET('/patients/my-patients/impact');
+      if (!data) throw new Error('GET /patients/my-patients/impact failed');
+      return data;
+    },
+    enabled,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
 export function useFormFields(tenantId: string) {
   const { shell } = useShell();
   return useQuery({

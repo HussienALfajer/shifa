@@ -14,6 +14,7 @@ import {
   EmptyState,
   RecordList,
 } from '@shifa/ui';
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { ROLE_TEXT } from '../../chooser/chooser-text.ts';
 import { useText } from '../../text.ts';
@@ -231,9 +232,12 @@ export function FieldsCard({ chart, muted }: { chart: PatientChart; muted: boole
 type ReadRow = ChartReadPage['reads'][number] & { id: string };
 
 export function ReadsCard({
+  id,
   page,
   loading,
 }: {
+  /** The chart: «السجل كاملًا» opens its full log (A-03-10). */
+  id: string;
   page: ChartReadPage | undefined;
   loading: boolean;
 }) {
@@ -257,7 +261,19 @@ export function ReadsCard({
   ];
   const rows = (page?.reads ?? []).map((r, i) => ({ ...r, id: `${r.at}-${String(i)}` }));
   return (
-    <ChartCard title={text('readsTitle')} description={text('readsText')}>
+    <ChartCard
+      title={text('readsTitle')}
+      description={text('readsText')}
+      action={
+        <Link
+          to="/patients/$id/reads"
+          params={{ id }}
+          className="text-data font-semibold leading-body"
+        >
+          {text('readLogFull')}
+        </Link>
+      }
+    >
       <DataTable
         aria-label={text('readsTitle')}
         columns={columns}
