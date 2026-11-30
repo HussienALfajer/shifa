@@ -21,6 +21,8 @@ Branch _$BranchFromJson(Map<String, dynamic> json) => Branch(
   memberCount: (json['memberCount'] as num).toInt(),
   name: json['name'] as String,
   phone: json['phone'] as String?,
+  timeZone: json['timeZone'] as String,
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
 );
 
 Map<String, dynamic> _$BranchToJson(Branch instance) => <String, dynamic>{
@@ -32,4 +34,6 @@ Map<String, dynamic> _$BranchToJson(Branch instance) => <String, dynamic>{
   'memberCount': instance.memberCount,
   'name': instance.name,
   'phone': instance.phone,
+  'timeZone': instance.timeZone,
+  'updatedAt': instance.updatedAt.toIso8601String(),
 };

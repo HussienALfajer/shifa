@@ -183,7 +183,12 @@ export function branches(): Branch[] {
       city: null,
       area: null,
     },
-  ];
+  ].map((b) => ({
+    ...b,
+    // A-04-02: every branch has a zone and its last save.
+    timeZone: 'Asia/Damascus',
+    updatedAt: ago(minutes(60 * 24 * 90)),
+  }));
 }
 
 export const NOTES_KEY = 'clinical.notes.view';

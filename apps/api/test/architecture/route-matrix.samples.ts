@@ -142,3 +142,75 @@ export const A03_PATIENT_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/patients/fields/${(await ctx.field('archived')).key}/restore`,
   }),
 };
+
+const uniqueName = (prefix: string) => `${prefix} ${String(Math.random()).slice(2, 10)}`;
+
+/** A-04-02: rooms and appointment types (a fresh row per call: archives and restores change it). */
+export const A04_SCHEDULING_SAMPLES: Readonly<Record<string, Sample>> = {
+  'GET /scheduling/rooms': async (ctx) => ({
+    url: `/scheduling/rooms?branchId=${await ctx.branchId()}`,
+  }),
+  'POST /scheduling/rooms': async (ctx) => ({
+    body: { branchId: await ctx.branchId(), name: uniqueName('غرفة'), kind: 'room' },
+  }),
+  'PUT /scheduling/rooms/order': async (ctx) => {
+    const room = await ctx.room();
+    return { body: { branchId: room.branchId, ids: [room.id] } };
+  },
+  'PATCH /scheduling/rooms/:id': async (ctx) => {
+    const room = await ctx.room();
+    return {
+      url: `/scheduling/rooms/${room.id}`,
+      body: { name: uniqueName('غرفة'), expectedUpdatedAt: room.updatedAt },
+    };
+  },
+  'POST /scheduling/rooms/:id/archive': async (ctx) => {
+    const room = await ctx.room();
+    return {
+      url: `/scheduling/rooms/${room.id}/archive`,
+      body: { expectedUpdatedAt: room.updatedAt },
+    };
+  },
+  'POST /scheduling/rooms/:id/restore': async (ctx) => {
+    const room = await ctx.room('archived');
+    return {
+      url: `/scheduling/rooms/${room.id}/restore`,
+      body: { expectedUpdatedAt: room.updatedAt },
+    };
+  },
+  'POST /scheduling/appointment-types': () => ({
+    body: {
+      name: uniqueName('نوع'),
+      durationMinutes: 20,
+      bufferMinutes: 5,
+      colour: 'teal',
+      doctorIds: null,
+      roomIds: [],
+    },
+  }),
+  'POST /scheduling/appointment-types/starter': async (ctx) => {
+    await ctx.clearTypes();
+    return { body: { set: 'general' } };
+  },
+  'PATCH /scheduling/appointment-types/:id': async (ctx) => {
+    const type = await ctx.appointmentType();
+    return {
+      url: `/scheduling/appointment-types/${type.id}`,
+      body: { durationMinutes: 30, expectedUpdatedAt: type.updatedAt },
+    };
+  },
+  'POST /scheduling/appointment-types/:id/archive': async (ctx) => {
+    const type = await ctx.appointmentType();
+    return {
+      url: `/scheduling/appointment-types/${type.id}/archive`,
+      body: { expectedUpdatedAt: type.updatedAt },
+    };
+  },
+  'POST /scheduling/appointment-types/:id/restore': async (ctx) => {
+    const type = await ctx.appointmentType('archived');
+    return {
+      url: `/scheduling/appointment-types/${type.id}/restore`,
+      body: { expectedUpdatedAt: type.updatedAt },
+    };
+  },
+};

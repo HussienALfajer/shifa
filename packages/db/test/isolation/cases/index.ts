@@ -19,6 +19,12 @@ import {
 } from './patients.ts';
 import { permissionOverrideCase } from './permission-override.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
+import {
+  appointmentTypeCase,
+  appointmentTypeDoctorCase,
+  appointmentTypeRoomCase,
+  roomCase,
+} from './scheduling.ts';
 import { settingValueCase } from './setting-value.ts';
 import { setupLinkCase } from './setup-link.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
@@ -47,4 +53,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   patientFieldCase,
   patientFieldOptionCase,
   patientFieldValueCase,
+  roomCase,
+  appointmentTypeCase,
+  appointmentTypeDoctorCase,
+  appointmentTypeRoomCase,
 ];

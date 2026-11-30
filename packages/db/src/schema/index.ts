@@ -60,6 +60,14 @@ export {
   tenant,
 } from './platform.ts';
 export {
+  appointmentType,
+  appointmentTypeDoctor,
+  appointmentTypeRoom,
+  BOOKING_COLOURS,
+  ROOM_KINDS,
+  room,
+} from './scheduling.ts';
+export {
   PLATFORM_SETTING_SCOPES,
   type PlatformSettingScope,
   platformSettingValue,

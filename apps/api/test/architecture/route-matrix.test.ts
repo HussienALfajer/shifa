@@ -43,7 +43,9 @@ import {
 } from './route-matrix.expected.ts';
 import {
   announcementOf,
+  appointmentTypeOf,
   chartOf,
+  clearTypesOf,
   clinicWithAccountOwner,
   clinicWithLink,
   clinicWithLock,
@@ -53,6 +55,7 @@ import {
   openLimitsAndTestFeature,
   openSupportGrant,
   placeOf,
+  roomOf,
   supportHandoffToken,
   totpState,
 } from './route-matrix.fixtures.ts';
@@ -254,6 +257,9 @@ async function observe(app: TestApp): Promise<Observed> {
         announcementId: () => announcementOf(),
         chart: (state) => chartOf(TENANT_A, state),
         field: (state) => fieldOf(TENANT_A, state),
+        room: (state) => roomOf(TENANT_A, state),
+        appointmentType: (state) => appointmentTypeOf(TENANT_A, state),
+        clearTypes: () => clearTypesOf(TENANT_A),
       };
       const sample = (await SAMPLE_REQUESTS[route]?.(ctx)) ?? {};
       const headers =

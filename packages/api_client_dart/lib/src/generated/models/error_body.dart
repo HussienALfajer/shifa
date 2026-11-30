@@ -22,6 +22,7 @@ class ErrorBody {
     required this.message,
     this.candidates,
     this.details,
+    this.existingName,
     this.fieldKeys,
     this.limitReached,
     this.place,
@@ -39,6 +40,8 @@ class ErrorBody {
   final ErrorCode code;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
+  @JsonKey(includeIfNull: false)
+  final String? existingName;
   @JsonKey(includeIfNull: false)
   final List<String>? fieldKeys;
   @JsonKey(includeIfNull: false)

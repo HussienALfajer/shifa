@@ -52,11 +52,15 @@ describe('the A-01 catalogue and grants', () => {
       ['patients.merge', false],
       ['patients.fields.manage', false],
       ['patients.read_log.view', false],
+      // A-04-02: scheduling setup (owner) and booking (every role but the accountant)
+      ['scheduling.setup.manage', false],
+      ['appointments.manage', false],
     ]);
   });
 
   it('grants the owner the management keys; notes to doctor and assistant only', () => {
     expect([...PRODUCTION_GRANTS.owner].sort()).toEqual([
+      'appointments.manage',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
@@ -68,11 +72,13 @@ describe('the A-01 catalogue and grants', () => {
       'patients.merge',
       'patients.read_log.view',
       'patients.view',
+      'scheduling.setup.manage',
     ]);
     // A-03-02 (spec A-03 Permissions): every clinic role views charts; all but the accountant
-    // register and edit them; archive, merge, fields and the read log are the owner's.
+    // register and edit them; archive, merge, fields and the read log are the owner's. A-04-02:
+    // all but the accountant book (appointments.manage).
     const clinical = ['clinical.notes.view', 'clinic.capabilities.view'];
-    const charts = ['patients.view', 'patients.manage'];
+    const charts = ['patients.view', 'patients.manage', 'appointments.manage'];
     expect(PRODUCTION_GRANTS.doctor).toEqual([...clinical, ...charts]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([...clinical, ...charts]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.

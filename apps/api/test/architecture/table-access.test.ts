@@ -63,6 +63,14 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientFieldValue',
     'auditEvent',
   ],
+  // A-04-02: rooms and appointment types with their doctor and room links (audited per change)
+  scheduling: [
+    'room',
+    'appointmentType',
+    'appointmentTypeDoctor',
+    'appointmentTypeRoom',
+    'auditEvent',
+  ],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -126,6 +134,13 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
+  },
+  scheduling: {
+    branch:
+      'read: a room belongs to an active branch of the clinic; a booking role reads the rooms of its branches (A-04 criterion 2)',
+    membership:
+      'read: a type’s doctors are doctor members, named on its card; a stale answer names who saved (A-04 criteria 3, 17)',
+    roleAssignment: 'read: only members holding the doctor role offer a type (A-04 criterion 3)',
   },
 };
 

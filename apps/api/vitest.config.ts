@@ -43,6 +43,7 @@ const unit = [
   'test/settings/resolve.test.ts',
   'test/settings/catalogue.test.ts',
   'test/patients/birth.test.ts',
+  'test/scheduling/zone.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg

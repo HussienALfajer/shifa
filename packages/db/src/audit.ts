@@ -126,6 +126,18 @@ export const TENANT_EVENTS = [
   'patient.chart_viewed',
   // A-03-08: on the kept chart; data: the merged chart's id and the field keys taken from it
   'patient.merged',
+  // A-04-02 (spec A-04 criterion 20): rooms and appointment types (the row's id; data: keys,
+  // ids and counts, never a name) and a branch's time zone (the zone keys before and after)
+  'scheduling.room.created',
+  'scheduling.room.edited',
+  'scheduling.room.archived',
+  'scheduling.room.restored',
+  'scheduling.rooms.ordered',
+  'scheduling.type.created',
+  'scheduling.type.edited',
+  'scheduling.type.archived',
+  'scheduling.type.restored',
+  'branch.time_zone_changed',
 ] as const;
 
 export type AuditEventName =

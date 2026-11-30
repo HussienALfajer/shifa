@@ -1,0 +1,76 @@
+// Rows of the route matrix for the clinic's patient and scheduling routes (A-03, A-04), kept beside
+// route-matrix.expected.ts, which spreads them into EXPECTED_MATRIX (one file stays under 400
+// lines). The same review surface: a route's row is what reviewers read.
+import type { Matrix, MatrixRow } from './route-matrix.expected.ts';
+
+/** An owner key (`patients.archive`, `patients.fields.manage`, `scheduling.setup.manage`, …). */
+const ownerOnly: MatrixRow = {
+  anonymous: 401,
+  owner: 200,
+  doctor: 403,
+  receptionist: 403,
+  assistant: 403,
+  accountant: 403,
+  platform_admin: 403,
+};
+
+/** `patients.view`: every clinic role, never a super admin. */
+const clinicMember: MatrixRow = {
+  ...ownerOnly,
+  doctor: 200,
+  receptionist: 200,
+  assistant: 200,
+  accountant: 200,
+};
+
+/** `patients.manage`, `appointments.manage`: every clinic role but the accountant. */
+const patientManagers: MatrixRow = { ...clinicMember, accountant: 403 };
+
+export const CLINIC_ROWS: Matrix = {
+  // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
+  // patients.archive (owner only)
+  'GET /patients/count': clinicMember,
+  // A-03-03: search, a read by POST (patients.view; includeArchived also needs patients.archive)
+  'POST /patients/search': clinicMember,
+  'POST /patients': patientManagers,
+  'GET /patients/:id': clinicMember,
+  'PATCH /patients/:id': patientManagers,
+  'POST /patients/:id/archive': ownerOnly,
+  'POST /patients/:id/restore': ownerOnly,
+  // A-03-04: the duplicate check and the family preview (reads by POST) and the doctors to pick,
+  // all for those who register (patients.manage)
+  'POST /patients/duplicates': patientManagers,
+  'POST /patients/family': patientManagers,
+  'GET /patients/doctors': patientManagers,
+  // A-03-05: custom fields. The member's view for every clinic role (patients.view); the
+  // definitions and their changes for the owner (patients.fields.manage)
+  'GET /patients/fields': clinicMember,
+  'GET /patients/fields/definitions': ownerOnly,
+  'POST /patients/fields': ownerOnly,
+  'PATCH /patients/fields/:key': ownerOnly,
+  'PUT /patients/fields/order': ownerOnly,
+  'POST /patients/fields/:key/archive': ownerOnly,
+  'POST /patients/fields/:key/restore': ownerOnly,
+  // A-03-07: recent charts (patients.view); read log, "my patients only" impact (owner)
+  'GET /patients/recent': clinicMember,
+  'GET /patients/:id/reads': ownerOnly,
+  // A-03-08: the merge preview and the merge (patients.merge)
+  'GET /patients/:id/merge-preview': ownerOnly,
+  'POST /patients/:id/merge': ownerOnly,
+  'GET /patients/my-patients/impact': ownerOnly,
+  // A-04-02: rooms and appointment types. The lists for booking roles (appointments.manage; the
+  // archived ones and other branches need scheduling.setup.manage in the handler); every write
+  // for the owner (scheduling.setup.manage)
+  'GET /scheduling/rooms': patientManagers,
+  'POST /scheduling/rooms': ownerOnly,
+  'PUT /scheduling/rooms/order': ownerOnly,
+  'PATCH /scheduling/rooms/:id': ownerOnly,
+  'POST /scheduling/rooms/:id/archive': ownerOnly,
+  'POST /scheduling/rooms/:id/restore': ownerOnly,
+  'GET /scheduling/appointment-types': patientManagers,
+  'POST /scheduling/appointment-types': ownerOnly,
+  'POST /scheduling/appointment-types/starter': ownerOnly,
+  'PATCH /scheduling/appointment-types/:id': ownerOnly,
+  'POST /scheduling/appointment-types/:id/archive': ownerOnly,
+  'POST /scheduling/appointment-types/:id/restore': ownerOnly,
+};

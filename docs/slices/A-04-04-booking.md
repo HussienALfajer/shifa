@@ -59,3 +59,4 @@ Not started.
 ## Notes for the next session
 - Keep one writer of `appointment` (a repository) so part 2 and A-04-05 add their paths to it.
 - A-05 numbers arrivals of the same queue; keep the counter keyed by occurrence so A-05 can reuse it.
+- From A-04-02 (security review): `appointments.manage` exists and doctors hold it clinic-wide, so the guard alone lets a doctor book for any doctor; enforce "own calendar only" (OD-155) in the booking handlers. Branch holding: `PermissionCheck.branchesHolding(principal, 'appointments.manage')`. Times: `zone.ts` of the scheduling module.

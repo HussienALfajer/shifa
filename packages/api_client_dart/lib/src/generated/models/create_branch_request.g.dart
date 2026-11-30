@@ -13,6 +13,7 @@ CreateBranchRequest _$CreateBranchRequestFromJson(Map<String, dynamic> json) =>
       areaId: json['areaId'] as String?,
       cityId: json['cityId'] as String?,
       phone: json['phone'] as String?,
+      timeZone: json['timeZone'] as IanaTimeZone?,
     );
 
 Map<String, dynamic> _$CreateBranchRequestToJson(
@@ -23,4 +24,5 @@ Map<String, dynamic> _$CreateBranchRequestToJson(
   'cityId': ?instance.cityId,
   'name': instance.name,
   'phone': ?instance.phone,
+  'timeZone': ?instance.timeZone,
 };

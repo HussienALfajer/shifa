@@ -27,6 +27,24 @@ export class PermissionCheck {
   }
 
   /**
+   * Where `principal` holds a non-sensitive `key` in its active clinic (A-04-02): `null` when a
+   * clinic-wide role grants it, else the branches whose roles grant it (empty: nowhere). Roles
+   * that do not grant the key widen nothing.
+   */
+  branchesHolding(principal: Principal, key: PermissionKey): ReadonlySet<string> | null {
+    if (this.catalogue.isSensitive(key)) throw new Error(`branchesHolding: ${key} is sensitive`);
+    const granting = principal.roles.filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        principal.tenantId !== null &&
+        r.tenantId === principal.tenantId &&
+        this.grants[r.role].includes(key),
+    );
+    if (granting.some((r) => r.branchId === null)) return null;
+    return new Set(granting.flatMap((r) => (r.branchId ? [r.branchId] : [])));
+  }
+
+  /**
    * Every catalogue key `principal` holds in its active clinic and branch, sorted (A-03-07: the
    * session's `permissions[]`, criterion 23); none without a clinic.
    */

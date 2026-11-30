@@ -29,6 +29,11 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'patients.merge', sensitive: false },
   { key: 'patients.fields.manage', sensitive: false },
   { key: 'patients.read_log.view', sensitive: false },
+  // A-04-02 (spec A-04 Permissions, PLT-46): rooms and appointment types are the owner's (a
+  // support session reads); booking (A-04-04) is every role but the accountant, and reads the
+  // active types and the rooms of its branches with it now.
+  { key: 'scheduling.setup.manage', sensitive: false },
+  { key: 'appointments.manage', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

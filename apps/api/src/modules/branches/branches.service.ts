@@ -4,14 +4,18 @@
 // active branch in their roles hold nothing here any more, and their sessions in this clinic end
 // through identity (as deactivation does). Creating or restoring a branch stays within the
 // clinic's branch limit (A-02 criterion 4, 409 `limit_reached`). A-02-06: a branch's optional city
-// and area, checked by the places module (`branch.place_changed`, ids only).
+// and area, checked by the places module (`branch.place_changed`, ids only). A-04-02: its IANA
+// zone (`branch.time_zone_changed`, the zone keys), who saved it last, and the edit's optional
+// `expectedUpdatedAt` (409 `stale`).
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type ArchiveBranchPreview,
   type Branch,
   type BranchList,
   type CreateBranchRequest,
+  DEFAULT_TIME_ZONE,
   normalisePhone,
+  type StaleChange,
   type UpdateBranchRequest,
 } from '@shifa/contracts';
 import {
@@ -74,6 +78,8 @@ export class BranchesService {
           phone: phone ?? null,
           cityId: place?.cityId ?? null,
           areaId: place?.areaId ?? null,
+          timeZone: input.timeZone ?? DEFAULT_TIME_ZONE,
+          updatedBy: scope.userId,
         })
         .returning();
       if (!row) throw new Error('branch not written');
@@ -94,13 +100,22 @@ export class BranchesService {
     return this.tenants.run(scope, async (tx) => {
       const current = await find(tx, id, { lock: true });
       if (current.archivedAt) throw archivedError();
+      // A-04-02: the form's stamp (optional for earlier forms); 409 `stale` after another save.
+      if (
+        input.expectedUpdatedAt !== undefined &&
+        current.updatedAt.getTime() !== Date.parse(input.expectedUpdatedAt)
+      ) {
+        throw ApiError.stale(await staleChange(tx, current));
+      }
       // A-02-06: the city and area it is left with (an archived one only if it holds it already).
       const place = await nextBranchPlace(tx, current, input);
       const moved =
         place !== undefined && (place.cityId !== current.cityId || place.areaId !== current.areaId);
+      // A-04-02: the zone, audited apart (keys only).
+      const zoned = input.timeZone !== undefined && input.timeZone !== current.timeZone;
       // Nothing given: nothing changes and nothing is audited.
       const details = [input.name, input.address, input.phone].some((v) => v !== undefined);
-      if (!details && !moved) return branchView(tx, current);
+      if (!details && !moved && !zoned) return branchView(tx, current);
       const [row] = await tx
         .update(branch)
         .set({
@@ -108,7 +123,9 @@ export class BranchesService {
           ...(input.address === undefined ? {} : { address: input.address?.trim() ?? null }),
           ...(phone === undefined ? {} : { phone }),
           ...(moved ? { cityId: place.cityId, areaId: place.areaId } : {}),
-          updatedAt: new Date(),
+          ...(zoned ? { timeZone: input.timeZone } : {}),
+          updatedBy: scope.userId,
+          updatedAt: nextStamp(this.clock.now(), current.updatedAt),
         })
         .where(eq(branch.id, id))
         .returning();
@@ -121,6 +138,12 @@ export class BranchesService {
         });
       }
       if (moved) await auditPlace(tx, scope, row, requestId);
+      if (zoned) {
+        await audit(tx, scope, 'branch.time_zone_changed', row.id, requestId, {
+          from: current.timeZone,
+          to: row.timeZone,
+        });
+      }
       return branchView(tx, row);
     });
   }
@@ -151,7 +174,11 @@ export class BranchesService {
       await this.limits.assertRoom(tx, scope.tenantId, 'limits.branches');
       const [row] = await tx
         .update(branch)
-        .set({ archivedAt: null, updatedAt: new Date() })
+        .set({
+          archivedAt: null,
+          updatedBy: scope.userId,
+          updatedAt: nextStamp(this.clock.now(), current.updatedAt),
+        })
         .where(eq(branch.id, id))
         .returning();
       if (!row) throw new NotFoundException();
@@ -172,7 +199,11 @@ export class BranchesService {
       const stranded = await strandedBy(tx, id);
       const [row] = await tx
         .update(branch)
-        .set({ archivedAt: new Date(), updatedAt: new Date() })
+        .set({
+          archivedAt: new Date(),
+          updatedBy: scope.userId,
+          updatedAt: nextStamp(this.clock.now(), current.updatedAt),
+        })
         .where(and(eq(branch.id, id), isNull(branch.archivedAt)))
         .returning();
       if (!row) throw new ConflictException();
@@ -269,7 +300,25 @@ function toBranch(
     archivedAt: row.archivedAt?.toISOString() ?? null,
     memberCount,
     ...place,
+    timeZone: row.timeZone,
+    updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** A save time after `previous`, so a stamp read before always differs (409 `stale`). */
+function nextStamp(now: Date, previous: Date): Date {
+  return new Date(Math.max(now.getTime(), previous.getTime() + 1));
+}
+
+/** Who saved the branch last and when (409 `stale`); no name for a save before A-04-02. */
+async function staleChange(tx: Tx, row: BranchRow): Promise<StaleChange> {
+  const [member] = row.updatedBy
+    ? await tx
+        .select({ name: membership.displayName })
+        .from(membership)
+        .where(eq(membership.userId, row.updatedBy))
+    : [];
+  return { updatedAt: row.updatedAt.toISOString(), updatedByName: member?.name ?? null };
 }
 
 /** One branch with its member count and place, read in `tx`. */
