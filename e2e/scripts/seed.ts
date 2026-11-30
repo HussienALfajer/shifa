@@ -97,12 +97,14 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     const clinicWebToken = new URL(clinicWebAdmin.setupUrl).hash.slice(1);
     const clinics: Seeded['clinics'] = [];
     // A-01-07 checkpoint 5: the third clinic's owner walks the screens by keyboard; the fourth's
-    // link checks the browser history and the used-link page (refusals.spec.ts).
+    // link checks the browser history and the used-link page (refusals.spec.ts); the fifth's owner
+    // registers, finds, archives and restores charts (A-03-09, clinic-web-a03.spec.ts).
     for (const name of [
       'عيادة الرحلات الأولى',
       'عيادة الرحلات الثانية',
       'عيادة الرحلات الثالثة',
       'عيادة الرحلات الرابعة',
+      'عيادة الرحلات الخامسة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

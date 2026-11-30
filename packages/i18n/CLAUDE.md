@@ -3,7 +3,7 @@
 The one translation source for the web apps (i18next with ICU) and the Flutter patient app (ARB generated from it). Arabic (`ar`) is the base locale and the only one in Release 1; Turkish is OD-16.
 
 ## Layout
-- `src/locales/<locale>/<namespace>.json` — flat `key → ICU message`. Namespaces: `common` (shared UI words), `errors` (one key per `ErrorCode` of `@shifa/contracts`). A new feature area may add a namespace.
+- `src/locales/<locale>/<namespace>.json` — flat `key → ICU message`. Namespaces: `common` (shared UI words), `errors` (one key per `ErrorCode` of `@shifa/contracts`), `patients` (the A-03 patient screens, A-03-09). A new feature area may add a namespace; list it in `src/runtime.ts`.
 - `src/checks.ts` — ICU syntax, plural categories, error-code coverage, locale parity, values; run by `test/` (so by `verify` and CI) against the real source.
 - `scripts/generate.ts` → `generated/keys.ts` (key union per namespace) and `generated/arb/app_ar.arb` (Flutter `gen-l10n` input, names `<namespace><Key>`). Never edit `generated/`; after any source change run `node scripts/check-drift.mjs --fix` and commit it (the `i18n` drift check fails otherwise).
 

@@ -22,6 +22,8 @@ import { SignInPage } from './auth/sign-in.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
+import { ChartPage } from './patients/chart/chart-page.tsx';
+import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
 import type { ShellPages } from './router.tsx';
 import { type SessionView, useSession } from './session.ts';
@@ -187,6 +189,8 @@ export const shellPages: ShellPages = {
   settings: SettingsPage,
   team: TeamPage,
   branches: BranchesPage,
+  patients: PatientsPage,
+  patient: ChartPage,
   supportHandoff: SupportHandoffPage,
   supportEnded: SupportEndedPage,
   clinics: ClinicsPage,

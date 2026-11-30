@@ -3250,6 +3250,10 @@
   "@commonNavMenu": {
     "description": "common.navMenu"
   },
+  "commonNavPatients": "المرضى",
+  "@commonNavPatients": {
+    "description": "common.navPatients"
+  },
   "commonNavPlaces": "المدن والمناطق",
   "@commonNavPlaces": {
     "description": "common.navPlaces"
@@ -6178,5 +6182,1234 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "patientsAck": "تحققت: المريض ليس أيًّا من هذه الملفات",
+  "@patientsAck": {
+    "description": "patients.ack"
+  },
+  "patientsAckHint": "يُسجَّل ذلك في سجل العيادة مع أرقام الملفات المشابهة.",
+  "@patientsAckHint": {
+    "description": "patients.ackHint"
+  },
+  "patientsAckNeeded": "ضع العلامة أولًا، أو افتح الملف المشابه.",
+  "@patientsAckNeeded": {
+    "description": "patients.ackNeeded"
+  },
+  "patientsAddFamilyMember": "إضافة فرد من العائلة",
+  "@patientsAddFamilyMember": {
+    "description": "patients.addFamilyMember"
+  },
+  "patientsAge": "العمر",
+  "@patientsAge": {
+    "description": "patients.age"
+  },
+  "patientsAgeIn": "بـ",
+  "@patientsAgeIn": {
+    "description": "patients.ageIn"
+  },
+  "patientsAgeIs": "العمر: {age}",
+  "@patientsAgeIs": {
+    "description": "patients.ageIs",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsAgeMonths": "{count, plural, zero {أقل من شهر} one {شهر واحد} two {شهران} few {{count} أشهر} many {{count} شهرًا} other {{count} شهر}}",
+  "@patientsAgeMonths": {
+    "description": "patients.ageMonths",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsAgeNoteMonths": "تحت السنتين بالأشهر. يُحفظ تاريخًا تقريبيًا ويظهر مع «~» حتى يُصحَّح بتاريخ دقيق.",
+  "@patientsAgeNoteMonths": {
+    "description": "patients.ageNoteMonths"
+  },
+  "patientsAgeNoteYears": "يُحفظ تاريخًا تقريبيًا ويظهر في الملف مع «~». صحّحه لاحقًا بتاريخ دقيق فتزول «~».",
+  "@patientsAgeNoteYears": {
+    "description": "patients.ageNoteYears"
+  },
+  "patientsAgeYears": "{count, plural, zero {أقل من سنة} one {سنة واحدة} two {سنتان} few {{count} سنوات} many {{count} سنة} other {{count} سنة}}",
+  "@patientsAgeYears": {
+    "description": "patients.ageYears",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsAllBranches": "كل الفروع",
+  "@patientsAllBranches": {
+    "description": "patients.allBranches"
+  },
+  "patientsAloneText": "من يُسجَّل على الرقم نفسه يظهر هنا، مع صلته بصاحب الهاتف.",
+  "@patientsAloneText": {
+    "description": "patients.aloneText"
+  },
+  "patientsAloneTitle": "لا أحد غيره على هذا الهاتف",
+  "@patientsAloneTitle": {
+    "description": "patients.aloneTitle"
+  },
+  "patientsAnotherOfFamily": "فرد آخر من العائلة",
+  "@patientsAnotherOfFamily": {
+    "description": "patients.anotherOfFamily"
+  },
+  "patientsApproxTip": "عمر تقريبي: سُجّل العمر دون تاريخ الميلاد.",
+  "@patientsApproxTip": {
+    "description": "patients.approxTip"
+  },
+  "patientsArchive": "أرشفة الملف",
+  "@patientsArchive": {
+    "description": "patients.archive"
+  },
+  "patientsArchiveAsk": "أرشفة ملف {name} ({number})؟",
+  "@patientsArchiveAsk": {
+    "description": "patients.archiveAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchiveAskText": "لا يُحذف شيء. يختفي الملف من البحث ولا يُعدَّل حتى تستعيده، ويبقى رقمه {number} له وحده.",
+  "@patientsArchiveAskText": {
+    "description": "patients.archiveAskText",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedCandidateText": "الأفضل أن يستعيده المالك؛ وإن سجّلت ملفًا جديدًا سُجّل ذلك",
+  "@patientsArchivedCandidateText": {
+    "description": "patients.archivedCandidateText"
+  },
+  "patientsArchivedChoice": "{label} (مؤرشف)",
+  "@patientsArchivedChoice": {
+    "description": "patients.archivedChoice",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedOn": "أُرشف في {date}",
+  "@patientsArchivedOn": {
+    "description": "patients.archivedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedOtherText": "لا يظهر في البحث ولا يُعدَّل. إن عاد المريض فاطلب من مالك العيادة استعادة الملف، ولا تسجّل له ملفًا جديدًا.",
+  "@patientsArchivedOtherText": {
+    "description": "patients.archivedOtherText"
+  },
+  "patientsArchivedOwnerText": "أُرشف في {date}. لا يظهر في البحث ولا يُعدَّل حتى تستعيده.",
+  "@patientsArchivedOwnerText": {
+    "description": "patients.archivedOwnerText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsArchivedTitle": "هذا الملف مؤرشف",
+  "@patientsArchivedTitle": {
+    "description": "patients.archivedTitle"
+  },
+  "patientsArchivedToast": "أُرشف الملف {number}",
+  "@patientsArchivedToast": {
+    "description": "patients.archivedToast",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsBack": "رجوع",
+  "@patientsBack": {
+    "description": "patients.back"
+  },
+  "patientsBackToPatients": "العودة إلى المرضى",
+  "@patientsBackToPatients": {
+    "description": "patients.backToPatients"
+  },
+  "patientsBadgeArchived": "مؤرشف",
+  "@patientsBadgeArchived": {
+    "description": "patients.badgeArchived"
+  },
+  "patientsBadgeMerged": "مدموج",
+  "@patientsBadgeMerged": {
+    "description": "patients.badgeMerged"
+  },
+  "patientsBirthDate": "تاريخ الميلاد",
+  "@patientsBirthDate": {
+    "description": "patients.birthDate"
+  },
+  "patientsBirthDateHint": "يوم/شهر/سنة",
+  "@patientsBirthDateHint": {
+    "description": "patients.birthDateHint"
+  },
+  "patientsBirthOrAge": "تاريخ الميلاد أو العمر",
+  "@patientsBirthOrAge": {
+    "description": "patients.birthOrAge"
+  },
+  "patientsByAge": "العمر فقط",
+  "@patientsByAge": {
+    "description": "patients.byAge"
+  },
+  "patientsByDate": "تاريخ الميلاد",
+  "@patientsByDate": {
+    "description": "patients.byDate"
+  },
+  "patientsCancel": "إلغاء",
+  "@patientsCancel": {
+    "description": "patients.cancel"
+  },
+  "patientsChange": "تغيير",
+  "@patientsChange": {
+    "description": "patients.change"
+  },
+  "patientsChartActions": "إجراءات الملف",
+  "@patientsChartActions": {
+    "description": "patients.chartActions"
+  },
+  "patientsChartFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@patientsChartFailedText": {
+    "description": "patients.chartFailedText"
+  },
+  "patientsChartFailedTitle": "تعذّر فتح الملف",
+  "@patientsChartFailedTitle": {
+    "description": "patients.chartFailedTitle"
+  },
+  "patientsChartLoading": "جارٍ فتح الملف",
+  "@patientsChartLoading": {
+    "description": "patients.chartLoading"
+  },
+  "patientsChoiceEmpty": "لا خيار بهذا الاسم",
+  "@patientsChoiceEmpty": {
+    "description": "patients.choiceEmpty"
+  },
+  "patientsChoose": "اختر",
+  "@patientsChoose": {
+    "description": "patients.choose"
+  },
+  "patientsClearSearch": "مسح البحث",
+  "@patientsClearSearch": {
+    "description": "patients.clearSearch"
+  },
+  "patientsClose": "إغلاق",
+  "@patientsClose": {
+    "description": "patients.close"
+  },
+  "patientsColFamily": "العائلة",
+  "@patientsColFamily": {
+    "description": "patients.colFamily"
+  },
+  "patientsColFileNumber": "رقم الملف",
+  "@patientsColFileNumber": {
+    "description": "patients.colFileNumber"
+  },
+  "patientsColPatient": "المريض",
+  "@patientsColPatient": {
+    "description": "patients.colPatient"
+  },
+  "patientsColPhone": "هاتف التواصل",
+  "@patientsColPhone": {
+    "description": "patients.colPhone"
+  },
+  "patientsColSexAge": "الجنس والعمر",
+  "@patientsColSexAge": {
+    "description": "patients.colSexAge"
+  },
+  "patientsDoctorLeftText": "لم يعد في الفريق · يبقى على الملف",
+  "@patientsDoctorLeftText": {
+    "description": "patients.doctorLeftText"
+  },
+  "patientsDoctors": "الأطباء المعالجون",
+  "@patientsDoctors": {
+    "description": "patients.doctors"
+  },
+  "patientsDoctorsEmpty": "لا طبيب بهذا الاسم",
+  "@patientsDoctorsEmpty": {
+    "description": "patients.doctorsEmpty"
+  },
+  "patientsDoctorsFailed": "تعذّر تحميل الأطباء. يُحفظ الملف بدونهم ويمكن إضافتهم لاحقًا.",
+  "@patientsDoctorsFailed": {
+    "description": "patients.doctorsFailed"
+  },
+  "patientsDoctorsHint": "الطبيب الذي يسجّل ملفًا يُضاف إليه تلقائيًا. يمكن ترك الحقل فارغًا.",
+  "@patientsDoctorsHint": {
+    "description": "patients.doctorsHint"
+  },
+  "patientsDoctorsInactiveHint": "{name}: لم يعد نشطًا، يبقى على الملف ولا يُعرض للاختيار.",
+  "@patientsDoctorsInactiveHint": {
+    "description": "patients.doctorsInactiveHint",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsDoctorsSearch": "ابحث عن طبيب",
+  "@patientsDoctorsSearch": {
+    "description": "patients.doctorsSearch"
+  },
+  "patientsEdit": "تعديل",
+  "@patientsEdit": {
+    "description": "patients.edit"
+  },
+  "patientsEditSub": "{name} · التغييرات تُسجَّل في سجل العيادة.",
+  "@patientsEditSub": {
+    "description": "patients.editSub",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsEditTitle": "تعديل الملف",
+  "@patientsEditTitle": {
+    "description": "patients.editTitle"
+  },
+  "patientsEditedToast": "حُفظ التعديل",
+  "@patientsEditedToast": {
+    "description": "patients.editedToast"
+  },
+  "patientsErrAge": "عمر غير صالح: من سنتين إلى 130 سنة، أو بالأشهر تحت السنتين.",
+  "@patientsErrAge": {
+    "description": "patients.errAge"
+  },
+  "patientsErrAgeMissing": "اكتب العمر.",
+  "@patientsErrAgeMissing": {
+    "description": "patients.errAgeMissing"
+  },
+  "patientsErrBirthMissing": "اختر تاريخ الميلاد، أو اكتب العمر فقط.",
+  "@patientsErrBirthMissing": {
+    "description": "patients.errBirthMissing"
+  },
+  "patientsErrDoctors": "أحد الأطباء لم يعد في العيادة. اختر من القائمة.",
+  "@patientsErrDoctors": {
+    "description": "patients.errDoctors"
+  },
+  "patientsErrField": "قيمة غير مقبولة لهذا الحقل.",
+  "@patientsErrField": {
+    "description": "patients.errField"
+  },
+  "patientsErrFieldGeneric": "قيمة غير مقبولة.",
+  "@patientsErrFieldGeneric": {
+    "description": "patients.errFieldGeneric"
+  },
+  "patientsErrGivenMissing": "اكتب اسم المريض.",
+  "@patientsErrGivenMissing": {
+    "description": "patients.errGivenMissing"
+  },
+  "patientsErrName": "حروف عربية أو لاتينية فقط، مع مسافة أو شرطة، حتى 40 حرفًا.",
+  "@patientsErrName": {
+    "description": "patients.errName"
+  },
+  "patientsErrPhone": "رقم غير كامل: الرقم السوري 10 أرقام يبدأ بـ 09، والتركي يبدأ بـ ‎+90.",
+  "@patientsErrPhone": {
+    "description": "patients.errPhone"
+  },
+  "patientsErrPhoneMissing": "اكتب هاتف التواصل.",
+  "@patientsErrPhoneMissing": {
+    "description": "patients.errPhoneMissing"
+  },
+  "patientsErrPreviousTaken": "هذا الرقم مسجّل لملف آخر في العيادة. تحقّق منه أو اتركه فارغًا.",
+  "@patientsErrPreviousTaken": {
+    "description": "patients.errPreviousTaken"
+  },
+  "patientsErrSex": "اختر الجنس.",
+  "@patientsErrSex": {
+    "description": "patients.errSex"
+  },
+  "patientsFailedEditText": "لم يصل الرد من الخادم. ما كتبته باقٍ هنا؛ أعد المحاولة.",
+  "@patientsFailedEditText": {
+    "description": "patients.failedEditText"
+  },
+  "patientsFailedText": "لم يصل الرد من الخادم، ولم يأخذ الملف رقمًا. أعد المحاولة: لن يتكرر الملف إن كان قد وصل.",
+  "@patientsFailedText": {
+    "description": "patients.failedText"
+  },
+  "patientsFailedTitle": "لم يُحفظ الملف",
+  "@patientsFailedTitle": {
+    "description": "patients.failedTitle"
+  },
+  "patientsFamily": "الكنية",
+  "@patientsFamily": {
+    "description": "patients.family"
+  },
+  "patientsFamilyCard": "العائلة",
+  "@patientsFamilyCard": {
+    "description": "patients.familyCard"
+  },
+  "patientsFamilyCount": "العائلة {count}",
+  "@patientsFamilyCount": {
+    "description": "patients.familyCount",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFamilyHolderText": "صاحب الهاتف {name}. اختر صلة المريض به؛ كل فرد يُفتح ملفه من هنا.",
+  "@patientsFamilyHolderText": {
+    "description": "patients.familyHolderText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFamilyNoHolderText": "اختر صلة المريض بصاحب الهاتف؛ كل فرد يُفتح ملفه من هنا.",
+  "@patientsFamilyNoHolderText": {
+    "description": "patients.familyNoHolderText"
+  },
+  "patientsFamilyOnPhone": "العائلة على هذا الهاتف",
+  "@patientsFamilyOnPhone": {
+    "description": "patients.familyOnPhone"
+  },
+  "patientsFamilyTitle": "على هذا الهاتف عائلة من {count}",
+  "@patientsFamilyTitle": {
+    "description": "patients.familyTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFather": "اسم الأب",
+  "@patientsFather": {
+    "description": "patients.father"
+  },
+  "patientsFieldsBy": "أضافها المالك",
+  "@patientsFieldsBy": {
+    "description": "patients.fieldsBy"
+  },
+  "patientsFieldsCardText": "حقول إدارية أضافها المالك، بأقسامها.",
+  "@patientsFieldsCardText": {
+    "description": "patients.fieldsCardText"
+  },
+  "patientsFieldsNotClinical": "للإدارة فقط: لا تكتب هنا تشخيصًا أو دواءً أو ملاحظة طبية.",
+  "@patientsFieldsNotClinical": {
+    "description": "patients.fieldsNotClinical"
+  },
+  "patientsFileLabel": "ملف",
+  "@patientsFileLabel": {
+    "description": "patients.fileLabel"
+  },
+  "patientsFileNumberShort": "ملف {number}",
+  "@patientsFileNumberShort": {
+    "description": "patients.fileNumberShort",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsFirstText": "لا ملفات في عيادتك بعد. يأخذ أول ملف الرقم 1، ثم يزيد الرقم مع كل ملف، في كل الفروع.",
+  "@patientsFirstText": {
+    "description": "patients.firstText"
+  },
+  "patientsFirstTitle": "سجّل أول مريض",
+  "@patientsFirstTitle": {
+    "description": "patients.firstTitle"
+  },
+  "patientsFormLoading": "جارٍ تحضير النموذج",
+  "@patientsFormLoading": {
+    "description": "patients.formLoading"
+  },
+  "patientsGiven": "الاسم",
+  "@patientsGiven": {
+    "description": "patients.given"
+  },
+  "patientsHeadCount": "{clinic} · {count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {{shown} ملفات} many {{shown} ملفًا} other {{shown} ملف}} في كل الفروع",
+  "@patientsHeadCount": {
+    "description": "patients.headCount",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsHeadMine": "مرضاك في {clinic}",
+  "@patientsHeadMine": {
+    "description": "patients.headMine",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsHeadNone": "{clinic} · لا ملفات بعد",
+  "@patientsHeadNone": {
+    "description": "patients.headNone",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsHiddenCandidate": "ملف مشابه لدى طبيب آخر",
+  "@patientsHiddenCandidate": {
+    "description": "patients.hiddenCandidate"
+  },
+  "patientsHiddenCandidateText": "لا تظهر لك تفاصيله («مرضاي فقط»)؛ اسأل المالك قبل التسجيل",
+  "@patientsHiddenCandidateText": {
+    "description": "patients.hiddenCandidateText"
+  },
+  "patientsIdTakenText": "تعذّر حفظ الملف بهذا الرقم الداخلي. اضغط الحفظ مرة أخرى.",
+  "@patientsIdTakenText": {
+    "description": "patients.idTakenText"
+  },
+  "patientsInactive": "غير نشط",
+  "@patientsInactive": {
+    "description": "patients.inactive"
+  },
+  "patientsInactiveName": "{name} (غير نشط)",
+  "@patientsInactiveName": {
+    "description": "patients.inactiveName",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsInvalidTitle": "{count, plural, zero {لا حقول تحتاج إلى تصحيح} one {حقل واحد يحتاج إلى تصحيح} two {حقلان يحتاجان إلى تصحيح} few {{count} حقول تحتاج إلى تصحيح} many {{count} حقلًا تحتاج إلى تصحيح} other {{count} حقل تحتاج إلى تصحيح}}",
+  "@patientsInvalidTitle": {
+    "description": "patients.invalidTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsLastEdit": "آخر تعديل {date} بيد {name}",
+  "@patientsLastEdit": {
+    "description": "patients.lastEdit",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsLastEditNoName": "آخر تعديل {date}",
+  "@patientsLastEditNoName": {
+    "description": "patients.lastEditNoName",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsLengthBetween": "من {min} إلى {max} حرفًا",
+  "@patientsLengthBetween": {
+    "description": "patients.lengthBetween",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsManyText": "هناك ملفات أخرى تطابق «{term}». أضف اسم الأب أو الكنية أو الهاتف لتصل إلى المريض أسرع.",
+  "@patientsManyText": {
+    "description": "patients.manyText",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsManyTitle": "تظهر أقرب {count} نتيجة فقط",
+  "@patientsManyTitle": {
+    "description": "patients.manyTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMatchCustomField": "حقل من حقول العيادة",
+  "@patientsMatchCustomField": {
+    "description": "patients.matchCustomField"
+  },
+  "patientsMatchFileNumber": "رقم الملف",
+  "@patientsMatchFileNumber": {
+    "description": "patients.matchFileNumber"
+  },
+  "patientsMatchName": "الاسم",
+  "@patientsMatchName": {
+    "description": "patients.matchName"
+  },
+  "patientsMatchNameOrder": "الاسم بترتيب آخر",
+  "@patientsMatchNameOrder": {
+    "description": "patients.matchNameOrder"
+  },
+  "patientsMatchNameVariant": "الاسم بتهجئة قريبة",
+  "@patientsMatchNameVariant": {
+    "description": "patients.matchNameVariant"
+  },
+  "patientsMatchPhone": "الهاتف",
+  "@patientsMatchPhone": {
+    "description": "patients.matchPhone"
+  },
+  "patientsMatchPhoneTail": "آخر أرقام الهاتف",
+  "@patientsMatchPhoneTail": {
+    "description": "patients.matchPhoneTail"
+  },
+  "patientsMatchPreviousFileNumber": "رقم الملف السابق",
+  "@patientsMatchPreviousFileNumber": {
+    "description": "patients.matchPreviousFileNumber"
+  },
+  "patientsMerge": "دمج مع ملف آخر",
+  "@patientsMerge": {
+    "description": "patients.merge"
+  },
+  "patientsMergeLater": "قريبًا",
+  "@patientsMergeLater": {
+    "description": "patients.mergeLater"
+  },
+  "patientsMergedInThis": "الملف {number} دُمج في هذا الملف",
+  "@patientsMergedInThis": {
+    "description": "patients.mergedInThis",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergedText": "الملف {number} للقراءة فقط ولا يُحذف. كل ما يُضاف من الآن يُضاف إلى الملف {kept}، ورقم {number} في البحث يقود إليه.",
+  "@patientsMergedText": {
+    "description": "patients.mergedText",
+    "placeholders": {
+      "kept": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMergedTitle": "دُمج هذا الملف في الملف {number}",
+  "@patientsMergedTitle": {
+    "description": "patients.mergedTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsMineText": "فعّل مالك العيادة «مرضاي فقط»: ترى الملفات التي أنت من أطبائها المعالجين، وتبقى بقية ملفات العيادة مخفية عنك.",
+  "@patientsMineText": {
+    "description": "patients.mineText"
+  },
+  "patientsMineTitle": "تظهر لك ملفات مرضاك فقط",
+  "@patientsMineTitle": {
+    "description": "patients.mineTitle"
+  },
+  "patientsMore": "المزيد",
+  "@patientsMore": {
+    "description": "patients.more"
+  },
+  "patientsMother": "اسم الأم",
+  "@patientsMother": {
+    "description": "patients.mother"
+  },
+  "patientsNewPatient": "مريض جديد",
+  "@patientsNewPatient": {
+    "description": "patients.newPatient"
+  },
+  "patientsNewPhoneText": "رقم جديد في العيادة: يصير هذا المريض صاحب الهاتف، ومن يُسجَّل بعده على الرقم نفسه ينضم إلى عائلته.",
+  "@patientsNewPhoneText": {
+    "description": "patients.newPhoneText"
+  },
+  "patientsNewSub": "يأخذ الملف رقمه التالي عند الحفظ، في كل الفروع.",
+  "@patientsNewSub": {
+    "description": "patients.newSub"
+  },
+  "patientsNewTitle": "مريض جديد",
+  "@patientsNewTitle": {
+    "description": "patients.newTitle"
+  },
+  "patientsNo": "لا",
+  "@patientsNo": {
+    "description": "patients.no"
+  },
+  "patientsNoDoctorsText": "يُضاف الطبيب حين يسجّل ملفًا أو يُختار في «تعديل».",
+  "@patientsNoDoctorsText": {
+    "description": "patients.noDoctorsText"
+  },
+  "patientsNoDoctorsTitle": "لا طبيب معالج بعد",
+  "@patientsNoDoctorsTitle": {
+    "description": "patients.noDoctorsTitle"
+  },
+  "patientsNoneText": "تأكد من الكتابة، أو ابحث بالهاتف.",
+  "@patientsNoneText": {
+    "description": "patients.noneText"
+  },
+  "patientsNoneTextRegister": "تأكد من الكتابة، أو ابحث بالهاتف. إن كان مريضًا جديدًا فسجّله الآن، والاسم مكتوب لك.",
+  "@patientsNoneTextRegister": {
+    "description": "patients.noneTextRegister"
+  },
+  "patientsNoneTitle": "لا ملف يطابق «{term}»",
+  "@patientsNoneTitle": {
+    "description": "patients.noneTitle",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsNotFoundText": "قد يكون الرابط خاطئًا، أو الملف ليس من الملفات التي تراها. ابحث عن المريض من «المرضى».",
+  "@patientsNotFoundText": {
+    "description": "patients.notFoundText"
+  },
+  "patientsNotFoundTitle": "لا يوجد هذا الملف",
+  "@patientsNotFoundTitle": {
+    "description": "patients.notFoundTitle"
+  },
+  "patientsOfHolderBrother": "أخو صاحب الهاتف",
+  "@patientsOfHolderBrother": {
+    "description": "patients.ofHolderBrother"
+  },
+  "patientsOfHolderDaughter": "ابنة صاحب الهاتف",
+  "@patientsOfHolderDaughter": {
+    "description": "patients.ofHolderDaughter"
+  },
+  "patientsOfHolderFather": "أبو صاحب الهاتف",
+  "@patientsOfHolderFather": {
+    "description": "patients.ofHolderFather"
+  },
+  "patientsOfHolderHolder": "صاحب الهاتف",
+  "@patientsOfHolderHolder": {
+    "description": "patients.ofHolderHolder"
+  },
+  "patientsOfHolderHusband": "زوج صاحبة الهاتف",
+  "@patientsOfHolderHusband": {
+    "description": "patients.ofHolderHusband"
+  },
+  "patientsOfHolderMother": "أم صاحب الهاتف",
+  "@patientsOfHolderMother": {
+    "description": "patients.ofHolderMother"
+  },
+  "patientsOfHolderOther": "قريب صاحب الهاتف",
+  "@patientsOfHolderOther": {
+    "description": "patients.ofHolderOther"
+  },
+  "patientsOfHolderSister": "أخت صاحب الهاتف",
+  "@patientsOfHolderSister": {
+    "description": "patients.ofHolderSister"
+  },
+  "patientsOfHolderSon": "ابن صاحب الهاتف",
+  "@patientsOfHolderSon": {
+    "description": "patients.ofHolderSon"
+  },
+  "patientsOfHolderWife": "زوجة صاحب الهاتف",
+  "@patientsOfHolderWife": {
+    "description": "patients.ofHolderWife"
+  },
+  "patientsOfflineShort": "لا اتصال",
+  "@patientsOfflineShort": {
+    "description": "patients.offlineShort"
+  },
+  "patientsOfflineText": "لا يُحفظ ملف بلا اتصال. ما كتبته باقٍ هنا؛ احفظ حين يعود الاتصال.",
+  "@patientsOfflineText": {
+    "description": "patients.offlineText"
+  },
+  "patientsOfflineTitle": "لا اتصال بالإنترنت",
+  "@patientsOfflineTitle": {
+    "description": "patients.offlineTitle"
+  },
+  "patientsOnPhone": "على هاتف",
+  "@patientsOnPhone": {
+    "description": "patients.onPhone"
+  },
+  "patientsOpenChart": "فتح الملف",
+  "@patientsOpenChart": {
+    "description": "patients.openChart"
+  },
+  "patientsOpenFile": "فتح الملف {number}",
+  "@patientsOpenFile": {
+    "description": "patients.openFile",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsPageTitle": "المرضى",
+  "@patientsPageTitle": {
+    "description": "patients.pageTitle"
+  },
+  "patientsPhone": "هاتف التواصل",
+  "@patientsPhone": {
+    "description": "patients.phone"
+  },
+  "patientsPhone2": "هاتف ثانٍ",
+  "@patientsPhone2": {
+    "description": "patients.phone2"
+  },
+  "patientsPhoneHint": "سوري يبدأ بـ 09، أو تركي يبدأ بـ ‎+90؛ يُقبل بمسافات أو بدونها.",
+  "@patientsPhoneHint": {
+    "description": "patients.phoneHint"
+  },
+  "patientsPhoneMovesText": "تغيير الهاتف ينقل الملف إلى عائلة الرقم الجديد، وتبقى بقية العائلة على الرقم القديم.",
+  "@patientsPhoneMovesText": {
+    "description": "patients.phoneMovesText"
+  },
+  "patientsPrevious": "رقم الملف السابق",
+  "@patientsPrevious": {
+    "description": "patients.previous"
+  },
+  "patientsPreviousHint": "رقم الملف الورقي القديم، إن وُجد.",
+  "@patientsPreviousHint": {
+    "description": "patients.previousHint"
+  },
+  "patientsPrint": "طباعة البطاقة",
+  "@patientsPrint": {
+    "description": "patients.print"
+  },
+  "patientsPrintLater": "لاحقًا",
+  "@patientsPrintLater": {
+    "description": "patients.printLater"
+  },
+  "patientsRateText": "انتظر دقيقة ثم أعد المحاولة. يحمي هذا الحدّ ملفات المرضى من النسخ الجماعي.",
+  "@patientsRateText": {
+    "description": "patients.rateText"
+  },
+  "patientsRateTitle": "بحثت كثيرًا في وقت قصير",
+  "@patientsRateTitle": {
+    "description": "patients.rateTitle"
+  },
+  "patientsReadAt": "الوقت",
+  "@patientsReadAt": {
+    "description": "patients.readAt"
+  },
+  "patientsReadRole": "الدور والفرع",
+  "@patientsReadRole": {
+    "description": "patients.readRole"
+  },
+  "patientsReadWho": "من",
+  "@patientsReadWho": {
+    "description": "patients.readWho"
+  },
+  "patientsReadsCount": "{count, plural, zero {لا فتح بعد} one {فتح واحد منذ التسجيل} two {فتحان منذ التسجيل} few {{count} مرات فتح منذ التسجيل} many {{count} فتحًا منذ التسجيل} other {{count} فتح منذ التسجيل}}",
+  "@patientsReadsCount": {
+    "description": "patients.readsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsReadsText": "كل فتح لهذا الملف، الأحدث أولًا. يراه المالك وحده.",
+  "@patientsReadsText": {
+    "description": "patients.readsText"
+  },
+  "patientsReadsTitle": "من فتح هذا الملف",
+  "@patientsReadsTitle": {
+    "description": "patients.readsTitle"
+  },
+  "patientsReasonNearBirth": "اسم قريب وسنة ميلاد قريبة",
+  "@patientsReasonNearBirth": {
+    "description": "patients.reasonNearBirth"
+  },
+  "patientsReasonSamePhone": "الهاتف نفسه واسم قريب",
+  "@patientsReasonSamePhone": {
+    "description": "patients.reasonSamePhone"
+  },
+  "patientsRecentTitle": "فتحتها مؤخرًا",
+  "@patientsRecentTitle": {
+    "description": "patients.recentTitle"
+  },
+  "patientsRegisterAnother": "تسجيل آخر",
+  "@patientsRegisterAnother": {
+    "description": "patients.registerAnother"
+  },
+  "patientsRegisterTyped": "تسجيل «{term}»",
+  "@patientsRegisterTyped": {
+    "description": "patients.registerTyped",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsRegisteredIn": "سُجّل في",
+  "@patientsRegisteredIn": {
+    "description": "patients.registeredIn"
+  },
+  "patientsRelBrother": "أخ",
+  "@patientsRelBrother": {
+    "description": "patients.relBrother"
+  },
+  "patientsRelDaughter": "ابنة",
+  "@patientsRelDaughter": {
+    "description": "patients.relDaughter"
+  },
+  "patientsRelFather": "أب",
+  "@patientsRelFather": {
+    "description": "patients.relFather"
+  },
+  "patientsRelHolder": "صاحب الهاتف",
+  "@patientsRelHolder": {
+    "description": "patients.relHolder"
+  },
+  "patientsRelHusband": "زوج",
+  "@patientsRelHusband": {
+    "description": "patients.relHusband"
+  },
+  "patientsRelMother": "أم",
+  "@patientsRelMother": {
+    "description": "patients.relMother"
+  },
+  "patientsRelOther": "آخر",
+  "@patientsRelOther": {
+    "description": "patients.relOther"
+  },
+  "patientsRelSister": "أخت",
+  "@patientsRelSister": {
+    "description": "patients.relSister"
+  },
+  "patientsRelSon": "ابن",
+  "@patientsRelSon": {
+    "description": "patients.relSon"
+  },
+  "patientsRelWife": "زوجة",
+  "@patientsRelWife": {
+    "description": "patients.relWife"
+  },
+  "patientsRelation": "صلة المريض بصاحب الهاتف",
+  "@patientsRelation": {
+    "description": "patients.relation"
+  },
+  "patientsRelationPick": "اختر الصلة",
+  "@patientsRelationPick": {
+    "description": "patients.relationPick"
+  },
+  "patientsRequiredNote": "الحقول عليها * مطلوبة",
+  "@patientsRequiredNote": {
+    "description": "patients.requiredNote"
+  },
+  "patientsRestore": "استعادة الملف",
+  "@patientsRestore": {
+    "description": "patients.restore"
+  },
+  "patientsRestoreAsk": "استعادة ملف {name} ({number})؟",
+  "@patientsRestoreAsk": {
+    "description": "patients.restoreAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsRestoreAskText": "يعود الملف {number} إلى البحث ويمكن تعديله.",
+  "@patientsRestoreAskText": {
+    "description": "patients.restoreAskText",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsRestoredToast": "استُعيد الملف {number}",
+  "@patientsRestoredToast": {
+    "description": "patients.restoredToast",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsResultsCount": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج، الأقرب أولًا} many {{count} نتيجة، الأقرب أولًا} other {{count} نتيجة، الأقرب أولًا}}",
+  "@patientsResultsCount": {
+    "description": "patients.resultsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsResultsKeys": "↑ ↓ للتنقل، Enter لفتح الملف",
+  "@patientsResultsKeys": {
+    "description": "patients.resultsKeys"
+  },
+  "patientsResultsLabel": "نتائج البحث",
+  "@patientsResultsLabel": {
+    "description": "patients.resultsLabel"
+  },
+  "patientsResultsMany": "{count} نتيجة من أكثر، الأقرب أولًا",
+  "@patientsResultsMany": {
+    "description": "patients.resultsMany",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsRetry": "إعادة المحاولة",
+  "@patientsRetry": {
+    "description": "patients.retry"
+  },
+  "patientsSaveAnyway": "حفظ ملف جديد على أي حال",
+  "@patientsSaveAnyway": {
+    "description": "patients.saveAnyway"
+  },
+  "patientsSaveEdit": "حفظ التعديل",
+  "@patientsSaveEdit": {
+    "description": "patients.saveEdit"
+  },
+  "patientsSaveNew": "حفظ الملف",
+  "@patientsSaveNew": {
+    "description": "patients.saveNew"
+  },
+  "patientsSavedNow": "سُجّل الآن",
+  "@patientsSavedNow": {
+    "description": "patients.savedNow"
+  },
+  "patientsSavedNowIn": "سُجّل الآن في {branch}",
+  "@patientsSavedNowIn": {
+    "description": "patients.savedNowIn",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSavedText": "أخذ الملف رقمه التالي في العيادة.",
+  "@patientsSavedText": {
+    "description": "patients.savedText"
+  },
+  "patientsSavedTitle": "سُجّل الملف {number}",
+  "@patientsSavedTitle": {
+    "description": "patients.savedTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSearchFailedText": "لم يصل الرد من الخادم. ما كتبته باقٍ في المربع.",
+  "@patientsSearchFailedText": {
+    "description": "patients.searchFailedText"
+  },
+  "patientsSearchFailedTitle": "تعذّر البحث",
+  "@patientsSearchFailedTitle": {
+    "description": "patients.searchFailedTitle"
+  },
+  "patientsSearchLabel": "ابحث عن مريض",
+  "@patientsSearchLabel": {
+    "description": "patients.searchLabel"
+  },
+  "patientsSearchPlaceholder": "الاسم، أو الهاتف، أو رقم الملف، أو الرقم القديم",
+  "@patientsSearchPlaceholder": {
+    "description": "patients.searchPlaceholder"
+  },
+  "patientsSearchPrivate": "لا يُحفظ ما تكتبه في الرابط ولا في السجلات.",
+  "@patientsSearchPrivate": {
+    "description": "patients.searchPrivate"
+  },
+  "patientsSearchShort": "اكتب حرفين على الأقل للاسم. الأرقام تبحث من أول رقم.",
+  "@patientsSearchShort": {
+    "description": "patients.searchShort"
+  },
+  "patientsSearching": "جارٍ البحث",
+  "@patientsSearching": {
+    "description": "patients.searching"
+  },
+  "patientsSecClinic": "في العيادة",
+  "@patientsSecClinic": {
+    "description": "patients.secClinic"
+  },
+  "patientsSecContact": "التواصل",
+  "@patientsSecContact": {
+    "description": "patients.secContact"
+  },
+  "patientsSecFields": "حقول العيادة",
+  "@patientsSecFields": {
+    "description": "patients.secFields"
+  },
+  "patientsSecName": "الاسم",
+  "@patientsSecName": {
+    "description": "patients.secName"
+  },
+  "patientsSecSexAge": "الجنس والعمر",
+  "@patientsSecSexAge": {
+    "description": "patients.secSexAge"
+  },
+  "patientsSensitive": "حساس",
+  "@patientsSensitive": {
+    "description": "patients.sensitive"
+  },
+  "patientsSex": "الجنس",
+  "@patientsSex": {
+    "description": "patients.sex"
+  },
+  "patientsSexFemale": "أنثى",
+  "@patientsSexFemale": {
+    "description": "patients.sexFemale"
+  },
+  "patientsSexMale": "ذكر",
+  "@patientsSexMale": {
+    "description": "patients.sexMale"
+  },
+  "patientsShownAs": "يظهر في الملف والبحث",
+  "@patientsShownAs": {
+    "description": "patients.shownAs"
+  },
+  "patientsShownAsHint": "الاسم والأب والكنية؛ اسم الأم لا يظهر في البحث.",
+  "@patientsShownAsHint": {
+    "description": "patients.shownAsHint"
+  },
+  "patientsSimilarArchivedTitle": "ملف مشابه موجود، وهو مؤرشف",
+  "@patientsSimilarArchivedTitle": {
+    "description": "patients.similarArchivedTitle"
+  },
+  "patientsSimilarLabel": "ملفات مشابهة",
+  "@patientsSimilarLabel": {
+    "description": "patients.similarLabel"
+  },
+  "patientsSimilarText": "تحقّق قبل أن تسجّل ملفًا ثانيًا للشخص نفسه. تظهر {max} ملفات على الأكثر.",
+  "@patientsSimilarText": {
+    "description": "patients.similarText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsSimilarTitle": "{count, plural, zero {لا ملفات مشابهة} one {ملف مشابه موجود} two {ملفان مشابهان موجودان} few {ملفات مشابهة موجودة} many {ملفات مشابهة موجودة} other {ملفات مشابهة موجودة}}",
+  "@patientsSimilarTitle": {
+    "description": "patients.similarTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientsStaleChart": "حفظ {name} تعديلًا على هذا الملف في {time} بعد أن فتحتَه. لم يُنفَّذ طلبك؛ هذه نسخته الأحدث.",
+  "@patientsStaleChart": {
+    "description": "patients.staleChart",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsStaleChartNoName": "حُفظ تعديل على هذا الملف في {time} بعد أن فتحتَه. لم يُنفَّذ طلبك؛ هذه نسخته الأحدث.",
+  "@patientsStaleChartNoName": {
+    "description": "patients.staleChartNoName",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsStaleReload": "تحميل التعديل الأحدث",
+  "@patientsStaleReload": {
+    "description": "patients.staleReload"
+  },
+  "patientsStaleText": "حفظ {name} تعديلًا عليه في {time} بعد أن فتحتَه. لم يُحفظ تعديلك؛ حمّل الأحدث ثم أعد ما غيّرته.",
+  "@patientsStaleText": {
+    "description": "patients.staleText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsStaleTextNoName": "حُفظ تعديل عليه في {time} بعد أن فتحتَه. لم يُحفظ تعديلك؛ حمّل الأحدث ثم أعد ما غيّرته.",
+  "@patientsStaleTextNoName": {
+    "description": "patients.staleTextNoName",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsStaleTitle": "عدّل غيرك هذا الملف للتو",
+  "@patientsStaleTitle": {
+    "description": "patients.staleTitle"
+  },
+  "patientsStateFailed": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@patientsStateFailed": {
+    "description": "patients.stateFailed"
+  },
+  "patientsSupportReader": "{name} (الدعم الفني)",
+  "@patientsSupportReader": {
+    "description": "patients.supportReader",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientsTipFile": "رقم الملف",
+  "@patientsTipFile": {
+    "description": "patients.tipFile"
+  },
+  "patientsTipName": "اسم بأي ترتيب أو تهجئة",
+  "@patientsTipName": {
+    "description": "patients.tipName"
+  },
+  "patientsTipPhone": "هاتف كامل أو آخر 7 أرقام",
+  "@patientsTipPhone": {
+    "description": "patients.tipPhone"
+  },
+  "patientsTipPrevious": "رقم الملف الورقي القديم",
+  "@patientsTipPrevious": {
+    "description": "patients.tipPrevious"
+  },
+  "patientsTipsLabel": "ما يمكن البحث به",
+  "@patientsTipsLabel": {
+    "description": "patients.tipsLabel"
+  },
+  "patientsUnitMonths": "أشهر",
+  "@patientsUnitMonths": {
+    "description": "patients.unitMonths"
+  },
+  "patientsUnitYears": "سنوات",
+  "@patientsUnitYears": {
+    "description": "patients.unitYears"
+  },
+  "patientsWithArchived": "مع المؤرشفة",
+  "@patientsWithArchived": {
+    "description": "patients.withArchived"
+  },
+  "patientsYes": "نعم",
+  "@patientsYes": {
+    "description": "patients.yes"
   }
 }
