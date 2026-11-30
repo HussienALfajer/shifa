@@ -23,6 +23,9 @@ import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
+import { FieldsPage } from './patients/fields/fields-page.tsx';
+import { MergePage } from './patients/merge/merge-page.tsx';
+import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
 import type { ShellPages } from './router.tsx';
@@ -191,6 +194,9 @@ export const shellPages: ShellPages = {
   branches: BranchesPage,
   patients: PatientsPage,
   patient: ChartPage,
+  patientMerge: MergePage,
+  patientReads: ReadLogPage,
+  patientFields: FieldsPage,
   supportHandoff: SupportHandoffPage,
   supportEnded: SupportEndedPage,
   clinics: ClinicsPage,

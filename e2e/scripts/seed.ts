@@ -98,13 +98,16 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     const clinics: Seeded['clinics'] = [];
     // A-01-07 checkpoint 5: the third clinic's owner walks the screens by keyboard; the fourth's
     // link checks the browser history and the used-link page (refusals.spec.ts); the fifth's owner
-    // registers, finds, archives and restores charts (A-03-09, clinic-web-a03.spec.ts).
+    // registers, finds, archives and restores charts (A-03-09, clinic-web-a03.spec.ts); the
+    // sixth's owner merges, turns "my patients only" on for a doctor and manages the patient
+    // fields (A-03-10, clinic-web-a03-owner.spec.ts), so it has several doctors.
     for (const name of [
       'عيادة الرحلات الأولى',
       'عيادة الرحلات الثانية',
       'عيادة الرحلات الثالثة',
       'عيادة الرحلات الرابعة',
       'عيادة الرحلات الخامسة',
+      'عيادة الرحلات السادسة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -113,7 +116,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
         (tx) =>
           createClinic(tx, {
             name,
-            type: 'solo',
+            type: name === 'عيادة الرحلات السادسة' ? 'multi_doctor' : 'solo',
             owner: {
               displayName: person(),
               phoneE164: phone,
