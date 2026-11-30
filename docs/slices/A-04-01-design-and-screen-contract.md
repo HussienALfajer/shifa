@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved with its changes (the last republish of the canvas waits for the owner's permission); next «موعد جديد / نقل», after reading its research. Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» decided and redrawn (its republish waits for the owner's permission); next «تفاصيل الموعد», after reading its research. Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -104,6 +104,25 @@ Owner's decision (2026-11-30): improvements 6 to 9 accepted, the month view too 
 | 7 | «الأطباء / الغرف» in the day view: a column per room, chair or device, the doctor on each block; queue bookings (no room) only in the doctors' view and the list | `groupBy=room` on the day route, `rooms[]` columns · CalendarGrid room columns · calendar | ~300 | A-04-05, A-04-06, A-04-07 |
 | 8 | «طباعة قائمة اليوم»: a light sheet per doctor (time or number, patient, file number, type, an empty «حضر» column), all doctors or one, the phone off by default | none (the day answer) · none · calendar, print dialog | ~150 | A-04-07 |
 | 9 | Month view: a cell per day from Saturday with its count, leave and closure marks, a queue fill bar, Fridays «لا دوام»; a press opens that day | `GET /scheduling/calendar/month` · CalendarGrid month mode · calendar | ~400 | A-04-05, A-04-06, A-04-07 |
+
+### Owner review, booking and reschedule (2026-11-30)
+Research read first this time ([RN-06 §1, §2, §4], [RN-11 §3], [RN-07 §1]). It confirms the drawn safety (the database refuses a double booking; a retry with the same id cannot book twice; staff-only overbooking; doctor and chair checked together) and sets speed targets the form did not meet: a phone booking in 3 taps or fewer, a new patient registered with name, phone and age in 20–30 seconds [RN-11 §3]; it also recommends a per-doctor allowance for overbooking rather than an open one [RN-06 §1, §4]. Holds while choosing (RN-06 §2) stay with online booking in A-11 (spec, out of scope).
+
+Owner's decisions (2026-11-30):
+- Spec gaps 3, 4, 5, 6, 9 and 10 accepted as drawn. Improvements 1 and 5 accepted. SlotPicker approved.
+- Improvement 10 accepted: «أقرب وقت متاح» above the times, the first free start from now, on a later day if need be (SlotPicker `earliest`).
+- Improvement 11 accepted: the type is chosen automatically (the last type booked for this patient with this doctor, else the doctor's first type), with a hint saying so.
+- Improvement 12 accepted: quick registration keeps only given and family names, phone, sex and age required; the father's name marked optional.
+- Improvement 13 accepted, a new spec point: **an overbooking cap per doctor and shift** (for example 3), shown on the switch («حجز إضافي · 1 من 3 في هذه الفترة»), set in «أوقات العمل» at checkpoint 2; a full cap disables the switch with the reason (state `overbookFull`), and the API answers 409 `overbook_limit`.
+- Found while redrawing: the form offered starts already past (today at 10:40 showed 09:15 to 10:30), against criterion 8. The examples now book tomorrow (Thursday), «أقرب وقت متاح» points to today 10:45, and «لا وقت متاح» moves to Saturday with Monday offered (Sunday is the public holiday).
+- Re-checked: the form's 20 states × light and dark × three sizes = 120 renders, 0 page errors, 0 unfilled values, nothing wider than its window. The canvas republish waits for the owner's permission.
+
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 10 | «أقرب وقت متاح» | `earliest` (first free start from now, any day within 31) in the free-time answer · SlotPicker `earliest` · booking form | ~80 | A-04-04, A-04-06, A-04-07 |
+| 11 | Type chosen automatically | `lastTypeId` per doctor in `GET /patients/:id/appointments` · none · booking form | ~60 | A-04-05, A-04-07 |
+| 12 | Shorter quick registration (father's name optional) | none · none · booking form | ~0 | A-04-07 |
+| 13 | Overbooking cap per doctor and shift | `overbookLimit` on the schedule, `overbookUsed` and `overbookLimit` in the free-time answer, 409 `overbook_limit` · none · booking form, «أوقات العمل» | ~300 | A-04-03, A-04-04, A-04-08 |
 
 ### Component changes (proposed)
 1. **RecordList: visit-queue tones in a row's badges.** The screens show appointment statuses with the Badge's locked visit-queue tones (`queue-booked`, `queue-confirmed`, `queue-cancelled`) inside RecordList rows (the chart card); the bundle renders them, but `RecordListItem` types its badge tone without them. Widen the type and add the case to its sheet and stories. Estimate ~40 lines in A-04-06.
