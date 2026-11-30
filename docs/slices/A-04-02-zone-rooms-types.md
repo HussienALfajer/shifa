@@ -49,6 +49,15 @@ Estimated hand-written lines: ~3,900 (re-estimated at A-04-01 checkpoint 3; see 
 4. The room archive preview (`GET /scheduling/rooms/:id/archive-preview`) is left to A-04-05 with the other previews and counts (the row already marks it «preview A-04-05»).
 5. The Dart client's size budget is raised to 640 files and 25,000 lines (A-04's remaining routes).
 
+### Review (2026-11-30)
+`reviewer` and `security-reviewer` on commit 06cb2f9. Fixed on the branch, with `apps/api/test/scheduling/review.test.ts` (9 tests):
+- **Blocking (reviewer), also security L1:** the rooms list read the member's branches from every role, so an accountant clinic-wide who is a receptionist in one branch read every branch. Now `PermissionCheck.branchesHolding(principal, key)` counts only roles that grant `appointments.manage`; tests with two mixed-role members.
+- **Blocking (reviewer):** contract errors without a test: a deactivated doctor and a doctor whose only doctor role is in an archived branch (400 `body.doctorIds`); 409 `stale` on room and type archive and restore. Tests added.
+- **Blocking (reviewer):** the locked tests were not checkable against a first commit: the branch holds the slice in one commit, so the locked files' history is this file's "Locked test changes" list; each change there is setup or typecheck only.
+- **Security L2:** the branch check now runs before the branch lookup (an unknown id and a branch not held both answer 403 `branch_not_held`); `countsByBranch` is limited to the held branches for booking roles. A type's room names stay clinic data (the A04Book row now says so).
+- Non-blocking, fixed: a name whose folded form outgrows 60 characters (NFC expands some letters) answered 500, now 400 on `body.name`; a real reorder's `scheduling.rooms.ordered` row is asserted; current IANA aliases the runtime resolves (`Europe/Kyiv`, `Asia/Kolkata`, `America/Nuuk`) are accepted and a change of case refused; the A04Book row says `doctorIds` null = all and that a type may name an archived room.
+- For A-04-04 (security reviewer): doctors hold `appointments.manage` clinic-wide; "own calendar only" (OD-155) must be enforced in the booking handlers.
+
 ## Locked test changes
 - `apps/api/test/scheduling/rooms.test.ts`, `branch-zone.test.ts`: `beforeAll` lifts the clinic's branch limit (`openBranchLimit`, a super-admin override); the files add more branches than the plan's five. Setup only, no assertion changed.
 - `packages/tokens/test/booking.test.ts`: `modes['dark']` instead of `modes.dark` (TypeScript `noPropertyAccessFromIndexSignature`). Typecheck only.

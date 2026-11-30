@@ -16,15 +16,14 @@ import { appointmentType, appointmentTypeRoom, branch, room, type Tx } from '@sh
 import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   assertFresh,
   auditSetup,
   byName,
+  checkedKey,
   cleanName,
   lockSetup,
-  nameKeyOf,
   nextStamp,
 } from './setup-store.ts';
 
@@ -52,12 +51,12 @@ export class RoomsService {
     archived: boolean,
   ): Promise<RoomList> {
     if (archived && !reader.setup) throw new ApiError(403, 'forbidden');
+    // Checked before the lookup, so a scoped member cannot tell the clinic's branch ids apart.
+    const held = reader.setup ? null : reader.branches;
+    if (held !== null && !held.has(branchId)) throw new ApiError(403, 'branch_not_held');
     return this.tenants.run(scope, async (tx) => {
       await findBranch(tx, branchId);
-      if (!reader.setup && reader.branches !== null && !reader.branches.has(branchId)) {
-        throw new ApiError(403, 'branch_not_held');
-      }
-      return roomList(tx, branchId, archived);
+      return roomList(tx, branchId, archived, held);
     });
   }
 
@@ -219,15 +218,6 @@ export class RoomsService {
   }
 }
 
-/** A name whose folded key is empty (only marks) cannot be told apart: 400 on `body.name`. */
-function checkedKey(name: string): string {
-  const key = nameKeyOf(name);
-  if (key.length === 0) {
-    throw new RequestValidationError([{ path: 'body.name', code: 'invalid_value' }]);
-  }
-  return key;
-}
-
 async function findBranch(tx: Tx, id: string): Promise<typeof branch.$inferSelect> {
   const [row] = await tx.select().from(branch).where(eq(branch.id, id));
   if (!row) throw new NotFoundException();
@@ -315,7 +305,13 @@ function toRoom(row: RoomRow, order: number, typeNames: string[]): Room {
   };
 }
 
-async function roomList(tx: Tx, branchId: string, archived: boolean): Promise<RoomList> {
+/** `held`: the branches a scoped booking role reads (their counts only); null: every branch. */
+async function roomList(
+  tx: Tx,
+  branchId: string,
+  archived: boolean,
+  held: ReadonlySet<string> | null = null,
+): Promise<RoomList> {
   const all = await branchRooms(tx, branchId);
   const shown = all.filter((r) => archived || r.archivedAt === null);
   const typeNames = await typeNamesOf(
@@ -333,7 +329,7 @@ async function roomList(tx: Tx, branchId: string, archived: boolean): Promise<Ro
     .orderBy(asc(room.branchId));
   return {
     items: shown.map((r) => toRoom(r, all.indexOf(r), typeNames.get(r.id) ?? [])),
-    countsByBranch: counts,
+    countsByBranch: held === null ? counts : counts.filter((c) => held.has(c.branchId)),
   };
 }
 

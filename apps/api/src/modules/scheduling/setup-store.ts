@@ -7,10 +7,23 @@ import { placeKey } from '@shifa/contracts';
 import { type AuditEventName, auditEvent, membership, type Tx } from '@shifa/db';
 import { inArray, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 
 /** A room's or type's name as compared: folded (alef forms, final ة and ى, harakat), spaces as one. */
 export const nameKeyOf = (name: string): string => placeKey(name);
+
+/**
+ * The key of a name, or 400 on `body.name` when it cannot be told apart (only marks: empty) or
+ * its normal form outgrows the stored 60 characters (some compatibility letters expand).
+ */
+export function checkedKey(name: string): string {
+  const key = nameKeyOf(name);
+  if (key.length === 0 || key.length > 60) {
+    throw new RequestValidationError([{ path: 'body.name', code: 'invalid_value' }]);
+  }
+  return key;
+}
 
 /** The name as stored: trimmed. */
 export const cleanName = (name: string): string => name.trim();

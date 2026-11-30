@@ -57,16 +57,14 @@ export class SchedulingController {
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
-  /** The owner's view, or the branches a booking role holds (null: clinic-wide). */
+  /**
+   * The owner's view, or the branches where the member's roles grant booking (null: a clinic-wide
+   * role grants it). A role without `appointments.manage` widens nothing (review, 2026-11-30).
+   */
   #reader(principal: Principal): RoomReader {
-    const setup = this.permissions.holds(principal, 'scheduling.setup.manage');
-    const roles = principal.roles.filter(
-      (r) => r.role !== 'platform_admin' && r.tenantId === principal.tenantId,
-    );
-    const clinicWide = roles.some((r) => r.branchId === null);
     return {
-      setup,
-      branches: clinicWide ? null : new Set(roles.flatMap((r) => (r.branchId ? [r.branchId] : []))),
+      setup: this.permissions.holds(principal, 'scheduling.setup.manage'),
+      branches: this.permissions.branchesHolding(principal, 'appointments.manage'),
     };
   }
 

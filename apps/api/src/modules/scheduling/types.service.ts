@@ -25,12 +25,12 @@ import {
 import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   assertFresh,
   auditSetup,
   byName,
+  checkedKey,
   cleanName,
   lockSetup,
   nameKeyOf,
@@ -210,14 +210,6 @@ export class AppointmentTypesService {
       return typeView(tx, row);
     });
   }
-}
-
-function checkedKey(name: string): string {
-  const key = nameKeyOf(name);
-  if (key.length === 0) {
-    throw new RequestValidationError([{ path: 'body.name', code: 'invalid_value' }]);
-  }
-  return key;
 }
 
 async function insertType(
