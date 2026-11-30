@@ -72,6 +72,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     appointment_type: ['SELECT', 'INSERT', 'UPDATE'],
     appointment_type_doctor: ['SELECT', 'INSERT', 'DELETE'],
     appointment_type_room: ['SELECT', 'INSERT', 'DELETE'],
+    // A-04-03: schedules archived, never deleted; weeks and shifts replaced, never updated
+    schedule: ['SELECT', 'INSERT', 'UPDATE'],
+    schedule_week: ['SELECT', 'INSERT', 'DELETE'],
+    schedule_shift: ['SELECT', 'INSERT', 'DELETE'],
+    // A-04-03: exceptions removed softly, never deleted
+    schedule_exception: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

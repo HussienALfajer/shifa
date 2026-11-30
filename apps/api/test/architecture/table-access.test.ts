@@ -69,6 +69,12 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'appointmentType',
     'appointmentTypeDoctor',
     'appointmentTypeRoom',
+    // A-04-03: a doctor's schedule per branch, its weeks and their shifts
+    'schedule',
+    'scheduleWeek',
+    'scheduleShift',
+    // A-04-03 part 2: leave, extra shifts and closures
+    'scheduleException',
     'auditEvent',
   ],
 };

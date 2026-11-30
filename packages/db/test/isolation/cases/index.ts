@@ -20,6 +20,12 @@ import {
 import { permissionOverrideCase } from './permission-override.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
 import {
+  scheduleCase,
+  scheduleExceptionCase,
+  scheduleShiftCase,
+  scheduleWeekCase,
+} from './schedules.ts';
+import {
   appointmentTypeCase,
   appointmentTypeDoctorCase,
   appointmentTypeRoomCase,
@@ -57,4 +63,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   appointmentTypeCase,
   appointmentTypeDoctorCase,
   appointmentTypeRoomCase,
+  scheduleCase,
+  scheduleWeekCase,
+  scheduleShiftCase,
+  scheduleExceptionCase,
 ];

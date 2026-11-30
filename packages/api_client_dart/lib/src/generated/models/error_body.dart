@@ -9,6 +9,7 @@ import 'error_code.dart';
 import 'limit_reached.dart';
 import 'place_kind.dart';
 import 'session_end_reason.dart';
+import 'shift_overlap.dart';
 import 'stale_change.dart';
 import 'support_ended.dart';
 import 'validation_issue.dart';
@@ -27,6 +28,7 @@ class ErrorBody {
     this.limitReached,
     this.place,
     this.reason,
+    this.shiftOverlap,
     this.stale,
     this.supportEnded,
     this.until,
@@ -51,6 +53,8 @@ class ErrorBody {
   final PlaceKind? place;
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
+  @JsonKey(includeIfNull: false)
+  final ShiftOverlap? shiftOverlap;
   @JsonKey(includeIfNull: false)
   final StaleChange? stale;
   @JsonKey(includeIfNull: false)

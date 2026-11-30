@@ -30,6 +30,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ClinicLimits } from '../entitlements/index.ts';
 import { MemberAccounts, type NewMemberLink } from '../identity/index.ts';
+import { archiveLeftSchedules } from '../scheduling/index.ts';
 import { recordGauges } from '../usage/index.ts';
 import { rename } from './member-corrections.ts';
 import { findMember, holdsOwnerRole, listMembers, memberDetail } from './members.read.ts';
@@ -172,6 +173,8 @@ export class TeamService {
         await tx.delete(roleAssignment).where(eq(roleAssignment.membershipId, row.id));
         await writeRoles(tx, scope.tenantId, row.id, roles);
         await audit(tx, scope, 'member.roles_changed', row.id, requestId);
+        // A doctor who leaves a branch: that schedule is archived (A-04 edge cases).
+        await archiveLeftSchedules(tx, scope, row.id, requestId, this.clock.now());
         // No role left, or only roles in archived branches: the member can work nowhere here;
         // their sessions here end (criterion 4), as archiving would have (security review N1).
         if (!live) await this.#endSessions(row, scope, requestId);
@@ -215,6 +218,7 @@ export class TeamService {
       await replaceLinks(tx, row.id);
       const changed = await setStatus(tx, row.id, 'deactivated');
       await audit(tx, scope, 'member.deactivated', row.id, requestId);
+      await archiveLeftSchedules(tx, scope, row.id, requestId, this.clock.now());
       await recordGauges(tx, this.clock.now());
       await this.#endSessions(row, scope, requestId);
       return this.#detail(tx, scope, changed);

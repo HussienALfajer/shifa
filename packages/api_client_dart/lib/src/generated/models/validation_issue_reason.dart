@@ -7,7 +7,21 @@ import 'package:json_annotation/json_annotation.dart';
 @JsonEnum()
 enum ValidationIssueReason {
   @JsonValue('time_zone')
-  timeZone('time_zone');
+  timeZone('time_zone'),
+  @JsonValue('overlap_same_day')
+  overlapSameDay('overlap_same_day'),
+  @JsonValue('end_before_start')
+  endBeforeStart('end_before_start'),
+  @JsonValue('after_midnight')
+  afterMidnight('after_midnight'),
+  @JsonValue('shorter_than_step')
+  shorterThanStep('shorter_than_step'),
+  @JsonValue('capacity_range')
+  capacityRange('capacity_range'),
+  @JsonValue('effective_date')
+  effectiveDate('effective_date'),
+  @JsonValue('range')
+  range('range');
 
   const ValidationIssueReason(this.json);
 

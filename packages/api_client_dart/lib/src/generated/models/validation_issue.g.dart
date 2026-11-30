@@ -40,4 +40,11 @@ const _$ValidationIssueCodeEnumMap = {
 
 const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.timeZone: 'time_zone',
+  ValidationIssueReason.overlapSameDay: 'overlap_same_day',
+  ValidationIssueReason.endBeforeStart: 'end_before_start',
+  ValidationIssueReason.afterMidnight: 'after_midnight',
+  ValidationIssueReason.shorterThanStep: 'shorter_than_step',
+  ValidationIssueReason.capacityRange: 'capacity_range',
+  ValidationIssueReason.effectiveDate: 'effective_date',
+  ValidationIssueReason.range: 'range',
 };

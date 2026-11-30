@@ -174,7 +174,13 @@ enum ErrorCode {
   @JsonValue('not_archived')
   notArchived('not_archived'),
   @JsonValue('order_changed')
-  orderChanged('order_changed');
+  orderChanged('order_changed'),
+  @JsonValue('shift_overlap')
+  shiftOverlap('shift_overlap'),
+  @JsonValue('exception_overlap')
+  exceptionOverlap('exception_overlap'),
+  @JsonValue('exception_past')
+  exceptionPast('exception_past');
 
   const ErrorCode(this.json);
 

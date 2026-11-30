@@ -4,6 +4,8 @@
 // Rows under "probe" come from the test-only ProbeModule (test/access/probe.ts); rows under
 // "test-only" from src/platform/test-support.ts, registered only when NODE_ENV=test.
 // 500 = the route fails on purpose (test-only routes only).
+// 404 = the route passes but hides the record from this caller (A-04-03: a doctor reaching
+// another doctor's week).
 
 import type { Role } from '../../src/access/roles.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
@@ -12,9 +14,10 @@ import {
   A03_PATIENT_SAMPLES,
   A04_SCHEDULING_SAMPLES,
 } from './route-matrix.samples.ts';
+import { A04_SCHEDULE_SAMPLES, type DoctorSchedule } from './route-matrix.schedules.ts';
 
 export type Caller = 'anonymous' | Role;
-export type Expected = 200 | 401 | 403 | 500;
+export type Expected = 200 | 401 | 403 | 404 | 500;
 export type MatrixRow = Readonly<Record<Caller, Expected>>;
 export type Matrix = Readonly<Record<string, MatrixRow>>;
 
@@ -124,6 +127,10 @@ export interface SampleContext {
   appointmentType(state?: 'active' | 'archived'): Promise<{ id: string; updatedAt: string }>;
   /** Removes every appointment type of the callers' clinic (the starter set needs none). */
   clearTypes(): Promise<void>;
+  /** A fresh doctor of the callers' clinic with a scheduled change in a fresh branch (A-04-03). */
+  doctorSchedule(): Promise<DoctorSchedule>;
+  /** A fresh leave of a fresh doctor of the callers' clinic, with its updatedAt (A-04-03). */
+  doctorLeave(): Promise<{ id: string; updatedAt: string }>;
 }
 
 export interface SampleRequest {
@@ -228,6 +235,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   ...A02_CONSOLE_SAMPLES,
   ...A03_PATIENT_SAMPLES,
   ...A04_SCHEDULING_SAMPLES,
+  ...A04_SCHEDULE_SAMPLES,
   'PUT /platform/flags/:key': () => ({
     url: '/platform/flags/test.flag_on',
     body: { mode: 'on', reason: 'سبب تجريبي للمصفوفة' },
