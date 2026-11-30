@@ -39,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Checkpoint 2 (settings) researched and drawn under ADR-0053 (2026-11-30): five boards, spec gaps 19–37 and improvements 22–36 drawn and tagged; next the owner reviews it one screen at a time, starting with «أوقات العمل»; then its contract rows. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Checkpoint 2 (settings) researched and drawn under ADR-0053 (2026-11-30): five boards, spec gaps 19–37 and improvements 22–36 drawn and tagged; the owner reviews it one screen at a time: «أوقات العمل» approved; next «الإجازات والاستثناءات»; then its contract rows. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -238,6 +238,9 @@ Five boards, each with tablet and phone wrappers and a state panel, on the propo
 | 35 | Each room's required-by types and today's count | `typeNames[]`, `todayCount` in the rooms list · none · rooms | ~60 | A-04-02, A-04-08 |
 | 36 | Zone and current time on each branch card | none (zone on the branch) · none · branches | ~20 | A-04-08 |
 Recommended against, not drawn: per-shift overbook caps (one per doctor × branch is enough; per shift doubles the form), recurring leave rules (RRULE; SCH-07 is Later), room colours (the type colour already fills the block).
+
+### Owner review, «أوقات العمل» (2026-11-30)
+Approved as drawn: spec gaps 19–23 and improvements 22–27 kept.
 
 ### Missing components (proposed for checkpoint 2)
 1. **SwatchPicker** «اختيار اللون»: a radio group of named palette swatches with a usage count (`.palPick` on `A04Types`); states default, checked, focus, disabled; on its own sheet once the owner keeps it.
