@@ -232,6 +232,9 @@ function Chart({ id }: { id: string }) {
               onArchive={() => {
                 setAsking('archive');
               }}
+              onMerge={() => {
+                void navigate({ to: '/patients/$id/merge', params: { id } });
+              }}
             />
           }
           readOnlyNote={
@@ -266,7 +269,7 @@ function Chart({ id }: { id: string }) {
             }
           />
         </div>
-        {allowed.readLog && <ReadsCard page={reads.data} loading={reads.isPending} />}
+        {allowed.readLog && <ReadsCard id={id} page={reads.data} loading={reads.isPending} />}
         {asking && (
           <StateQuestion
             chart={data}

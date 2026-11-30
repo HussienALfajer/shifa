@@ -52,6 +52,10 @@ export interface ShellPages {
   /** Clinic web only: «المرضى» and a chart, `/patients/$id` (A-03-09). */
   patients?: ComponentType;
   patient?: ComponentType;
+  /** Clinic web only, the owner's tools (A-03-10): merge, the full read log, the patient fields. */
+  patientMerge?: ComponentType;
+  patientReads?: ComponentType;
+  patientFields?: ComponentType;
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
@@ -219,6 +223,15 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   }
   if (app === 'clinic' && pages.patient) {
     children.push(route('/patients/$id', 'signed-in', pages.patient));
+  }
+  if (app === 'clinic' && pages.patientMerge) {
+    children.push(route('/patients/$id/merge', 'signed-in', pages.patientMerge));
+  }
+  if (app === 'clinic' && pages.patientReads) {
+    children.push(route('/patients/$id/reads', 'signed-in', pages.patientReads));
+  }
+  if (app === 'clinic' && pages.patientFields) {
+    children.push(route('/settings/patient-fields', 'signed-in', pages.patientFields));
   }
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));

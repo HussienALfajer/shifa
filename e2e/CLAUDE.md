@@ -4,12 +4,12 @@ Playwright journeys against the real backend (slice A-01-06): the built API on a
 
 ## Layout
 - `support/global-setup.ts` starts `scripts/backend.ts` with plain Node (Playwright's loader cannot start the API) and hands the URLs and the seed to the workers through their environment; closing the backend's stdin stops it all.
-- `scripts/backend.ts` — harness container under a DB test slot, `startApi()` from `apps/api/scripts/api-process.ts`, both previews, then `scripts/seed.ts` (seven super admins, five clinics with owners; synthetic, from `@shifa/testing`). Its one stdout line (READY) carries the URLs and the one-time tokens: keep stdout a pipe to the parent.
+- `scripts/backend.ts` — harness container under a DB test slot, `startApi()` from `apps/api/scripts/api-process.ts`, both previews, then `scripts/seed.ts` (seven super admins, six clinics with owners; synthetic, `@shifa/testing`). Its one stdout line (READY) carries the URLs and the one-time tokens: keep stdout a pipe to the parent.
 - `support/page.ts` — API calls as a `fetch` run in the page (same origin, the cookie lands in the browser's jar): `callInPage()`, `expectCall()` (a wrong status names the code, never the body); `expireSession()` is the only raw database access.
 - `support/screens.ts` — the entry-path steps as a person does them (setup link, enrolment, sign-in, challenge, `tabTo()`); `support/totp.ts` the journeys' own authenticator (waits for an unused 30 s step); `support/axe.ts` axe on a whole page (WCAG 2.2 A/AA and page-level rules).
 - `support/look.ts`: axe in light and dark; with `E2E_SHOTS` also screenshots, secrets masked. `tests/account-clinics.spec.ts` (A-01-10), `admin-clinic-tabs.spec.ts` (A-02-08), `admin-console.spec.ts` (A-02-09): 3rd, 5th, 6th super admin.
-- `tests/team-branches.spec.ts` (A-01-08): the fourth super admin's clinics; four journeys in order (add a member, an invitation, the header switcher, deactivation); pages looked at 1280, 768 and 390 px.
-- `tests/entry-path.spec.ts` (A-01-07): five journeys sharing browser contexts, in order: (5) the second seeded super admin enrols, then (1)–(4) build on it. `tests/keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each screen. `tests/smoke.spec.ts` (A-01-06): first super admin, first two clinics; `clinic-web-a03.spec.ts`: fifth.
+- `tests/team-branches.spec.ts` (A-01-08): the fourth super admin's clinics; four journeys in order; pages looked at 1280, 768 and 390 px.
+- `tests/entry-path.spec.ts` (A-01-07): five journeys sharing browser contexts, in order: (5) the second seeded super admin enrols, then (1)–(4) build on it. `tests/keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each screen. `tests/smoke.spec.ts` (A-01-06): first super admin, first two clinics; `clinic-web-a03.spec.ts`: fifth; `clinic-web-a03-owner.spec.ts` (A-03-10): sixth (multi-doctor).
 - Clinic web runs on `localhost`, admin web on `127.0.0.1`: cookies ignore ports, so two hosts keep two jars.
 
 ## Rules

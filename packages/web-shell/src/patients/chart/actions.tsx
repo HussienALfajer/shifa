@@ -1,6 +1,6 @@
 // The chart's actions (slice A-03-09; contract rows "Archive" and "Restore"; criteria 13, 23, 28):
-// «تعديل» when `allowed.edit`, the owner's «المزيد» (merge — its screen is A-03-10's — print later
-// with A-08, archive), and the questions before archiving or restoring, sent with the
+// «تعديل» when `allowed.edit`, the owner's «المزيد» (merge, opening its page from A-03-10; print
+// later with A-08; archive), and the questions before archiving or restoring, sent with the
 // `expectedUpdatedAt` the screen shows. A 409 `stale` reloads with who saved; `patient_archived`,
 // `patient_merged` or `patient_not_archived` reload too.
 import {
@@ -33,10 +33,13 @@ export function ChartActions({
   chart,
   onEdit,
   onArchive,
+  onMerge,
 }: {
   chart: PatientChart;
   onEdit: () => void;
   onArchive: () => void;
+  /** Opens the merge (A-03-10). */
+  onMerge: () => void;
 }) {
   const text = usePatientText();
   const phone = useIsPhone();
@@ -55,6 +58,7 @@ export function ChartActions({
           presentation={phone ? 'sheet' : 'popover'}
           onAction={(value) => {
             if (value === 'archive') onArchive();
+            if (value === 'merge') onMerge();
           }}
         >
           <MenuTrigger variant="ghost" icon="dots">
@@ -62,7 +66,7 @@ export function ChartActions({
           </MenuTrigger>
           <MenuContent title={text('chartActions')} closeLabel={text('close')}>
             {allowed.merge && (
-              <MenuItem value="merge" icon="users" disabled hint={text('mergeLater')}>
+              <MenuItem value="merge" icon="users">
                 {text('merge')}
               </MenuItem>
             )}

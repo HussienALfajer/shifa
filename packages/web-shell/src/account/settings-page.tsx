@@ -33,6 +33,7 @@ import type { Note } from './account-page.tsx';
 import { AppFrame } from './app-frame.tsx';
 import { isOwner, settingsKey, useClinicSettings, useSignedIn } from './data.ts';
 import { LoadFailed } from './load-failed.tsx';
+import { PatientsSettings } from './patients-settings.tsx';
 import { SubscriptionCard } from './subscription-card.tsx';
 
 type Minutes = 15 | 30 | 60;
@@ -211,6 +212,7 @@ export function SettingsPage() {
         <SubscriptionCard tenantId={session.tenantId} />
       </div>
       <OwnerSupportLog session={session} />
+      <PatientsSettings tenantId={session.tenantId} />
       <SettingsBranchesCard
         tenantId={session.tenantId}
         userId={session.userId}
