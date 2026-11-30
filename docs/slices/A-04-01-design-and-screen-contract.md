@@ -39,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Checkpoint 2 (settings) researched and drawn under ADR-0053 (2026-11-30): five boards, spec gaps 19–37 and improvements 22–36 drawn and tagged; the owner reviews it one screen at a time: «أوقات العمل», «الإجازات والاستثناءات», «أنواع المواعيد» and «الغرف والكراسي» approved; next the branch time zone; then its contract rows. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
+Checkpoint 1 approved as a whole (2026-11-30). Checkpoint 2 (settings) researched and drawn under ADR-0053, reviewed one screen at a time and **approved as a whole (2026-11-30)**: spec gaps 19–37 and improvements 22–36 kept, the SwatchPicker and WeekStrip sheets drawn and mounted, the settings rows written in the contract. Next: checkpoint 3: the spec amendments for both checkpoints (gaps 1–37, improvements 1–36) and the re-plan of A-04-02 to A-04-08 with `/slice-plan`, the final slice count shown to the owner.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -251,13 +251,17 @@ Approved as drawn: spec gaps 29–32 and improvements 31–34 kept, with the Swa
 ### Owner review, «الغرف والكراسي» (2026-11-30)
 Approved as drawn: spec gaps 33–35 and improvement 35 kept.
 
+### Owner review, the branch time zone (2026-11-30)
+Approved as drawn: spec gaps 36–37 and improvement 36 kept. **Checkpoint 2 approved as a whole (2026-11-30).**
+
 ### Missing components (proposed for checkpoint 2)
-1. **SwatchPicker** «اختيار اللون»: a radio group of named palette swatches with a usage count (`.palPick` on `A04Types`); states default, checked, focus, disabled; on its own sheet once the owner keeps it.
-2. **WeekStrip** «الأسبوع في لمحة»: seven lanes on a time axis with slot, queue, other-branch and conflict segments (`.hrStrip` on `A04Hours`); its sheet once kept.
+1. **SwatchPicker** «اختيار اللون» (sheet `A04SheetSwatchPicker`, source `A04SwatchPicker`, mounted on `A04Types`): a radio group of the eight named palette swatches with a usage count; states none chosen, chosen, keyboard focus, disabled (read only); light and dark, Arabic RTL and English LTR, comfortable and compact, a 358 px width (two columns). Kept with «أنواع المواعيد».
+2. **WeekStrip** «الأسبوع في لمحة» (sheet `A04SheetWeekStrip`, source `A04WeekStrip`, mounted on `A04Hours`): seven lanes, Saturday first, on the branch's hours (08–24), with slot, queue, other-branch (hatched, read only) and conflict segments, a legend and the week's days and hours; states a week, a conflict, no other branch (a temporary week), empty, loading; light and dark, RTL and LTR, both densities, 358 px (a tick every 4 hours). Kept with «أوقات العمل» (improvement 22).
 - Not new components: the shift row (TimeInput, SegmentedControl, NumberInput, IconButton in a styled row), the type card (a Card layout with the CalendarGrid block), the forms (Drawer «wide» as in checkpoint 1).
 
 ## Evidence
-- Checkpoint 2 renders (2026-11-30): five boards, 63 states × light and dark × three sizes = 378 renders, 0 page errors, 0 unfilled values, nothing wider than its window; 0 unknown tokens and no literal colour outside the booking palette block.
+- Checkpoint 2 renders (2026-11-30): five boards, 63 states × light and dark × three sizes = 378 renders, 0 page errors, 0 unfilled values, nothing wider than its window, rerun after mounting the two components; both sheets rendered with 0 page errors; 0 unknown tokens and no literal colour outside the booking palette block.
+- Contract: the settings rows (checkpoint 2) written in `docs/specs/scheduling/A-04-screen-contract.md` (2026-11-30).
 - Checkpoint 1 renders (2026-11-30): five A-04 boards, 57 states × light and dark × three sizes = 342 renders in Chromium with a local copy of the canvas runtime, 0 page errors, 0 unfilled values, nothing wider than its window; both sheets rendered with 0 page errors.
 - Token and component check (2026-11-30): 0 literal colours, 0 unknown tokens on the five boards (all sizes), both components, both sheets and `a04/a04.css`.
 - Owner approval per checkpoint: —
