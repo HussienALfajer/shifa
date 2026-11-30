@@ -159,6 +159,8 @@ export function CalendarGridColumn({
           b.extra === true && cn('border-2 border-dashed', HUE_STRONG_BORDER[hue]),
           minutes < 45 && 'flex-row items-center gap-2 py-0',
           minutes >= 45 && minutes < 60 && 'gap-0',
+          // A tall block's lines keep their height and the block clips them, as drawn.
+          !short && '*:shrink-0',
           FOCUS,
         )}
       >
@@ -182,7 +184,7 @@ export function CalendarGridColumn({
         >
           {` ${b.title}`}
         </span>
-        {b.sub !== undefined && !short && (
+        {b.sub !== undefined && minutes >= 60 && (
           <span aria-hidden="true" data-sub={b.sub} className="truncate before:content-sub" />
         )}
         {b.extra === true && <span className="sr-only">{` ${words.extra}`}</span>}
