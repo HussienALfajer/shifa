@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» and «مواعيد تحتاج نقلاً» approved; next the chart card «المواعيد». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card decided and published; awaiting the owner's approval of checkpoint 1 as a whole, then checkpoint 2 (settings). Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -163,6 +163,21 @@ Owner's decisions (2026-11-30), drawn and published, screen approved:
 | 18 | «إبلاغ عبر واتساب» per row and after a move | none (as improvement 14) · none · needs moving | ~80 | A-04-07 |
 | 19 | «نقل إلى أقرب وقت» per row | `nearest` (start, room) per item, from the free-time function · none · needs moving | ~150 | A-04-04, A-04-05, A-04-07 |
 | 20 | «اتصال» per row on tablet and phone | none · none · needs moving | ~20 | A-04-07 |
+
+### Owner review, the chart card «المواعيد» (2026-11-30)
+Research: a chart holds the patient's appointments at the Syrian competitors [RN-11 §1]; the next visit from a treatment plan is A-07 [RN-07]; a per-patient no-show count belongs with no-shows in A-05 [RN-06 §4].
+
+Owner's decisions (2026-11-30), drawn and published:
+- Spec gap 16: the past count leaves cancelled ones out and names them apart («5 مواعيد سابقة · 2 ملغاة»).
+- Spec gap 17 (state `doctor`): a doctor sees their own appointments in full and a colleague's by date and doctor name only (no type, no note, not openable, Badge «طبيب آخر»), so OD-155 holds while the doctor knows a visit is near.
+- Spec gap 18 (state `branchScoped`): a member scoped to one branch sees an appointment in another branch read-only, the branch named on the row.
+- Improvement 21 (state `history`): «كل المواعيد» under the card opens a panel with every appointment of the patient, newest first, paged, with status, «مضى», doctor and type, and the cancel reason.
+- A no-show count on the card: deferred to A-05 (it needs the «لم يحضر» state).
+- Found while checking: the full list first used the DataTable, whose status and reason columns fell off the 550 px panel; changed to two-line RecordList rows, every field visible. Re-checked: 9 states × light and dark × three sizes = 54 renders, 0 errors.
+
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 21 | «كل المواعيد»: the patient's full appointment history, paged | `GET /patients/:id/appointments/history?page=` · none · chart card panel | ~200 | A-04-05, A-04-07 |
 
 ### Component changes (proposed)
 1. **RecordList: visit-queue tones in a row's badges.** The screens show appointment statuses with the Badge's locked visit-queue tones (`queue-booked`, `queue-confirmed`, `queue-cancelled`) inside RecordList rows (the chart card); the bundle renders them, but `RecordListItem` types its badge tone without them. Widen the type and add the case to its sheet and stories. Estimate ~40 lines in A-04-06.
