@@ -111,6 +111,13 @@ export const CLINIC_ROWS: Matrix = {
   'POST /scheduling/appointment-types/:id/preview': ownerOnly,
   'GET /scheduling/rooms/:id/archive-preview': ownerOnly,
   'POST /branches/:id/time-zone-preview': ownerOnly,
+  // A-04-05 part 3: the calendar and the chart's appointments (appointments.view: every clinic
+  // role; a doctor reads their own column, another doctor's week: 404)
+  'GET /scheduling/calendar/day': clinicMember,
+  'GET /scheduling/calendar/week': { ...clinicMember, doctor: 404 },
+  'GET /scheduling/calendar/month': clinicMember,
+  'GET /patients/:id/appointments': clinicMember,
+  'GET /patients/:id/appointments/history': clinicMember,
   'POST /appointments/:id/confirm': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/cancel': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/reschedule': { ...patientManagers, doctor: 404 },

@@ -154,6 +154,25 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /scheduling/rooms/:id/archive-preview': async (ctx) => ({
     url: `/scheduling/rooms/${(await ctx.room()).id}/archive-preview`,
   }),
+  // A-04-05 part 3: the calendar of the booking branch and a chart's appointments
+  'GET /scheduling/calendar/day': async (ctx) => ({
+    url: `/scheduling/calendar/day?branchId=${(await readDoctor(ctx)).branchId}&date=2099-01-05`,
+  }),
+  'GET /scheduling/calendar/week': async (ctx) => {
+    const d = await readDoctor(ctx);
+    return {
+      url: `/scheduling/calendar/week?branchId=${d.branchId}&doctorId=${d.memberId}&from=2099-01-03`,
+    };
+  },
+  'GET /scheduling/calendar/month': async (ctx) => ({
+    url: `/scheduling/calendar/month?branchId=${(await readDoctor(ctx)).branchId}&month=2099-01`,
+  }),
+  'GET /patients/:id/appointments': async (ctx) => ({
+    url: `/patients/${(await ctx.chart()).id}/appointments`,
+  }),
+  'GET /patients/:id/appointments/history': async (ctx) => ({
+    url: `/patients/${(await ctx.chart()).id}/appointments/history?page=1`,
+  }),
   'POST /branches/:id/time-zone-preview': async (ctx) => ({
     url: `/branches/${await ctx.branchId()}/time-zone-preview`,
     body: { timeZone: 'Europe/Berlin' },

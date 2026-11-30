@@ -19,6 +19,7 @@ export {
   type MovingScope,
   type TypeUse,
 } from './bookings-port.ts';
+export { activeRooms, branchClosures, branchDoctors } from './calendar-facts.ts';
 export { shiftsOf } from './day-plan.ts';
 export {
   type DoctorMovingFacts,

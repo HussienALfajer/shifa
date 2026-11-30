@@ -154,6 +154,24 @@ beforeAll(async () => {
     updatedBy: ANY_ID,
   });
   samples.set('GET /appointments/:id', `/appointments/${appointmentId}`);
+  // A-04-05 part 3: the calendar and the chart's appointments (reads).
+  samples.set(
+    'GET /scheduling/calendar/day',
+    `/scheduling/calendar/day?branchId=${branchId}&date=2099-01-05`,
+  );
+  samples.set(
+    'GET /scheduling/calendar/week',
+    `/scheduling/calendar/week?branchId=${branchId}&doctorId=${doctorId}&from=2099-01-03`,
+  );
+  samples.set(
+    'GET /scheduling/calendar/month',
+    `/scheduling/calendar/month?branchId=${branchId}&month=2099-01`,
+  );
+  samples.set('GET /patients/:id/appointments', `/patients/${chartId}/appointments`);
+  samples.set(
+    'GET /patients/:id/appointments/history',
+    `/patients/${chartId}/appointments/history?page=1`,
+  );
   // A-03-08: the merge preview of two of the clinic's charts (a read; its rows via recordRead).
   const second = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c2',

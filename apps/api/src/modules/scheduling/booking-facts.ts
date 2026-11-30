@@ -34,9 +34,9 @@ export async function bookingBranch(
 export async function appointmentBranch(
   tx: Tx,
   branchId: string,
-): Promise<{ timeZone: string; phone: string | null } | null> {
+): Promise<{ name: string; timeZone: string; phone: string | null } | null> {
   const row = await findBranchRow(tx, branchId);
-  return row ? { timeZone: row.timeZone, phone: row.phone } : null;
+  return row ? { name: row.name, timeZone: row.timeZone, phone: row.phone } : null;
 }
 
 export interface BookingType {

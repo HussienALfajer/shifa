@@ -8,11 +8,14 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import { BOOKINGS_PORT } from '../scheduling/index.ts';
 import { AppointmentsController, FreeTimeController } from './appointments.controller.ts';
 import { BookingService } from './booking.service.ts';
+import { CalendarController, PatientAppointmentsController } from './calendar.controller.ts';
+import { CalendarService } from './calendar.service.ts';
 import { FreeTimeService } from './free-time.service.ts';
 import { LifecycleService } from './lifecycle.service.ts';
 import { MovingService } from './moving.service.ts';
 import { NeedsMovingController } from './needs-moving.controller.ts';
 import { NeedsMovingService } from './needs-moving.service.ts';
+import { PatientAppointmentsService } from './patient-appointments.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
 
@@ -24,8 +27,16 @@ export class AppointmentsModule {
       module: AppointmentsModule,
       global: true,
       imports: [identity],
-      controllers: [FreeTimeController, AppointmentsController, NeedsMovingController],
+      controllers: [
+        FreeTimeController,
+        AppointmentsController,
+        NeedsMovingController,
+        CalendarController,
+        PatientAppointmentsController,
+      ],
       providers: [
+        CalendarService,
+        PatientAppointmentsService,
         FreeTimeService,
         BookingService,
         LifecycleService,

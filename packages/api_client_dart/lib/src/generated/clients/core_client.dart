@@ -20,6 +20,10 @@ import '../models/area.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
+import '../models/calendar_day.dart';
+import '../models/calendar_group_by.dart';
+import '../models/calendar_month.dart';
+import '../models/calendar_week.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
 import '../models/change_password_request.dart';
@@ -81,6 +85,8 @@ import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
+import '../models/patient_appointments_card.dart';
+import '../models/patient_appointments_history.dart';
 import '../models/patient_chart.dart';
 import '../models/patient_count.dart';
 import '../models/patient_doctors.dart';
@@ -482,6 +488,19 @@ abstract class CoreClient {
     @Body() required UpdatePatientRequest body,
   });
 
+  /// The chart’s appointments card (writes no chart read)
+  @GET('/patients/{id}/appointments')
+  Future<PatientAppointmentsCard> patientsAppointments({
+    @Path('id') required String id,
+  });
+
+  /// Every appointment of the chart, newest first, 25 a page
+  @GET('/patients/{id}/appointments/history')
+  Future<PatientAppointmentsHistory> patientsAppointmentsHistory({
+    @Path('id') required String id,
+    @Query('page') int? page = 1,
+  });
+
   /// Archive a chart (never deleted)
   @POST('/patients/{id}/archive')
   Future<PatientChart> patientsArchive({
@@ -774,6 +793,32 @@ abstract class CoreClient {
   Future<AppointmentType> schedulingTypesRestore({
     @Path('id') required String id,
     @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// The branch’s day by doctor or by room, everything the calendar draws
+  @GET('/scheduling/calendar/day')
+  Future<CalendarDay> schedulingCalendarDay({
+    @Query('branchId') required String branchId,
+    @Query('date') String? date,
+    @Query('doctorId') String? doctorId,
+    @Query('groupBy') CalendarGroupBy? groupBy,
+    @Query('includePhone') String? includePhone,
+  });
+
+  /// The branch’s month: counts, leave, closures, days off and queue fill
+  @GET('/scheduling/calendar/month')
+  Future<CalendarMonth> schedulingCalendarMonth({
+    @Query('branchId') required String branchId,
+    @Query('month') required String month,
+    @Query('doctorId') String? doctorId,
+  });
+
+  /// One doctor’s week in a branch
+  @GET('/scheduling/calendar/week')
+  Future<CalendarWeek> schedulingCalendarWeek({
+    @Query('branchId') required String branchId,
+    @Query('doctorId') required String doctorId,
+    @Query('from') required String from,
   });
 
   /// The doctors the booking form offers in a branch

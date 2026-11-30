@@ -3,6 +3,7 @@ export * from './announcements.ts';
 export * from './appointment-lifecycle.ts';
 export * from './appointments.ts';
 export * from './branches.ts';
+export * from './calendar.ts';
 export * from './capabilities.ts';
 export * from './define.ts';
 export * from './entitlements.ts';

@@ -1,0 +1,55 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'appointment_doctor.dart';
+import 'appointment_queue.dart';
+import 'appointment_room.dart';
+import 'appointment_source.dart';
+import 'appointment_status.dart';
+import 'appointment_type_ref.dart';
+import 'calendar_patient.dart';
+
+part 'calendar_card.g.dart';
+
+@JsonSerializable()
+class CalendarCard {
+  const CalendarCard({
+    required this.branchId,
+    required this.doctor,
+    required this.end,
+    required this.id,
+    required this.overbooked,
+    required this.patient,
+    required this.queue,
+    required this.room,
+    required this.source,
+    required this.start,
+    required this.status,
+    required this.type,
+    required this.updatedAt,
+  });
+
+  factory CalendarCard.fromJson(Map<String, Object?> json) =>
+      _$CalendarCardFromJson(json);
+
+  final String branchId;
+  final AppointmentDoctor doctor;
+  final DateTime end;
+  final String id;
+  final bool overbooked;
+  final CalendarPatient patient;
+  @JsonKey(includeIfNull: true)
+  final AppointmentQueue? queue;
+  @JsonKey(includeIfNull: true)
+  final AppointmentRoom? room;
+  final AppointmentSource source;
+  final DateTime start;
+  final AppointmentStatus status;
+  final AppointmentTypeRef type;
+  final DateTime updatedAt;
+
+  Map<String, Object?> toJson() => _$CalendarCardToJson(this);
+}

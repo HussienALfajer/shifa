@@ -2708,6 +2708,89 @@
       }
     },
     {
+      "name": "a day of the branch with a slot and a queue",
+      "schema": "CalendarDay",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "date": "2026-12-09",
+        "today": false,
+        "scope": "all",
+        "doctors": [
+          {
+            "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+            "name": "د. سامر",
+            "specialty": null,
+            "shifts": [
+              {
+                "start": "09:00",
+                "end": "13:00",
+                "mode": "slot",
+                "stepMinutes": 15,
+                "capacity": null,
+                "source": "week"
+              },
+              {
+                "start": "17:00",
+                "end": "21:00",
+                "mode": "queue",
+                "stepMinutes": null,
+                "capacity": 30,
+                "source": "week"
+              }
+            ],
+            "blocked": [{ "start": "11:00", "end": "12:00", "kind": "leave", "reason": null }],
+            "appointments": [],
+            "queues": [
+              {
+                "start": "17:00",
+                "end": "21:00",
+                "capacity": 30,
+                "taken": 1,
+                "numbers": [
+                  {
+                    "number": 1,
+                    "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+                    "patientName": "ريم أحمد",
+                    "overbooked": false,
+                    "expectedAt": "2026-12-09T14:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "rooms": [],
+        "closure": null,
+        "needsMovingCount": 2,
+        "hasAnySchedule": true
+      }
+    },
+    {
+      "name": "a chart's appointments card with a colleague's row",
+      "schema": "PatientAppointmentsCard",
+      "body": {
+        "upcoming": [
+          {
+            "start": "2026-12-09T07:00:00.000Z",
+            "doctorName": "د. هالة",
+            "restricted": true,
+            "readOnly": false,
+            "branchName": null,
+            "cancelReason": null,
+            "past": false,
+            "appointment": null
+          }
+        ],
+        "pastCount": 5,
+        "cancelledCount": 2,
+        "lastPast": { "start": "2026-11-20T07:00:00.000Z", "doctorName": "د. سامر" },
+        "lastTypeIdByDoctor": {
+          "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4"
+        },
+        "allowed": { "book": true }
+      }
+    },
+    {
       "name": "a zone change that moves the hours",
       "schema": "TimeZonePreview",
       "body": { "offsetDiffers": true, "futureCount": 12, "outsideHoursCount": 3 }
