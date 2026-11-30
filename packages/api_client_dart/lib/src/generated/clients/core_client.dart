@@ -11,6 +11,7 @@ import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
 import '../models/appointment_card.dart';
+import '../models/appointment_detail.dart';
 import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/archive_branch_preview.dart';
@@ -18,6 +19,7 @@ import '../models/area.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
+import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
 import '../models/change_password_request.dart';
 import '../models/chart_read_page.dart';
@@ -34,6 +36,7 @@ import '../models/clinic_settings.dart';
 import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
+import '../models/confirm_appointment_request.dart';
 import '../models/create_announcement_request.dart';
 import '../models/create_appointment_request.dart';
 import '../models/create_appointment_type_request.dart';
@@ -95,6 +98,7 @@ import '../models/platform_support_grants.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/reschedule_appointment_request.dart';
 import '../models/resolved_shift_list.dart';
 import '../models/room.dart';
 import '../models/room_list.dart';
@@ -148,6 +152,33 @@ abstract class CoreClient {
   @POST('/appointments')
   Future<AppointmentCard> appointmentsCreate({
     @Body() required CreateAppointmentRequest body,
+  });
+
+  /// An appointment with its history and what this member may do
+  @GET('/appointments/{id}')
+  Future<AppointmentDetail> appointmentsDetail({
+    @Path('id') required String id,
+  });
+
+  /// Cancel an appointment with a reason; its time (or queue place) is free at once
+  @POST('/appointments/{id}/cancel')
+  Future<AppointmentDetail> appointmentsCancel({
+    @Path('id') required String id,
+    @Body() required CancelAppointmentRequest body,
+  });
+
+  /// Confirm an appointment with the channel the patient confirmed on
+  @POST('/appointments/{id}/confirm')
+  Future<AppointmentDetail> appointmentsConfirm({
+    @Path('id') required String id,
+    @Body() required ConfirmAppointmentRequest body,
+  });
+
+  /// Move an appointment (same id) to another time, queue shift, doctor or type
+  @POST('/appointments/{id}/reschedule')
+  Future<AppointmentDetail> appointmentsReschedule({
+    @Path('id') required String id,
+    @Body() required RescheduleAppointmentRequest body,
   });
 
   /// Whether TOTP is enrolled, since when, and recovery codes left

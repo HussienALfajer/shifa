@@ -6,6 +6,7 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import { AppointmentsController, FreeTimeController } from './appointments.controller.ts';
 import { BookingService } from './booking.service.ts';
 import { FreeTimeService } from './free-time.service.ts';
+import { LifecycleService } from './lifecycle.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
 
@@ -17,7 +18,7 @@ export class AppointmentsModule {
       module: AppointmentsModule,
       imports: [identity],
       controllers: [FreeTimeController, AppointmentsController],
-      providers: [FreeTimeService, BookingService],
+      providers: [FreeTimeService, BookingService, LifecycleService],
     };
   }
 }

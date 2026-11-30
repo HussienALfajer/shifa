@@ -63,8 +63,27 @@ Estimated hand-written lines: ~8,300 (part 1 ~2,600, part 2 ~3,100, part 3 ~2,60
 - Re-estimated (2026-11-30): ~8,300 lines (+~2,100: the counts moved from A-04-02 and A-04-03 and the review's additions ~200, five preview routes ~500, month route ~250, room grouping ~150, needs-moving filters, counts and nearest ~250, chart card rules and history ~300, confirmation channel, `appointment_past` and queue moves ~250, `clinicPhone` and `lastTypeIdByDoctor` ~100, more tests ~100); part 1 ~4,400, part 2 ~3,900. Above the budget by the owner's choice (eight slices kept, 2026-11-30).
 - **Where the plan above differs from the contract, the contract wins** (reviewer, 2026-11-30): causes `doctor_leave`, `branch_closure`, `hours_changed`, `room_archived`, `type_limits`, `doctor_left_branch` (an archived type moves nothing, criterion 24: no `type_archived` cause, and the test for it is dropped); routes `/scheduling/needs-moving` and `/scheduling/calendar/day|week|month`; nearest first (criterion 36); another doctor's `doctorId` for a doctor answers 404 `not_found`; no hidden-chart shape is needed (a doctor sees only their own calendar, and booking makes them a treating doctor, A-03 criterion 10). Added by the review: `includePhone` on the day route (with `appointments.manage`), `patient.contactPhone` and `clinicPhone` in the needs-moving answer, `fromQueueNumber` and `queueNumber` in `history[]`, 409 `appointment_past` on reschedule; and, moved here from A-04-02 and A-04-03, every count that reads appointments: `usedCount`, `lastUsedAt`, `futureCount`, `todayCount`, `affectedCount`, `movedToNeedsMoving`, `returnedFromNeedsMoving`.
 
+## Built (2026-11-30)
+### Part 1 — the lifecycle
+- **Contracts** `packages/contracts/src/appointment-lifecycle.ts`: `ConfirmChannel`, `CancelReason`, `AppointmentAction`, `AppointmentHistoryEntry`, `AppointmentAllowed`, `AppointmentDetailPatient`, `AppointmentDetail` (the card with `note`, the chart's `sex`, `birthDate`, `contactPhone`, `cancelReason`, `cancelledByName`, `cancelledAt`, `history[]` newest first, `allowed`, `clinicPhone`), `ConfirmAppointmentRequest` and `CancelAppointmentRequest` (closed bodies: no free text), `RescheduleAppointmentRequest`; routes `GET /appointments/:id`, `POST /appointments/:id/confirm|cancel|reschedule`. Error codes `appointment_cancelled`, `appointment_past` with their Arabic messages.
+- **Database** `20261130221908_a04_lifecycle` (expand): `appointment.cancel_reason` (CHECK: the four keys, set with `cancelled_by` and `cancelled_at` exactly when cancelled), `cancelled_by`, `cancelled_at`, `confirmed_channel` (CHECK: set when confirmed); `appointment_event_kind_check` with `rescheduled`, `confirmed`, `cancelled`, `moved_chart`; partial indexes of active appointments by `(tenant_id, branch_id, starts_at)` and `(tenant_id, type_id, starts_at)` (the doctor's and room's already exist). Rollback: drop the two indexes and the two checks, restore the kind check, drop the four columns. No new table.
+- **API**: `lifecycle.ts` (the one table of allowed moves, `allowed` and the 409s; A-05 extends it), `lifecycle-store.ts` (row lock, stale check naming who and when, one change with its history and audit rows, the detail), `lifecycle.service.ts`, `placement.ts` (the slot and queue placement shared by booking and reschedule; the moved row does not count against itself), `db-errors.ts` (the database errors and the deadlock retry, shared). The merge step writes a `moved_chart` history line by the merging user (backlog A-04-04 L4). `appointments.view` added (every clinic role; a doctor reads only their own, decided in the handler; PLT-46).
+- **OD-161**: a queue's places are its active, not overbooked bookings; the counter row still gives the next number (never reused). Free time's `taken` counts places, `nextNumber` follows the counter; a number's expected time is that of its place (active bookings before it + 1).
+
+### Contract changes forced during the build (reported to the owner)
+1. The three changes answer `AppointmentDetail` (a superset of the card the contract names), so the drawer redraws from the answer, history included.
+2. Confirming a confirmed appointment answers 409 `conflict`.
+3. A confirmed appointment whose time has passed may only be cancelled too (the contract names booked ones; A-05 adds arrival).
+4. A queue booking has passed when its shift occurrence has ended (a slot at its start).
+5. The detail of an appointment in another branch is readable by every non-doctor role (read only, `allowed` all false), as the chart card's `readOnly` rows (criterion 38) need.
+
+## Locked test changes
+- `lifecycle.test.ts` (setup): `beforeAll` lifts `limits.practitioners` (the file adds more than the plan's 10 doctors); no assertion changed.
+- `lifecycle-access.test.ts` (setup): the passed appointment is moved three days back as the superuser (`intoThePast`) instead of moving the clock three days, which ended every session (401); the assertions are unchanged.
+- `lifecycle-more.test.ts` (setup): the race runs four rounds (09:00–12:00), not five: 13:00 is outside the 09:00–13:00 shift, so the booking was refused for the wrong reason.
+
 ## Stopped at
-Not started.
+Part 1 built and green locally; checkpoint 1 verify running.
 
 ## Evidence
 - `verify` (full): —

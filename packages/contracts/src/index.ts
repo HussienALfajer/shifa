@@ -1,5 +1,6 @@
 // Public surface of @shifa/contracts: named Zod schemas and route contracts (ADR-0013).
 export * from './announcements.ts';
+export * from './appointment-lifecycle.ts';
 export * from './appointments.ts';
 export * from './branches.ts';
 export * from './capabilities.ts';
@@ -12,6 +13,7 @@ export * from './health.ts';
 export * from './identity.ts';
 export { anonymousSchemas, schemaId, unnamedSchemaExports } from './lint.ts';
 export * from './name-key.ts';
+export * from './needs-moving.ts';
 export * from './onboarding.ts';
 export * from './patient-fields.ts';
 export * from './patient-links.ts';

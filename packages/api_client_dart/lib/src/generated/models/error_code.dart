@@ -190,7 +190,11 @@ enum ErrorCode {
   @JsonValue('overbook_limit')
   overbookLimit('overbook_limit'),
   @JsonValue('appointment_id_taken')
-  appointmentIdTaken('appointment_id_taken');
+  appointmentIdTaken('appointment_id_taken'),
+  @JsonValue('appointment_cancelled')
+  appointmentCancelled('appointment_cancelled'),
+  @JsonValue('appointment_past')
+  appointmentPast('appointment_past');
 
   const ErrorCode(this.json);
 

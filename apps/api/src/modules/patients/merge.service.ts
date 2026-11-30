@@ -135,7 +135,12 @@ export class PatientMergeService {
         .map((d) => d.memberId)
         .filter((id) => !keptDoctors.has(id))
         .sort();
-      await runMergeSteps(tx, { tenantId: scope.tenantId, keepId: keep.id, otherId: other.id });
+      await runMergeSteps(tx, {
+        tenantId: scope.tenantId,
+        keepId: keep.id,
+        otherId: other.id,
+        actorId: scope.userId,
+      });
       // A previous number is unique in the clinic. When the kept chart takes the other's, the two
       // swap while both are active, so the number left behind stays on the merged row and keeps
       // leading to the kept chart in search (review N1).

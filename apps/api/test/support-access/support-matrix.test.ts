@@ -6,7 +6,8 @@
 // `POST /auth/support/end`; public routes act as nobody and are left out. Then a write forced past
 // the guard (a GET that writes) fails on the READ ONLY transaction.
 import { Controller, Get, Inject } from '@nestjs/common';
-import { branch } from '@shifa/db';
+import { appointment, branch, patient } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   CurrentScope,
@@ -117,6 +118,27 @@ beforeAll(async () => {
   samples.set('GET /patients/:id', `/patients/${chartId}`);
   // A-03-07: the chart's read log, as the owner reads it.
   samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
+  // A-04-05: an appointment's detail (a read); written as the superuser (the invited doctor has
+  // no week to book on).
+  const db = superuserDb(workerDatabaseName());
+  const [owned] = await db.select({ tenantId: patient.tenantId }).from(patient);
+  const appointmentId = '00000000-0000-4000-8000-0000000000a1';
+  await db.insert(appointment).values({
+    tenantId: owned?.tenantId ?? ANY_ID,
+    id: appointmentId,
+    patientId: chartId,
+    memberId: doctorId,
+    branchId,
+    typeId,
+    startsAt: new Date('2099-01-05T07:00:00.000Z'),
+    endsAt: new Date('2099-01-05T07:20:00.000Z'),
+    bufferUntil: new Date('2099-01-05T07:20:00.000Z'),
+    source: 'phone',
+    createHash: 's'.repeat(64),
+    createdBy: ANY_ID,
+    updatedBy: ANY_ID,
+  });
+  samples.set('GET /appointments/:id', `/appointments/${appointmentId}`);
   // A-03-08: the merge preview of two of the clinic's charts (a read; its rows via recordRead).
   const second = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c2',

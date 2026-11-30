@@ -94,6 +94,8 @@ final _decoders = <String, Object Function(_Json)>{
   // A-04-04: a booking's card and a doctor's free time.
   'AppointmentCard': (json) => AppointmentCard.fromJson(json).toJson(),
   'FreeTime': (json) => FreeTime.fromJson(json).toJson(),
+  // A-04-05: an appointment's detail with its history.
+  'AppointmentDetail': (json) => AppointmentDetail.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

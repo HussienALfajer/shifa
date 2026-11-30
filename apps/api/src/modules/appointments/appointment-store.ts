@@ -58,12 +58,17 @@ export async function doctorBusy(tx: Tx, memberId: string, from: Date, to: Date)
   return rows;
 }
 
-/** Each room's busy ranges meeting [from, to). */
+/** Leaves the appointment being moved out (its own range, place or overbooking). */
+const notThe = (moving: string | null | undefined) =>
+  moving ? ne(appointment.id, moving) : undefined;
+
+/** Each room's busy ranges meeting [from, to), the moved appointment's left out. */
 export async function roomBusy(
   tx: Tx,
   roomIds: readonly string[],
   from: Date,
   to: Date,
+  moving: string | null = null,
 ): Promise<Map<string, Busy[]>> {
   const busy = new Map<string, Busy[]>();
   if (roomIds.length === 0) return busy;
@@ -78,6 +83,7 @@ export async function roomBusy(
       and(
         inArray(appointment.roomId, [...roomIds]),
         holdsTime,
+        notThe(moving),
         lt(appointment.startsAt, to),
         gt(appointment.bufferUntil, from),
       ),
@@ -107,6 +113,7 @@ export async function overbookedIn(
   memberId: string,
   branchId: string,
   shift: Occurrence,
+  moving: string | null = null,
 ): Promise<number> {
   const where =
     shift.mode === 'queue'
@@ -128,10 +135,72 @@ export async function overbookedIn(
         eq(appointment.branchId, branchId),
         eq(appointment.overbooked, true),
         ne(appointment.status, 'cancelled'),
+        notThe(moving),
         where,
       ),
     );
   return row?.n ?? 0;
+}
+
+/**
+ * Places taken in a queue occurrence (OD-161): its active, not overbooked bookings, the moved one
+ * left out. A cancelled booking frees its place; its number is never given again.
+ */
+export async function activeInQueue(
+  tx: Tx,
+  memberId: string,
+  branchId: string,
+  date: string,
+  startMinute: number,
+  moving: string | null = null,
+): Promise<number> {
+  const [row] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(appointment)
+    .where(
+      and(
+        eq(appointment.memberId, memberId),
+        eq(appointment.branchId, branchId),
+        eq(appointment.queueDate, date),
+        eq(appointment.queueShiftStart, startMinute),
+        eq(appointment.overbooked, false),
+        ne(appointment.status, 'cancelled'),
+        notThe(moving),
+      ),
+    );
+  return row?.n ?? 0;
+}
+
+/** Places taken in each queue occurrence of the doctor in the branch on `dates` (OD-161). */
+export async function activeByOccurrence(
+  tx: Tx,
+  memberId: string,
+  branchId: string,
+  dates: readonly string[],
+): Promise<Map<string, number>> {
+  if (dates.length === 0) return new Map();
+  const rows = await tx
+    .select({
+      date: appointment.queueDate,
+      start: appointment.queueShiftStart,
+      n: sql<number>`count(*)::int`,
+    })
+    .from(appointment)
+    .where(
+      and(
+        eq(appointment.memberId, memberId),
+        eq(appointment.branchId, branchId),
+        inArray(appointment.queueDate, [...dates]),
+        eq(appointment.overbooked, false),
+        ne(appointment.status, 'cancelled'),
+      ),
+    )
+    .groupBy(appointment.queueDate, appointment.queueShiftStart);
+  return new Map(
+    rows.flatMap((r) =>
+      r.date === null || r.start === null ? [] : [[occurrenceKey(r.date, r.start), r.n] as const],
+    ),
+  );
 }
 
 const occurrenceKey = (date: string, startMinute: number) => `${date} ${String(startMinute)}`;

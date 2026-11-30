@@ -28,6 +28,7 @@ import {
   typeListsRooms,
 } from '../scheduling/index.ts';
 import {
+  activeByOccurrence,
   doctorBusy,
   lastNumbers,
   occurrenceKey,
@@ -60,14 +61,17 @@ interface Context {
 interface Computed {
   shifts: ResolvedShift[];
   slots: SlotStart[];
+  /** The last number given per occurrence. */
   counters: Map<string, number>;
+  /** Places taken per occurrence: active, not overbooked bookings (OD-161). */
+  places: Map<string, number>;
 }
 
 /** A queue occurrence still open (not ended) and not full. */
-const openQueue = (s: ResolvedShift, counters: Map<string, number>, now: Date): boolean =>
+const openQueue = (s: ResolvedShift, places: Map<string, number>, now: Date): boolean =>
   s.mode === 'queue' &&
   s.end.getTime() > now.getTime() &&
-  (counters.get(occurrenceKey(s.date, s.startMinute)) ?? 0) < (s.capacity ?? 0);
+  (places.get(occurrenceKey(s.date, s.startMinute)) ?? 0) < (s.capacity ?? 0);
 
 @Injectable()
 export class FreeTimeService {
@@ -118,7 +122,7 @@ export class FreeTimeService {
       for (const date of dates) days.push(await this.#day(ctx, asked, date, limit, includeTaken));
       const anyFree =
         asked.slots.some((s) => s.free) ||
-        asked.shifts.some((s) => openQueue(s, asked.counters, ctx.now));
+        asked.shifts.some((s) => openQueue(s, asked.places, ctx.now));
       const nextFreeDate = anyFree ? null : await this.#nextFreeDate(ctx, query.to);
       return {
         timeZone: branch.timeZone,
@@ -129,11 +133,43 @@ export class FreeTimeService {
     });
   }
 
+  /**
+   * The first free time from now within 31 days with the same doctor and type in the branch
+   * (A-04-05, «نقل إلى …», improvement 19): a free slot start with its first free room, or for a
+   * queue booking the first open queue occurrence's start; null when none or the type is no longer
+   * offered. In the caller's transaction.
+   */
+  async nearest(
+    tx: Tx,
+    at: { doctorId: string; branchId: string; typeId: string; zone: string; queue: boolean },
+  ): Promise<{ start: Date; roomId: string | null } | null> {
+    const type = await bookingType(tx, at.typeId, at.doctorId, at.branchId);
+    if (!type?.offered) return null;
+    const ctx: Context = {
+      tx,
+      doctorId: at.doctorId,
+      branchId: at.branchId,
+      zone: at.zone,
+      type,
+      needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
+      now: this.clock.now(),
+    };
+    const today = todayIn(ctx.zone, { now: () => ctx.now });
+    const dates = Array.from({ length: RESOLVE_MAX_DAYS }, (_, i) => addDays(today, i));
+    const computed = await this.#compute(ctx, dates);
+    if (at.queue) {
+      const open = computed.shifts.find((s) => openQueue(s, computed.places, ctx.now));
+      return open ? { start: open.start, roomId: null } : null;
+    }
+    const slot = computed.slots.find((s) => s.free);
+    return slot ? { start: slot.start, roomId: slot.freeRoomIds[0] ?? null } : null;
+  }
+
   /** Shifts, starts (free or taken) and queue counters of `dates`. */
   async #compute(ctx: Context, dates: readonly string[]): Promise<Computed> {
     const shifts = await shiftsOf(ctx.tx, ctx.doctorId, ctx.branchId, ctx.zone, dates);
     const first = shifts[0];
-    if (!first) return { shifts, slots: [], counters: new Map() };
+    if (!first) return { shifts, slots: [], counters: new Map(), places: new Map() };
     const from = first.start;
     const to = new Date(Math.max(...shifts.map((s) => s.end.getTime())));
     const starts = slotStarts({
@@ -151,7 +187,8 @@ export class FreeTimeService {
       free: s.free && (!ctx.needsRoom || s.freeRoomIds.length > 0),
     }));
     const counters = await lastNumbers(ctx.tx, ctx.doctorId, ctx.branchId, dates);
-    return { shifts, slots, counters };
+    const places = await activeByOccurrence(ctx.tx, ctx.doctorId, ctx.branchId, dates);
+    return { shifts, slots, counters, places };
   }
 
   async #day(
@@ -184,7 +221,9 @@ export class FreeTimeService {
     const queues = shifts
       .filter((s) => s.mode === 'queue' && s.end.getTime() > ctx.now.getTime())
       .map((s) => {
-        const taken = computed.counters.get(occurrenceKey(s.date, s.startMinute)) ?? 0;
+        const key = occurrenceKey(s.date, s.startMinute);
+        // Places taken (OD-161); the next number follows the last given, never reused.
+        const taken = computed.places.get(key) ?? 0;
         const capacity = s.capacity ?? 1;
         return {
           shiftId: timeOf(s.startMinute),
@@ -193,7 +232,7 @@ export class FreeTimeService {
           end: timeOf(s.endMinute),
           capacity,
           taken,
-          nextNumber: taken + 1,
+          nextNumber: (computed.counters.get(key) ?? 0) + 1,
           nextExpectedAt: expectedAt(s, capacity, taken + 1).toISOString(),
         };
       });
@@ -206,7 +245,7 @@ export class FreeTimeService {
     const later = await this.#compute(ctx, dates);
     const free = [
       ...later.slots.filter((s) => s.free).map((s) => s.date),
-      ...later.shifts.filter((s) => openQueue(s, later.counters, ctx.now)).map((s) => s.date),
+      ...later.shifts.filter((s) => openQueue(s, later.places, ctx.now)).map((s) => s.date),
     ].sort();
     return free[0] ?? null;
   }

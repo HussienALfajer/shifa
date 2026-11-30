@@ -99,4 +99,10 @@ export const CLINIC_ROWS: Matrix = {
   // doctor's calendar: 404 (OD-155)
   'GET /scheduling/free-time': { ...patientManagers, doctor: 404 },
   'POST /appointments': { ...patientManagers, doctor: 404 },
+  // A-04-05: an appointment's detail (appointments.view: every clinic role; a doctor caller reads
+  // another doctor's: 404) and its changes (appointments.manage in the appointment's branch)
+  'GET /appointments/:id': { ...clinicMember, doctor: 404 },
+  'POST /appointments/:id/confirm': { ...patientManagers, doctor: 404 },
+  'POST /appointments/:id/cancel': { ...patientManagers, doctor: 404 },
+  'POST /appointments/:id/reschedule': { ...patientManagers, doctor: 404 },
 };

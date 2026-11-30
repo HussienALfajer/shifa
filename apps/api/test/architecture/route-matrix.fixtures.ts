@@ -40,7 +40,7 @@ import { totpAt } from '../identity/totp.ts';
 import { TEST_SECRETS } from '../support.ts';
 
 /** Fresh phones for clinic owners and links (a used link's phone has an account). */
-const spare = syntheticPhones(2026_11_28, 600);
+const spare = syntheticPhones(2026_11_28, 1200);
 let spareIndex = 0;
 export const nextPhone = () => {
   const phone = spare[spareIndex];

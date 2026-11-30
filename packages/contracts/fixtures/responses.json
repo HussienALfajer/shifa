@@ -2572,6 +2572,82 @@
           "message": "This appointment id holds another booking"
         }
       }
+    },
+    {
+      "name": "error appointment_cancelled",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "appointment_cancelled", "message": "This appointment is cancelled" }
+      }
+    },
+    {
+      "name": "error appointment_past",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "appointment_past",
+          "message": "This appointment’s time has passed; it can only be cancelled"
+        }
+      }
+    },
+    {
+      "name": "an appointment detail, cancelled, with its history",
+      "schema": "AppointmentDetail",
+      "body": {
+        "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+        "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+        "patient": {
+          "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+          "displayName": "ريم أحمد الحلبي",
+          "fileNumber": 1042,
+          "sex": "female",
+          "birthDate": "1992-01-01",
+          "contactPhone": "+963930012345"
+        },
+        "type": {
+          "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4",
+          "name": "استشارة جديدة",
+          "durationMinutes": 20,
+          "colour": "teal"
+        },
+        "room": null,
+        "start": "2026-12-09T07:15:00.000Z",
+        "end": "2026-12-09T07:35:00.000Z",
+        "queue": null,
+        "status": "cancelled",
+        "overbooked": false,
+        "source": "phone",
+        "updatedAt": "2026-12-02T09:00:00.000Z",
+        "note": null,
+        "cancelReason": "patient_request",
+        "cancelledByName": "سمر قدور",
+        "cancelledAt": "2026-12-02T09:00:00.000Z",
+        "history": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "actorName": "سمر قدور",
+            "action": "cancelled",
+            "from": null,
+            "fromQueueNumber": null,
+            "queueNumber": null,
+            "reason": "patient_request",
+            "channel": null
+          },
+          {
+            "at": "2026-12-01T08:15:00.000Z",
+            "actorName": "سمر قدور",
+            "action": "confirmed",
+            "from": null,
+            "fromQueueNumber": null,
+            "queueNumber": null,
+            "reason": null,
+            "channel": "whatsapp"
+          }
+        ],
+        "allowed": { "confirm": false, "reschedule": false, "cancel": false },
+        "clinicPhone": "+963212000000"
+      }
     }
   ],
   "invalid": [

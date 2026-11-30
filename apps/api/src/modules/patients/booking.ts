@@ -39,6 +39,35 @@ export async function chartToBook(
   return bookedOf(row);
 }
 
+/** A chart as an appointment's detail shows it (A-04-05): the line under the name and the phone. */
+export interface DetailChart extends BookedChart {
+  sex: 'male' | 'female';
+  birthDate: string;
+  contactPhone: string;
+}
+
+/**
+ * The chart `id` (any state) as the detail of one of its appointments shows it, when the member
+ * (`roles` in the scope) may see it ("my patients only", A-03-07), else null. Like a search
+ * result, it writes no `patient.chart_viewed` row (the chart's summary does).
+ */
+export async function chartForDetail(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+  id: string,
+): Promise<DetailChart | null> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  const row = await findChart(tx, id, viewer);
+  if (!row) return null;
+  return {
+    ...bookedOf(row),
+    sex: row.sex,
+    birthDate: row.birthDate,
+    contactPhone: row.contactPhone,
+  };
+}
+
 /**
  * The charts `ids` as appointments name them (any state; ids not found are left out). Unfiltered:
  * callers have checked the member may see each (a booking's chart, its replay); A-04-05's calendar

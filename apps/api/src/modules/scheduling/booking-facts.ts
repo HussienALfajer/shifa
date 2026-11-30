@@ -27,6 +27,18 @@ export async function bookingBranch(
   return row.archivedAt === null ? { id: row.id, timeZone: row.timeZone } : null;
 }
 
+/**
+ * A branch of the clinic (archived too) as an appointment's detail names it: its zone and its phone
+ * (the WhatsApp message's clinic phone, A-04-05), or null.
+ */
+export async function appointmentBranch(
+  tx: Tx,
+  branchId: string,
+): Promise<{ timeZone: string; phone: string | null } | null> {
+  const row = await findBranchRow(tx, branchId);
+  return row ? { timeZone: row.timeZone, phone: row.phone } : null;
+}
+
 export interface BookingType {
   id: string;
   name: string;

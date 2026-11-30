@@ -230,6 +230,10 @@ describe('OpenAPI document', () => {
     const prod = buildOpenApiDocument(production.app);
     expect(Object.keys(prod.paths).sort()).toEqual([
       '/appointments',
+      '/appointments/{id}',
+      '/appointments/{id}/cancel',
+      '/appointments/{id}/confirm',
+      '/appointments/{id}/reschedule',
       '/auth/mfa',
       '/auth/mfa/challenge',
       '/auth/mfa/enrol/confirm',

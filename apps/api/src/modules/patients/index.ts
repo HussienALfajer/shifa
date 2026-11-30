@@ -2,7 +2,9 @@
 export {
   type BookedChart,
   bookedCharts,
+  chartForDetail,
   chartToBook,
+  type DetailChart,
   isActiveDoctor,
   joinTreatingDoctor,
 } from './booking.ts';
