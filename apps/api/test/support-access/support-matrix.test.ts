@@ -74,6 +74,21 @@ beforeAll(async () => {
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);
+  // A-04-05: «مواعيد تحتاج نقلاً» of the branch, and a room's archive preview (a room the owner adds).
+  samples.set('GET /scheduling/needs-moving', `/scheduling/needs-moving?branchId=${branchId}`);
+  samples.set(
+    'GET /scheduling/needs-moving/count',
+    `/scheduling/needs-moving/count?branchId=${branchId}`,
+  );
+  const room = await request(world, 'POST', '/scheduling/rooms', world.owner, {
+    branchId,
+    name: 'غرفة الدعم',
+    kind: 'room',
+  });
+  samples.set(
+    'GET /scheduling/rooms/:id/archive-preview',
+    `/scheduling/rooms/${room.json<{ id?: string }>().id ?? ANY_ID}/archive-preview`,
+  );
   // A-04-03: the branch's doctors and a doctor's week (a doctor the owner invites).
   const doctor = await request(world, 'POST', '/team/members', world.owner, {
     name: 'طبيب الدعم',

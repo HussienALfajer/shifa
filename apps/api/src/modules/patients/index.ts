@@ -3,6 +3,7 @@ export {
   type BookedChart,
   bookedCharts,
   chartForDetail,
+  chartPhones,
   chartToBook,
   type DetailChart,
   isActiveDoctor,

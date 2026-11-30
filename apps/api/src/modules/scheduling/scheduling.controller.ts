@@ -18,17 +18,21 @@ import {
 import {
   type AppointmentType,
   type AppointmentTypeList,
+  type AppointmentTypePreview,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
   type Room,
+  type RoomArchivePreview,
   type RoomList,
+  schedulingRoomArchivePreview,
   schedulingRoomsArchive,
   schedulingRoomsCreate,
   schedulingRoomsList,
   schedulingRoomsOrder,
   schedulingRoomsRestore,
   schedulingRoomsUpdate,
+  schedulingTypePreview,
   schedulingTypesArchive,
   schedulingTypesCreate,
   schedulingTypesList,
@@ -124,6 +128,30 @@ export class SchedulingController {
     @ClientRequest() request: RequestMeta,
   ): Promise<Room> {
     return this.rooms.archive(scope, params.id, body.expectedUpdatedAt, request.requestId);
+  }
+
+  /** A-04-05 (gap 33): before an archive, the room's future bookings and its types. */
+  @RequirePermission('scheduling.setup.manage')
+  @Contract(schedulingRoomArchivePreview)
+  @Get('rooms/:id/archive-preview')
+  roomArchivePreview(
+    @Param() params: RequestParams<typeof schedulingRoomArchivePreview>,
+    @CurrentScope() scope: RequestScope,
+  ): Promise<RoomArchivePreview> {
+    return this.rooms.archivePreview(scope, params.id);
+  }
+
+  /** A-04-05 (gap 31): the bookings removing a type's doctors or rooms would move. */
+  @RequirePermission('scheduling.setup.manage')
+  @Contract(schedulingTypePreview)
+  @HttpCode(200)
+  @Post('appointment-types/:id/preview')
+  typePreview(
+    @Param() params: RequestParams<typeof schedulingTypePreview>,
+    @Body() body: RequestBody<typeof schedulingTypePreview>,
+    @CurrentScope() scope: RequestScope,
+  ): Promise<AppointmentTypePreview> {
+    return this.types.preview(scope, params.id, body);
   }
 
   @RequirePermission('scheduling.setup.manage')

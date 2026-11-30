@@ -96,6 +96,9 @@ final _decoders = <String, Object Function(_Json)>{
   'FreeTime': (json) => FreeTime.fromJson(json).toJson(),
   // A-04-05: an appointment's detail with its history.
   'AppointmentDetail': (json) => AppointmentDetail.fromJson(json).toJson(),
+  // A-04-05: «مواعيد تحتاج نقلاً» and a zone change's preview.
+  'NeedsMoving': (json) => NeedsMoving.fromJson(json).toJson(),
+  'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

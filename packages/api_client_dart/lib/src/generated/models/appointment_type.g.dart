@@ -20,7 +20,11 @@ AppointmentType _$AppointmentTypeFromJson(Map<String, dynamic> json) =>
           .map((e) => e as String)
           .toList(),
       durationMinutes: (json['durationMinutes'] as num).toInt(),
+      futureCount: (json['futureCount'] as num).toInt(),
       id: json['id'] as String,
+      lastUsedAt: json['lastUsedAt'] == null
+          ? null
+          : DateTime.parse(json['lastUsedAt'] as String),
       name: json['name'] as String,
       roomBranchIds: (json['roomBranchIds'] as List<dynamic>)
           .map((e) => e as String)
@@ -32,6 +36,7 @@ AppointmentType _$AppointmentTypeFromJson(Map<String, dynamic> json) =>
           .map((e) => e as String)
           .toList(),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
+      usedCount: (json['usedCount'] as num).toInt(),
     );
 
 Map<String, dynamic> _$AppointmentTypeToJson(AppointmentType instance) =>
@@ -42,12 +47,15 @@ Map<String, dynamic> _$AppointmentTypeToJson(AppointmentType instance) =>
       'doctorIds': instance.doctorIds,
       'doctorNames': instance.doctorNames,
       'durationMinutes': instance.durationMinutes,
+      'futureCount': instance.futureCount,
       'id': instance.id,
+      'lastUsedAt': instance.lastUsedAt?.toIso8601String(),
       'name': instance.name,
       'roomBranchIds': instance.roomBranchIds,
       'roomIds': instance.roomIds,
       'roomNames': instance.roomNames,
       'updatedAt': instance.updatedAt.toIso8601String(),
+      'usedCount': instance.usedCount,
     };
 
 const _$BookingColourEnumMap = {

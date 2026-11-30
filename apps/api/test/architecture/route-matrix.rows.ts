@@ -102,6 +102,15 @@ export const CLINIC_ROWS: Matrix = {
   // A-04-05: an appointment's detail (appointments.view: every clinic role; a doctor caller reads
   // another doctor's: 404) and its changes (appointments.manage in the appointment's branch)
   'GET /appointments/:id': { ...clinicMember, doctor: 404 },
+  // A-04-05 part 2: «مواعيد تحتاج نقلاً» (appointments.manage; a doctor their own list), the
+  // previews with the reach of the save they precede, the branch zone's (branches.manage)
+  'GET /scheduling/needs-moving': patientManagers,
+  'GET /scheduling/needs-moving/count': patientManagers,
+  'POST /scheduling/schedules/:id/preview': scheduleWeek,
+  'POST /scheduling/exceptions/preview': scheduleWeek,
+  'POST /scheduling/appointment-types/:id/preview': ownerOnly,
+  'GET /scheduling/rooms/:id/archive-preview': ownerOnly,
+  'POST /branches/:id/time-zone-preview': ownerOnly,
   'POST /appointments/:id/confirm': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/cancel': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/reschedule': { ...patientManagers, doctor: 404 },

@@ -2,8 +2,12 @@
 // it (doctor and author names, `inactive`), the overlap rules of criterion 30 (two leaves, or two
 // extra shifts, of one doctor: 409 `exception_overlap`; an extra shift over the doctor's shift in
 // another branch: 409 `shift_overlap`) and the audit row (kind, ids and dates only).
-import type { ScheduleException } from '@shifa/contracts';
-import { timeOf } from '@shifa/contracts';
+import type {
+  CreateScheduleExceptionRequest,
+  ScheduleException,
+  UpdateScheduleExceptionRequest,
+} from '@shifa/contracts';
+import { minutesOf, timeOf } from '@shifa/contracts';
 import { branch, membership, scheduleException, type Tx } from '@shifa/db';
 import { and, eq, gte, inArray, isNull, lte, ne } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
@@ -53,10 +57,29 @@ function isInactive(extra: ExceptionRow, blockers: readonly ExceptionRow[]): boo
   return left.length === 0;
 }
 
-/** The items as the list and the forms read them, in the order given. */
+/** The row's dates, minutes and details from a request. */
+export function rowFields(input: UpdateScheduleExceptionRequest | CreateScheduleExceptionRequest) {
+  return {
+    dateFrom: input.from,
+    dateTo: input.to,
+    startMinute: input.startTime === null ? null : minutesOf(input.startTime),
+    endMinute: input.endTime === null ? null : minutesOf(input.endTime),
+    mode: input.mode,
+    stepMinutes: input.stepMinutes,
+    capacity: input.capacity,
+    reasonKey: input.reasonKey,
+    reasonText: input.reasonText?.trim() ?? null,
+  };
+}
+
+/**
+ * The items as the list and the forms read them, in the order given; `affected`: the bookings in
+ * «مواعيد تحتاج نقلاً» because of each (A-04-05; none when absent).
+ */
 export async function exceptionViews(
   tx: Tx,
   rows: readonly ExceptionRow[],
+  affected: ReadonlyMap<string, number> = new Map(),
 ): Promise<ScheduleException[]> {
   const memberIds = [...new Set(rows.flatMap((r) => (r.memberId ? [r.memberId] : [])))];
   const doctors =
@@ -91,6 +114,7 @@ export async function exceptionViews(
     reasonKey: r.reasonKey as ScheduleException['reasonKey'],
     reasonText: r.reasonText,
     inactive: isInactive(r, blockers),
+    affectedCount: affected.get(r.id) ?? 0,
     createdByName: authors.get(r.createdBy) ?? null,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
@@ -99,8 +123,12 @@ export async function exceptionViews(
 }
 
 /** One item as the forms read it. */
-export async function exceptionView(tx: Tx, row: ExceptionRow): Promise<ScheduleException> {
-  const [view] = await exceptionViews(tx, [row]);
+export async function exceptionView(
+  tx: Tx,
+  row: ExceptionRow,
+  affected: ReadonlyMap<string, number> = new Map(),
+): Promise<ScheduleException> {
+  const [view] = await exceptionViews(tx, [row], affected);
   if (!view) throw new Error('exception not read');
   return view;
 }

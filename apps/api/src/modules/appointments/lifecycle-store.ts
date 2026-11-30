@@ -51,6 +51,20 @@ export async function namesByUser(
   return new Map(rows.flatMap((r) => (r.userId ? [[r.userId, r.name] as const] : [])));
 }
 
+/** Members' names as the clinic typed them, by member id. */
+export async function namesByMember(
+  tx: Tx,
+  memberIds: readonly string[],
+): Promise<Map<string, string>> {
+  const ids = [...new Set(memberIds)];
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: membership.id, name: membership.displayName })
+    .from(membership)
+    .where(inArray(membership.id, ids));
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
 /** 409 `stale` (who and when) unless the row still carries the stamp the screen read. */
 export async function assertFresh(tx: Tx, row: AppointmentRow, expected: string): Promise<void> {
   if (row.updatedAt.getTime() === Date.parse(expected)) return;

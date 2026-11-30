@@ -145,6 +145,26 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
       },
     };
   },
+  // A-04-05: the save's preview (the same body and reach)
+  'POST /scheduling/schedules/:id/preview': async (ctx) => {
+    const s = await ctx.doctorSchedule();
+    return {
+      url: `/scheduling/schedules/${s.memberId}/preview`,
+      body: {
+        branchId: s.branchId,
+        stepMinutes: 15,
+        overbookLimit: 2,
+        effectiveUntil: null,
+        shifts: [{ weekday: 0, start: '09:00', end: '13:00', mode: 'slot', capacity: null }],
+        expectedUpdatedAt: s.updatedAt,
+      },
+    };
+  },
+  // A-04-05: the add's preview
+  'POST /scheduling/exceptions/preview': async (ctx) => {
+    const s = await ctx.doctorSchedule();
+    return { body: { ...leaveFields, branchId: s.branchId, kind: 'leave', memberId: s.memberId } };
+  },
   'DELETE /scheduling/schedules/:id/pending': async (ctx) => {
     const s = await ctx.doctorSchedule();
     return {

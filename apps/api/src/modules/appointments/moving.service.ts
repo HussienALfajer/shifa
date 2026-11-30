@@ -101,6 +101,7 @@ export class MovingService implements BookingsPort {
     return (await this.entries(tx, scope)).map(({ row, cause }) => ({
       id: row.id,
       memberId: row.memberId,
+      roomId: row.roomId,
       start: row.startsAt,
       causeRef: cause.ref,
     }));

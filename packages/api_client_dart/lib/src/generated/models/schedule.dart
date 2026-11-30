@@ -22,6 +22,7 @@ class Schedule {
     required this.temporary,
     required this.timeZone,
     required this.updatedAt,
+    this.movedToNeedsMoving,
   });
 
   factory Schedule.fromJson(Map<String, Object?> json) =>
@@ -31,6 +32,8 @@ class Schedule {
   @JsonKey(includeIfNull: true)
   final ScheduleWeek? current;
   final String memberId;
+  @JsonKey(includeIfNull: false)
+  final int? movedToNeedsMoving;
   final List<OtherBranchWeek> otherBranches;
   final int overbookLimit;
   @JsonKey(includeIfNull: true)

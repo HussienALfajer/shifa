@@ -70,12 +70,23 @@ Estimated hand-written lines: ~8,300 (part 1 ~2,600, part 2 ~3,100, part 3 ~2,60
 - **API**: `lifecycle.ts` (the one table of allowed moves, `allowed` and the 409s; A-05 extends it), `lifecycle-store.ts` (row lock, stale check naming who and when, one change with its history and audit rows, the detail), `lifecycle.service.ts`, `placement.ts` (the slot and queue placement shared by booking and reschedule; the moved row does not count against itself), `db-errors.ts` (the database errors and the deadlock retry, shared). The merge step writes a `moved_chart` history line by the merging user (backlog A-04-04 L4). `appointments.view` added (every clinic role; a doctor reads only their own, decided in the handler; PLT-46).
 - **OD-161**: a queue's places are its active, not overbooked bookings; the counter row still gives the next number (never reused). Free time's `taken` counts places, `nextNumber` follows the counter; a number's expected time is that of its place (active bookings before it + 1).
 
+### Part 2 — «مواعيد تحتاج نقلاً», the previews and the counts
+- **Contracts** `packages/contracts/src/needs-moving.ts`: `NeedsMovingCause`, `NeedsMovingQuery`, `NeedsMoving` (`timeZone`, `clinicPhone`, `counts` by cause and doctor before the filters, `items[]` nearest first with the chart's `contactPhone`, `cause`, `causeDetail`, `causeAt`, `nearest`), `NeedsMovingCount`, `SchedulePreview`, `ExceptionPreview` (`items[]` ≤ 20), `AppointmentTypePreview` (by doctor and room), `RoomArchivePreview`, `TimeZonePreview`; seven routes. Count fields added: `Room.todayCount`, `futureCount`, `movedToNeedsMoving` (archive); `AppointmentType.usedCount`, `lastUsedAt`, `futureCount`; `ScheduleException.affectedCount`, `movedToNeedsMoving`, `returnedFromNeedsMoving`; `Schedule.movedToNeedsMoving` (save).
+- **API**: `needs-moving.ts` (pure causes in a fixed order), `moving.service.ts` (the future active bookings of a scope, grouped by doctor and branch, checked against `doctorMovingFacts` of the scheduling module; the bookings port), `needs-moving.service.ts` and its controller. The scheduling and branches modules read bookings through `BOOKINGS_PORT` (`scheduling/bookings-port.ts`), provided globally by the appointments module, so no module imports the other in a cycle. Every preview runs the save's own checks and writes in a savepoint that is always rolled back (`dryRun`), one way for all five (the zone preview runs the needs-moving check in the proposed zone instead; it writes nothing). `movedToNeedsMoving` and `returnedFromNeedsMoving` are the difference of the list before and after, in the save's transaction.
+- **Database**: none (part 1's indexes).
+
 ### Contract changes forced during the build (reported to the owner)
 1. The three changes answer `AppointmentDetail` (a superset of the card the contract names), so the drawer redraws from the answer, history included.
 2. Confirming a confirmed appointment answers 409 `conflict`.
 3. A confirmed appointment whose time has passed may only be cancelled too (the contract names booked ones; A-05 adds arrival).
 4. A queue booking has passed when its shift occurrence has ended (a slot at its start).
 5. The detail of an appointment in another branch is readable by every non-doctor role (read only, `allowed` all false), as the chart card's `readOnly` rows (criterion 38) need.
+6. `nearest` is computed for the first 50 items (`NEEDS_MOVING_RULES.nearestMax`) and is null after them, so the list stays one read; for a queue booking it is the first open queue occurrence's start (`roomId` null).
+7. The type preview's body is `{ doctorIds, roomIds }` (the new limits); `byDoctor` and `byRoom` name each doctor and room with their counts.
+8. The count fields are present on every answer of a room, type and exception (`futureCount` too, not only on an edit); `movedToNeedsMoving` and `returnedFromNeedsMoving` are optional fields present on the writes' answers.
+9. An exception's `affectedCount` counts the bookings of the list's branch only (a leave holds in every branch).
+10. `doctor_left_branch`'s `causeAt` is the schedule's archive, else the member's last change; `hours_changed`'s is the doctor's last week save.
+11. The previews are writes by method (POST): a support session gets 403 `support_read_only`, as for the save they precede; the room archive preview is a GET and reads.
 
 ## Locked test changes
 - `lifecycle.test.ts` (setup): `beforeAll` lifts `limits.practitioners` (the file adds more than the plan's 10 doctors); no assertion changed.

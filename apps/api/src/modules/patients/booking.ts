@@ -85,6 +85,19 @@ export async function bookedCharts(
   return new Map(rows.map((r) => [r.id, bookedOf(r)]));
 }
 
+/**
+ * The contact phone of each chart `ids` (A-04-05: «مواعيد تحتاج نقلاً» rows call and message the
+ * patient; the list is for members who book those appointments). Unfiltered, as `bookedCharts`.
+ */
+export async function chartPhones(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: patient.id, phone: patient.contactPhone })
+    .from(patient)
+    .where(inArray(patient.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, r.phone]));
+}
+
 /** True when `memberId` is an active doctor member of the clinic (A-03 criterion 10). */
 export async function isActiveDoctor(tx: Tx, memberId: string): Promise<boolean> {
   return (await activeDoctors(tx, [memberId])).has(memberId);

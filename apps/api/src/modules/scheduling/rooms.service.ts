@@ -8,6 +8,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateRoomRequest,
   Room,
+  RoomArchivePreview,
   RoomList,
   RoomOrderRequest,
   UpdateRoomRequest,
@@ -17,6 +18,7 @@ import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { added, BOOKINGS_PORT, type BookingsPort } from './bookings-port.ts';
 import {
   assertFresh,
   auditSetup,
@@ -26,6 +28,7 @@ import {
   lockSetup,
   nextStamp,
 } from './setup-store.ts';
+import { dayBounds, todayIn } from './zone.ts';
 
 type RoomRow = typeof room.$inferSelect;
 
@@ -42,7 +45,29 @@ export class RoomsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
   ) {}
+
+  /** Each room's bookings today (the branch's zone) and in the future (A-04-05). */
+  readonly #use: RoomUseOf = async (tx, branchId, ids) => {
+    const zone = (await findBranch(tx, branchId)).timeZone;
+    const today = dayBounds(todayIn(zone, this.clock), zone);
+    return this.bookings.roomUse(tx, ids, { from: today.start, to: today.end });
+  };
+
+  /** Before an archive (A-04-05, gap 33): its future bookings and the types that use it. */
+  archivePreview(scope: RequestScope, id: string): Promise<RoomArchivePreview> {
+    return this.tenants.run(scope, async (tx) => {
+      // A read (a support session's transaction is read-only): no row lock.
+      const [row] = await tx.select().from(room).where(eq(room.id, id));
+      if (!row) throw new NotFoundException();
+      const use = await this.#use(tx, row.branchId, [id]);
+      return {
+        futureCount: use.get(id)?.futureCount ?? 0,
+        typeNames: (await typeNamesOf(tx, [id])).get(id) ?? [],
+      };
+    });
+  }
 
   list(
     scope: RequestScope,
@@ -56,7 +81,7 @@ export class RoomsService {
     if (held !== null && !held.has(branchId)) throw new ApiError(403, 'branch_not_held');
     return this.tenants.run(scope, async (tx) => {
       await findBranch(tx, branchId);
-      return roomList(tx, branchId, archived, held);
+      return roomList(this.#use, tx, branchId, archived, held);
     });
   }
 
@@ -89,7 +114,7 @@ export class RoomsService {
         branchId: row.branchId,
         kind: row.kind,
       });
-      return roomView(tx, row);
+      return roomView(this.#use, tx, row);
     });
   }
 
@@ -108,7 +133,7 @@ export class RoomsService {
       const changed: string[] = [];
       if (name !== undefined && name !== current.name) changed.push('name');
       if (input.kind !== undefined && input.kind !== current.kind) changed.push('kind');
-      if (changed.length === 0) return roomView(tx, current);
+      if (changed.length === 0) return roomView(this.#use, tx, current);
       if (key !== undefined && key !== current.nameKey && current.archivedAt === null) {
         await assertNameFree(tx, current.branchId, key, current.id);
       }
@@ -126,7 +151,7 @@ export class RoomsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditSetup(tx, scope, 'scheduling.room.edited', row.id, requestId, { changed });
-      return roomView(tx, row);
+      return roomView(this.#use, tx, row);
     });
   }
 
@@ -166,7 +191,7 @@ export class RoomsService {
           moved,
         });
       }
-      return roomList(tx, input.branchId, false);
+      return roomList(this.#use, tx, input.branchId, false);
     });
   }
 
@@ -176,6 +201,8 @@ export class RoomsService {
       const current = await findRoom(tx, id);
       if (current.archivedAt) throw new ApiError(409, 'already_archived');
       await assertFresh(tx, current, expected);
+      const moving = { branchId: current.branchId, memberId: null };
+      const before = await this.bookings.needsMoving(tx, moving);
       const at = nextStamp(this.clock.now(), current.updatedAt);
       const [row] = await tx
         .update(room)
@@ -186,7 +213,11 @@ export class RoomsService {
       await auditSetup(tx, scope, 'scheduling.room.archived', row.id, requestId, {
         branchId: row.branchId,
       });
-      return roomView(tx, row);
+      const after = await this.bookings.needsMoving(tx, moving);
+      return {
+        ...(await roomView(this.#use, tx, row)),
+        movedToNeedsMoving: added(before, after).length,
+      };
     });
   }
 
@@ -213,7 +244,7 @@ export class RoomsService {
       await auditSetup(tx, scope, 'scheduling.room.restored', row.id, requestId, {
         branchId: row.branchId,
       });
-      return roomView(tx, row);
+      return roomView(this.#use, tx, row);
     });
   }
 }
@@ -292,7 +323,10 @@ async function branchRooms(tx: Tx, branchId: string): Promise<RoomRow[]> {
   return [...rows.filter((r) => r.archivedAt === null), ...rows.filter((r) => r.archivedAt)];
 }
 
-function toRoom(row: RoomRow, order: number, typeNames: string[]): Room {
+type RoomUse = Map<string, { todayCount: number; futureCount: number }>;
+type RoomUseOf = (tx: Tx, branchId: string, ids: readonly string[]) => Promise<RoomUse>;
+
+function toRoom(row: RoomRow, order: number, typeNames: string[], use: RoomUse): Room {
   return {
     id: row.id,
     branchId: row.branchId,
@@ -300,6 +334,8 @@ function toRoom(row: RoomRow, order: number, typeNames: string[]): Room {
     kind: row.kind,
     order,
     typeNames,
+    todayCount: use.get(row.id)?.todayCount ?? 0,
+    futureCount: use.get(row.id)?.futureCount ?? 0,
     archivedAt: row.archivedAt?.toISOString() ?? null,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -307,6 +343,7 @@ function toRoom(row: RoomRow, order: number, typeNames: string[]): Room {
 
 /** `held`: the branches a scoped booking role reads (their counts only); null: every branch. */
 async function roomList(
+  useOf: RoomUseOf,
   tx: Tx,
   branchId: string,
   archived: boolean,
@@ -316,6 +353,11 @@ async function roomList(
   const shown = all.filter((r) => archived || r.archivedAt === null);
   const typeNames = await typeNamesOf(
     tx,
+    shown.map((r) => r.id),
+  );
+  const use = await useOf(
+    tx,
+    branchId,
     shown.map((r) => r.id),
   );
   const counts = await tx
@@ -328,15 +370,16 @@ async function roomList(
     .groupBy(room.branchId)
     .orderBy(asc(room.branchId));
   return {
-    items: shown.map((r) => toRoom(r, all.indexOf(r), typeNames.get(r.id) ?? [])),
+    items: shown.map((r) => toRoom(r, all.indexOf(r), typeNames.get(r.id) ?? [], use)),
     countsByBranch: held === null ? counts : counts.filter((c) => held.has(c.branchId)),
   };
 }
 
 /** One room as the lists show it (its rank among its branch's rooms). */
-async function roomView(tx: Tx, row: RoomRow): Promise<Room> {
+async function roomView(useOf: RoomUseOf, tx: Tx, row: RoomRow): Promise<Room> {
   const all = await branchRooms(tx, row.branchId);
   const order = all.findIndex((r) => r.id === row.id);
   const typeNames = await typeNamesOf(tx, [row.id]);
-  return toRoom(row, Math.max(order, 0), typeNames.get(row.id) ?? []);
+  const use = await useOf(tx, row.branchId, [row.id]);
+  return toRoom(row, Math.max(order, 0), typeNames.get(row.id) ?? [], use);
 }

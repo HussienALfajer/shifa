@@ -2,8 +2,20 @@
 // part 2). Each carries `appointments.manage` (one key per route); the service decides per
 // branch with where the member holds `schedules.manage` and `schedules.manage_own`
 // (schedule-access.ts). A support session holds the owner's grants and reads.
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  type ExceptionPreview,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
@@ -12,6 +24,7 @@ import {
   type ScheduleExceptionList,
   schedulingExceptionsCreate,
   schedulingExceptionsList,
+  schedulingExceptionsPreview,
   schedulingExceptionsRemove,
   schedulingExceptionsUpdate,
   schedulingShifts,
@@ -64,6 +77,19 @@ export class ExceptionsController {
     @ClientRequest() request: RequestMeta,
   ): Promise<ScheduleException> {
     return this.exceptions.create(scope, this.#access(principal), body, request.requestId);
+  }
+
+  /** A-04-05: the bookings the add would move (computes, stores nothing). */
+  @RequirePermission('appointments.manage')
+  @Contract(schedulingExceptionsPreview)
+  @HttpCode(200)
+  @Post('exceptions/preview')
+  preview(
+    @Body() body: RequestBody<typeof schedulingExceptionsPreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ExceptionPreview> {
+    return this.exceptions.preview(scope, this.#access(principal), body);
   }
 
   @RequirePermission('appointments.manage')

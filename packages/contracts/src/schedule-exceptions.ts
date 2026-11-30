@@ -62,6 +62,12 @@ export const ScheduleException = z
     reasonText: z.string().nullable(),
     /** An extra shift that a leave or closure covers: saved, not opened (criterion 30). */
     inactive: z.boolean(),
+    /** Bookings of the branch in «مواعيد تحتاج نقلاً» because of it (A-04-05). */
+    affectedCount: z.int().min(0),
+    /** On an add's or edit's answer: the bookings it sent there (A-04-05). */
+    movedToNeedsMoving: z.int().min(0).optional(),
+    /** On an edit's or removal's answer: the bookings that left the list (A-04-05). */
+    returnedFromNeedsMoving: z.int().min(0).optional(),
     createdByName: z.string().nullable(),
     createdAt: Stamp,
     updatedAt: Stamp,

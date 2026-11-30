@@ -3,6 +3,7 @@
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { BranchesController } from './branches.controller.ts';
 import { BranchesService } from './branches.service.ts';
+import { ZonePreviewService } from './zone-preview.service.ts';
 
 @Module({})
 export class BranchesModule {
@@ -21,7 +22,9 @@ export class BranchesModule {
       module: BranchesModule,
       imports: [identity, entitlements],
       controllers: [BranchesController],
-      providers: [BranchesService],
+      // A-04-05: the zone preview reads bookings through the scheduling module's port
+      // (BOOKINGS_PORT, a global provider of the appointments module).
+      providers: [BranchesService, ZonePreviewService],
     };
   }
 }

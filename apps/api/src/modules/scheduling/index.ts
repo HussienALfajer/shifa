@@ -14,6 +14,7 @@ export {
   added,
   BOOKINGS_PORT,
   type BookingsPort,
+  dryRun,
   type MovingBooking,
   type MovingScope,
   type TypeUse,

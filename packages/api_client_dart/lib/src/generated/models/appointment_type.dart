@@ -17,12 +17,15 @@ class AppointmentType {
     required this.doctorIds,
     required this.doctorNames,
     required this.durationMinutes,
+    required this.futureCount,
     required this.id,
+    required this.lastUsedAt,
     required this.name,
     required this.roomBranchIds,
     required this.roomIds,
     required this.roomNames,
     required this.updatedAt,
+    required this.usedCount,
   });
 
   factory AppointmentType.fromJson(Map<String, Object?> json) =>
@@ -36,12 +39,16 @@ class AppointmentType {
   final List<String>? doctorIds;
   final List<String> doctorNames;
   final int durationMinutes;
+  final int futureCount;
   final String id;
+  @JsonKey(includeIfNull: true)
+  final DateTime? lastUsedAt;
   final String name;
   final List<String> roomBranchIds;
   final List<String> roomIds;
   final List<String> roomNames;
   final DateTime updatedAt;
+  final int usedCount;
 
   Map<String, Object?> toJson() => _$AppointmentTypeToJson(this);
 }

@@ -133,6 +133,9 @@ describe('rooms', () => {
         kind: 'chair',
         order: 0,
         typeNames: ['حشوة'],
+        // A-04-05: today's and future bookings.
+        todayCount: 2,
+        futureCount: 9,
         archivedAt: null,
         updatedAt: STAMP,
       }),
@@ -218,6 +221,10 @@ describe('appointment types', () => {
         roomIds: [ID],
         roomNames: ['كرسي 1'],
         roomBranchIds: [ID],
+        // A-04-05: the type's use.
+        usedCount: 12,
+        lastUsedAt: STAMP,
+        futureCount: 3,
         archivedAt: null,
         updatedAt: STAMP,
       }),

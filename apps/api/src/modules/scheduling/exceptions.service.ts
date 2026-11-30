@@ -8,24 +8,35 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateScheduleExceptionRequest,
+  ExceptionPreview,
   ResolvedShiftList,
   ScheduleException,
   ScheduleExceptionList,
   UpdateScheduleExceptionRequest,
 } from '@shifa/contracts';
-import { EXCEPTION_RULES, exceptionIssues, minutesOf, timeOf } from '@shifa/contracts';
+import { EXCEPTION_RULES, exceptionIssues, NEEDS_MOVING_RULES, timeOf } from '@shifa/contracts';
 import { branch, roleAssignment, scheduleException, type Tx } from '@shifa/db';
 import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import {
+  added,
+  affectedBy,
+  BOOKINGS_PORT,
+  type BookingsPort,
+  dryRun,
+  exceptionScope,
+  memberOf,
+} from './bookings-port.ts';
 import { type ExceptionRow, shiftsOf } from './day-plan.ts';
 import {
   assertNoOverlap,
   auditException,
   exceptionView,
   exceptionViews,
+  rowFields,
 } from './exception-store.ts';
 import { datesBetween } from './resolve.ts';
 import { managesAny, ownsAnywhere, reachIn, type ScheduleAccess } from './schedule-access.ts';
@@ -52,6 +63,7 @@ export class ExceptionsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
   ) {}
 
   list(
@@ -96,9 +108,10 @@ export class ExceptionsService {
         .limit(EXCEPTION_RULES.pageSize)
         .offset((query.page - 1) * EXCEPTION_RULES.pageSize);
       const [count] = await tx.select({ n: sql<number>`count(*)::int` }).from(t).where(where);
+      const moving = await this.bookings.needsMoving(tx, { branchId: home.id, memberId: null });
       return {
         timeZone: home.timeZone,
-        items: await exceptionViews(tx, rows),
+        items: await exceptionViews(tx, rows, affectedBy(moving)),
         total: count?.n ?? 0,
       };
     });
@@ -110,9 +123,58 @@ export class ExceptionsService {
     input: CreateScheduleExceptionRequest,
     requestId: string,
   ): Promise<ScheduleException> {
+    return this.tenants.run(scope, async (tx) => {
+      const moving = exceptionScope(input.kind, memberOf(input), input.branchId);
+      const before = await this.bookings.needsMoving(tx, moving);
+      const row = await this.#insert(tx, scope, access, input, requestId);
+      const after = await this.bookings.needsMoving(tx, moving);
+      return {
+        ...(await exceptionView(tx, row, affectedBy(after))),
+        movedToNeedsMoving: added(before, after).length,
+      };
+    });
+  }
+
+  /**
+   * What an add would send to «مواعيد تحتاج نقلاً» (A-04-05, improvement 28): the add's own checks
+   * and write in a savepoint rolled back; nothing is stored.
+   */
+  preview(
+    scope: RequestScope,
+    access: ScheduleAccess,
+    input: CreateScheduleExceptionRequest,
+  ): Promise<ExceptionPreview> {
+    return this.tenants.run(scope, async (tx) => {
+      const moving = exceptionScope(input.kind, memberOf(input), input.branchId);
+      const before = await this.bookings.needsMoving(tx, moving);
+      const { after, inactive } = await dryRun(tx, async (sp) => {
+        const row = await this.#insert(sp, scope, access, input, 'preview');
+        const view = await exceptionView(sp, row);
+        return { after: await this.bookings.needsMoving(sp, moving), inactive: view.inactive };
+      });
+      const moved = added(before, after);
+      return {
+        affectedCount: moved.length,
+        items: await this.bookings.describe(
+          tx,
+          moved.slice(0, NEEDS_MOVING_RULES.previewItemsMax).map((b) => b.id),
+        ),
+        inactive,
+      };
+    });
+  }
+
+  /** The add's checks and its row with its audit row. */
+  async #insert(
+    tx: Tx,
+    scope: RequestScope,
+    access: ScheduleAccess,
+    input: CreateScheduleExceptionRequest,
+    requestId: string,
+  ): Promise<ExceptionRow> {
     const reach = reachIn(access, input.branchId);
     if (input.kind === 'closure' && reach !== 'all') throw new ApiError(403, 'forbidden');
-    return this.tenants.run(scope, async (tx) => {
+    {
       const home = await this.#branch(tx, input.branchId);
       if (home.archivedAt) throw new ApiError(409, 'branch_archived');
       const memberId = input.kind === 'closure' ? null : input.memberId;
@@ -156,8 +218,8 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new Error('exception not written');
       await auditException(tx, scope, 'schedule.exception_created', row, requestId);
-      return exceptionView(tx, row);
-    });
+      return row;
+    }
   }
 
   update(
@@ -169,6 +231,12 @@ export class ExceptionsService {
   ): Promise<ScheduleException> {
     return this.tenants.run(scope, async (tx) => {
       const current = await this.#writable(tx, scope, access, id, input.expectedUpdatedAt);
+      const moving = exceptionScope(
+        current.row.kind,
+        current.row.memberId,
+        current.row.branchId ?? '',
+      );
+      const before = await this.bookings.needsMoving(tx, moving);
       const issues = exceptionIssues(input, current.row.kind);
       if (issues.length > 0) {
         throw new RequestValidationError(
@@ -205,7 +273,12 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_edited', row, requestId);
-      return exceptionView(tx, row);
+      const after = await this.bookings.needsMoving(tx, moving);
+      return {
+        ...(await exceptionView(tx, row, affectedBy(after))),
+        movedToNeedsMoving: added(before, after).length,
+        returnedFromNeedsMoving: added(after, before).length,
+      };
     });
   }
 
@@ -218,6 +291,12 @@ export class ExceptionsService {
   ): Promise<ScheduleException> {
     return this.tenants.run(scope, async (tx) => {
       const current = await this.#writable(tx, scope, access, id, expected);
+      const moving = exceptionScope(
+        current.row.kind,
+        current.row.memberId,
+        current.row.branchId ?? '',
+      );
+      const before = await this.bookings.needsMoving(tx, moving);
       const at = nextStamp(this.clock.now(), current.row.updatedAt);
       const [row] = await tx
         .update(scheduleException)
@@ -226,7 +305,11 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_removed', row, requestId);
-      return exceptionView(tx, row);
+      const after = await this.bookings.needsMoving(tx, moving);
+      return {
+        ...(await exceptionView(tx, row)),
+        returnedFromNeedsMoving: added(after, before).length,
+      };
     });
   }
 
@@ -340,19 +423,4 @@ export class ExceptionsService {
     }
     throw new NotFoundException();
   }
-}
-
-/** The row's dates, minutes and details from a request. */
-function rowFields(input: UpdateScheduleExceptionRequest | CreateScheduleExceptionRequest) {
-  return {
-    dateFrom: input.from,
-    dateTo: input.to,
-    startMinute: input.startTime === null ? null : minutesOf(input.startTime),
-    endMinute: input.endTime === null ? null : minutesOf(input.endTime),
-    mode: input.mode,
-    stepMinutes: input.stepMinutes,
-    capacity: input.capacity,
-    reasonKey: input.reasonKey,
-    reasonText: input.reasonText?.trim() ?? null,
-  };
 }

@@ -140,6 +140,24 @@ async function appointmentFor(ctx: Parameters<Sample>[0]) {
 }
 
 export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
+  // A-04-05 part 2: «مواعيد تحتاج نقلاً» of the booking branch, the previews of the setup
+  'GET /scheduling/needs-moving': async (ctx) => ({
+    url: `/scheduling/needs-moving?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'GET /scheduling/needs-moving/count': async (ctx) => ({
+    url: `/scheduling/needs-moving/count?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /scheduling/appointment-types/:id/preview': async (ctx) => ({
+    url: `/scheduling/appointment-types/${(await ctx.appointmentType()).id}/preview`,
+    body: { doctorIds: null, roomIds: [] },
+  }),
+  'GET /scheduling/rooms/:id/archive-preview': async (ctx) => ({
+    url: `/scheduling/rooms/${(await ctx.room()).id}/archive-preview`,
+  }),
+  'POST /branches/:id/time-zone-preview': async (ctx) => ({
+    url: `/branches/${await ctx.branchId()}/time-zone-preview`,
+    body: { timeZone: 'Europe/Berlin' },
+  }),
   'GET /appointments/:id': async (ctx) => ({
     url: `/appointments/${(await appointmentFor(ctx)).id}`,
   }),

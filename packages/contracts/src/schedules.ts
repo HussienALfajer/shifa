@@ -111,6 +111,8 @@ export const Schedule = z
     temporary: ScheduleWeek.nullable(),
     otherBranches: z.array(OtherBranchWeek),
     updatedAt: z.iso.datetime().nullable(),
+    /** On a save's answer: the bookings it sent to «مواعيد تحتاج نقلاً» (A-04-05). */
+    movedToNeedsMoving: z.int().min(0).optional(),
   })
   .meta({ id: 'Schedule' });
 export type Schedule = z.infer<typeof Schedule>;

@@ -14,6 +14,7 @@ import '../models/appointment_card.dart';
 import '../models/appointment_detail.dart';
 import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
+import '../models/appointment_type_preview.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/booking_doctor_list.dart';
@@ -52,6 +53,7 @@ import '../models/duplicate_check_request.dart';
 import '../models/ended_sessions.dart';
 import '../models/entitlement_item.dart';
 import '../models/exception_kind.dart';
+import '../models/exception_preview.dart';
 import '../models/exception_when.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
@@ -72,6 +74,9 @@ import '../models/my_announcements.dart';
 import '../models/my_clinics.dart';
 import '../models/my_patients_impact.dart';
 import '../models/my_profile.dart';
+import '../models/needs_moving.dart';
+import '../models/needs_moving_cause.dart';
+import '../models/needs_moving_count.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
@@ -101,12 +106,14 @@ import '../models/renew_recovery_codes.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolved_shift_list.dart';
 import '../models/room.dart';
+import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
 import '../models/schedule_exception.dart';
 import '../models/schedule_exception_list.dart';
+import '../models/schedule_preview.dart';
 import '../models/scheduling_archive_request.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
@@ -125,12 +132,15 @@ import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
 import '../models/switch_request.dart';
+import '../models/time_zone_preview.dart';
+import '../models/time_zone_preview_request.dart';
 import '../models/totp_challenge.dart';
 import '../models/totp_enrol_confirm.dart';
 import '../models/totp_enrol_start.dart';
 import '../models/totp_reenrol_confirm.dart';
 import '../models/totp_reenrol_start.dart';
 import '../models/type_preview.dart';
+import '../models/type_preview_request.dart';
 import '../models/update_announcement_request.dart';
 import '../models/update_appointment_type_request.dart';
 import '../models/update_branch_request.dart';
@@ -297,6 +307,13 @@ abstract class CoreClient {
   /// Restore an archived branch
   @POST('/branches/{id}/restore')
   Future<Branch> branchesRestore({@Path('id') required String id});
+
+  /// The bookings a branch zone change shows at another hour or puts outside the hours
+  @POST('/branches/{id}/time-zone-preview')
+  Future<TimeZonePreview> branchesTimeZonePreview({
+    @Path('id') required String id,
+    @Body() required TimeZonePreviewRequest body,
+  });
 
   /// What the active clinic may use: features, limits with use, evaluated flags
   @GET('/clinic/capabilities')
@@ -745,6 +762,13 @@ abstract class CoreClient {
     @Body() required SchedulingArchiveRequest body,
   });
 
+  /// The bookings that no longer fit a type’s doctors and rooms
+  @POST('/scheduling/appointment-types/{id}/preview')
+  Future<AppointmentTypePreview> schedulingTypePreview({
+    @Path('id') required String id,
+    @Body() required TypePreviewRequest body,
+  });
+
   /// Restore an archived appointment type
   @POST('/scheduling/appointment-types/{id}/restore')
   Future<AppointmentType> schedulingTypesRestore({
@@ -774,6 +798,12 @@ abstract class CoreClient {
     @Body() required CreateScheduleExceptionRequest body,
   });
 
+  /// The bookings a leave, extra shift or closure would move
+  @POST('/scheduling/exceptions/preview')
+  Future<ExceptionPreview> schedulingExceptionsPreview({
+    @Body() required CreateScheduleExceptionRequest body,
+  });
+
   /// Remove a leave, an extra shift or a closure (kept in the history)
   @DELETE('/scheduling/exceptions/{id}')
   Future<ScheduleException> schedulingExceptionsRemove({
@@ -797,6 +827,20 @@ abstract class CoreClient {
     @Query('to') required String to,
     @Query('typeId') required String typeId,
     @Query('includeTaken') String? includeTaken,
+  });
+
+  /// Future appointments that no longer fit, with their cause and nearest free time
+  @GET('/scheduling/needs-moving')
+  Future<NeedsMoving> schedulingNeedsMoving({
+    @Query('branchId') required String branchId,
+    @Query('cause') NeedsMovingCause? cause,
+    @Query('doctorId') String? doctorId,
+  });
+
+  /// How many appointments need moving in this member’s scope
+  @GET('/scheduling/needs-moving/count')
+  Future<NeedsMovingCount> schedulingNeedsMovingCount({
+    @Query('branchId') required String branchId,
   });
 
   /// A branch’s rooms, chairs and devices by order
@@ -828,6 +872,12 @@ abstract class CoreClient {
   Future<Room> schedulingRoomsArchive({
     @Path('id') required String id,
     @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// A room’s future bookings and the types that use it, before archiving it
+  @GET('/scheduling/rooms/{id}/archive-preview')
+  Future<RoomArchivePreview> schedulingRoomArchivePreview({
+    @Path('id') required String id,
   });
 
   /// Restore an archived room (last in its branch’s order)
@@ -863,6 +913,13 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Query('branchId') required String branchId,
     @Query('expectedUpdatedAt') required DateTime expectedUpdatedAt,
+  });
+
+  /// How many bookings a week save would send to «مواعيد تحتاج نقلاً»
+  @POST('/scheduling/schedules/{id}/preview')
+  Future<SchedulePreview> schedulingSchedulePreview({
+    @Path('id') required String id,
+    @Body() required SetScheduleRequest body,
   });
 
   /// A doctor’s shifts in a branch on some dates, after leave, extra shifts and closures
