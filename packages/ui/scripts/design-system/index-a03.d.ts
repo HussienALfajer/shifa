@@ -2,7 +2,16 @@
 // documentation; bundle.ts appends this file to index.d.ts. The source of truth is packages/ui/src.
 import type { IconName } from './index.d.ts';
 
-type Tone = 'neutral' | 'brand' | 'outline' | 'success' | 'warning' | 'danger' | 'info';
+// The visit-queue tones too (A-04-01): an appointment's status in a row, as the Badge draws it.
+type Tone =
+  | 'neutral'
+  | 'brand'
+  | 'outline'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info'
+  | `queue-${'booked' | 'confirmed' | 'arrived' | 'waiting' | 'in-room' | 'done' | 'no-show' | 'cancelled'}`;
 // Joined into one file with index.d.ts (bundle.ts), so this name must not repeat one there.
 type A03Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 

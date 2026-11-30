@@ -42,6 +42,17 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from './button/button.tsx';
+export {
+  type CalendarBlock,
+  type CalendarBookRequest,
+  type CalendarColumn,
+  CalendarGrid,
+  type CalendarGridProps,
+  type CalendarMonthDay,
+  type CalendarQueue,
+  type CalendarQueueRow,
+  type CalendarShade,
+} from './calendar-grid/calendar-grid.tsx';
 export { Callout, type CalloutProps, type CalloutTone } from './callout/callout.tsx';
 export {
   Card,
@@ -250,7 +261,20 @@ export {
   SkeletonText,
   type SkeletonTextProps,
 } from './skeleton/skeleton.tsx';
+export {
+  SlotPicker,
+  type SlotPickerProps,
+  type SlotPickerShift,
+  type SlotPickerSlot,
+  type SlotPickerSlotState,
+} from './slot-picker/slot-picker.tsx';
 export { Spinner, type SpinnerProps, type SpinnerSize } from './spinner/spinner.tsx';
+export {
+  BOOKING_HUES,
+  type BookingHue,
+  SwatchPicker,
+  type SwatchPickerProps,
+} from './swatch-picker/swatch-picker.tsx';
 export { Switch, type SwitchProps } from './switch/switch.tsx';
 export {
   Tab,
@@ -286,3 +310,9 @@ export {
   type UsageChartLabels,
   type UsageChartProps,
 } from './usage-chart/usage-chart.tsx';
+export {
+  WeekStrip,
+  type WeekStripKind,
+  type WeekStripProps,
+  type WeekStripSegment,
+} from './week-strip/week-strip.tsx';

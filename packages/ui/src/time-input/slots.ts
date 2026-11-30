@@ -26,14 +26,15 @@ export interface SlotGroup {
 
 export const DEFAULT_STEP = 15;
 
-const GROUPS: readonly { id: SlotGroupId; from: number; to: number }[] = [
+/** The parts of the day; SlotPicker groups a booking's free starts by them too. */
+export const GROUPS: readonly { id: SlotGroupId; from: number; to: number }[] = [
   { id: 'night', from: 0, to: 6 * 60 },
   { id: 'morning', from: 6 * 60, to: 12 * 60 },
   { id: 'afternoon', from: 12 * 60, to: 17 * 60 },
   { id: 'evening', from: 17 * 60, to: 24 * 60 },
 ];
 
-const NAMES: Record<Direction, Record<SlotGroupId, string>> = {
+export const NAMES: Record<Direction, Record<SlotGroupId, string>> = {
   rtl: { night: 'ليلاً', morning: 'صباحاً', afternoon: 'بعد الظهر', evening: 'مساءً' },
   ltr: { night: 'Night', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
 };

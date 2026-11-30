@@ -30,11 +30,13 @@ import {
   Switch,
   Textarea,
   TimeInput,
+  WeekStrip,
 } from '../../src/index.ts';
 import './bundle.css';
 import { Dialog, Menu, Popover, Tabs } from './compound.tsx';
 import { PageBanner, UsageChart } from './compound-a02.tsx';
 import { EditableList, RecordHeader, RecordList } from './compound-a03.tsx';
+import { CalendarGrid, SlotPicker, SwatchPicker } from './compound-a04.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -101,6 +103,10 @@ const COMPONENTS = {
   RecordHeader,
   DescriptionList,
   EditableList,
+  CalendarGrid,
+  SlotPicker,
+  SwatchPicker,
+  WeekStrip,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;
