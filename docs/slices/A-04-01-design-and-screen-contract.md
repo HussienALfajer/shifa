@@ -19,6 +19,7 @@ Every board as in A-03-01: Shifa Design System found by name and README read fir
 - `A04ChartCard` «المواعيد» on «ملف المريض» (the dashed place A-03-01 left): upcoming appointments, count of past ones, «موعد جديد». States: none, upcoming only.
 
 ### Checkpoint 2 — settings (owner approval)
+From 2026-11-30 under [ADR-0053](../adr/0053-design-slice-researched-and-drawn-in-full.md) (OD-156): thorough research first (the repository's and Claude's own), every spec gap answered and every recommended improvement drawn at once with its cost and source, the owner keeps, drops or changes each on the drawing, one screen at a time. Carried from checkpoint 1: the overbooking cap per doctor and shift (improvement 13) belongs in «أوقات العمل»; the booking palette (spec gap 1) in «أنواع المواعيد».
 - `A04Hours` «أوقات العمل» (per doctor × branch) and a doctor's own «أوقات عملي»: weekly shifts, several a day, mode «بالوقت» (step) or «بأرقام الدور» (capacity), effective date. States: no doctors, `shift_overlap` (names the other branch), affected bookings warning, saved.
 - `A04Exceptions` «الإجازات والاستثناءات»: leave (whole days or a time range), extra shift (times, mode, step or capacity), branch closure with a reason; list by date. States: none, affected bookings count, removed.
 - `A04Types` «أنواع المواعيد» and `A04Rooms` «الغرف والكراسي» (owner): lists, add and edit, archive and restore. States: none yet, archived, name taken (after folding).
@@ -38,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card decided and published; awaiting the owner's approval of checkpoint 1 as a whole, then checkpoint 2 (settings). Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Next: checkpoint 2 (settings) under ADR-0053, starting with the research. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
