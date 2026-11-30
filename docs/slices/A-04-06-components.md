@@ -56,8 +56,10 @@ Written first and locked: `swatch-picker.test.tsx` (9 cases × 2 directions), `w
 The locked tests were committed with the code in one commit, so these changes cannot be diffed against a locked commit (review B2; the backlog item from A-03-10 applies).
 
 ## Evidence
-- `verify` and `verify full --part ui`: —
-- Screenshots compared with the sheets: —
+- `pnpm verify`: all green (2026-11-30, before the review fixes, and again on the final tree).
+- `node scripts/verify.mjs full --part ui`: all green after the review fixes — ui-browser, ui-storybook (every story with axe), ui-storybook-build, ui-screenshots (403 stories against the baselines in the pinned Docker image).
+- Screenshots compared with the sheets: 46 new baselines (`components-{calendargrid,slotpicker,swatchpicker,weekstrip}--*.png`, `components-recordlist--appointment-statuses.png`), each looked at against `A04SheetCalendarGrid`, `A04SheetSlotPicker`, `A04SheetSwatchPicker` and `A04SheetWeekStrip`: same structure, tokens and states, RTL and LTR, light and dark, both densities; differences 1–8 above. `--update` also rewrote existing baselines with no visible change; they were restored, and the compare pass is green with them.
+- `pnpm design-system:build` writes the four components with README and preview; the joined `components/index.d.ts` passes `tsc --strict`.
 - Reviewer (2026-11-30), fixed or answered, with regression tests in `calendar-grid.review.test.tsx`:
   - B1 blocks crushed their lines in compact: a block's lines now follow its drawn height (one line under 48 px, two under 64, three from 64; a compact hour shows two), every line keeps its height (`*:shrink-0`) and the block clips whole lines; queue blocks too.
   - B2 a locked-test change for test order: the real Tab press restored from a fixed starting button (above).
