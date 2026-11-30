@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» approved; next «مواعيد تحتاج نقلاً». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» and «مواعيد تحتاج نقلاً» approved; next the chart card «المواعيد». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -142,6 +142,27 @@ Owner's decisions (2026-11-30):
 | 14 | «إرسال عبر واتساب»: the ready reminder and confirmation message opened in the clinic's WhatsApp | `clinicPhone` in the detail answer (the branch phone) · none · detail | ~150 | A-04-05, A-04-07 |
 | 15 | «اتصال» on tablet and phone | none · none · detail | ~20 | A-04-07 |
 | 16 | The confirmation's channel in its history | `channel` (`phone`/`whatsapp`/`in_person`) on confirm and in `history[]` · none · detail | ~60 | A-04-05, A-04-07 |
+
+### Owner review, «مواعيد تحتاج نقلاً» (2026-11-30)
+The research has nothing on such a list itself; nearby it records date overrides for holidays [RN-06 §1], Roshtah's bulk notice to a shift's patients as a feature to match [RN-11 §1], and freed slots feeding a waitlist [RN-06 §4] (the waitlist is Later in the spec). The proposals were marked as inferences where they were.
+
+Owner's decisions (2026-11-30), drawn and published, screen approved:
+- Spec gap 13: nearest appointment first (the most urgent); each cause badge carries its date («إجازة الطبيب · أُضيفت 30/11»).
+- Spec gap 14: the list is computed, never stored; an appointment leaves it by itself when its cause goes (the leave removed, the room restored).
+- Spec gap 15: patient notices stay in A-09; for now the WhatsApp link of improvement 14.
+- Improvement 17: filters by cause and by doctor, with counts (state `filtered`).
+- Improvement 18: «إبلاغ عبر واتساب» in each row and on the success line after a move.
+- Improvement 19: «نقل إلى …» shows the nearest free time with the same doctor and type (another room if the room was archived) and moves after a question (state `moveAsk`); the calendar icon opens the reschedule form for another time; a row with no near time says so.
+- Improvement 20: «اتصال» in each row on tablet and phone.
+- Moving a whole day at once: not added (recommended against; the owner agreed with the table).
+- Layout found while checking: rows with five tools crushed the name on the phone and cut the time and doctor on the tablet (the sweep did not see it, the list clips its own overflow). The tablet now uses the two-line rows with the tools; on the phone each row opens the appointment detail (which holds move, cancel, WhatsApp and call) and shows the nearest time in its second line. Re-checked: 8 states × light and dark × three sizes = 48 renders, 0 errors; the phone and tablet lists of every A-04 screen looked at by eye.
+
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 17 | Filters by cause and doctor with counts | `cause`, `doctorId` filters and `counts` in the list answer · none · needs moving | ~120 | A-04-05, A-04-07 |
+| 18 | «إبلاغ عبر واتساب» per row and after a move | none (as improvement 14) · none · needs moving | ~80 | A-04-07 |
+| 19 | «نقل إلى أقرب وقت» per row | `nearest` (start, room) per item, from the free-time function · none · needs moving | ~150 | A-04-04, A-04-05, A-04-07 |
+| 20 | «اتصال» per row on tablet and phone | none · none · needs moving | ~20 | A-04-07 |
 
 ### Component changes (proposed)
 1. **RecordList: visit-queue tones in a row's badges.** The screens show appointment statuses with the Badge's locked visit-queue tones (`queue-booked`, `queue-confirmed`, `queue-cancelled`) inside RecordList rows (the chart card); the bundle renders them, but `RecordListItem` types its badge tone without them. Widen the type and add the case to its sheet and stories. Estimate ~40 lines in A-04-06.
