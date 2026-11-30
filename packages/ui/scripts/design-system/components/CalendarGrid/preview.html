@@ -1,0 +1,58 @@
+<!-- @dsCard group="Scheduling" height=980 subtitle="A day of two doctors with the now line, extra, confirmed, two at once and leave; evening queues; the month · RTL light, LTR dark compact" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" data-density="compact" dir="ltr" lang="en"><div class="a"></div></section>
+</div>
+<script>
+  var ar = document.querySelector('[lang="ar"]');
+  window.Shifa.mount(ar.querySelector('.a'), 'CalendarGrid', {
+    'aria-label': 'التقويم', from: 9, to: 14, now: '10:40',
+    columns: [
+      { id: 'd1', title: 'د. لينا العلي', sub: 'باطنية', work: [{ from: '09:00', to: '13:00' }], blocks: [
+        { id: 'a1', from: '09:00', to: '09:20', title: 'ريم الحلبي', sub: 'استشارة جديدة', hue: 'teal', confirmed: true },
+        { id: 'a2', from: '10:15', to: '10:35', title: 'ماهر قباني', sub: 'استشارة جديدة', hue: 'teal', lane: 0 },
+        { id: 'a3', from: '10:15', to: '10:30', title: 'سلمى عيسى', sub: 'مراجعة', hue: 'blue', extra: true, lane: 1 },
+        { id: 'a4', from: '11:00', to: '12:00', title: 'نور الهدى سليم', sub: 'إجراء صغير', hue: 'amber' }
+      ] },
+      { id: 'd2', title: 'د. باسل الخطيب', sub: 'أطفال', work: [{ from: '10:00', to: '14:00' }], shades: [{ from: '12:00', to: '14:00', label: 'إجازة' }], blocks: [
+        { id: 'b1', from: '10:00', to: '11:00', title: 'يوسف الحلبي', sub: 'إجراء صغير', hue: 'plum', confirmed: true }
+      ] }
+    ]
+  });
+  window.Shifa.mount(ar.querySelector('.b'), 'CalendarGrid', {
+    'aria-label': 'الأدوار المسائية', from: 17, to: 21,
+    columns: [
+      { id: 'q1', title: 'د. سامر حداد', sub: 'الأربعاء', work: [{ from: '17:00', to: '21:00' }], queues: [{ id: 'q1', from: '17:00', to: '21:00', label: 'دور مسائي', taken: 12, capacity: 30, rows: [{ n: 1, name: 'عمر النجار' }, { n: 2, name: 'لمى حمدان' }, { n: 3, name: 'جود الأحمد' }], more: '+ 9 أرقام أخرى' }] },
+      { id: 'q2', title: 'د. منى زيدان', sub: 'الأربعاء', work: [{ from: '17:00', to: '20:00' }], queues: [{ id: 'q2', from: '17:00', to: '20:00', label: 'دور مسائي', taken: 20, capacity: 20, rows: [{ n: 1, name: 'حسن البيك' }, { n: 21, name: 'ميار حسان', extra: true }], more: '+ 18 رقمًا' }] }
+    ]
+  });
+  var weeks = [];
+  for (var r = 0; r < 5; r++) {
+    var row = [];
+    for (var c = 0; c < 7; c++) {
+      var i = r * 7 + c, inM = i >= 3 && i < 34, n = i < 3 ? 28 + i : inM ? i - 2 : 1;
+      var d = { date: 'd' + i, label: String(n), outside: !inM };
+      if (c === 6) { d.off = true; d.marks = [{ text: 'Closed' }]; }
+      else if (inM && n === 6) { d.closed = true; d.marks = [{ text: 'Public holiday', kind: 'closure' }]; }
+      else d.count = ((i * 7) % 13 + 2) + ' appts';
+      if (inM && n === 2) { d.today = true; d.fill = 0.4; }
+      row.push(d);
+    }
+    weeks.push(row);
+  }
+  window.Shifa.mount(document.querySelector('[lang="en"] .a'), 'CalendarGrid', { 'aria-label': 'December 2026', view: 'month', weeks: weeks });
+</script>
+</body>
+</html>

@@ -22,6 +22,27 @@
   --container-record-table: 640px;
 }
 
+/* A-04-01 sheets: SwatchPicker's four columns need 400 px of its own width (two below, the
+ * 358 px phone form); WeekStrip labels a tick every 2 hours from 480 px, every 4 below.
+ * `@swatch-row:` and `@week-strip-wide:` are the variants. */
+@theme {
+  --container-swatch-row: 400px;
+  --container-week-strip-wide: 480px;
+}
+
+/* CalendarGrid's blocks (A-04-01) draw their type and «إضافي» mark from data attributes. A
+ * block's name says time, name, type and mark in order; axe (WCAG 2.5.3) wants the words seen to
+ * run in that order too, and its icon-ligature check drops Arabic words at random, so the block
+ * keeps only its time and name as text and draws the rest. Use with `before:`. */
+@utility content-sub {
+  --tw-content: attr(data-sub);
+  content: var(--tw-content);
+}
+@utility content-mark {
+  --tw-content: attr(data-mark);
+  content: var(--tw-content);
+}
+
 /* Looping animations (slice 0.4-07, OD-64). The spinner: the four jasmine petals of the logo light
  * in turn, 200 ms apart, an 800 ms cycle; each petal runs the same fade, started a quarter later.
  * The skeleton: a soft pulse of 1.2 s each way. Both stop under reduced motion (motion-reduce:). */
