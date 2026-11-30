@@ -31,6 +31,7 @@ import {
   overbookLimitOf,
   type ResolvedShift,
   shiftsOf,
+  typeListsRooms,
   wallClockOf,
 } from '../scheduling/index.ts';
 import {
@@ -46,10 +47,19 @@ import {
   roomBusy,
   takeNumber,
 } from './appointment-store.ts';
-import { assertCalendar, bookingReach } from './booking-access.ts';
+import {
+  assertCalendar,
+  assertOverbook,
+  type BookingReach,
+  bookingReach,
+  overbookReach,
+  rolesIn,
+} from './booking-access.ts';
 import { expectedAt, slotShiftAt } from './free-time.ts';
 
 const MINUTE = 60_000;
+/** The merged-chart guard's constraint name (A-03-08). */
+const MERGED_CHART = 'patient_merged_read_only';
 
 /** SHA-256 of the request as parsed, keys sorted. */
 function requestHash(input: CreateAppointmentRequest): string {
@@ -66,13 +76,12 @@ function requestHash(input: CreateAppointmentRequest): string {
     .digest('hex');
 }
 
-/** A violation of `constraint` (the error or its cause; code and constraint only). */
-function violates(err: unknown, codes: readonly string[], constraint: string): boolean {
+/** A database error of `codes` (on `constraint` when given): the error or its cause. */
+function violates(err: unknown, codes: readonly string[], constraint?: string): boolean {
   for (let e: unknown = err, depth = 0; e && depth < 3; depth += 1) {
     const c = e as { code?: unknown; constraint?: unknown; cause?: unknown };
-    if (typeof c.code === 'string' && codes.includes(c.code) && c.constraint === constraint) {
-      return true;
-    }
+    const onIt = constraint === undefined || c.constraint === constraint;
+    if (typeof c.code === 'string' && codes.includes(c.code) && onIt) return true;
     e = c.cause;
   }
   return false;
@@ -81,8 +90,26 @@ function violates(err: unknown, codes: readonly string[], constraint: string): b
 const isDoubleBooking = (err: unknown) =>
   violates(err, ['23P01'], DOCTOR_EXCLUSION) || violates(err, ['23P01'], ROOM_EXCLUSION);
 
+/** A refusal a concurrent save of the same id may explain (then its replay answers). */
+const CONFLICTS = new Set(['slot_taken', 'shift_full', 'overbook_limit']);
+const isConflict = (err: unknown): boolean =>
+  isDoubleBooking(err) ||
+  violates(err, ['23505'], APPOINTMENT_KEY) ||
+  violates(err, ['40P01']) ||
+  (err instanceof ApiError && CONFLICTS.has(err.code));
+
+/** Runs of one booking at most (a deadlock is run again). */
+const RETRIES = 3;
+
 const invalid = (path: string, reason?: 'past' | 'not_offered' | 'room_not_of_type') =>
   new RequestValidationError([{ path, code: 'custom', ...(reason ? { reason } : {}) }]);
+
+/** Who books: the scope, their reach and their roles in the booking's branch. */
+interface Access {
+  scope: RequestScope;
+  reach: BookingReach;
+  roles: readonly string[];
+}
 
 /** What a booking writes besides its time. */
 interface Booking {
@@ -90,6 +117,8 @@ interface Booking {
   input: CreateAppointmentRequest;
   hash: string;
   type: BookingType;
+  /** The type lists rooms (maybe none usable in this branch: then no room is free). */
+  needsRoom: boolean;
   overbook: boolean;
   requestId: string;
 }
@@ -105,28 +134,39 @@ export class BookingService {
     scope: RequestScope,
     permissions: PermissionCheck,
     principal: Principal,
-    roles: readonly string[],
     input: CreateAppointmentRequest,
     requestId: string,
   ): Promise<AppointmentCard> {
     const reach = bookingReach(permissions, principal, input.branchId);
-    if (input.overbook && !permissions.holds(principal, 'appointments.overbook')) {
-      throw new ApiError(403, 'forbidden');
-    }
+    // Overbooking in the booking's branch, whatever the active one (security review M1).
+    const overbook = input.overbook
+      ? overbookReach(permissions, principal, input.branchId, reach)
+      : null;
+    const access: Access = { scope, reach, roles: rolesIn(principal, input.branchId) };
     const hash = requestHash(input);
-    try {
-      return await this.tenants.run(scope, async (tx) => {
+    const attempt = () =>
+      this.tenants.run(scope, async (tx) => {
         const stored = await findAppointment(tx, input.id);
-        if (stored) return this.#replay(tx, scope, stored, hash);
+        if (stored) return this.#replay(tx, access, stored, hash);
         if (!(await bookingBranch(tx, input.branchId))) throw new NotFoundException();
         await assertCalendar(tx, reach, scope.userId, input.doctorId);
-        const chart = await chartToBook(tx, scope, roles, input.patientId);
+        if (overbook) await assertOverbook(tx, overbook, scope.userId, input.doctorId);
+        const chart = await chartToBook(tx, scope, access.roles, input.patientId);
         if (!chart) throw new NotFoundException();
         const type = await bookingType(tx, input.typeId, input.doctorId, input.branchId);
         if (!type?.offered) throw invalid('body.typeId', 'not_offered');
-        if (!(await isActiveDoctor(tx, input.doctorId)))
+        if (!(await isActiveDoctor(tx, input.doctorId))) {
           throw new ApiError(400, 'doctor_not_member');
-        const booking: Booking = { scope, input, hash, type, overbook: input.overbook, requestId };
+        }
+        const booking: Booking = {
+          scope,
+          input,
+          hash,
+          type,
+          needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
+          overbook: input.overbook,
+          requestId,
+        };
         const row =
           input.start !== null
             ? await this.#slot(tx, booking, new Date(input.start))
@@ -134,28 +174,47 @@ export class BookingService {
         await joinTreatingDoctor(tx, scope, chart.id, input.doctorId, requestId);
         return this.#card(tx, row);
       });
-    } catch (err) {
-      if (isDoubleBooking(err)) throw new ApiError(409, 'slot_taken');
-      // The same id saved at the same moment: answer as a replay of it.
-      if (violates(err, ['23505'], APPOINTMENT_KEY)) {
-        return this.tenants.run(scope, async (tx) => {
-          const stored = await findAppointment(tx, input.id);
-          if (!stored) throw err;
-          return this.#replay(tx, scope, stored, hash);
-        });
+    for (let tries = 1; ; tries += 1) {
+      try {
+        return await attempt();
+      } catch (err) {
+        // Two overlapping inserts can wait on each other inside the exclusion check; the database
+        // aborts one (40P01): run it again, it then meets the other's row (review B1).
+        if (violates(err, ['40P01']) && tries < RETRIES) continue;
+        // A save of the same id at the same moment won, or took the time or number this retry
+        // wanted: answer as a replay of it (review N1).
+        if (isConflict(err)) {
+          const replayed = await this.tenants.run(scope, async (tx) => {
+            const stored = await findAppointment(tx, input.id);
+            return stored ? this.#replay(tx, access, stored, hash) : null;
+          });
+          if (replayed) return replayed;
+        }
+        if (isDoubleBooking(err) || violates(err, ['40P01'])) throw new ApiError(409, 'slot_taken');
+        // A chart merged while this booking waited for it (the merged-chart guard): gone.
+        if (violates(err, ['23514'], MERGED_CHART)) throw new NotFoundException();
+        throw err;
       }
-      throw err;
     }
   }
 
+  /**
+   * The stored appointment for the same body by the same member, while they may still book that
+   * calendar and see that chart (security review L1: else 404); anything else 409.
+   */
   async #replay(
     tx: Tx,
-    scope: RequestScope,
+    access: Access,
     stored: AppointmentRow,
     hash: string,
   ): Promise<AppointmentCard> {
+    const { scope } = access;
     if (stored.createdBy !== scope.userId || stored.createHash !== hash) {
       throw new ApiError(409, 'appointment_id_taken');
+    }
+    await assertCalendar(tx, access.reach, scope.userId, stored.memberId);
+    if (!(await chartToBook(tx, scope, access.roles, stored.patientId))) {
+      throw new NotFoundException();
     }
     return this.#card(tx, stored);
   }
@@ -202,7 +261,10 @@ export class BookingService {
       const busy = await roomBusy(tx, type.roomIds, start, bufferUntil);
       roomId = type.roomIds.find((id) => (busy.get(id) ?? []).length === 0) ?? null;
     }
-    const roomFound = roomId !== null || type.roomIds.length === 0;
+    // A type listing rooms none of which is usable here has no free room (as free time shows).
+    const roomFound = roomId !== null || !booking.needsRoom;
+    // No usable room at all: not even an overbook can place it.
+    if (booking.needsRoom && type.roomIds.length === 0) throw new ApiError(409, 'slot_taken');
     if (!booking.overbook) {
       if (!roomFound) throw new ApiError(409, 'slot_taken');
       return insertAppointment(tx, scope, values(roomId, false), requestId);

@@ -67,6 +67,34 @@ export class PermissionCheck {
   }
 
   /**
+   * Whether `principal` holds `key` in `branchId` of its active clinic (role grants there, then a
+   * sensitive key's override), whatever its active branch (A-04-04: the booking's branch).
+   */
+  holdsIn(principal: Principal, key: PermissionKey, branchId: string): boolean {
+    if (principal.tenantId === null) return false;
+    const scope = { tenantId: principal.tenantId, branchId };
+    return isGranted(principal, key, scope, this.grants, this.catalogue);
+  }
+
+  /**
+   * Whether a sensitive `key` that `principal` holds in `branchId` comes only from the doctor
+   * role's default there (no other role grants it, no member switch turned it on): A-04-04's
+   * overbook of a doctor's own calendar.
+   */
+  heldOnlyAsDoctor(principal: Principal, key: PermissionKey, branchId: string): boolean {
+    if (principal.overrides?.some((o) => o.key === key && o.granted)) return false;
+    const roles = principal.roles.filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        principal.tenantId !== null &&
+        r.tenantId === principal.tenantId &&
+        (r.branchId === null || r.branchId === branchId) &&
+        this.grants[r.role].includes(key),
+    );
+    return roles.length > 0 && roles.every((r) => r.role === 'doctor');
+  }
+
+  /**
    * Every catalogue key `principal` holds in its active clinic and branch, sorted (A-03-07: the
    * session's `permissions[]`, criterion 23); none without a clinic.
    */

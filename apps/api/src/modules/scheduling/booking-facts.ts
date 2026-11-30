@@ -23,8 +23,8 @@ export async function bookingBranch(
   branchId: string,
 ): Promise<{ id: string; timeZone: string } | null> {
   const row = await findBranchRow(tx, branchId);
-  if (!row || row.archivedAt !== null) return null;
-  return { id: row.id, timeZone: row.timeZone };
+  if (!row) return null;
+  return row.archivedAt === null ? { id: row.id, timeZone: row.timeZone } : null;
 }
 
 export interface BookingType {

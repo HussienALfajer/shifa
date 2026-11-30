@@ -8,7 +8,7 @@
 // cannot forget its own.
 import type { ChartForeignKey } from '@shifa/db';
 import { appointment, patientNameToken, patientTreatingDoctor, type Tx } from '@shifa/db';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
@@ -66,7 +66,8 @@ async function moveAppointments(
 ): Promise<void> {
   await tx
     .update(appointment)
-    .set({ patientId: keepId })
+    // A stamp, so a form opened before the merge answers 409 `stale` (security review L4).
+    .set({ patientId: keepId, updatedAt: sql`greatest(now(), ${appointment.updatedAt})` })
     .where(and(eq(appointment.tenantId, tenantId), eq(appointment.patientId, otherId)));
 }
 

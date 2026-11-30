@@ -14,7 +14,6 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
-import { ApiError } from '../../platform/errors.ts';
 import {
   addDays,
   type BookingType,
@@ -35,7 +34,7 @@ import {
   overbookedIn,
   roomBusy,
 } from './appointment-store.ts';
-import { assertCalendar, bookingReach } from './booking-access.ts';
+import { assertCalendar, assertOverbook, bookingReach, overbookReach } from './booking-access.ts';
 import { expectedAt, type SlotStart, slotStarts } from './free-time.ts';
 
 export interface FreeTimeRequest {
@@ -85,9 +84,10 @@ export class FreeTimeService {
   ): Promise<FreeTime> {
     const reach = bookingReach(permissions, principal, query.branchId);
     const includeTaken = query.includeTaken === true;
-    if (includeTaken && !permissions.holds(principal, 'appointments.overbook')) {
-      throw new ApiError(403, 'forbidden');
-    }
+    // Taken starts are for overbooking: the key in the asked branch (security review M1).
+    const overbook = includeTaken
+      ? overbookReach(permissions, principal, query.branchId, reach)
+      : null;
     const dates = datesBetween(query.from, query.to);
     if (!dates) {
       throw new RequestValidationError([{ path: 'query.to', code: 'custom', reason: 'range' }]);
@@ -96,6 +96,7 @@ export class FreeTimeService {
       const branch = await bookingBranch(tx, query.branchId);
       if (!branch) throw new NotFoundException();
       await assertCalendar(tx, reach, scope.userId, query.doctorId);
+      if (overbook) await assertOverbook(tx, overbook, scope.userId, query.doctorId);
       const type = await bookingType(tx, query.typeId, query.doctorId, query.branchId);
       if (!type?.offered) {
         throw new RequestValidationError([

@@ -34,6 +34,8 @@ const realDate = (day: string): boolean => {
 };
 const Day = z.string().regex(DATE).refine(realDate);
 const Stamp = z.iso.datetime();
+/** Control, format and line-separator characters (NUL, bidi overrides): never in a note. */
+const HIDDEN = /[\p{C}\p{Zl}\p{Zp}]/u;
 
 export const AppointmentDoctor = z
   .object({ memberId: z.uuid(), name: z.string() })
@@ -107,7 +109,12 @@ export const CreateAppointmentRequest = z
     start: Stamp.nullable(),
     queue: QueueChoice.nullable(),
     roomId: z.uuid().nullable(),
-    note: z.string().trim().max(APPOINTMENT_RULES.noteMax).nullable(),
+    note: z
+      .string()
+      .trim()
+      .max(APPOINTMENT_RULES.noteMax)
+      .refine((v) => !HIDDEN.test(v))
+      .nullable(),
     source: AppointmentSource,
     overbook: z.boolean(),
   })

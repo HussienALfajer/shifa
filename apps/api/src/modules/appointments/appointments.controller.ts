@@ -25,18 +25,6 @@ import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts'
 import { BookingService } from './booking.service.ts';
 import { FreeTimeService } from './free-time.service.ts';
 
-/** The member's role names in the scope (what "my patients only" reads, A-03-07). */
-function rolesInScope(principal: Principal, scope: RequestScope): string[] {
-  return principal.roles
-    .filter(
-      (r) =>
-        r.role !== 'platform_admin' &&
-        r.tenantId === scope.tenantId &&
-        (r.branchId === null || r.branchId === scope.branchId),
-    )
-    .map((r) => r.role);
-}
-
 @Controller('scheduling')
 export class FreeTimeController {
   constructor(
@@ -72,13 +60,6 @@ export class AppointmentsController {
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<AppointmentCard> {
-    return this.booking.create(
-      scope,
-      this.permissions,
-      principal,
-      rolesInScope(principal, scope),
-      body,
-      request.requestId,
-    );
+    return this.booking.create(scope, this.permissions, principal, body, request.requestId);
   }
 }

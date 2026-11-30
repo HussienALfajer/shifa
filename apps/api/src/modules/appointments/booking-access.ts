@@ -24,6 +24,47 @@ export function bookingReach(
   return here.every((role) => role === 'doctor') ? 'own' : 'all';
 }
 
+/**
+ * Where the member may overbook (`includeTaken` too) in `branchId`: 403 `forbidden` without
+ * `appointments.overbook` there (role grants in that branch, then the member's switch); `own` when
+ * only the doctor role's default grants it (a doctor overbooks their own calendar; spec A-04
+ * Permissions), else as far as their booking reaches.
+ */
+export function overbookReach(
+  permissions: PermissionCheck,
+  principal: Principal,
+  branchId: string,
+  reach: BookingReach,
+): BookingReach {
+  if (!permissions.holdsIn(principal, 'appointments.overbook', branchId)) {
+    throw new ApiError(403, 'forbidden');
+  }
+  return permissions.heldOnlyAsDoctor(principal, 'appointments.overbook', branchId) ? 'own' : reach;
+}
+
+/** 403 unless an overbook reach covers `doctorId`'s calendar (it is bookable: no 404 here). */
+export async function assertOverbook(
+  tx: Tx,
+  reach: BookingReach,
+  userId: string,
+  doctorId: string,
+): Promise<void> {
+  if (reach === 'all') return;
+  if ((await memberOfUser(tx, userId)) !== doctorId) throw new ApiError(403, 'forbidden');
+}
+
+/** The member's role names in `branchId` ("my patients only" reads them, A-03-07). */
+export function rolesIn(principal: Principal, branchId: string): string[] {
+  return principal.roles
+    .filter(
+      (r) =>
+        r.role !== 'platform_admin' &&
+        r.tenantId === principal.tenantId &&
+        (r.branchId === null || r.branchId === branchId),
+    )
+    .map((r) => r.role);
+}
+
 /** 404 unless the reach covers `doctorId`'s calendar. */
 export async function assertCalendar(
   tx: Tx,

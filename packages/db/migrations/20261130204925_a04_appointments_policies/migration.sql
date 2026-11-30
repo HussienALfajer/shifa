@@ -1,5 +1,5 @@
 -- A-04-04 (expand): row security, grants, the double-booking constraints and the merged-chart guard
--- of the appointment tables (20261130203758_a04_appointments). Runs as shifa_owner, which is
+-- of the appointment tables (20261130204924_a04_appointments). Runs as shifa_owner, which is
 -- NOBYPASSRLS.
 -- * appointment (tenant): a booking (spec A-04 criteria 10–14). shifa_app reads, adds and updates
 --   its own clinic's rows; a cancellation is a status, so no DELETE. Two exclusion constraints

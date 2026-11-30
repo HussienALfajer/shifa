@@ -35,11 +35,15 @@ export async function chartToBook(
 ): Promise<BookedChart | null> {
   const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
   const row = await findChart(tx, id, viewer);
-  if (!row || row.state !== 'active') return null;
+  if (row?.state !== 'active') return null;
   return bookedOf(row);
 }
 
-/** The charts `ids` as appointments name them (any state; ids not found are left out). */
+/**
+ * The charts `ids` as appointments name them (any state; ids not found are left out). Unfiltered:
+ * callers have checked the member may see each (a booking's chart, its replay); A-04-05's calendar
+ * reads must apply "my patients only" and criterion 38 before naming a chart.
+ */
 export async function bookedCharts(
   tx: Tx,
   ids: readonly string[],

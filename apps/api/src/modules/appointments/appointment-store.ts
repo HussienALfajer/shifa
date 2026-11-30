@@ -6,7 +6,7 @@
 // from the occurrence's counter row, created at 1 or moved on by one in the booking's transaction
 // (`INSERT … ON CONFLICT DO UPDATE … RETURNING`): concurrent bookings queue on the row, a
 // rolled-back booking gives its number back, a cancelled one never.
-import type { AppointmentCard, AppointmentSource } from '@shifa/contracts';
+import type { AppointmentCard } from '@shifa/contracts';
 import {
   type AuditEventName,
   appointment,
@@ -292,7 +292,7 @@ export async function cardsOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<
             },
       status: r.status,
       overbooked: r.overbooked,
-      source: r.source as AppointmentSource,
+      source: r.source,
       updatedAt: r.updatedAt.toISOString(),
     };
   });
