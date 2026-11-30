@@ -5883,6 +5883,10 @@
   "@errorsAnnouncementLink": {
     "description": "errors.announcement_link"
   },
+  "errorsAppointmentIdTaken": "تعذّر حفظ الموعد. أعد فتح النموذج ثم احفظ مجددًا.",
+  "@errorsAppointmentIdTaken": {
+    "description": "errors.appointment_id_taken"
+  },
   "errorsBadRequest": "تعذّر تنفيذ الطلب. تحقّق من البيانات وحاول مرة أخرى.",
   "@errorsBadRequest": {
     "description": "errors.bad_request"
@@ -6043,6 +6047,14 @@
   "@errorsOrderChanged": {
     "description": "errors.order_changed"
   },
+  "errorsOutsideHours": "هذا الوقت خارج أوقات عمل الطبيب.",
+  "@errorsOutsideHours": {
+    "description": "errors.outside_hours"
+  },
+  "errorsOverbookLimit": "بلغ الطبيب الحد الأقصى للحجز الإضافي في هذه الفترة.",
+  "@errorsOverbookLimit": {
+    "description": "errors.overbook_limit"
+  },
   "errorsOwnerAccountExists": "أنشأ مالك العيادة حسابه، فلا يُعدَّل رقمه من هنا.",
   "@errorsOwnerAccountExists": {
     "description": "errors.owner_account_exists"
@@ -6163,9 +6175,17 @@
   "@errorsSettingNotLockable": {
     "description": "errors.setting_not_lockable"
   },
+  "errorsShiftFull": "امتلأت هذه الفترة، ولا رقم متاحًا فيها.",
+  "@errorsShiftFull": {
+    "description": "errors.shift_full"
+  },
   "errorsShiftOverlap": "للطبيب دوام في فرع آخر في هذا الوقت.",
   "@errorsShiftOverlap": {
     "description": "errors.shift_overlap"
+  },
+  "errorsSlotTaken": "هذا الوقت حُجز للتو.",
+  "@errorsSlotTaken": {
+    "description": "errors.slot_taken"
   },
   "errorsStale": "عدّل غيرك هذا الملف للتو. حمّل التعديل الأحدث ثم أعد المحاولة.",
   "@errorsStale": {

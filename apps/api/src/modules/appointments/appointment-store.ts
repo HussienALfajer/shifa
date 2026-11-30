@@ -135,6 +135,7 @@ export async function overbookedIn(
 }
 
 const occurrenceKey = (date: string, startMinute: number) => `${date} ${String(startMinute)}`;
+
 export { occurrenceKey };
 
 /** The last number given in each queue occurrence of the doctor in the branch on `dates`. */
@@ -296,4 +297,3 @@ export async function cardsOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<
     };
   });
 }
-
