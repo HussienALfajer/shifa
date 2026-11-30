@@ -38,7 +38,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» decided and redrawn (its republish waits for the owner's permission); next «تفاصيل الموعد», after reading its research. Checkpoint 2 (settings) starts after checkpoint 1 is approved.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد» decided and redrawn (its republish waits for the owner's permission); next «مواعيد تحتاج نقلاً». Checkpoint 2 (settings) starts after checkpoint 1 is approved.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -123,6 +123,24 @@ Owner's decisions (2026-11-30):
 | 11 | Type chosen automatically | `lastTypeId` per doctor in `GET /patients/:id/appointments` · none · booking form | ~60 | A-04-05, A-04-07 |
 | 12 | Shorter quick registration (father's name optional) | none · none · booking form | ~0 | A-04-07 |
 | 13 | Overbooking cap per doctor and shift | `overbookLimit` on the schedule, `overbookUsed` and `overbookLimit` in the free-time answer, 409 `overbook_limit` · none · booking form, «أوقات العمل» | ~300 | A-04-03, A-04-04, A-04-08 |
+
+### Owner review, appointment detail (2026-11-30)
+Research read first ([RN-11 §1, §4, §5], [RN-06 §4], [RN-02]). It confirms confirm, reschedule and cancel as the local baseline, a full log of team actions as a selling point, and no fines for no-shows. It adds that confirmation in Syria runs over WhatsApp (a day-before reminder to confirm or reschedule) and lists **click-to-send WhatsApp confirmations from the clinic's own phone, before any paid WhatsApp API** as a reception must [RN-11 §1, §5].
+
+Owner's decisions (2026-11-30):
+- Spec gap 7 accepted (four cancel reasons, no free text).
+- Spec gap 11 accepted and drawn (state `past`): an appointment whose time has passed and is still booked cannot be confirmed or moved; it can be cancelled with a reason or its chart opened; a line says arrival and no-show are recorded from the daily queue (A-05). The API answers 409 `appointment_past` to a confirm or reschedule.
+- Spec gap 12 accepted and drawn (state `queueMoved`): a queue booking moved to another shift takes the next number there; its old number is never reused; the move is written in its history with both numbers.
+- Improvement 14 accepted (state `whatsapp`): «إرسال عبر واتساب» shows the ready message (name, day, time or number, doctor, clinic, the clinic's phone) and «فتح واتساب» opens WhatsApp on the device with it; the receptionist sends it herself; Shifa sends nothing and keeps no message text. A-09 automates sending later. A spec amendment: this is a link, not a patient notice, so it stays in A-04.
+- Improvement 15 accepted: «اتصال» (a `tel:` link) beside the patient on tablet and phone.
+- Improvement 16 accepted: the confirmation records its channel («هاتف / واتساب / حضوري», chosen beside «تأكيد», WhatsApp preselected after a message), shown in the history («أُكِّد · واتساب · سمر قدور»).
+- Re-checked: the detail's 14 states × light and dark × three sizes = 84 renders, 0 page errors, 0 unfilled values, nothing wider than its window.
+
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 14 | «إرسال عبر واتساب»: the ready reminder and confirmation message opened in the clinic's WhatsApp | `clinicPhone` in the detail answer (the branch phone) · none · detail | ~150 | A-04-05, A-04-07 |
+| 15 | «اتصال» on tablet and phone | none · none · detail | ~20 | A-04-07 |
+| 16 | The confirmation's channel in its history | `channel` (`phone`/`whatsapp`/`in_person`) on confirm and in `history[]` · none · detail | ~60 | A-04-05, A-04-07 |
 
 ### Component changes (proposed)
 1. **RecordList: visit-queue tones in a row's badges.** The screens show appointment statuses with the Badge's locked visit-queue tones (`queue-booked`, `queue-confirmed`, `queue-cancelled`) inside RecordList rows (the chart card); the bundle renders them, but `RecordListItem` types its badge tone without them. Widen the type and add the case to its sheet and stories. Estimate ~40 lines in A-04-06.
