@@ -39,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Next: checkpoint 2 (settings) under ADR-0053, starting with the research. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
+Checkpoint 1 drawn and published (2026-11-30); the owner reviews it one screen at a time. «المواعيد» approved; «موعد جديد / نقل» approved; «تفاصيل الموعد», «مواعيد تحتاج نقلاً» and the chart card approved; **checkpoint 1 approved by the owner as a whole (2026-11-30)**. The owner then set the design-slice rule for the whole project (ADR-0053, OD-156). Checkpoint 2 (settings) researched and drawn under ADR-0053 (2026-11-30): five boards, spec gaps 19–37 and improvements 22–36 drawn and tagged; next the owner reviews it one screen at a time, starting with «أوقات العمل»; then its contract rows. The spec amendments for checkpoint 1's answers (spec gaps 1–18, improvements 1–21) are written into the spec with the re-plan.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn
@@ -189,7 +189,63 @@ Owner's decisions (2026-11-30), drawn and published:
 - Not new components: the patient step (Input, RecordList, the A-03 quick registration fields), the detail panel (DescriptionList, Badge, RadioGroup, the Drawer's tokens), «مواعيد تحتاج نقلاً» (RecordList with tools), the chart card (RecordList, RecordHeader).
 - Candidates left for checkpoint 2: the weekly shift editor row and the colour swatch picker.
 
+## Checkpoint 2 (settings, under ADR-0053)
+### Research (before drawing)
+- Repository: [RN-06 §1] (rules + date overrides + out-of-office, slots computed on request, a schedule per resource and location in the branch's IANA zone, breaks as rules, appointment type with duration, buffers, resources, overbook N; Syria on permanent UTC+3 "not verified"); [RN-11 §1] (Syrian competitors: per-doctor and per-branch schedules, days off, slot length; Roshtah's bulk delay notice); [RN-07 §1] (dental book by dentist and chair, conflict checks per dentist and per chair); [RN-03] (evening clinics, doctors working in several places, power cuts and rationing without schedules).
+- Own research (2026-11-30): Cal.com availability (per-day toggle, several intervals a day, date overrides in their own section, "mark unavailable all day", overrides archived when past) [cal.com/help/availabilities/date-overrides](https://cal.com/help/availabilities/date-overrides); Calendly (several time blocks a day with "+") [calendly.com/help/how-to-set-your-availability](https://calendly.com/help/how-to-set-your-availability); Jane (shift schedules applied for a date range, breaks for lunch and holidays, rooms and resources) [jane.app/guide/setting-up-shifts](https://jane.app/guide/setting-up-shifts), [jane.app/guide/room-booking](https://jane.app/guide/room-booking); Dentally (rotas layered to make opening hours, sessions, practitioner or room book) [blog.dentally.com rotas and sessions](https://blog.dentally.com/en-gb/discover-rotas-and-sessions-to-improve-practice-management); Open Dental (operatories with name, colour and order; providers fixed to or moving between operatories; schedules filled by copying one day; closed time grey) [opendental.com/manual/operatories.html](https://opendental.com/manual/operatories.html), [opendental.com/manual/schedulesetupexamples.html](https://opendental.com/manual/schedulesetupexamples.html); Cliniko (types under settings with colour, duration and the practitioners who offer them) [help.cliniko.com colour coding](https://help.cliniko.com/en/articles/1023933-colour-coding-your-appointments); Syria's time: winter time cancelled in October 2022, `Asia/Damascus` now a fixed UTC+3 [tz list, Oct 2022](https://mm.icann.org/pipermail/tz/2022-October/031996.html), [timeanddate](https://www.timeanddate.com/time/zone/syria); 2027 holidays are moon-sighting estimates (Eid al-Fitr 9–11 March, Eid al-Adha 16–19 May) [calendarlabs](https://www.calendarlabs.com/holidays/syria/2027), [officeholidays](https://www.officeholidays.com/holidays/syria/eid-al-fitr).
+- Not settled by research: Syrian clinics' Ramadan hours (no citable source; drawn as a temporary week the clinic sets itself), and how often one doctor works in two branches the same day (drawn from the spec's `shift_overlap`).
+
+### What is drawn
+Five boards, each with tablet and phone wrappers and a state panel, on the proposals page below checkpoint 1: `A04Hours` (16 states), `A04Exceptions` (15), `A04Types` (12), `A04Rooms` (12), `A04BranchZone` (8). Every gap and improvement carries a blue numbered tag on its board.
+
+### Spec gaps 19–37 (drawn answers)
+19. **Where settings live.** A nav item «إعدادات المواعيد» with four tabs (hours, exceptions, types, rooms); reception sees the first two; a doctor reaches «أوقات عملي» and «إجازاتي» from «حسابي»; the time zone stays in «الفروع».
+20. **The overbooking cap (carried, improvement 13).** «الحجز الإضافي في كل فترة» per doctor × branch, 0–10, default 2; 0 means none.
+21. **A pending change.** One scheduled week per doctor × branch, shown with «إلغاء التغيير المجدول» and a switch between the current and the next week; saving another replaces it.
+22. **Shift validation.** No overlap the same day (client), end after start and at most 24:00, a slot shift at least one step long; `shift_overlap` names the other branch and its times.
+23. **A doctor without hours.** Listed «لم تُضبط» and absent from the calendar until a week is saved.
+24. **Leave shape.** Whole days (from–to) or hours of one day.
+25. **Leave and closure reasons.** Short lists (leave: سفر، مرض، ظرف خاص، مؤتمر، أخرى; closure: عطلة رسمية، انقطاع الكهرباء، صيانة، أخرى), for the team only, never shown to patients, codes only in the audit.
+26. **Editing or removing an exception** recomputes «مواعيد تحتاج نقلاً»: rows that fit again leave the list; nothing moves.
+27. **Past exceptions** are listed under «السابقة», read-only.
+28. **An extra shift inside a leave or closure** is saved but not opened while the leave stands (criterion 6), with a warning in the form.
+29. **Type order** in «موعد جديد»: alphabetical, with the doctor's last type for the patient first (checkpoint 1, improvement 11).
+30. **Changing a type's duration or buffer** applies to new bookings only; booked appointments keep theirs.
+31. **Removing a doctor or room from a type** sends future appointments that no longer fit to «تحتاج نقلاً», warned in the form (criterion 16's "type limits").
+32. **Palette colours have Arabic names** (فيروزي، أزرق، نيلي، برقوقي، وردي، كهرماني، زيتوني، رمادي) so the picker is not colour-only; a colour may repeat across types, the picker shows how many use each.
+33. **Rooms per branch**, chosen by a branch select on the page (the owner manages every branch without switching).
+34. **Room order** is the column order of the calendar's «الغرف» view.
+35. **Renaming a room** keeps its appointments.
+36. **Time zone choices:** a searchable list led by `Asia/Damascus`, `Europe/Istanbul`, `Asia/Amman`, `Asia/Baghdad`, `Asia/Riyadh`, `Asia/Beirut`, `Asia/Dubai`, `Europe/Berlin`, any IANA zone by search.
+37. **Confirming the zone:** the branch's current time in the form, and a warning with counts when the new zone's offset differs (instants kept; weekly hours stay wall-clock, so some bookings fall outside and go to «تحتاج نقلاً»).
+
+### Improvements 22–36
+| # | Improvement | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|
+| 22 | «الأسبوع في لمحة»: a strip per day with the doctor's other branch hatched, so an overlap is seen before saving [Open Dental grey closed time] | `otherBranches[]` shifts in the schedule answer · WeekStrip · hours | ~180 | A-04-03, A-04-06, A-04-08 |
+| 23 | Copy a day's shifts to other days [Open Dental copy/paste day] | none · none · hours | ~60 | A-04-08 |
+| 24 | Start an empty week from a template or another doctor's week | none (client fills the form) · none · hours | ~90 | A-04-08 |
+| 25 | A temporary week with an end date (Ramadan), returning to the usual week by itself [Jane date-range schedules, Dentally layered rotas] | `effectiveUntil` on a schedule version, resolver picks it · none · hours | ~220 | A-04-03, A-04-08 |
+| 26 | Each shift's capacity («16 موعدًا», «~8 د للرقم») and the week's hours | none · none · hours, doctor list | ~50 | A-04-08 |
+| 27 | Before saving a week: how many bookings fall outside, with a link | `POST /schedules/preview` → `affectedCount` (A-04-05 already lists previews) · none · hours | ~60 | A-04-05, A-04-08 |
+| 28 | An exception's impact before saving, with the affected appointments | `POST /schedule-exceptions/preview` → count and items · none · exceptions | ~120 | A-04-05, A-04-08 |
+| 29 | Upcoming official holidays as one-tap closures, moon-sighting dates marked as estimates | a static holiday list per country in the web app (no API) · none · exceptions | ~90 | A-04-08 |
+| 30 | «غياب طارئ اليوم»: leave from now to day's end, then WhatsApp notices from «تحتاج نقلاً» | none (a leave with times) · none · exceptions | ~70 | A-04-08 |
+| 31 | Each type shown as its calendar block | none · none (CalendarGrid block styles) · types | ~60 | A-04-08 |
+| 32 | Starter type sets per specialty for an empty clinic | `POST /appointment-types/starter` with a set key, or the client posts each · none · types | ~110 | A-04-02, A-04-08 |
+| 33 | Usage count and last use per type | `usedCount`, `lastUsedAt` in the types list · none · types | ~50 | A-04-02, A-04-08 |
+| 34 | Light and dark previews side by side in the type form | none · SwatchPicker · types | ~30 | A-04-06, A-04-08 |
+| 35 | Each room's required-by types and today's count | `typeNames[]`, `todayCount` in the rooms list · none · rooms | ~60 | A-04-02, A-04-08 |
+| 36 | Zone and current time on each branch card | none (zone on the branch) · none · branches | ~20 | A-04-08 |
+Recommended against, not drawn: per-shift overbook caps (one per doctor × branch is enough; per shift doubles the form), recurring leave rules (RRULE; SCH-07 is Later), room colours (the type colour already fills the block).
+
+### Missing components (proposed for checkpoint 2)
+1. **SwatchPicker** «اختيار اللون»: a radio group of named palette swatches with a usage count (`.palPick` on `A04Types`); states default, checked, focus, disabled; on its own sheet once the owner keeps it.
+2. **WeekStrip** «الأسبوع في لمحة»: seven lanes on a time axis with slot, queue, other-branch and conflict segments (`.hrStrip` on `A04Hours`); its sheet once kept.
+- Not new components: the shift row (TimeInput, SegmentedControl, NumberInput, IconButton in a styled row), the type card (a Card layout with the CalendarGrid block), the forms (Drawer «wide» as in checkpoint 1).
+
 ## Evidence
+- Checkpoint 2 renders (2026-11-30): five boards, 63 states × light and dark × three sizes = 378 renders, 0 page errors, 0 unfilled values, nothing wider than its window; 0 unknown tokens and no literal colour outside the booking palette block.
 - Checkpoint 1 renders (2026-11-30): five A-04 boards, 57 states × light and dark × three sizes = 342 renders in Chromium with a local copy of the canvas runtime, 0 page errors, 0 unfilled values, nothing wider than its window; both sheets rendered with 0 page errors.
 - Token and component check (2026-11-30): 0 literal colours, 0 unknown tokens on the five boards (all sizes), both components, both sheets and `a04/a04.css`.
 - Owner approval per checkpoint: —
