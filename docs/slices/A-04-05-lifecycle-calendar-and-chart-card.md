@@ -1,6 +1,6 @@
 # A-04-05 Appointment lifecycle, «مواعيد تحتاج نقلاً», calendar reads and the chart card
 
-Status: Planned · Tier: T0 · Branch: `feat/A-04-05-lifecycle-calendar-and-chart-card`
+Status: In review · Tier: T0 · Branch: `claude/compassionate-sagan-tjid6v` (the cloud session's branch; the plan named `feat/A-04-05-lifecycle-calendar-and-chart-card`)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 1 (times in the branch zone), 2 (archived room's appointments), 5 (the listing), 15–19, 20 (rescheduled, confirmed, cancelled) · Requirements: SCH-04, SCH-14, SCH-18 · Decisions: OD-152, OD-155
 
 After [A-04-04](A-04-04-booking.md) (serialised schema). Two planned slices merged by the owner (2026-11-30), above the ~4,000-line budget by the owner's choice (ADR-0032); planned in three parts, each ending at a checkpoint (refined 2026-11-30). After this slice every A-04 route exists.
@@ -103,12 +103,16 @@ Estimated hand-written lines: ~8,300 (part 1 ~2,600, part 2 ~3,100, part 3 ~2,60
 - `lifecycle-more.test.ts` (setup): the race runs four rounds (09:00–12:00), not five: 13:00 is outside the 09:00–13:00 shift, so the booking was refused for the wrong reason.
 
 ## Stopped at
-Part 1 built and green locally; checkpoint 1 verify running.
+All three parts built, each checkpoint green and committed (16e75a9, 663f267, a1cccf0); review running.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` at each checkpoint (cloud session with Docker): `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` (the API and database suites against PostgreSQL 18 and PgBouncer; the API's 1,383 tests at checkpoint 1), `e2e` (build) all PASS, "all green" (checkpoint 3: typecheck+lint+test 436.8 s). Earlier runs failed on: missing response fixtures for the new error codes and schemas (both clients), a real-format phone in a fixture, the Dart decoders, lint (nullish coalescing, an unneeded assertion, a file over 400 lines), and the pinning tests of the catalogue, the session's keys, the route list, table access and the support matrix; each fixed on the branch.
+- New tests: `apps/api/test/appointments/` `lifecycle.test.ts`, `lifecycle-more.test.ts` (stale, OD-161, the reschedule-and-booking race, history), `lifecycle-access.test.ts` (who reads and changes; a passed appointment; the merge's `moved_chart`), `lifecycle-unit.test.ts`, `needs-moving.test.ts` (each cause, the list, filters, counts, nearest, access), `moving-previews.test.ts` (every preview equals its save and stores nothing; the settings counts), `calendar.test.ts` (day by doctor and room, week, month, leave, closure, `includePhone`, a daylight-saving day), `calendar-access.test.ts` (doctor own, accountant, branch-scoped, support; the chart card and history), `calendar-benchmark.test.ts`; leak tests `apps/api/test/telemetry/appointments-lifecycle-leak.test.ts` and `calendar-leak.test.ts`.
+- Benchmark (`SHIFA_BENCH=1`): 20 doctors × 28 days × 8 bookings: month 999 ms, day 337 ms, week 260 ms; no index added.
+- Route matrix: 16 new rows (route-matrix.rows.ts) with samples; the support matrix reads every new GET as an owner; the OpenAPI route list pinned.
+- Isolation suite: no new table; `appointment` keeps its case; the migration's checks run in every database test (template applies all migrations).
+- Contract rows proven: detail, confirm (channel), cancel (reason keys), reschedule (queue move, `appointment_past`, `stale`); «مواعيد تحتاج نقلاً» (`counts`, filters, `nearest`, `causeAt`, nearest first) and its count; the five previews; `movedToNeedsMoving`, `returnedFromNeedsMoving`, `affectedCount`, `usedCount`, `lastUsedAt`, `futureCount`, `todayCount`; calendar day (`groupBy=room`, `includePhone`), week and month; the chart card and its history.
+- Reviewer and security reviewer findings: see "Review" below.
 
 ## Notes for the next session
 - A-05 adds arrival to done; keep the status transitions in one table of allowed moves.
