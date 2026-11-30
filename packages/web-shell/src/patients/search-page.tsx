@@ -13,6 +13,7 @@ import {
   Card,
   CardBody,
   EmptyState,
+  Icon,
   Input,
   RecordList,
   Switch,
@@ -149,7 +150,7 @@ export function PatientsPage() {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start gap-4">
                   <Input
-                    className="min-w-0 flex-1"
+                    className="min-w-0 flex-1 basis-(--shifa-width-80)"
                     type="search"
                     label={text('searchLabel')}
                     startIcon="magnifying-glass"
@@ -206,6 +207,7 @@ export function PatientsPage() {
           {state.kind === 'idle' && (recent.data?.length ?? 0) > 0 && (
             <section className="flex flex-col gap-2">
               <h2 className="m-0 flex items-center gap-2 text-heading-sm leading-heading font-semibold">
+                <Icon name="clock" />
                 {text('recentTitle')}
               </h2>
               <RecordList

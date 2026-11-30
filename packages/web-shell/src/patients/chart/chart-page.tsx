@@ -11,6 +11,7 @@ import {
   Card,
   CardBody,
   EmptyState,
+  Icon,
   RecordHeader,
   SkeletonGroup,
   SkeletonText,
@@ -68,6 +69,7 @@ function Chart({ id }: { id: string }) {
   const back = (
     <div>
       <Link to="/patients" className="inline-flex items-center gap-1 text-data font-medium">
+        <Icon name="arrow-back" />
         {text('pageTitle')}
       </Link>
     </div>
