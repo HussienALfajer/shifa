@@ -39,7 +39,7 @@ Tests written first: none (no code). The proof is the owner's approval of both c
 Estimated hand-written lines: ~1,200 in the repository (contract ~800, spec amendments ~200, slice and roadmap updates ~200); the drawings are in the design project.
 
 ## Stopped at
-Checkpoint 1 approved as a whole (2026-11-30). Checkpoint 2 (settings) researched and drawn under ADR-0053, reviewed one screen at a time and **approved as a whole (2026-11-30)**: spec gaps 19–37 and improvements 22–36 kept, the SwatchPicker and WeekStrip sheets drawn and mounted, the settings rows written in the contract. Next: checkpoint 3: the spec amendments for both checkpoints (gaps 1–37, improvements 1–36) and the re-plan of A-04-02 to A-04-08 with `/slice-plan`, the final slice count shown to the owner.
+Checkpoint 1 approved as a whole (2026-11-30). Checkpoint 2 (settings) researched and drawn under ADR-0053, reviewed one screen at a time and **approved as a whole (2026-11-30)**: spec gaps 19–37 and improvements 22–36 kept, the SwatchPicker and WeekStrip sheets drawn and mounted, the settings rows written in the contract. Checkpoint 3: the spec amendments written (criteria 21–38, 2026-11-30); next the re-plan of A-04-02 to A-04-08 with `/slice-plan`, the final slice count shown to the owner.
 
 ## Checkpoint 1 (reception and doctors)
 ### What is drawn

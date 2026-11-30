@@ -1,6 +1,6 @@
 # Spec A-04: appointments — working hours, exceptions, types, rooms, slot and queue-number modes, booking without double-booking
 
-Status: Approved by the owner 2026-11-30 · Date: 2026-11-30 · Risk tier: T0 (tenancy/RLS, permissions, migrations, database constraints, patient data) · Owner: product owner
+Status: Approved by the owner 2026-11-30; amended with criteria 21–38 from the design slice A-04-01 (owner 2026-11-30) · Date: 2026-11-30 · Risk tier: T0 (tenancy/RLS, permissions, migrations, database constraints, patient data) · Owner: product owner
 Builds on [A-01b](../platform/A-01b-team-roles-branches-switcher.md), [A-02](../platform/A-02-settings-entitlements-console.md) and [A-03](../patients/A-03-patients.md) (order: OD-75). Decisions: ADR-0004, ADR-0014, ADR-0031, ADR-0047; OD-62, OD-70, OD-149 to OD-155. One spec by the owner's choice (OD-149), above the usual size. Screens: inventory below; drawn in the design slice before the API (ADR-0047).
 
 ## Goal
@@ -50,6 +50,38 @@ Calendar and chart (OD-155)
 Audit (PLT-47)
 20. Audit rows (no names, phones or notes): appointment created (overbooked flag), rescheduled, confirmed, cancelled (reason code); schedule changed; exception created and removed; type and room created, edited, archived and restored; branch time zone changed.
 
+Amendments from the design slice (A-04-01; owner 2026-11-30; the drawings and [the screen contract](A-04-screen-contract.md) give the detail; G = spec gap, I = improvement in the [slice file](../../slices/A-04-01-design-and-screen-contract.md))
+
+Branch, rooms and types
+21. The booking palette is eight keys (`teal`, `blue`, `indigo`, `plum`, `rose`, `amber`, `olive`, `slate`) with tokens `shifa-color-booking-<key>-bg`, `-fg`, `-border` in light and dark (text on fill ≥ 6.1:1, border on the surface ≥ 3:1); each key has an Arabic name shown beside the colour; a colour may repeat across types (G1, G32).
+22. The branch form's time zone is chosen from a short list led by `Asia/Damascus` or any IANA zone by search, with the branch's current time shown; when the new zone's offset differs, a preview gives the future appointments shown at another hour and those that fall outside the hours (instants kept, weekly hours wall-clock); each branch card shows its zone and current time (G36, G37, I36).
+23. Rooms are managed per branch from a branch select; their order is the column order of the calendar's room view (`PUT` the whole order); renaming keeps appointments; the list shows the types that require each room and today's count; archiving previews the future appointments it sends to «مواعيد تحتاج نقلاً» (G33–G35, I35).
+24. Types are listed alphabetically in booking, the patient's last type with the doctor first (I11); a duration or buffer change applies to new bookings only (G30); removing a doctor or room from a type previews and then sends future appointments that no longer fit to «مواعيد تحتاج نقلاً» (G31); the list gives each type's use count and last use (I33); a clinic with no types may add a starter set per specialty (general, dental, orthopedics; I32).
+
+Working hours and exceptions
+25. «إعدادات المواعيد» holds four tabs (hours, exceptions, types, rooms; reception sees the first two); a doctor reaches «أوقات عملي» and «إجازاتي» from «حسابي» (G19).
+26. Each doctor × branch schedule has an overbooking cap per shift occurrence, 0–10 (default 2, 0 = none); the free-time answer gives `overbookUsed` and `overbookLimit`; past the cap an overbook answers 409 `overbook_limit` (I13, G20).
+27. A doctor × branch has at most one scheduled change (cancellable; saving another replaces it) and may have a temporary week with an end date (`effectiveUntil`, for Ramadan) after which the usual week returns by itself (G21, I25).
+28. Shift validation answers 422 `invalid_shift` with a reason (`overlap_same_day`, `end_before_start`, `after_midnight`, `shorter_than_step`, `capacity_range`); `shift_overlap` names the other branch and its times; a doctor without a saved week is «لم تُضبط» and absent from the calendar (G22, G23).
+29. The week editor shows the doctor's shifts in other branches (read only), copies a day to other days, starts an empty week from a template or another doctor's week, shows each shift's capacity and the week's hours, and previews how many bookings a save sends to «مواعيد تحتاج نقلاً» (I22–I24, I26, I27).
+30. A leave is whole days (from–to) or hours of one day; reasons are keys (leave: `travel`, `sick`, `personal`, `conference`, `other`; closure: `holiday`, `power`, `maintenance`, `other`, with a short text for `other`), for the team only; two leaves of one doctor may not overlap (409 `exception_overlap`); an extra shift inside a leave or closure is saved but not opened; editing or removing an exception recomputes «مواعيد تحتاج نقلاً»; ended exceptions are read-only (409 `exception_past`); every form previews its impact; closures offer the upcoming official holidays, Islamic dates marked estimated; «غياب طارئ اليوم» adds a leave from now to the day's end (G24–G28, I28–I30).
+
+Booking
+31. Queue bookings take no room (G3). Quick registration asks given and family names, phone, sex and age, the father's name optional, with A-03's duplicate check (G4, I12).
+32. Free time never offers a past start; it gives `earliest` (the first free start from now within 31 days), `nextFreeDate` when a date has none, and taken starts only with `includeTaken`, which needs `appointments.overbook` (G5, G6, I10).
+33. The booking form shows the patient's next appointment (I1), chooses the type automatically (I11), and after saving offers another appointment for the same patient (I5). Source keys are `phone` and `in_person` (G10).
+
+Lifecycle
+34. Cancel reasons are the four keys of criterion 15 only, no free text (G7); cancelled queue numbers leave a gap, never renumbered or reused (G8); `stale` names who changed it and when (G9); a booked appointment whose time has passed cannot be confirmed or moved (409 `appointment_past`), only cancelled (G11); a queue booking moved to another shift takes the next number there, its history keeping both numbers (G12).
+35. «إرسال عبر واتساب» opens the device's WhatsApp with a ready message (name, day, time or number, doctor, clinic, the branch phone); Shifa sends nothing and stores no message text (I14, I18). «اتصال» is a `tel:` link on tablet and phone (I15, I20). A confirmation records its channel (`phone`, `whatsapp`, `in_person`), shown in the history (I16).
+
+«مواعيد تحتاج نقلاً» and the calendar
+36. «مواعيد تحتاج نقلاً» is reached from a warning bar on the calendar and a side-menu item, each with its count in the member's scope (G2); it lists the nearest appointment first with the cause and its date (G13), computed and never stored, so an item leaves by itself when its cause goes (G14); it filters by cause and doctor with counts (I17) and offers «نقل إلى …» the nearest free time with the same doctor and type after a question (I19); patient notices stay in A-09 (G15).
+37. «المواعيد» adds a list view (by time, then each queue shift with its numbers and expected times; the default for reception; I6), a room view (a column per room, chair or device; queue bookings left out; I7), a printed day sheet per doctor without phones by default (I8), and a month view (counts, leave and closure marks, queue fill; I9); today's day view shows the now line (I3) and the colour legend (I4); a free working band opens «موعد جديد» with the doctor and time filled (I2).
+
+Chart card
+38. The card's past count leaves cancelled ones out and names them apart (G16); a doctor sees a colleague's appointment by date and doctor only, not openable (G17); a member scoped to one branch sees another branch's appointments read-only with the branch named (G18); «كل المواعيد» opens the patient's full history, paged, with cancel reasons (I21).
+
 ## Edge cases and offline
 - A doctor working in two clinics: overlap across clinics is not checked (each clinic sees only its own data).
 - A branch zone change keeps booked instants; weekly hours stay wall-clock; daylight-saving gaps in a zone are handled by the zone rules (tested with a zone that has them).
@@ -88,6 +120,7 @@ No money (the type's service price is A-06). Tenant scoping: room, type, schedul
 | 16 | API tests: each cause lists the appointment; nothing cancelled |
 | 18, 19 | API tests: a doctor sees only their calendar, branch-scoped roles their branches; contract test of the chart's appointments card |
 | 20 | API tests: one audit row per event without names, phones or notes; isolation cases for every new table; leak test of notes |
+| 21–38 | Contract tests of the matching rows of [the screen contract](A-04-screen-contract.md) in the API slice that owns each row; unit tests of the free-time additions (`earliest`, `nextFreeDate`, the overbook cap, `effectiveUntil`); the previews compute and store nothing |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend (set a week; book a slot; two receptionists race for one slot; book a queue number; leave moves bookings to «مواعيد تحتاج نقلاً»; overbook) |
 
 ## Screens (inventory; drawn before the API, ADR-0047)
