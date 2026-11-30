@@ -2,6 +2,7 @@
 import { esc, GROUPS, page, WIDTH } from './page.ts';
 import { A02_SHEETS } from './sheets-a02.ts';
 import { A03_SHEETS } from './sheets-a03.ts';
+import { A04_SHEETS } from './sheets-a04.ts';
 import { ACTIONS } from './sheets-actions.ts';
 import { CHOICES } from './sheets-choices.ts';
 import { DISPLAY } from './sheets-display.ts';
@@ -21,6 +22,7 @@ export const SHEETS: SheetSpec[] = [
   ...FEEDBACK,
   ...A02_SHEETS,
   ...A03_SHEETS,
+  ...A04_SHEETS,
 ];
 
 const MUTED = 'color: var(--shifa-color-text-muted);';

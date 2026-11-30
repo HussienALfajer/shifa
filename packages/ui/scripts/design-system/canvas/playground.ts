@@ -19,6 +19,7 @@ import {
 import { FORM_REG, ICONS, MENU_GROUPS, MENU_ITEMS, SETUP, WA } from './data.ts';
 import { A02_PLAYGROUNDS } from './playground-a02.ts';
 import { A03_PLAYGROUNDS } from './playground-a03.ts';
+import { A04_PLAYGROUNDS } from './playground-a04.ts';
 import { FORM_CLEAN } from './playground-data.ts';
 import { MORE_PLAYGROUNDS } from './playground-more.ts';
 import { PICKER_PLAYGROUNDS } from './playground-pickers.ts';
@@ -335,4 +336,5 @@ export const PLAYGROUNDS: Record<string, Playground> = {
   ...MORE_PLAYGROUNDS,
   ...A02_PLAYGROUNDS,
   ...A03_PLAYGROUNDS,
+  ...A04_PLAYGROUNDS,
 };

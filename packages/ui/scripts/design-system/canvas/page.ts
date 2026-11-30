@@ -12,6 +12,7 @@ export const GROUPS = [
   'Navigation',
   'Overlays',
   'Data display',
+  'Scheduling',
   'Feedback',
 ];
 
