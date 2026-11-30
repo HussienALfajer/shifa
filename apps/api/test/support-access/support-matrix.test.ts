@@ -73,6 +73,19 @@ beforeAll(async () => {
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);
+  // A-04-03: the branch's doctors and a doctor's week (a doctor the owner invites).
+  const doctor = await request(world, 'POST', '/team/members', world.owner, {
+    name: 'طبيب الدعم',
+    phone: nextPhone(),
+    roles: [{ role: 'doctor', branchId: null }],
+  });
+  const doctorId = doctor.json<{ member?: { id: string } }>().member?.id ?? ANY_ID;
+  samples.set('GET /scheduling/schedules', `/scheduling/schedules?branchId=${branchId}`);
+  samples.set(
+    'GET /scheduling/schedules/:memberId',
+    `/scheduling/schedules/${doctorId}?branchId=${branchId}`,
+  );
+  samples.set('GET /scheduling/doctors', `/scheduling/doctors?branchId=${branchId}`);
   // A-03-02: a chart of the clinic, registered by the owner.
   const chart = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c1',

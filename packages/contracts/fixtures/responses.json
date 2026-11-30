@@ -2261,9 +2261,140 @@
           "other": "2026-11-20T08:00:00.000Z"
         }
       }
+    },
+    {
+      "name": "a doctor's week with a scheduled change and another branch",
+      "schema": "Schedule",
+      "body": {
+        "memberId": "3c1d9e2a-7b4f-4a8e-9c6d-1e2f3a4b5c6d",
+        "branchId": "8a7b6c5d-4e3f-4a1b-9c8d-7e6f5a4b3c2d",
+        "timeZone": "Asia/Damascus",
+        "stepMinutes": 15,
+        "overbookLimit": 2,
+        "current": {
+          "effectiveFrom": "2026-11-30",
+          "effectiveUntil": null,
+          "shifts": [
+            { "weekday": 0, "start": "09:00", "end": "13:00", "mode": "slot", "capacity": null },
+            { "weekday": 2, "start": "17:00", "end": "21:00", "mode": "queue", "capacity": 30 }
+          ]
+        },
+        "pending": {
+          "effectiveFrom": "2027-01-02",
+          "effectiveUntil": null,
+          "shifts": [
+            { "weekday": 1, "start": "09:00", "end": "24:00", "mode": "slot", "capacity": null }
+          ]
+        },
+        "temporary": null,
+        "otherBranches": [
+          {
+            "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+            "branchName": "فرع الشهباء",
+            "shifts": [{ "weekday": 4, "start": "16:00", "end": "19:00" }]
+          }
+        ],
+        "updatedAt": "2026-11-30T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a branch's doctors and their weeks",
+      "schema": "ScheduleDoctorList",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "doctors": [
+          {
+            "memberId": "3c1d9e2a-7b4f-4a8e-9c6d-1e2f3a4b5c6d",
+            "name": "د. سامر",
+            "status": "scheduled",
+            "days": 6,
+            "weeklyMinutes": 1920,
+            "pendingFrom": "2027-01-02"
+          },
+          {
+            "memberId": "4d2e0f3b-8c5a-4b9f-8d7e-2f3a4b5c6d7e",
+            "name": "د. هالة",
+            "status": "unset",
+            "days": 0,
+            "weeklyMinutes": 0,
+            "pendingFrom": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "the doctors the booking form offers",
+      "schema": "BookingDoctorList",
+      "body": {
+        "doctors": [
+          {
+            "memberId": "3c1d9e2a-7b4f-4a8e-9c6d-1e2f3a4b5c6d",
+            "name": "د. سامر",
+            "hasSchedule": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "error exception_overlap",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "exception_overlap",
+          "message": "The doctor already has a leave or extra shift at this time"
+        }
+      }
+    },
+    {
+      "name": "error exception_past",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "exception_past", "message": "An ended exception cannot change" }
+      }
+    },
+    {
+      "name": "error shift_overlap with the other branch's shift",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "shift_overlap",
+          "message": "The doctor works in another branch at this time",
+          "shiftOverlap": {
+            "weekday": 1,
+            "start": "12:00",
+            "end": "16:00",
+            "otherBranchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+            "otherBranchName": "فرع الشهباء",
+            "otherStart": "09:00",
+            "otherEnd": "13:00"
+          }
+        }
+      }
     }
   ],
   "invalid": [
+    {
+      "name": "a week shift in an unknown mode",
+      "schema": "Schedule",
+      "body": {
+        "memberId": "3c1d9e2a-7b4f-4a8e-9c6d-1e2f3a4b5c6d",
+        "branchId": "8a7b6c5d-4e3f-4a1b-9c8d-7e6f5a4b3c2d",
+        "timeZone": "Asia/Damascus",
+        "stepMinutes": 15,
+        "overbookLimit": 2,
+        "current": {
+          "effectiveFrom": "2026-11-30",
+          "effectiveUntil": null,
+          "shifts": [
+            { "weekday": 0, "start": "09:00", "end": "13:00", "mode": "slots", "capacity": null }
+          ]
+        },
+        "pending": null,
+        "temporary": null,
+        "otherBranches": [],
+        "updatedAt": null
+      }
+    },
     {
       "name": "a merge preview without the family phone",
       "schema": "PatientMergePreview",

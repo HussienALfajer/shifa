@@ -1,4 +1,5 @@
 // Public surface of the scheduling module: other code imports from here, never from its files.
+export { archiveLeftSchedules } from './schedule-store.ts';
 export { SchedulingModule } from './scheduling.module.ts';
 export {
   addDays,

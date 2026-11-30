@@ -14,6 +14,7 @@ import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
+import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
 import '../models/capabilities.dart';
@@ -91,12 +92,15 @@ import '../models/renew_recovery_codes.dart';
 import '../models/room.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
+import '../models/schedule.dart';
+import '../models/schedule_doctor_list.dart';
 import '../models/scheduling_archive_request.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
+import '../models/set_schedule_request.dart';
 import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
@@ -701,6 +705,12 @@ abstract class CoreClient {
     @Body() required SchedulingArchiveRequest body,
   });
 
+  /// The doctors the booking form offers in a branch
+  @GET('/scheduling/doctors')
+  Future<BookingDoctorList> schedulingDoctors({
+    @Query('branchId') required String branchId,
+  });
+
   /// A branch’s rooms, chairs and devices by order
   @GET('/scheduling/rooms')
   Future<RoomList> schedulingRoomsList({
@@ -737,6 +747,34 @@ abstract class CoreClient {
   Future<Room> schedulingRoomsRestore({
     @Path('id') required String id,
     @Body() required SchedulingArchiveRequest body,
+  });
+
+  /// The doctors of a branch with the state of their week
+  @GET('/scheduling/schedules')
+  Future<ScheduleDoctorList> schedulingSchedulesList({
+    @Query('branchId') required String branchId,
+  });
+
+  /// A doctor’s week in a branch: current, scheduled change and temporary week
+  @GET('/scheduling/schedules/{memberId}')
+  Future<Schedule> schedulingScheduleGet({
+    @Path('memberId') required String memberId,
+    @Query('branchId') required String branchId,
+  });
+
+  /// Save a doctor’s week in a branch from a date
+  @PUT('/scheduling/schedules/{memberId}')
+  Future<Schedule> schedulingScheduleSet({
+    @Path('memberId') required String memberId,
+    @Body() required SetScheduleRequest body,
+  });
+
+  /// Cancel a doctor’s scheduled change in a branch
+  @DELETE('/scheduling/schedules/{memberId}/pending')
+  Future<void> schedulingSchedulePendingCancel({
+    @Path('memberId') required String memberId,
+    @Query('branchId') required String branchId,
+    @Query('expectedUpdatedAt') required DateTime expectedUpdatedAt,
   });
 
   /// The clinic’s members with roles, scope and status

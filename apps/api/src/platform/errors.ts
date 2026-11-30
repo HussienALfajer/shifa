@@ -11,6 +11,7 @@ import {
   type LimitReached,
   type PlaceKind,
   type SessionEndReason,
+  type ShiftOverlap,
   type StaleChange,
   type SupportEnded,
   VALIDATION_FAILED_MESSAGE,
@@ -50,6 +51,8 @@ export class ApiError extends HttpException {
     readonly fieldKeys?: readonly string[],
     /** The name that holds a folded duplicate: only with `name_taken` (A-04-02). */
     readonly existingName?: string,
+    /** The other branch's shift: only with `shift_overlap` (A-04-03). */
+    readonly shiftOverlap?: ShiftOverlap,
   ) {
     super(CODE_MESSAGES[code] ?? code, status);
   }
@@ -70,6 +73,26 @@ export class ApiError extends HttpException {
       none,
       none,
       existingName,
+    );
+  }
+
+  /** 409 `shift_overlap` with the doctor's shift in another branch (A-04 criteria 4, 28). */
+  static shiftOverlap(detail: ShiftOverlap): ApiError {
+    const none = undefined;
+    return new ApiError(
+      409,
+      'shift_overlap',
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      detail,
     );
   }
 
@@ -123,6 +146,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
           : {}),
         ...(exception.fieldKeys ? { fieldKeys: [...exception.fieldKeys] } : {}),
         ...(exception.existingName === undefined ? {} : { existingName: exception.existingName }),
+        ...(exception.shiftOverlap ? { shiftOverlap: { ...exception.shiftOverlap } } : {}),
       },
     };
   }

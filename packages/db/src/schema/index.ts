@@ -59,6 +59,7 @@ export {
   type TenantType,
   tenant,
 } from './platform.ts';
+export { SHIFT_MODES, schedule, scheduleShift, scheduleWeek } from './schedules.ts';
 export {
   appointmentType,
   appointmentTypeDoctor,

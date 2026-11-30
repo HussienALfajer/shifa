@@ -83,6 +83,10 @@ final _decoders = <String, Object Function(_Json)>{
   // A-04-02: a branch's rooms and the clinic's appointment types.
   'RoomList': (json) => RoomList.fromJson(json).toJson(),
   'AppointmentTypeList': (json) => AppointmentTypeList.fromJson(json).toJson(),
+  // A-04-03: a doctor's week, the branch's doctors, the booking's doctors.
+  'Schedule': (json) => Schedule.fromJson(json).toJson(),
+  'ScheduleDoctorList': (json) => ScheduleDoctorList.fromJson(json).toJson(),
+  'BookingDoctorList': (json) => BookingDoctorList.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

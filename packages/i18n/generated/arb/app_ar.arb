@@ -5919,6 +5919,14 @@
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
   },
+  "errorsExceptionOverlap": "توجد إجازة أو فترة إضافية للطبيب في هذا الوقت.",
+  "@errorsExceptionOverlap": {
+    "description": "errors.exception_overlap"
+  },
+  "errorsExceptionPast": "انتهى هذا الاستثناء ولا يمكن تعديله.",
+  "@errorsExceptionPast": {
+    "description": "errors.exception_past"
+  },
   "errorsFeatureUnavailable": "هذه الميزة غير متاحة في خطة عيادتك.",
   "@errorsFeatureUnavailable": {
     "description": "errors.feature_unavailable"
@@ -6154,6 +6162,10 @@
   "errorsSettingNotLockable": "لا يمكن قفل هذا الإعداد لعيادة.",
   "@errorsSettingNotLockable": {
     "description": "errors.setting_not_lockable"
+  },
+  "errorsShiftOverlap": "للطبيب دوام في فرع آخر في هذا الوقت.",
+  "@errorsShiftOverlap": {
+    "description": "errors.shift_overlap"
   },
   "errorsStale": "عدّل غيرك هذا الملف للتو. حمّل التعديل الأحدث ثم أعد المحاولة.",
   "@errorsStale": {
