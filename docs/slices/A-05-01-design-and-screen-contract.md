@@ -173,6 +173,9 @@ Recommended: both in clinic web as their own entry chunks, loading no session co
 ### Owner review, «دوري» (2026-12-01)
 Presented with the research (doctor-side calling [RN-15 §8, §9], Wake Lock [RN-15 §8], «التالي» closes the visit [RN-11 §1]). Owner's decision: everything kept as drawn: spec gaps 13–15, improvements 20 and 21. Screen approved; no redraw needed.
 
+### Owner review, «إعدادات الدور» (2026-12-01)
+Presented with the research (walk-in rules per doctor [RN-06 §3], room label for privacy [RN-15 §2], driver paper size [RN-17 §11]). Owner's decision: everything kept as drawn: spec gaps 16 and 17, improvements 17 and 18. Screen approved; no redraw needed.
+
 ### Missing components (checkpoint 2)
 3. **TvColumn** «عمود الشاشة»: room or doctor, now, next three, delay, waiting count; quiet when not started. ~250 lines in A-05-10.
 4. **CallFlash** «النداء»: the number and room full screen for 8 s, queued calls, no pulse under reduced motion. ~200 lines in A-05-10.
