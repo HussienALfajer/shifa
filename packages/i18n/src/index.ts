@@ -1,6 +1,7 @@
 // Public surface of @shifa/i18n: the source loader, the checks and the generated key types.
 // The messages themselves are the JSON files under src/locales (exported as ./locales/*).
 export type {
+  AppointmentsKey,
   CommonKey,
   ErrorsKey,
   MessageKeys,

@@ -17,7 +17,7 @@ A region named by `aria-label`; each column a group named by its title. Each blo
 ## What you provide (design system)
 `aria-label`, `view` (`time`, `month`), `columns` (`id`, `title`, `sub`, `avatarName`, `dayNumber`, `icon`, `today`, `offLabel`, `work`, `shades`, `blocks`, `queues`), `from`, `to`, `now`, `readOnly`, `loading`, `empty` (`title`, `description`, `action` as its label), `weeks`, `weekdays`. On a board a press stays on the board.
 
-In code: `onBook({ columnId, from, to })`, `onOpen(id, event?)` (call `event.preventDefault()` on a link to route in the app), `onPickDay(date)`.
+In code: `onBook({ columnId, from, to, at })` (`at`: the pressed time, under the pointer or the band's start from the keyboard), `onOpen(id, event?)` (call `event.preventDefault()` on a link to route in the app), `onPickDay(date)`.
 
 ## Tokens
 `shifa-color-booking-*-bg`, `-fg`, `-border`, `shifa-color-bg-surface`, `shifa-color-bg-surface-raised`, `shifa-color-border-default`, `shifa-color-selection-subtle`, `shifa-color-brand-primary`, `shifa-color-status-warning-fg`, `shifa-space-16`, `shifa-space-12`, `shifa-width-14`, `shifa-width-37-5`, `shifa-card-radius`.

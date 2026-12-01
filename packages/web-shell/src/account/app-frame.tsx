@@ -9,12 +9,25 @@
 // or the owner's support banners, then the announcement banner; the plan's capabilities read with
 // the session; a support session names its clinic without a switcher and a refused write.
 import type { CommonKey } from '@shifa/i18n';
-import { Avatar, Badge, Button, Callout, cn, Icon, IconButton, type IconName } from '@shifa/ui';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Callout,
+  CountBadge,
+  cn,
+  Icon,
+  IconButton,
+  type IconName,
+} from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.svg';
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { AnnouncementBanner } from '../announcement-banner.tsx';
+import { useWorkingBranch } from '../appointments/branch.ts';
+import { useNeedsMovingCount } from '../appointments/data.ts';
+import { useAppointmentText } from '../appointments/text.ts';
 import { useIsPhone } from '../auth/media.ts';
 import { BRANCHES, useLimit } from '../capabilities.ts';
 import { isSupport } from '../guard.ts';
@@ -31,6 +44,8 @@ export const LOW_CODES = 2;
 type Place =
   | 'home'
   | 'patients'
+  | 'appointments'
+  | 'needsMoving'
   | 'account'
   | 'settings'
   | 'team'
@@ -46,6 +61,8 @@ const ITEMS: {
   to:
     | '/'
     | '/patients'
+    | '/appointments'
+    | '/appointments/needs-moving'
     | '/account'
     | '/settings'
     | '/team'
@@ -57,6 +74,14 @@ const ITEMS: {
 }[] = [
   { place: 'home', to: '/', icon: 'house', key: 'navHome' },
   { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
+  // A-04-07: the calendar, and the appointments to move with their count (hidden at 0).
+  { place: 'appointments', to: '/appointments', icon: 'calendar', key: 'navAppointments' },
+  {
+    place: 'needsMoving',
+    to: '/appointments/needs-moving',
+    icon: 'warning',
+    key: 'navNeedsMoving',
+  },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   // A-04-08: «إعدادات المواعيد» for `schedules.manage`; a doctor's own «أوقات عملي» otherwise.
@@ -71,6 +96,12 @@ const NAV_ITEM = cn(
   'hover:bg-selection-subtle focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-border-focus',
   'aria-[current=page]:bg-selection-default aria-[current=page]:font-semibold',
 );
+
+function MovingCount({ count }: { count: number }) {
+  const text = useAppointmentText();
+  if (count === 0) return null;
+  return <CountBadge tone="danger" count={count} label={text('navNeedsMovingCount', { count })} />;
+}
 
 function CodesBadge({ userId }: { userId: string }) {
   const text = useText();
@@ -111,6 +142,8 @@ export function AppFrame({
   // has no clinic of its own in GET /me/clinics, so the plan's count of active branches says it.
   const multiBranch = support ? (branchLimit?.used ?? 0) > 1 : clinic?.solo === false;
   const showNav = !phone || menu;
+  const manages = session?.permissions.includes('appointments.manage') === true;
+  const moving = useNeedsMovingCount(session?.tenantId ?? '', useWorkingBranch(), manages);
   const schedules = schedulingAccess(session);
   // A support session has no account of its own to manage here: «حسابي» is absent (A-02-10).
   const shown = (place: Place) =>
@@ -119,6 +152,9 @@ export function AppFrame({
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
     (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
+    // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
+    (place !== 'needsMoving' || manages) &&
+    (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
     // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
     (place !== 'scheduling' || schedules.manage || schedules.setup) &&
     (place !== 'myHours' || schedules.ownOnly);
@@ -196,7 +232,8 @@ export function AppFrame({
                 }}
               >
                 <Icon name={item.icon} />
-                {text(item.key)}
+                <span className="flex-1">{text(item.key)}</span>
+                {item.place === 'needsMoving' && <MovingCount count={moving.data ?? 0} />}
               </Link>
             ))}
             <span className="flex-1" />
