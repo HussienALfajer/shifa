@@ -142,9 +142,21 @@ describe.each(DIRS)('Ticket in a %s page', (dir) => {
 });
 
 describe('ticketPrintCss', () => {
-  it('sizes the page to the roll with no margin and hides the screen frame', () => {
-    expect(ticketPrintCss(80)).toContain('@page { size: 80mm auto; margin: 0; }');
-    expect(ticketPrintCss(58)).toContain('@page { size: 58mm auto; margin: 0; }');
-    expect(ticketPrintCss(80)).toContain('@media print');
+  /** The `size` of the page rule as the browser keeps it (an invalid value is dropped). */
+  function pageSize(css: string): string {
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    const rule = [...(style.sheet?.cssRules ?? [])].find((r) => r instanceof CSSPageRule);
+    const size = rule instanceof CSSPageRule ? rule.style.getPropertyValue('size') : '';
+    const margin = rule instanceof CSSPageRule ? rule.style.getPropertyValue('margin') : '';
+    style.remove();
+    return `${size} / ${margin}`;
+  }
+
+  it('sizes the page to the roll and the ticket with no margin, and hides the screen frame', () => {
+    expect(pageSize(ticketPrintCss(80, 150))).toBe('80mm 150mm / 0px');
+    expect(pageSize(ticketPrintCss(58, 140))).toBe('58mm 140mm / 0px');
+    expect(ticketPrintCss(80, 150)).toContain('@media print');
   });
 });

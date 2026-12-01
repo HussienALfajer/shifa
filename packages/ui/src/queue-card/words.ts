@@ -62,7 +62,8 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
     apptAt: (t) => `الموعد ${t}`,
     arrive: 'حضر',
     arriveFor: (n) => `حضر: ${n}`,
-    undo: 'تراجع: حضر',
+    // The button's name starts with this word (label in name, WCAG 2.5.3).
+    undo: 'تراجع',
     undoFor: (n) => `تراجع عن «لم يحضر»: ${n}`,
     noShowNumber: 'لم يحضر',
     rowMenu: (n) => `إجراءات ${n}`,

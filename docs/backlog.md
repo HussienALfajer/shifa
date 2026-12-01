@@ -4,6 +4,8 @@ Status: Living · Last updated: 2026-11-30 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
 
+- **QueueCard after the shift end** (A-05-10 review N2): `ended` hides «التالي» («إنهاء الحالي») and the card menu, so a doctor still in the room after the end cannot be finished from the card, while booked rows still offer «حضر». A-05-11 decides when the board passes `ended` (the room empty and the hour after the end over, criterion 4) and whether «حضر» stays in that hour.
+
 - **Purge without a worker** (A-03-05 build): archived custom fields are purged inside the clinic's own requests (every field write and every fields read outside a support session); every read and count already treats them as gone after 30 days. A clinic that never opens its fields keeps the tombstone-to-be rows, and from A-03-06 their values, past day 30. Run `purgeExpired` from the workers app (pg-boss) once it exists, per clinic, under the clinic's own context.
 - **Custom field errors in one round** (A-03-06 review N5): a phone, birth or schema error is answered before any `body.fields.<key>` error, so a body with both shows the identity errors first and the field errors on the next save. If A-03-09's Callout must count every field at once, gather the identity issues and the field issues into one 400.
 - **Date fields searched by ISO only** (A-03-06 review N6): a searchable date field matches a term typed `YYYY-MM-DD` only, not `05/01/2020`. Say so in A-03-09's search hint, or key local formats too (ask the owner which day-month order).

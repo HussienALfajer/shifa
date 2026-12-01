@@ -51,17 +51,24 @@ export function CallFlash({
   const done = useRef(onDone);
   done.current = onDone;
   const [shownId, setShownId] = useState<string | null>(null);
-  // The call on screen and its timer, kept across renders: a new object of the same call (the
-  // screen re-rendering) must not restart or end it.
+  // The call on screen, kept across renders: a new object of the same call (the screen
+  // re-rendering) must not restart or end it.
   const showing = useRef<string | null>(null);
-  const timer = useRef<number | undefined>(undefined);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(timer.current);
-    },
-    [],
-  );
+  // The timer belongs to the call on screen: it restarts only when that call changes, and its
+  // own cleanup (an unmount, React's StrictMode check) never leaves a call without one.
+  useEffect(() => {
+    if (shownId === null) return undefined;
+    const id = shownId;
+    const timer = window.setTimeout(() => {
+      showing.current = null;
+      setShownId(null);
+      done.current?.(id);
+    }, duration);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [shownId, duration]);
 
   useEffect(() => {
     if (call === null) return;
@@ -77,13 +84,7 @@ export function CallFlash({
     if (before !== null) done.current?.(before);
     showing.current = id;
     setShownId(id);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      showing.current = null;
-      setShownId(null);
-      done.current?.(id);
-    }, duration);
-  }, [call, duration]);
+  }, [call]);
 
   if (shownId === null || shownId !== call?.id) return null;
   const line = (c: Omit<TvCall, 'id'>) =>

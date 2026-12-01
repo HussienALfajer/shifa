@@ -68,9 +68,11 @@ export function QueueCard({
   onUndoNoShow,
   onRowAction,
   onCardAction,
+  headingLevel = 3,
   className,
 }: QueueCardProps) {
   const words = QUEUE_WORDS[useDirection()];
+  const Heading = `h${String(headingLevel)}` as 'h2' | 'h3' | 'h4';
   const live = !ended;
   const act = live && !readOnly;
   const firstNumber = waiting[0] === undefined ? undefined : asText(waiting[0].number);
@@ -93,7 +95,7 @@ export function QueueCard({
       <header className="flex items-start gap-3 px-4 pt-4 pb-3 in-data-[density=compact]:px-3 in-data-[density=compact]:pt-3 in-data-[density=compact]:pb-2">
         <Avatar name={avatarName ?? doctor.replace(/^د\.\s*/, '')} size="md" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="m-0 text-body font-semibold">{doctor}</h3>
+          <Heading className="m-0 text-body font-semibold">{doctor}</Heading>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-text-muted">
             <span>{shift}</span>
             <span aria-hidden="true">·</span>

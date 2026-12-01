@@ -119,5 +119,7 @@ export interface QueueCardProps {
   onUndoNoShow?: ((id: string) => void) | undefined;
   onRowAction?: ((action: QueueRowAction, id: string) => void) | undefined;
   onCardAction?: ((action: QueueCardAction) => void) | undefined;
+  /** The doctor's heading level (default 3: the board's h1, a section h2, then the cards). */
+  headingLevel?: 2 | 3 | 4 | undefined;
   className?: string | undefined;
 }

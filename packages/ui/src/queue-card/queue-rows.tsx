@@ -3,6 +3,7 @@
 import { Badge, type BadgeTone } from '../badge/badge.tsx';
 import { Button } from '../button/button.tsx';
 import { cn } from '../lib/cn.ts';
+import { toWesternDigits } from '../lib/digits.ts';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../menu/menu.tsx';
 import type { QueueBookedEntry, QueueMark, QueueRowAction, QueueWaitingEntry } from './types.ts';
 import type { QueueCardWords } from './words.ts';
@@ -39,7 +40,7 @@ const ROW = cn(
 const PILL =
   'inline-flex h-(--shifa-size-control-sm) w-(--shifa-size-control-md) shrink-0 items-center justify-center rounded-full text-data tabular-nums';
 
-export const asText = (n: string | number) => String(n);
+export const asText = (n: string | number) => toWesternDigits(String(n));
 
 /** The marks a row shows: its own, then the long wait the card adds. */
 function marksOf(entry: {
@@ -180,7 +181,13 @@ export function BookedRow({
       <span
         role="img"
         data-slot="queue-number"
-        aria-label={noShow ? words.noShowNumber : words.apptAt(entry.time)}
+        aria-label={[
+          noShow ? words.noShowNumber : undefined,
+          entry.number === undefined ? undefined : words.number(asText(entry.number)),
+          words.apptAt(entry.time),
+        ]
+          .filter((part) => part !== undefined)
+          .join(' · ')}
         className={cn(
           PILL,
           'font-medium',

@@ -10,9 +10,10 @@
 //
 // Always Arabic and right to left, ink on white in both themes (as the printer prints), in the
 // print family (Vazirmatn where the print page loads it, ADR-0034). Paper sizes are millimetres:
-// they are the roll's, not design values. `ticketPrintCss` gives the page its roll size.
+// they are the roll's, not design values. `ticketPrintCss` sizes the print page to the roll and the ticket.
 import type { CSSProperties } from 'react';
 import { cn } from '../lib/cn.ts';
+import { toWesternDigits } from '../lib/digits.ts';
 import { QrCode } from '../qr-code/qr-code.tsx';
 
 export type TicketWidth = 80 | 58;
@@ -51,14 +52,23 @@ const ROLL = {
 /** The 10 mm tear-off block. */
 const TEAR: CSSProperties = { height: '10mm' };
 
+/** CSS pixels in a millimetre (96 dpi). */
+const PX_PER_MM = 96 / 25.4;
+
+/** The ticket's printed length in whole millimetres, from its drawn height (the print page). */
+export function ticketHeightMm(ticket: Element): number {
+  return Math.ceil(ticket.getBoundingClientRect().height / PX_PER_MM);
+}
+
 /**
- * The print page's stylesheet: the page sized to the roll with no margin, and the screen frame
- * (dashed edge, shadow) dropped on paper. Chrome prints silently with `--kiosk-printing` when the
- * driver's paper size matches [RN-17 §11].
+ * The print page's stylesheet: the page as wide as the roll and as long as the ticket
+ * (`ticketHeightMm`), no margin, and the screen frame (dashed edge, shadow) dropped on paper.
+ * `size` takes two lengths: `80mm auto` is invalid and Chrome drops it. Chrome prints silently
+ * with `--kiosk-printing` when the driver's paper size matches [RN-17 §11].
  */
-export function ticketPrintCss(width: TicketWidth): string {
+export function ticketPrintCss(width: TicketWidth, heightMm: number): string {
   return [
-    `@page { size: ${String(width)}mm auto; margin: 0; }`,
+    `@page { size: ${String(width)}mm ${String(Math.ceil(heightMm))}mm; margin: 0; }`,
     '@media print {',
     '  html, body { margin: 0; padding: 0; background: #fff; }',
     '  [data-slot="ticket"] { border: 0 !important; box-shadow: none !important; }',
@@ -81,9 +91,10 @@ export function Ticket({
   className,
 }: TicketProps) {
   const roll = ROLL[width];
-  const n = String(number);
+  const n = toWesternDigits(String(number));
   const provisional = variant === 'provisional';
-  const name = `تذكرة الدور ${n} · ${label} · قبلك ${String(ahead)} · الوقت المتوقع ${eta}${provisional ? ' · مؤقت' : ''}`;
+  const mark = provisional ? ' · مؤقت' : variant === 'copy' ? ' · نسخة' : '';
+  const name = `تذكرة الدور ${n} · ${label} · قبلك ${String(ahead)} · الوقت المتوقع ${eta}${mark}`;
   const fact = 'flex flex-col items-center rounded-mark border border-scan-fg p-1';
   return (
     <div

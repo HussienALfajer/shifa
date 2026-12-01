@@ -142,13 +142,14 @@
 @theme {
   --animate-call-pulse: shifa-call-pulse 1000ms var(--shifa-motion-easing-standard) 2;
 
+  /* Only the gold frame widens and comes back; the number keeps its full contrast. */
   @keyframes shifa-call-pulse {
     0%,
     100% {
-      opacity: 1;
+      box-shadow: inset 0 0 0 calc(var(--tv-unit) * 4) var(--shifa-color-brand-accent);
     }
     50% {
-      opacity: 0.82;
+      box-shadow: inset 0 0 0 calc(var(--tv-unit) * 10) var(--shifa-color-brand-accent);
     }
   }
 }

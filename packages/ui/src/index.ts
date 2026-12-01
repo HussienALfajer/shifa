@@ -305,6 +305,7 @@ export {
   type TicketProps,
   type TicketVariant,
   type TicketWidth,
+  ticketHeightMm,
   ticketPrintCss,
 } from './ticket/ticket.tsx';
 export { TimeInput, type TimeInputProps } from './time-input/time-input.tsx';

@@ -3,6 +3,7 @@
 // large (184 px on 1080p), the next three, the delay, the waiting count; quiet before the shift.
 // One scale for the whole screen: `tv-720` on the screen makes every size two thirds.
 import { describe, expect, it } from 'vitest';
+import { DOCTORS } from '../../test/fixtures.ts';
 import { expectAxeClean, renderDir, tokenColor } from '../../test/support/index.ts';
 import { TvColumn } from './tv-column.tsx';
 
@@ -14,6 +15,7 @@ function one(selector: string, scope: ParentNode = document): HTMLElement {
 }
 
 const DIRS = ['rtl', 'ltr'] as const;
+const DOCTOR = DOCTORS[1]?.name ?? '';
 const col = () => one('[data-slot="tv-column"]');
 const nowSize = () =>
   Number.parseFloat(getComputedStyle(one('[data-slot="tv-now"]', col())).fontSize);
@@ -25,7 +27,7 @@ describe.each(DIRS)('TvColumn in %s', (dir) => {
     const screen = await renderDir(
       <TvColumn
         room="العيادة 2"
-        doctor="د. باسل"
+        doctor={DOCTOR}
         now={3}
         next={[6, 4, 5, 9]}
         delay="متأخر 15 د"
@@ -35,7 +37,7 @@ describe.each(DIRS)('TvColumn in %s', (dir) => {
     );
     await expect.element(screen.getByRole('region', { name: 'العيادة 2' })).toBeVisible();
     const text = col().textContent;
-    expect(text).toContain('د. باسل');
+    expect(text).toContain(DOCTOR);
     expect(text).toContain(rtl ? 'الآن' : 'Now');
     expect(col().querySelector('[data-slot="tv-now"]')?.textContent).toBe('3');
     const next = [...col().querySelectorAll('[data-slot="tv-next"] > *')].map((e) => e.textContent);
@@ -95,7 +97,7 @@ describe.each(DIRS)('TvColumn in %s', (dir) => {
       <div className="flex">
         <TvColumn
           room="العيادة 2"
-          doctor="د. باسل"
+          doctor={DOCTOR}
           now={3}
           next={[6, 4, 5]}
           delay="متأخر 15 د"
