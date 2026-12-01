@@ -160,6 +160,7 @@
   --font-sans: var(--shifa-font-family-sans);
   --font-serif: var(--shifa-font-family-serif);
   --font-mono: var(--shifa-font-family-mono);
+  --font-vazirmatn: var(--shifa-font-family-vazirmatn);
   --font-weight-regular: var(--shifa-font-weight-regular);
   --font-weight-medium: var(--shifa-font-weight-medium);
   --font-weight-semibold: var(--shifa-font-weight-semibold);
@@ -182,6 +183,7 @@
   --font-ui: var(--shifa-text-family-ui);
   --font-reading: var(--shifa-text-family-reading);
   --font-code: var(--shifa-text-family-code);
+  --font-print: var(--shifa-text-family-print);
   --text-caption: var(--shifa-text-size-caption);
   --text-data: var(--shifa-text-size-data);
   --text-body: var(--shifa-text-size-body);
