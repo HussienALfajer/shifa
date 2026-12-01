@@ -45,6 +45,25 @@ const LANE: Record<0 | 1 | 2, CSSProperties> = {
   2: { insetInlineStart: 'var(--shifa-space-1)', insetInlineEnd: 'var(--shifa-space-1)' },
 };
 
+const two = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * The time a band was pressed at: under the pointer, in whole minutes, for a pointer press; the
+ * band's start for a key (a click from Enter or Space has `detail` 0 and no place in the band).
+ */
+function pressedAt(event: MouseEvent<HTMLButtonElement>, band: { from: string; to: string }) {
+  if (event.detail === 0) return band.from;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const share = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0;
+  const from = Math.round(hoursOf(band.from) * 60);
+  const to = Math.round(hoursOf(band.to) * 60);
+  const at = Math.min(
+    to - 1,
+    Math.max(from, from + Math.floor(Math.min(1, Math.max(0, share)) * (to - from))),
+  );
+  return `${two(Math.floor(at / 60))}:${two(at % 60)}`;
+}
+
 /** A block or queue: a link with `href`, else a button that calls `onOpen`. */
 function Opener({
   id,
@@ -273,8 +292,8 @@ export function CalendarGridColumn({
           type="button"
           aria-label={words.book(column.title, w.from, w.to)}
           {...data(w.from)}
-          onClick={() => {
-            onBook({ columnId: column.id, from: w.from, to: w.to });
+          onClick={(event) => {
+            onBook({ columnId: column.id, from: w.from, to: w.to, at: pressedAt(event, w) });
           }}
           style={{ top: top(w.from), height: span(w.from, w.to), ...bandLines(w.from) }}
           className={cn(

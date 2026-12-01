@@ -3,8 +3,11 @@
 // builds the A-04 world (scripts/seed-a04.ts), then, from a chart's «المواعيد» card: (1) books the
 // earliest free time; (2) the owner and the branch's receptionist race for one time: one books, the
 // other is told «هذا الوقت حُجز للتو» and the time is struck through; (3) books the queue doctor's
-// next number; (4) overbooks a taken time within the doctor's cap after the question. The Drawer
-// and the card are axe clean in light and dark (`look()`).
+// next number; (4) overbooks a taken time within the doctor's cap after the question; (5) the
+// calendar's list and day, then the seeded leave's bookings in «مواعيد تحتاج نقلاً», one moved to
+// the nearest time (part 4); (6) a doctor's own calendar on a phone «مواعيدي». The calendar
+// journeys share this file: the seventh clinic's world is built once (its links are one-time).
+// Every screen looked at is axe clean in light and dark (`look()`).
 import {
   type BrowserContext,
   devices,
@@ -16,7 +19,7 @@ import {
 import type { TotpEnrolStart } from '@shifa/contracts';
 import { type A04World, seedA04World } from '../scripts/seed-a04.ts';
 import { look } from '../support/look.ts';
-import { consumeSetupLink, expectCall } from '../support/page.ts';
+import { consumeSetupLink, expectCall, signInInPage } from '../support/page.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -154,4 +157,47 @@ test('(4) overbooks a taken time within the cap after the question', async () =>
   await look(owner, 'a04-book-overbook-ask');
   await ask.getByRole('button', { name: 'احجز إضافيًا' }).click();
   await expect(drawer.getByText('حُجز الموعد')).toBeVisible();
+});
+
+test('(5) a leave sends its bookings to «مواعيد تحتاج نقلاً»; the owner moves one to the nearest time', async () => {
+  await owner.goto(`${urls().clinic}/appointments`);
+  await expect(owner.getByRole('heading', { name: 'المواعيد', level: 1 })).toBeVisible();
+  await look(owner, 'a04-calendar-list');
+  await owner.getByRole('radio', { name: 'يوم' }).click();
+  await expect(owner.locator('main section[aria-label^="مواعيد"]')).toBeVisible();
+  await look(owner, 'a04-calendar-day');
+  await owner
+    .getByRole('link', { name: /تحتاج نقلاً/ })
+    .first()
+    .click();
+  await expect(owner.getByRole('heading', { name: 'مواعيد تحتاج نقلاً', level: 1 })).toBeVisible();
+  await expect(owner.getByText(/إجازة الطبيب · أُضيف/).first()).toBeVisible();
+  await look(owner, 'a04-needs-moving');
+  await owner
+    .getByRole('button', { name: /^نقل إلى / })
+    .first()
+    .click();
+  const ask = owner.getByRole('alertdialog');
+  await ask.getByRole('button', { name: 'نقل' }).click();
+  await expect(owner.getByText(/نُقل موعد .* إلى /)).toBeVisible();
+  await expect(owner.getByRole('button', { name: 'إبلاغ عبر واتساب' })).toBeVisible();
+});
+
+test('(6) a doctor sees only their own calendar on a phone', async ({ browser }) => {
+  const context = await browser.newContext({
+    ...devices['Pixel 7'],
+    locale: 'ar-SY',
+    serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  await page.goto(`${urls().clinic}/sign-in`);
+  await signInInPage(page, world.slotDoctor.phone, PASSWORD);
+  await page.goto(`${urls().clinic}/appointments`);
+  await expect(page.getByRole('heading', { name: 'مواعيدي', level: 1 })).toBeVisible();
+  await expect(page.getByText('كل أطباء الفرع')).toHaveCount(0);
+  const grid = page.locator('main section[aria-label^="مواعيد"]');
+  await expect(grid).toBeVisible();
+  await expect(grid.getByRole('group', { name: world.queueDoctor.name })).toHaveCount(0);
+  await look(page, 'a04-calendar-doctor-phone');
+  await context.close();
 });

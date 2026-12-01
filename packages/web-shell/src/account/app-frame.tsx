@@ -39,7 +39,15 @@ import { isOwner, useActiveClinic, useMfaStatus, useProfile, useSignedIn } from 
 
 export const LOW_CODES = 2;
 
-type Place = 'home' | 'patients' | 'needsMoving' | 'account' | 'settings' | 'team' | 'branches';
+type Place =
+  | 'home'
+  | 'patients'
+  | 'appointments'
+  | 'needsMoving'
+  | 'account'
+  | 'settings'
+  | 'team'
+  | 'branches';
 
 /** The owner's places: a member has no item for them. */
 const OWNER_ONLY: ReadonlySet<Place> = new Set(['team', 'branches', 'settings']);
@@ -49,6 +57,7 @@ const ITEMS: {
   to:
     | '/'
     | '/patients'
+    | '/appointments'
     | '/appointments/needs-moving'
     | '/account'
     | '/settings'
@@ -59,7 +68,8 @@ const ITEMS: {
 }[] = [
   { place: 'home', to: '/', icon: 'house', key: 'navHome' },
   { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
-  // A-04-07: the appointments to move, with their count (hidden at 0).
+  // A-04-07: the calendar, and the appointments to move with their count (hidden at 0).
+  { place: 'appointments', to: '/appointments', icon: 'calendar', key: 'navAppointments' },
   {
     place: 'needsMoving',
     to: '/appointments/needs-moving',
@@ -137,7 +147,8 @@ export function AppFrame({
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
     (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
     // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
-    (place !== 'needsMoving' || manages);
+    (place !== 'needsMoving' || manages) &&
+    (place !== 'appointments' || session?.permissions.includes('appointments.view') === true);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       {session && support && <SupportSessionBanner session={session} />}

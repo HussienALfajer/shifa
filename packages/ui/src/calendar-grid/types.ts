@@ -99,4 +99,6 @@ export interface CalendarBookRequest {
   columnId: string;
   from: string;
   to: string;
+  /** The pressed time ("HH:mm"): under the pointer, or the band's start from the keyboard. */
+  at: string;
 }
