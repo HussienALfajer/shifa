@@ -44,6 +44,8 @@ Built and verified; PR open. Left after the merge: the design-system sync (the o
 - Added `call-flash.review.test.tsx` (review B2): a call shown on mount under React's StrictMode ends and is reported once.
 
 ## Evidence
-- `verify` and `verify full --part ui`: —
-- Screenshots compared with the sheets: —
-- Reviewer findings: —
+- New component tests (Chromium, both directions): `pnpm --filter @shifa/ui exec vitest run --project browser src/queue-card src/ticket src/tv-column src/call-flash src/pairing-code src/qr-code`: 111 passed. Red first: 77 of 94 failed on the stubs (the 17 passing were axe and "draws nothing" cases on empty output).
+- `pnpm verify` (Windows, Docker running, 2026-12-01): every step green but `e2e`, where `clinic-web-a04-settings.spec.ts` (2) fails axe colour contrast on a primary button label of `a04-leave-own`; the same test fails the same way on `main` (`e1835e6`) on this machine, and this slice changes no button or A-04 screen. CI's `verify (full)` decides.
+- `node scripts/verify.mjs full --part ui`: `ui-browser` 1565 passed (2 expected fail), `ui-screenshots` 450 passed, Storybook build green; `ui-storybook` one failure, `Menu › Sheet` (the popup not found in time), which passes alone (8 of 8) and is not touched here.
+- Screenshots compared with the sheets: 42 new baselines (`components-{queuecard,ticket,tvcolumn,callflash,pairingcode}--*.png`), each looked at against `A05SheetQueueCard`, `A05SheetTicket` and `A05SheetTv`: same structure, tokens and states, RTL and LTR, light and dark, both densities; differences 1–5 above. `--update` also rewrote 99 existing baselines with no visible change; they were restored and the compare pass is green with them.
+- Reviewer (2026-12-01): B1 (`@page size: 80mm auto` is invalid, Chrome drops it) and B2 (CallFlash's timer lost under StrictMode) fixed with tests (locked test changes above). N1 undo label, N3 the pulse fades the frame only, N4 booked pills name their number and time, N5 Western digits in Ticket and QueueCard, N6 «نسخة» in the ticket's name, N7 README token name, N8 `headingLevel`, N9 fixture name: fixed. N2 (an ended card with someone in the room) to `docs/backlog.md` and A-05-11.
