@@ -5,12 +5,11 @@
 // own hours only sees their own week (their member id from GET /scheduling/doctors, which answers
 // only themself). States: no doctors (a link to «الفريق» for the owner), loading, error.
 import {
-  Avatar,
-  Badge,
   Button,
   Card,
   CardBody,
   EmptyState,
+  RecordList,
   Select,
   SkeletonGroup,
   SkeletonText,
@@ -22,17 +21,18 @@ import { isOwner } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
 import { type ScheduleDoctor, schedulingKey, useScheduleDoctors } from '../data.ts';
-import { shortDate } from '../format.ts';
+import { shortDate, todayIn } from '../format.ts';
 import { SchedulingFrame, type SchedulingPlace } from '../frame.tsx';
 import { hoursText, type SchedulingText, useSchedulingText, zoneCity } from '../text.ts';
 import { WeekEditor } from './week-editor.tsx';
 
 const TONE = { set: 'success', unset: 'warning', scheduled: 'info' } as const;
 
-export function badgeOf(text: SchedulingText, d: ScheduleDoctor): string {
+/** «مضبوط», «لم تُضبط», «مجدول 2/1» (the year only when it is not `today`'s). */
+export function badgeOf(text: SchedulingText, d: ScheduleDoctor, today: string): string {
   if (d.status === 'unset') return text('statusUnset');
   if (d.status === 'scheduled' && d.pendingFrom) {
-    return text('statusScheduled', { date: shortDate(d.pendingFrom) });
+    return text('statusScheduled', { date: shortDate(d.pendingFrom, today) });
   }
   return text('statusSet');
 }
@@ -79,40 +79,39 @@ function DoctorList({
   doctors,
   branchName,
   chosen,
+  today,
   onChoose,
 }: {
   doctors: readonly ScheduleDoctor[];
   branchName: string;
   chosen: string;
+  today: string;
   onChoose: (id: string) => void;
 }) {
   const text = useSchedulingText();
   return (
     <div className="flex w-full flex-col gap-2 lg:w-(--shifa-width-72) lg:shrink-0">
-      <ul
+      {/* A row per doctor (avatar, name, days and hours, the state's badge); the chosen one is
+          current. The link stays on the page: it only chooses whose week is open. */}
+      <RecordList
         aria-label={text('doctorsIn', { branch: branchName })}
-        className="m-0 flex list-none flex-col gap-1 rounded-card border border-border-default bg-bg-surface p-2"
-      >
-        {doctors.map((d) => (
-          <li key={d.memberId}>
-            <Button
-              variant="ghost"
-              aria-current={d.memberId === chosen ? 'true' : undefined}
-              className="h-auto w-full justify-start gap-3 py-2 text-start aria-[current=true]:bg-selection-default"
-              onClick={() => {
-                onChoose(d.memberId);
-              }}
-            >
-              <Avatar name={d.name} size="sm" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <strong className="truncate font-semibold">{d.name}</strong>
-                <span className="text-caption text-text-muted">{sumOf(text, d)}</span>
-              </span>
-              <Badge tone={TONE[d.status]}>{badgeOf(text, d)}</Badge>
-            </Button>
-          </li>
-        ))}
-      </ul>
+        layout="stack"
+        size="sm"
+        items={doctors.map((d) => ({
+          id: d.memberId,
+          title: d.name,
+          href: `#${d.memberId}`,
+          details: [
+            { badge: badgeOf(text, d, today), tone: TONE[d.status] },
+            { text: sumOf(text, d) },
+          ],
+          current: d.memberId === chosen,
+        }))}
+        onOpen={(id, event) => {
+          event.preventDefault();
+          onChoose(id);
+        }}
+      />
       <span className="text-caption text-text-muted">{text('doctorsNote')}</span>
     </div>
   );
@@ -129,6 +128,7 @@ function BranchHours({ place }: { place: SchedulingPlace }) {
     return <Failed title={text('hoursFailedTitle')} onRetry={() => void list.refetch()} />;
   }
   const doctors = list.data.doctors;
+  const today = todayIn(list.data.timeZone);
   if (doctors.length === 0) {
     return (
       <Card>
@@ -157,6 +157,7 @@ function BranchHours({ place }: { place: SchedulingPlace }) {
       {!narrow ? (
         <DoctorList
           doctors={doctors}
+          today={today}
           branchName={place.branchName}
           chosen={chosen.memberId}
           onChoose={setPicked}
@@ -167,7 +168,7 @@ function BranchHours({ place }: { place: SchedulingPlace }) {
           value={chosen.memberId}
           items={doctors.map((d) => ({
             value: d.memberId,
-            label: `${d.name} · ${badgeOf(text, d)}`,
+            label: `${d.name} · ${badgeOf(text, d, today)}`,
           }))}
           onValueChange={(v) => {
             if (v !== null) setPicked(v);

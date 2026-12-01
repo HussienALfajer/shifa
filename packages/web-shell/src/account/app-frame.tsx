@@ -186,6 +186,9 @@ export function AppFrame({
                 key={item.place}
                 to={item.to}
                 className={NAV_ITEM}
+                // The page names its place: «إعدادات العيادة» is not current under
+                // `/settings/scheduling/…` (A-04-08), nor «حسابي» under `/account/hours`.
+                activeOptions={{ exact: true }}
                 aria-current={item.place === current ? 'page' : undefined}
                 onClick={() => {
                   setMenu(false);

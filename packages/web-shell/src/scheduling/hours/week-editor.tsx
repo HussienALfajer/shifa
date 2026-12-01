@@ -26,7 +26,7 @@ import { useShell } from '../../providers.tsx';
 import { type Schedule, type ScheduleDoctor, scheduleKey, useSchedule } from '../data.ts';
 import { longDate, shortDate, todayIn, WEEKDAYS } from '../format.ts';
 import type { SchedulingPlace } from '../frame.tsx';
-import { hoursText, type SchedulingText, useSchedulingText, WEEKDAY_WORD } from '../text.ts';
+import { hoursText, useSchedulingText } from '../text.ts';
 import { AffectedQuestion, Templates, WeekNotices } from './editor-parts.tsx';
 import { useWeekSave } from './use-week-save.ts';
 import { WeekDays } from './week-days.tsx';
@@ -42,51 +42,7 @@ import {
   type WeekDraft,
   weekTotals,
 } from './week-draft.ts';
-
-type Version = 'current' | 'pending' | 'temporary';
-
-function firstVersion(s: Schedule): Version {
-  if (s.temporary) return 'temporary';
-  if (s.current) return 'current';
-  return s.pending ? 'pending' : 'current';
-}
-
-const weekOf = (s: Schedule, v: Version) =>
-  v === 'pending' ? s.pending : v === 'temporary' ? s.temporary : s.current;
-
-function badge(text: SchedulingText, s: Schedule, today: string) {
-  if (s.pending) {
-    return {
-      tone: 'info' as const,
-      label: text('badgePending', { date: shortDate(s.pending.effectiveFrom, today) }),
-    };
-  }
-  if (s.temporary?.effectiveUntil) {
-    return {
-      tone: 'warning' as const,
-      label: text('badgeTemporary', { date: shortDate(s.temporary.effectiveUntil, today) }),
-    };
-  }
-  if (s.current) {
-    return {
-      tone: 'success' as const,
-      label: text('badgeCurrent', { date: shortDate(s.current.effectiveFrom, today) }),
-    };
-  }
-  return null;
-}
-
-/** The other branch's shifts as one line («فرع الجميلية: الثلاثاء 17:00–20:00»). */
-function otherLine(text: SchedulingText, s: Schedule): string {
-  return s.otherBranches
-    .map(
-      (b) =>
-        `${b.branchName}: ${b.shifts
-          .map((x) => `${text(WEEKDAY_WORD[x.weekday] ?? 'daySat')} ${x.start}–${x.end}`)
-          .join('، ')}`,
-    )
-    .join(' · ');
-}
+import { firstVersion, otherLine, type Version, weekBadge, weekOf } from './week-labels.ts';
 
 interface Props {
   place: SchedulingPlace;
@@ -152,6 +108,7 @@ function Editor({
   const dirty = fingerprint(draft) !== base;
   const unset = !schedule.current && !schedule.pending && !schedule.temporary;
   const [started, setStarted] = useState(!unset);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const change = (next: WeekDraft) => {
     setDraft(next);
@@ -165,18 +122,24 @@ function Editor({
     flow.clearProblems();
   };
   async function copyDoctor(id: string) {
-    const other = await queryClient.query({
-      queryKey: scheduleKey(place.tenantId, place.branchId, id),
-      queryFn: async () => {
-        const { data } = await shell.api.GET('/scheduling/schedules/{id}', {
-          params: { path: { id }, query: { branchId: place.branchId } },
-        });
-        if (!data) throw new Error('GET /scheduling/schedules/:id failed');
-        return data;
-      },
-    });
-    change(fromOtherDoctor(draft, other));
-    setStarted(true);
+    setCopyFailed(false);
+    try {
+      const other = await queryClient.query({
+        queryKey: scheduleKey(place.tenantId, place.branchId, id),
+        queryFn: async () => {
+          const { data } = await shell.api.GET('/scheduling/schedules/{id}', {
+            params: { path: { id }, query: { branchId: place.branchId } },
+          });
+          if (!data) throw new Error('GET /scheduling/schedules/:id failed');
+          return data;
+        },
+      });
+      change(fromOtherDoctor(draft, other));
+      setStarted(true);
+    } catch {
+      // Nothing copied: the templates stay, with the reason.
+      setCopyFailed(true);
+    }
   }
 
   const versions: { value: Version; label: string }[] = [];
@@ -200,7 +163,7 @@ function Editor({
       }),
     });
   }
-  const mark = badge(text, schedule, today);
+  const mark = weekBadge(text, schedule, today);
   const totals = weekTotals(draft.shifts);
   const overlapText = new Map<string, string>();
   if (flow.overlapAt && flow.notice?.kind === 'overlap') {
@@ -275,6 +238,7 @@ function Editor({
             setStarted(true);
           }}
           onCopyDoctor={(id) => void copyDoctor(id)}
+          copyFailed={copyFailed}
         />
       ) : (
         <>

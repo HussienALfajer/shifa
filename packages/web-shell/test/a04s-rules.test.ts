@@ -84,10 +84,10 @@ describe('the week’s shift rules (criterion 28)', () => {
 
   it('a server issue path lands on its shift', () => {
     const d = fromTemplate(empty(), 'morning');
-    const at = problemAt(d, 'shifts.2.end', 'shorter_than_step');
+    const at = problemAt(d, 'body.shifts.2.end', 'shorter_than_step');
     expect(at?.[0]).toBe(d.shifts[2]?.key);
     expect(at?.[1]).toEqual({ field: 'end', reason: 'shorter_than_step' });
-    expect(problemAt(d, 'effectiveFrom', 'effective_date')).toBeNull();
+    expect(problemAt(d, 'body.effectiveFrom', 'effective_date')).toBeNull();
   });
 });
 

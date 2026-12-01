@@ -6,7 +6,7 @@
 // the branch's closures only.
 import type { RecordListItem } from '@shifa/ui';
 import type { ScheduleException } from '../data.ts';
-import { dayName, daysBetween, rangeDate, shortDate } from '../format.ts';
+import { dayName, daysBetween, rangeDate, shortDate, todayIn } from '../format.ts';
 import { REASON_WORD, type SchedulingText } from '../text.ts';
 
 export const KIND_LOOK = {
@@ -37,7 +37,9 @@ export function whatText(text: SchedulingText, e: ScheduleException): string {
     detail =
       e.mode === 'queue'
         ? text('extraQueue', { capacity: e.capacity ?? 0 })
-        : text('extraSlot', { step: e.stepMinutes ?? 15 });
+        : e.stepMinutes === null
+          ? text('extraSlotWeek')
+          : text('extraSlot', { step: e.stepMinutes });
   } else if (e.reasonKey === 'other' && e.reasonText) detail = e.reasonText;
   else if (e.reasonKey) detail = text(REASON_WORD[e.reasonKey] ?? 'reasonOther');
   return [hours, detail].filter((x) => x !== '').join(' · ');
@@ -47,9 +49,15 @@ export function whoText(text: SchedulingText, e: ScheduleException): string {
   return e.kind === 'closure' ? text('allDoctors') : (e.doctorName ?? '');
 }
 
-export function byText(text: SchedulingText, e: ScheduleException, today: string): string {
+export function byText(
+  text: SchedulingText,
+  e: ScheduleException,
+  today: string,
+  timeZone: string,
+): string {
   if (e.to < today) return e.kind === 'closure' ? text('endedClosure') : text('ended');
-  const date = shortDate(e.createdAt.slice(0, 10), today);
+  // The day it was added in the branch's zone, not UTC's.
+  const date = shortDate(todayIn(timeZone, Date.parse(e.createdAt)), today);
   return e.createdByName ? text('addedBy', { name: e.createdByName, date }) : date;
 }
 
@@ -61,7 +69,13 @@ export interface RowActions {
 export function rowOf(
   text: SchedulingText,
   e: ScheduleException,
-  opts: { today: string; stack: boolean; canEdit: boolean; actions: RowActions },
+  opts: {
+    today: string;
+    timeZone: string;
+    stack: boolean;
+    canEdit: boolean;
+    actions: RowActions;
+  },
 ): RecordListItem {
   const look = KIND_LOOK[e.kind];
   const badge = text(e.kind === 'leave' && e.startTime ? look.part : look.badge);
@@ -77,7 +91,7 @@ export function rowOf(
   const cells = [
     { text: whoText(text, e) },
     { text: whatText(text, e) },
-    { text: byText(text, e, opts.today), kind: 'muted' as const },
+    { text: byText(text, e, opts.today, opts.timeZone), kind: 'muted' as const },
   ];
   const past = e.to < opts.today || e.removedAt !== null;
   const tools =

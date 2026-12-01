@@ -79,11 +79,17 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
   };
   const problems = checkDraft(draft);
   const body = createBody(draft, ctx.branchId);
+  // An edit previews against the stored item (its own route); an add with the create body.
   const preview = useQuery({
-    queryKey: [...schedulingKey(ctx.tenantId), 'exception-preview', body],
+    queryKey: [...schedulingKey(ctx.tenantId), 'exception-preview', editing?.id ?? null, body],
     queryFn: async () => {
-      const { data } = await shell.api.POST('/scheduling/exceptions/preview', { body });
-      if (!data) throw new Error('POST /scheduling/exceptions/preview failed');
+      const { data } = editing
+        ? await shell.api.POST('/scheduling/exceptions/{id}/preview', {
+            params: { path: { id: editing.id } },
+            body: updateBody(draft, editing.updatedAt),
+          })
+        : await shell.api.POST('/scheduling/exceptions/preview', { body });
+      if (!data) throw new Error('the exception preview failed');
       return data;
     },
     enabled: problems.size === 0,
@@ -117,7 +123,10 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
       const map = new Map<DraftField, string>();
       for (const issue of f.issues) {
         const at = fieldOf(issue.path);
-        if (at) map.set(at, issue.reason ?? 'range');
+        // A timed item has one date: `to` is not shown, so its error goes on the day.
+        const oneDay = draft.kind === 'extra' || (draft.kind === 'leave' && draft.span === 'part');
+        const shown = at === 'to' && oneDay ? 'from' : at;
+        if (shown) map.set(shown, issue.reason ?? 'range');
       }
       setFields(map);
       return;
@@ -137,6 +146,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
     const reason = fields.get(f);
     if (!reason) return undefined;
     if (f === 'reasonText') return text('reasonTextError', { max: REASON_TEXT_MAX });
+    if (reason === 'effective_date') return text('effectiveDateShort');
     return reason === 'required' ? text('requiredField') : text('rangeError');
   };
   const title = draft.emergency
@@ -239,6 +249,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 min={ctx.today}
                 value={draft.from}
                 disabled={draft.emergency}
+                error={err('from')}
                 onValueChange={(v) => {
                   if (v !== null) change({ from: v, to: draft.to < v ? v : draft.to });
                 }}
@@ -268,7 +279,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 />
                 <TimeInput
                   label={text('toTime')}
-                  hint={text('midnightHint')}
+                  hint={text('midnightHint', { midnight: '00:00' })}
                   value={draft.endTime}
                   error={err('endTime')}
                   onValueChange={(v) => {
@@ -295,13 +306,16 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                   <Select
                     label={text('step')}
                     hint={text('extraStepHint')}
-                    value={String(draft.stepMinutes)}
-                    items={[5, 10, 15, 20, 30].map((n) => ({
-                      value: String(n),
-                      label: text('minutesCount', { count: n }),
-                    }))}
+                    value={draft.stepMinutes === null ? 'week' : String(draft.stepMinutes)}
+                    items={[
+                      { value: 'week', label: text('stepOfWeek') },
+                      ...[5, 10, 15, 20, 30].map((n) => ({
+                        value: String(n),
+                        label: text('minutesCount', { count: n }),
+                      })),
+                    ]}
                     onValueChange={(v) => {
-                      if (v !== null) change({ stepMinutes: Number(v) });
+                      if (v !== null) change({ stepMinutes: v === 'week' ? null : Number(v) });
                     }}
                   />
                 ) : (

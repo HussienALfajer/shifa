@@ -40,6 +40,8 @@ let home: Branch;
 let second: Branch;
 let doctor: MemberAdded;
 let doctorName: string;
+let doctorContext: BrowserContext;
+let doctorPage: Page;
 
 /** The next date after today (Damascus, a fixed UTC+3) falling on a JS weekday (1 Monday). */
 function next(jsDay: number, weeksAhead = 1): string {
@@ -83,9 +85,22 @@ test.beforeAll(async ({ browser }) => {
   });
   // The owner works in the first branch, as the switcher would put them.
   await expectCall(page, 200, 'POST', '/me/switch', { tenantId, branchId: home.id });
+  // The doctor sets their password now: a member who has not yet is not bookable
+  // (`doctor_not_member`). Journey (2) works in this context.
+  doctorContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
+  doctorPage = await doctorContext.newPage();
+  await doctorPage.goto(`${urls().clinic}/sign-in`);
+  const session: SessionView = await consumeSetupLink(
+    doctorPage,
+    new URL(doctor.link.url).hash.slice(1),
+    PASSWORD,
+  );
+  if (session.mfaRequired && session.mfa !== 'verified') await enrol(doctorPage);
+  await expectCall(doctorPage, 200, 'POST', '/me/switch', { tenantId, branchId: home.id });
 });
 
 test.afterAll(async () => {
+  await doctorContext.close();
   await owner.close();
 });
 
@@ -165,9 +180,7 @@ test('(1) the owner sets a doctor’s week, sees the bookings it affects, and bo
   await page.setViewportSize({ width: 1440, height: 1000 });
 });
 
-test('(2) a doctor sets their own week, is refused with the other branch named, and no closure', async ({
-  browser,
-}) => {
+test('(2) a doctor sets their own week, is refused with the other branch named, and no closure', async () => {
   // The doctor's evening in the other branch, set by the owner.
   await expectCall(page, 200, 'PUT', `/scheduling/schedules/${doctor.member.id}`, {
     branchId: second.id,
@@ -177,17 +190,8 @@ test('(2) a doctor sets their own week, is refused with the other branch named, 
     shifts: [{ weekday: 5, start: '17:00', end: '20:00', mode: 'slot', capacity: null }],
     expectedUpdatedAt: null,
   });
-  const context = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
-  try {
-    const doc = await context.newPage();
-    await doc.goto(`${urls().clinic}/sign-in`);
-    const session: SessionView = await consumeSetupLink(
-      doc,
-      new URL(doctor.link.url).hash.slice(1),
-      PASSWORD,
-    );
-    if (session.mfaRequired && session.mfa !== 'verified') await enrol(doc);
-    await expectCall(doc, 200, 'POST', '/me/switch', { tenantId, branchId: home.id });
+  const doc = doctorPage;
+  {
     await doc.goto(`${urls().clinic}/settings/scheduling/hours`);
     await expect(doc).toHaveURL(`${urls().clinic}/account/hours`);
     await expect(doc.getByRole('heading', { name: 'أوقات عملي', level: 1 })).toBeVisible();
@@ -196,7 +200,10 @@ test('(2) a doctor sets their own week, is refused with the other branch named, 
     await doc.getByRole('button', { name: 'إضافة فترة يوم الخميس' }).click();
     await doc.getByRole('button', { name: 'حفظ الأسبوع' }).click();
     await expect(doc.getByText('لم يُحفظ الأسبوع: فترة الخميس تتداخل مع فرع آخر')).toBeVisible();
-    await expect(doc.getByRole('alert').filter({ hasText: SECOND })).toBeVisible();
+    // The shift's own line names the other branch too.
+    await expect(
+      doc.getByTestId('shift').getByRole('alert').filter({ hasText: SECOND }),
+    ).toBeVisible();
     await look(doc, 'a04-hours-branch-overlap');
 
     await doc.goto(`${urls().clinic}/account/leave`);
@@ -217,8 +224,6 @@ test('(2) a doctor sets their own week, is refused with the other branch named, 
       reasonKey: 'holiday',
       reasonText: null,
     });
-  } finally {
-    await context.close();
   }
 });
 

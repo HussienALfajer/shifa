@@ -208,13 +208,16 @@ export function requestOf(
   };
 }
 
-/** The shift a server path names (`shifts.2.end` → the third shift, `end`). */
+/** A server issue path without its request part (`body.shifts.2.end` → `shifts.2.end`). */
+export const fieldPath = (path: string): string => path.replace(/^(body|query|params)\./, '');
+
+/** The shift a server path names (`body.shifts.2.end` → the third shift, `end`). */
 export function problemAt(
   draft: WeekDraft,
   path: string,
   reason: string | null,
 ): [string, ShiftProblem] | null {
-  const [head, index, field] = path.split('.');
+  const [head, index, field] = fieldPath(path).split('.');
   const shift = head === 'shifts' ? draft.shifts[Number(index)] : undefined;
   if (!shift) return null;
   const f = field === 'capacity' || field === 'start' ? field : 'end';

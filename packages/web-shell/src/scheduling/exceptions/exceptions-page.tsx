@@ -94,7 +94,7 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
   };
   const add = (kind: ExceptionKind) => {
     setNotice(null);
-    setOpen({ draft: newDraft(kind, today, first, 15), editing: null });
+    setOpen({ draft: newDraft(kind, today, first, null), editing: null });
   };
 
   async function remove(item: ScheduleException) {
@@ -117,12 +117,13 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
   const rows = items.map((e) =>
     rowOf(text, e, {
       today,
+      timeZone,
       stack,
       canEdit: canEditRow(e),
       actions: {
         edit: (x) => {
           setNotice(null);
-          setOpen({ draft: draftFrom(x, 15), editing: x });
+          setOpen({ draft: draftFrom(x, null), editing: x });
         },
         remove: (x) => {
           setNotice(null);
@@ -144,6 +145,7 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
           <Button
             variant="primary"
             startIcon="plus"
+            disabled={first === null}
             onClick={() => {
               add('leave');
             }}
@@ -153,6 +155,7 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
           <Button
             variant="secondary"
             startIcon="calendar-plus"
+            disabled={first === null}
             onClick={() => {
               add('extra');
             }}
@@ -174,6 +177,7 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
           <Button
             variant="ghost"
             startIcon="warning"
+            disabled={first === null}
             onClick={() => {
               setNotice(null);
               setOpen({ draft: emergencyDraft(today, clockIn(timeZone), first), editing: null });
@@ -228,6 +232,8 @@ function Exceptions({ place }: { place: SchedulingPlace }) {
         </Callout>
       ) : (
         <>
+          {/* The list's heading for screen readers: its empty state's h3 needs an h2 above it. */}
+          <h2 className="sr-only">{text('exceptionsList')}</h2>
           <div className="flex flex-wrap items-end gap-3">
             <SegmentedControl
               aria-label={text('period')}

@@ -21,7 +21,8 @@ export interface ExceptionDraft {
   startTime: string | null;
   endTime: string | null;
   mode: 'slot' | 'queue';
-  stepMinutes: number;
+  /** null: the step of the doctor's week in this branch (the server resolves it). */
+  stepMinutes: number | null;
   capacity: number | null;
   reasonKey: string | null;
   reasonText: string;
@@ -29,7 +30,14 @@ export interface ExceptionDraft {
   emergency: boolean;
 }
 
-export type DraftField = 'memberId' | 'to' | 'startTime' | 'endTime' | 'capacity' | 'reasonText';
+export type DraftField =
+  | 'memberId'
+  | 'from'
+  | 'to'
+  | 'startTime'
+  | 'endTime'
+  | 'capacity'
+  | 'reasonText';
 
 const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 /** Time Input stops at 23:59: `00:00` as an end is the day's end, sent `24:00`. */
@@ -41,7 +49,7 @@ export function newDraft(
   kind: ExceptionKind,
   today: string,
   memberId: string | null,
-  step: number,
+  step: number | null,
 ): ExceptionDraft {
   return {
     kind,
@@ -79,7 +87,7 @@ export function emergencyDraft(
 }
 
 /** An item as a draft, to edit (the kind, doctor and branch stay). */
-export function draftFrom(item: ScheduleException, step: number): ExceptionDraft {
+export function draftFrom(item: ScheduleException, step: number | null): ExceptionDraft {
   return {
     kind: item.kind,
     memberId: item.memberId,
@@ -90,6 +98,7 @@ export function draftFrom(item: ScheduleException, step: number): ExceptionDraft
     endTime: shownEnd(item.endTime),
     mode: item.mode ?? 'slot',
     stepMinutes: item.stepMinutes ?? step,
+    // `step` null keeps an inherited step inherited.
     capacity: item.capacity,
     reasonKey: item.reasonKey,
     reasonText: item.reasonText ?? '',
@@ -157,8 +166,16 @@ export const updateBody = (d: ExceptionDraft, expectedUpdatedAt: string) => ({
 
 /** A server path (`to`, `startTime`) as the form's field. */
 export function fieldOf(path: string): DraftField | null {
-  const head = path.split('.')[0] ?? '';
-  const known: DraftField[] = ['memberId', 'to', 'startTime', 'endTime', 'capacity', 'reasonText'];
-  if (head === 'from') return 'to';
+  // The API names the request part first (`body.to`).
+  const head = path.replace(/^(body|query|params)\./, '').split('.')[0] ?? '';
+  const known: DraftField[] = [
+    'memberId',
+    'from',
+    'to',
+    'startTime',
+    'endTime',
+    'capacity',
+    'reasonText',
+  ];
   return (known as string[]).includes(head) ? (head as DraftField) : null;
 }

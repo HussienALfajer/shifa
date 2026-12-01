@@ -218,7 +218,7 @@ describe('saving a week (criteria 5, 27–29)', () => {
     const api = settingsApi('owner');
     api.answers[`/api/scheduling/schedules/${SAMER.memberId}/preview`] = () =>
       errorAnswer(400, 'validation_failed', {
-        details: [{ path: 'shifts.0.end', code: 'custom', reason }],
+        details: [{ path: 'body.shifts.0.end', code: 'custom', reason }],
       });
     shown = await open(api, HOURS);
     await edit(shown.container);
@@ -233,7 +233,7 @@ describe('saving a week (criteria 5, 27–29)', () => {
     const api = settingsApi('owner');
     api.answers[`/api/scheduling/schedules/${SAMER.memberId}/preview`] = () =>
       errorAnswer(400, 'validation_failed', {
-        details: [{ path: 'effectiveFrom', code: 'custom', reason: 'effective_date' }],
+        details: [{ path: 'body.effectiveFrom', code: 'custom', reason: 'effective_date' }],
       });
     shown = await open(api, HOURS);
     await edit(shown.container);

@@ -8887,6 +8887,10 @@
       }
     }
   },
+  "schedulingCopyFailed": "تعذّرت قراءة أسبوع الطبيب الآخر، فلم يُنسخ شيء. أعد المحاولة بعد قليل.",
+  "@schedulingCopyFailed": {
+    "description": "scheduling.copyFailed"
+  },
   "schedulingCrumbAccount": "حسابي",
   "@schedulingCrumbAccount": {
     "description": "scheduling.crumbAccount"
@@ -9081,6 +9085,22 @@
   "@schedulingExtraOverlap": {
     "description": "scheduling.extraOverlap"
   },
+  "schedulingExtraOverlapText": "يعمل الطبيب {range} في {branch} في هذا اليوم. لا يعمل الطبيب في فرعين في الوقت نفسه؛ غيّر وقت الفترة.",
+  "@schedulingExtraOverlapText": {
+    "description": "scheduling.extraOverlapText",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingExtraOverlapTitle": "لم تُحفظ الفترة: تتداخل مع فرع آخر",
+  "@schedulingExtraOverlapTitle": {
+    "description": "scheduling.extraOverlapTitle"
+  },
   "schedulingExtraQueue": "بأرقام الدور، {capacity}",
   "@schedulingExtraQueue": {
     "description": "scheduling.extraQueue",
@@ -9098,6 +9118,10 @@
         "type": "String"
       }
     }
+  },
+  "schedulingExtraSlotWeek": "بالوقت، كخطوة أسبوعه",
+  "@schedulingExtraSlotWeek": {
+    "description": "scheduling.extraSlotWeek"
   },
   "schedulingExtraStepHint": "من أسبوعه في هذا الفرع، وتتغيّر لهذه الفترة وحدها",
   "@schedulingExtraStepHint": {
@@ -9375,9 +9399,14 @@
   "@schedulingLoadFailedText": {
     "description": "scheduling.loadFailedText"
   },
-  "schedulingMidnightHint": "00:00 لنهاية اليوم",
+  "schedulingMidnightHint": "{midnight} لنهاية اليوم",
   "@schedulingMidnightHint": {
-    "description": "scheduling.midnightHint"
+    "description": "scheduling.midnightHint",
+    "placeholders": {
+      "midnight": {
+        "type": "String"
+      }
+    }
   },
   "schedulingMinutesCount": "{count, plural, zero {0 دقيقة} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
   "@schedulingMinutesCount": {
@@ -9860,13 +9889,29 @@
   "@schedulingSettingsTabs": {
     "description": "scheduling.settingsTabs"
   },
-  "schedulingShiftAfterMidnight": "الفترة تنتهي عند 24:00 على الأكثر. اكتب 00:00 لنهاية اليوم.",
+  "schedulingShiftAfterMidnight": "الفترة تنتهي عند {end} على الأكثر. اكتب {midnight} لنهاية اليوم.",
   "@schedulingShiftAfterMidnight": {
-    "description": "scheduling.shiftAfterMidnight"
+    "description": "scheduling.shiftAfterMidnight",
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "midnight": {
+        "type": "String"
+      }
+    }
   },
-  "schedulingShiftCapacityRange": "السعة من 1 إلى 300 رقم.",
+  "schedulingShiftCapacityRange": "السعة من {min} إلى {max} رقم.",
   "@schedulingShiftCapacityRange": {
-    "description": "scheduling.shiftCapacityRange"
+    "description": "scheduling.shiftCapacityRange",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
   },
   "schedulingShiftEndBeforeStart": "النهاية قبل البداية. اجعل «إلى» بعد «من».",
   "@schedulingShiftEndBeforeStart": {
@@ -9993,6 +10038,10 @@
   "@schedulingStepHint": {
     "description": "scheduling.stepHint"
   },
+  "schedulingStepOfWeek": "كخطوة أسبوعه",
+  "@schedulingStepOfWeek": {
+    "description": "scheduling.stepOfWeek"
+  },
   "schedulingTeamLink": "الفريق",
   "@schedulingTeamLink": {
     "description": "scheduling.teamLink"
@@ -10050,17 +10099,33 @@
   "@schedulingTplEvening": {
     "description": "scheduling.tplEvening"
   },
-  "schedulingTplEveningText": "السبت–الخميس 17:00–21:00 · 30 رقمًا",
+  "schedulingTplEveningText": "السبت–الخميس {range} · {count} رقمًا",
   "@schedulingTplEveningText": {
-    "description": "scheduling.tplEveningText"
+    "description": "scheduling.tplEveningText",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
   },
   "schedulingTplMorning": "صباحي",
   "@schedulingTplMorning": {
     "description": "scheduling.tplMorning"
   },
-  "schedulingTplMorningText": "السبت–الخميس 09:00–13:00 · بالوقت، كل 15 د",
+  "schedulingTplMorningText": "السبت–الخميس {range} · بالوقت، كل {step} د",
   "@schedulingTplMorningText": {
-    "description": "scheduling.tplMorningText"
+    "description": "scheduling.tplMorningText",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
   },
   "schedulingUndo": "تراجع عن التعديلات",
   "@schedulingUndo": {

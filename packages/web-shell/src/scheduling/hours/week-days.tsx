@@ -48,6 +48,9 @@ export interface DayProps {
   onCopy: (weekday: number, to: number[]) => void;
 }
 
+/** The numbers the rules' messages name (OD-20: digits are arguments, never in the text). */
+const RULE_VALUES = { end: '24:00', midnight: '00:00', min: CAPACITY_MIN, max: CAPACITY_MAX };
+
 function loadText(text: SchedulingText, shift: ShiftDraft, step: number, overbook: number) {
   const load = shiftLoad(shift, step);
   if (load === null) return null;
@@ -71,7 +74,8 @@ function ShiftRow({
   const text = useSchedulingText();
   const problem = props.problems.get(shift.key);
   const overlap = props.overlapText.get(shift.key);
-  const message = overlap ?? (problem ? text(SHIFT_REASON_WORD[problem.reason]) : null);
+  const message =
+    overlap ?? (problem ? text(SHIFT_REASON_WORD[problem.reason], RULE_VALUES) : null);
   const load = loadText(text, shift, props.step, props.overbook);
   const range = `${shift.start ?? ''}–${shift.end ?? ''}`;
   return (

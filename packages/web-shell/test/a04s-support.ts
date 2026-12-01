@@ -248,6 +248,11 @@ export function settingsApi(role: Role = 'owner'): FakeApi {
       : json(201, { ...exception(9), movedToNeedsMoving: 2 });
   api.answers['/api/scheduling/exceptions/preview'] = () =>
     json(200, { affectedCount: 0, items: [], inactive: false });
+  // An edit's preview (review B2) of each fixture item.
+  for (let n = 1; n <= 9; n += 1) {
+    api.answers[`/api/scheduling/exceptions/${exception(n).id}/preview`] = () =>
+      json(200, { affectedCount: 0, items: [], inactive: false });
+  }
   return api;
 }
 

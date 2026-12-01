@@ -24,11 +24,14 @@ export function Templates({
   others,
   onTemplate,
   onCopyDoctor,
+  copyFailed,
 }: {
   doctorName: string;
   others: readonly ScheduleDoctor[];
   onTemplate: (name: TemplateName) => void;
   onCopyDoctor: (memberId: string) => void;
+  /** The other doctor's week could not be read: nothing was copied. */
+  copyFailed: boolean;
 }) {
   const text = useSchedulingText();
   const [picking, setPicking] = useState(false);
@@ -38,6 +41,11 @@ export function Templates({
       <Callout tone="info" icon="clock" title={text('notSetTitle', { name: doctorName })}>
         {text('notSetText')}
       </Callout>
+      {copyFailed && (
+        <Callout tone="warning" data-notice="copy-failed">
+          {text('copyFailed')}
+        </Callout>
+      )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <Button
           variant="secondary"
@@ -47,7 +55,9 @@ export function Templates({
           }}
         >
           <strong>{text('tplMorning')}</strong>
-          <span className="text-caption text-text-muted">{text('tplMorningText')}</span>
+          <span className="text-caption text-text-muted">
+            {text('tplMorningText', { range: '09:00–13:00', step: 15 })}
+          </span>
         </Button>
         <Button
           variant="secondary"
@@ -57,7 +67,9 @@ export function Templates({
           }}
         >
           <strong>{text('tplEvening')}</strong>
-          <span className="text-caption text-text-muted">{text('tplEveningText')}</span>
+          <span className="text-caption text-text-muted">
+            {text('tplEveningText', { range: '17:00–21:00', count: 30 })}
+          </span>
         </Button>
         <Button
           variant="secondary"

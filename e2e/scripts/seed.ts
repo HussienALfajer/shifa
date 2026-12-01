@@ -102,8 +102,11 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // sixth's owner merges, turns "my patients only" on for a doctor and manages the patient
     // fields (A-03-10, clinic-web-a03-owner.spec.ts), so it has several doctors. The seventh's
     // owner sets working hours and exceptions in two branches (A-04-08,
-    // clinic-web-a04-settings.spec.ts), so it has several doctors too.
-    const multiDoctor = new Set(['عيادة الرحلات السادسة', 'عيادة الرحلات السابعة']);
+    // clinic-web-a04-settings.spec.ts), so it holds several doctors and branches.
+    const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
+      'عيادة الرحلات السادسة': 'multi_doctor',
+      'عيادة الرحلات السابعة': 'multi_branch',
+    };
     for (const name of [
       'عيادة الرحلات الأولى',
       'عيادة الرحلات الثانية',
@@ -120,7 +123,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
         (tx) =>
           createClinic(tx, {
             name,
-            type: multiDoctor.has(name) ? 'multi_doctor' : 'solo',
+            type: types[name] ?? 'solo',
             owner: {
               displayName: person(),
               phoneE164: phone,

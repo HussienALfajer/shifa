@@ -58,6 +58,17 @@ export function FailureNotice({
       </Callout>
     );
   }
+  if (failure.kind === 'overlap') {
+    const o = failure.overlap;
+    return (
+      <Callout tone="danger" title={text('extraOverlapTitle')} data-notice="overlap">
+        {text('extraOverlapText', {
+          range: `${o.otherStart}–${o.otherEnd}`,
+          branch: o.otherBranchName,
+        })}
+      </Callout>
+    );
+  }
   if (failure.kind === 'refused' && failure.code === 'exception_past') {
     return (
       <Callout
