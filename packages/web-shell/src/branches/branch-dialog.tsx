@@ -327,7 +327,9 @@ export function BranchDialog({
                 // The answer is asked only once the impact is known (review B1): never «لا
                 // تتغيّر» on a preview still on its way or one that failed.
                 preview.data === undefined
-                  ? words(preview.isError ? 'zoneAskFailed' : 'zoneAskWaiting')
+                  ? words(
+                      preview.isError && !preview.isFetching ? 'zoneAskFailed' : 'zoneAskWaiting',
+                    )
                   : preview.data.offsetDiffers
                     ? words('zoneAskDiff', {
                         count: preview.data.futureCount,

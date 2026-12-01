@@ -194,7 +194,7 @@ describe('N3, N5: the other writes’ refusals', () => {
       json(200, { futureCount: 0, typeNames: [] });
     api.answers[`/api/scheduling/rooms/${id}/archive`] = () => errorAnswer(409, 'stale', STALE);
     api.answers[`/api/scheduling/rooms/${ARCHIVED_ROOM.id}/restore`] = () =>
-      errorAnswer(409, 'name_taken', { existingName: 'غرفة الأشعة' });
+      errorAnswer(409, 'name_taken', { existingName: 'غرفة الاشعة القديمه' });
     shown = await open(api, ROOMS_PAGE);
     await click(button(shown.container, 'إضافة'));
     await flush(30);
@@ -220,7 +220,10 @@ describe('N3, N5: the other writes’ refusals', () => {
     await flush(40);
     await click(button(shown.container, 'استعادة'));
     await flush(40);
-    expect(textOf(must(notice('restore-taken')))).toContain('غرفة الأشعة');
+    // The active room's name as stored, never the archived one's («غرفة الأشعة القديمة»).
+    const taken = textOf(must(notice('restore-taken')));
+    expect(taken).toContain('غرفة الاشعة القديمه');
+    expect(taken).not.toContain(ARCHIVED_ROOM.name);
   });
 });
 
