@@ -25,7 +25,7 @@ import { and, eq, gt, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { ruleAt } from '../appointments/index.ts';
+import { occurrencesById, ruleAt } from '../appointments/index.ts';
 import { activeRooms, addDays, branchDoctors, shiftsOf, todayIn } from '../scheduling/index.ts';
 import {
   branchValues,
@@ -34,7 +34,7 @@ import {
   writeBranchValue,
 } from '../settings/index.ts';
 import type { Who } from './access.ts';
-import { branchZone } from './day.ts';
+import { branchZone, occurrencesOn } from './day.ts';
 
 type SettingRow = typeof queueSetting.$inferSelect;
 const TICKET_KEYS = [QUEUE_TICKET_WIDTH_KEY, QUEUE_TICKET_LABEL_KEY] as const;
@@ -92,7 +92,14 @@ export class QueueSettingsService {
         throw new NotFoundException();
       }
       const now = this.clock.now();
-      const appliesFrom = await this.#appliesFrom(tx, memberId, branchId, zone, now);
+      const appliesFrom = await this.#appliesFrom(
+        tx,
+        who.scope.tenantId,
+        memberId,
+        branchId,
+        zone,
+        now,
+      );
       const own = (await this.#rows(tx, branchId)).filter((r) => r.memberId === memberId);
       const before = ruleAt(asRule(own), appliesFrom);
       const values = {
@@ -218,6 +225,7 @@ export class QueueSettingsService {
   /** Now, or the start of the doctor's next occurrence while one is live (G16). */
   async #appliesFrom(
     tx: Tx,
+    tenantId: string,
     memberId: string,
     branchId: string,
     zone: string,
@@ -226,7 +234,17 @@ export class QueueSettingsService {
     const today = todayIn(zone, { now: () => now });
     const dates = Array.from({ length: AHEAD_DAYS }, (_, i) => addDays(today, i - 1));
     const shifts = await shiftsOf(tx, memberId, branchId, zone, dates);
-    const live = shifts.find((s) => s.start <= now && now < s.end);
+    // An occurrence of today written in before its start (an early arrival) froze its rule: it
+    // counts as started (review 6).
+    const todays = await occurrencesOn(tx, tenantId, memberId, branchId, zone, today);
+    const frozen = await occurrencesById(
+      tx,
+      todays.map((o) => o.queueId),
+    );
+    const started = todays.find(
+      (o) => now < o.end && (o.start <= now || frozen.get(o.queueId)?.walkInRule),
+    );
+    const live = started ?? shifts.find((s) => s.start <= now && now < s.end);
     if (!live) return now;
     return shifts.find((s) => s.start >= live.end)?.start ?? live.end;
   }

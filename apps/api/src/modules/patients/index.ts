@@ -14,4 +14,4 @@ export {
 } from './booking.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
 export { PatientsModule } from './patients.module.ts';
-export { memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';
+export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';

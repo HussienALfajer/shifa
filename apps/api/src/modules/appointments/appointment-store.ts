@@ -41,11 +41,15 @@ export async function findAppointment(tx: Tx, id: string): Promise<AppointmentRo
   return row;
 }
 
-/** Active, not overbooked, slot bookings (what the exclusion constraints hold). */
+/**
+ * Active, not overbooked, slot bookings (what the exclusion constraints hold): a walk-in holds no
+ * calendar time (A-05-03, OD-174).
+ */
 const holdsTime = and(
   ne(appointment.status, 'cancelled'),
   eq(appointment.overbooked, false),
   isNull(appointment.queueNumber),
+  ne(appointment.source, 'walk_in'),
 );
 
 /** The doctor's busy ranges meeting [from, to), in any branch. */

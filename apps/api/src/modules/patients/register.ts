@@ -19,6 +19,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { birthOf, damascusToday } from './birth.ts';
 import { audit, optionalPart, optionalPhone, phoneAt, previousOf } from './chart-input.ts';
 import {
+  CHART_KEY,
   type ChartReader,
   type ChartRow,
   findChart,
@@ -28,6 +29,7 @@ import {
   registeringBranch,
   requestHash,
   takeFileNumber,
+  violates,
 } from './charts.ts';
 import { registeringDoctor, setTreatingDoctors } from './doctors.ts';
 import { acknowledgedCandidates, duplicateQuery } from './duplicates.ts';
@@ -190,12 +192,20 @@ export async function walkInChart(
   now: Date,
   requestId: string,
 ): Promise<RegisteredRef> {
+  let id: string;
   if ('newPatient' in chart) {
-    const { row } = await registerChart(tx, scope, access, chart.newPatient, now, requestId);
-    return { id: row.id, fileNumber: row.fileNumber };
+    const done = await registerChart(tx, scope, access, chart.newPatient, now, requestId);
+    if (done.created) return { id: done.row.id, fileNumber: done.row.fileNumber };
+    // The same registration made before: the chart as it is now (security review N2).
+    id = done.row.id;
+  } else {
+    id = chart.patientId;
   }
   const reader = await readerIn(tx, scope, access, now);
-  const row = await findChart(tx, chart.patientId, reader.viewer);
+  const row = await findChart(tx, id, reader.viewer);
   if (row?.state !== 'active') throw new NotFoundException();
   return { id: row.id, fileNumber: row.fileNumber };
 }
+
+/** A chart's client id taken by a registration at the same moment (23505 on its key). */
+export const isChartIdTaken = (err: unknown): boolean => violates(err, CHART_KEY);

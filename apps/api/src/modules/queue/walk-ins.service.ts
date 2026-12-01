@@ -25,12 +25,19 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   insertAppointment,
+  isIdTaken,
   lockAppointment,
   type QueueActor,
   takeNumber,
   writeQueueNote,
 } from '../appointments/index.ts';
-import { memberAccessOf, queueCharts, walkInChart } from '../patients/index.ts';
+import {
+  isChartIdTaken,
+  joinTreatingDoctor,
+  memberAccessOf,
+  queueCharts,
+  walkInChart,
+} from '../patients/index.ts';
 import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
 import { assertManage, type Reach, viewReach, type Who } from './access.ts';
 import { answerOf } from './command.ts';
@@ -91,7 +98,22 @@ export class WalkInsService {
     });
   }
 
-  add(who: Who, body: AddWalkInRequest, requestId: string): Promise<AddWalkInResult> {
+  /**
+   * A command id that names an appointment already (another booking's id) answers 409
+   * `command_id_taken`; a chart's client id taken by a registration at the same moment 409
+   * `patient_id_taken` (security review N4).
+   */
+  async add(who: Who, body: AddWalkInRequest, requestId: string): Promise<AddWalkInResult> {
+    try {
+      return await this.#add(who, body, requestId);
+    } catch (err) {
+      if (isIdTaken(err)) throw new ApiError(409, 'command_id_taken');
+      if (isChartIdTaken(err)) throw new ApiError(409, 'patient_id_taken');
+      throw err;
+    }
+  }
+
+  #add(who: Who, body: AddWalkInRequest, requestId: string): Promise<AddWalkInResult> {
     const chart = chartOf(body);
     return this.tenants.run(who.scope, async (tx) => {
       const { here, elsewhere } = who.permissions.rolesGranting(
@@ -121,7 +143,7 @@ export class WalkInsService {
       };
       const claim = await claimCommand(tx, actor, body.commandId, 'walk_in', body.commandId);
       if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
-      if (claim === 'replay') return this.#replay(tx, who, body.commandId);
+      if (claim === 'replay') return this.#replay(tx, who, body);
       const zone = await branchZone(tx, body.branchId);
       const today = todayIn(zone, this.clock);
       const list = await occurrencesOn(
@@ -142,6 +164,8 @@ export class WalkInsService {
       }
       const access = memberAccessOf(who.permissions, who.principal, who.scope);
       const patient = await walkInChart(tx, who.scope, access, chart, now, requestId);
+      // The doctor treats the chart now, as a booking makes it (A-03 criterion 10; review N5).
+      await joinTreatingDoctor(tx, who.scope, patient.id, body.doctorMemberId, requestId);
       const manageReach = await assertManage(
         tx,
         who,
@@ -200,9 +224,11 @@ export class WalkInsService {
   }
 
   /** The walk-in a command id made before, as the member reads it now. */
-  async #replay(tx: Tx, who: Who, id: string): Promise<AddWalkInResult> {
-    const row = await lockAppointment(tx, id);
+  async #replay(tx: Tx, who: Who, body: AddWalkInRequest): Promise<AddWalkInResult> {
+    const row = await lockAppointment(tx, body.commandId);
     if (!row) throw new NotFoundException();
+    // The same command for another walk-in is not a replay (security review N3).
+    if (row.createHash !== hashOf(body)) throw new ApiError(409, 'command_id_taken');
     const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
     const zone = await branchZone(tx, row.branchId);
     const o = await occurrenceOfRow(tx, who.scope.tenantId, row, zone);

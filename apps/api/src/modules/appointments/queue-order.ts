@@ -17,13 +17,27 @@ import { isLate } from './queue-rules.ts';
 
 export { NIL_ANCHOR };
 
+/**
+ * The walk-in rule an occurrence orders by: the doctor × branch's (`every_n`, `arrival`) in a
+ * slot shift; `number` in a queue shift, called by number with a walk-in at its own (criterion 6).
+ */
 export interface WalkInRule {
-  rule: 'every_n' | 'arrival';
+  rule: 'every_n' | 'arrival' | 'number';
   n: number;
 }
 
+/** A doctor × branch's saved rule (criterion 5; `queue_setting`, frozen per occurrence). */
+export interface SavedRule extends WalkInRule {
+  rule: 'every_n' | 'arrival';
+}
+
 /** The rule when the doctor × branch has none saved (criterion 5). */
-export const DEFAULT_RULE: WalkInRule = { rule: 'every_n', n: 2 };
+export const DEFAULT_RULE: SavedRule = { rule: 'every_n', n: 2 };
+
+/** The rule an occurrence of `mode` orders by: the saved one in a slot shift, else by number. */
+export function ruleFor(rule: SavedRule, mode: 'slot' | 'queue'): WalkInRule {
+  return mode === 'queue' ? { rule: 'number', n: rule.n } : rule;
+}
 
 export interface QueueItem {
   id: string;
@@ -50,7 +64,7 @@ const time = (d: Date | null) => d?.getTime() ?? Number.MAX_SAFE_INTEGER;
 
 function baseKey(e: QueueItem, rule: WalkInRule): number | null {
   if (rule.rule === 'arrival') return e.arrivedAt.getTime();
-  if (e.slotStart === null) return null;
+  if (rule.rule === 'number' || e.slotStart === null) return null;
   return (isLate(e.slotStart, e.arrivedAt) ? e.arrivedAt : e.slotStart).getTime();
 }
 
@@ -105,7 +119,16 @@ export function orderQueue(items: readonly QueueItem[], rule: WalkInRule): Order
   const manual = items
     .filter((e) => e.manualAfter !== null && e.manualAfter !== e.id)
     .sort((a, b) => time(a.manualAt) - time(b.manualAt));
-  for (const e of manual) placeAfter(ordered, e, e.manualAfter ?? NIL_ANCHOR);
+  for (const e of manual) {
+    if (e.manualAfter !== NIL_ANCHOR) {
+      placeAfter(ordered, e, e.manualAfter ?? NIL_ANCHOR);
+      continue;
+    }
+    // The top by hand is the top after the emergencies, which stay first (criterion 8).
+    ordered.splice(ordered.indexOf(e), 1);
+    const first = ordered.findIndex((o) => o.emergencyAt === null);
+    ordered.splice(first < 0 ? ordered.length : first, 0, e);
+  }
   return ordered
     .filter((e) => e.waiting)
     .map((e) => ({
@@ -131,7 +154,7 @@ export function arrivalPlace(
 ): string | null {
   const order = orderQueue(current, rule);
   if (!arriving.walkIn) return passed && order[0] ? order[0].id : null;
-  if (rule.rule === 'arrival') return null;
+  if (rule.rule !== 'every_n') return null;
   const last = order.findLastIndex((e) => e.walkIn);
   let booked = 0;
   for (const e of order.slice(last + 1)) {
@@ -146,7 +169,7 @@ export function arrivalPlace(
 export function ruleAt(
   rows: readonly { walkInRule: 'every_n' | 'arrival'; n: number; appliesFrom: Date }[],
   start: Date,
-): WalkInRule {
+): SavedRule {
   const row = rows
     .filter((r) => r.appliesFrom.getTime() <= start.getTime())
     .sort((a, b) => b.appliesFrom.getTime() - a.appliesFrom.getTime())[0];

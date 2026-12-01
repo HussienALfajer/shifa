@@ -13,13 +13,14 @@ import {
   occurrenceItems,
   occurrenceKey,
   orderQueue,
-  type WalkInRule,
+  type SavedRule,
 } from '../appointments/index.ts';
 import type { DayOccurrence } from './day.ts';
 import { occurrenceRules } from './queue-store.ts';
 
 export interface WalkInPlace {
-  rule: WalkInRule;
+  /** The doctor's saved rule (the queue of a queue shift goes by number whatever it is). */
+  rule: SavedRule;
   /** The chart ids of the waiting it would follow, in order. */
   after: string[];
   nextNumber: number;
@@ -27,8 +28,9 @@ export interface WalkInPlace {
 }
 
 export async function walkInPlace(tx: Tx, o: DayOccurrence, now: Date): Promise<WalkInPlace> {
-  const rule = (await occurrenceRules(tx, o.branchId, [o])).get(o.queueId)?.rule;
-  if (!rule) throw new Error('occurrence rule not read');
+  const facts = (await occurrenceRules(tx, o.branchId, [o])).get(o.queueId);
+  if (!facts) throw new Error('occurrence rule not read');
+  const { rule } = facts;
   const items: OccurrenceItem[] = (await occurrenceItems(tx, [o.queueId])).get(o.queueId) ?? [];
   const order = orderQueue(
     items.map((i) => i.item),
@@ -63,7 +65,7 @@ export async function walkInPlace(tx: Tx, o: DayOccurrence, now: Date): Promise<
   );
   const nextNumber = (last ?? 0) + 1;
   return {
-    rule,
+    rule: facts.saved,
     after: order.slice(0, until).map((e) => patientOf.get(e.id) ?? ''),
     nextNumber,
     overCapacity: o.mode === 'queue' && o.capacity !== null && nextNumber > o.capacity,

@@ -82,9 +82,21 @@ Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_set
 - `apps/api/test/queue/emergency-move.test.ts` (fixture, OD-148): a support grant is opened by the database's time and checked against the test clock, which runs hours ahead, so the grant failed with 500 once the clock had moved. The support session's two writes now run in `beforeAll` before the clock moves; the test still asserts 403 for both. No assertion was loosened.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` at checkpoint 1: all steps green after fixes (API 1,547 tests; two flaky failures seen once and passing alone: `patient-field-pattern-cost` timing under load, and an axe colour-contrast check in `clinic-web-a04-settings` e2e; 52/52 e2e on rerun). At checkpoint 2: `all green`.
+- `pnpm verify:full` after the review fixes: VERIFY_FULL_RESULT.
+- Isolation suite: in `@shifa/db` tests, with the new `queue_setting` case (direct and pooled); `queue_setting` privileges pinned in `test/privileges.test.ts`.
+- Reviewer (four blocking, three non-blocking) and security reviewer (no blocking, five non-blocking), all fixed in this slice, each with a test in `apps/api/test/queue/order-review.test.ts`:
+  1. Free time counted a walk-in's time as taken: `holdsTime` leaves walk-ins out (OD-174).
+  2. «طارئ» after a place at the top by hand was not first: the top by hand is now the top after the emergencies.
+  3. / N1. Two moves at once both passed `expectVersion`: a move locks the occurrence row before it reads the version.
+  4. The walk-in rule reordered queue-number shifts: a queue shift orders by number (`ruleFor(rule, 'queue')`), walk-ins at their own number (criterion 6).
+  5. A chart-limited member's card ordered only what they see: the order is made of every entry, then filtered; `ahead` counts all.
+  6. A rule saved after an early arrival had frozen today's occurrence showed as in force: an occurrence written in before its start counts as started.
+  7. A move with nowhere to go wrote history and the mark: it now writes nothing.
+  - N2. A walk-in's replayed `newPatient` now needs the chart active and seen by the member.
+  - N3. A walk-in command id sent again for another walk-in answers 409 `command_id_taken` (the create hash is compared).
+  - N4. A command id naming another appointment, or a chart id taken at the same moment, answers 409 instead of 500.
+  - N5. A walk-in's doctor joins the chart's treating doctors, as a booking does.
 
 ## Notes for the next session
 - Walk-in registration of a new chart reuses A-03's register path (client id, duplicates); no new chart route.

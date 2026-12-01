@@ -12,6 +12,7 @@ import {
   noShowCounts,
   noShowDueAt,
   type Ordered,
+  occurrenceItems,
   orderQueue,
   type QueueEntryRow,
   queueItemOf,
@@ -25,7 +26,10 @@ const NOT_ARRIVED_SHOWN = 5;
 
 /** An occurrence's waiting in order, with the marks the order gives. */
 interface Order {
+  /** The waiting the member sees, in order. */
   ids: string[];
+  /** Each waiting entry's place among all the occurrence's waiting (`ahead`). */
+  rank: Map<string, number>;
   late: Set<string>;
   passed: Set<string>;
   manual: Set<string>;
@@ -92,13 +96,24 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
 
   const entries = new Map<string, QueueEntry>();
   const order = new Map<string, Order>();
+  // The order is made of every entry of the occurrence, charts the member may not see included
+  // (their places anchor others); the card then lists only the rows the member sees (review 5).
+  const every = await occurrenceItems(tx, [...byQueue.keys()]);
   for (const [queueId, rows] of byQueue) {
-    const items = rows.flatMap((r) => queueItemOf(r, queueEntries.get(r.id)) ?? []);
+    const seen = new Set(rows.map((r) => r.id));
+    const stored = (every.get(queueId) ?? []).map((i) => i.item);
+    const items = [
+      ...stored,
+      ...rows.flatMap((r) =>
+        stored.some((s) => s.id === r.id) ? [] : (queueItemOf(r, queueEntries.get(r.id)) ?? []),
+      ),
+    ];
     const ordered = orderQueue(items, rules.get(queueId)?.rule ?? DEFAULT_RULE);
     const marked = (pick: (e: Ordered) => boolean) =>
       new Set(ordered.filter(pick).map((e) => e.id));
     order.set(queueId, {
-      ids: ordered.map((e) => e.id),
+      ids: ordered.map((e) => e.id).filter((id) => seen.has(id)),
+      rank: new Map(ordered.map((e, i) => [e.id, i])),
       late: marked((e) => e.late),
       passed: marked((e) => e.passedNumber),
       manual: marked((e) => e.manualOrder),
@@ -112,7 +127,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
     if (!chart || !type) throw new Error('appointment without its chart or type');
     const queueId = day.queueOf.get(r.id) ?? '';
     const place = order.get(queueId);
-    const index = place?.ids.indexOf(r.id) ?? -1;
+    const index = place?.rank.get(r.id) ?? -1;
     const ticket = ticketOf(r, entry);
     const capacity = occurrenceOf.get(queueId)?.capacity ?? null;
     const marks: QueueMark[] = [];

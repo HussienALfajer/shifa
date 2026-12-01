@@ -10,6 +10,7 @@ export {
   orderQueue,
   type QueueItem,
   ruleAt,
+  ruleFor,
   type Waiting,
   type WalkInRule,
   waitingOrder,

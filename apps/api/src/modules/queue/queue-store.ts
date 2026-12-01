@@ -19,6 +19,8 @@ import {
   occurrencesById,
   type QueueActor,
   ruleAt,
+  ruleFor,
+  type SavedRule,
   type WalkInRule,
 } from '../appointments/index.ts';
 import type { DayOccurrence } from './day.ts';
@@ -34,7 +36,7 @@ export function settingRowsOf(tx: Tx, memberId: string, branchId: string) {
 }
 
 /** The walk-in rule in force at the occurrence's start (G16). */
-export async function ruleInForce(tx: Tx, o: DayOccurrence): Promise<WalkInRule> {
+export async function ruleInForce(tx: Tx, o: DayOccurrence): Promise<SavedRule> {
   const rows = await settingRowsOf(tx, o.memberId, o.branchId);
   return ruleAt(
     rows.map((r) => ({ walkInRule: r.walkInRule, n: r.walkInN, appliesFrom: r.appliesFrom })),
@@ -85,7 +87,10 @@ export async function bumpOccurrence(
   if (!row) throw new Error('queue occurrence not written');
   return {
     version: row.version,
-    rule: row.walkInRule && row.walkInN !== null ? { rule: row.walkInRule, n: row.walkInN } : rule,
+    rule: ruleFor(
+      row.walkInRule && row.walkInN !== null ? { rule: row.walkInRule, n: row.walkInN } : rule,
+      o.mode,
+    ),
   };
 }
 
@@ -140,20 +145,21 @@ export async function writeManualPlace(
 }
 
 /**
- * Each occurrence's version (0 before its first write) and walk-in rule: the one it froze once
- * written in, else the one in force at its start (A-05-03).
+ * Each occurrence's version (0 before its first write) and walk-in rule: `saved`, the one it froze
+ * once written in, else the one in force at its start (A-05-03); `rule`, the one its order uses
+ * (by number in a queue shift, criterion 6).
  */
 export async function occurrenceRules(
   tx: Tx,
   branchId: string,
   occurrences: readonly DayOccurrence[],
-): Promise<Map<string, { version: number; rule: WalkInRule }>> {
+): Promise<Map<string, { version: number; rule: WalkInRule; saved: SavedRule }>> {
   const rows = await occurrencesById(
     tx,
     occurrences.map((o) => o.queueId),
   );
   const saved = await tx.select().from(queueSetting).where(eq(queueSetting.branchId, branchId));
-  const out = new Map<string, { version: number; rule: WalkInRule }>();
+  const out = new Map<string, { version: number; rule: WalkInRule; saved: SavedRule }>();
   for (const o of occurrences) {
     const row = rows.get(o.queueId);
     const rule = row?.walkInRule
@@ -164,9 +170,21 @@ export async function occurrenceRules(
             .map((s) => ({ walkInRule: s.walkInRule, n: s.walkInN, appliesFrom: s.appliesFrom })),
           o.start,
         );
-    out.set(o.queueId, { version: row?.version ?? 0, rule });
+    out.set(o.queueId, { version: row?.version ?? 0, rule: ruleFor(rule, o.mode), saved: rule });
   }
   return out;
+}
+
+/**
+ * Locks the occurrence's row (once written in) until the transaction ends, so a write that
+ * decides on its version and order sees no other write in between (A-05-03 review).
+ */
+export async function lockOccurrence(tx: Tx, queueId: string): Promise<void> {
+  await tx
+    .select({ id: queueOccurrence.id })
+    .from(queueOccurrence)
+    .where(eq(queueOccurrence.id, queueId))
+    .for('update');
 }
 
 /** The versions of these occurrences (0 before their first write). */

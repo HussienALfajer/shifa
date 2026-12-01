@@ -24,6 +24,7 @@ import type { Who } from './access.ts';
 import { answerOf, type Opened, openCommand } from './command.ts';
 import {
   bumpOccurrence,
+  lockOccurrence,
   occurrenceRules,
   writeEmergency,
   writeManualPlace,
@@ -75,6 +76,8 @@ export class QueueOrderService {
       if (opened.claim === 'new') {
         this.#assertWaiting(opened);
         const { occurrence: o } = opened;
+        // Another write of the occurrence waits until this one ends (version and order hold).
+        await lockOccurrence(tx, o.queueId);
         const facts = (await occurrenceRules(tx, o.branchId, [o])).get(o.queueId);
         if ((facts?.version ?? 0) !== body.expectVersion) {
           throw ApiError.staleCard((await this.#answer(tx, who, opened)).card);
@@ -85,6 +88,7 @@ export class QueueOrderService {
           facts?.rule ?? DEFAULT_RULE,
         ).map((e) => e.id);
         const anchor = anchorOf(order, opened.row.id, body);
+        if (anchor === null) return this.#answer(tx, who, opened);
         await bumpOccurrence(tx, opened.actor.tenantId, o);
         await writeManualPlace(tx, opened.actor, opened.row.id, o.queueId, anchor);
         await writeQueueNote(tx, opened.actor, opened.row.id, {
@@ -117,18 +121,17 @@ export class QueueOrderService {
 /**
  * The entry the moved patient will follow, from the waiting in order now: `up` the one two places
  * before (the top when it becomes first), `down` and `skip` the next one, `after` the chosen
- * waiting patient (400 `move_target` when it is not one, or is the patient itself). A move with
- * nowhere to go keeps the patient's place.
+ * waiting patient (400 `move_target` when it is not one, or is the patient itself). Null when the
+ * move has nowhere to go (`up` on the first, `down` or `skip` on the last): nothing is written.
  */
-function anchorOf(order: readonly string[], id: string, body: QueueMoveRequest): string {
+function anchorOf(order: readonly string[], id: string, body: QueueMoveRequest): string | null {
   const i = order.indexOf(id);
-  const here = order[i - 1] ?? NIL_ANCHOR;
   if (body.to === 'after') {
     const target = body.appointmentId;
     if (target === undefined || target === id || !order.includes(target)) throw moveTarget();
     return target;
   }
   if (body.appointmentId !== undefined) throw moveTarget();
-  if (body.to === 'up') return i <= 0 ? here : (order[i - 2] ?? NIL_ANCHOR);
-  return order[i + 1] ?? here;
+  if (body.to === 'up') return i <= 0 ? null : (order[i - 2] ?? NIL_ANCHOR);
+  return order[i + 1] ?? null;
 }

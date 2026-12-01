@@ -9,7 +9,13 @@ import { appointment, memberDevice, queueEntry, queueOccurrence, type Tx } from 
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { shiftsOf, wallClockOf } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
-import { DEFAULT_RULE, orderQueue, type QueueItem, type WalkInRule } from './queue-order.ts';
+import {
+  DEFAULT_RULE,
+  orderQueue,
+  type QueueItem,
+  ruleFor,
+  type SavedRule,
+} from './queue-order.ts';
 
 export type QueueEntryRow = typeof queueEntry.$inferSelect;
 export type QueueOccurrenceRow = typeof queueOccurrence.$inferSelect;
@@ -79,7 +85,7 @@ export function queueItemOf(row: ItemSource, entry: QueueEntryRow | undefined): 
 }
 
 /** The rule an occurrence row froze, or the default before one was frozen. */
-export function frozenRule(row: QueueOccurrenceRow | undefined): WalkInRule {
+export function frozenRule(row: QueueOccurrenceRow | undefined): SavedRule {
   return row?.walkInRule && row.walkInN !== null
     ? { rule: row.walkInRule, n: row.walkInN }
     : DEFAULT_RULE;
@@ -129,9 +135,11 @@ export async function aheadByAppointment(
   const occurrences = await occurrencesById(tx, [...items.keys()]);
   const ahead = new Map<string, number>();
   for (const [queueId, list] of items) {
+    // A queue booking (a number, no slot) makes a queue shift: called by number (criterion 6).
+    const queue = list.some((l) => !l.item.walkIn && l.item.slotStart === null);
     const ordered = orderQueue(
       list.map((l) => l.item),
-      frozenRule(occurrences.get(queueId)),
+      ruleFor(frozenRule(occurrences.get(queueId)), queue ? 'queue' : 'slot'),
     );
     ordered.forEach((e, i) => {
       ahead.set(e.id, i);
