@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.ts';
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
+import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   fetchSession,
   type SessionState,
@@ -25,7 +26,6 @@ import {
   takeOwnRotation,
 } from './session.ts';
 import { onOtherTabSignOut } from './tabs.ts';
-import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import { IdleBoundary } from './use-idle.tsx';
 
 export type { ShellApp } from './guard.ts';

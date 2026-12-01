@@ -29,6 +29,8 @@ import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
 import type { ShellPages } from './router.tsx';
+import { ExceptionsPage, MyLeavePage } from './scheduling/exceptions/exceptions-page.tsx';
+import { HoursPage, MyHoursPage } from './scheduling/hours/hours-page.tsx';
 import { type SessionView, useSession } from './session.ts';
 import { SupportEndedPage } from './support/ended-page.tsx';
 import { SupportHandoffPage } from './support/handoff-page.tsx';
@@ -197,6 +199,10 @@ export const shellPages: ShellPages = {
   patientMerge: MergePage,
   patientReads: ReadLogPage,
   patientFields: FieldsPage,
+  schedulingHours: HoursPage,
+  schedulingExceptions: ExceptionsPage,
+  myHours: MyHoursPage,
+  myLeave: MyLeavePage,
   supportHandoff: SupportHandoffPage,
   supportEnded: SupportEndedPage,
   clinics: ClinicsPage,

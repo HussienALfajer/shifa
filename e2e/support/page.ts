@@ -12,9 +12,12 @@ export interface Answer {
 }
 
 /** Any API call from the page; the body (never logged) is returned to the journey. */
+/** The methods a journey calls (PUT and DELETE since A-04-08's working hours). */
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
 export async function callInPage(
   page: Page,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: Method,
   path: string,
   body?: unknown,
 ): Promise<Answer> {
@@ -36,7 +39,7 @@ export async function callInPage(
 export async function expectCall<T>(
   page: Page,
   status: number,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: Method,
   path: string,
   body?: unknown,
 ): Promise<T> {

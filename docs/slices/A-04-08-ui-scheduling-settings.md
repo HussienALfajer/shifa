@@ -53,11 +53,34 @@ Estimated hand-written lines: ~4,900 (part 0 ~250; part 1 ~3,000: hours ~1,650, 
 - The journeys no longer wait for A-04-07's seed.
 
 ## Stopped at
-Not started.
+Part 1 built (2026-12-01, cloud session, branch `ccr-fe66ccbc-k8h923`): part 0 (the two splits, the tabs, the navigation item, the data layer, the `scheduling` i18n namespace) and part 1 (hours and exceptions, the page and contract tests, the journey). **Checkpoint 1 waits for the owner**: compare the hours and exceptions screens with `A04Hours` and `A04Exceptions` (screenshots below) before part 2 (types, rooms, the zone) starts.
+
+## Part 1 as built
+- **Routes:** `/settings/scheduling/hours` and `/settings/scheduling/exceptions` for `schedules.manage` (tabs «أوقات العمل» / «الإجازات والاستثناءات»); `/account/hours` and `/account/leave` for a doctor with `schedules.manage_own` only («أوقات عملي» / «إجازاتي»), each redirecting to the other when the member's keys say so. The navigation gains «إعدادات المواعيد» (or «أوقات عملي»). Types and rooms join the tabs in part 2.
+- **Files:** `packages/web-shell/src/scheduling/` — `data.ts` (reads, keys, `schedulingAccess`), `outcome.ts` (one `send()` for every write: offline before sending or no answer → `offline`, `stale`, `validation_failed` issues, `shift_overlap`), `notices.tsx`, `frame.tsx`, `format.ts`, `text.ts`; `hours/` (page, editor, days, draft rules, save flow, parts); `exceptions/` (page, form, rows, draft rules, holidays, parts). `router-clinic.tsx` and `branches/branch-card.tsx` from part 0.
+- **Holidays** (improvement 29, criterion 26): Syria's current list from Decree 188 of 2025 (SANA, 5 Oct 2025) and Nowruz from Decree 13 of 2026; moon-sighting dates (Fitr, Adha, Hijri new year, Mawlid) marked «تقديري» from timeanddate's 2027 list. Eid al-Fitr 2027 is estimated **10–12 March**, not the drawing's 9–11 (research of 2026-12-01); 8 December (Liberation) and 18 March (Revolution) are on the list, 6 May and 6 October no longer are.
+
+## Contract check (part 1, step 1)
+Every row of `A04Hours` and `A04Exceptions` against `packages/contracts/src/{schedules,schedule-exceptions,needs-moving}.ts`; one test per row in `packages/web-shell/test/a04s-contract.test.ts` (route, method, path, the fixture answers parse with the response schema, the bodies the screens send parse with the request schema). No mismatch needed an API change. Found and used as is:
+1. A doctor's own `memberId` is not in the session: «أوقات عملي» reads it from `GET /scheduling/doctors?branchId=`, which answers only the doctor without `schedules.manage` (A-04-03). The list route `GET /scheduling/schedules` is for `schedules.manage` only, so the own pages never call it.
+2. A shift may end at `24:00`, but Time Input stops at 23:59: the editor shows and takes `00:00` as an end ("the day's end", hint under the field) and sends `24:00`; the server's `24:00` is shown as `00:00`. Same for an exception's end time and «غياب طارئ اليوم».
+3. `exception_past` answers 409 on an edit or removal of an ended item; the screens never offer either for one (past and removed rows have no tools), and the refusal has its own notice.
+4. The «مواعيد تحتاج نقلاً» link goes to `/appointments/needs-moving`, A-04-07's page (not merged yet): whichever of the two merges second checks the path (`NEEDS_MOVING_PATH` in `scheduling/notices.tsx`).
+
+## Differences from the drawings (for checkpoint 1)
+- **Navigation on the own pages:** «أوقات عملي» is the current item; the drawing marks «حسابي». The crumb still reads «حسابي / أوقات عملي».
+- **Branch choice:** the drawing takes the branch from the header switcher; a clinic-wide session (the owner on «كل الفروع») gets a «الفرع» select on the page instead, since hours are per branch.
+- **Copy a day** (improvement 23): the drawing shows the copy button only; it opens a small dialog with the other days as checkboxes («نسخ»), replacing those days' shifts.
+- **«نسخ أسبوع طبيب آخر»:** a select of the branch's doctors who have a week appears under the three tiles.
+- **The temporary week** is chosen as «مؤقت 8/2–9/3» beside «المعتاد», and the scheduled change as «من 2/1» beside «الحالي»; when both exist the switch has three options.
+
+## Locked test changes
+None.
 
 ## Evidence
-- Contract check: —
-- Journeys and page tests: —
+- Tests first: `a04s-contract.test.ts`, `a04s-rules.test.ts`, `a04s-hours.test.tsx`, `a04s-exceptions.test.tsx` (commit `4eade12`), run red before the pages were wired (36 page tests failing with «الصفحة غير موجودة»). The draft rules and the data layer had been written before the tests, so the contract and rule tests passed at once; only the page tests were seen red.
+- Contract check: 11 row tests, all pass (above).
+- Journeys and page tests: web-shell 70 files, 679 tests pass (66 new); journey `e2e/tests/clinic-web-a04-settings.spec.ts` (seventh seeded clinic): —
 - Screenshots compared with the drawings: —
 - Reviewer findings: —
 
