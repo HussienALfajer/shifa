@@ -10,7 +10,7 @@ import { createShellClient } from '../src/client.ts';
 import type { ShellApp } from '../src/guard.ts';
 import { shellPages } from '../src/pages.tsx';
 import { ShellProviders } from '../src/providers.tsx';
-import { createShellRouter } from '../src/router.tsx';
+import { createShellRouter, type ShellPages } from '../src/router.tsx';
 import type { FakeApi } from './support.ts';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -29,7 +29,13 @@ export async function flush(ms = 0): Promise<void> {
   });
 }
 
-export async function renderShell(app: ShellApp, api: FakeApi, path: string): Promise<Rendered> {
+/** `pages`: pages to put in place of the shell's (a route-free component's host page). */
+export async function renderShell(
+  app: ShellApp,
+  api: FakeApi,
+  path: string,
+  pages: Partial<ShellPages> = {},
+): Promise<Rendered> {
   const container = document.createElement('div');
   document.body.append(container);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -40,7 +46,7 @@ export async function renderShell(app: ShellApp, api: FakeApi, path: string): Pr
     shell,
     queryClient,
     history,
-    pages: shellPages,
+    pages: { ...shellPages, ...pages },
   });
   const root = createRoot(container);
   await act(async () => {
@@ -72,10 +78,14 @@ export async function renderShell(app: ShellApp, api: FakeApi, path: string): Pr
   };
 }
 
-/** Sets an input's value the way a person typing does, so React sees the change. */
+/** Sets an input's (or a textarea's) value the way a person typing does, so React sees it. */
 export async function type(input: HTMLInputElement, value: string): Promise<void> {
   // The native setter: React tracks the value it last set and ignores an event without a change.
-  const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const proto =
+    input instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
   await act(async () => {
     descriptor?.set?.call(input, value);
     input.dispatchEvent(new Event('input', { bubbles: true }));

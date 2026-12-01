@@ -1,0 +1,45 @@
+<!-- @dsCard group="Reception" height=760 subtitle="In the shift; a delayed doctor with an emergency; read only · RTL light, LTR dark compact" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 16px; padding: 16px; align-items: start; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div></section>
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="b"></div></section>
+  <section class="panel" data-theme="dark" data-density="compact" dir="ltr" lang="en"><div class="c"></div></section>
+</div>
+<script>
+  var live = {
+    doctor: 'د. سامر حداد', shift: '09:00–13:00 · بالوقت', room: 'العيادة 3', waitingCount: 3,
+    inRoom: { number: 12, name: 'هبة خالد الشامي', detail: 'مراجعة · في الغرفة منذ 10:31 (9 د)' },
+    waiting: [
+      { id: 'a', number: 13, name: 'ريم أحمد العلي', file: '10233', type: 'مراجعة', arrival: 'حضر 10:12', eta: '10:45' },
+      { id: 'b', number: 15, name: 'جنى عمر الحسن', file: '10871', type: 'استشارة جديدة', arrival: 'حضرت 10:20', eta: '11:00', marks: [{ kind: 'walk-in' }] },
+      { id: 'c', number: 14, name: 'يوسف مصطفى النجار', file: '10012', type: 'مراجعة', arrival: 'حضر 10:26 · موعده 10:00', eta: '11:15', marks: [{ kind: 'late' }] }
+    ],
+    booked: [{ id: 'e', time: '10:45', name: 'عمر صالح الأحمد', file: '10390', type: 'مراجعة' }],
+    done: 9, noShow: 1, footnote: 'آخر نداء 10:31'
+  };
+  var delayed = {
+    doctor: 'د. باسل الخطيب', shift: '10:00–14:00 · بالوقت', room: 'العيادة 2', waitingCount: 2, delay: 'متأخر 15 د · تأخّر في البدء',
+    inRoom: { number: 3, name: 'محمود عدنان الإدلبي', detail: 'استشارة جديدة · منذ 10:36', recallCount: 2 },
+    waiting: [
+      { id: 'g', number: 6, name: 'مريم فراس الحمصي', type: 'مراجعة', arrival: 'حضرت 10:38', eta: '10:55', marks: [{ kind: 'urgent', reason: 'إصابة' }] },
+      { id: 'h', number: 'م17', name: 'سارة يحيى الخطيب', type: 'استشارة جديدة', eta: '11:30', waitedMinutes: 48, marks: [{ kind: 'walk-in' }, { kind: 'pending-sync' }] }
+    ],
+    done: 2, noShow: 0
+  };
+  window.Shifa.mount(document.querySelector('.a'), 'QueueCard', live);
+  window.Shifa.mount(document.querySelector('.b'), 'QueueCard', delayed);
+  window.Shifa.mount(document.querySelector('.c'), 'QueueCard', Object.assign({}, live, { readOnly: true }));
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Reception" height=300 subtitle="A fresh code with its QR; expired · at 1280×720, always dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { --tv-scale: 0.6667; display: flex; flex-wrap: wrap; gap: 32px; padding: 16px; background: var(--shifa-color-bg-app); }
+</style>
+</head>
+<body>
+<div class="board" data-theme="dark" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></div>
+<script>
+  window.Shifa.mount(document.querySelector('.a'), 'PairingCode', { code: '482913', url: 'https://app.shifa.example/settings/screens/add?code=482913', secondsLeft: 581, hint: 'اضغط OK على جهاز التحكم لرمز جديد' });
+  window.Shifa.mount(document.querySelector('.b'), 'PairingCode', { code: '482913', secondsLeft: 0 });
+</script>
+</body>
+</html>

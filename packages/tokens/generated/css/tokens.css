@@ -304,6 +304,7 @@
   --shifa-font-family-sans: 'Shifa Sans Arabic', system-ui, sans-serif;
   --shifa-font-family-serif: 'Noto Naskh Arabic', serif;
   --shifa-font-family-mono: ui-monospace, monospace;
+  --shifa-font-family-vazirmatn: 'Vazirmatn', 'Shifa Sans Arabic', system-ui, sans-serif;
   --shifa-font-weight-regular: 400;
   --shifa-font-weight-medium: 500;
   --shifa-font-weight-semibold: 600;
@@ -371,6 +372,7 @@
   --shifa-text-family-ui: 'Shifa Sans Arabic', system-ui, sans-serif;
   --shifa-text-family-reading: 'Noto Naskh Arabic', serif;
   --shifa-text-family-code: ui-monospace, monospace;
+  --shifa-text-family-print: 'Vazirmatn', 'Shifa Sans Arabic', system-ui, sans-serif;
   --shifa-text-size-caption: 12px;
   --shifa-text-size-data: 15px;
   --shifa-text-size-body: 16px;

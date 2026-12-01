@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import {
   Badge,
   Button,
+  CallFlash,
   Checkbox,
   CodeList,
   Combobox,
@@ -22,14 +23,18 @@ import {
   MultiCombobox,
   NumberInput,
   OtpInput,
+  PairingCode,
   PasswordInput,
   QrCode,
+  QueueCard,
   SegmentedControl,
   Select,
   Spinner,
   Switch,
   Textarea,
+  Ticket,
   TimeInput,
+  TvColumn,
   WeekStrip,
 } from '../../src/index.ts';
 import './bundle.css';
@@ -107,6 +112,11 @@ const COMPONENTS = {
   SlotPicker,
   SwatchPicker,
   WeekStrip,
+  QueueCard,
+  Ticket,
+  TvColumn,
+  CallFlash,
+  PairingCode,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

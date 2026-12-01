@@ -91,3 +91,65 @@
     @slot;
   }
 }
+
+/* The waiting-room display (A-05-01, sheet A05SheetTv): one unit, `--tv-unit`, is space-1 times
+ * the screen's scale (1 at 1920×1080; `tv-720` on the screen sets 2/3 for 1280×720), and every
+ * TV size is a count of units, so the screen scales as one picture. `tv` on a component's root
+ * computes the unit there; `tv-text-46` is 46 units of type. */
+@utility tv {
+  --tv-unit: calc(var(--shifa-space-1) * var(--tv-scale, 1));
+}
+@utility tv-720 {
+  --tv-scale: 0.6667;
+}
+@utility tv-text-* {
+  font-size: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-p-* {
+  padding: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-px-* {
+  padding-inline: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-py-* {
+  padding-block: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-gap-* {
+  gap: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-w-* {
+  width: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-h-* {
+  height: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-max-w-* {
+  max-width: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-rounded-* {
+  border-radius: calc(var(--tv-unit) * --value(number));
+}
+@utility tv-bottom-* {
+  bottom: calc(var(--tv-unit) * --value(number));
+}
+/* The call's gold frame, inside the edge. */
+@utility tv-frame-* {
+  box-shadow: inset 0 0 0 calc(var(--tv-unit) * --value(number)) var(--shifa-color-brand-accent);
+}
+
+/* The call on the waiting-room display (A-05-01, CallFlash): the frame breathes twice when a
+ * number is called, so eyes across the hall find it; never under reduced motion. */
+@theme {
+  --animate-call-pulse: shifa-call-pulse 1000ms var(--shifa-motion-easing-standard) 2;
+
+  /* Only the gold frame widens and comes back; the number keeps its full contrast. */
+  @keyframes shifa-call-pulse {
+    0%,
+    100% {
+      box-shadow: inset 0 0 0 calc(var(--tv-unit) * 4) var(--shifa-color-brand-accent);
+    }
+    50% {
+      box-shadow: inset 0 0 0 calc(var(--tv-unit) * 10) var(--shifa-color-brand-accent);
+    }
+  }
+}

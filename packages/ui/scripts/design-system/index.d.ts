@@ -399,6 +399,8 @@ export interface QrCodeProps {
   value?: string;
   /** What screen readers hear. */
   label: string;
+  /** Printed, the side in millimetres (30 on 80 mm paper, 26 on 58 mm); 150 px without it. */
+  printSize?: number;
 }
 
 export interface CodeListProps {

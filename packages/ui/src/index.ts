@@ -53,6 +53,7 @@ export {
   type CalendarQueueRow,
   type CalendarShade,
 } from './calendar-grid/calendar-grid.tsx';
+export { CallFlash, type CallFlashProps, type TvCall } from './call-flash/call-flash.tsx';
 export { Callout, type CalloutProps, type CalloutTone } from './callout/callout.tsx';
 export {
   Card,
@@ -204,6 +205,7 @@ export {
   type PaginationProps,
   pageItems,
 } from './pagination/pagination.tsx';
+export { PairingCode, type PairingCodeProps } from './pairing-code/pairing-code.tsx';
 export {
   PasswordInput,
   type PasswordInputProps,
@@ -223,6 +225,17 @@ export {
 } from './providers/direction-provider.tsx';
 export { type Theme, ThemeProvider, useTheme } from './providers/theme-provider.tsx';
 export { QrCode, type QrCodeProps } from './qr-code/qr-code.tsx';
+export {
+  type QueueBookedEntry,
+  QueueCard,
+  type QueueCardAction,
+  type QueueCardProps,
+  type QueueInRoom,
+  type QueueMark,
+  type QueueRoomOption,
+  type QueueRowAction,
+  type QueueWaitingEntry,
+} from './queue-card/queue-card.tsx';
 export {
   Radio,
   RadioGroup,
@@ -287,6 +300,14 @@ export {
   type TabsProps,
 } from './tabs/tabs.tsx';
 export { Textarea, type TextareaProps } from './textarea/textarea.tsx';
+export {
+  Ticket,
+  type TicketProps,
+  type TicketVariant,
+  type TicketWidth,
+  ticketHeightMm,
+  ticketPrintCss,
+} from './ticket/ticket.tsx';
 export { TimeInput, type TimeInputProps } from './time-input/time-input.tsx';
 export {
   type ToastApi,
@@ -304,6 +325,7 @@ export {
   ToolbarSeparator,
 } from './toolbar/toolbar.tsx';
 export { Tooltip, type TooltipProps } from './tooltip/tooltip.tsx';
+export { TvColumn, type TvColumnProps } from './tv-column/tv-column.tsx';
 export {
   UsageChart,
   type UsageChartDay,

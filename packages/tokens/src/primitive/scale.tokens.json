@@ -56,7 +56,8 @@
       "$type": "fontFamily",
       "sans": { "$value": ["Shifa Sans Arabic", "system-ui", "sans-serif"] },
       "serif": { "$value": ["Noto Naskh Arabic", "serif"] },
-      "mono": { "$value": ["ui-monospace", "monospace"] }
+      "mono": { "$value": ["ui-monospace", "monospace"] },
+      "vazirmatn": { "$value": ["Vazirmatn", "Shifa Sans Arabic", "system-ui", "sans-serif"] }
     },
     "weight": {
       "$type": "fontWeight",

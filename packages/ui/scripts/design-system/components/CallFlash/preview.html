@@ -1,0 +1,22 @@
+<!-- @dsCard group="Reception" height=420 subtitle="A call with two queued, at 1280×720 · always dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .screen { --tv-scale: 0.6667; position: relative; width: 100%; max-width: 853px; aspect-ratio: 16 / 9; margin: 16px; overflow: hidden; background: var(--shifa-color-bg-app); }
+</style>
+</head>
+<body>
+<div class="screen" data-theme="dark" dir="rtl" lang="ar"></div>
+<script>
+  window.Shifa.mount(document.querySelector('.screen'), 'CallFlash', {
+    call: { id: 'c1', number: 13, to: 'العيادة 3' },
+    queued: [{ number: 7, to: 'العيادة 1' }, { number: 4, to: 'العيادة 2' }],
+    duration: 86400000
+  });
+</script>
+</body>
+</html>

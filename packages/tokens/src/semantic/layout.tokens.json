@@ -88,10 +88,11 @@
   "text": {
     "family": {
       "$type": "fontFamily",
-      "$description": "ui: every screen (Shifa Sans Arabic: IBM Plex Sans Arabic renamed in the web subsets, OD-59); reading: long text such as instructions and notes (Noto Naskh Arabic); code: identifiers.",
+      "$description": "ui: every screen (Shifa Sans Arabic: IBM Plex Sans Arabic renamed in the web subsets, OD-59); reading: long text such as instructions and notes (Noto Naskh Arabic); code: identifiers; print: what goes to paper, the queue ticket first (Vazirmatn, ADR-0034, where the print page loads it; Shifa Sans Arabic otherwise).",
       "ui": { "$value": "{font.family.sans}" },
       "reading": { "$value": "{font.family.serif}" },
-      "code": { "$value": "{font.family.mono}" }
+      "code": { "$value": "{font.family.mono}" },
+      "print": { "$value": "{font.family.vazirmatn}" }
     },
     "size": {
       "$type": "dimension",

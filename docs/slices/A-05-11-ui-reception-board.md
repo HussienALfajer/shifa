@@ -17,6 +17,9 @@ Estimated hand-written lines: ~2,900.
 ## From A-05-01
 Screen `A05Board` (22 states) and its dialogs; improvements 1–9; spec criteria 31–37; contract section «الدور اليوم».
 
+## From A-05-10
+`QueueCard` in `@shifa/ui`: data in (`waiting`, `booked`, `inRoom`, `marks` as typed kinds, `waitedMinutes` for the long-wait mark, `recallCount`), presses out (`onNext`, `onRecall`, `onEditDelay`, `onArrive`, `onUndoNoShow`, `onRowAction`, `onCardAction`, `onRoomChange`); `busy` while the server answers; `shortcut` is announced only, the board binds F1–F4; `headingLevel` to fit the board's outline. Decide when to pass `ended` (backlog: «QueueCard after the shift end»).
+
 ## Stopped at
 Not started.
 
