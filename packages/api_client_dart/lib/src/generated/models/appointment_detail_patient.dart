@@ -23,7 +23,8 @@ class AppointmentDetailPatient {
       _$AppointmentDetailPatientFromJson(json);
 
   final String birthDate;
-  final String contactPhone;
+  @JsonKey(includeIfNull: true)
+  final String? contactPhone;
   final String displayName;
   final int fileNumber;
   final String id;

@@ -4,7 +4,13 @@
 // column (`scope: "own"`; another doctor's id answers 404). `needsMovingCount` with
 // `appointments.manage` in the branch only; `includePhone` needs it too (403 otherwise).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { CalendarCard, CalendarDay, CalendarMonth, CalendarWeek } from '@shifa/contracts';
+import {
+  type CalendarCard,
+  type CalendarDay,
+  type CalendarMonth,
+  type CalendarWeek,
+  timeOf,
+} from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
 import { and, asc, eq, gte, inArray, lt, ne } from 'drizzle-orm';
 import {
@@ -15,13 +21,14 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { chartPhones } from '../patients/index.ts';
+import { chartPhones, chartVisibility } from '../patients/index.ts';
 import {
   activeRooms,
   addDays,
   appointmentBranch,
   branchClosures,
   branchDoctors,
+  branchHasSchedule,
   type DoctorMovingFacts,
   dayBounds,
   doctorMovingFacts,
@@ -30,8 +37,8 @@ import {
   wallClockOf,
 } from '../scheduling/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
-import { manageReachOrNull } from './booking-access.ts';
-import { type Column, columnOf, type DayRows } from './calendar-columns.ts';
+import { manageReachOrNull, rolesIn } from './booking-access.ts';
+import { bandTime, type Column, columnOf, type DayRows } from './calendar-columns.ts';
 import { MovingService } from './moving.service.ts';
 
 export interface Who {
@@ -48,6 +55,8 @@ interface Frame {
   zone: string;
   scope: 'all' | 'own';
   doctors: { memberId: string; name: string }[];
+  /** The charts among ids the member may see ("my patients only"). */
+  visible: (ids: readonly string[]) => Promise<Set<string>>;
 }
 
 @Injectable()
@@ -64,7 +73,10 @@ export class CalendarService {
     if (here.length === 0) throw new NotFoundException();
     const branch = await appointmentBranch(tx, branchId);
     if (!branch) throw new NotFoundException();
-    const scope = here.every((r) => r === 'doctor') ? 'own' : 'all';
+    // "My patients only" limits a member who is a doctor and not an owner, whatever other roles
+    // they hold (A-03 criterion 11): they read their own calendar only (security review M1).
+    const charts = await chartVisibility(tx, who.scope, rolesIn(who.principal, branchId));
+    const scope = here.every((r) => r === 'doctor') || charts.limited ? 'own' : 'all';
     let doctors = await branchDoctors(tx, branchId);
     if (scope === 'own') {
       const me = await memberOfUser(tx, who.scope.userId);
@@ -74,7 +86,7 @@ export class CalendarService {
       doctors = doctors.filter((d) => d.memberId === doctorId);
       if (doctors.length === 0) throw new NotFoundException();
     }
-    return { tx, who, branchId, zone: branch.timeZone, scope, doctors };
+    return { tx, who, branchId, zone: branch.timeZone, scope, doctors, visible: charts.visible };
   }
 
   /** The member's needs-moving count in the branch, or null without `appointments.manage`. */
@@ -87,12 +99,18 @@ export class CalendarService {
   }
 
   /** The doctors' active appointments of the branch on `dates`, with their cards. */
-  async #rows(frame: Frame, dates: readonly string[], includePhone: boolean) {
+  async #rows(
+    frame: Frame,
+    dates: readonly string[],
+    includePhone: boolean,
+    /** Every doctor's, those who left the branch too (the room view; review N2). */
+    everyDoctor = false,
+  ) {
     const first = dates[0] ?? '';
     const from = dayBounds(first, frame.zone).start;
     const to = dayBounds(dates.at(-1) ?? first, frame.zone).end;
     const ids = frame.doctors.map((d) => d.memberId);
-    if (ids.length === 0)
+    if (ids.length === 0 && !everyDoctor)
       return { rows: [] as AppointmentRow[], cards: new Map<string, CalendarCard>() };
     const rows = await frame.tx
       .select()
@@ -100,31 +118,43 @@ export class CalendarService {
       .where(
         and(
           eq(appointment.branchId, frame.branchId),
-          inArray(appointment.memberId, ids),
+          everyDoctor ? undefined : inArray(appointment.memberId, ids),
           ne(appointment.status, 'cancelled'),
           gte(appointment.startsAt, from),
           lt(appointment.startsAt, to),
         ),
       )
       .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
-    return { rows, cards: await this.#cards(frame.tx, rows, includePhone) };
+    const visible = await frame.visible(rows.map((r) => r.patientId));
+    return { rows, cards: await this.#cards(frame.tx, rows, includePhone, visible) };
   }
 
-  async #cards(tx: Tx, rows: readonly AppointmentRow[], includePhone: boolean) {
-    const cards = await cardsOf(tx, rows);
+  /** The cards; a chart the member may not see is named by its file number only. */
+  async #cards(
+    tx: Tx,
+    rows: readonly AppointmentRow[],
+    includePhone: boolean,
+    visible: ReadonlySet<string>,
+  ) {
+    const cards = (await cardsOf(tx, rows)).map((c) =>
+      visible.has(c.patient.id) ? c : { ...c, patient: { ...c.patient, displayName: '' } },
+    );
     const phones = includePhone
       ? await chartPhones(
           tx,
-          rows.map((r) => r.patientId),
+          rows.map((r) => r.patientId).filter((id) => visible.has(id)),
         )
       : new Map<string, string>();
     return new Map<string, CalendarCard>(
-      cards.map((c) => [
-        c.id,
-        includePhone
-          ? { ...c, patient: { ...c.patient, contactPhone: phones.get(c.patient.id) ?? '' } }
-          : c,
-      ]),
+      cards.map((c) => {
+        const phone = phones.get(c.patient.id);
+        return [
+          c.id,
+          includePhone && phone !== undefined
+            ? { ...c, patient: { ...c.patient, contactPhone: phone } }
+            : c,
+        ];
+      }),
     );
   }
 
@@ -181,14 +211,7 @@ export class CalendarService {
       });
       const rooms =
         q.groupBy === 'room'
-          ? (await activeRooms(tx, q.branchId)).map((r, order) => ({
-              ...r,
-              order,
-              appointments: rows.flatMap((row) => {
-                const card = cards.get(row.id);
-                return row.roomId === r.id && card ? [card] : [];
-              }),
-            }))
+          ? await this.#roomColumns(frame, date, facts, q.includePhone === true, { rows, cards })
           : [];
       const [closure] = await branchClosures(tx, q.branchId, date, date);
       return {
@@ -200,9 +223,43 @@ export class CalendarService {
         rooms,
         closure: closure ? { reason: closure.reason } : null,
         needsMovingCount: await this.#count(frame),
-        hasAnySchedule: [...facts.values()].some((f) => f.hoursAt !== null),
+        // Any doctor of the branch, whatever the filter (review N4).
+        hasAnySchedule: await branchHasSchedule(tx, q.branchId),
       };
     });
+  }
+
+  /**
+   * The room view (improvement 7): a column per active room, its working band the branch's
+   * opening span that day (the doctors' shifts, first start to last end), and every slot booking
+   * in the room, a doctor's who left the branch too (review N2, N3); a doctor reads their own.
+   */
+  async #roomColumns(
+    frame: Frame,
+    date: string,
+    facts: ReadonlyMap<string, DoctorMovingFacts>,
+    includePhone: boolean,
+    own: { rows: AppointmentRow[]; cards: Map<string, CalendarCard> },
+  ): Promise<CalendarDay['rooms']> {
+    const { rows, cards } =
+      frame.scope === 'all' ? await this.#rows(frame, [date], includePhone, true) : own;
+    const shifts = [...facts.values()].flatMap((f) => f.shifts.filter((s) => s.date === date));
+    const span =
+      shifts.length === 0
+        ? null
+        : {
+            start: timeOf(Math.min(...shifts.map((s) => s.startMinute))),
+            end: bandTime(Math.max(...shifts.map((s) => s.endMinute))),
+          };
+    return (await activeRooms(frame.tx, frame.branchId)).map((r, order) => ({
+      ...r,
+      order,
+      span,
+      appointments: rows.flatMap((row) => {
+        const card = cards.get(row.id);
+        return row.roomId === r.id && row.queueNumber === null && card ? [card] : [];
+      }),
+    }));
   }
 
   week(who: Who, q: { branchId: string; doctorId: string; from: string }): Promise<CalendarWeek> {

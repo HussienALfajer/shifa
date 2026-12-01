@@ -5,6 +5,7 @@ export {
   chartForDetail,
   chartPhones,
   chartToBook,
+  chartVisibility,
   type DetailChart,
   isActiveDoctor,
   joinTreatingDoctor,

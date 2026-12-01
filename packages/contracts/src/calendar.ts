@@ -10,8 +10,15 @@ import { ErrorEnvelope } from './errors.ts';
 import { ShiftMode, WallTime } from './schedules.ts';
 import { RoomKind } from './scheduling.ts';
 
-const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const Day = z.string().regex(DAY);
+/** From 2000 (a calendar date before it is a typo; review L4: no 500 on a far year). */
+const DAY = /^(2\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const realDate = (day: string): boolean => {
+  const [y = 0, m = 0, d = 0] = day.split('-').map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d;
+};
+/** A real date (2026-02-31 refused: 400, not 500; security review L4). */
+const Day = z.string().regex(DAY).refine(realDate);
 const Stamp = z.iso.datetime();
 const Count = z.int().min(0);
 /** `24:00`: a band to the day's end. */
@@ -39,7 +46,7 @@ export const CalendarWeekQuery = z
 export const CalendarMonthQuery = z
   .object({
     branchId: z.uuid(),
-    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    month: z.string().regex(/^2\d{3}-(0[1-9]|1[0-2])$/),
     doctorId: z.uuid().optional(),
   })
   .meta({ id: 'CalendarMonthQuery' });
@@ -110,6 +117,11 @@ export const CalendarDoctor = z
   .object({ memberId: z.uuid(), name: z.string(), specialty: z.string().nullable(), ...column })
   .meta({ id: 'CalendarDoctor' });
 
+/** A room column's working band. */
+export const CalendarSpan = z
+  .object({ start: WallTime, end: BandTime })
+  .meta({ id: 'CalendarSpan' });
+
 /** A room's column (`groupBy=room`): its slot appointments; queue bookings take no room. */
 export const CalendarRoom = z
   .object({
@@ -117,6 +129,8 @@ export const CalendarRoom = z
     name: z.string(),
     kind: RoomKind,
     order: Count,
+    /** The branch's opening span that day (its doctors' first start to last end); null: closed. */
+    span: CalendarSpan.nullable(),
     appointments: z.array(CalendarCard),
   })
   .meta({ id: 'CalendarRoom' });

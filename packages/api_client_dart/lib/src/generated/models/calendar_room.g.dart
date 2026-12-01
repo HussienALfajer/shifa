@@ -14,6 +14,9 @@ CalendarRoom _$CalendarRoomFromJson(Map<String, dynamic> json) => CalendarRoom(
   kind: $enumDecode(_$RoomKindEnumMap, json['kind']),
   name: json['name'] as String,
   order: (json['order'] as num).toInt(),
+  span: json['span'] == null
+      ? null
+      : CalendarSpan.fromJson(json['span'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CalendarRoomToJson(CalendarRoom instance) =>
@@ -23,6 +26,7 @@ Map<String, dynamic> _$CalendarRoomToJson(CalendarRoom instance) =>
       'kind': instance.kind,
       'name': instance.name,
       'order': instance.order,
+      'span': instance.span,
     };
 
 const _$RoomKindEnumMap = {

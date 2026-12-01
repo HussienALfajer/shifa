@@ -97,9 +97,21 @@ Estimated hand-written lines: ~8,300 (part 1 ~2,600, part 2 ~3,100, part 3 ~2,60
 14. A blocked band of a whole day runs `00:00`–`24:00`; a queue number's `expectedAt` is the one stored when it was given (its place then).
 15. The synthetic week in the e2e seed is left to A-04-07, the first slice whose journeys read it (the e2e seed has no doctors, weeks or charts yet); recorded in `docs/backlog.md`.
 
+### Review (2026-12-01)
+`reviewer` and `security-reviewer` on a1cccf0. Fixed on the branch, with `apps/api/test/appointments/review-a0405.test.ts` (3 tests) and `review-proofs.test.ts` (7):
+- **Security M1:** a member who is a doctor and not an owner, whatever other roles (doctor and receptionist), is limited by "my patients only" (A-03 criterion 11); the calendar, «مواعيد تحتاج نقلاً» and the exception preview named every chart to them. Now such a member reads their own calendar and list (`scope: "own"`), and a chart the member may not see is not named (empty name, no phone) on the calendar, the list and the previews (`chartVisibility` of the patients module).
+- **Security L2:** the detail gives `patient.contactPhone` only to a member who manages the appointment (null for the accountant, a support session, another branch's reader; the contract's field is nullable); «مواعيد تحتاج نقلاً» gives a support session no phones.
+- **Security L4:** calendar dates are real dates from the year 2000 (400, not 500, for `2026-02-31` or a far year).
+- **Review B1:** `hours_changed` proven by the list after a shorter week and after a slot shift becomes a queue shift. **B2:** every answer this slice adds or changes parses with its schema (the five previews, the count, the chart card and history, rooms, types, exceptions); the type preview's `byRoom` and its save. **B3:** confirm answers 409 `stale`. **B4:** this file brought up to date. **N7:** an exception's edit reports moved and returned; an item leaves when its doctor is back; a doctor cannot move an appointment onto a colleague's calendar (404).
+- **N1:** the detail, the chart card and the bulk reads pass "my patients only" the roles of the relevant branch (the appointment's, the active one, the list's), as A-03 does, not every role in the clinic (a doctor of branch A who is a receptionist of B no longer gets a 404 card on a chart B shows). **N2:** the room view shows every booking in the room, a doctor's who left the branch too. **N3:** a room column carries `span`, the branch's opening span that day (contract change 16). **N4:** `hasAnySchedule` reads every doctor of the branch, whatever the filter. **N6:** the benchmark runs only with `SHIFA_BENCH=1` (below).
+- **Asked of the owner:** OD-162 (N5: does a moved confirmed appointment stay confirmed? As built it does).
+- **Backlog:** the read log (L3, judged acceptable), the needs-moving recomputation (L5), the room archive preview's wording (N8), `dryRun` hardening, the doctor columns of a doctor who left (N2, rest), the e2e seed.
+- Contract change 16 (from the review): `CalendarRoom.span` (`start`, `end` or null); `AppointmentDetailPatient.contactPhone` is nullable.
+
 ## Locked test changes
 - `lifecycle.test.ts` (setup): `beforeAll` lifts `limits.practitioners` (the file adds more than the plan's 10 doctors); no assertion changed.
 - `lifecycle-access.test.ts` (setup): the passed appointment is moved three days back as the superuser (`intoThePast`) instead of moving the clock three days, which ended every session (401); the assertions are unchanged.
+- `calendar-benchmark.test.ts` (review N6): runs only with `SHIFA_BENCH=1` (`describe.runIf`, the setup skipped too). Its 4,480 rows and heavy reads beside other files' workers slowed A-04-04's 50-way race past its 30 s request timeout once in the reviewer's run (13 of 49 `slot_taken`, the rest timed out). No assertion changed; the benchmark's numbers are recorded in Evidence and it is run by hand when the calendar reads change.
 - `lifecycle-more.test.ts` (setup): the race runs four rounds (09:00–12:00), not five: 13:00 is outside the 09:00–13:00 shift, so the booking was refused for the wrong reason.
 
 ## Stopped at

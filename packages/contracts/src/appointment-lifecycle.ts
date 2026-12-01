@@ -61,7 +61,8 @@ export type AppointmentAllowed = z.infer<typeof AppointmentAllowed>;
 export const AppointmentDetailPatient = AppointmentPatient.extend({
   sex: Sex,
   birthDate: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
-  contactPhone: z.string(),
+  /** Only for a member who manages the appointment (null for readers). */
+  contactPhone: z.string().nullable(),
 }).meta({ id: 'AppointmentDetailPatient' });
 
 /**

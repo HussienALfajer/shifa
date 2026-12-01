@@ -2,7 +2,7 @@
 // setup, through the module's public surface: the branch's doctors by name, its active rooms in
 // their column order, and its closures over some dates. The doctors' shifts, leave and hours come
 // from `doctorMovingFacts`. Read in the caller's transaction (RLS).
-import { room, scheduleException, type Tx } from '@shifa/db';
+import { room, schedule, scheduleException, type Tx } from '@shifa/db';
 import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm';
 import { doctorsOf } from './schedule-store.ts';
 
@@ -18,6 +18,16 @@ export async function activeRooms(
     .from(room)
     .where(and(eq(room.branchId, branchId), isNull(room.archivedAt)))
     .orderBy(asc(room.position), asc(room.createdAt), asc(room.id));
+}
+
+/** Whether some doctor has hours in the branch (an active schedule). */
+export async function branchHasSchedule(tx: Tx, branchId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: schedule.id })
+    .from(schedule)
+    .where(and(eq(schedule.branchId, branchId), isNull(schedule.archivedAt)))
+    .limit(1);
+  return row !== undefined;
 }
 
 /** The branch's closures meeting `from`–`to`, not removed. */

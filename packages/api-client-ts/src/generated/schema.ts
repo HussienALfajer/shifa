@@ -2374,7 +2374,7 @@ export interface components {
         };
         AppointmentDetailPatient: {
             birthDate: string;
-            contactPhone: string;
+            contactPhone: string | null;
             displayName: string;
             fileNumber: number;
             /** Format: uuid */
@@ -2622,6 +2622,7 @@ export interface components {
             kind: components["schemas"]["RoomKind"];
             name: string;
             order: number;
+            span: components["schemas"]["CalendarSpan"] | null;
         };
         /** @enum {string} */
         CalendarScope: "all" | "own";
@@ -2635,6 +2636,10 @@ export interface components {
         };
         /** @enum {string} */
         CalendarShiftSource: "week" | "extra";
+        CalendarSpan: {
+            end: string;
+            start: components["schemas"]["WallTime"];
+        };
         CalendarWeek: {
             days: components["schemas"]["CalendarWeekDay"][];
             needsMovingCount: number | null;

@@ -18,10 +18,10 @@ import {
   type RequestScope,
   TenantDb,
 } from '../../access/index.ts';
-import { chartPhones } from '../patients/index.ts';
+import { chartPhones, chartVisibility } from '../patients/index.ts';
 import { appointmentBranch, bookingBranch, memberOfUser } from '../scheduling/index.ts';
 import { cardsOf } from './appointment-store.ts';
-import { bookingReach } from './booking-access.ts';
+import { bookingReach, rolesIn } from './booking-access.ts';
 import { FreeTimeService } from './free-time.service.ts';
 import { namesByMember } from './lifecycle-store.ts';
 import { type MovingEntry, MovingService } from './moving.service.ts';
@@ -46,12 +46,17 @@ export class NeedsMovingService {
     @Inject(FreeTimeService) private readonly free: FreeTimeService,
   ) {}
 
-  /** The entries the member may see in the branch. */
+  /**
+   * The entries the member may see in the branch. A member "my patients only" limits (a doctor not
+   * an owner, whatever other roles) sees their own, as a doctor does (security review M1).
+   */
   async #entries(tx: Tx, who: Who, branchId: string): Promise<MovingEntry[]> {
     const reach = bookingReach(who.permissions, who.principal, branchId);
     if (!(await bookingBranch(tx, branchId))) throw new NotFoundException();
-    const own = reach === 'own' ? await memberOfUser(tx, who.scope.userId) : null;
-    if (reach === 'own' && own === null) return [];
+    const charts = await chartVisibility(tx, who.scope, rolesIn(who.principal, branchId));
+    const ownOnly = reach === 'own' || charts.limited;
+    const own = ownOnly ? await memberOfUser(tx, who.scope.userId) : null;
+    if (ownOnly && own === null) return [];
     return this.moving.entries(tx, { branchId, memberId: own });
   }
 
@@ -74,10 +79,16 @@ export class NeedsMovingService {
         tx,
         shown.map((e) => e.row),
       );
-      const phones = await chartPhones(
-        tx,
-        shown.map((e) => e.row.patientId),
-      );
+      // A chart the member may not see is not named; a support session gets no phones (review L2).
+      const charts = await chartVisibility(tx, who.scope, rolesIn(who.principal, query.branchId));
+      const visible = await charts.visible(shown.map((e) => e.row.patientId));
+      const phones =
+        who.principal.support === undefined
+          ? await chartPhones(
+              tx,
+              shown.map((e) => e.row.patientId).filter((id) => visible.has(id)),
+            )
+          : new Map<string, string>();
       const items = [];
       for (const [i, entry] of shown.entries()) {
         const card = cards[i];
@@ -94,7 +105,11 @@ export class NeedsMovingService {
             : null;
         items.push({
           ...card,
-          patient: { ...card.patient, contactPhone: phones.get(entry.row.patientId) ?? '' },
+          patient: {
+            ...card.patient,
+            displayName: visible.has(entry.row.patientId) ? card.patient.displayName : '',
+            contactPhone: phones.get(entry.row.patientId) ?? '',
+          },
           cause: entry.cause.cause,
           causeDetail: entry.cause.detail,
           causeAt: entry.cause.at.toISOString(),

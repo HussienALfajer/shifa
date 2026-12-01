@@ -44,9 +44,9 @@ import {
   assertCalendar,
   assertOverbook,
   bookingReach,
-  clinicRoles,
   manageReachOrNull,
   overbookReach,
+  rolesIn,
   viewReach,
 } from './booking-access.ts';
 import { isDeadlock, isDoubleBooking, isMergedChart, withDeadlockRetry } from './db-errors.ts';
@@ -229,7 +229,8 @@ export class LifecycleService {
     const chart = await chartForDetail(
       tx,
       actor.scope,
-      clinicRoles(actor.principal),
+      // The roles in the appointment's branch, as A-03's reads of a chart (review N1).
+      rolesIn(actor.principal, row.branchId),
       row.patientId,
     );
     if (!chart) throw new NotFoundException();
@@ -243,16 +244,18 @@ export class LifecycleService {
     chart: DetailChart,
   ): Promise<AppointmentDetail> {
     const branch = await appointmentBranch(tx, row.branchId);
-    return detailOf(tx, row, chart, await this.#allowed(tx, actor, row), branch?.phone ?? null);
+    const manages = await this.#manages(tx, actor, row);
+    const allowed = manages ? allowedMoves(row.status, hasPassed(row, this.clock.now())) : NONE;
+    // The phone is for those who call about the appointment: who manages it (security review
+    // L2); the accountant, a support session and another branch's reader get none.
+    const shown = manages ? chart : { ...chart, contactPhone: null };
+    return detailOf(tx, row, shown, allowed, branch?.phone ?? null);
   }
 
-  /** What the member may do now: their reach in the branch, the calendar, the status and time. */
-  async #allowed(tx: Tx, actor: Actor, row: AppointmentRow): Promise<AppointmentAllowed> {
+  /** Whether the member may change this appointment: their reach in its branch and calendar. */
+  async #manages(tx: Tx, actor: Actor, row: AppointmentRow): Promise<boolean> {
     const reach = manageReachOrNull(actor.permissions, actor.principal, row.branchId);
-    if (reach === null) return NONE;
-    if (reach === 'own' && (await memberOfUser(tx, actor.scope.userId)) !== row.memberId) {
-      return NONE;
-    }
-    return allowedMoves(row.status, hasPassed(row, this.clock.now()));
+    if (reach === null) return false;
+    return reach === 'all' || (await memberOfUser(tx, actor.scope.userId)) === row.memberId;
   }
 }

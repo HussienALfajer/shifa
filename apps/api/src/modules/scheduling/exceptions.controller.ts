@@ -89,7 +89,10 @@ export class ExceptionsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<ExceptionPreview> {
-    return this.exceptions.preview(scope, this.#access(principal), body);
+    const roles = principal.roles
+      .filter((r) => r.role !== 'platform_admin' && r.tenantId === principal.tenantId)
+      .map((r) => r.role);
+    return this.exceptions.preview(scope, this.#access(principal), body, roles);
   }
 
   @RequirePermission('appointments.manage')

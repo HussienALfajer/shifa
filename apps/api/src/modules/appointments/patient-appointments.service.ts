@@ -18,7 +18,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { chartForDetail } from '../patients/index.ts';
 import { appointmentBranch, memberOfUser } from '../scheduling/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
-import { clinicRoles, viewReach } from './booking-access.ts';
+import { rolesIn, viewReach } from './booking-access.ts';
 import type { Who } from './calendar.service.ts';
 import { hasPassed } from './lifecycle.ts';
 import { namesByMember } from './lifecycle-store.ts';
@@ -38,7 +38,9 @@ export class PatientAppointmentsService {
   /** The chart's appointments, oldest first, and how this member sees each. */
   async #load(tx: Tx, who: Who, patientId: string): Promise<Loaded> {
     const reach = viewReach(who.permissions, who.principal);
-    const chart = await chartForDetail(tx, who.scope, clinicRoles(who.principal), patientId);
+    // The roles of the active branch, as A-03's chart summary reads it (review N1).
+    const roles = rolesIn(who.principal, who.principal.branchId ?? '');
+    const chart = await chartForDetail(tx, who.scope, roles, patientId);
     if (!chart) throw new NotFoundException();
     const rows = await tx
       .select()

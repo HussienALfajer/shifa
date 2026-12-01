@@ -36,8 +36,15 @@ export interface TypeUse {
 export interface BookingsPort {
   /** The bookings that need moving in the scope, now. */
   needsMoving(tx: Tx, scope: MovingScope): Promise<MovingBooking[]>;
-  /** The bookings as a preview names them, in their order. */
-  describe(tx: Tx, ids: readonly string[]): Promise<PreviewAppointment[]>;
+  /**
+   * The bookings as a preview names them, in their order; a chart the asker may not see ("my
+   * patients only", `roles` in the clinic) is not named.
+   */
+  describe(
+    tx: Tx,
+    ids: readonly string[],
+    asker: { tenantId: string; userId: string; roles: readonly string[] },
+  ): Promise<PreviewAppointment[]>;
   /** Each type's use (not cancelled): all, the last start before now, the future ones. */
   typeUse(tx: Tx, typeIds: readonly string[]): Promise<Map<string, TypeUse>>;
   /** Each room's active bookings today (`from` to `to`) and in the future. */

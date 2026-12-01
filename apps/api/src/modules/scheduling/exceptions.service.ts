@@ -143,6 +143,8 @@ export class ExceptionsService {
     scope: RequestScope,
     access: ScheduleAccess,
     input: CreateScheduleExceptionRequest,
+    /** The asker's roles in the clinic: a chart "my patients only" hides is not named. */
+    roles: readonly string[],
   ): Promise<ExceptionPreview> {
     return this.tenants.run(scope, async (tx) => {
       const moving = exceptionScope(input.kind, memberOf(input), input.branchId);
@@ -158,6 +160,7 @@ export class ExceptionsService {
         items: await this.bookings.describe(
           tx,
           moved.slice(0, NEEDS_MOVING_RULES.previewItemsMax).map((b) => b.id),
+          { tenantId: scope.tenantId, userId: scope.userId, roles },
         ),
         inactive,
       };

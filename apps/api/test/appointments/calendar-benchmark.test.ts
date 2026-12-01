@@ -23,7 +23,10 @@ let doctors: string[];
 /** January 2099 starts on a Thursday; the doctors' weeks run from 2099-01-03. */
 const DAYS = Array.from({ length: 28 }, (_, i) => `2099-01-${String(i + 4).padStart(2, '0')}`);
 
+const BENCH = process.env['SHIFA_BENCH'] === '1';
+
 beforeAll(async () => {
+  if (!BENCH) return;
   world = await teamWorld(clock, 2026_12_29);
   clinic = await world.clinic();
   await openPractitionerLimit(world, clinic.clinicId);
@@ -68,7 +71,7 @@ beforeAll(async () => {
 }, 300_000);
 
 afterAll(async () => {
-  await world.app.app.close();
+  if (BENCH) await world.app.app.close();
 });
 
 async function timed<T>(read: () => Promise<T>): Promise<[T, number]> {
@@ -77,7 +80,9 @@ async function timed<T>(read: () => Promise<T>): Promise<[T, number]> {
   return [value, Math.round(performance.now() - begun)];
 }
 
-describe('calendar reads of 20 doctors × a month', () => {
+// Opt-in (`SHIFA_BENCH=1`): its 4,480 rows and three heavy reads beside the other files' workers
+// slowed A-04-04's 50-way race past its request timeout (review N6).
+describe.runIf(BENCH)('calendar reads of 20 doctors × a month', () => {
   it('answers the month, a day and a week within their bounds', async () => {
     const owner = clinic.owner.cookie;
     const [month, monthMs] = await timed(async () =>

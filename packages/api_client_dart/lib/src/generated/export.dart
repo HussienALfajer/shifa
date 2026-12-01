@@ -61,6 +61,7 @@ export 'models/calendar_room.dart';
 export 'models/calendar_scope.dart';
 export 'models/calendar_shift.dart';
 export 'models/calendar_shift_source.dart';
+export 'models/calendar_span.dart';
 export 'models/calendar_week.dart';
 export 'models/calendar_week_day.dart';
 export 'models/cancel_appointment_request.dart';

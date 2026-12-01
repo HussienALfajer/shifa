@@ -10,7 +10,7 @@ AppointmentDetailPatient _$AppointmentDetailPatientFromJson(
   Map<String, dynamic> json,
 ) => AppointmentDetailPatient(
   birthDate: json['birthDate'] as String,
-  contactPhone: json['contactPhone'] as String,
+  contactPhone: json['contactPhone'] as String?,
   displayName: json['displayName'] as String,
   fileNumber: (json['fileNumber'] as num).toInt(),
   id: json['id'] as String,

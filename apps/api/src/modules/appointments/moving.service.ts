@@ -9,7 +9,7 @@ import type { PreviewAppointment } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
 import { and, asc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { bookedCharts } from '../patients/index.ts';
+import { bookedCharts, chartVisibility } from '../patients/index.ts';
 import {
   appointmentBranch,
   type BookingsPort,
@@ -107,7 +107,11 @@ export class MovingService implements BookingsPort {
     }));
   }
 
-  async describe(tx: Tx, ids: readonly string[]): Promise<PreviewAppointment[]> {
+  async describe(
+    tx: Tx,
+    ids: readonly string[],
+    asker: { tenantId: string; userId: string; roles: readonly string[] },
+  ): Promise<PreviewAppointment[]> {
     if (ids.length === 0) return [];
     const rows = await tx
       .select()
@@ -122,6 +126,9 @@ export class MovingService implements BookingsPort {
       rows.map((r) => r.typeId),
     );
     const byId = new Map(rows.map((r) => [r.id, r]));
+    const visible = await (await chartVisibility(tx, asker, asker.roles)).visible(
+      rows.map((r) => r.patientId),
+    );
     return ids.flatMap((id) => {
       const r = byId.get(id);
       if (!r) return [];
@@ -130,7 +137,11 @@ export class MovingService implements BookingsPort {
           appointmentId: r.id,
           start: r.startsAt.toISOString(),
           number: r.queueNumber,
-          patient: { displayName: charts.get(r.patientId)?.displayName ?? '' },
+          patient: {
+            displayName: visible.has(r.patientId)
+              ? (charts.get(r.patientId)?.displayName ?? '')
+              : '',
+          },
           type: { name: types.get(r.typeId)?.name ?? '' },
         },
       ];

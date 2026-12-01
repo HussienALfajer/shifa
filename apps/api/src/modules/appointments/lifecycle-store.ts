@@ -174,7 +174,7 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
 export async function detailOf(
   tx: Tx,
   row: AppointmentRow,
-  chart: DetailChart,
+  chart: Omit<DetailChart, 'contactPhone'> & { contactPhone: string | null },
   allowed: AppointmentAllowed,
   clinicPhone: string | null,
 ): Promise<AppointmentDetail> {

@@ -11,7 +11,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { audit } from './chart-input.ts';
 import { findChart } from './charts.ts';
 import { activeDoctors } from './doctors.ts';
-import { viewerOf } from './visibility.ts';
+import { viewerOf, visibleIds } from './visibility.ts';
 
 /** A chart as an appointment names it. */
 export interface BookedChart {
@@ -96,6 +96,20 @@ export async function chartPhones(tx: Tx, ids: readonly string[]): Promise<Map<s
     .from(patient)
     .where(inArray(patient.id, [...new Set(ids)]));
   return new Map(rows.map((r) => [r.id, r.phone]));
+}
+
+/**
+ * "My patients only" (A-03-07) for the appointment reads that name charts in bulk (A-04-05
+ * security review M1): whether the member (`roles` in the clinic) is limited now, and the ids among
+ * `ids` they may see.
+ */
+export async function chartVisibility(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+): Promise<{ limited: boolean; visible: (ids: readonly string[]) => Promise<Set<string>> }> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  return { limited: viewer.limited, visible: (ids) => visibleIds(tx, viewer, ids) };
 }
 
 /** True when `memberId` is an active doctor member of the clinic (A-03 criterion 10). */

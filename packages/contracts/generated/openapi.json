@@ -567,7 +567,10 @@
             "type": "string"
           },
           "contactPhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "displayName": {
             "type": "string"
@@ -1405,7 +1408,7 @@
             ]
           },
           "date": {
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "pattern": "^(2\\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
           },
           "doctors": {
@@ -1570,7 +1573,7 @@
             ]
           },
           "date": {
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "pattern": "^(2\\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
           },
           "inMonth": {
@@ -1747,6 +1750,16 @@
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalendarSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1754,6 +1767,7 @@
           "name",
           "kind",
           "order",
+          "span",
           "appointments"
         ],
         "type": "object"
@@ -1822,6 +1836,22 @@
         ],
         "type": "string"
       },
+      "CalendarSpan": {
+        "properties": {
+          "end": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$",
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/components/schemas/WallTime"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
       "CalendarWeek": {
         "properties": {
           "days": {
@@ -1872,7 +1902,7 @@
             "type": "array"
           },
           "date": {
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "pattern": "^(2\\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
           },
           "queues": {
@@ -18005,7 +18035,7 @@
             "name": "date",
             "required": false,
             "schema": {
-              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "pattern": "^(2\\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
               "type": "string"
             }
           },
@@ -18121,7 +18151,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "pattern": "^2\\d{3}-(0[1-9]|1[0-2])$",
               "type": "string"
             }
           }
@@ -18211,7 +18241,7 @@
             "name": "from",
             "required": true,
             "schema": {
-              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "pattern": "^(2\\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
               "type": "string"
             }
           }
