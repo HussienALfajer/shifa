@@ -11,8 +11,11 @@ export interface FakeApi {
   calls: string[];
   /** Makes every request after this one answer 401 with this code. */
   endSession(code: string, reason?: string): void;
-  /** Answers by path (`/api/auth/sign-in`), given the parsed JSON body; checked first. */
-  answers: Record<string, (body: unknown) => Response | Promise<Response>>;
+  /**
+   * Answers by path (`/api/auth/sign-in`), given the parsed JSON body and the URL (its query);
+   * checked first.
+   */
+  answers: Record<string, (body: unknown, url: URL) => Response | Promise<Response>>;
   /** The JSON body of every request that had one, by path, in order. */
   bodies: Record<string, unknown[]>;
 }
@@ -65,7 +68,7 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
       const body: unknown = text ? JSON.parse(text) : undefined;
       if (body !== undefined) (api.bodies[path] ??= []).push(body);
       const answer = api.answers[path];
-      if (answer) return answer(body);
+      if (answer) return answer(body, new URL(request.url));
       if (path === '/api/auth/sign-out') {
         api.session = null;
         return Promise.resolve(new Response(null, { status: 204 }));

@@ -8673,6 +8673,10 @@
   "@patientsYes": {
     "description": "patients.yes"
   },
+  "schedulingAddAction": "إضافة",
+  "@schedulingAddAction": {
+    "description": "scheduling.addAction"
+  },
   "schedulingAddClosure": "إغلاق الفرع",
   "@schedulingAddClosure": {
     "description": "scheduling.addClosure"
@@ -8789,9 +8793,39 @@
       }
     }
   },
+  "schedulingArchiveAction": "أرشفة",
+  "@schedulingArchiveAction": {
+    "description": "scheduling.archiveAction"
+  },
+  "schedulingArchiveAsk": "أرشفة «{name}»؟",
+  "@schedulingArchiveAsk": {
+    "description": "scheduling.archiveAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingArchiveNamed": "أرشفة «{name}»",
+  "@schedulingArchiveNamed": {
+    "description": "scheduling.archiveNamed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingAuditFoot": "يُسجَّل التعديل في سجل التدقيق",
+  "@schedulingAuditFoot": {
+    "description": "scheduling.auditFoot"
+  },
   "schedulingBack": "رجوع",
   "@schedulingBack": {
     "description": "scheduling.back"
+  },
+  "schedulingBadgeArchived": "مؤرشف",
+  "@schedulingBadgeArchived": {
+    "description": "scheduling.badgeArchived"
   },
   "schedulingBadgeCurrent": "سارٍ منذ {date}",
   "@schedulingBadgeCurrent": {
@@ -8824,6 +8858,15 @@
   "@schedulingBranch": {
     "description": "scheduling.branch"
   },
+  "schedulingBufferBlock": "فاصل {buffer} د",
+  "@schedulingBufferBlock": {
+    "description": "scheduling.bufferBlock",
+    "placeholders": {
+      "buffer": {
+        "type": "String"
+      }
+    }
+  },
   "schedulingCancel": "إلغاء",
   "@schedulingCancel": {
     "description": "scheduling.cancel"
@@ -8839,6 +8882,14 @@
   "schedulingCapacityUnit": "رقمًا",
   "@schedulingCapacityUnit": {
     "description": "scheduling.capacityUnit"
+  },
+  "schedulingChangedText": "أُعيد تحميل القائمة لترى حالته الآن.",
+  "@schedulingChangedText": {
+    "description": "scheduling.changedText"
+  },
+  "schedulingChangedTitle": "تغيّر هذا منذ فتحت الصفحة",
+  "@schedulingChangedTitle": {
+    "description": "scheduling.changedTitle"
   },
   "schedulingClose": "إغلاق",
   "@schedulingClose": {
@@ -8860,6 +8911,14 @@
         "type": "String"
       }
     }
+  },
+  "schedulingColourHint": "ألوان لوحة الحجز الثابتة، مقروءة في الفاتح والداكن. الرقم: كم نوعًا يستعمل اللون؛ يجوز التكرار.",
+  "@schedulingColourHint": {
+    "description": "scheduling.colourHint"
+  },
+  "schedulingColourLabel": "لون النوع",
+  "@schedulingColourLabel": {
+    "description": "scheduling.colourLabel"
   },
   "schedulingCopyAction": "نسخ",
   "@schedulingCopyAction": {
@@ -8890,6 +8949,38 @@
   "schedulingCopyFailed": "تعذّرت قراءة أسبوع الطبيب الآخر، فلم يُنسخ شيء. أعد المحاولة بعد قليل.",
   "@schedulingCopyFailed": {
     "description": "scheduling.copyFailed"
+  },
+  "schedulingCountryGermany": "ألمانيا",
+  "@schedulingCountryGermany": {
+    "description": "scheduling.countryGermany"
+  },
+  "schedulingCountryIraq": "العراق",
+  "@schedulingCountryIraq": {
+    "description": "scheduling.countryIraq"
+  },
+  "schedulingCountryJordan": "الأردن",
+  "@schedulingCountryJordan": {
+    "description": "scheduling.countryJordan"
+  },
+  "schedulingCountryLebanon": "لبنان",
+  "@schedulingCountryLebanon": {
+    "description": "scheduling.countryLebanon"
+  },
+  "schedulingCountrySaudi": "السعودية",
+  "@schedulingCountrySaudi": {
+    "description": "scheduling.countrySaudi"
+  },
+  "schedulingCountrySyria": "سوريا",
+  "@schedulingCountrySyria": {
+    "description": "scheduling.countrySyria"
+  },
+  "schedulingCountryTurkey": "تركيا",
+  "@schedulingCountryTurkey": {
+    "description": "scheduling.countryTurkey"
+  },
+  "schedulingCountryUae": "الإمارات",
+  "@schedulingCountryUae": {
+    "description": "scheduling.countryUae"
   },
   "schedulingCrumbAccount": "حسابي",
   "@schedulingCrumbAccount": {
@@ -8984,6 +9075,10 @@
   "@schedulingDoctorOwnHint": {
     "description": "scheduling.doctorOwnHint"
   },
+  "schedulingDoctorsAllHint": "ومن يُضاف لاحقًا",
+  "@schedulingDoctorsAllHint": {
+    "description": "scheduling.doctorsAllHint"
+  },
   "schedulingDoctorsIn": "الأطباء في {branch}",
   "@schedulingDoctorsIn": {
     "description": "scheduling.doctorsIn",
@@ -8993,9 +9088,38 @@
       }
     }
   },
+  "schedulingDoctorsMode": "الأطباء",
+  "@schedulingDoctorsMode": {
+    "description": "scheduling.doctorsMode"
+  },
   "schedulingDoctorsNote": "الأطباء في الفرع النشط فقط. الفرع من مبدّل العيادة في الأعلى.",
   "@schedulingDoctorsNote": {
     "description": "scheduling.doctorsNote"
+  },
+  "schedulingDoctorsPick": "الأطباء الذين يقدّمونه",
+  "@schedulingDoctorsPick": {
+    "description": "scheduling.doctorsPick"
+  },
+  "schedulingDoctorsPickHolder": "ابحث عن طبيب",
+  "@schedulingDoctorsPickHolder": {
+    "description": "scheduling.doctorsPickHolder"
+  },
+  "schedulingDoctorsRequired": "اختر طبيبًا واحدًا على الأقل، أو «كل الأطباء».",
+  "@schedulingDoctorsRequired": {
+    "description": "scheduling.doctorsRequired"
+  },
+  "schedulingDoctorsSome": "أطباء بعينهم",
+  "@schedulingDoctorsSome": {
+    "description": "scheduling.doctorsSome"
+  },
+  "schedulingDurationKept": "تغيير المدة أو الفاصل يسري على المواعيد الجديدة فقط. {count, plural, zero {لا مواعيد قادمة بهذا النوع.} one {موعد قادم بهذا النوع يبقى بمدته.} two {موعدان قادمان بهذا النوع يبقيان بمدتهما.} few {{count} مواعيد قادمة بهذا النوع تبقى بمدتها.} many {{count} موعدًا قادمًا بهذا النوع تبقى بمدتها.} other {{count} موعد قادم بهذا النوع تبقى بمدتها.}}",
+  "@schedulingDurationKept": {
+    "description": "scheduling.durationKept",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "schedulingEditItem": "تعديل {kind} {date}",
   "@schedulingEditItem": {
@@ -9005,6 +9129,15 @@
         "type": "String"
       },
       "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingEditNamed": "تعديل «{name}»",
+  "@schedulingEditNamed": {
+    "description": "scheduling.editNamed",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -9134,6 +9267,38 @@
   "schedulingFailedTitle": "لم يُحفظ",
   "@schedulingFailedTitle": {
     "description": "scheduling.failedTitle"
+  },
+  "schedulingFieldBuffer": "فاصل بعده",
+  "@schedulingFieldBuffer": {
+    "description": "scheduling.fieldBuffer"
+  },
+  "schedulingFieldBufferHint": "للتعقيم أو الترتيب، لا يُحجز فيه",
+  "@schedulingFieldBufferHint": {
+    "description": "scheduling.fieldBufferHint"
+  },
+  "schedulingFieldDuration": "المدة",
+  "@schedulingFieldDuration": {
+    "description": "scheduling.fieldDuration"
+  },
+  "schedulingFieldDurationHint": "من {min} إلى {max}",
+  "@schedulingFieldDurationHint": {
+    "description": "scheduling.fieldDurationHint",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingFieldName": "الاسم",
+  "@schedulingFieldName": {
+    "description": "scheduling.fieldName"
+  },
+  "schedulingFieldNameHint": "يظهر للفريق في «موعد جديد» وفي «المواعيد»",
+  "@schedulingFieldNameHint": {
+    "description": "scheduling.fieldNameHint"
   },
   "schedulingForbiddenText": "إغلاق الفرع وإجازات الأطباء الآخرين للمالك والاستقبال.",
   "@schedulingForbiddenText": {
@@ -9359,9 +9524,21 @@
   "@schedulingKind": {
     "description": "scheduling.kind"
   },
+  "schedulingKindChair": "كرسي أسنان",
+  "@schedulingKindChair": {
+    "description": "scheduling.kindChair"
+  },
   "schedulingKindClosure": "إغلاق الفرع",
   "@schedulingKindClosure": {
     "description": "scheduling.kindClosure"
+  },
+  "schedulingKindDevice": "جهاز",
+  "@schedulingKindDevice": {
+    "description": "scheduling.kindDevice"
+  },
+  "schedulingKindDeviceHint": "تخطيط قلب، إيكو، أشعة…",
+  "@schedulingKindDeviceHint": {
+    "description": "scheduling.kindDeviceHint"
   },
   "schedulingKindExtra": "فترة إضافية",
   "@schedulingKindExtra": {
@@ -9374,6 +9551,14 @@
   "schedulingKindLeavePart": "إجازة ساعات",
   "@schedulingKindLeavePart": {
     "description": "scheduling.kindLeavePart"
+  },
+  "schedulingKindRoom": "غرفة",
+  "@schedulingKindRoom": {
+    "description": "scheduling.kindRoom"
+  },
+  "schedulingKindRoomHint": "عيادة أو غرفة إجراءات",
+  "@schedulingKindRoomHint": {
+    "description": "scheduling.kindRoomHint"
   },
   "schedulingKindsClosure": "إغلاق الفرع",
   "@schedulingKindsClosure": {
@@ -9394,6 +9579,39 @@
   "schedulingLeaveReasonHint": "للفريق فقط، لا يظهر للمرضى ولا في سجل التدقيق",
   "@schedulingLeaveReasonHint": {
     "description": "scheduling.leaveReasonHint"
+  },
+  "schedulingLessBuffer": "إنقاص الفاصل",
+  "@schedulingLessBuffer": {
+    "description": "scheduling.lessBuffer"
+  },
+  "schedulingLessDuration": "إنقاص المدة",
+  "@schedulingLessDuration": {
+    "description": "scheduling.lessDuration"
+  },
+  "schedulingLimitsLine": "{name}: {count, plural, zero {لا مواعيد} one {موعد} two {موعدان} few {{count} مواعيد} many {{count} موعدًا} other {{count} موعد}}",
+  "@schedulingLimitsLine": {
+    "description": "scheduling.limitsLine",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingLimitsText": "بعد الحفظ تبقى في وقتها وتظهر في «مواعيد تحتاج نقلاً».",
+  "@schedulingLimitsText": {
+    "description": "scheduling.limitsText"
+  },
+  "schedulingLimitsTitle": "{count, plural, zero {لا مواعيد قادمة تخرج عن حدوده} one {موعد قادم بهذا النوع يخرج عن حدوده} two {موعدان قادمان بهذا النوع يخرجان عن حدوده} few {{count} مواعيد قادمة بهذا النوع تخرج عن حدوده} many {{count} موعدًا قادمًا بهذا النوع تخرج عن حدوده} other {{count} موعد قادم بهذا النوع تخرج عن حدوده}}",
+  "@schedulingLimitsTitle": {
+    "description": "scheduling.limitsTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "schedulingLoadFailedText": "لم يصل الرد من الخادم. لم يتغيّر شيء؛ أعد المحاولة بعد قليل.",
   "@schedulingLoadFailedText": {
@@ -9417,6 +9635,10 @@
       }
     }
   },
+  "schedulingMinutesUnit": "دقيقة",
+  "@schedulingMinutesUnit": {
+    "description": "scheduling.minutesUnit"
+  },
   "schedulingModeQueue": "بأرقام الدور",
   "@schedulingModeQueue": {
     "description": "scheduling.modeQueue"
@@ -9424,6 +9646,22 @@
   "schedulingModeSlot": "بالوقت",
   "@schedulingModeSlot": {
     "description": "scheduling.modeSlot"
+  },
+  "schedulingMoreBuffer": "زيادة الفاصل",
+  "@schedulingMoreBuffer": {
+    "description": "scheduling.moreBuffer"
+  },
+  "schedulingMoreDuration": "زيادة المدة",
+  "@schedulingMoreDuration": {
+    "description": "scheduling.moreDuration"
+  },
+  "schedulingMoveDown": "للأسفل",
+  "@schedulingMoveDown": {
+    "description": "scheduling.moveDown"
+  },
+  "schedulingMoveUp": "للأعلى",
+  "@schedulingMoveUp": {
+    "description": "scheduling.moveUp"
   },
   "schedulingMyHoursLine": "أسبوعك في الفرع النشط. إجازاتك في «إجازاتي».",
   "@schedulingMyHoursLine": {
@@ -9475,6 +9713,10 @@
   "@schedulingNoHoursYet": {
     "description": "scheduling.noHoursYet"
   },
+  "schedulingNoMatch": "لا نتيجة بهذا الاسم",
+  "@schedulingNoMatch": {
+    "description": "scheduling.noMatch"
+  },
   "schedulingNoPastText": "ما انتهى من إجازات وفترات وإغلاقات يبقى هنا للسجل.",
   "@schedulingNoPastText": {
     "description": "scheduling.noPastText"
@@ -9482,6 +9724,14 @@
   "schedulingNoPastTitle": "لا استثناءات سابقة",
   "@schedulingNoPastTitle": {
     "description": "scheduling.noPastTitle"
+  },
+  "schedulingNoRoom": "بلا غرفة",
+  "@schedulingNoRoom": {
+    "description": "scheduling.noRoom"
+  },
+  "schedulingNoTypeNeeds": "لا نوع يشترطها",
+  "@schedulingNoTypeNeeds": {
+    "description": "scheduling.noTypeNeeds"
   },
   "schedulingNoneOwnText": "أضف إجازتك أو فترة إضافية في يوم بعينه. أسبوعك المعتاد في «أوقات عملي».",
   "@schedulingNoneOwnText": {
@@ -9537,9 +9787,29 @@
   "@schedulingOfflineTitle": {
     "description": "scheduling.offlineTitle"
   },
+  "schedulingOffsetSummer": "{standard}، صيفًا {summer}",
+  "@schedulingOffsetSummer": {
+    "description": "scheduling.offsetSummer",
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      },
+      "summer": {
+        "type": "String"
+      }
+    }
+  },
   "schedulingOneBranch": "لا يعمل في فرع آخر من فروع العيادة.",
   "@schedulingOneBranch": {
     "description": "scheduling.oneBranch"
+  },
+  "schedulingOrderChangedText": "أُعيد تحميل الترتيب. حرّك الغرفة مرة أخرى.",
+  "@schedulingOrderChangedText": {
+    "description": "scheduling.orderChangedText"
+  },
+  "schedulingOrderChangedTitle": "تغيّرت غرف الفرع منذ فتحت الصفحة",
+  "@schedulingOrderChangedTitle": {
+    "description": "scheduling.orderChangedTitle"
   },
   "schedulingOtherBranchLegend": "{branch} (للعلم)",
   "@schedulingOtherBranchLegend": {
@@ -9625,6 +9895,10 @@
   "@schedulingPastTitle": {
     "description": "scheduling.pastTitle"
   },
+  "schedulingPatientSample": "اسم المريض",
+  "@schedulingPatientSample": {
+    "description": "scheduling.patientSample"
+  },
   "schedulingPendingCancelled": "أُلغي التغيير المجدول. الأسبوع الحالي سارٍ كما هو.",
   "@schedulingPendingCancelled": {
     "description": "scheduling.pendingCancelled"
@@ -9645,6 +9919,18 @@
   "schedulingPeriod": "الفترة",
   "@schedulingPeriod": {
     "description": "scheduling.period"
+  },
+  "schedulingPreviewDark": "داكن",
+  "@schedulingPreviewDark": {
+    "description": "scheduling.previewDark"
+  },
+  "schedulingPreviewLabel": "معاينة",
+  "@schedulingPreviewLabel": {
+    "description": "scheduling.previewLabel"
+  },
+  "schedulingPreviewLight": "فاتح",
+  "@schedulingPreviewLight": {
+    "description": "scheduling.previewLight"
   },
   "schedulingQueueNumber": "رقم {number}",
   "@schedulingQueueNumber": {
@@ -9670,6 +9956,18 @@
   "schedulingRangeError": "التاريخ أو الوقت خارج المدى: النهاية بعد البداية، ويوم واحد للساعات.",
   "@schedulingRangeError": {
     "description": "scheduling.rangeError"
+  },
+  "schedulingRangeMinutes": "بين {min} و{max} دقيقة",
+  "@schedulingRangeMinutes": {
+    "description": "scheduling.rangeMinutes",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
   },
   "schedulingReadOnlyWeek": "للقراءة فقط: جلسة الدعم ترى الأسبوع ولا تغيّره.",
   "@schedulingReadOnlyWeek": {
@@ -9817,13 +10115,231 @@
       }
     }
   },
+  "schedulingRenameKept": "إعادة التسمية لا تمس المواعيد: {count, plural, zero {لا مواعيد قادمة في الغرفة نفسها.} one {موعد قادم يبقى في الغرفة نفسها باسمها الجديد.} two {موعدان قادمان يبقيان في الغرفة نفسها باسمها الجديد.} few {{count} مواعيد قادمة تبقى في الغرفة نفسها باسمها الجديد.} many {{count} موعدًا قادمًا تبقى في الغرفة نفسها باسمها الجديد.} other {{count} موعد قادم تبقى في الغرفة نفسها باسمها الجديد.}}",
+  "@schedulingRenameKept": {
+    "description": "scheduling.renameKept",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "schedulingRequiredField": "هذا الحقل مطلوب.",
   "@schedulingRequiredField": {
     "description": "scheduling.requiredField"
   },
+  "schedulingRestore": "استعادة",
+  "@schedulingRestore": {
+    "description": "scheduling.restore"
+  },
+  "schedulingRestoreTaken": "يوجد فعّال باسم «{name}». غيّر اسمه أولًا ثم استعد هذا.",
+  "@schedulingRestoreTaken": {
+    "description": "scheduling.restoreTaken",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "schedulingRetry": "إعادة المحاولة",
   "@schedulingRetry": {
     "description": "scheduling.retry"
+  },
+  "schedulingRoomAddFoot": "يُضاف في آخر الترتيب، وتغيّره بالأسهم في القائمة",
+  "@schedulingRoomAddFoot": {
+    "description": "scheduling.roomAddFoot"
+  },
+  "schedulingRoomAddedTitle": "أُضيفت «{name}» في آخر الترتيب",
+  "@schedulingRoomAddedTitle": {
+    "description": "scheduling.roomAddedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomArchiveLoading": "جارٍ حساب المواعيد القادمة فيها",
+  "@schedulingRoomArchiveLoading": {
+    "description": "scheduling.roomArchiveLoading"
+  },
+  "schedulingRoomArchiveMoved": "{count, plural, zero {لا مواعيد قادمة فيها.} one {موعد قادم فيها يبقى في وقته ويظهر في «مواعيد تحتاج نقلاً».} two {موعدان قادمان فيها يبقيان في وقتهما ويظهران في «مواعيد تحتاج نقلاً».} few {{count} مواعيد قادمة فيها تبقى في وقتها وتظهر في «مواعيد تحتاج نقلاً».} many {{count} موعدًا قادمًا فيها تبقى في وقتها وتظهر في «مواعيد تحتاج نقلاً».} other {{count} موعد قادم فيها تبقى في وقتها وتظهر في «مواعيد تحتاج نقلاً».}}",
+  "@schedulingRoomArchiveMoved": {
+    "description": "scheduling.roomArchiveMoved",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingRoomArchiveNever": "لا تُحذف غرفة أبدًا، ويمكن استعادتها.",
+  "@schedulingRoomArchiveNever": {
+    "description": "scheduling.roomArchiveNever"
+  },
+  "schedulingRoomArchiveTypes": "تشترطها أنواع: {names}. لا تُحجز فيها بعد الآن.",
+  "@schedulingRoomArchiveTypes": {
+    "description": "scheduling.roomArchiveTypes",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomArchivedMoved": "{count, plural, zero {لا تُعرض للحجز ولا في عرض «الغرف».} one {موعد قادم فيها بقي في وقته، وهو الآن في «مواعيد تحتاج نقلاً» ليُنقل إلى غرفة أخرى.} two {موعدان قادمان فيها بقيا في وقتهما، وهما الآن في «مواعيد تحتاج نقلاً» ليُنقلا إلى غرفة أخرى.} few {{count} مواعيد قادمة فيها بقيت في وقتها، وهي الآن في «مواعيد تحتاج نقلاً» لتُنقل إلى غرفة أخرى.} many {{count} موعدًا قادمًا فيها بقيت في وقتها، وهي الآن في «مواعيد تحتاج نقلاً» لتُنقل إلى غرفة أخرى.} other {{count} موعد قادم فيها بقيت في وقتها، وهي الآن في «مواعيد تحتاج نقلاً» لتُنقل إلى غرفة أخرى.}}",
+  "@schedulingRoomArchivedMoved": {
+    "description": "scheduling.roomArchivedMoved",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingRoomArchivedOn": "أُرشفت {date}",
+  "@schedulingRoomArchivedOn": {
+    "description": "scheduling.roomArchivedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomArchivedTitle": "أُرشفت «{name}»",
+  "@schedulingRoomArchivedTitle": {
+    "description": "scheduling.roomArchivedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomDown": "نقل «{name}» للأسفل",
+  "@schedulingRoomDown": {
+    "description": "scheduling.roomDown",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomFormAdd": "غرفة أو كرسي أو جهاز",
+  "@schedulingRoomFormAdd": {
+    "description": "scheduling.roomFormAdd"
+  },
+  "schedulingRoomFormSub": "{branch} · الاسم فريد في الفرع",
+  "@schedulingRoomFormSub": {
+    "description": "scheduling.roomFormSub",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomNameHint": "يظهر عمودًا في «المواعيد» بعرض «الغرف»، وفي تفاصيل الموعد",
+  "@schedulingRoomNameHint": {
+    "description": "scheduling.roomNameHint"
+  },
+  "schedulingRoomNameTaken": "يوجد في {branch} «{name}». اختر اسمًا آخر.",
+  "@schedulingRoomNameTaken": {
+    "description": "scheduling.roomNameTaken",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomOrderSection": "الترتيب والأرشفة",
+  "@schedulingRoomOrderSection": {
+    "description": "scheduling.roomOrderSection"
+  },
+  "schedulingRoomPhoneFoot": "على الهاتف: الترتيب والأرشفة من هنا",
+  "@schedulingRoomPhoneFoot": {
+    "description": "scheduling.roomPhoneFoot"
+  },
+  "schedulingRoomRestoredTitle": "أُعيدت «{name}» في آخر الترتيب",
+  "@schedulingRoomRestoredTitle": {
+    "description": "scheduling.roomRestoredTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomSavedTitle": "حُفظت «{name}»",
+  "@schedulingRoomSavedTitle": {
+    "description": "scheduling.roomSavedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomUp": "نقل «{name}» للأعلى",
+  "@schedulingRoomUp": {
+    "description": "scheduling.roomUp",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomsArchivedFoot": "المؤرشفة لا تُعرض للحجز، وتبقى على المواعيد السابقة.",
+  "@schedulingRoomsArchivedFoot": {
+    "description": "scheduling.roomsArchivedFoot"
+  },
+  "schedulingRoomsColTypes": "أنواع تشترطها",
+  "@schedulingRoomsColTypes": {
+    "description": "scheduling.roomsColTypes"
+  },
+  "schedulingRoomsFoot": "الأسهم ترتّب الأعمدة. لا تُحذف غرفة أبدًا؛ تُؤرشف.",
+  "@schedulingRoomsFoot": {
+    "description": "scheduling.roomsFoot"
+  },
+  "schedulingRoomsLine": "{branch} · ترتيبها هو ترتيب الأعمدة في «المواعيد» بعرض «الغرف»",
+  "@schedulingRoomsLine": {
+    "description": "scheduling.roomsLine",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingRoomsLoadFailed": "تعذّر تحميل الغرف",
+  "@schedulingRoomsLoadFailed": {
+    "description": "scheduling.roomsLoadFailed"
+  },
+  "schedulingRoomsNoneText": "الغرف اختيارية: بدونها يُحجز للطبيب وحده. أضفها إن كان الأطباء يتشاركون غرفة أو كرسيًا أو جهازًا.",
+  "@schedulingRoomsNoneText": {
+    "description": "scheduling.roomsNoneText"
+  },
+  "schedulingRoomsNoneTitle": "لا غرف في هذا الفرع",
+  "@schedulingRoomsNoneTitle": {
+    "description": "scheduling.roomsNoneTitle"
+  },
+  "schedulingRoomsPick": "الغرف (اختياري)",
+  "@schedulingRoomsPick": {
+    "description": "scheduling.roomsPick"
+  },
+  "schedulingRoomsPickHint": "إن اخترت غرفًا لا يُعرض وقت إلا إذا كانت إحداها حرة، وتُختار الغرفة وحدها عند الحجز",
+  "@schedulingRoomsPickHint": {
+    "description": "scheduling.roomsPickHint"
+  },
+  "schedulingRoomsPickHolder": "بلا غرفة",
+  "@schedulingRoomsPickHolder": {
+    "description": "scheduling.roomsPickHolder"
+  },
+  "schedulingRoomsRule": "لا يُحجز في غرفة واحدة موعدان متداخلان لأي طبيب، وتمنعه قاعدة البيانات نفسها. الغرفة اختيارية في الموعد، إلا إذا حدّد النوع غرفه.",
+  "@schedulingRoomsRule": {
+    "description": "scheduling.roomsRule"
+  },
+  "schedulingRoomsTitle": "الغرف والكراسي",
+  "@schedulingRoomsTitle": {
+    "description": "scheduling.roomsTitle"
+  },
+  "schedulingSave": "حفظ",
+  "@schedulingSave": {
+    "description": "scheduling.save"
   },
   "schedulingSaveClosure": "حفظ الإغلاق",
   "@schedulingSaveClosure": {
@@ -9840,6 +10356,10 @@
   "schedulingSaveLeave": "حفظ الإجازة",
   "@schedulingSaveLeave": {
     "description": "scheduling.saveLeave"
+  },
+  "schedulingSaveType": "إضافة النوع",
+  "@schedulingSaveType": {
+    "description": "scheduling.saveType"
   },
   "schedulingSaveWeek": "حفظ الأسبوع",
   "@schedulingSaveWeek": {
@@ -9884,6 +10404,18 @@
         "type": "String"
       }
     }
+  },
+  "schedulingSectionColour": "اللون",
+  "@schedulingSectionColour": {
+    "description": "scheduling.sectionColour"
+  },
+  "schedulingSectionType": "النوع",
+  "@schedulingSectionType": {
+    "description": "scheduling.sectionType"
+  },
+  "schedulingSectionWho": "من يقدّمه وأين",
+  "@schedulingSectionWho": {
+    "description": "scheduling.sectionWho"
   },
   "schedulingSettingsTabs": "إعدادات المواعيد",
   "@schedulingSettingsTabs": {
@@ -10013,6 +10545,73 @@
   "@schedulingStaleTitle": {
     "description": "scheduling.staleTitle"
   },
+  "schedulingStarterAddedText": "عدّل أي نوع أو أرشفه كما تشاء.",
+  "@schedulingStarterAddedText": {
+    "description": "scheduling.starterAddedText"
+  },
+  "schedulingStarterAddedTitle": "أُضيفت مجموعة «{set}»",
+  "@schedulingStarterAddedTitle": {
+    "description": "scheduling.starterAddedTitle",
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingStarterDental": "أسنان",
+  "@schedulingStarterDental": {
+    "description": "scheduling.starterDental"
+  },
+  "schedulingStarterDentalText": "فحص وتنظيف · حشوة · معالجة عصب · قلع · مراجعة",
+  "@schedulingStarterDentalText": {
+    "description": "scheduling.starterDentalText"
+  },
+  "schedulingStarterGeneral": "طب عام وباطنية",
+  "@schedulingStarterGeneral": {
+    "description": "scheduling.starterGeneral"
+  },
+  "schedulingStarterGeneralText": "استشارة جديدة · مراجعة · إجراء صغير · تخطيط قلب",
+  "@schedulingStarterGeneralText": {
+    "description": "scheduling.starterGeneralText"
+  },
+  "schedulingStarterOrthopedics": "عظمية",
+  "@schedulingStarterOrthopedics": {
+    "description": "scheduling.starterOrthopedics"
+  },
+  "schedulingStarterOrthopedicsText": "استشارة جديدة · مراجعة · تبديل جبيرة · حقن مفصل · فك قطب",
+  "@schedulingStarterOrthopedicsText": {
+    "description": "scheduling.starterOrthopedicsText"
+  },
+  "schedulingStarterTitle": "مجموعات جاهزة حسب الاختصاص",
+  "@schedulingStarterTitle": {
+    "description": "scheduling.starterTitle"
+  },
+  "schedulingState": "الحالة",
+  "@schedulingState": {
+    "description": "scheduling.state"
+  },
+  "schedulingStateActive": "الفعّالة ({count})",
+  "@schedulingStateActive": {
+    "description": "scheduling.stateActive",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingStateActivePlain": "الفعّالة",
+  "@schedulingStateActivePlain": {
+    "description": "scheduling.stateActivePlain"
+  },
+  "schedulingStateArchived": "المؤرشفة ({count})",
+  "@schedulingStateArchived": {
+    "description": "scheduling.stateArchived",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "schedulingStatusScheduled": "مجدول {date}",
   "@schedulingStatusScheduled": {
     "description": "scheduling.statusScheduled",
@@ -10083,6 +10682,15 @@
   "@schedulingToTime": {
     "description": "scheduling.toTime"
   },
+  "schedulingTodayCount": "{count, plural, zero {لا مواعيد اليوم} one {موعد واحد اليوم} two {موعدان اليوم} few {{count} مواعيد اليوم} many {{count} موعدًا اليوم} other {{count} موعد اليوم}}",
+  "@schedulingTodayCount": {
+    "description": "scheduling.todayCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "schedulingTplCopy": "نسخ أسبوع طبيب آخر",
   "@schedulingTplCopy": {
     "description": "scheduling.tplCopy"
@@ -10127,9 +10735,182 @@
       }
     }
   },
+  "schedulingTypeAdd": "نوع جديد",
+  "@schedulingTypeAdd": {
+    "description": "scheduling.typeAdd"
+  },
+  "schedulingTypeAddFoot": "يظهر في «موعد جديد» فور الحفظ",
+  "@schedulingTypeAddFoot": {
+    "description": "scheduling.typeAddFoot"
+  },
+  "schedulingTypeAddedText": "يظهر في «موعد جديد» من الآن.",
+  "@schedulingTypeAddedText": {
+    "description": "scheduling.typeAddedText"
+  },
+  "schedulingTypeAddedTitle": "أُضيف «{name}»",
+  "@schedulingTypeAddedTitle": {
+    "description": "scheduling.typeAddedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeArchiveText": "لا يُعرض في «موعد جديد» بعد الآن. {count, plural, zero {لا مواعيد قادمة به.} one {موعد قادم به يبقى بنوعه ووقته ولا يحتاج نقلاً.} two {موعدان قادمان به يبقيان بنوعهما ووقتهما ولا يحتاجان نقلاً.} few {{count} مواعيد قادمة به تبقى بنوعها ووقتها ولا تحتاج نقلاً.} many {{count} موعدًا قادمًا به تبقى بنوعها ووقتها ولا تحتاج نقلاً.} other {{count} موعد قادم به تبقى بنوعها ووقتها ولا تحتاج نقلاً.}} لا يُحذف نوع أبدًا، ويمكن استعادته.",
+  "@schedulingTypeArchiveText": {
+    "description": "scheduling.typeArchiveText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingTypeArchivedOn": "أُرشف {date}",
+  "@schedulingTypeArchivedOn": {
+    "description": "scheduling.typeArchivedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeArchivedText": "لا يُعرض في «موعد جديد» بعد الآن. المواعيد القادمة به بقيت بنوعها ووقتها، ويمكن استعادته من «المؤرشفة».",
+  "@schedulingTypeArchivedText": {
+    "description": "scheduling.typeArchivedText"
+  },
+  "schedulingTypeArchivedTitle": "أُرشف «{name}»",
+  "@schedulingTypeArchivedTitle": {
+    "description": "scheduling.typeArchivedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeDoctors": "الأطباء",
+  "@schedulingTypeDoctors": {
+    "description": "scheduling.typeDoctors"
+  },
+  "schedulingTypeFormAdd": "نوع جديد",
+  "@schedulingTypeFormAdd": {
+    "description": "scheduling.typeFormAdd"
+  },
+  "schedulingTypeFormSub": "لكل العيادة · الاسم فريد بعد توحيد الهمزات والتاء المربوطة",
+  "@schedulingTypeFormSub": {
+    "description": "scheduling.typeFormSub"
+  },
+  "schedulingTypeLength": "{duration} د",
+  "@schedulingTypeLength": {
+    "description": "scheduling.typeLength",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeLengthBuffer": "{duration} د + فاصل {buffer} د",
+  "@schedulingTypeLengthBuffer": {
+    "description": "scheduling.typeLengthBuffer",
+    "placeholders": {
+      "buffer": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeNameTaken": "يوجد نوع بهذا الاسم: «{name}». اختر اسمًا آخر أو عدّل النوع الموجود.",
+  "@schedulingTypeNameTaken": {
+    "description": "scheduling.typeNameTaken",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeRestoredTitle": "أُعيد «{name}» إلى «موعد جديد»",
+  "@schedulingTypeRestoredTitle": {
+    "description": "scheduling.typeRestoredTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeRooms": "الغرف",
+  "@schedulingTypeRooms": {
+    "description": "scheduling.typeRooms"
+  },
+  "schedulingTypeSavedText": "{count, plural, zero {لا مواعيد قادمة به.} one {موعد قادم به يبقى بمدته.} two {موعدان قادمان به يبقيان بمدتهما.} few {{count} مواعيد قادمة به تبقى بمدتها.} many {{count} موعدًا قادمًا به تبقى بمدتها.} other {{count} موعد قادم به تبقى بمدتها.}}",
+  "@schedulingTypeSavedText": {
+    "description": "scheduling.typeSavedText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingTypeSavedTitle": "حُفظ «{name}»",
+  "@schedulingTypeSavedTitle": {
+    "description": "scheduling.typeSavedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingTypeUsed": "استُعمل",
+  "@schedulingTypeUsed": {
+    "description": "scheduling.typeUsed"
+  },
+  "schedulingTypesArchivedFoot": "المؤرشف لا يُعرض للحجز، ويبقى على المواعيد التي تحمله. لا يُحذف نوع أبدًا.",
+  "@schedulingTypesArchivedFoot": {
+    "description": "scheduling.typesArchivedFoot"
+  },
+  "schedulingTypesExistText": "المجموعات الجاهزة لعيادة بلا أنواع فقط. أُعيد تحميل القائمة.",
+  "@schedulingTypesExistText": {
+    "description": "scheduling.typesExistText"
+  },
+  "schedulingTypesExistTitle": "في العيادة أنواع مواعيد",
+  "@schedulingTypesExistTitle": {
+    "description": "scheduling.typesExistTitle"
+  },
+  "schedulingTypesFoot": "الترتيب أبجدي في «موعد جديد». المحجوز يبقى بمدته ولونه وقت الحجز.",
+  "@schedulingTypesFoot": {
+    "description": "scheduling.typesFoot"
+  },
+  "schedulingTypesLine": "لكل العيادة، كل الفروع · يغيّرها المالك. المحجوز يبقى بنوعه ومدته.",
+  "@schedulingTypesLine": {
+    "description": "scheduling.typesLine"
+  },
+  "schedulingTypesLoadFailed": "تعذّر تحميل الأنواع",
+  "@schedulingTypesLoadFailed": {
+    "description": "scheduling.typesLoadFailed"
+  },
+  "schedulingTypesLoading": "جارٍ تحميل الأنواع",
+  "@schedulingTypesLoading": {
+    "description": "scheduling.typesLoading"
+  },
+  "schedulingTypesNoneText": "لا يُحجز موعد بلا نوع: النوع يحدد المدة واللون ومن يقدّمه. ابدأ بمجموعة جاهزة ثم عدّلها، أو أضف نوعًا واحدًا.",
+  "@schedulingTypesNoneText": {
+    "description": "scheduling.typesNoneText"
+  },
+  "schedulingTypesNoneTitle": "لا أنواع مواعيد بعد",
+  "@schedulingTypesNoneTitle": {
+    "description": "scheduling.typesNoneTitle"
+  },
+  "schedulingTypesTitle": "أنواع المواعيد",
+  "@schedulingTypesTitle": {
+    "description": "scheduling.typesTitle"
+  },
   "schedulingUndo": "تراجع عن التعديلات",
   "@schedulingUndo": {
     "description": "scheduling.undo"
+  },
+  "schedulingUndoArchive": "تراجع",
+  "@schedulingUndoArchive": {
+    "description": "scheduling.undoArchive"
   },
   "schedulingUnsaved": "تعديلات لم تُحفظ · تسري من {date}",
   "@schedulingUnsaved": {
@@ -10147,6 +10928,27 @@
   "schedulingUpcomingFooter": "الإجازة والإغلاق يغلبان الفترة الإضافية في اليوم نفسه.",
   "@schedulingUpcomingFooter": {
     "description": "scheduling.upcomingFooter"
+  },
+  "schedulingUsedCount": "{count, plural, zero {لم يُستعمل بعد} one {مرة واحدة} two {مرتان} few {{count} مرات} many {{count} مرة} other {{count} مرة}}",
+  "@schedulingUsedCount": {
+    "description": "scheduling.usedCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingUsedLast": "{used} · آخرها {when}",
+  "@schedulingUsedLast": {
+    "description": "scheduling.usedLast",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
   },
   "schedulingVersionCurrent": "الحالي",
   "@schedulingVersionCurrent": {
@@ -10211,6 +11013,14 @@
   "@schedulingWhen": {
     "description": "scheduling.when"
   },
+  "schedulingWhenToday": "اليوم",
+  "@schedulingWhenToday": {
+    "description": "scheduling.whenToday"
+  },
+  "schedulingWhenYesterday": "أمس",
+  "@schedulingWhenYesterday": {
+    "description": "scheduling.whenYesterday"
+  },
   "schedulingWhichWeek": "أي أسبوع",
   "@schedulingWhichWeek": {
     "description": "scheduling.whichWeek"
@@ -10219,13 +11029,65 @@
   "@schedulingWholeDay": {
     "description": "scheduling.wholeDay"
   },
+  "schedulingZoneAden": "عدن",
+  "@schedulingZoneAden": {
+    "description": "scheduling.zoneAden"
+  },
+  "schedulingZoneAlgiers": "الجزائر",
+  "@schedulingZoneAlgiers": {
+    "description": "scheduling.zoneAlgiers"
+  },
   "schedulingZoneAmman": "عمّان",
   "@schedulingZoneAmman": {
     "description": "scheduling.zoneAmman"
   },
+  "schedulingZoneAmsterdam": "أمستردام",
+  "@schedulingZoneAmsterdam": {
+    "description": "scheduling.zoneAmsterdam"
+  },
+  "schedulingZoneAskAction": "تغيير المنطقة",
+  "@schedulingZoneAskAction": {
+    "description": "scheduling.zoneAskAction"
+  },
+  "schedulingZoneAskDiff": "{count, plural, zero {لا مواعيد قادمة يتغيّر عرض ساعتها.} one {موعد قادم يتغيّر عرض ساعته ولا تتغيّر لحظته.} two {موعدان قادمان يتغيّر عرض ساعتهما ولا تتغيّر لحظتهما.} few {{count} مواعيد قادمة يتغيّر عرض ساعتها ولا تتغيّر لحظتها.} many {{count} موعدًا قادمًا يتغيّر عرض ساعتها ولا تتغيّر لحظتها.} other {{count} موعد قادم يتغيّر عرض ساعتها ولا تتغيّر لحظتها.}} {outside, plural, zero {لا يصير أي منها خارج أوقات العمل.} one {موعد منها يصير خارج أوقات العمل ويظهر في «تحتاج نقلاً».} two {موعدان منها يصيران خارج أوقات العمل ويظهران في «تحتاج نقلاً».} few {{outside} منها تصير خارج أوقات العمل وتظهر في «تحتاج نقلاً».} many {{outside} منها تصير خارج أوقات العمل وتظهر في «تحتاج نقلاً».} other {{outside} منها تصير خارج أوقات العمل وتظهر في «تحتاج نقلاً».}} أبلغ المرضى إن لزم.",
+  "@schedulingZoneAskDiff": {
+    "description": "scheduling.zoneAskDiff",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "outside": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingZoneAskSame": "لا تتغيّر ساعة أي موعد اليوم. يُسجَّل التغيير في سجل التدقيق.",
+  "@schedulingZoneAskSame": {
+    "description": "scheduling.zoneAskSame"
+  },
+  "schedulingZoneAskTitle": "تغيير منطقة {branch} إلى {city}؟",
+  "@schedulingZoneAskTitle": {
+    "description": "scheduling.zoneAskTitle",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingZoneAthens": "أثينا",
+  "@schedulingZoneAthens": {
+    "description": "scheduling.zoneAthens"
+  },
   "schedulingZoneBaghdad": "بغداد",
   "@schedulingZoneBaghdad": {
     "description": "scheduling.zoneBaghdad"
+  },
+  "schedulingZoneBahrain": "البحرين",
+  "@schedulingZoneBahrain": {
+    "description": "scheduling.zoneBahrain"
   },
   "schedulingZoneBeirut": "بيروت",
   "@schedulingZoneBeirut": {
@@ -10235,20 +11097,242 @@
   "@schedulingZoneBerlin": {
     "description": "scheduling.zoneBerlin"
   },
+  "schedulingZoneBrussels": "بروكسل",
+  "@schedulingZoneBrussels": {
+    "description": "scheduling.zoneBrussels"
+  },
+  "schedulingZoneCairo": "القاهرة",
+  "@schedulingZoneCairo": {
+    "description": "scheduling.zoneCairo"
+  },
+  "schedulingZoneCasablanca": "الدار البيضاء",
+  "@schedulingZoneCasablanca": {
+    "description": "scheduling.zoneCasablanca"
+  },
+  "schedulingZoneChicago": "شيكاغو",
+  "@schedulingZoneChicago": {
+    "description": "scheduling.zoneChicago"
+  },
+  "schedulingZoneCopenhagen": "كوبنهاغن",
+  "@schedulingZoneCopenhagen": {
+    "description": "scheduling.zoneCopenhagen"
+  },
   "schedulingZoneDamascus": "دمشق",
   "@schedulingZoneDamascus": {
     "description": "scheduling.zoneDamascus"
+  },
+  "schedulingZoneDiffText": "المواعيد المحجوزة تبقى في لحظتها، فيتغيّر عرض ساعة {count, plural, zero {لا مواعيد قادمة} one {موعد قادم} two {موعدين قادمين} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}}. أوقات العمل الأسبوعية تبقى بالساعة نفسها، فيصير بعض المحجوز خارجها ويظهر في «تحتاج نقلاً».",
+  "@schedulingZoneDiffText": {
+    "description": "scheduling.zoneDiffText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "schedulingZoneDiffTitle": "{city} تختلف عن {old} في الساعة",
+  "@schedulingZoneDiffTitle": {
+    "description": "scheduling.zoneDiffTitle",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
   },
   "schedulingZoneDubai": "دبي",
   "@schedulingZoneDubai": {
     "description": "scheduling.zoneDubai"
   },
+  "schedulingZoneField": "المنطقة الزمنية",
+  "@schedulingZoneField": {
+    "description": "scheduling.zoneField"
+  },
+  "schedulingZoneFoot": "تغيير المنطقة يُسجَّل في سجل التدقيق",
+  "@schedulingZoneFoot": {
+    "description": "scheduling.zoneFoot"
+  },
+  "schedulingZoneGaza": "غزة",
+  "@schedulingZoneGaza": {
+    "description": "scheduling.zoneGaza"
+  },
+  "schedulingZoneHint": "دمشق افتراضيًا. تُعرض بها كل ساعات هذا الفرع، وبها تُفهم أوقات العمل الأسبوعية",
+  "@schedulingZoneHint": {
+    "description": "scheduling.zoneHint"
+  },
   "schedulingZoneIstanbul": "إسطنبول",
   "@schedulingZoneIstanbul": {
     "description": "scheduling.zoneIstanbul"
   },
+  "schedulingZoneJerusalem": "القدس",
+  "@schedulingZoneJerusalem": {
+    "description": "scheduling.zoneJerusalem"
+  },
+  "schedulingZoneKarachi": "كراتشي",
+  "@schedulingZoneKarachi": {
+    "description": "scheduling.zoneKarachi"
+  },
+  "schedulingZoneKhartoum": "الخرطوم",
+  "@schedulingZoneKhartoum": {
+    "description": "scheduling.zoneKhartoum"
+  },
+  "schedulingZoneKolkata": "كلكتا",
+  "@schedulingZoneKolkata": {
+    "description": "scheduling.zoneKolkata"
+  },
+  "schedulingZoneKuwait": "الكويت",
+  "@schedulingZoneKuwait": {
+    "description": "scheduling.zoneKuwait"
+  },
+  "schedulingZoneKyiv": "كييف",
+  "@schedulingZoneKyiv": {
+    "description": "scheduling.zoneKyiv"
+  },
+  "schedulingZoneLondon": "لندن",
+  "@schedulingZoneLondon": {
+    "description": "scheduling.zoneLondon"
+  },
+  "schedulingZoneLosAngeles": "لوس أنجلوس",
+  "@schedulingZoneLosAngeles": {
+    "description": "scheduling.zoneLosAngeles"
+  },
+  "schedulingZoneMoscow": "موسكو",
+  "@schedulingZoneMoscow": {
+    "description": "scheduling.zoneMoscow"
+  },
+  "schedulingZoneMuscat": "مسقط",
+  "@schedulingZoneMuscat": {
+    "description": "scheduling.zoneMuscat"
+  },
+  "schedulingZoneNewYork": "نيويورك",
+  "@schedulingZoneNewYork": {
+    "description": "scheduling.zoneNewYork"
+  },
+  "schedulingZoneNicosia": "نيقوسيا",
+  "@schedulingZoneNicosia": {
+    "description": "scheduling.zoneNicosia"
+  },
+  "schedulingZoneNone": "لا منطقة بهذا الاسم",
+  "@schedulingZoneNone": {
+    "description": "scheduling.zoneNone"
+  },
+  "schedulingZoneNow": "الساعة الآن",
+  "@schedulingZoneNow": {
+    "description": "scheduling.zoneNow"
+  },
+  "schedulingZoneNowBranch": "الساعة الآن في الفرع",
+  "@schedulingZoneNowBranch": {
+    "description": "scheduling.zoneNowBranch"
+  },
+  "schedulingZoneOslo": "أوسلو",
+  "@schedulingZoneOslo": {
+    "description": "scheduling.zoneOslo"
+  },
+  "schedulingZoneParis": "باريس",
+  "@schedulingZoneParis": {
+    "description": "scheduling.zoneParis"
+  },
+  "schedulingZoneQatar": "الدوحة",
+  "@schedulingZoneQatar": {
+    "description": "scheduling.zoneQatar"
+  },
   "schedulingZoneRiyadh": "الرياض",
   "@schedulingZoneRiyadh": {
     "description": "scheduling.zoneRiyadh"
+  },
+  "schedulingZoneSameText": "{city} و{old} على الفرق نفسه عن التوقيت العالمي الآن وخلال سنة، فلا تتغيّر ساعة أي موعد. الفرق يظهر فقط إن غيّرت إحداهما توقيتها لاحقًا.",
+  "@schedulingZoneSameText": {
+    "description": "scheduling.zoneSameText",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingZoneSaoPaulo": "ساو باولو",
+  "@schedulingZoneSaoPaulo": {
+    "description": "scheduling.zoneSaoPaulo"
+  },
+  "schedulingZoneSavedText": "تتبع الشاشات منطقة الفرع وحدها. يُسجَّل التغيير في سجل التدقيق.",
+  "@schedulingZoneSavedText": {
+    "description": "scheduling.zoneSavedText"
+  },
+  "schedulingZoneSavedTitle": "صارت منطقة {branch} الزمنية: {zone}",
+  "@schedulingZoneSavedTitle": {
+    "description": "scheduling.zoneSavedTitle",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingZoneSearch": "ابحث باسم مدينة",
+  "@schedulingZoneSearch": {
+    "description": "scheduling.zoneSearch"
+  },
+  "schedulingZoneShanghai": "شنغهاي",
+  "@schedulingZoneShanghai": {
+    "description": "scheduling.zoneShanghai"
+  },
+  "schedulingZoneShown": "المعروض في الشاشات",
+  "@schedulingZoneShown": {
+    "description": "scheduling.zoneShown"
+  },
+  "schedulingZoneShownValue": "بتوقيت {city}",
+  "@schedulingZoneShownValue": {
+    "description": "scheduling.zoneShownValue",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulingZoneStockholm": "ستوكهولم",
+  "@schedulingZoneStockholm": {
+    "description": "scheduling.zoneStockholm"
+  },
+  "schedulingZoneSydney": "سيدني",
+  "@schedulingZoneSydney": {
+    "description": "scheduling.zoneSydney"
+  },
+  "schedulingZoneTehran": "طهران",
+  "@schedulingZoneTehran": {
+    "description": "scheduling.zoneTehran"
+  },
+  "schedulingZoneTokyo": "طوكيو",
+  "@schedulingZoneTokyo": {
+    "description": "scheduling.zoneTokyo"
+  },
+  "schedulingZoneToronto": "تورونتو",
+  "@schedulingZoneToronto": {
+    "description": "scheduling.zoneToronto"
+  },
+  "schedulingZoneTripoli": "طرابلس",
+  "@schedulingZoneTripoli": {
+    "description": "scheduling.zoneTripoli"
+  },
+  "schedulingZoneTunis": "تونس",
+  "@schedulingZoneTunis": {
+    "description": "scheduling.zoneTunis"
+  },
+  "schedulingZoneUnknown": "هذه المنطقة غير معروفة. اختر منطقة من القائمة.",
+  "@schedulingZoneUnknown": {
+    "description": "scheduling.zoneUnknown"
+  },
+  "schedulingZoneUtc": "التوقيت العالمي",
+  "@schedulingZoneUtc": {
+    "description": "scheduling.zoneUtc"
+  },
+  "schedulingZoneVienna": "فيينا",
+  "@schedulingZoneVienna": {
+    "description": "scheduling.zoneVienna"
   }
 }

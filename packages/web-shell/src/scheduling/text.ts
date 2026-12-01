@@ -11,21 +11,7 @@ export function useSchedulingText(): SchedulingText {
 }
 
 /** The zone as a city the clinic knows («دمشق»); any other zone by its own name. */
-const ZONE_CITY: Record<string, SchedulingKey> = {
-  'Asia/Damascus': 'zoneDamascus',
-  'Europe/Istanbul': 'zoneIstanbul',
-  'Asia/Amman': 'zoneAmman',
-  'Asia/Baghdad': 'zoneBaghdad',
-  'Asia/Riyadh': 'zoneRiyadh',
-  'Asia/Beirut': 'zoneBeirut',
-  'Asia/Dubai': 'zoneDubai',
-  'Europe/Berlin': 'zoneBerlin',
-};
-
-export function zoneCity(text: SchedulingText, timeZone: string): string {
-  const key = ZONE_CITY[timeZone];
-  return key ? text(key) : (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
-}
+export { zoneCity } from './zones.ts';
 
 export const LEAVE_REASON_WORD = {
   travel: 'reasonTravel',
