@@ -1,6 +1,6 @@
 # A-04-08 UI code 3, settings: hours, exceptions, types, rooms and the branch time zone
 
-Status: Planned (plan refined and approved by the owner 2026-12-01) · Tier: T1 · Branch: `feat/A-04-08-ui-scheduling-settings`
+Status: Built, in review (part 1 approved at checkpoint 1, 2026-12-01; part 2 built 2026-12-01) · Tier: T1 · Branch: `ccr-fe66ccbc-k8h923` (cloud session; planned as `feat/A-04-08-ui-scheduling-settings`)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) screens «أوقات العمل» / «أوقات عملي», «الإجازات والاستثناءات» / «إجازاتي», «أنواع المواعيد», «الغرف والكراسي» and the branch form's zone; criteria 1–7 and 21–30 as seen on screen · Requirements: SCH-01, SCH-02, SCH-05, SCH-06, SCH-09, PLT-04 · Decisions: ADR-0032, ADR-0040, ADR-0046, ADR-0047, OD-151, OD-153, OD-154, OD-157
 
 After every API slice (A-04-02 to A-04-05, merged) and A-04-06 (merged). It touches settings pages only, so it may run beside A-04-07 in its own worktree: no schema or API contract change; a contract mismatch found here is fixed in the API on its own commit (its own PR if A-04-07 is open on the same file), never worked around in the client. One slice in two parts, above the ~4,000-line budget by the owner's choice (eight A-04 slices kept, OD-157); part 1 ends at a checkpoint the owner checks before part 2 starts.
@@ -57,6 +57,29 @@ Part 1 built (2026-12-01, cloud session, branch `ccr-fe66ccbc-k8h923`): part 0 (
 
 **Checkpoint 1 approved by the owner (2026-12-01):** the hours and exceptions screens accepted as built, with the differences from the drawings below kept as they are (own pages' navigation item, the branch select for a clinic-wide session, the copy-a-day dialog, Eid al-Fitr 10–12 March, the edit-preview route). Part 2 starts in a new session on the same branch.
 
+**Part 2 built (2026-12-01, cloud session, same branch):** «أنواع المواعيد», «الغرف والكراسي» and the branch zone, with their contract check, page tests and two more journeys. The slice is complete; checkpoint 2 is the owner's acceptance on the PR (screenshots below, differences under "Differences from the drawings (part 2)").
+
+## Part 2 as built
+- **Routes:** `/settings/scheduling/types` and `/settings/scheduling/rooms`, tabs «أنواع المواعيد» and «الغرف والكراسي» of `SchedulingFrame` for `scheduling.setup.manage` (support: read). A member with the setup key only is taken from the hours to the types; one without it is taken from the types and rooms to the hours (or their own hours). The navigation's «إعدادات المواعيد» shows for either key. The branch zone is on «الفروع» (cards and the branch dialog).
+- **Files:** `packages/web-shell/src/scheduling/` — `setup-data.ts` (types, rooms, the type form's choices read per branch, each branch's zone from `GET /branches`), `zones.ts` (the short list, every `Intl.supportedValuesOf('timeZone')` zone with Arabic city labels for the region and the diaspora's cities, offsets from the browser's own zone data, the save body); `types/` (page, card with its calendar block, form, draft rules); `rooms/` (page, rows, form, draft and order rules); `branches/zone-field.tsx` and the zone in `branch-card.tsx`, `branch-dialog.tsx`, `branches-page.tsx`. `outcome.ts` gains `existingName` on a refused `name_taken`.
+- **The type form's choices:** the clinic's doctors from `GET /scheduling/doctors` per branch (each once) and the active rooms of every branch from `GET /scheduling/rooms`; a room is named with its branch when the clinic has more than one («غرفة 2 · فرع الشهباء»).
+
+## Contract check (part 2, step 1)
+Every row of `A04Types`, `A04Rooms` and `A04BranchZone` against `packages/contracts/src/{scheduling,needs-moving,branches}.ts`; one test per row in `packages/web-shell/test/a04s-setup-contract.test.ts` (11 rows: route, method and path, the fixture answers parse with the response schema, the bodies the screens send parse with the request schema). **No mismatch**: every field the drawings need is built (`usedCount`, `lastUsedAt`, `futureCount`, `roomBranchIds`, `counts`, `countsByBranch`, `typeNames`, `todayCount`, `movedToNeedsMoving`, `byDoctor`, `byRoom`, `offsetDiffers`, `outsideHoursCount`, the branch's `timeZone` and `updatedAt`). Used as found:
+1. `name_taken` carries `existingName` (A-04-02): the name field quotes the stored name («استشارة جديدة»), not the one typed («استشاره جديده»).
+2. A type's limits preview is asked only when an edit removes a doctor, limits «كل الأطباء» to some, removes a room, or gives rooms to a type that had none; adding never takes a booking out.
+3. The edit of a branch sends `expectedUpdatedAt` whenever the answer carried it (the A-01b form now too); a branch answer without a zone is read as `Asia/Damascus`.
+4. Types and rooms answers carry no zone: the screens take the branch's from `GET /branches` (the owner's route; support reads it), `Asia/Damascus` until it answers.
+
+## Differences from the drawings (part 2)
+- **The add buttons** («نوع جديد», «إضافة») sit above the list under the tabs, as on the part 1 pages, not in the page head.
+- **Starter sets** list the type names the API adds (A-04-02's `starter-sets.ts`), without durations; the drawing's sample names and durations differed from the server's.
+- **The block preview in light and dark** (improvement 34): both are shown on a light page; on a dark page only the dark block, since the tokens have no light scope to nest inside a dark page.
+- **The branch form** stays A-02's centred dialog with the zone added after the phone, not the drawn side drawer with «الفرع» and «الوقت» sections.
+- **The zone list** shows the short list first and then every zone at once (Combobox filters by word start); every zone outside the short list also carries its own city name, so «Tokyo» finds one as «بير» finds Beirut.
+- **The rooms page subtitle** names the branch only for a one-branch clinic; with several the branch select names it.
+- **Four tabs on a phone** scroll sideways (TabList's own overflow).
+
 ## Part 1 as built
 - **Routes:** `/settings/scheduling/hours` and `/settings/scheduling/exceptions` for `schedules.manage` (tabs «أوقات العمل» / «الإجازات والاستثناءات»); `/account/hours` and `/account/leave` for a doctor with `schedules.manage_own` only («أوقات عملي» / «إجازاتي»), each redirecting to the other when the member's keys say so. The navigation gains «إعدادات المواعيد» (or «أوقات عملي»). Types and rooms join the tabs in part 2.
 - **Files:** `packages/web-shell/src/scheduling/` — `data.ts` (reads, keys, `schedulingAccess`), `outcome.ts` (one `send()` for every write: offline before sending or no answer → `offline`, `stale`, `validation_failed` issues, `shift_overlap`), `notices.tsx`, `frame.tsx`, `format.ts`, `text.ts`; `hours/` (page, editor, days, draft rules, save flow, parts); `exceptions/` (page, form, rows, draft rules, holidays, parts). `router-clinic.tsx` and `branches/branch-card.tsx` from part 0.
@@ -80,6 +103,7 @@ Every row of `A04Hours` and `A04Exceptions` against `packages/contracts/src/{sch
 
 ## Locked test changes
 - `a04s-hours.test.tsx` (the server's 400 on a shift and `effective_date`) and `a04s-rules.test.ts` (`problemAt`): the issue paths `shifts.0.end`, `shifts.2.end`, `effectiveFrom` became `body.shifts.0.end`, `body.shifts.2.end`, `body.effectiveFrom`, as the API sends them (`apps/api/src/platform/contract/validation.ts`; confirmed review finding B1). Nothing else changed; the assertions are the same.
+- Part 2, `a04s-rooms.test.tsx` (the first room cannot go up, the last cannot go down): `.disabled` became `aria-disabled="true"`, since RecordList keeps a disabled tool focusable by design (`packages/ui/src/record-list/record-list-row.tsx`, its sheet). Same two buttons, same assertion.
 
 ## Evidence
 - Tests first: `a04s-contract.test.ts`, `a04s-rules.test.ts`, `a04s-hours.test.tsx`, `a04s-exceptions.test.tsx` (commit `4eade12`), run red before the pages were wired (36 page tests failing with «الصفحة غير موجودة»). The draft rules and the data layer had been written before the tests, so the contract and rule tests passed at once; only the page tests were seen red. The journey was written with the pages, not before them, and is not on the locked list.
