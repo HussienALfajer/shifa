@@ -206,7 +206,9 @@ enum ErrorCode {
   @JsonValue('label_taken')
   labelTaken('label_taken'),
   @JsonValue('command_id_taken')
-  commandIdTaken('command_id_taken');
+  commandIdTaken('command_id_taken'),
+  @JsonValue('no_shift_now')
+  noShiftNow('no_shift_now');
 
   const ErrorCode(this.json);
 

@@ -161,6 +161,12 @@ export const TENANT_EVENTS = [
   'queue.no_show_undone',
   'queue.device_registered',
   'queue.device_bound',
+  // A-05-03 (criterion 30): «طارئ» (the reason key), a move by hand (`to`, the anchor's id), a
+  // doctor's or the branch's queue settings saved (ids and keys), a walk-in (ids and numbers)
+  'queue.emergency',
+  'queue.moved',
+  'queue.settings_changed',
+  'queue.walk_in',
 ] as const;
 
 export type AuditEventName =

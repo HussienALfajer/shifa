@@ -1,10 +1,14 @@
 // Public surface of the settings module: other code imports from here, never from its files.
+
+export { branchValues, writeBranchValue } from './branch-values.ts';
 export {
   assertSettingKeysKnown,
   IDLE_MINUTES_KEY,
   InvalidSettingError,
   MY_PATIENTS_ONLY_KEY,
   PRODUCTION_SETTINGS,
+  QUEUE_TICKET_LABEL_KEY,
+  QUEUE_TICKET_WIDTH_KEY,
   SETTING_CATALOGUE,
   SETTING_SCOPES,
   SettingCatalogue,

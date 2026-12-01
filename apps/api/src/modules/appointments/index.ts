@@ -14,12 +14,26 @@ export {
   aheadByAppointment,
   deviceLabels,
   entriesByAppointment,
+  frozenRule,
   noShowCounts,
+  occurrenceItems,
   occurrenceOfAppointment,
+  occurrencesById,
   type QueueEntryRow,
   type QueueOccurrenceRow,
+  queueItemOf,
   type ShiftOccurrence,
 } from './queue-facts.ts';
+export {
+  arrivalPlace,
+  DEFAULT_RULE,
+  NIL_ANCHOR,
+  type Ordered,
+  orderQueue,
+  type QueueItem,
+  ruleAt,
+  type WalkInRule,
+} from './queue-order.ts';
 export {
   type DayRuleInput,
   dayRefusal,
@@ -29,4 +43,9 @@ export {
   type Waiting,
   waitingOrder,
 } from './queue-rules.ts';
-export { type QueueActor, type QueueStatusChange, writeQueueStatus } from './queue-write.ts';
+export {
+  type QueueActor,
+  type QueueStatusChange,
+  writeQueueNote,
+  writeQueueStatus,
+} from './queue-write.ts';

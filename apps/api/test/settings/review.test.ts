@@ -82,6 +82,9 @@ describe('a lock whose value went invalid (N4)', () => {
         { key: IDLE, locked: true, lockedBy: 'organization' },
         // A-03-07: "my patients only", untouched.
         { key: 'patients.my_patients_only', locked: false },
+        // A-05-03: the branch's ticket width and label, untouched.
+        { key: 'queue.ticket_width', locked: false },
+        { key: 'queue.ticket_label', locked: false },
       ],
     });
     // The super admin can still unlock it.

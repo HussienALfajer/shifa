@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
 import { DuplicateCandidate } from './patient-card.ts';
+import { QueueCard } from './queue-card.ts';
 
 /** Every error code the API answers with. Add codes; never rename or reuse one. */
 export const ErrorCode = z
@@ -131,6 +132,8 @@ export const ErrorCode = z
     'device_mismatch',
     'label_taken',
     'command_id_taken',
+    // walk-ins (A-05-03): the doctor's shift is not live now (or ended before saving)
+    'no_shift_now',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -177,6 +180,8 @@ export const ValidationIssueReason = z
     'room_not_of_type',
     // the queue's search of today's patients (A-05-02)
     'too_short',
+    // a queue move's `after` names no waiting patient of the same queue (A-05-03)
+    'move_target',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -297,6 +302,11 @@ export const ErrorBody = z
      * redraws the row; it refetches the card for the rest (no names in an error).
      */
     status: AppointmentStatus.optional(),
+    /**
+     * The occurrence's card now: only with `stale` on a queue write that carried `expectVersion`
+     * (A-05-03), so the screen draws the fresh order at once.
+     */
+    card: QueueCard.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -408,6 +418,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   device_mismatch: 'This device is not the one bound to the session',
   label_taken: 'Another device of the clinic has this name',
   command_id_taken: 'This command id holds another change',
+  no_shift_now: 'The doctor has no shift in progress now',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

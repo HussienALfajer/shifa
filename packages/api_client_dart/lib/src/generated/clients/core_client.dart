@@ -107,11 +107,16 @@ import '../models/patient_state_change_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/queue_branch_settings_result.dart';
 import '../models/queue_command_request.dart';
+import '../models/queue_doctor_setting_result.dart';
+import '../models/queue_emergency_request.dart';
 import '../models/queue_list.dart';
+import '../models/queue_move_request.dart';
 import '../models/queue_move_result.dart';
 import '../models/queue_search_request.dart';
 import '../models/queue_search_result.dart';
+import '../models/queue_settings.dart';
 import '../models/queue_today.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
@@ -163,6 +168,8 @@ import '../models/update_clinic_settings_request.dart';
 import '../models/update_member_request.dart';
 import '../models/update_patient_field_request.dart';
 import '../models/update_patient_request.dart';
+import '../models/update_queue_branch_settings_request.dart';
+import '../models/update_queue_doctor_setting_request.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 
@@ -777,10 +784,45 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Put a waiting patient at the top of the queue as an emergency («طارئ»)
+  @POST('/queue/entries/{appointmentId}/emergency')
+  Future<QueueMoveResult> queueEmergency({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required QueueEmergencyRequest body,
+  });
+
+  /// Move a waiting patient up, down, after the next one or after a chosen patient
+  @POST('/queue/entries/{appointmentId}/move')
+  Future<QueueMoveResult> queueMove({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required QueueMoveRequest body,
+  });
+
   /// Find today’s appointments of a branch by name, last phone digits or file number
   @POST('/queue/search')
   Future<QueueSearchResult> queueSearch({
     @Body() required QueueSearchRequest body,
+  });
+
+  /// The branch’s queue settings: each doctor’s walk-in rule and room, tickets
+  @GET('/queue/settings')
+  Future<QueueSettings> queueSettings({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Save the branch’s ticket width and what tickets and screens name
+  @PATCH('/queue/settings/branch/{branchId}')
+  Future<QueueBranchSettingsResult> queueBranchSettingsUpdate({
+    @Path('branchId') required String branchId,
+    @Body() required UpdateQueueBranchSettingsRequest body,
+  });
+
+  /// Save a doctor’s walk-in rule (from their next occurrence) and default room
+  @PATCH('/queue/settings/doctors/{memberId}')
+  Future<QueueDoctorSettingResult> queueDoctorSettingUpdate({
+    @Path('memberId') required String memberId,
+    @Query('branchId') required String branchId,
+    @Body() required UpdateQueueDoctorSettingRequest body,
   });
 
   /// Today’s queue of each doctor in a branch, with the day summary

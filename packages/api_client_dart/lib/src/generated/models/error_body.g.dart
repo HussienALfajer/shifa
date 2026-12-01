@@ -12,6 +12,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
+  card: json['card'] == null
+      ? null
+      : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -39,6 +42,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'candidates': ?instance.candidates,
+  'card': ?instance.card,
   'code': instance.code,
   'details': ?instance.details,
   'existingName': ?instance.existingName,
@@ -155,6 +159,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.deviceMismatch: 'device_mismatch',
   ErrorCode.labelTaken: 'label_taken',
   ErrorCode.commandIdTaken: 'command_id_taken',
+  ErrorCode.noShiftNow: 'no_shift_now',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

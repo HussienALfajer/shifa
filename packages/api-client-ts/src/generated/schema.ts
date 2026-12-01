@@ -1698,6 +1698,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queue/entries/{appointmentId}/emergency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a waiting patient at the top of the queue as an emergency («طارئ») */
+        post: operations["queueEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queue/entries/{appointmentId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a waiting patient up, down, after the next one or after a chosen patient */
+        post: operations["queueMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queue/search": {
         parameters: {
             query?: never;
@@ -1713,6 +1747,57 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/queue/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The branch’s queue settings: each doctor’s walk-in rule and room, tickets */
+        get: operations["queueSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queue/settings/branch/{branchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save the branch’s ticket width and what tickets and screens name */
+        patch: operations["queueBranchSettingsUpdate"];
+        trace?: never;
+    };
+    "/queue/settings/doctors/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save a doctor’s walk-in rule (from their next occurrence) and default room */
+        patch: operations["queueDoctorSettingUpdate"];
         trace?: never;
     };
     "/queue/today": {
@@ -3093,6 +3178,7 @@ export interface components {
         };
         ErrorBody: {
             candidates?: components["schemas"]["DuplicateCandidate"][];
+            card?: components["schemas"]["QueueCard"];
             code: components["schemas"]["ErrorCode"];
             details?: components["schemas"]["ValidationIssue"][];
             existingName?: string;
@@ -3112,7 +3198,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "label_taken" | "command_id_taken";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "label_taken" | "command_id_taken" | "no_shift_now";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -3881,6 +3967,15 @@ export interface components {
         PreviewAppointmentType: {
             name: string;
         };
+        QueueBranchSettings: {
+            ticketLabel: components["schemas"]["QueueTicketLabel"];
+            ticketWidth: components["schemas"]["QueueTicketWidth"];
+        };
+        QueueBranchSettingsResult: {
+            branch: components["schemas"]["QueueBranchSettings"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
         QueueCard: {
             /** Format: date-time */
             autoNoShowAt: string;
@@ -3937,6 +4032,32 @@ export interface components {
             memberId: string;
             name: string;
         };
+        QueueDoctorSetting: {
+            defaultRoomId: string | null;
+            /** Format: uuid */
+            memberId: string;
+            modesSummary: components["schemas"]["QueueModesSummary"];
+            n: number;
+            name: string;
+            pending: components["schemas"]["QueuePendingRule"] | null;
+            walkInRule: components["schemas"]["QueueWalkInRule"];
+        };
+        QueueDoctorSettingResult: {
+            /** Format: date-time */
+            appliesFrom: string;
+            doctor: components["schemas"]["QueueDoctorSetting"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        QueueEmergencyRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: uuid */
+            deviceId?: string;
+            /** Format: date-time */
+            deviceTime: string;
+            reason: components["schemas"]["EmergencyReason"];
+        };
         QueueEntry: {
             ahead: number | null;
             /** Format: uuid */
@@ -3986,10 +4107,28 @@ export interface components {
         };
         /** @enum {string} */
         QueueMark: "emergency" | "walk_in" | "late_arrival" | "over_capacity" | "passed_number" | "manual_order";
+        QueueModesSummary: {
+            modes: components["schemas"]["ShiftMode"][];
+            weekdays: number[];
+        };
+        QueueMoveRequest: {
+            /** Format: uuid */
+            appointmentId?: string;
+            /** Format: uuid */
+            commandId: string;
+            /** Format: uuid */
+            deviceId?: string;
+            /** Format: date-time */
+            deviceTime: string;
+            expectVersion: number;
+            to: components["schemas"]["QueueMoveTo"];
+        };
         QueueMoveResult: {
             card: components["schemas"]["QueueCard"];
             entry: components["schemas"]["QueueEntry"];
         };
+        /** @enum {string} */
+        QueueMoveTo: "up" | "down" | "skip" | "after";
         QueueNextOccurrence: {
             bookedCount: number;
             /** Format: date-time */
@@ -4018,6 +4157,12 @@ export interface components {
             /** Format: date-time */
             start: string;
             taken: number;
+        };
+        QueuePendingRule: {
+            /** Format: date-time */
+            appliesFrom: string;
+            n: number;
+            walkInRule: components["schemas"]["QueueWalkInRule"];
         };
         QueueRoom: {
             /** Format: uuid */
@@ -4077,6 +4222,17 @@ export interface components {
         QueueSearchResult: {
             items: components["schemas"]["QueueSearchItem"][];
         };
+        QueueSettings: {
+            branch: components["schemas"]["QueueBranchSettings"];
+            doctors: components["schemas"]["QueueDoctorSetting"][];
+            rooms: components["schemas"]["QueueSettingsRoom"][];
+            updatedAt: string | null;
+        };
+        QueueSettingsRoom: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         QueueSummary: {
             avgWaitMinutes: number | null;
             done: number;
@@ -4084,6 +4240,10 @@ export interface components {
             noShow: number;
             waiting: number;
         };
+        /** @enum {string} */
+        QueueTicketLabel: "doctor_and_room" | "room";
+        /** @enum {string} */
+        QueueTicketWidth: "58" | "80";
         QueueToday: {
             cards: components["schemas"]["QueueCard"][];
             date: string;
@@ -4094,6 +4254,8 @@ export interface components {
             summary: components["schemas"]["QueueSummary"];
             timeZone: string;
         };
+        /** @enum {string} */
+        QueueWalkInRule: "every_n" | "arrival";
         RecentPatient: {
             birthDate: string;
             birthDateEstimated: boolean;
@@ -4582,6 +4744,17 @@ export interface components {
             sex?: components["schemas"]["Sex"];
             treatingDoctorIds?: string[];
         };
+        UpdateQueueBranchSettingsRequest: {
+            expectedUpdatedAt: string | null;
+            ticketLabel: components["schemas"]["QueueTicketLabel"];
+            ticketWidth: components["schemas"]["QueueTicketWidth"];
+        };
+        UpdateQueueDoctorSettingRequest: {
+            defaultRoomId: string | null;
+            expectedUpdatedAt: string | null;
+            n: number;
+            walkInRule: components["schemas"]["QueueWalkInRule"];
+        };
         UpdateRoomRequest: {
             /** Format: date-time */
             expectedUpdatedAt: string;
@@ -4624,7 +4797,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target";
         /** @description A wall-clock time `HH:mm` of the branch’s zone. */
         WallTime: string;
         WeeklyShift: {
@@ -10858,6 +11031,148 @@ export interface operations {
             };
         };
     };
+    queueEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueueEmergencyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueMoveResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueueMoveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueMoveResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     queueSearch: {
         parameters: {
             query?: never;
@@ -10909,6 +11224,208 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueSettings: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueSettings"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueBranchSettingsUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQueueBranchSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueBranchSettingsResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueDoctorSettingUpdate: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQueueDoctorSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueDoctorSettingResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

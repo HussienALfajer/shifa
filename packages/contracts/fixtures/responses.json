@@ -2658,6 +2658,62 @@
       }
     },
     {
+      "name": "error no_shift_now",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_shift_now", "message": "The doctor has no shift in progress now" }
+      }
+    },
+    {
+      "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
+      "schema": "QueueSettings",
+      "body": {
+        "doctors": [
+          {
+            "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+            "name": "د. سامر",
+            "modesSummary": { "modes": ["slot", "queue"], "weekdays": [0, 1, 2, 3, 4, 6] },
+            "walkInRule": "every_n",
+            "n": 2,
+            "defaultRoomId": "7f8091a2-b3c4-4d5e-8f60-718293a4b5c6",
+            "pending": {
+              "walkInRule": "arrival",
+              "n": 2,
+              "appliesFrom": "2026-12-09T14:00:00.000Z"
+            }
+          }
+        ],
+        "rooms": [{ "id": "7f8091a2-b3c4-4d5e-8f60-718293a4b5c6", "name": "غرفة 1" }],
+        "branch": { "ticketWidth": "80", "ticketLabel": "doctor_and_room" },
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
+      "name": "a doctor's walk-in rule saved during a live shift",
+      "schema": "QueueDoctorSettingResult",
+      "body": {
+        "doctor": {
+          "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+          "name": "د. سامر",
+          "modesSummary": { "modes": ["slot"], "weekdays": [0, 1, 2] },
+          "walkInRule": "every_n",
+          "n": 2,
+          "defaultRoomId": null,
+          "pending": { "walkInRule": "every_n", "n": 3, "appliesFrom": "2026-12-09T14:00:00.000Z" }
+        },
+        "appliesFrom": "2026-12-09T14:00:00.000Z",
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
+      "name": "the branch's ticket width and label saved",
+      "schema": "QueueBranchSettingsResult",
+      "body": {
+        "branch": { "ticketWidth": "58", "ticketLabel": "room" },
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
       "name": "today's queues of a branch, one doctor live with a late arrival waiting",
       "schema": "QueueToday",
       "body": {

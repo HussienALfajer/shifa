@@ -3,7 +3,13 @@
 // the permission, entitlement and flag catalogues. The database only holds values. Checked when the
 // catalogue is built (a malformed or doubled key, an unknown scope, a default the schema refuses)
 // and at start-up against the stored platform values (main.ts). Later specs add their keys here.
-import { IdleMinutes, type SettingSource, type SettingValue } from '@shifa/contracts';
+import {
+  IdleMinutes,
+  QueueTicketLabel,
+  QueueTicketWidth,
+  type SettingSource,
+  type SettingValue,
+} from '@shifa/contracts';
 import { z } from 'zod';
 
 /** Every scope a value can come from, nearest last (PLT-22). */
@@ -43,6 +49,12 @@ export const IDLE_MINUTES_KEY = 'session.idle_minutes';
  */
 export const MY_PATIENTS_ONLY_KEY = 'patients.my_patients_only';
 
+/** A branch's ticket width in millimetres (spec A-05 criterion 29; slice A-05-03). */
+export const QUEUE_TICKET_WIDTH_KEY = 'queue.ticket_width';
+
+/** What a branch's tickets and screens name: the doctor and the room, or the room only. */
+export const QUEUE_TICKET_LABEL_KEY = 'queue.ticket_label';
+
 export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
   {
     key: IDLE_MINUTES_KEY,
@@ -60,6 +72,24 @@ export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
     defaultValue: false,
     overridableBy: ['organization'],
     lockable: true,
+    sensitivity: 'normal',
+  },
+  {
+    key: QUEUE_TICKET_WIDTH_KEY,
+    description: 'the branch’s queue ticket paper width in millimetres (58 or 80)',
+    schema: QueueTicketWidth,
+    defaultValue: '80',
+    overridableBy: ['branch'],
+    lockable: false,
+    sensitivity: 'normal',
+  },
+  {
+    key: QUEUE_TICKET_LABEL_KEY,
+    description: 'what the branch’s tickets and screens name: the doctor and room, or the room',
+    schema: QueueTicketLabel,
+    defaultValue: 'doctor_and_room',
+    overridableBy: ['branch'],
+    lockable: false,
     sensitivity: 'normal',
   },
 ];

@@ -244,6 +244,9 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   queue_occurrence: { kind: 'tenant' },
   queue_entry: { kind: 'tenant' },
   queue_command: { kind: 'tenant', access: 'append-only' },
+  // A-05-03: each doctor × branch's walk-in rule from a date and default room (never deleted: a
+  // newer row takes over)
+  queue_setting: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

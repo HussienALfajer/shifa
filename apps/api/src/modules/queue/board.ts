@@ -8,18 +8,28 @@ import type { QueueCard, QueueEntry, QueueMark, QueueSummary } from '@shifa/cont
 import type { Tx } from '@shifa/db';
 import {
   type AppointmentRow,
-  entriesByAppointment,
+  DEFAULT_RULE,
   noShowCounts,
   noShowDueAt,
+  type Ordered,
+  orderQueue,
   type QueueEntryRow,
-  waitingOrder,
+  queueItemOf,
 } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { typeRefs } from '../scheduling/index.ts';
 import type { Day, DayOccurrence } from './day.ts';
-import { versionsOf } from './queue-store.ts';
+import { occurrenceRules } from './queue-store.ts';
 
 const NOT_ARRIVED_SHOWN = 5;
+
+/** An occurrence's waiting in order, with the marks the order gives. */
+interface Order {
+  ids: string[];
+  late: Set<string>;
+  passed: Set<string>;
+  manual: Set<string>;
+}
 
 export interface Board {
   /** Every appointment of the day as an entry, by id. */
@@ -58,8 +68,7 @@ function shownOccurrence(
 }
 
 export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
-  const ids = day.rows.map((r) => r.id);
-  const queueEntries = await entriesByAppointment(tx, ids);
+  const queueEntries = day.entries;
   const charts = await queueCharts(
     tx,
     day.rows.map((r) => r.patientId),
@@ -78,26 +87,21 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
     const q = day.queueOf.get(r.id) ?? '';
     byQueue.set(q, [...(byQueue.get(q) ?? []), r]);
   }
-  const versions = await versionsOf(
-    tx,
-    occurrences.map((o) => o.queueId),
-  );
+  const rules = await occurrenceRules(tx, day.branchId, occurrences);
+  const versions = new Map([...rules].map(([id, r]) => [id, r.version]));
 
   const entries = new Map<string, QueueEntry>();
-  const order = new Map<string, { ids: string[]; late: Set<string> }>();
+  const order = new Map<string, Order>();
   for (const [queueId, rows] of byQueue) {
-    const waiting = rows.filter((r) => r.status === 'waiting');
-    const ordered = waitingOrder(
-      waiting.map((r) => ({
-        id: r.id,
-        ticketNumber: ticketOf(r, queueEntries.get(r.id)),
-        slotStart: r.queueNumber === null ? r.startsAt : null,
-        arrivedAt: queueEntries.get(r.id)?.arrivedAt ?? r.startsAt,
-      })),
-    );
+    const items = rows.flatMap((r) => queueItemOf(r, queueEntries.get(r.id)) ?? []);
+    const ordered = orderQueue(items, rules.get(queueId)?.rule ?? DEFAULT_RULE);
+    const marked = (pick: (e: Ordered) => boolean) =>
+      new Set(ordered.filter(pick).map((e) => e.id));
     order.set(queueId, {
       ids: ordered.map((e) => e.id),
-      late: new Set(ordered.filter((e) => e.late).map((e) => e.id)),
+      late: marked((e) => e.late),
+      passed: marked((e) => e.passedNumber),
+      manual: marked((e) => e.manualOrder),
     });
   }
   const occurrenceOf = new Map(occurrences.map((o) => [o.queueId, o]));
@@ -115,6 +119,8 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
     if (entry?.emergencyReason) marks.push('emergency');
     if (r.source === 'walk_in') marks.push('walk_in');
     if (place?.late.has(r.id)) marks.push('late_arrival');
+    if (place?.passed.has(r.id)) marks.push('passed_number');
+    if (place?.manual.has(r.id)) marks.push('manual_order');
     if (
       r.queueNumber !== null &&
       (r.overbooked || (capacity !== null && r.queueNumber > capacity))

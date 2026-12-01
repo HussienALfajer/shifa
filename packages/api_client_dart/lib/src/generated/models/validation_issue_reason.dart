@@ -29,7 +29,9 @@ enum ValidationIssueReason {
   @JsonValue('room_not_of_type')
   roomNotOfType('room_not_of_type'),
   @JsonValue('too_short')
-  tooShort('too_short');
+  tooShort('too_short'),
+  @JsonValue('move_target')
+  moveTarget('move_target');
 
   const ValidationIssueReason(this.json);
 

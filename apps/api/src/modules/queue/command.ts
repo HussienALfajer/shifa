@@ -1,0 +1,81 @@
+// The steps every queue write on an appointment shares (spec A-05 criteria 2, 23, 27; slices
+// A-05-02 and A-05-03): lock the appointment, check the member's reach (403/404) and the session's
+// device (403 `device_mismatch`), find the occurrence it acts in (the one its entry holds once it
+// arrived: A-05-02 review N2), keep the command id (a repeat of the same move answers the state
+// now; another move under it 409 `command_id_taken`); and the answer, the entry and its card as
+// the member reads them now.
+import { NotFoundException } from '@nestjs/common';
+import type { QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
+import type { Clock } from '../../platform/clock.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { type AppointmentRow, lockAppointment, type QueueActor } from '../appointments/index.ts';
+import { todayIn } from '../scheduling/index.ts';
+import { assertManage, type Reach, type Who } from './access.ts';
+import { buildBoard } from './board.ts';
+import { branchZone, type DayOccurrence, loadDay, occurrenceOfRow } from './day.ts';
+import { type Claim, type CommandKind, claimCommand, sessionDevice } from './queue-store.ts';
+
+export interface Opened {
+  row: AppointmentRow;
+  reach: Reach;
+  actor: QueueActor;
+  zone: string;
+  /** Today in the branch's zone. */
+  today: string;
+  occurrence: DayOccurrence;
+  /** `new`: the move is to be made; `replay`: answer the state only. */
+  claim: Exclude<Claim, 'taken'>;
+}
+
+export async function openCommand(
+  tx: Tx,
+  who: Who,
+  clock: Clock,
+  id: string,
+  body: QueueCommandRequest,
+  kind: CommandKind,
+  requestId: string,
+): Promise<Opened> {
+  const row = await lockAppointment(tx, id);
+  if (!row) throw new NotFoundException();
+  const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
+  const device = await sessionDevice(tx, who.principal.sessionId);
+  if (body.deviceId !== undefined && body.deviceId !== device?.id) {
+    throw new ApiError(403, 'device_mismatch');
+  }
+  const actor: QueueActor = {
+    tenantId: who.scope.tenantId,
+    userId: who.scope.userId,
+    deviceId: device?.id ?? null,
+    deviceTime: new Date(body.deviceTime),
+    requestId,
+    at: clock.now(),
+  };
+  const zone = await branchZone(tx, row.branchId);
+  const occurrence = await occurrenceOfRow(tx, who.scope.tenantId, row, zone);
+  const claim = await claimCommand(tx, actor, body.commandId, kind, row.id);
+  if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
+  return { row, reach, actor, zone, today: todayIn(zone, clock), occurrence, claim };
+}
+
+/**
+ * The entry and its occurrence's card as the member reads them now: within their reach ("my
+ * patients only" applies; A-05-02 review M1), on the occurrence's own day (a replay after
+ * midnight answers too; review B3).
+ */
+export async function answerOf(
+  tx: Tx,
+  tenantId: string,
+  reach: Reach,
+  row: AppointmentRow,
+  o: DayOccurrence,
+  now: Date,
+): Promise<QueueMoveResult> {
+  const day = await loadDay(tx, tenantId, row.branchId, reach, now, row.memberId, o.date);
+  const board = await buildBoard(tx, day);
+  const entry = board.entries.get(row.id);
+  const card = board.cards.get(o.queueId);
+  if (!entry || !card) throw new Error('queue answer not built');
+  return { entry, card };
+}

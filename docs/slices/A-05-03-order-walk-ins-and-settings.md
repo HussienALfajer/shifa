@@ -60,7 +60,20 @@ Names: settings are `GET /queue/settings` with two PATCH routes (`/queue/setting
 - A-05-04 reads `default_room_id` for the room fallback (`room.source: default`) and fills `expectedAt` and `delayMinutes` in the walk-in options.
 
 ## Stopped at
-Not started.
+Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_settings` (expand) and `20261201201611_a05_order_settings_policies`, `orderQueue()`, «طارئ», moves, settings, N2. Next: part 2 (walk-ins).
+
+## Built differently from the plan
+- **Branch:** the cloud session must push to `claude/trusting-einstein-b6a1p8`; the work lives there instead of `feat/A-05-03-order-walk-ins-and-settings`.
+- **The card in 409 `stale`:** `ErrorBody.card` (a `QueueCard`) carries the fresh card. The card's schemas moved from `queue.ts` to `queue-card.ts`, and `ShiftMode` to `shift-mode.ts` (re-exported from `schedules.ts`), so `errors.ts` imports them without a cycle. Names and ids are unchanged.
+- **The pure order** lives in `appointments/queue-order.ts` (beside `queue-rules.ts`, which keeps `waitingOrder()` for A-05-02's unit test); every reader (board, search, list, detail's `ahead`) uses `orderQueue()`.
+- **Emergency time:** `queue_entry.emergency_at` was added beside `emergency_reason`, so emergencies are ordered by their time. The `emergency_at` and `manual_at` stamps are strictly increasing within an occurrence, so two moves in the same millisecond keep their order.
+- **A passed queue number** is fixed at arrival in `placed_after` (like a walk-in's place) when a higher number of the occurrence is already in the room or done; the mark `passed_number` is a booked entry with `placed_after`.
+- **Who saved, with `stale`:** a settings save answers `updatedByName: null`.
+- **`updatedAt` of the settings** is the branch's last save of a doctor row or a ticket key; every save moves it on by at least 1 ms.
+- **A role held in another branch only** answers 403 `branch_not_held` for «طارئ» and moves, as A-05-02's writes do (the queue contract's access rule), not 404 as the plan's test list said.
+
+## Locked test changes
+- `apps/api/test/queue/emergency-move.test.ts` (fixture, OD-148): a support grant is opened by the database's time and checked against the test clock, which runs hours ahead, so the grant failed with 500 once the clock had moved. The support session's two writes now run in `beforeAll` before the clock moves; the test still asserts 403 for both. No assertion was loosened.
 
 ## Evidence
 - `verify` (full): —

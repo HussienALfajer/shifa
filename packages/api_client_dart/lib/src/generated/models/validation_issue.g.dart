@@ -51,4 +51,5 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.notOffered: 'not_offered',
   ValidationIssueReason.roomNotOfType: 'room_not_of_type',
   ValidationIssueReason.tooShort: 'too_short',
+  ValidationIssueReason.moveTarget: 'move_target',
 };

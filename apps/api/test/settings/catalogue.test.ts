@@ -31,7 +31,16 @@ describe('setting catalogue', () => {
       'session.idle_minutes',
       // A-03-07 (spec A-03 criterion 11): boolean, default off, organization, lockable.
       'patients.my_patients_only',
+      // A-05-03 (spec A-05 criterion 29): the branch's ticket width and label, not lockable.
+      'queue.ticket_width',
+      'queue.ticket_label',
     ]);
+    expect(catalogue.get('queue.ticket_width')).toMatchObject({
+      defaultValue: '80',
+      overridableBy: ['branch'],
+      lockable: false,
+    });
+    expect(catalogue.choices('queue.ticket_label')).toEqual(['doctor_and_room', 'room']);
     expect(catalogue.get('patients.my_patients_only')).toMatchObject({
       defaultValue: false,
       overridableBy: ['organization'],

@@ -4,11 +4,12 @@
 // how many wait before each waiting patient, the labels of devices, and the shift occurrence of an
 // appointment. The queue module writes the rows (queue/queue-store.ts); these are reads only, in
 // the caller's transaction (RLS).
+import type { AppointmentStatus } from '@shifa/contracts';
 import { appointment, memberDevice, queueEntry, queueOccurrence, type Tx } from '@shifa/db';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { shiftsOf, wallClockOf } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
-import { waitingOrder } from './queue-rules.ts';
+import { DEFAULT_RULE, orderQueue, type QueueItem, type WalkInRule } from './queue-order.ts';
 
 export type QueueEntryRow = typeof queueEntry.$inferSelect;
 export type QueueOccurrenceRow = typeof queueOccurrence.$inferSelect;
@@ -50,22 +51,49 @@ export async function occurrencesById(
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-/** For each waiting appointment of these queues, how many wait before it (criterion 5 order). */
-export async function aheadByAppointment(
+/** What an appointment's place in the order is made of. */
+export type ItemSource = Pick<
+  AppointmentRow,
+  'id' | 'status' | 'queueNumber' | 'startsAt' | 'source'
+>;
+
+/**
+ * An appointment as an item of its occurrence's order (A-05-03), or null before it arrived: a
+ * walk-in holds no slot (OD-174), a queue booking its number.
+ */
+export function queueItemOf(row: ItemSource, entry: QueueEntryRow | undefined): QueueItem | null {
+  if (!entry?.arrivedAt) return null;
+  const walkIn = row.source === 'walk_in';
+  return {
+    id: row.id,
+    waiting: row.status === 'waiting',
+    ticketNumber: row.queueNumber ?? entry.ticketNumber,
+    slotStart: row.queueNumber === null && !walkIn ? row.startsAt : null,
+    arrivedAt: entry.arrivedAt,
+    walkIn,
+    emergencyAt: entry.emergencyAt,
+    placedAfter: entry.placedAfter,
+    manualAfter: entry.manualAfter,
+    manualAt: entry.manualAt,
+  };
+}
+
+/** The rule an occurrence row froze, or the default before one was frozen. */
+export function frozenRule(row: QueueOccurrenceRow | undefined): WalkInRule {
+  return row?.walkInRule && row.walkInN !== null
+    ? { rule: row.walkInRule, n: row.walkInN }
+    : DEFAULT_RULE;
+}
+
+/** Each arrived appointment of these occurrences as an order item, with its status, by queue. */
+export async function occurrenceItems(
   tx: Tx,
   queueIds: readonly string[],
-): Promise<Map<string, number>> {
+): Promise<Map<string, { item: QueueItem; status: AppointmentStatus }[]>> {
   const ids = [...new Set(queueIds)];
   if (ids.length === 0) return new Map();
   const rows = await tx
-    .select({
-      id: queueEntry.appointmentId,
-      queueId: queueEntry.queueId,
-      ticketNumber: queueEntry.ticketNumber,
-      arrivedAt: queueEntry.arrivedAt,
-      startsAt: appointment.startsAt,
-      queueNumber: appointment.queueNumber,
-    })
+    .select({ entry: queueEntry, row: appointment })
     .from(queueEntry)
     .innerJoin(
       appointment,
@@ -74,24 +102,28 @@ export async function aheadByAppointment(
         eq(appointment.id, queueEntry.appointmentId),
       ),
     )
-    .where(
-      and(
-        inArray(queueEntry.queueId, ids),
-        eq(appointment.status, 'waiting'),
-        isNotNull(queueEntry.arrivedAt),
-      ),
-    );
-  const byQueue = new Map<string, typeof rows>();
-  for (const r of rows) byQueue.set(r.queueId, [...(byQueue.get(r.queueId) ?? []), r]);
+    .where(and(inArray(queueEntry.queueId, ids), isNotNull(queueEntry.arrivedAt)));
+  const out = new Map<string, { item: QueueItem; status: AppointmentStatus }[]>();
+  for (const { entry, row } of rows) {
+    const item = queueItemOf(row, entry);
+    if (!item) continue;
+    out.set(entry.queueId, [...(out.get(entry.queueId) ?? []), { item, status: row.status }]);
+  }
+  return out;
+}
+
+/** For each waiting appointment of these queues, how many wait before it (the order, A-05-03). */
+export async function aheadByAppointment(
+  tx: Tx,
+  queueIds: readonly string[],
+): Promise<Map<string, number>> {
+  const items = await occurrenceItems(tx, queueIds);
+  const occurrences = await occurrencesById(tx, [...items.keys()]);
   const ahead = new Map<string, number>();
-  for (const list of byQueue.values()) {
-    const ordered = waitingOrder(
-      list.map((r) => ({
-        id: r.id,
-        ticketNumber: r.ticketNumber,
-        slotStart: r.queueNumber === null ? r.startsAt : null,
-        arrivedAt: r.arrivedAt ?? r.startsAt,
-      })),
+  for (const [queueId, list] of items) {
+    const ordered = orderQueue(
+      list.map((l) => l.item),
+      frozenRule(occurrences.get(queueId)),
     );
     ordered.forEach((e, i) => {
       ahead.set(e.id, i);

@@ -7,7 +7,11 @@ import { appointment, type Tx } from '@shifa/db';
 import { and, asc, gte, inArray, lt, ne } from 'drizzle-orm';
 import {
   type AppointmentRow,
+  entriesByAppointment,
   occurrenceOfAppointment,
+  occurrencesById,
+  type QueueEntryRow,
+  type QueueOccurrenceRow,
   type ShiftOccurrence,
 } from '../appointments/index.ts';
 import {
@@ -16,6 +20,7 @@ import {
   dayBounds,
   shiftsOf,
   todayIn,
+  wallClockOf,
 } from '../scheduling/index.ts';
 import type { Reach } from './access.ts';
 import { queueIdOf } from './queue-id.ts';
@@ -37,7 +42,9 @@ export interface Day {
   occurrences: Map<string, DayOccurrence[]>;
   /** Today's appointments of those doctors, not cancelled, by start. */
   rows: AppointmentRow[];
-  /** The queue id of each row's occurrence. */
+  /** The rows' queue entries. */
+  entries: Map<string, QueueEntryRow>;
+  /** The queue id of each row's occurrence (an entry's own once it has one). */
   queueOf: Map<string, string>;
   /** Some doctor of the day has a shift (bookings outside the shifts aside). */
   hasShifts: boolean;
@@ -134,14 +141,24 @@ export async function loadDay(
   }
   const hasShifts = [...occurrences.values()].some((list) => list.length > 0);
   const queueOf = new Map<string, string>();
+  const entries = await entriesByAppointment(
+    tx,
+    rows.map((r) => r.id),
+  );
+  const stored = await occurrencesById(
+    tx,
+    [...entries.values()].map((e) => e.queueId),
+  );
   for (const row of rows) {
     const list = occurrences.get(row.memberId) ?? [];
-    const placed = withQueueId(
-      tenantId,
-      row.memberId,
-      branchId,
-      await occurrenceOfAppointment(tx, row, zone, () => Promise.resolve(list)),
-    );
+    const placed =
+      storedOccurrence(row, entries.get(row.id), stored, list) ??
+      withQueueId(
+        tenantId,
+        row.memberId,
+        branchId,
+        await occurrenceOfAppointment(tx, row, zone, () => Promise.resolve(list)),
+      );
     queueOf.set(row.id, placed.queueId);
     // A booking outside every shift of the day (a leave or closure added after it): its own
     // occurrence joins the doctor's day, so it has a card and its moves an answer (review B3).
@@ -152,5 +169,75 @@ export async function loadDay(
       );
     }
   }
-  return { tenantId, branchId, zone, today, now, doctors, occurrences, rows, queueOf, hasShifts };
+  return {
+    tenantId,
+    branchId,
+    zone,
+    today,
+    now,
+    doctors,
+    occurrences,
+    rows,
+    entries,
+    queueOf,
+    hasShifts,
+  };
+}
+
+/**
+ * The occurrence an appointment's entry holds (A-05-02 review N2, settled in A-05-03): once in a
+ * queue, an appointment keeps it, so a leave or extra shift added during the day does not regroup
+ * its entries, numbers or version. The day's own occurrence when it is one of `list`, else the
+ * row written in (its mode from the booking).
+ */
+function storedOccurrence(
+  row: AppointmentRow,
+  entry: QueueEntryRow | undefined,
+  stored: ReadonlyMap<string, QueueOccurrenceRow>,
+  list: readonly DayOccurrence[],
+): DayOccurrence | null {
+  if (!entry) return null;
+  const own = list.find((o) => o.queueId === entry.queueId);
+  if (own) return own;
+  const o = stored.get(entry.queueId);
+  if (!o) return null;
+  return {
+    queueId: o.id,
+    memberId: o.memberId,
+    branchId: o.branchId,
+    date: o.queueDate,
+    shiftStart: o.shiftStart,
+    start: o.startsAt,
+    end: o.endsAt,
+    mode: row.queueNumber === null ? 'slot' : 'queue',
+    capacity: null,
+  };
+}
+
+/** The occurrence a move on `row` acts in: the one its entry holds, else its shift's. */
+export async function occurrenceOfRow(
+  tx: Tx,
+  tenantId: string,
+  row: AppointmentRow,
+  zone: string,
+): Promise<DayOccurrence> {
+  const entry = (await entriesByAppointment(tx, [row.id])).get(row.id);
+  const stored = await occurrencesById(tx, entry ? [entry.queueId] : []);
+  const shifts = await occurrencesOn(
+    tx,
+    tenantId,
+    row.memberId,
+    row.branchId,
+    zone,
+    wallClockOf(row.startsAt, zone).date,
+  );
+  return (
+    storedOccurrence(row, entry, stored, shifts) ??
+    withQueueId(
+      tenantId,
+      row.memberId,
+      row.branchId,
+      await occurrenceOfAppointment(tx, row, zone, () => Promise.resolve(shifts)),
+    )
+  );
 }
