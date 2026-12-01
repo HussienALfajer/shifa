@@ -165,6 +165,14 @@ export const A04_SCHEDULE_SAMPLES: Readonly<Record<string, Sample>> = {
     const s = await ctx.doctorSchedule();
     return { body: { ...leaveFields, branchId: s.branchId, kind: 'leave', memberId: s.memberId } };
   },
+  // A-04-08: the edit's preview
+  'POST /scheduling/exceptions/:id/preview': async (ctx) => {
+    const leave = await ctx.doctorLeave();
+    return {
+      url: `/scheduling/exceptions/${leave.id}/preview`,
+      body: { ...leaveFields, expectedUpdatedAt: leave.updatedAt },
+    };
+  },
   'DELETE /scheduling/schedules/:id/pending': async (ctx) => {
     const s = await ctx.doctorSchedule();
     return {

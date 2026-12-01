@@ -8,7 +8,11 @@ import { z } from 'zod';
 import { AppointmentCard } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { CreateScheduleExceptionRequest } from './schedule-exceptions.ts';
+import {
+  CreateScheduleExceptionRequest,
+  ScheduleExceptionParams,
+  UpdateScheduleExceptionRequest,
+} from './schedule-exceptions.ts';
 import { SetScheduleRequest } from './schedules.ts';
 import { IanaTimeZone } from './scheduling.ts';
 
@@ -231,6 +235,20 @@ export const schedulingExceptionsPreview = defineContract({
   summary: 'The bookings a leave, extra shift or closure would move',
   request: { body: CreateScheduleExceptionRequest },
   responses: { 200: ExceptionPreview, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+/**
+ * An edit's impact (A-04-08 review B2): what the PATCH with the same body would send to «مواعيد
+ * تحتاج نقلاً», the item compared with its stored row (never with itself), the edit's checks and
+ * refusals (`stale`, `exception_past`, `exception_overlap`, `shift_overlap`, `effective_date`).
+ */
+export const schedulingExceptionEditPreview = defineContract({
+  operationId: 'schedulingExceptionEditPreview',
+  method: 'POST',
+  path: '/scheduling/exceptions/:id/preview',
+  summary: 'The bookings an edit of a leave, extra shift or closure would move',
+  request: { params: ScheduleExceptionParams, body: UpdateScheduleExceptionRequest },
+  responses: { 200: ExceptionPreview, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const schedulingTypePreview = defineContract({

@@ -338,6 +338,7 @@ describe('OpenAPI document', () => {
       '/scheduling/exceptions',
       '/scheduling/exceptions/preview',
       '/scheduling/exceptions/{id}',
+      '/scheduling/exceptions/{id}/preview',
       '/scheduling/free-time',
       '/scheduling/needs-moving',
       '/scheduling/needs-moving/count',

@@ -435,6 +435,8 @@
   "navHome": "الرئيسية",
   "navPatients": "المرضى",
   "navClinicSettings": "إعدادات العيادة",
+  "navMyHours": "أوقات عملي",
+  "navScheduling": "إعدادات المواعيد",
   "navAccount": "حسابي",
   "headerCodesLeft": "{count, plural, zero {لا رموز استرداد} one {بقي رمز استرداد واحد} two {بقي رمزا استرداد} few {بقيت {count} رموز استرداد} many {بقي {count} رمز استرداد} other {بقي {count} رمز استرداد}}",
   "actionFailedTitle": "لم يتمّ ذلك",

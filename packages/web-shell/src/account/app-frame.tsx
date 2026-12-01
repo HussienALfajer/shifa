@@ -18,6 +18,7 @@ import { AnnouncementBanner } from '../announcement-banner.tsx';
 import { useIsPhone } from '../auth/media.ts';
 import { BRANCHES, useLimit } from '../capabilities.ts';
 import { isSupport } from '../guard.ts';
+import { schedulingAccess } from '../scheduling/data.ts';
 import { OwnerSupportBanners } from '../support/owner-support.tsx';
 import { ReadOnlyRefused, SupportSessionBanner } from '../support/support-banner.tsx';
 import { ClinicSwitcher } from '../switcher/clinic-switcher.tsx';
@@ -27,14 +28,30 @@ import { isOwner, useActiveClinic, useMfaStatus, useProfile, useSignedIn } from 
 
 export const LOW_CODES = 2;
 
-type Place = 'home' | 'patients' | 'account' | 'settings' | 'team' | 'branches';
+type Place =
+  | 'home'
+  | 'patients'
+  | 'account'
+  | 'settings'
+  | 'team'
+  | 'branches'
+  | 'scheduling'
+  | 'myHours';
 
 /** The owner's places: a member has no item for them. */
 const OWNER_ONLY: ReadonlySet<Place> = new Set(['team', 'branches', 'settings']);
 
 const ITEMS: {
   place: Place;
-  to: '/' | '/patients' | '/account' | '/settings' | '/team' | '/branches';
+  to:
+    | '/'
+    | '/patients'
+    | '/account'
+    | '/settings'
+    | '/team'
+    | '/branches'
+    | '/settings/scheduling/hours'
+    | '/account/hours';
   icon: IconName;
   key: CommonKey;
 }[] = [
@@ -42,6 +59,9 @@ const ITEMS: {
   { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
+  // A-04-08: «إعدادات المواعيد» for `schedules.manage`; a doctor's own «أوقات عملي» otherwise.
+  { place: 'scheduling', to: '/settings/scheduling/hours', icon: 'clock', key: 'navScheduling' },
+  { place: 'myHours', to: '/account/hours', icon: 'clock', key: 'navMyHours' },
   { place: 'settings', to: '/settings', icon: 'gear', key: 'navClinicSettings' },
   { place: 'account', to: '/account', icon: 'user', key: 'navAccount' },
 ];
@@ -91,13 +111,17 @@ export function AppFrame({
   // has no clinic of its own in GET /me/clinics, so the plan's count of active branches says it.
   const multiBranch = support ? (branchLimit?.used ?? 0) > 1 : clinic?.solo === false;
   const showNav = !phone || menu;
+  const schedules = schedulingAccess(session);
   // A support session has no account of its own to manage here: «حسابي» is absent (A-02-10).
   const shown = (place: Place) =>
     (!OWNER_ONLY.has(place) || owner) &&
     (place !== 'branches' || multiBranch) &&
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
-    (place !== 'patients' || session?.permissions.includes('patients.view') === true);
+    (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
+    // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
+    (place !== 'scheduling' || schedules.manage || schedules.setup) &&
+    (place !== 'myHours' || schedules.ownOnly);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       {session && support && <SupportSessionBanner session={session} />}
@@ -163,6 +187,9 @@ export function AppFrame({
                 key={item.place}
                 to={item.to}
                 className={NAV_ITEM}
+                // The page names its place: «إعدادات العيادة» is not current under
+                // `/settings/scheduling/…` (A-04-08), nor «حسابي» under `/account/hours`.
+                activeOptions={{ exact: true }}
                 aria-current={item.place === current ? 'page' : undefined}
                 onClick={() => {
                   setMenu(false);

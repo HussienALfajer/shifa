@@ -66,6 +66,11 @@ export function SettingsBranchesCard({
       </Card>
       {adding && (
         <BranchDialog
+          tenantId={tenantId}
+          onReload={() => {
+            setAdding(false);
+            void changed();
+          }}
           onSaved={() => {
             setAdding(false);
             // The clinics read again first: the branches page sends a solo clinic here.
