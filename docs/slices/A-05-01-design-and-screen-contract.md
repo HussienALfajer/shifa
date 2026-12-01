@@ -1,6 +1,6 @@
 # A-05-01 Design slice: every A-05 screen and the screen-to-API contract
 
-Status: In progress (checkpoint 1 approved; checkpoint 2 being drawn) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
+Status: In progress (checkpoints 1 and 2 approved; contract and re-plan next) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md), section "Screens" (all of it), criteria 1–30 as seen on screen · Requirements: SCH-16 to SCH-34 (as the spec lists them), VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-80, OD-163 to OD-173
 
 First slice of A-05 (ADR-0047, ADR-0053): nothing of A-05 is built before its drawings, contract and kept improvements are approved. No product code, so it may run beside the A-04 UI code slices A-04-07 and A-04-08.
@@ -33,7 +33,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,400 in the repository (contract ~1,000 with the command table, spec amendments ~200, slice and roadmap updates ~200).
 
 ## Stopped at
-Checkpoint 1 approved by the owner (2026-12-01), everything kept. Checkpoint 2 drawn and published (2026-12-01); next: the owner reviews it one screen at a time, then the contract and the re-plan.
+Checkpoint 1 approved by the owner (2026-12-01), everything kept. Checkpoint 2 approved (2026-12-01), everything kept. Next: the screen-to-API contract, spec amendments, then checkpoint 3 (re-plan).
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-06 §3, §4, §6], [RN-07 §1], [RN-11 §1, §3, §5], [RN-15 §1, §2, §8–§11], [RN-17 §11, §12], spikes S1 (`docs/spikes/s1-offline-sync.md`), S3 (`s3-arabic-output.md`), S6 (`s6-voice.md`), `docs/domain/scheduling-queue.md`, OD-29, OD-37, OD-39, OD-163 to OD-173. What it gives the drawings:
@@ -182,13 +182,16 @@ Presented with the research (Qminder, Screenly, RFC 8628; 6 digits for 10 minute
 ### Owner review, the waiting-room TV (2026-12-01)
 Presented with the research (letter height per viewing distance and ADA 703.5.5, contrast 7:1, call ids and never blank [RN-15 §8, §11], Fully Kiosk [S6], Qminder counts and paging). Owner's decision: everything kept as drawn: spec gaps 21 and 23, improvements 23–25, and the components TvColumn, CallFlash and PairingCode. Screen approved; no redraw needed.
 
+### Owner review, the public QR page and where the public pages live (2026-12-01)
+Presented with the research (patients wait without knowing their turn [RN-11 §1], wait outside and come back [RN-06 §3], times approximate, Waitwhile's status page). Owner's decision: everything kept as drawn: spec gap 22, improvement 22; and the recommendation on analysis 4: `/tv` and `/q/<token>` in clinic web as their own entry chunks with no session code. **Checkpoint 2 approved (2026-12-01).**
+
 ### Missing components (checkpoint 2)
 3. **TvColumn** «عمود الشاشة»: room or doctor, now, next three, delay, waiting count; quiet when not started. ~250 lines in A-05-10.
 4. **CallFlash** «النداء»: the number and room full screen for 8 s, queued calls, no pulse under reduced motion. ~200 lines in A-05-10.
 5. **PairingCode** «رمز الربط»: six large digits left to right with the QR and the time left. ~120 lines in A-05-10.
 
 ## Evidence
-- Owner approval per checkpoint: checkpoint 1 approved 2026-12-01 (every gap, improvement and component kept).
+- Owner approval per checkpoint: checkpoint 1 approved 2026-12-01; checkpoint 2 approved 2026-12-01 (every gap, improvement and component kept, public pages in clinic web).
 - Design system check: checkpoint 1 above (2026-12-01).
 
 ## Notes for the next session
