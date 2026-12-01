@@ -206,10 +206,17 @@ export class LifecycleService {
     return moved;
   }
 
-  /** The reschedule's columns, history and audit data (where it came from; numbers; ids). */
+  /**
+   * The reschedule's columns, history and audit data (where it came from; numbers; ids). A
+   * confirmed appointment returns to `booked` (OD-162): the patient confirmed the old time; its
+   * confirmation stays in the history and the channel is cleared with the status here (the
+   * A-04-05 CHECK would allow a booked row to keep one: this code is what clears it).
+   */
   #moved(row: AppointmentRow, input: RescheduleAppointmentRequest, placed: Placed): Change {
+    const wasConfirmed = row.status === 'confirmed';
     const data: Record<string, string | number | boolean | null> = {
       from: row.startsAt.toISOString(),
+      ...(wasConfirmed ? { fromStatus: 'confirmed' } : {}),
       overbooked: placed.overbooked,
       ...(row.queueNumber === null ? {} : { fromQueueNumber: row.queueNumber }),
       ...(placed.queueNumber === null ? {} : { queueNumber: placed.queueNumber }),
@@ -217,7 +224,12 @@ export class LifecycleService {
       ...(input.typeId === row.typeId ? {} : { typeId: input.typeId }),
     };
     return {
-      set: { ...placed, memberId: input.doctorId, typeId: input.typeId },
+      set: {
+        ...placed,
+        memberId: input.doctorId,
+        typeId: input.typeId,
+        ...(wasConfirmed ? { status: 'booked' as const, confirmedChannel: null } : {}),
+      },
       kind: 'rescheduled',
       event: 'appointment.rescheduled',
       data,

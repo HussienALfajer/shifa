@@ -201,7 +201,8 @@ describe.each(DIRS)('CalendarGrid in %s', (dir) => {
     const band = screen.getByRole('button', { name: bandName }).element() as HTMLElement;
     band.focus();
     await userEvent.keyboard('{Enter}');
-    expect(onBook).toHaveBeenCalledWith({ columnId: 'd2', from: '10:00', to: '14:00' });
+    const keyboard = { columnId: 'd2', from: '10:00', to: '14:00', at: '10:00' }; // A-04-07
+    expect(onBook).toHaveBeenCalledWith(keyboard);
     await screen.unmount();
     const second = await renderDir(<Day onOpen={onOpen} onBook={onBook} readOnly />, { dir });
     expect(second.getByRole('button', { name: bandName }).all()).toHaveLength(0);

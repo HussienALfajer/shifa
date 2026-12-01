@@ -24,6 +24,9 @@ export interface ClinicPages {
   /** A doctor's own «أوقات عملي» and «إجازاتي» (`schedules.manage_own` only). */
   myHours?: ComponentType;
   myLeave?: ComponentType;
+  /** «المواعيد» and «مواعيد تحتاج نقلاً» (A-04-07). */
+  appointments?: ComponentType;
+  needsMoving?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -42,6 +45,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/scheduling/rooms', 'schedulingRooms'],
   ['/account/hours', 'myHours'],
   ['/account/leave', 'myLeave'],
+  ['/appointments', 'appointments'],
+  ['/appointments/needs-moving', 'needsMoving'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */
