@@ -99,6 +99,9 @@ In Play: the state panel beside each board reaches every state; links join the b
 
 Considered and not recommended (not drawn): an expected-time range instead of one time [RN-06 §3] (the spec chose «~10:40»; a range doubles the ticket and screen text); a «needs assistance» flag [RN-15 §10] (a new field of little use at reception); medical alerts on the row [RN-07 §1] (A-03 holds no alerts yet); moving a patient to another doctor (domain impact; a later spec); arriving a family at once (rare); a visit-reason chip on walk-ins (clinical detail typed by reception).
 
+### Owner review, «الدور اليوم» (2026-12-01)
+Presented with the research above (paper notebook as the competitor and one merged list [RN-11 §1, §3]; display status at reception [RN-15 §8]). Owner's decision: everything kept as drawn: spec gaps 1–7 and 10–12, improvements 1–9, and QueueCard as drawn on this screen. «الدور اليوم» approved; no redraw needed.
+
 ### Component changes (proposed)
 1. **QrCode:** used for the ticket's public link as well, with a `size` in millimetres for print (30 mm on 80 mm paper, 26 mm on 58 mm); the drawing scales the 150 px code. ~60 lines in A-05-10.
 
