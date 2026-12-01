@@ -1,6 +1,6 @@
 # Scheduling and Queue
 
-Status: Draft · Last updated: 2026-11-08 · Owner: product owner
+Status: Draft · Last updated: 2026-12-01 · Owner: product owner
 Sources: RN-01, RN-02, RN-06, RN-11, RN-16
 
 Purpose: defines how appointments and walk-in queue tickets are created, ordered, called and closed in one engine that the receptionist uses as the single source of truth. Booked visits and walk-ins are not two systems. This engine is Shifa's core daily loop and its main differentiator in Aleppo and Azaz: a unified queue, offline reception and a waiting-room display. Competitors either book time slots only or track a queue without a walk-in merge [RN-11 §1]. Built in **Phase A**.
@@ -35,7 +35,7 @@ Related: [voice calling](voice-calling.md) · [patient app](patient-app.md) · [
 ## 4. Unified daily queue
 
 - SCH-17 One daily list per practitioner (and per branch) merges walk-ins, phone bookings entered by staff, app bookings and web bookings.
-- SCH-18 The visit statuses are: booked → confirmed → arrived → waiting → in room → done. The exits are: no-show and cancelled. Every transition is timestamped and records who made it.
+- SCH-18 The visit statuses are: booked → confirmed → waiting (arrival recorded with its time; one status, OD-165) → in room → done. The exits are: no-show and cancelled. Every transition is timestamped and records who made it.
 - SCH-19 Check-in is manual by the receptionist. Optionally, the patient scans the clinic QR code.
 - SCH-20 Walk-ins are inserted by a configurable rule. The default inserts one walk-in after every N booked patients; ordering by arrival is also possible.
 - SCH-21 Emergency (pain/trauma) cases can be inserted at the top with a priority flag and a reason, which is audited.

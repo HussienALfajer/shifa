@@ -1,0 +1,25 @@
+# A-05-06 Waiting-room screens: pairing, device tokens and the screen read
+
+Status: Planned · Tier: T0 (device tokens, a public read) · Branch: `feat/A-05-06-waiting-room-screens`
+Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 17, 19, 29 (branch and screens), 30 (paired, revoked) · Requirements: SCH-29, VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0015, OD-167
+
+After [A-05-05](A-05-05-realtime-centrifugo.md).
+
+## Goal
+The owner adds «شاشة» to a branch and pairs a TV box with its 6-digit code; the device's revocable token reads only that screen's numbers (in room, next three, delay, last 5 calls) over Centrifugo or by polling; reception sees each screen online, last seen and last call.
+
+## Plan
+1. **Contracts** — screens CRUD under `/queue/screens` (name, doctors or rooms shown), `POST /queue/screens/:id/revoke`; device side `POST /screen/pairing` (device asks for a code), `POST /screen/pairing/claim` (owner enters it), `GET /screen/state` (screen token), `POST /screen/realtime-token`; branch settings ticket width (58 | 80) and label (doctor | room); `ScreenStatus` on the board.
+2. **Database** (expand only) — `queue_screen` (tenant, branch, name, selection, token hash, revoked, last seen, last call), `screen_pairing` (code hash, expires 10 min, attempts ≤ 5, single use): FORCE RLS, isolation cases; branch settings columns.
+3. **API** — pairing and claim (rate limits, constant-time checks, attempts), token hashed at rest, revocable; screen reads under the screen's tenant and branch only, numbers and room labels only; screen channel tokens; last-seen heartbeat; audit `queue.screen_paired`, `queue.screen_revoked`.
+
+Tests written first: pairing (expiry, 5 attempts, single use, wrong tenant), revoke ends reads and the channel; screen read leak test (no names, phones, file numbers, ids of charts); polling fallback answer; status fields; route matrix (`queue.setup.manage` owner only, support read); isolation cases; audit rows.
+Estimated hand-written lines: ~3,500.
+
+## Stopped at
+Not started.
+
+## Evidence
+- `verify` (full): —
+- Isolation suite: —
+- Reviewer and security reviewer findings: —
