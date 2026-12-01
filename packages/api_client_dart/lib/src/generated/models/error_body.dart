@@ -9,6 +9,7 @@ import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'limit_reached.dart';
 import 'place_kind.dart';
+import 'queue_card.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -23,6 +24,7 @@ class ErrorBody {
     required this.code,
     required this.message,
     this.candidates,
+    this.card,
     this.details,
     this.existingName,
     this.fieldKeys,
@@ -41,6 +43,8 @@ class ErrorBody {
 
   @JsonKey(includeIfNull: false)
   final List<DuplicateCandidate>? candidates;
+  @JsonKey(includeIfNull: false)
+  final QueueCard? card;
   final ErrorCode code;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;

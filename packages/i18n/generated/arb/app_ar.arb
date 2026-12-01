@@ -7980,6 +7980,10 @@
   "@errorsNoClinic": {
     "description": "errors.no_clinic"
   },
+  "errorsNoShiftNow": "لا فترة عمل للطبيب الآن. اختر طبيبًا في فترة عمله.",
+  "@errorsNoShiftNow": {
+    "description": "errors.no_shift_now"
+  },
   "errorsNotAcceptable": "تعذّر تقديم الاستجابة بالصيغة المطلوبة.",
   "@errorsNotAcceptable": {
     "description": "errors.not_acceptable"

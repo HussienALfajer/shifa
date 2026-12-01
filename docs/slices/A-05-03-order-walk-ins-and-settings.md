@@ -1,6 +1,6 @@
 # A-05-03 Order, walk-ins, emergency and queue settings
 
-Status: Planned · Tier: T0 · Branch: `feat/A-05-03-order-walk-ins-and-settings`
+Status: In review · Tier: T0 · Branch: `feat/A-05-03-order-walk-ins-and-settings`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 5, 6, 8, 29 (per doctor × branch, branch ticket settings), 30 (emergency, manual move), 33 (order menu), 36 (passed number), 38, 44 (G16, G17) · Requirements: SCH-16 (walk-in numbers), SCH-20, SCH-21, SCH-23 · Decisions: ADR-0032, OD-164, OD-172, OD-174, OD-175 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «الدور اليوم» (order and marks), Emergency, Order, «مراجع بدون موعد» (doctors in a shift now, Add), «إعدادات الدور» (Settings, Save a doctor's rule or room, Save the branch's ticket and label)
 
 After [A-05-02](A-05-02-queue-core-and-arrival.md) (merged; serialised schema). Before [A-05-04](A-05-04-next-patient-expected-time-delay.md). Refined (2026-12-01) against the code A-05-02 built: one slice in **two parts, each ending at a green, committed checkpoint**, above the ~4,000-line budget by the owner's choice (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05).
@@ -60,12 +60,43 @@ Names: settings are `GET /queue/settings` with two PATCH routes (`/queue/setting
 - A-05-04 reads `default_room_id` for the room fallback (`room.source: default`) and fills `expectedAt` and `delayMinutes` in the walk-in options.
 
 ## Stopped at
-Not started.
+Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_settings` (expand) and `20261201201611_a05_order_settings_policies`, `orderQueue()`, «طارئ», moves, settings, N2. Part 2 built (checkpoint 2): walk-in options, walk-ins with a new chart in one transaction, migration `20261201212325_a05_walk_in_no_time` (expand). Next: `verify:full`, the reviewers, the PR.
+
+## Built differently from the plan
+- **Branch:** the cloud session must push to `claude/trusting-einstein-b6a1p8`; the work lives there instead of `feat/A-05-03-order-walk-ins-and-settings`.
+- **The card in 409 `stale`:** `ErrorBody.card` (a `QueueCard`) carries the fresh card. The card's schemas moved from `queue.ts` to `queue-card.ts`, and `ShiftMode` to `shift-mode.ts` (re-exported from `schedules.ts`), so `errors.ts` imports them without a cycle. Names and ids are unchanged.
+- **The pure order** lives in `appointments/queue-order.ts` (beside `queue-rules.ts`, which keeps `waitingOrder()` for A-05-02's unit test); every reader (board, search, list, detail's `ahead`) uses `orderQueue()`.
+- **Emergency time:** `queue_entry.emergency_at` was added beside `emergency_reason`, so emergencies are ordered by their time. The `emergency_at` and `manual_at` stamps are strictly increasing within an occurrence, so two moves in the same millisecond keep their order.
+- **A passed queue number** is fixed at arrival in `placed_after` (like a walk-in's place) when a higher number of the occurrence is already in the room or done; the mark `passed_number` is a booked entry with `placed_after`.
+- **Who saved, with `stale`:** a settings save answers `updatedByName: null`.
+- **`updatedAt` of the settings** is the branch's last save of a doctor row or a ticket key; every save moves it on by at least 1 ms.
+- **A role held in another branch only** answers 403 `branch_not_held` for «طارئ» and moves, as A-05-02's writes do (the queue contract's access rule), not 404 as the plan's test list said.
+- **The exclusion constraints** (migration `20261201212325_a05_walk_in_no_time`): PostgreSQL has no `NOT VALID` for an exclusion constraint, so each is dropped and added again in the migration's one transaction (a short lock on `appointment` while the GiST index is built). The test reads both definitions (`source <> 'walk_in'`, validated); the API test proves a booking can take a walk-in's time and two slot bookings still clash.
+- **A walk-in's chart** is A-03's full `CreatePatientRequest` (`newPatient`), registered through `registerChart()`, which `PatientsService.create` now calls too (`patients/register.ts`). It needs `patients.manage`, A-03's register permission: the catalogue has no `patients.create`, so the planned "`patients.create` missing 403" case is not a test (every role with `queue.manage` holds `patients.manage`).
+- **The walk-in's id** is its `commandId`, so a repeat finds and answers the same walk-in.
+- **A walk-in needs a live shift** (409 `no_shift_now` before the shift and after it), as criterion 38 and the options' `available` say; the plan's "or before its start the same day" was not built.
+- **A walk-in's history:** `created` (A-04's row, source `walk_in`, with `appointment.created`) and `arrived` (with `queue.walk_in`: the ticket number and whether the chart is new).
+- **After the day's last shift:** the test uses a doctor whose only shift ends at 13:00, so the test clock stays within the sessions' 12-hour limit.
+
+## Locked test changes
+- `apps/api/test/queue/emergency-move.test.ts` (fixture, OD-148): a support grant is opened by the database's time and checked against the test clock, which runs hours ahead, so the grant failed with 500 once the clock had moved. The support session's two writes now run in `beforeAll` before the clock moves; the test still asserts 403 for both. No assertion was loosened.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` at checkpoint 1: all steps green after fixes (API 1,547 tests; two flaky failures seen once and passing alone: `patient-field-pattern-cost` timing under load, and an axe colour-contrast check in `clinic-web-a04-settings` e2e; 52/52 e2e on rerun). At checkpoint 2: `all green`.
+- `pnpm verify:full` after the review fixes: `all green`, 15 steps pass (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots, e2e).
+- Isolation suite: in `@shifa/db` tests, with the new `queue_setting` case (direct and pooled); `queue_setting` privileges pinned in `test/privileges.test.ts`.
+- Reviewer (four blocking, three non-blocking) and security reviewer (no blocking, five non-blocking), all fixed in this slice, each with a test in `apps/api/test/queue/order-review.test.ts`:
+  1. Free time counted a walk-in's time as taken: `holdsTime` leaves walk-ins out (OD-174).
+  2. «طارئ» after a place at the top by hand was not first: the top by hand is now the top after the emergencies.
+  3. / N1. Two moves at once both passed `expectVersion`: a move locks the occurrence row before it reads the version.
+  4. The walk-in rule reordered queue-number shifts: a queue shift orders by number (`ruleFor(rule, 'queue')`), walk-ins at their own number (criterion 6).
+  5. A chart-limited member's card ordered only what they see: the order is made of every entry, then filtered; `ahead` counts all.
+  6. A rule saved after an early arrival had frozen today's occurrence showed as in force: an occurrence written in before its start counts as started.
+  7. A move with nowhere to go wrote history and the mark: it now writes nothing.
+  - N2. A walk-in's replayed `newPatient` now needs the chart active and seen by the member.
+  - N3. A walk-in command id sent again for another walk-in answers 409 `command_id_taken` (the create hash is compared).
+  - N4. A command id naming another appointment, or a chart id taken at the same moment, answers 409 instead of 500.
+  - N5. A walk-in's doctor joins the chart's treating doctors, as a booking does.
 
 ## Notes for the next session
 - Walk-in registration of a new chart reuses A-03's register path (client id, duplicates); no new chart route.

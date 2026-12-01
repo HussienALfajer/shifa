@@ -28,6 +28,19 @@ export interface QueueStatusChange {
   data: Record<string, string | number | boolean | null>;
 }
 
+/**
+ * A queue move that keeps the status (A-05-03: «طارئ», a move by hand): the history and audit
+ * rows only.
+ */
+export async function writeQueueNote(
+  tx: Tx,
+  actor: QueueActor,
+  id: string,
+  note: Omit<QueueStatusChange, 'status'>,
+): Promise<void> {
+  await writeRows(tx, actor, id, note);
+}
+
 /** Sets the status and writes the history and audit rows; the row as written. */
 export async function writeQueueStatus(
   tx: Tx,
@@ -45,6 +58,16 @@ export async function writeQueueStatus(
     .where(eq(appointment.id, id))
     .returning();
   if (!row) throw new Error('appointment not changed');
+  await writeRows(tx, actor, id, change);
+  return row;
+}
+
+async function writeRows(
+  tx: Tx,
+  actor: QueueActor,
+  id: string,
+  change: Omit<QueueStatusChange, 'status'>,
+): Promise<void> {
   // After the appointment's last history row, so the history keeps its order when two moves fall
   // on one instant of the clock (a no-show and its undo).
   const [last] = await tx
@@ -70,5 +93,4 @@ export async function writeQueueStatus(
     requestId: actor.requestId,
     data: change.data,
   });
-  return row;
 }

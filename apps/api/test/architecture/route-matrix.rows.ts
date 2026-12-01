@@ -152,6 +152,36 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 409,
     doctor: 404,
   },
+  // A-05-03: «طارئ» and a move (queue.manage, as arrival: the matrix's appointment is booked, not
+  // waiting: 409 `invalid_transition` once access passed); the queue settings (queue.setup.manage:
+  // the owner; a doctor's save names no doctor of the branch: 404; the branch's saves once: 200).
+  'POST /queue/entries/:appointmentId/emergency': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'POST /queue/entries/:appointmentId/move': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
+  // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
+  'GET /queue/walk-in-options': patientManagers,
+  'POST /queue/walk-ins': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'GET /queue/settings': ownerOnly,
+  'PATCH /queue/settings/doctors/:memberId': { ...ownerOnly, owner: 404 },
+  'PATCH /queue/settings/branch/:branchId': ownerOnly,
   // The device belongs to a member: the matrix's callers hold their roles without a membership
   // row of the clinic, so every caller past the permission gets 403 `forbidden`; the 201 path and
   // `label_taken` are proven in test/queue/devices.test.ts.

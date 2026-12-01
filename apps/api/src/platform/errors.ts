@@ -11,6 +11,7 @@ import {
   envelopeFor,
   type LimitReached,
   type PlaceKind,
+  type QueueCard,
   type SessionEndReason,
   type ShiftOverlap,
   type StaleChange,
@@ -56,8 +57,32 @@ export class ApiError extends HttpException {
     readonly shiftOverlap?: ShiftOverlap,
     /** The appointment's status now: only with `invalid_transition` (A-05-02). */
     readonly appointmentStatus?: AppointmentStatus,
+    /** The occurrence's card now: only with `stale` on a queue write (A-05-03). */
+    readonly card?: QueueCard,
   ) {
     super(CODE_MESSAGES[code] ?? code, status);
+  }
+
+  /** 409 `stale` with the occurrence's card now (spec A-05 screen contract, stale writes). */
+  static staleCard(card: QueueCard): ApiError {
+    const none = undefined;
+    return new ApiError(
+      409,
+      'stale',
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      card,
+    );
   }
 
   /** 409 `invalid_transition` with the appointment's status now (spec A-05 criterion 2). */
@@ -172,6 +197,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.existingName === undefined ? {} : { existingName: exception.existingName }),
         ...(exception.shiftOverlap ? { shiftOverlap: { ...exception.shiftOverlap } } : {}),
         ...(exception.appointmentStatus ? { status: exception.appointmentStatus } : {}),
+        ...(exception.card ? { card: exception.card } : {}),
       },
     };
   }

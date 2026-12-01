@@ -70,12 +70,15 @@ export {
 } from './platform.ts';
 export {
   EMERGENCY_REASONS,
+  NIL_ANCHOR,
   NO_SHOW_BY,
   QUEUE_COMMAND_KINDS,
   queueCommand,
   queueEntry,
   queueOccurrence,
+  WALK_IN_RULES,
 } from './queue.ts';
+export { queueSetting } from './queue-settings.ts';
 export {
   CLOSURE_REASONS,
   EXCEPTION_KINDS,

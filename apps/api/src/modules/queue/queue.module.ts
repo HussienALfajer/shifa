@@ -7,8 +7,12 @@
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { DevicesService } from './devices.service.ts';
 import { QueueMovesService } from './moves.service.ts';
+import { QueueOrderController } from './order.controller.ts';
+import { QueueOrderService } from './order.service.ts';
 import { DevicesController, QueueController, QueueMovesController } from './queue.controller.ts';
 import { QueueReadsService } from './reads.service.ts';
+import { QueueSettingsService } from './settings.service.ts';
+import { WalkInsService } from './walk-ins.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
 
@@ -19,8 +23,15 @@ export class QueueModule {
     return {
       module: QueueModule,
       imports: [identity],
-      controllers: [QueueController, QueueMovesController, DevicesController],
-      providers: [QueueMovesService, QueueReadsService, DevicesService],
+      controllers: [QueueController, QueueOrderController, QueueMovesController, DevicesController],
+      providers: [
+        QueueMovesService,
+        QueueReadsService,
+        DevicesService,
+        QueueOrderService,
+        QueueSettingsService,
+        WalkInsService,
+      ],
     };
   }
 }

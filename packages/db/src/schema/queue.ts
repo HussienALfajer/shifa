@@ -32,8 +32,12 @@ import { branch, membership } from './tenancy.ts';
 export const NO_SHOW_BY = ['manual', 'system'] as const;
 /** «طارئ» reason keys (criterion 8; written by A-05-03). */
 export const EMERGENCY_REASONS = ['pain', 'trauma', 'bleeding', 'other'] as const;
-/** The queue writes kept for replay. */
-export const QUEUE_COMMAND_KINDS = ['arrive', 'no_show'] as const;
+/** The queue writes kept for replay (A-05-03: «طارئ», a move by hand, a walk-in). */
+export const QUEUE_COMMAND_KINDS = ['arrive', 'no_show', 'emergency', 'move', 'walk_in'] as const;
+/** A doctor × branch's walk-in rule (criterion 5; A-05-03). */
+export const WALK_IN_RULES = ['every_n', 'arrival'] as const;
+/** The anchor of a place at the top of the waiting (`manual_after`, `placed_after`). */
+export const NIL_ANCHOR = '00000000-0000-0000-0000-000000000000';
 
 const keys = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
 const tenantId = () =>
@@ -56,11 +60,20 @@ export const queueOccurrence = pgTable(
     startsAt: at('starts_at').notNull(),
     endsAt: at('ends_at').notNull(),
     version: integer('version').notNull().default(0),
+    /** A-05-03: the walk-in rule in force at its start, frozen at its first write (null before). */
+    walkInRule: text('walk_in_rule').$type<(typeof WALK_IN_RULES)[number]>(),
+    walkInN: integer('walk_in_n'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     primaryKey({ name: 'queue_occurrence_pkey', columns: [t.tenantId, t.id] }),
+    check(
+      'queue_occurrence_walk_in_check',
+      sql`(${t.walkInRule} is null) = (${t.walkInN} is null)
+        and (${t.walkInRule} is null or ${t.walkInRule} in (${sql.raw(keys(WALK_IN_RULES))}))
+        and (${t.walkInN} is null or ${t.walkInN} between 1 and 10)`,
+    ),
     uniqueIndex('queue_occurrence_occurrence_key').on(
       t.tenantId,
       t.memberId,
@@ -101,6 +114,19 @@ export const queueEntry = pgTable(
     /** A-05-03: a manual place, kept until the patient leaves waiting. */
     manualPosition: integer('manual_position'),
     emergencyReason: text('emergency_reason').$type<(typeof EMERGENCY_REASONS)[number]>(),
+    /** A-05-03: when «طارئ» was set (emergencies first, by this time). */
+    emergencyAt: at('emergency_at'),
+    /**
+     * A-05-03: a place by hand: the entry it follows (`NIL_ANCHOR` for the top) and when it was
+     * set; kept until the entry leaves waiting (criterion 8).
+     */
+    manualAfter: uuid('manual_after'),
+    manualAt: at('manual_at'),
+    /**
+     * A-05-03: the place fixed at arrival: a walk-in's by the rule (OD-175), or a queue number
+     * that passed while absent, after the next waiting patient (OD-172).
+     */
+    placedAfter: uuid('placed_after'),
     noShowBy: text('no_show_by').$type<(typeof NO_SHOW_BY)[number]>(),
     noShowAt: at('no_show_at'),
     /** The device of the last move (null: none registered, or the system). */
@@ -145,6 +171,11 @@ export const queueEntry = pgTable(
       sql`${t.emergencyReason} is null
         or ${t.emergencyReason} in (${sql.raw(keys(EMERGENCY_REASONS))})`,
     ),
+    check(
+      'queue_entry_emergency_at_check',
+      sql`(${t.emergencyReason} is null) = (${t.emergencyAt} is null)`,
+    ),
+    check('queue_entry_manual_check', sql`(${t.manualAfter} is null) = (${t.manualAt} is null)`),
   ],
 );
 

@@ -1542,6 +1542,7 @@ export type ErrorsKey =
   | 'mfa_not_started'
   | 'name_taken'
   | 'no_clinic'
+  | 'no_shift_now'
   | 'not_acceptable'
   | 'not_archived'
   | 'not_found'

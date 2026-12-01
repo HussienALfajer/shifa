@@ -81,7 +81,15 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
   // A-05-02: the day's occurrences, queue entries, kept commands and reception devices (audited
   // per move); an appointment's status and history go through the appointments module
-  queue: ['queueOccurrence', 'queueEntry', 'queueCommand', 'memberDevice', 'auditEvent'],
+  // A-05-03: each doctor × branch's walk-in rule and default room
+  queue: [
+    'queueOccurrence',
+    'queueEntry',
+    'queueCommand',
+    'memberDevice',
+    'queueSetting',
+    'auditEvent',
+  ],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */

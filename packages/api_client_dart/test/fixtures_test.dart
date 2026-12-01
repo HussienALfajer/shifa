@@ -104,6 +104,15 @@ final _decoders = <String, Object Function(_Json)>{
   'QueueSearchResult': (json) => QueueSearchResult.fromJson(json).toJson(),
   'QueueList': (json) => QueueList.fromJson(json).toJson(),
   'DeviceRef': (json) => DeviceRef.fromJson(json).toJson(),
+  // A-05-03: the queue settings and their saves.
+  'QueueSettings': (json) => QueueSettings.fromJson(json).toJson(),
+  'QueueDoctorSettingResult': (json) =>
+      QueueDoctorSettingResult.fromJson(json).toJson(),
+  'QueueBranchSettingsResult': (json) =>
+      QueueBranchSettingsResult.fromJson(json).toJson(),
+  // A-05-03: the walk-in options and a walk-in added.
+  'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
+  'AddWalkInResult': (json) => AddWalkInResult.fromJson(json).toJson(),
   'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
   // A-04-05: the calendar's day and the chart's appointments card.
   'CalendarDay': (json) => CalendarDay.fromJson(json).toJson(),

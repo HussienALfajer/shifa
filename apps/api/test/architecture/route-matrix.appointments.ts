@@ -164,6 +164,42 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: '/devices',
     body: { label: `جهاز-${randomUUID().slice(0, 8)}` },
   }),
+  // A-05-03: «طارئ» and a move on a booked appointment (not waiting), the branch's queue settings
+  'POST /queue/entries/:appointmentId/emergency': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/emergency`,
+    body: { ...queueCommand(), reason: 'pain' },
+  }),
+  'POST /queue/entries/:appointmentId/move': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/move`,
+    body: { ...queueCommand(), expectVersion: 0, to: 'up' },
+  }),
+  'GET /queue/walk-in-options': async (ctx) => ({
+    url: `/queue/walk-in-options?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /queue/walk-ins': async (ctx) => {
+    const doctor = await readDoctor(ctx);
+    return {
+      url: '/queue/walk-ins',
+      body: {
+        ...queueCommand(),
+        branchId: doctor.branchId,
+        doctorMemberId: doctor.memberId,
+        typeId: (await ctx.appointmentType()).id,
+        patientId: (await ctx.chart()).id,
+      },
+    };
+  },
+  'GET /queue/settings': async (ctx) => ({
+    url: `/queue/settings?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'PATCH /queue/settings/doctors/:memberId': async (ctx) => ({
+    url: `/queue/settings/doctors/${randomUUID()}?branchId=${(await readDoctor(ctx)).branchId}`,
+    body: { walkInRule: 'every_n', n: 2, defaultRoomId: null, expectedUpdatedAt: null },
+  }),
+  'PATCH /queue/settings/branch/:branchId': async (ctx) => ({
+    url: `/queue/settings/branch/${(await readDoctor(ctx)).branchId}`,
+    body: { ticketWidth: '58', ticketLabel: 'room', expectedUpdatedAt: null },
+  }),
   // A-04-05 part 2: «مواعيد تحتاج نقلاً» of the booking branch, the previews of the setup
   'GET /scheduling/needs-moving': async (ctx) => ({
     url: `/scheduling/needs-moving?branchId=${(await readDoctor(ctx)).branchId}`,

@@ -4,22 +4,44 @@ export {
   type AppointmentRow,
   cardsOf,
   findAppointment,
+  insertAppointment,
+  lastNumbers,
+  type NewAppointment,
+  occurrenceKey,
   takeNumber,
 } from './appointment-store.ts';
 export { AppointmentsModule } from './appointments.module.ts';
 export { assertCalendar, type BookingReach, bookingReach } from './booking-access.ts';
+export { isIdTaken } from './db-errors.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
 export { lockAppointment } from './lifecycle-store.ts';
 export {
   aheadByAppointment,
   deviceLabels,
   entriesByAppointment,
+  frozenRule,
   noShowCounts,
+  type OccurrenceItem,
+  occurrenceItems,
   occurrenceOfAppointment,
+  occurrencesById,
   type QueueEntryRow,
   type QueueOccurrenceRow,
+  queueItemOf,
   type ShiftOccurrence,
 } from './queue-facts.ts';
+export {
+  arrivalPlace,
+  DEFAULT_RULE,
+  NIL_ANCHOR,
+  type Ordered,
+  orderQueue,
+  type QueueItem,
+  ruleAt,
+  ruleFor,
+  type SavedRule,
+  type WalkInRule,
+} from './queue-order.ts';
 export {
   type DayRuleInput,
   dayRefusal,
@@ -29,4 +51,9 @@ export {
   type Waiting,
   waitingOrder,
 } from './queue-rules.ts';
-export { type QueueActor, type QueueStatusChange, writeQueueStatus } from './queue-write.ts';
+export {
+  type QueueActor,
+  type QueueStatusChange,
+  writeQueueNote,
+  writeQueueStatus,
+} from './queue-write.ts';

@@ -10,10 +10,11 @@
 // A-05-07): fields they own are null or empty here. Keys only, never Arabic text: labels come
 // from i18n on the client.
 import { z } from 'zod';
-import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { ShiftMode } from './schedules.ts';
+import { QueueCard, QueueDoctor, QueueEntry, QueueOccurrenceInfo } from './queue-card.ts';
+
+export * from './queue-card.ts';
 
 const Stamp = z.iso.datetime();
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -34,151 +35,6 @@ export const QUEUE_RULES = {
   notArrivedShown: 5,
   deviceLabelMax: 40,
 } as const;
-
-/** Why a waiting patient is marked (criteria 5–8, 31). */
-export const QueueMark = z
-  .enum(['emergency', 'walk_in', 'late_arrival', 'over_capacity', 'passed_number', 'manual_order'])
-  .meta({ id: 'QueueMark' });
-export type QueueMark = z.infer<typeof QueueMark>;
-
-/** «ألم», «إصابة», «نزيف», «أخرى» (criterion 8; A-05-03). */
-export const EmergencyReason = z
-  .enum(['pain', 'trauma', 'bleeding', 'other'])
-  .meta({ id: 'EmergencyReason' });
-export type EmergencyReason = z.infer<typeof EmergencyReason>;
-
-/** Who made a no-show: reception by hand or the system an hour after the shift (criterion 4). */
-export const NoShowBy = z.enum(['manual', 'system']).meta({ id: 'NoShowBy' });
-export type NoShowBy = z.infer<typeof NoShowBy>;
-
-/** The chart as a queue row names it; `ageYears` null without a known birth date. */
-export const QueueEntryPatient = z
-  .object({
-    id: z.uuid(),
-    displayName: z.string(),
-    fileNumber: z.int().min(1),
-    ageYears: z.int().min(0).nullable(),
-    noShowCount: z.int().min(0),
-  })
-  .meta({ id: 'QueueEntryPatient' });
-
-export const QueueEntryType = z
-  .object({ id: z.uuid(), name: z.string() })
-  .meta({ id: 'QueueEntryType' });
-
-/**
- * One appointment in a queue. `ticketNumber`: the queue number of a queue shift, or for a slot
- * the number taken at arrival (null before). `slotStart` null in a queue shift. `ahead` and
- * `expectedAt` only while waiting (`expectedAt` from A-05-04). `noShowBy` and `noShowAt` only for
- * a no-show. `recallCount` counts recalls while in the room (A-05-04).
- */
-export const QueueEntry = z
-  .object({
-    appointmentId: z.uuid(),
-    ticketNumber: z.int().min(1).nullable(),
-    status: AppointmentStatus,
-    source: AppointmentSource,
-    patient: QueueEntryPatient,
-    type: QueueEntryType,
-    slotStart: Stamp.nullable(),
-    arrivedAt: Stamp.nullable(),
-    calledAt: Stamp.nullable(),
-    inRoomSince: Stamp.nullable(),
-    expectedAt: Stamp.nullable(),
-    ahead: z.int().min(0).nullable(),
-    marks: z.array(QueueMark),
-    emergencyReason: EmergencyReason.nullable(),
-    recallCount: z.int().min(0),
-    noShowBy: NoShowBy.nullable(),
-    noShowAt: Stamp.nullable(),
-  })
-  .meta({ id: 'QueueEntry' });
-export type QueueEntry = z.infer<typeof QueueEntry>;
-
-export const QueueDoctor = z
-  .object({ memberId: z.uuid(), name: z.string() })
-  .meta({ id: 'QueueDoctor' });
-
-/** The shift occurrence: its instants, mode, a queue shift's capacity and numbers taken. */
-export const QueueOccurrenceInfo = z
-  .object({
-    date: z.string().regex(DATE),
-    start: Stamp,
-    end: Stamp,
-    mode: ShiftMode,
-    capacity: z.int().min(1).nullable(),
-    taken: z.int().min(0),
-  })
-  .meta({ id: 'QueueOccurrenceInfo' });
-
-/** Where the room comes from (criterion 10; A-05-04). */
-export const QueueRoomSource = z
-  .enum(['appointment', 'day', 'default'])
-  .meta({ id: 'QueueRoomSource' });
-
-export const QueueRoom = z
-  .object({ id: z.uuid(), name: z.string(), source: QueueRoomSource })
-  .meta({ id: 'QueueRoom' });
-
-/** «تأخير» keys (spec gap 1; A-05-04). */
-export const QueueDelayReason = z
-  .enum(['late_start', 'emergency_case', 'long_procedure', 'other'])
-  .meta({ id: 'QueueDelayReason' });
-
-/** The doctor's delay (criterion 12; A-05-04): minutes, or `started`. */
-export const QueueDelay = z
-  .object({
-    minutes: z.int().min(5).max(180).nullable(),
-    started: z.boolean(),
-    reason: QueueDelayReason.nullable(),
-    recordedByName: z.string().nullable(),
-    recordedAt: Stamp,
-  })
-  .meta({ id: 'QueueDelay' });
-
-export const QueueLastCall = z
-  .object({ number: z.int().min(1), at: Stamp, deviceLabel: z.string().nullable() })
-  .meta({ id: 'QueueLastCall' });
-
-/** The doctor's next occurrence today after the card's, with its bookings. */
-export const QueueNextOccurrence = z
-  .object({ start: Stamp, end: Stamp, mode: ShiftMode, bookedCount: z.int().min(0) })
-  .meta({ id: 'QueueNextOccurrence' });
-
-/** `before` the start, `live` until the end, `ended` after it. */
-export const QueueCardState = z.enum(['before', 'live', 'ended']).meta({ id: 'QueueCardState' });
-
-export const QueueCounts = z
-  .object({ waiting: z.int().min(0), done: z.int().min(0), noShow: z.int().min(0) })
-  .meta({ id: 'QueueCounts' });
-
-/**
- * One doctor's occurrence today (criterion 31). `queueId` names the occurrence (stable for the
- * day). `waiting` in the server's order; `notArrived` the first five booked and confirmed by time
- * or number, with their count; `exits` the occurrence's no-shows; `autoNoShowAt` its end + 1 h;
- * `version` changes with every write to the occurrence.
- */
-export const QueueCard = z
-  .object({
-    queueId: z.uuid(),
-    doctor: QueueDoctor,
-    occurrence: QueueOccurrenceInfo,
-    room: QueueRoom.nullable(),
-    state: QueueCardState,
-    delay: QueueDelay.nullable(),
-    inRoom: QueueEntry.nullable(),
-    waiting: z.array(QueueEntry),
-    notArrived: z.array(QueueEntry),
-    notArrivedCount: z.int().min(0),
-    exits: z.array(QueueEntry),
-    counts: QueueCounts,
-    lastCall: QueueLastCall.nullable(),
-    nextOccurrence: QueueNextOccurrence.nullable(),
-    autoNoShowAt: Stamp,
-    version: z.int().min(0),
-  })
-  .meta({ id: 'QueueCard' });
-export type QueueCard = z.infer<typeof QueueCard>;
 
 /** The day summary line (improvement 2); `avgWaitMinutes` null before anyone was called. */
 export const QueueSummary = z

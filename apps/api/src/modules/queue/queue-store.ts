@@ -1,18 +1,59 @@
 // The one writer of the queue's rows (spec A-05 criteria 2, 4, 7, 23, 27; slice A-05-02): each
 // occurrence's version (moved on by every write in it), each appointment's entry (ticket number,
-// arrival, the no-show), the commands kept for replay, and the reception devices. A-05-03,
-// A-05-04 and the offline commands (A-05-09) add their moves here, and A-05-08 bumps its change
-// counter here. Locks: the appointment row first (the caller), then the occurrence row, then the
-// occurrence's counter (ticket numbers), so concurrent moves in one occurrence queue in order.
-import { memberDevice, queueCommand, queueEntry, queueOccurrence, type Tx } from '@shifa/db';
+// arrival, the no-show), the commands kept for replay, and the reception devices. A-05-03 adds the
+// rule frozen per occurrence, the place fixed at arrival, «طارئ» and places by hand; A-05-04 and
+// the offline commands (A-05-09) add their moves here, and A-05-08 bumps its change counter here.
+// Locks: the appointment row first (the caller), then the occurrence row, then the occurrence's
+// counter (ticket numbers), so concurrent moves in one occurrence queue in order.
+import {
+  memberDevice,
+  queueCommand,
+  queueEntry,
+  queueOccurrence,
+  queueSetting,
+  type Tx,
+} from '@shifa/db';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import type { QueueActor } from '../appointments/index.ts';
+import {
+  frozenRule,
+  occurrencesById,
+  type QueueActor,
+  ruleAt,
+  ruleFor,
+  type SavedRule,
+  type WalkInRule,
+} from '../appointments/index.ts';
 import type { DayOccurrence } from './day.ts';
 
 export type CommandKind = (typeof queueCommand.$inferInsert)['kind'];
 
-/** Moves the occurrence's version on by one (its row created at 1); the new version. */
-export async function bumpOccurrence(tx: Tx, tenantId: string, o: DayOccurrence): Promise<number> {
+/** A doctor × branch's saved walk-in rules (A-05-03). */
+export function settingRowsOf(tx: Tx, memberId: string, branchId: string) {
+  return tx
+    .select()
+    .from(queueSetting)
+    .where(and(eq(queueSetting.memberId, memberId), eq(queueSetting.branchId, branchId)));
+}
+
+/** The walk-in rule in force at the occurrence's start (G16). */
+export async function ruleInForce(tx: Tx, o: DayOccurrence): Promise<SavedRule> {
+  const rows = await settingRowsOf(tx, o.memberId, o.branchId);
+  return ruleAt(
+    rows.map((r) => ({ walkInRule: r.walkInRule, n: r.walkInN, appliesFrom: r.appliesFrom })),
+    o.start,
+  );
+}
+
+/**
+ * Moves the occurrence's version on by one (its row created at 1, with the walk-in rule in force
+ * at its start frozen for the day: A-05-03); the new version and the occurrence's rule.
+ */
+export async function bumpOccurrence(
+  tx: Tx,
+  tenantId: string,
+  o: DayOccurrence,
+): Promise<{ version: number; rule: WalkInRule }> {
+  const rule = await ruleInForce(tx, o);
   const [row] = await tx
     .insert(queueOccurrence)
     .values({
@@ -25,14 +66,125 @@ export async function bumpOccurrence(tx: Tx, tenantId: string, o: DayOccurrence)
       startsAt: o.start,
       endsAt: o.end,
       version: 1,
+      walkInRule: rule.rule,
+      walkInN: rule.n,
     })
     .onConflictDoUpdate({
       target: [queueOccurrence.tenantId, queueOccurrence.id],
-      set: { version: sql`${queueOccurrence.version} + 1`, updatedAt: sql`now()` },
+      set: {
+        version: sql`${queueOccurrence.version} + 1`,
+        updatedAt: sql`now()`,
+        // An occurrence written before A-05-03 freezes its rule at its next write.
+        walkInRule: sql`coalesce(${queueOccurrence.walkInRule}, excluded.walk_in_rule)`,
+        walkInN: sql`coalesce(${queueOccurrence.walkInN}, excluded.walk_in_n)`,
+      },
     })
-    .returning({ version: queueOccurrence.version });
+    .returning({
+      version: queueOccurrence.version,
+      walkInRule: queueOccurrence.walkInRule,
+      walkInN: queueOccurrence.walkInN,
+    });
   if (!row) throw new Error('queue occurrence not written');
-  return row.version;
+  return {
+    version: row.version,
+    rule: ruleFor(
+      row.walkInRule && row.walkInN !== null ? { rule: row.walkInRule, n: row.walkInN } : rule,
+      o.mode,
+    ),
+  };
+}
+
+/**
+ * `at`, or just after the occurrence's latest stamp in `column`, so the order of two moves in one
+ * millisecond is the order they were made in (emergencies and places by hand apply by time).
+ */
+function laterThan(column: typeof queueEntry.manualAt, queueId: string, at: Date) {
+  return sql<Date>`greatest(${at.toISOString()}::timestamptz, (select max(${column}) + interval '1 millisecond' from ${queueEntry} where ${queueEntry.queueId} = ${queueId}))`;
+}
+
+/** «طارئ»: the reason and its time; a place by hand is dropped (A-05-03). */
+export async function writeEmergency(
+  tx: Tx,
+  actor: QueueActor,
+  appointmentId: string,
+  queueId: string,
+  reason: (typeof queueEntry.$inferInsert)['emergencyReason'],
+): Promise<void> {
+  await tx
+    .update(queueEntry)
+    .set({
+      emergencyReason: reason,
+      emergencyAt: laterThan(queueEntry.emergencyAt, queueId, actor.at),
+      manualAfter: null,
+      manualAt: null,
+      deviceId: actor.deviceId,
+      updatedBy: actor.userId,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(queueEntry.appointmentId, appointmentId));
+}
+
+/** A place by hand: right after `anchor` (`NIL_ANCHOR`: the top), kept while waiting. */
+export async function writeManualPlace(
+  tx: Tx,
+  actor: QueueActor,
+  appointmentId: string,
+  queueId: string,
+  anchor: string,
+): Promise<void> {
+  await tx
+    .update(queueEntry)
+    .set({
+      manualAfter: anchor,
+      manualAt: laterThan(queueEntry.manualAt, queueId, actor.at),
+      deviceId: actor.deviceId,
+      updatedBy: actor.userId,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(queueEntry.appointmentId, appointmentId));
+}
+
+/**
+ * Each occurrence's version (0 before its first write) and walk-in rule: `saved`, the one it froze
+ * once written in, else the one in force at its start (A-05-03); `rule`, the one its order uses
+ * (by number in a queue shift, criterion 6).
+ */
+export async function occurrenceRules(
+  tx: Tx,
+  branchId: string,
+  occurrences: readonly DayOccurrence[],
+): Promise<Map<string, { version: number; rule: WalkInRule; saved: SavedRule }>> {
+  const rows = await occurrencesById(
+    tx,
+    occurrences.map((o) => o.queueId),
+  );
+  const saved = await tx.select().from(queueSetting).where(eq(queueSetting.branchId, branchId));
+  const out = new Map<string, { version: number; rule: WalkInRule; saved: SavedRule }>();
+  for (const o of occurrences) {
+    const row = rows.get(o.queueId);
+    const rule = row?.walkInRule
+      ? frozenRule(row)
+      : ruleAt(
+          saved
+            .filter((s) => s.memberId === o.memberId)
+            .map((s) => ({ walkInRule: s.walkInRule, n: s.walkInN, appliesFrom: s.appliesFrom })),
+          o.start,
+        );
+    out.set(o.queueId, { version: row?.version ?? 0, rule: ruleFor(rule, o.mode), saved: rule });
+  }
+  return out;
+}
+
+/**
+ * Locks the occurrence's row (once written in) until the transaction ends, so a write that
+ * decides on its version and order sees no other write in between (A-05-03 review).
+ */
+export async function lockOccurrence(tx: Tx, queueId: string): Promise<void> {
+  await tx
+    .select({ id: queueOccurrence.id })
+    .from(queueOccurrence)
+    .where(eq(queueOccurrence.id, queueId))
+    .for('update');
 }
 
 /** The versions of these occurrences (0 before their first write). */
@@ -57,18 +209,27 @@ export async function occurrenceBranch(tx: Tx, queueId: string): Promise<string 
   return row?.branchId ?? null;
 }
 
-/** Arrival: the entry waits with its ticket number from now; a no-show on it is cleared. */
+/**
+ * Arrival: the entry waits with its ticket number and the place fixed now (`placedAfter`,
+ * A-05-03); a no-show, an emergency and a place by hand from before are cleared.
+ */
 export async function writeArrival(
   tx: Tx,
   actor: QueueActor,
   appointmentId: string,
   queueId: string,
   ticketNumber: number,
+  placedAfter: string | null,
 ): Promise<void> {
   const set = {
     queueId,
     ticketNumber,
     arrivedAt: actor.at,
+    placedAfter,
+    manualAfter: null,
+    manualAt: null,
+    emergencyReason: null,
+    emergencyAt: null,
     noShowBy: null,
     noShowAt: null,
     deviceId: actor.deviceId,

@@ -11,10 +11,9 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 
-/** «بالوقت» or «بأرقام الدور» (criterion 4). */
-export const SHIFT_MODES = ['slot', 'queue'] as const;
-export const ShiftMode = z.enum(SHIFT_MODES).meta({ id: 'ShiftMode' });
-export type ShiftMode = z.infer<typeof ShiftMode>;
+import { ShiftMode } from './shift-mode.ts';
+
+export { SHIFT_MODES, ShiftMode } from './shift-mode.ts';
 
 /** «لم تُضبط», «مضبوط», «مجدول» (a scheduled change waits; criteria 27, 28). */
 export const ScheduleStatus = z.enum(['unset', 'set', 'scheduled']).meta({ id: 'ScheduleStatus' });

@@ -2658,6 +2658,162 @@
       }
     },
     {
+      "name": "error no_shift_now",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_shift_now", "message": "The doctor has no shift in progress now" }
+      }
+    },
+    {
+      "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
+      "schema": "QueueSettings",
+      "body": {
+        "doctors": [
+          {
+            "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+            "name": "د. سامر",
+            "modesSummary": { "modes": ["slot", "queue"], "weekdays": [0, 1, 2, 3, 4, 6] },
+            "walkInRule": "every_n",
+            "n": 2,
+            "defaultRoomId": "7f8091a2-b3c4-4d5e-8f60-718293a4b5c6",
+            "pending": {
+              "walkInRule": "arrival",
+              "n": 2,
+              "appliesFrom": "2026-12-09T14:00:00.000Z"
+            }
+          }
+        ],
+        "rooms": [{ "id": "7f8091a2-b3c4-4d5e-8f60-718293a4b5c6", "name": "غرفة 1" }],
+        "branch": { "ticketWidth": "80", "ticketLabel": "doctor_and_room" },
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
+      "name": "a doctor's walk-in rule saved during a live shift",
+      "schema": "QueueDoctorSettingResult",
+      "body": {
+        "doctor": {
+          "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+          "name": "د. سامر",
+          "modesSummary": { "modes": ["slot"], "weekdays": [0, 1, 2] },
+          "walkInRule": "every_n",
+          "n": 2,
+          "defaultRoomId": null,
+          "pending": { "walkInRule": "every_n", "n": 3, "appliesFrom": "2026-12-09T14:00:00.000Z" }
+        },
+        "appliesFrom": "2026-12-09T14:00:00.000Z",
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
+      "name": "the walk-in options: one doctor live, one before the shift",
+      "schema": "QueueWalkInOptions",
+      "body": {
+        "doctors": [
+          {
+            "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+            "name": "د. سامر",
+            "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+            "room": null,
+            "mode": "queue",
+            "available": true,
+            "reason": null,
+            "startsAt": null,
+            "ahead": 2,
+            "expectedAt": null,
+            "delayMinutes": null,
+            "placeAfter": ["ريم أحمد الحلبي", "سامي خالد العلي"],
+            "rule": { "rule": "every_n", "n": 2 },
+            "nextNumber": 31,
+            "overCapacity": true
+          },
+          {
+            "memberId": "3b3c4d5e-6f70-4a81-9b2c-3d4e5f607183",
+            "name": "د. لينا",
+            "queueId": "7e7f8091-a2b3-5c4d-8e5f-60718293a4b6",
+            "room": null,
+            "mode": "slot",
+            "available": false,
+            "reason": "before_shift",
+            "startsAt": "2026-12-09T14:00:00.000Z",
+            "ahead": 0,
+            "expectedAt": null,
+            "delayMinutes": null,
+            "placeAfter": [],
+            "rule": { "rule": "arrival", "n": 2 },
+            "nextNumber": 1,
+            "overCapacity": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a walk-in added in a slot shift with a new chart",
+      "schema": "AddWalkInResult",
+      "body": {
+        "entry": {
+          "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f22",
+          "ticketNumber": 4,
+          "status": "waiting",
+          "source": "walk_in",
+          "patient": {
+            "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718294",
+            "displayName": "سامي خالد العلي",
+            "fileNumber": 1043,
+            "ageYears": 34,
+            "noShowCount": 0
+          },
+          "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
+          "slotStart": null,
+          "arrivedAt": "2026-12-09T07:05:00.000Z",
+          "calledAt": null,
+          "inRoomSince": null,
+          "expectedAt": null,
+          "ahead": 0,
+          "marks": ["walk_in"],
+          "emergencyReason": null,
+          "recallCount": 0,
+          "noShowBy": null,
+          "noShowAt": null
+        },
+        "patient": { "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718294", "fileNumber": 1043 },
+        "card": {
+          "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+          "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+          "occurrence": {
+            "date": "2026-12-09",
+            "start": "2026-12-09T06:00:00.000Z",
+            "end": "2026-12-09T10:00:00.000Z",
+            "mode": "slot",
+            "capacity": null,
+            "taken": 4
+          },
+          "room": null,
+          "state": "live",
+          "delay": null,
+          "inRoom": null,
+          "waiting": [],
+          "notArrived": [],
+          "notArrivedCount": 0,
+          "exits": [],
+          "counts": { "waiting": 1, "done": 0, "noShow": 0 },
+          "lastCall": null,
+          "nextOccurrence": null,
+          "autoNoShowAt": "2026-12-09T11:00:00.000Z",
+          "version": 5
+        },
+        "ticket": null
+      }
+    },
+    {
+      "name": "the branch's ticket width and label saved",
+      "schema": "QueueBranchSettingsResult",
+      "body": {
+        "branch": { "ticketWidth": "58", "ticketLabel": "room" },
+        "updatedAt": "2026-12-09T07:12:00.000Z"
+      }
+    },
+    {
       "name": "today's queues of a branch, one doctor live with a late arrival waiting",
       "schema": "QueueToday",
       "body": {

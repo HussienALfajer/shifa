@@ -1,15 +1,16 @@
 // The queue's moves of slice A-05-02 (spec A-05 criteria 2–4, 7, 13, 23, 27, 30, 36): «حضر»
 // (booked/confirmed → waiting with a ticket number; no-show → waiting, the undo), «لم يحضر» by
-// hand, and the automatic no-show an hour after an occurrence ends. A move locks the appointment,
-// checks the member's reach (403/404), the session's device (403 `device_mismatch`), keeps the
-// command id (a repeat answers the state now; another move under it 409 `command_id_taken`), then
+// hand, and the automatic no-show an hour after an occurrence ends. A move opens as every queue
+// write does (command.ts: reach 403/404, device 403 `device_mismatch`, the command id kept), then
 // the move table (409 `invalid_transition` with the status) and the day (409 `not_today`,
 // `outside_arrival_window`), and writes the occurrence's version, the entry, the appointment's
 // status with one history row (device and its time) and one audit row (ids, numbers and keys).
+// An arrival fixes its place (A-05-03): a queue number that passed while the patient was absent
+// enters right after the next waiting patient (OD-172).
 // The automatic no-show runs in the queue's reads (a scope the guard issued; ADR-0043 leaves no
 // process-wide tenant access): idempotent, each row locked and checked again, safe across API
 // instances.
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -17,30 +18,65 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   type AppointmentRow,
+  arrivalPlace,
   dayRefusal,
   lateMinutes,
-  lockAppointment,
-  occurrenceOfAppointment,
+  occurrenceItems,
   type QueueActor,
   queueRefusal,
   queueTarget,
   takeNumber,
+  type WalkInRule,
   writeQueueStatus,
 } from '../appointments/index.ts';
-import { todayIn } from '../scheduling/index.ts';
-import { assertManage, type Reach, type Who } from './access.ts';
-import { buildBoard } from './board.ts';
-import { branchZone, type DayOccurrence, loadDay, withQueueId } from './day.ts';
-import {
-  bumpOccurrence,
-  claimCommand,
-  sessionDevice,
-  writeArrival,
-  writeNoShow,
-} from './queue-store.ts';
+import type { Who } from './access.ts';
+import { answerOf, openCommand } from './command.ts';
+import { branchZone, type DayOccurrence } from './day.ts';
+import { bumpOccurrence, writeArrival, writeNoShow } from './queue-store.ts';
 import { dueNoShows, lockDue } from './sweep.ts';
 
 type Move = 'arrive' | 'no_show';
+
+/**
+ * The place an arriving booking keeps: after the next waiting patient when its queue number
+ * passed while it was absent (a higher number already called), else its own (OD-172).
+ */
+export async function placeOnArrival(
+  tx: Tx,
+  row: AppointmentRow,
+  o: DayOccurrence,
+  rule: WalkInRule,
+  ticket: number,
+  at: Date,
+): Promise<string | null> {
+  const others = ((await occurrenceItems(tx, [o.queueId])).get(o.queueId) ?? []).filter(
+    (i) => i.item.id !== row.id,
+  );
+  const mine = row.queueNumber;
+  const passed =
+    mine !== null &&
+    others.some(
+      (i) => (i.status === 'in_room' || i.status === 'done') && (i.item.ticketNumber ?? 0) > mine,
+    );
+  const walkIn = row.source === 'walk_in';
+  return arrivalPlace(
+    others.map((i) => i.item),
+    {
+      id: row.id,
+      waiting: true,
+      ticketNumber: ticket,
+      slotStart: mine === null && !walkIn ? row.startsAt : null,
+      arrivedAt: at,
+      walkIn,
+      emergencyAt: null,
+      placedAfter: null,
+      manualAfter: null,
+      manualAt: null,
+    },
+    rule,
+    passed,
+  );
+}
 
 @Injectable()
 export class QueueMovesService {
@@ -90,45 +126,22 @@ export class QueueMovesService {
     requestId: string,
   ): Promise<QueueMoveResult> {
     return this.tenants.run(who.scope, async (tx) => {
-      const row = await lockAppointment(tx, id);
-      if (!row) throw new NotFoundException();
-      const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
-      const device = await sessionDevice(tx, who.principal.sessionId);
-      if (body.deviceId !== undefined && body.deviceId !== device?.id) {
-        throw new ApiError(403, 'device_mismatch');
-      }
-      const now = this.clock.now();
-      const actor: QueueActor = {
-        tenantId: who.scope.tenantId,
-        userId: who.scope.userId,
-        deviceId: device?.id ?? null,
-        deviceTime: new Date(body.deviceTime),
-        requestId,
-        at: now,
-      };
-      const zone = await branchZone(tx, row.branchId);
-      const occurrence = withQueueId(
-        who.scope.tenantId,
-        row.memberId,
-        row.branchId,
-        await occurrenceOfAppointment(tx, row, zone),
-      );
-      const claim = await claimCommand(tx, actor, body.commandId, move, row.id);
-      if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
-      if (claim === 'new') {
+      const opened = await openCommand(tx, who, this.clock, id, body, move, requestId);
+      const { row, actor, occurrence } = opened;
+      if (opened.claim === 'new') {
         if (queueRefusal(row.status, move) !== null) throw ApiError.invalidTransition(row.status);
         const refusal = dayRefusal({
           status: row.status,
           action: move,
           occurrenceDate: occurrence.date,
-          today: todayIn(zone, this.clock),
+          today: opened.today,
           end: occurrence.end,
-          now,
+          now: actor.at,
         });
         if (refusal) throw new ApiError(409, refusal);
         await this.#write(tx, actor, row, move, occurrence);
       }
-      return this.#answer(tx, who.scope.tenantId, reach, row, occurrence);
+      return answerOf(tx, who.scope.tenantId, opened.reach, row, occurrence, this.clock.now());
     });
   }
 
@@ -140,7 +153,7 @@ export class QueueMovesService {
     move: Move,
     o: DayOccurrence,
   ): Promise<void> {
-    await bumpOccurrence(tx, actor.tenantId, o);
+    const { rule } = await bumpOccurrence(tx, actor.tenantId, o);
     if (move === 'no_show') {
       await writeNoShow(tx, actor, row.id, o.queueId);
       await writeQueueStatus(tx, actor, row.id, {
@@ -154,7 +167,8 @@ export class QueueMovesService {
     const ticket =
       row.queueNumber ??
       (await takeNumber(tx, actor.tenantId, row.memberId, row.branchId, o.date, o.shiftStart));
-    await writeArrival(tx, actor, row.id, o.queueId, ticket);
+    const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, actor.at);
+    await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter);
     const undo = row.status === 'no_show';
     const late = row.queueNumber === null ? lateMinutes(row.startsAt, actor.at) : null;
     await writeQueueStatus(tx, actor, row.id, {
@@ -163,33 +177,5 @@ export class QueueMovesService {
       event: undo ? 'queue.no_show_undone' : 'queue.arrived',
       data: { ticketNumber: ticket, ...(late === null ? {} : { lateMinutes: late }) },
     });
-  }
-
-  /**
-   * The entry and its occurrence's card as the member reads them now: within their reach ("my
-   * patients only" applies; review M1), on the occurrence's own day (a replay after midnight
-   * answers too; review B3).
-   */
-  async #answer(
-    tx: Tx,
-    tenantId: string,
-    reach: Reach,
-    row: AppointmentRow,
-    o: DayOccurrence,
-  ): Promise<QueueMoveResult> {
-    const day = await loadDay(
-      tx,
-      tenantId,
-      row.branchId,
-      reach,
-      this.clock.now(),
-      row.memberId,
-      o.date,
-    );
-    const board = await buildBoard(tx, day);
-    const entry = board.entries.get(row.id);
-    const card = board.cards.get(o.queueId);
-    if (!entry || !card) throw new Error('queue answer not built');
-    return { entry, card };
   }
 }

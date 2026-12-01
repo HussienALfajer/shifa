@@ -89,6 +89,25 @@ describe('GET /platform/clinics/:id/settings (rows `set`, `setClinic`)', () => {
           lockable: true,
           choices: null,
         },
+        // A-05-03: the branch's ticket width and label (criterion 29).
+        {
+          key: 'queue.ticket_width',
+          value: '80',
+          source: 'default',
+          locked: false,
+          lockedBy: null,
+          lockable: false,
+          choices: ['58', '80'],
+        },
+        {
+          key: 'queue.ticket_label',
+          value: 'doctor_and_room',
+          source: 'default',
+          locked: false,
+          lockedBy: null,
+          lockable: false,
+          choices: ['doctor_and_room', 'room'],
+        },
         {
           key: NOT_LOCKABLE,
           value: 'quiet',
