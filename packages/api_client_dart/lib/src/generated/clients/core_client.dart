@@ -51,6 +51,7 @@ import '../models/create_patient_field_request.dart';
 import '../models/create_patient_request.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
+import '../models/device_ref.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
@@ -106,8 +107,15 @@ import '../models/patient_state_change_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/queue_command_request.dart';
+import '../models/queue_list.dart';
+import '../models/queue_move_result.dart';
+import '../models/queue_search_request.dart';
+import '../models/queue_search_result.dart';
+import '../models/queue_today.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
+import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolved_shift_list.dart';
@@ -176,6 +184,13 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Record the patient’s arrival («حضر»), or undo a no-show the same day
+  @POST('/appointments/{id}/arrive')
+  Future<QueueMoveResult> queueArrive({
+    @Path('id') required String id,
+    @Body() required QueueCommandRequest body,
+  });
+
   /// Cancel an appointment with a reason; its time (or queue place) is free at once
   @POST('/appointments/{id}/cancel')
   Future<AppointmentDetail> appointmentsCancel({
@@ -188,6 +203,13 @@ abstract class CoreClient {
   Future<AppointmentDetail> appointmentsConfirm({
     @Path('id') required String id,
     @Body() required ConfirmAppointmentRequest body,
+  });
+
+  /// Mark a booked or confirmed appointment of today as a no-show
+  @POST('/appointments/{id}/no-show')
+  Future<QueueMoveResult> queueNoShow({
+    @Path('id') required String id,
+    @Body() required QueueCommandRequest body,
   });
 
   /// Move an appointment (same id) to another time, queue shift, doctor or type
@@ -351,6 +373,12 @@ abstract class CoreClient {
   @POST('/clinic/support-grants/{id}/end')
   Future<SupportGrantView> clinicEndSupportGrant({
     @Path('id') required String id,
+  });
+
+  /// Register this reception device (or bind one registered before) to the session
+  @POST('/devices')
+  Future<DeviceRef> devicesRegister({
+    @Body() required RegisterDeviceRequest body,
   });
 
   /// Liveness probe
@@ -748,6 +776,20 @@ abstract class CoreClient {
   Future<SupportHandoff> platformSupportHandoff({
     @Path('id') required String id,
   });
+
+  /// Find today’s appointments of a branch by name, last phone digits or file number
+  @POST('/queue/search')
+  Future<QueueSearchResult> queueSearch({
+    @Body() required QueueSearchRequest body,
+  });
+
+  /// Today’s queue of each doctor in a branch, with the day summary
+  @GET('/queue/today')
+  Future<QueueToday> queueToday({@Query('branchId') required String branchId});
+
+  /// A doctor’s list of today’s occurrence, for print
+  @GET('/queue/{queueId}/list')
+  Future<QueueList> queueList({@Path('queueId') required String queueId});
 
   /// The clinic’s appointment types by name
   @GET('/scheduling/appointment-types')

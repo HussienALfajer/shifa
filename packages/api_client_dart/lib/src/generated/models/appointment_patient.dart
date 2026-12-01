@@ -12,6 +12,7 @@ class AppointmentPatient {
     required this.displayName,
     required this.fileNumber,
     required this.id,
+    required this.noShowCount,
   });
 
   factory AppointmentPatient.fromJson(Map<String, Object?> json) =>
@@ -20,6 +21,7 @@ class AppointmentPatient {
   final String displayName;
   final int fileNumber;
   final String id;
+  final int noShowCount;
 
   Map<String, Object?> toJson() => _$AppointmentPatientToJson(this);
 }

@@ -47,6 +47,17 @@ export const PRODUCTION_PERMISSIONS = [
   // calendar, the chart card). Every clinic role (a doctor their own calendar only, decided in the
   // handler; a support session reads); the changes stay on `appointments.manage`.
   { key: 'appointments.view', sensitive: false },
+  // A-05-02 (spec A-05 Permissions; PLT-46): the day's queues. `queue.view` every clinic role (a
+  // doctor their own queue only, decided in the handler; a support session reads);
+  // `queue.manage` (arrival, walk-ins, order, no-show, delay, tickets, the reception device) and
+  // `queue.call` («التالي», recall; A-05-04) every role but the accountant (a doctor their own);
+  // `queue.setup.manage` (queue settings, screens; A-05-03, A-05-06) the owner; `queue.offline`
+  // (offline reception on a device; A-05-08, A-05-09) the owner, receptionist and assistant.
+  { key: 'queue.view', sensitive: false },
+  { key: 'queue.manage', sensitive: false },
+  { key: 'queue.call', sensitive: false },
+  { key: 'queue.setup.manage', sensitive: false },
+  { key: 'queue.offline', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

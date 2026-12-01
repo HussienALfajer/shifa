@@ -237,6 +237,13 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   appointment: { kind: 'tenant' },
   appointment_event: { kind: 'tenant', access: 'append-only' },
   appointment_queue_counter: { kind: 'tenant' },
+  // A-05-02: reception devices (revoked, never deleted), the day's occurrences with their version,
+  // each appointment's place in its queue (never deleted) and the queue writes kept for replay
+  // (append-only, codes and ids only).
+  member_device: { kind: 'tenant' },
+  queue_occurrence: { kind: 'tenant' },
+  queue_entry: { kind: 'tenant' },
+  queue_command: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

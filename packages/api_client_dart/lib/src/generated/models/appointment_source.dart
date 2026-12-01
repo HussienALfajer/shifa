@@ -9,7 +9,9 @@ enum AppointmentSource {
   @JsonValue('phone')
   phone('phone'),
   @JsonValue('in_person')
-  inPerson('in_person');
+  inPerson('in_person'),
+  @JsonValue('walk_in')
+  walkIn('walk_in');
 
   const AppointmentSource(this.json);
 

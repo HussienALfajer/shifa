@@ -13,6 +13,8 @@ export type AppointmentCard = Schemas['AppointmentCard'];
 export type AppointmentDetail = Schemas['AppointmentDetail'];
 export type AppointmentStatus = Schemas['AppointmentStatus'];
 export type AppointmentSource = Schemas['AppointmentSource'];
+/** The sources a booking takes (a walk-in comes through the queue; A-05-02). */
+export type BookingSource = Schemas['BookingSource'];
 export type CancelReason = Schemas['CancelReason'];
 export type ConfirmChannel = Schemas['ConfirmChannel'];
 export type HistoryEntry = Schemas['AppointmentHistoryEntry'];

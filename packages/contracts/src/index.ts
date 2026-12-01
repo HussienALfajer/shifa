@@ -24,6 +24,7 @@ export * from './patients.ts';
 export * from './phone.ts';
 export * from './places.ts';
 export * from './platform.ts';
+export * from './queue.ts';
 export * from './schedule-exceptions.ts';
 export * from './schedules.ts';
 export * from './scheduling.ts';

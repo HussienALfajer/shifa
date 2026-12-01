@@ -11,6 +11,7 @@ import type {
   AppointmentHistoryEntry,
   CancelReason,
   ConfirmChannel,
+  QueueDayRefusal,
   StaleChange,
 } from '@shifa/contracts';
 import {
@@ -27,6 +28,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { DetailChart } from '../patients/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { deviceLabels } from './queue-facts.ts';
 
 type EventKind = (typeof appointmentEvent.$inferInsert)['kind'];
 type EventData = Record<string, string | number | boolean | null>;
@@ -147,7 +149,10 @@ function actionOf(kind: EventKind, data: EventData): AppointmentAction {
   return kind;
 }
 
-/** The appointment's history, newest first. */
+/** A device's own time is shown only when it differs from the server's by more than this. */
+const DEVICE_SKEW_MS = 60_000;
+
+/** The appointment's history, newest first (A-05: who or the system, the device and its time). */
 async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]> {
   const rows = await tx
     .select()
@@ -158,16 +163,34 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
     tx,
     rows.map((r) => r.by),
   );
-  return rows.map((r) => ({
-    at: r.at.toISOString(),
-    actorName: names.get(r.by) ?? null,
-    action: actionOf(r.kind, r.data),
-    from: text(r.data, 'from'),
-    fromQueueNumber: num(r.data, 'fromQueueNumber'),
-    queueNumber: num(r.data, 'queueNumber'),
-    reason: text(r.data, 'reason') as CancelReason | null,
-    channel: text(r.data, 'channel') as ConfirmChannel | null,
-  }));
+  const labels = await deviceLabels(
+    tx,
+    rows.map((r) => r.deviceId),
+  );
+  return rows.map((r) => {
+    const skewed =
+      r.deviceTime !== null && Math.abs(r.deviceTime.getTime() - r.at.getTime()) > DEVICE_SKEW_MS;
+    return {
+      at: r.at.toISOString(),
+      actorName: r.by === null ? null : (names.get(r.by) ?? null),
+      action: actionOf(r.kind, r.data),
+      from: text(r.data, 'from'),
+      fromQueueNumber: num(r.data, 'fromQueueNumber'),
+      queueNumber: num(r.data, 'queueNumber'),
+      reason: text(r.data, 'reason') as CancelReason | null,
+      channel: text(r.data, 'channel') as ConfirmChannel | null,
+      actorKind: r.by === null ? ('system' as const) : ('member' as const),
+      deviceLabel: r.deviceId === null ? null : (labels.get(r.deviceId) ?? null),
+      deviceTime: skewed ? (r.deviceTime?.toISOString() ?? null) : null,
+      ticketNumber: num(r.data, 'ticketNumber'),
+    };
+  });
+}
+
+/** What the detail adds for the day (A-05 criteria 3, 39): the day's refusal and a late arrival. */
+export interface DetailDay {
+  dayRefusal: QueueDayRefusal | null;
+  lateArrival: { minutes: number } | null;
 }
 
 /** The detail of `row` for a member who may see its chart. */
@@ -177,13 +200,14 @@ export async function detailOf(
   chart: Omit<DetailChart, 'contactPhone'> & { contactPhone: string | null },
   allowed: AppointmentAllowed,
   clinicPhone: string | null,
+  day: DetailDay,
 ): Promise<AppointmentDetail> {
   const [card] = await cardsOf(tx, [row]);
   if (!card) throw new Error('appointment card not built');
   const names = await namesByUser(tx, [row.cancelledBy]);
   return {
     ...card,
-    patient: chart,
+    patient: { ...chart, noShowCount: card.patient.noShowCount },
     note: row.note,
     cancelReason: row.cancelReason,
     cancelledByName: row.cancelledBy ? (names.get(row.cancelledBy) ?? null) : null,
@@ -191,5 +215,7 @@ export async function detailOf(
     history: await historyOf(tx, row.id),
     allowed,
     clinicPhone,
+    dayRefusal: day.dayRefusal,
+    lateArrival: day.lateArrival,
   };
 }

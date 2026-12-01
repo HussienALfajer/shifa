@@ -128,6 +128,7 @@ export function result(n: number, who: Person, extra: Partial<SearchResult> = {}
     matchedBy: 'name',
     matchedParts: [0, 1],
     mergedFileNumber: null,
+    noShowCount: 0,
     familySize: 1,
     relation: null,
     ...extra,

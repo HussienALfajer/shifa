@@ -1,0 +1,80 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'appointment_source.dart';
+import 'appointment_status.dart';
+import 'emergency_reason.dart';
+import 'no_show_by.dart';
+import 'queue_doctor.dart';
+import 'queue_entry_patient.dart';
+import 'queue_entry_type.dart';
+import 'queue_mark.dart';
+import 'queue_search_actions.dart';
+
+part 'queue_search_item.g.dart';
+
+@JsonSerializable()
+class QueueSearchItem {
+  const QueueSearchItem({
+    required this.actions,
+    required this.ahead,
+    required this.appointmentId,
+    required this.arrivedAt,
+    required this.calledAt,
+    required this.doctor,
+    required this.emergencyReason,
+    required this.expectedAt,
+    required this.inRoomSince,
+    required this.marks,
+    required this.noShowAt,
+    required this.noShowBy,
+    required this.patient,
+    required this.phoneMasked,
+    required this.recallCount,
+    required this.slotStart,
+    required this.source,
+    required this.status,
+    required this.ticketNumber,
+    required this.type,
+  });
+
+  factory QueueSearchItem.fromJson(Map<String, Object?> json) =>
+      _$QueueSearchItemFromJson(json);
+
+  final QueueSearchActions actions;
+  @JsonKey(includeIfNull: true)
+  final int? ahead;
+  final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final DateTime? arrivedAt;
+  @JsonKey(includeIfNull: true)
+  final DateTime? calledAt;
+  final QueueDoctor doctor;
+  @JsonKey(includeIfNull: true)
+  final EmergencyReason? emergencyReason;
+  @JsonKey(includeIfNull: true)
+  final DateTime? expectedAt;
+  @JsonKey(includeIfNull: true)
+  final DateTime? inRoomSince;
+  final List<QueueMark> marks;
+  @JsonKey(includeIfNull: true)
+  final DateTime? noShowAt;
+  @JsonKey(includeIfNull: true)
+  final NoShowBy? noShowBy;
+  final QueueEntryPatient patient;
+  @JsonKey(includeIfNull: true)
+  final String? phoneMasked;
+  final int recallCount;
+  @JsonKey(includeIfNull: true)
+  final DateTime? slotStart;
+  final AppointmentSource source;
+  final AppointmentStatus status;
+  @JsonKey(includeIfNull: true)
+  final int? ticketNumber;
+  final QueueEntryType type;
+
+  Map<String, Object?> toJson() => _$QueueSearchItemToJson(this);
+}

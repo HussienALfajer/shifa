@@ -72,6 +72,8 @@ export const zoneWord = (text: AppointmentText, zone: string) =>
 export const SOURCE_WORD = {
   phone: 'sourcePhone',
   in_person: 'sourceInPerson',
+  // A-05-02: a walk-in comes through the queue, never through booking.
+  walk_in: 'sourceWalkIn',
 } as const satisfies Record<string, AppointmentsKey>;
 
 export const CHANNEL_WORD = {

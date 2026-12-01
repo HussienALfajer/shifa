@@ -75,8 +75,9 @@ async function bookFor(doctor: { membershipId: string }, branchId = clinic.branc
   });
 }
 
-const NONE = { confirm: false, reschedule: false, cancel: false };
-const ALL = { confirm: true, reschedule: true, cancel: true };
+// A-05-02: «حضر» and «لم يحضر» are closed on these appointments of another day (`not_today`).
+const NONE = { confirm: false, reschedule: false, cancel: false, arrive: false, noShow: false };
+const ALL = { confirm: true, reschedule: true, cancel: true, arrive: false, noShow: false };
 
 describe('who reads a detail', () => {
   it('a doctor reads and changes their own, never another doctor’s (404)', async () => {
@@ -170,7 +171,7 @@ describe('a passed booked appointment (criterion 34)', () => {
     // Its time passes: moved a day back as the superuser (moving the clock would end the sessions).
     await intoThePast(clinic.clinicId, card.id);
     const d = await detail(world.app, owner, card.id);
-    expect(d.allowed).toEqual({ confirm: false, reschedule: false, cancel: true });
+    expect(d.allowed).toEqual({ ...NONE, cancel: true });
     const expectedUpdatedAt = card.updatedAt;
     const confirmRes = await confirm(world.app, owner, card.id, {
       channel: 'phone',

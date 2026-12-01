@@ -12,8 +12,8 @@ import { useShell } from '../../providers.tsx';
 import {
   type AppointmentCard,
   type AppointmentDetail,
-  type AppointmentSource,
   appointmentsKey,
+  type BookingSource,
   createAppointment,
   newAppointmentId,
   type Result,
@@ -73,7 +73,7 @@ export function useBooking(props: BookAppointmentProps) {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [overbook, setOverbook] = useState(false);
   const [note, setNote] = useState('');
-  const [source, setSource] = useState<AppointmentSource>('phone');
+  const [source, setSource] = useState<BookingSource>('phone');
   const [id, setId] = useState(newAppointmentId);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);

@@ -19,7 +19,7 @@ CreateAppointmentRequest _$CreateAppointmentRequestFromJson(
       ? null
       : QueueChoice.fromJson(json['queue'] as Map<String, dynamic>),
   roomId: json['roomId'] as String?,
-  source: $enumDecode(_$AppointmentSourceEnumMap, json['source']),
+  source: $enumDecode(_$BookingSourceEnumMap, json['source']),
   start: json['start'] == null ? null : DateTime.parse(json['start'] as String),
   typeId: json['typeId'] as String,
 );
@@ -40,7 +40,7 @@ Map<String, dynamic> _$CreateAppointmentRequestToJson(
   'typeId': instance.typeId,
 };
 
-const _$AppointmentSourceEnumMap = {
-  AppointmentSource.phone: 'phone',
-  AppointmentSource.inPerson: 'in_person',
+const _$BookingSourceEnumMap = {
+  BookingSource.phone: 'phone',
+  BookingSource.inPerson: 'in_person',
 };

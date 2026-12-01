@@ -12,6 +12,7 @@ class CalendarPatient {
     required this.displayName,
     required this.fileNumber,
     required this.id,
+    required this.noShowCount,
     this.contactPhone,
   });
 
@@ -23,6 +24,7 @@ class CalendarPatient {
   final String displayName;
   final int fileNumber;
   final String id;
+  final int noShowCount;
 
   Map<String, Object?> toJson() => _$CalendarPatientToJson(this);
 }

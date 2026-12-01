@@ -53,7 +53,24 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
       };
     case 'moved_chart':
       return { what: text('hMovedChart', { actor }), when };
-    default:
+    // A-05-02: arrival and the no-show (by hand, or the system's an hour after the shift).
+    case 'arrived':
+      return { what: text('hArrived', { actor }), when };
+    case 'no_show':
+      return {
+        what: h.actorKind === 'system' ? text('hNoShowSystem') : text('hNoShow', { actor }),
+        when,
+      };
+    case 'no_show_undone':
+      return { what: text('hNoShowUndone', { actor }), when };
+    // The queue's later moves get their words with their slices (A-05-03, A-05-04, A-05-14).
+    case 'called':
+    case 'recalled':
+    case 'done':
+    case 'done_undone':
+    case 'back_to_waiting':
+    case 'emergency':
+    case 'moved_in_queue':
       return { what: actor, when };
   }
 }

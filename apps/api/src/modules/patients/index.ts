@@ -9,6 +9,8 @@ export {
   type DetailChart,
   isActiveDoctor,
   joinTreatingDoctor,
+  type QueueChart,
+  queueCharts,
 } from './booking.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
 export { PatientsModule } from './patients.module.ts';

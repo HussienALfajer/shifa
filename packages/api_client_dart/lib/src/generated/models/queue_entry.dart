@@ -1,0 +1,71 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'appointment_source.dart';
+import 'appointment_status.dart';
+import 'emergency_reason.dart';
+import 'no_show_by.dart';
+import 'queue_entry_patient.dart';
+import 'queue_entry_type.dart';
+import 'queue_mark.dart';
+
+part 'queue_entry.g.dart';
+
+@JsonSerializable()
+class QueueEntry {
+  const QueueEntry({
+    required this.ahead,
+    required this.appointmentId,
+    required this.arrivedAt,
+    required this.calledAt,
+    required this.emergencyReason,
+    required this.expectedAt,
+    required this.inRoomSince,
+    required this.marks,
+    required this.noShowAt,
+    required this.noShowBy,
+    required this.patient,
+    required this.recallCount,
+    required this.slotStart,
+    required this.source,
+    required this.status,
+    required this.ticketNumber,
+    required this.type,
+  });
+
+  factory QueueEntry.fromJson(Map<String, Object?> json) =>
+      _$QueueEntryFromJson(json);
+
+  @JsonKey(includeIfNull: true)
+  final int? ahead;
+  final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final DateTime? arrivedAt;
+  @JsonKey(includeIfNull: true)
+  final DateTime? calledAt;
+  @JsonKey(includeIfNull: true)
+  final EmergencyReason? emergencyReason;
+  @JsonKey(includeIfNull: true)
+  final DateTime? expectedAt;
+  @JsonKey(includeIfNull: true)
+  final DateTime? inRoomSince;
+  final List<QueueMark> marks;
+  @JsonKey(includeIfNull: true)
+  final DateTime? noShowAt;
+  @JsonKey(includeIfNull: true)
+  final NoShowBy? noShowBy;
+  final QueueEntryPatient patient;
+  final int recallCount;
+  @JsonKey(includeIfNull: true)
+  final DateTime? slotStart;
+  final AppointmentSource source;
+  final AppointmentStatus status;
+  @JsonKey(includeIfNull: true)
+  final int? ticketNumber;
+  final QueueEntryType type;
+
+  Map<String, Object?> toJson() => _$QueueEntryToJson(this);
+}

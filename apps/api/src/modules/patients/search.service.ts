@@ -26,6 +26,7 @@ import { byFieldValue } from './fields/field-values.ts';
 import { MemberLimit } from './member-limit.ts';
 import { backfillNameKeys } from './name-keys.ts';
 import { byName, bySimilarName, type NameHit, type NameHits } from './name-search.ts';
+import { chartNoShows } from './no-shows.ts';
 import {
   asciiDigits,
   byFileNumber,
@@ -90,7 +91,10 @@ export interface Hit {
 }
 
 /** `sizes`: active charts per contact phone; an archived result counts itself too. */
-function resultOf(hit: Hit, sizes: ReadonlyMap<string, number>): PatientSearchResult {
+function resultOf(
+  hit: Hit,
+  sizes: ReadonlyMap<string, number>,
+): Omit<PatientSearchResult, 'noShowCount'> {
   const { row } = hit;
   const active = sizes.get(row.contactPhone) ?? 0;
   return {
@@ -295,8 +299,12 @@ async function answer(
     shown.map((h) => h.row.contactPhone),
     viewer,
   );
+  const noShows = await chartNoShows(
+    tx,
+    shown.map((h) => h.row.id),
+  );
   return {
-    results: shown.map((h) => resultOf(h, sizes)),
+    results: shown.map((h) => ({ ...resultOf(h, sizes), noShowCount: noShows.get(h.row.id) ?? 0 })),
     truncated: capped || unique.length > SHOWN,
     limitedToMyPatients: viewer.limited,
   };

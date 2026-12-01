@@ -154,6 +154,11 @@ beforeAll(async () => {
     updatedBy: ANY_ID,
   });
   samples.set('GET /appointments/:id', `/appointments/${appointmentId}`);
+  // A-05-02: today's queues of the branch and its search (reads; the automatic no-show is not run
+  // in a support session); a list of no occurrence today answers 404, as for the owner.
+  samples.set('GET /queue/today', `/queue/today?branchId=${branchId}`);
+  samples.set('GET /queue/:queueId/list', `/queue/${ANY_ID}/list`);
+  READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
   samples.set(
     'GET /scheduling/calendar/day',

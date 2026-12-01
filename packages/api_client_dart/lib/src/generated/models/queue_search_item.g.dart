@@ -1,0 +1,110 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'queue_search_item.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+QueueSearchItem _$QueueSearchItemFromJson(
+  Map<String, dynamic> json,
+) => QueueSearchItem(
+  actions: QueueSearchActions.fromJson(json['actions'] as Map<String, dynamic>),
+  ahead: (json['ahead'] as num?)?.toInt(),
+  appointmentId: json['appointmentId'] as String,
+  arrivedAt: json['arrivedAt'] == null
+      ? null
+      : DateTime.parse(json['arrivedAt'] as String),
+  calledAt: json['calledAt'] == null
+      ? null
+      : DateTime.parse(json['calledAt'] as String),
+  doctor: QueueDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
+  emergencyReason: $enumDecodeNullable(
+    _$EmergencyReasonEnumMap,
+    json['emergencyReason'],
+  ),
+  expectedAt: json['expectedAt'] == null
+      ? null
+      : DateTime.parse(json['expectedAt'] as String),
+  inRoomSince: json['inRoomSince'] == null
+      ? null
+      : DateTime.parse(json['inRoomSince'] as String),
+  marks: (json['marks'] as List<dynamic>)
+      .map((e) => $enumDecode(_$QueueMarkEnumMap, e))
+      .toList(),
+  noShowAt: json['noShowAt'] == null
+      ? null
+      : DateTime.parse(json['noShowAt'] as String),
+  noShowBy: $enumDecodeNullable(_$NoShowByEnumMap, json['noShowBy']),
+  patient: QueueEntryPatient.fromJson(json['patient'] as Map<String, dynamic>),
+  phoneMasked: json['phoneMasked'] as String?,
+  recallCount: (json['recallCount'] as num).toInt(),
+  slotStart: json['slotStart'] == null
+      ? null
+      : DateTime.parse(json['slotStart'] as String),
+  source: $enumDecode(_$AppointmentSourceEnumMap, json['source']),
+  status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
+  ticketNumber: (json['ticketNumber'] as num?)?.toInt(),
+  type: QueueEntryType.fromJson(json['type'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
+    <String, dynamic>{
+      'actions': instance.actions,
+      'ahead': instance.ahead,
+      'appointmentId': instance.appointmentId,
+      'arrivedAt': instance.arrivedAt?.toIso8601String(),
+      'calledAt': instance.calledAt?.toIso8601String(),
+      'doctor': instance.doctor,
+      'emergencyReason': instance.emergencyReason,
+      'expectedAt': instance.expectedAt?.toIso8601String(),
+      'inRoomSince': instance.inRoomSince?.toIso8601String(),
+      'marks': instance.marks,
+      'noShowAt': instance.noShowAt?.toIso8601String(),
+      'noShowBy': instance.noShowBy,
+      'patient': instance.patient,
+      'phoneMasked': instance.phoneMasked,
+      'recallCount': instance.recallCount,
+      'slotStart': instance.slotStart?.toIso8601String(),
+      'source': instance.source,
+      'status': instance.status,
+      'ticketNumber': instance.ticketNumber,
+      'type': instance.type,
+    };
+
+const _$EmergencyReasonEnumMap = {
+  EmergencyReason.pain: 'pain',
+  EmergencyReason.trauma: 'trauma',
+  EmergencyReason.bleeding: 'bleeding',
+  EmergencyReason.other: 'other',
+};
+
+const _$QueueMarkEnumMap = {
+  QueueMark.emergency: 'emergency',
+  QueueMark.walkIn: 'walk_in',
+  QueueMark.lateArrival: 'late_arrival',
+  QueueMark.overCapacity: 'over_capacity',
+  QueueMark.passedNumber: 'passed_number',
+  QueueMark.manualOrder: 'manual_order',
+};
+
+const _$NoShowByEnumMap = {
+  NoShowBy.manual: 'manual',
+  NoShowBy.system: 'system',
+};
+
+const _$AppointmentSourceEnumMap = {
+  AppointmentSource.phone: 'phone',
+  AppointmentSource.inPerson: 'in_person',
+  AppointmentSource.walkIn: 'walk_in',
+};
+
+const _$AppointmentStatusEnumMap = {
+  AppointmentStatus.booked: 'booked',
+  AppointmentStatus.confirmed: 'confirmed',
+  AppointmentStatus.waiting: 'waiting',
+  AppointmentStatus.inRoom: 'in_room',
+  AppointmentStatus.done: 'done',
+  AppointmentStatus.noShow: 'no_show',
+  AppointmentStatus.cancelled: 'cancelled',
+};

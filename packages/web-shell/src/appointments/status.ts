@@ -15,6 +15,11 @@ export interface StatusLook {
 export const STATUS_LOOK: Record<AppointmentStatus, StatusLook> = {
   booked: { tone: 'queue-booked', word: 'statusBooked', confirmed: false },
   confirmed: { tone: 'queue-confirmed', word: 'statusConfirmed', confirmed: true },
+  // A-05-02: the day's states (the locked visit-queue tones); A-05-14 draws the arrival column.
+  waiting: { tone: 'queue-waiting', word: 'statusWaiting', confirmed: false },
+  in_room: { tone: 'queue-in-room', word: 'statusInRoom', confirmed: false },
+  done: { tone: 'queue-done', word: 'statusDone', confirmed: false },
+  no_show: { tone: 'queue-no-show', word: 'statusNoShow', confirmed: false },
   cancelled: { tone: 'queue-cancelled', word: 'statusCancelled', confirmed: false },
 };
 

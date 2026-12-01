@@ -21,6 +21,11 @@ describe('status look', () => {
     expect(words).toEqual([
       ['queue-booked', 'محجوز'],
       ['queue-confirmed', 'مؤكد'],
+      // A-05-02: the day's states
+      ['queue-waiting', 'في الانتظار'],
+      ['queue-in-room', 'في الغرفة'],
+      ['queue-done', 'انتهى'],
+      ['queue-no-show', 'لم يحضر'],
       ['queue-cancelled', 'ملغى'],
     ]);
   });

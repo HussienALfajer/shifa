@@ -25,17 +25,45 @@ export const CancelReason = z
   .meta({ id: 'CancelReason' });
 export type CancelReason = z.infer<typeof CancelReason>;
 
-/** A line of «سجل الموعد». `moved_chart`: the chart was merged into another (A-03-08). */
+/**
+ * A line of «سجل الموعد». `moved_chart`: the chart was merged into another (A-03-08). The queue's
+ * moves (spec A-05 criterion 2): `arrived`, `called`, `recalled`, `done`, `done_undone`,
+ * `back_to_waiting`, `no_show`, `no_show_undone`, `emergency`, `moved_in_queue`.
+ */
 export const AppointmentAction = z
-  .enum(['created', 'overbooked', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart'])
+  .enum([
+    'created',
+    'overbooked',
+    'rescheduled',
+    'confirmed',
+    'cancelled',
+    'moved_chart',
+    'arrived',
+    'called',
+    'recalled',
+    'done',
+    'done_undone',
+    'back_to_waiting',
+    'no_show',
+    'no_show_undone',
+    'emergency',
+    'moved_in_queue',
+  ])
   .meta({ id: 'AppointmentAction' });
 export type AppointmentAction = z.infer<typeof AppointmentAction>;
 
+/** Who made a change: a member, or the system (the automatic no-show, A-05 criterion 4). */
+export const HistoryActorKind = z.enum(['member', 'system']).meta({ id: 'HistoryActorKind' });
+export type HistoryActorKind = z.infer<typeof HistoryActorKind>;
+
 /**
  * One change, newest first in the detail. `actorName`: the member's name as the clinic typed it
- * (null when not a member: support, removed). `from`: the previous start of a reschedule;
- * `fromQueueNumber` and `queueNumber`: a queue booking's numbers before and after (spec gap 12);
- * `reason` a cancellation's key; `channel` a confirmation's.
+ * (null when not a member: support, removed, the system). `from`: the previous start of a
+ * reschedule; `fromQueueNumber` and `queueNumber`: a queue booking's numbers before and after
+ * (spec gap 12); `reason` a cancellation's key; `channel` a confirmation's. A-05: `actorKind`;
+ * `deviceLabel` the registered device the change came from (null before A-05 or without one);
+ * `deviceTime` the device's own time, only when it differs from `at` by more than a minute;
+ * `ticketNumber` the ticket number a queue move gave or kept.
  */
 export const AppointmentHistoryEntry = z
   .object({
@@ -47,15 +75,40 @@ export const AppointmentHistoryEntry = z
     queueNumber: z.int().min(1).nullable(),
     reason: CancelReason.nullable(),
     channel: ConfirmChannel.nullable(),
+    actorKind: HistoryActorKind,
+    deviceLabel: z.string().nullable(),
+    deviceTime: Stamp.nullable(),
+    ticketNumber: z.int().min(1).nullable(),
   })
   .meta({ id: 'AppointmentHistoryEntry' });
 export type AppointmentHistoryEntry = z.infer<typeof AppointmentHistoryEntry>;
 
-/** Which changes this member may make now (role, status, time, a support session's reading). */
+/**
+ * Which changes this member may make now (role, status, time, a support session's reading).
+ * A-05: `arrive` («حضر», or the undo of a no-show) and `noShow` («لم يحضر»).
+ */
 export const AppointmentAllowed = z
-  .object({ confirm: z.boolean(), reschedule: z.boolean(), cancel: z.boolean() })
+  .object({
+    confirm: z.boolean(),
+    reschedule: z.boolean(),
+    cancel: z.boolean(),
+    arrive: z.boolean(),
+    noShow: z.boolean(),
+  })
   .meta({ id: 'AppointmentAllowed' });
 export type AppointmentAllowed = z.infer<typeof AppointmentAllowed>;
+
+/**
+ * Why «حضر» and «لم يحضر» are closed on an appointment (A-05 criteria 3, 39): `not_today` (a
+ * booking of another day), `outside_arrival_window` (its shift ended more than an hour ago).
+ */
+export const QueueDayRefusal = z
+  .enum(['not_today', 'outside_arrival_window'])
+  .meta({ id: 'QueueDayRefusal' });
+export type QueueDayRefusal = z.infer<typeof QueueDayRefusal>;
+
+/** An arrival more than 10 minutes after the slot (A-05 criteria 5, 39): placed by arrival. */
+export const LateArrival = z.object({ minutes: z.int().min(11) }).meta({ id: 'LateArrival' });
 
 /** The chart as the detail names it: the line under the name, and the phone for a call. */
 export const AppointmentDetailPatient = AppointmentPatient.extend({
@@ -79,6 +132,9 @@ export const AppointmentDetail = AppointmentCard.extend({
   history: z.array(AppointmentHistoryEntry),
   allowed: AppointmentAllowed,
   clinicPhone: z.string().nullable(),
+  /** A-05: why «حضر» and «لم يحضر» are closed by the day, or null. */
+  dayRefusal: QueueDayRefusal.nullable(),
+  lateArrival: LateArrival.nullable(),
 }).meta({ id: 'AppointmentDetail' });
 export type AppointmentDetail = z.infer<typeof AppointmentDetail>;
 

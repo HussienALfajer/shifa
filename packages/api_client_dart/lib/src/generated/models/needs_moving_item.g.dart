@@ -67,10 +67,15 @@ const _$NeedsMovingCauseEnumMap = {
 const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
+  AppointmentSource.walkIn: 'walk_in',
 };
 
 const _$AppointmentStatusEnumMap = {
   AppointmentStatus.booked: 'booked',
   AppointmentStatus.confirmed: 'confirmed',
+  AppointmentStatus.waiting: 'waiting',
+  AppointmentStatus.inRoom: 'in_room',
+  AppointmentStatus.done: 'done',
+  AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };

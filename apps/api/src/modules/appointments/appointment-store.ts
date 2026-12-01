@@ -21,6 +21,12 @@ import type { RequestScope } from '../../access/index.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { roomRefs, typeRefs } from '../scheduling/index.ts';
 import type { Busy } from './free-time.ts';
+import {
+  aheadByAppointment,
+  entriesByAppointment,
+  noShowCounts,
+  occurrencesById,
+} from './queue-facts.ts';
 
 export type AppointmentRow = typeof appointment.$inferSelect;
 export type NewAppointment = typeof appointment.$inferInsert;
@@ -337,6 +343,11 @@ export async function cardsOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<
     tx,
     rows.flatMap((r) => (r.roomId ? [r.roomId] : [])),
   );
+  const counts = await noShowCounts(
+    tx,
+    rows.map((r) => r.patientId),
+  );
+  const queues = await queueOf(tx, rows);
   return rows.map((r) => {
     const chart = charts.get(r.patientId);
     const type = types.get(r.typeId);
@@ -345,24 +356,63 @@ export async function cardsOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<
       id: r.id,
       branchId: r.branchId,
       doctor: { memberId: r.memberId, name: doctors.get(r.memberId) ?? '' },
-      patient: chart,
+      patient: { ...chart, noShowCount: counts.get(r.patientId) ?? 0 },
       type,
       room: r.roomId ? (rooms.get(r.roomId) ?? null) : null,
       start: r.startsAt.toISOString(),
       end: r.endsAt.toISOString(),
-      queue:
-        r.queueNumber === null || r.queueExpectedAt === null
-          ? null
-          : {
-              number: r.queueNumber,
-              expectedAt: r.queueExpectedAt.toISOString(),
-              shiftStart: r.startsAt.toISOString(),
-              shiftEnd: r.endsAt.toISOString(),
-            },
+      queue: queues.get(r.id) ?? null,
       status: r.status,
       overbooked: r.overbooked,
       source: r.source,
       updatedAt: r.updatedAt.toISOString(),
     };
   });
+}
+
+/**
+ * The queue part of each card (A-04 criteria 9, 13; A-05 criterion 7): a queue booking's number,
+ * expected time and occurrence, with its arrival and place once it arrived; a slot's ticket number
+ * and occurrence once it arrived (its expected time is its slot until A-05-04); else none.
+ */
+async function queueOf(
+  tx: Tx,
+  rows: readonly AppointmentRow[],
+): Promise<Map<string, NonNullable<AppointmentCard['queue']>>> {
+  const entries = await entriesByAppointment(
+    tx,
+    rows.map((r) => r.id),
+  );
+  const queueIds = [...entries.values()].map((e) => e.queueId);
+  const occurrences = await occurrencesById(tx, queueIds);
+  const ahead = await aheadByAppointment(tx, queueIds);
+  const out = new Map<string, NonNullable<AppointmentCard['queue']>>();
+  for (const r of rows) {
+    const entry = entries.get(r.id);
+    const place = {
+      arrivedAt: entry?.arrivedAt?.toISOString() ?? null,
+      ahead: r.status === 'waiting' ? (ahead.get(r.id) ?? null) : null,
+    };
+    if (r.queueNumber !== null && r.queueExpectedAt !== null) {
+      out.set(r.id, {
+        number: r.queueNumber,
+        expectedAt: r.queueExpectedAt.toISOString(),
+        shiftStart: r.startsAt.toISOString(),
+        shiftEnd: r.endsAt.toISOString(),
+        ...place,
+      });
+      continue;
+    }
+    const occurrence = entry ? occurrences.get(entry.queueId) : undefined;
+    const ticket = entry?.ticketNumber ?? null;
+    if (ticket === null || !occurrence) continue;
+    out.set(r.id, {
+      number: ticket,
+      expectedAt: r.startsAt.toISOString(),
+      shiftStart: occurrence.startsAt.toISOString(),
+      shiftEnd: occurrence.endsAt.toISOString(),
+      ...place,
+    });
+  }
+  return out;
 }

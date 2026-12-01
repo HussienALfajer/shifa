@@ -31,8 +31,18 @@ import { tenant } from './platform.ts';
 import { appointmentType, room } from './scheduling.ts';
 import { branch, membership } from './tenancy.ts';
 
-export const APPOINTMENT_STATUSES = ['booked', 'confirmed', 'cancelled'] as const;
-export const APPOINTMENT_SOURCES = ['phone', 'in_person'] as const;
+export const APPOINTMENT_STATUSES = [
+  'booked',
+  'confirmed',
+  // A-05-02 (spec A-05 criterion 2): the day's states
+  'waiting',
+  'in_room',
+  'done',
+  'no_show',
+  'cancelled',
+] as const;
+/** A-05-02: `walk_in` (spec A-05 criterion 1), added by A-05-03's walk-ins. */
+export const APPOINTMENT_SOURCES = ['phone', 'in_person', 'walk_in'] as const;
 export const APPOINTMENT_EVENT_KINDS = [
   'created',
   // A-04-05: the lifecycle and an A-03 merge moving the appointment to the kept chart
@@ -40,6 +50,17 @@ export const APPOINTMENT_EVENT_KINDS = [
   'confirmed',
   'cancelled',
   'moved_chart',
+  // A-05-02 (spec A-05 criterion 2): the queue's moves (later A-05 slices write the rest)
+  'arrived',
+  'called',
+  'recalled',
+  'done',
+  'done_undone',
+  'back_to_waiting',
+  'no_show',
+  'no_show_undone',
+  'emergency',
+  'moved_in_queue',
 ] as const;
 /** A-04-05 (criteria 15, 34): «طلب المريض», «العيادة», «إجازة الطبيب», «أخرى». */
 export const CANCEL_REASONS = ['patient_request', 'clinic', 'doctor_leave', 'other'] as const;
@@ -170,6 +191,41 @@ export const appointment = pgTable(
   ],
 );
 
+/**
+ * A-05-02 (spec A-05 criterion 27): a reception device, registered by a member and bound to their
+ * session (`session_id`, the Better Auth session it serves now); every queue move records it.
+ * `label` («استقبال-1») is unique among the clinic's active devices. Revoked, never deleted.
+ */
+export const memberDevice = pgTable(
+  'member_device',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().defaultRandom(),
+    memberId: uuid('member_id').notNull(),
+    label: text('label').notNull(),
+    /** The session the device is bound to now (identity's session id; no foreign key). */
+    sessionId: uuid('session_id'),
+    createdAt: createdAt(),
+    revokedAt: at('revoked_at'),
+  },
+  (t) => [
+    primaryKey({ name: 'member_device_pkey', columns: [t.tenantId, t.id] }),
+    foreignKey({
+      name: 'member_device_member_fk',
+      columns: [t.tenantId, t.memberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    uniqueIndex('member_device_label_key')
+      .on(t.tenantId, t.label)
+      .where(sql`${t.revokedAt} is null`),
+    uniqueIndex('member_device_session_key')
+      .on(t.tenantId, t.sessionId)
+      .where(sql`${t.sessionId} is not null`),
+    index('member_device_tenant_id_member_id_idx').on(t.tenantId, t.memberId),
+    check('member_device_label_check', sql`char_length(${t.label}) between 1 and 40`),
+  ],
+);
+
 /** The history of an appointment: one row per change, codes and ids only (no note, no name). */
 export const appointmentEvent = pgTable(
   'appointment_event',
@@ -179,15 +235,23 @@ export const appointmentEvent = pgTable(
     appointmentId: uuid('appointment_id').notNull(),
     kind: text('kind').$type<(typeof APPOINTMENT_EVENT_KINDS)[number]>().notNull(),
     at: at('at').notNull(),
-    /** The user who made the change. */
-    by: uuid('by').notNull(),
+    /** The user who made the change; null for the system (A-05-02: the automatic no-show). */
+    by: uuid('by'),
     data: jsonb('data').$type<Record<string, string | number | boolean | null>>().notNull(),
+    /** A-05-02 (spec A-05 criterion 27): the registered device and its own clock, if any. */
+    deviceId: uuid('device_id'),
+    deviceTime: at('device_time'),
   },
   (t) => [
     foreignKey({
       name: 'appointment_event_appointment_fk',
       columns: [t.tenantId, t.appointmentId],
       foreignColumns: [appointment.tenantId, appointment.id],
+    }),
+    foreignKey({
+      name: 'appointment_event_device_fk',
+      columns: [t.tenantId, t.deviceId],
+      foreignColumns: [memberDevice.tenantId, memberDevice.id],
     }),
     index('appointment_event_tenant_id_appointment_id_at_idx').on(
       t.tenantId,
@@ -199,6 +263,9 @@ export const appointmentEvent = pgTable(
       sql`${t.kind} in (${sql.raw(keys(APPOINTMENT_EVENT_KINDS))})`,
     ),
     check('appointment_event_data_check', sql`octet_length(${t.data}::text) <= 1024`),
+    // A-05-02 (security review L4): only the automatic no-show is the system's; every other
+    // change names its member.
+    check('appointment_event_by_check', sql`${t.by} is not null or ${t.kind} = 'no_show'`),
   ],
 );
 

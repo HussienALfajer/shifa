@@ -108,6 +108,8 @@ export class NeedsMovingService {
           patient: {
             ...card.patient,
             displayName: visible.has(entry.row.patientId) ? card.patient.displayName : '',
+            // A-05-02 (security review L3): a hidden chart's no-show history stays hidden too.
+            noShowCount: visible.has(entry.row.patientId) ? card.patient.noShowCount : 0,
             contactPhone: phones.get(entry.row.patientId) ?? '',
           },
           cause: entry.cause.cause,

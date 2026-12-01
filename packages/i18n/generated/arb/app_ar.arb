@@ -542,6 +542,15 @@
       }
     }
   },
+  "appointmentsHArrived": "حضر · {actor}",
+  "@appointmentsHArrived": {
+    "description": "appointments.hArrived",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsHCancelled": "أُلغي · {reason} · {actor}",
   "@appointmentsHCancelled": {
     "description": "appointments.hCancelled",
@@ -578,6 +587,28 @@
   "appointmentsHMovedChart": "نُقل إلى ملف آخر بالدمج · {actor}",
   "@appointmentsHMovedChart": {
     "description": "appointments.hMovedChart",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHNoShow": "لم يحضر · {actor}",
+  "@appointmentsHNoShow": {
+    "description": "appointments.hNoShow",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHNoShowSystem": "لم يحضر · تلقائيًا بعد انتهاء الفترة",
+  "@appointmentsHNoShowSystem": {
+    "description": "appointments.hNoShowSystem"
+  },
+  "appointmentsHNoShowUndone": "تراجع عن «لم يحضر» · {actor}",
+  "@appointmentsHNoShowUndone": {
+    "description": "appointments.hNoShowUndone",
     "placeholders": {
       "actor": {
         "type": "String"
@@ -1666,6 +1697,10 @@
   "@appointmentsSourcePhone": {
     "description": "appointments.sourcePhone"
   },
+  "appointmentsSourceWalkIn": "بدون موعد",
+  "@appointmentsSourceWalkIn": {
+    "description": "appointments.sourceWalkIn"
+  },
   "appointmentsStaleText": "حمّل الأحدث، ثم أعد ما تريد.",
   "@appointmentsStaleText": {
     "description": "appointments.staleText"
@@ -1694,6 +1729,22 @@
   "appointmentsStatusConfirmed": "مؤكد",
   "@appointmentsStatusConfirmed": {
     "description": "appointments.statusConfirmed"
+  },
+  "appointmentsStatusDone": "انتهى",
+  "@appointmentsStatusDone": {
+    "description": "appointments.statusDone"
+  },
+  "appointmentsStatusInRoom": "في الغرفة",
+  "@appointmentsStatusInRoom": {
+    "description": "appointments.statusInRoom"
+  },
+  "appointmentsStatusNoShow": "لم يحضر",
+  "@appointmentsStatusNoShow": {
+    "description": "appointments.statusNoShow"
+  },
+  "appointmentsStatusWaiting": "في الانتظار",
+  "@appointmentsStatusWaiting": {
+    "description": "appointments.statusWaiting"
   },
   "appointmentsTellWhatsapp": "إبلاغ عبر واتساب",
   "@appointmentsTellWhatsapp": {
@@ -7797,9 +7848,17 @@
   "@errorsClockSkew": {
     "description": "errors.clock_skew"
   },
+  "errorsCommandIdTaken": "تعذّر حفظ التغيير. حدّث الصفحة ثم حاول مجددًا.",
+  "@errorsCommandIdTaken": {
+    "description": "errors.command_id_taken"
+  },
   "errorsConflict": "تغيّرت البيانات في أثناء ذلك. حدّث الصفحة وحاول مرة أخرى.",
   "@errorsConflict": {
     "description": "errors.conflict"
+  },
+  "errorsDeviceMismatch": "هذا الجهاز غير مسجّل لهذه الجلسة. سجّل الجهاز مجددًا.",
+  "@errorsDeviceMismatch": {
+    "description": "errors.device_mismatch"
   },
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
@@ -7837,6 +7896,10 @@
   "@errorsInvalidCredentials": {
     "description": "errors.invalid_credentials"
   },
+  "errorsInvalidTransition": "تغيّرت حالة هذا الموعد للتو. حدّث الدور ثم حاول مجددًا.",
+  "@errorsInvalidTransition": {
+    "description": "errors.invalid_transition"
+  },
   "errorsInvitationOtherPhone": "هذه الدعوة مرسلة إلى رقم آخر. اخرج وادخل برقم الدعوة.",
   "@errorsInvitationOtherPhone": {
     "description": "errors.invitation_other_phone"
@@ -7844,6 +7907,10 @@
   "errorsIpBlocked": "محاولات دخول خاطئة كثيرة من هذا الجهاز أو الشبكة. أُوقف الدخول مؤقتًا.",
   "@errorsIpBlocked": {
     "description": "errors.ip_blocked"
+  },
+  "errorsLabelTaken": "يوجد جهاز آخر في العيادة بهذا الاسم.",
+  "@errorsLabelTaken": {
+    "description": "errors.label_taken"
   },
   "errorsLastBranch": "لا يمكن أرشفة آخر فرع نشط في العيادة.",
   "@errorsLastBranch": {
@@ -7925,9 +7992,17 @@
   "@errorsNotFound": {
     "description": "errors.not_found"
   },
+  "errorsNotToday": "هذا الموعد ليس اليوم.",
+  "@errorsNotToday": {
+    "description": "errors.not_today"
+  },
   "errorsOrderChanged": "تغيّرت القائمة منذ فتحتها. أعد تحميلها ثم رتّبها.",
   "@errorsOrderChanged": {
     "description": "errors.order_changed"
+  },
+  "errorsOutsideArrivalWindow": "انقضت مهلة الحضور لهذه الفترة.",
+  "@errorsOutsideArrivalWindow": {
+    "description": "errors.outside_arrival_window"
   },
   "errorsOutsideHours": "هذا الوقت خارج أوقات عمل الطبيب.",
   "@errorsOutsideHours": {

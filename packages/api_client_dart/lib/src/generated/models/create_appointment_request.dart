@@ -4,7 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'appointment_source.dart';
+import 'booking_source.dart';
 import 'queue_choice.dart';
 
 part 'create_appointment_request.g.dart';
@@ -39,7 +39,7 @@ class CreateAppointmentRequest {
   final QueueChoice? queue;
   @JsonKey(includeIfNull: true)
   final String? roomId;
-  final AppointmentSource source;
+  final BookingSource source;
   @JsonKey(includeIfNull: true)
   final DateTime? start;
   final String typeId;

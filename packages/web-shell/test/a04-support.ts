@@ -26,8 +26,18 @@ export const SLOT_DOCTOR = { memberId: AID(10), name: `د. ${name('male')}` };
 export const QUEUE_DOCTOR = { memberId: AID(11), name: `د. ${name('female')}` };
 export const NO_HOURS_DOCTOR = { memberId: AID(12), name: `د. ${name('male')}` };
 export const DESK = name('female');
-export const PATIENT = { id: AID(20), displayName: name('female'), fileNumber: 1042 };
-export const OTHER_PATIENT = { id: AID(21), displayName: name('male'), fileNumber: 1043 };
+export const PATIENT = {
+  id: AID(20),
+  displayName: name('female'),
+  fileNumber: 1042,
+  noShowCount: 0,
+};
+export const OTHER_PATIENT = {
+  id: AID(21),
+  displayName: name('male'),
+  fileNumber: 1043,
+  noShowCount: 0,
+};
 export const PHONE = generatePhone(random, 'SY');
 export const CLINIC_PHONE = generatePhone(random, 'SY');
 
@@ -125,13 +135,24 @@ export function queueCard(n: number, extra: Partial<Card> = {}): Card {
       expectedAt: '2026-12-03T15:36:00.000Z',
       shiftStart: '2026-12-03T14:00:00.000Z',
       shiftEnd: '2026-12-03T18:00:00.000Z',
+      arrivedAt: null,
+      ahead: null,
     },
     ...extra,
   };
 }
 
-export const ALLOW_ALL = { confirm: true, reschedule: true, cancel: true };
-export const ALLOW_NONE = { confirm: false, reschedule: false, cancel: false };
+// A-05-02: «حضر» and «لم يحضر» stay closed in the A-04 fixtures.
+const NO_QUEUE = { arrive: false, noShow: false };
+export const ALLOW_ALL = { confirm: true, reschedule: true, cancel: true, ...NO_QUEUE };
+export const ALLOW_NONE = { confirm: false, reschedule: false, cancel: false, ...NO_QUEUE };
+/** A-05-02: the history line's actor and device fields, for a member's change without a device. */
+export const BY_MEMBER = {
+  actorKind: 'member' as const,
+  deviceLabel: null,
+  deviceTime: null,
+  ticketNumber: null,
+};
 
 export function detail(card: Card = slotCard(1, '10:15'), extra: Partial<Detail> = {}): Detail {
   return {
@@ -151,10 +172,13 @@ export function detail(card: Card = slotCard(1, '10:15'), extra: Partial<Detail>
         queueNumber: null,
         reason: null,
         channel: null,
+        ...BY_MEMBER,
       },
     ],
     allowed: { ...ALLOW_ALL },
     clinicPhone: CLINIC_PHONE,
+    dayRefusal: null,
+    lateArrival: null,
     ...extra,
   };
 }

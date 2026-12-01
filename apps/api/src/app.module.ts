@@ -17,6 +17,7 @@ import {
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
+import { QueueModule } from './modules/queue/index.ts';
 import { SchedulingModule } from './modules/scheduling/index.ts';
 import { type SettingDefinition, SettingsModule } from './modules/settings/index.ts';
 import { SupportModule } from './modules/support/index.ts';
@@ -104,6 +105,7 @@ export class AppModule {
         PatientsModule.register({ identity, entitlements }),
         SchedulingModule.register({ identity }),
         AppointmentsModule.register({ identity }),
+        QueueModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

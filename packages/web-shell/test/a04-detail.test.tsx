@@ -11,6 +11,7 @@ import { buttonIn, radioNamed, textOf } from './a04-book-support.tsx';
 import { closePage, DETAIL, detailApi, drawer, openDetail, SHOWN } from './a04-detail-support.tsx';
 import {
   ALLOW_NONE,
+  BY_MEMBER,
   CLINIC_PHONE,
   DESK,
   detail,
@@ -83,6 +84,7 @@ describe('the detail (booked, confirmed, over, queue)', () => {
       queueNumber: 5,
       reason: null,
       channel: null,
+      ...BY_MEMBER,
     });
     const root = await openDetail(detailApi('reception', moved));
     expect(textOf(root)).toContain('نُقل من الرقم 13 إلى الرقم 5');
@@ -95,7 +97,7 @@ describe('confirm (improvement 16)', () => {
     const confirmed = detail(SHOWN, {
       status: 'confirmed',
       updatedAt: '2026-12-01T09:00:00.000Z',
-      allowed: { confirm: false, reschedule: true, cancel: true },
+      allowed: { ...ALLOW_NONE, reschedule: true, cancel: true },
     });
     confirmed.history.unshift({
       ...must(confirmed.history[0], 'created line'),
@@ -179,7 +181,7 @@ describe('cancel', () => {
   });
 
   it('a past appointment offers cancel only', async () => {
-    const past = detail(SHOWN, { allowed: { confirm: false, reschedule: false, cancel: true } });
+    const past = detail(SHOWN, { allowed: { ...ALLOW_NONE, cancel: true } });
     const root = await openDetail(detailApi('reception', past));
     expect(textOf(root)).toContain('مضى وقت هذا الموعد');
     buttonIn(root, 'إلغاء الموعد');

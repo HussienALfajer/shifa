@@ -14,6 +14,7 @@ export {
   appointment,
   appointmentEvent,
   appointmentQueueCounter,
+  memberDevice,
 } from './appointments.ts';
 export { auditEvent } from './audit.ts';
 export {
@@ -67,6 +68,14 @@ export {
   type TenantType,
   tenant,
 } from './platform.ts';
+export {
+  EMERGENCY_REASONS,
+  NO_SHOW_BY,
+  QUEUE_COMMAND_KINDS,
+  queueCommand,
+  queueEntry,
+  queueOccurrence,
+} from './queue.ts';
 export {
   CLOSURE_REASONS,
   EXCEPTION_KINDS,

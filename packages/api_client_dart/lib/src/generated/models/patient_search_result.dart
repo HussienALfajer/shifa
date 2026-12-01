@@ -28,6 +28,7 @@ class PatientSearchResult {
     required this.matchedBy,
     required this.matchedParts,
     required this.mergedFileNumber,
+    required this.noShowCount,
     required this.relation,
     required this.sex,
     required this.state,
@@ -54,6 +55,7 @@ class PatientSearchResult {
   final List<int> matchedParts;
   @JsonKey(includeIfNull: true)
   final int? mergedFileNumber;
+  final int noShowCount;
   @JsonKey(includeIfNull: true)
   final PatientRelation? relation;
   final Sex sex;
