@@ -179,6 +179,9 @@ Presented with the research (walk-in rules per doctor [RN-06 §3], room label fo
 ### Owner review, «الشاشات» (2026-12-01)
 Presented with the research (Qminder, Screenly, RFC 8628; 6 digits for 10 minutes and 5 attempts suits a TV remote). Owner's decision: everything kept as drawn: spec gaps 18–20, improvement 19, the tier-1 note. Screen approved; no redraw needed.
 
+### Owner review, the waiting-room TV (2026-12-01)
+Presented with the research (letter height per viewing distance and ADA 703.5.5, contrast 7:1, call ids and never blank [RN-15 §8, §11], Fully Kiosk [S6], Qminder counts and paging). Owner's decision: everything kept as drawn: spec gaps 21 and 23, improvements 23–25, and the components TvColumn, CallFlash and PairingCode. Screen approved; no redraw needed.
+
 ### Missing components (checkpoint 2)
 3. **TvColumn** «عمود الشاشة»: room or doctor, now, next three, delay, waiting count; quiet when not started. ~250 lines in A-05-10.
 4. **CallFlash** «النداء»: the number and room full screen for 8 s, queued calls, no pulse under reduced motion. ~200 lines in A-05-10.
