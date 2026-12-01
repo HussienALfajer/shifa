@@ -17,6 +17,10 @@ The ticket HTML page sized to the roll (Vazirmatn, Western digits, S3 tear-off b
 Tests written first: golden images of both ticket widths (online); a browser print run; page tests; Playwright — QR page states, tier-1 window following reception, pairing and revoke, polling with WebSocket blocked, screen and QR leak checks in the DOM; axe; screenshots compared with the drawings.
 Estimated hand-written lines: ~5,400 (part 1 ~3,000, part 2 ~2,400), above the budget unless the owner splits it.
 
+## From A-05-01
+Screens `A05MyQueue`, `A05QueueSettings`, `A05Screens`, `A05Tv` (`/tv`, tier 1 and tier 2), `A05Qr` (`/q/<token>`), the ticket print; improvements 17–25; criteria 40, 43–47.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~5,400 + improvements ~400 = **~5,800**, over the budget (see the re-plan in A-05-01).
+
 ## Stopped at
 Not started.
 

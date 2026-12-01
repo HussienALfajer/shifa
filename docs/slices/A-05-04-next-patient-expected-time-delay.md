@@ -16,6 +16,10 @@ After [A-05-03](A-05-03-order-walk-ins-and-settings.md) (serialised schema).
 Tests written first: concurrency — 20 parallel «التالي» on one doctor → one call per waiting patient, none skipped (9); a doctor calling another's queue 403 (10); room fallback chain; recall and specific call; back to waiting and undo of done the same day; expected time unit tests (average, fallback, delay, «بدأ») (11); delay bounds and its effect (12); isolation cases; audit rows.
 Estimated hand-written lines: ~3,800.
 
+## From A-05-01
+Rows: «التالي» (409 `already_called` with the card, `nobody_waiting`), undo of a call within 8 s (I8), recall with `recallCount` and 429 `recall_too_soon` (I6, G24), call a patient, back to waiting (G14), delay with reasons (G1) and `affectedCount`, room for the day (G3), the summary (I2), `expectedAt` on every waiting entry and in walk-in options; «دوري» (`GET /queue/mine`, G13, G15). Criteria 31, 33, 34, 35, 43.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,800 + summary ~80 + undo ~150 + recall count and limit ~90 = **~4,100**.
+
 ## Stopped at
 Not started.
 

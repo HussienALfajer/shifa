@@ -17,6 +17,10 @@ A device uploads its offline changes in order to one command endpoint; each is a
 Tests written first: replay of a command and of a batch, two concurrent posts of one id; remaps of ticket and file numbers in upload order; each conflict kind; device binding; after-midnight case; two devices calling «التالي» for one doctor; duplicates listed; audit row; isolation case.
 Estimated hand-written lines: ~4,600.
 
+## From A-05-01
+Rows: `POST /offline/commands` and the command table of the contract (types, payloads, online twins, remaps of ticket number, file number and public token, conflict codes; G9), duplicates flagged for the owner at sync (`duplicateOf`), 403 `device_mismatch`, 413 `batch_too_large`. Criteria 41, 42 (server side).
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~4,600 + duplicate flags ~60 = **~4,650**, over the budget: checkpoint 1 the endpoint, replay and the queue commands; checkpoint 2 registration, remaps and conflicts.
+
 ## Stopped at
 Not started.
 

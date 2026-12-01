@@ -17,6 +17,10 @@ Contract rows of the board, arrival and walk-in checked against the built API (a
 Tests written first: page tests per state and action; Playwright journeys against the real backend — arrival to done, walk-in, emergency; a two-browser check of ≤ 2 s updates; axe light and dark; screenshots compared with the drawings.
 Estimated hand-written lines: ~5,000 (part 1 ~2,400, part 2 ~2,600), above the budget unless the owner splits it.
 
+## From A-05-01
+Screens `A05Board`, `A05WalkIn`, `A05Arrival` and the board's dialogs, every state of their boards; improvements 1–9 and 13; spec criteria 31–39. Every contract row of these screens checked against the built API first.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~5,000 + improvements ~600 = **~5,600**, over the budget (see the re-plan in A-05-01).
+
 ## Stopped at
 Not started.
 

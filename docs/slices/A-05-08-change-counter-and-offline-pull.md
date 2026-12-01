@@ -16,6 +16,10 @@ A reception device downloads its branch's today (appointments, queues, ticket nu
 Tests written first: a change committed after a later-numbered one is never skipped (concurrency); snapshot + changes equals a fresh snapshot; branch and tenant scoping, a doctor without the permission refused; keyed hash unit tests and replay still idempotent (28); isolation cases; payload size check for a busy day.
 Estimated hand-written lines: ~3,200.
 
+## From A-05-01
+Rows: `GET /offline/snapshot` (cards, today's appointments and patients with `noShowCount`, doctors, rooms, types, settings, counters, `deviceId`) and `GET /offline/changes` with 410 `cursor_too_old`.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,200**.
+
 ## Stopped at
 Not started.
 

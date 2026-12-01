@@ -14,6 +14,10 @@ Each with `/ui-component`, from its approved sheet ("Shifa Screens · Clinic web
 Tests written first: component tests from each sheet's states (keyboard and screen reader behaviour included).
 Estimated hand-written lines: ~2,200; fixed at A-05-01 checkpoint 3.
 
+## From A-05-01
+Components approved at A-05-01: QueueCard (~900), Ticket (~350 with the print stylesheet), TvColumn (~250), CallFlash (~200), PairingCode (~120), and the QrCode change (a print size in millimetres, ~60). Sheets: `A05SheetQueueCard`, `A05SheetTicket`, `A05SheetTv`.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~1,880 + sheets and sync ~400 = **~2,300**.
+
 ## Stopped at
 Not started.
 

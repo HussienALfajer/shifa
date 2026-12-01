@@ -16,6 +16,10 @@ Reception sees each doctor's queue for today (every source of appointment), mark
 Tests written first: move-table unit tests (every allowed and refused pair); arrival in and out of the window, `not_today`, ticket numbers per occurrence without gaps under 20 parallel arrivals (7); auto no-show job on the fake clock, its undo, a second run does nothing (4); no-show count up (manual, system), down on undo, moved by merge (13); a device id of another member refused; route matrix (doctor own, accountant view only, support read); isolation cases; audit rows carry no personal data.
 Estimated hand-written lines: ~4,300.
 
+## From A-05-01
+Rows of the [contract](../specs/scheduling/A-05-screen-contract.md): «الدور اليوم» the day, no shifts, search (I3), «حضر», no-show and its undo; arrival in A-04's list and detail (`AppointmentCard` statuses and `queue` fields, `history[]` with `deviceLabel` and `deviceTime`, `noShowCount`); `noShowCount` in A-03 search and A-04's chart card. Spec criteria 31 (the card's data), 32 (search), 36 (manual no-show), 39 (history, late arrival, `not_today`). Contract tests for each row; `POST /queue/search` takes its text in the body only.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~4,300 + search ~200 + history devices ~80 + counts in other answers ~40 = **~4,600**, over the budget: checkpoint 1 after the move table, arrival and the device registry; checkpoint 2 the day read, search and no-shows.
+
 ## Stopped at
 Not started.
 

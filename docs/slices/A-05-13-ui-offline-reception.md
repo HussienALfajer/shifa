@@ -19,6 +19,10 @@ Estimated hand-written lines: ~5,000 (part 1 ~2,400, part 2 ~2,600), above the b
 
 Pilot gate (spec): the owner's 2-hour manual run on two devices (OD-37 checklist) and a real-printer run of both widths (OD-39) before the first pilot.
 
+## From A-05-01
+Screens: the offline and sync banners, `A05Sync`, offline walk-ins and tickets «مؤقت», the tier-1 window offline; improvements 10, 11, 12, 14, 15, 16; criteria 41, 42.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~5,000 + improvements ~300 = **~5,300**, over the budget (see the re-plan in A-05-01).
+
 ## Stopped at
 Not started.
 

@@ -16,6 +16,10 @@ Each waiting patient's ticket has the data it prints (clinic, branch, doctor or 
 Tests written first: expiry at the branch day end (zone, fake clock); unknown token 404 timing check; leak test of the public answer; rate limit; token absent from logs and spans; reprint audit; isolation case.
 Estimated hand-written lines: ~2,700.
 
+## From A-05-01
+Rows: `ticket` in arrival and walk-in answers (`Ticket` shape, width and label from settings), reprint `GET /queue/entries/:id/ticket` (`copy: true`), the public read `GET /public/queue/:token` with `clinicPhone` (I22), 410 `expired`, 404 `not_synced` for the offline token format (G25). Criteria 40, 46. Golden images of the drawn tickets (80 and 58 mm; normal, «مؤقت», «نسخة»).
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~2,700 + phone ~30 + offline token format ~80 = **~2,800**.
+
 ## Stopped at
 Not started.
 
