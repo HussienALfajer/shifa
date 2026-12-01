@@ -16,6 +16,7 @@ class AppointmentDetailPatient {
     required this.displayName,
     required this.fileNumber,
     required this.id,
+    required this.noShowCount,
     required this.sex,
   });
 
@@ -28,6 +29,7 @@ class AppointmentDetailPatient {
   final String displayName;
   final int fileNumber;
   final String id;
+  final int noShowCount;
   final Sex sex;
 
   Map<String, Object?> toJson() => _$AppointmentDetailPatientToJson(this);

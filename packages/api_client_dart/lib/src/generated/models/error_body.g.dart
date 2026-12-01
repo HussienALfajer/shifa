@@ -30,6 +30,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   stale: json['stale'] == null
       ? null
       : StaleChange.fromJson(json['stale'] as Map<String, dynamic>),
+  status: $enumDecodeNullable(_$AppointmentStatusEnumMap, json['status']),
   supportEnded: json['supportEnded'] == null
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
@@ -48,6 +49,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'reason': ?instance.reason,
   'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
+  'status': ?instance.status,
   'supportEnded': ?instance.supportEnded,
   'until': ?instance.until?.toIso8601String(),
 };
@@ -147,6 +149,12 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.appointmentIdTaken: 'appointment_id_taken',
   ErrorCode.appointmentCancelled: 'appointment_cancelled',
   ErrorCode.appointmentPast: 'appointment_past',
+  ErrorCode.invalidTransition: 'invalid_transition',
+  ErrorCode.notToday: 'not_today',
+  ErrorCode.outsideArrivalWindow: 'outside_arrival_window',
+  ErrorCode.deviceMismatch: 'device_mismatch',
+  ErrorCode.labelTaken: 'label_taken',
+  ErrorCode.commandIdTaken: 'command_id_taken',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
@@ -156,4 +164,14 @@ const _$SessionEndReasonEnumMap = {
   SessionEndReason.absolute: 'absolute',
   SessionEndReason.ended: 'ended',
   SessionEndReason.supportEnded: 'support_ended',
+};
+
+const _$AppointmentStatusEnumMap = {
+  AppointmentStatus.booked: 'booked',
+  AppointmentStatus.confirmed: 'confirmed',
+  AppointmentStatus.waiting: 'waiting',
+  AppointmentStatus.inRoom: 'in_room',
+  AppointmentStatus.done: 'done',
+  AppointmentStatus.noShow: 'no_show',
+  AppointmentStatus.cancelled: 'cancelled',
 };

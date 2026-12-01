@@ -47,6 +47,8 @@ describe('`permissions[]` in the session', () => {
       'appointments.view',
       'clinic.capabilities.view',
       'patients.view',
+      // A-05-02: the accountant reads the day's queues.
+      'queue.view',
     ]);
     const owner = (await sessionOf(clinic.owner.cookie)).permissions;
     expect(owner).toContain('patients.read_log.view');

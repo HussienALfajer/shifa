@@ -123,4 +123,43 @@ export const CLINIC_ROWS: Matrix = {
   'POST /appointments/:id/confirm': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/cancel': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/reschedule': { ...patientManagers, doctor: 404 },
+  // A-05-02: today's queues and the search (queue.view: every clinic role, a doctor their own
+  // card), the doctor's list (the matrix's doctor has no occurrence today: 404 for every clinic
+  // role; its access is proven in test/queue/today.test.ts), arrival and the no-show (queue.manage:
+  // not the accountant; a doctor caller reaches another doctor's: 404; the matrix's appointment is
+  // not of today: 409 `not_today` once access passed) and the device registry (queue.manage).
+  'GET /queue/today': clinicMember,
+  'POST /queue/search': clinicMember,
+  'GET /queue/:queueId/list': {
+    ...clinicMember,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+    accountant: 404,
+  },
+  'POST /appointments/:id/arrive': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'POST /appointments/:id/no-show': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  // The device belongs to a member: the matrix's callers hold their roles without a membership
+  // row of the clinic, so every caller past the permission gets 403 `forbidden`; the 201 path and
+  // `label_taken` are proven in test/queue/devices.test.ts.
+  'POST /devices': {
+    ...patientManagers,
+    owner: 403,
+    doctor: 403,
+    receptionist: 403,
+    assistant: 403,
+  },
 };

@@ -139,7 +139,31 @@ async function appointmentFor(ctx: Parameters<Sample>[0]) {
   return { id: row.id, updatedAt: row.updatedAt.toISOString(), doctor: d, typeId: type.id };
 }
 
+/** A queue write's body (A-05-02). */
+const queueCommand = () => ({ commandId: randomUUID(), deviceTime: new Date().toISOString() });
+
 export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
+  // A-05-02: the queue of the booking branch, its search, a list, arrival, no-show and devices
+  'GET /queue/today': async (ctx) => ({
+    url: `/queue/today?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /queue/search': async (ctx) => ({
+    url: '/queue/search',
+    body: { branchId: (await readDoctor(ctx)).branchId, text: '1234' },
+  }),
+  'GET /queue/:queueId/list': () => ({ url: `/queue/${randomUUID()}/list` }),
+  'POST /appointments/:id/arrive': async (ctx) => ({
+    url: `/appointments/${(await appointmentFor(ctx)).id}/arrive`,
+    body: queueCommand(),
+  }),
+  'POST /appointments/:id/no-show': async (ctx) => ({
+    url: `/appointments/${(await appointmentFor(ctx)).id}/no-show`,
+    body: queueCommand(),
+  }),
+  'POST /devices': () => ({
+    url: '/devices',
+    body: { label: `جهاز-${randomUUID().slice(0, 8)}` },
+  }),
   // A-04-05 part 2: «مواعيد تحتاج نقلاً» of the booking branch, the previews of the setup
   'GET /scheduling/needs-moving': async (ctx) => ({
     url: `/scheduling/needs-moving?branchId=${(await readDoctor(ctx)).branchId}`,

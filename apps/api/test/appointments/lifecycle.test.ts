@@ -130,7 +130,14 @@ describe('confirm', () => {
     expect(AppointmentDetail.safeParse(res).success).toBe(true);
     expect(res.status).toBe('confirmed');
     expect(res.updatedAt).not.toBe(card.updatedAt);
-    expect(res.allowed).toEqual({ confirm: false, reschedule: true, cancel: true });
+    // A-05-02: «حضر» and «لم يحضر» are closed on an appointment of another day.
+    expect(res.allowed).toEqual({
+      confirm: false,
+      reschedule: true,
+      cancel: true,
+      arrive: false,
+      noShow: false,
+    });
     expect(res.history[0]).toMatchObject({ action: 'confirmed', channel: 'whatsapp' });
     const audit = await lifecycleAudit(clinic.clinicId, card.id);
     expect(audit.map((r) => [r.event, r.data])).toEqual([

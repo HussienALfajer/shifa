@@ -62,6 +62,12 @@ describe('the A-01 catalogue and grants', () => {
       ['appointments.overbook', true],
       // A-04-05: reading appointments (every clinic role; a doctor their own)
       ['appointments.view', false],
+      // A-05-02: the day's queues (spec A-05 Permissions)
+      ['queue.view', false],
+      ['queue.manage', false],
+      ['queue.call', false],
+      ['queue.setup.manage', false],
+      ['queue.offline', false],
     ]);
   });
 
@@ -81,6 +87,11 @@ describe('the A-01 catalogue and grants', () => {
       'patients.merge',
       'patients.read_log.view',
       'patients.view',
+      'queue.call',
+      'queue.manage',
+      'queue.offline',
+      'queue.setup.manage',
+      'queue.view',
       'schedules.manage',
       'schedules.manage_own',
       'scheduling.setup.manage',
@@ -93,23 +104,35 @@ describe('the A-01 catalogue and grants', () => {
     // A-04-05: every clinic role reads appointments (appointments.view).
     const charts = ['patients.view', 'patients.manage', 'appointments.view', 'appointments.manage'];
     // A-04-04: the owner and the doctor overbook by default (sensitive, switchable).
+    // A-05-02 (spec A-05 Permissions): every clinic role reads the queues; all but the accountant
+    // move and call in them (a doctor their own); offline reception for the desk roles.
+    const queue = ['queue.view', 'queue.manage', 'queue.call'];
     expect(PRODUCTION_GRANTS.doctor).toEqual([
       ...clinical,
       ...charts,
       'appointments.overbook',
       'schedules.manage_own',
+      ...queue,
     ]);
-    expect(PRODUCTION_GRANTS.assistant).toEqual([...clinical, ...charts]);
+    expect(PRODUCTION_GRANTS.assistant).toEqual([
+      ...clinical,
+      ...charts,
+      ...queue,
+      'queue.offline',
+    ]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.
     expect(PRODUCTION_GRANTS.receptionist).toEqual([
       'clinic.capabilities.view',
       ...charts,
       'schedules.manage',
+      ...queue,
+      'queue.offline',
     ]);
     expect(PRODUCTION_GRANTS.accountant).toEqual([
       'clinic.capabilities.view',
       'patients.view',
       'appointments.view',
+      'queue.view',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

@@ -85,6 +85,33 @@ export async function bookedCharts(
   return new Map(rows.map((r) => [r.id, bookedOf(r)]));
 }
 
+/** A chart as today's queue names it (A-05-02): the age line and the phone the search matches. */
+export interface QueueChart extends BookedChart {
+  birthDate: string;
+  contactPhone: string;
+}
+
+/**
+ * The charts `ids` as today's queue names them (any state). Unfiltered, as `bookedCharts`: the
+ * queue reads apply "my patients only" through `chartVisibility` before naming a chart.
+ */
+export async function queueCharts(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, QueueChart>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(patient)
+    .where(inArray(patient.id, [...new Set(ids)]));
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone },
+    ]),
+  );
+}
+
 /**
  * The contact phone of each chart `ids` (A-04-05: «مواعيد تحتاج نقلاً» rows call and message the
  * patient; the list is for members who book those appointments). Unfiltered, as `bookedCharts`.

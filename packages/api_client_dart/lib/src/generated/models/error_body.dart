@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'appointment_status.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'limit_reached.dart';
@@ -30,6 +31,7 @@ class ErrorBody {
     this.reason,
     this.shiftOverlap,
     this.stale,
+    this.status,
     this.supportEnded,
     this.until,
   });
@@ -57,6 +59,8 @@ class ErrorBody {
   final ShiftOverlap? shiftOverlap;
   @JsonKey(includeIfNull: false)
   final StaleChange? stale;
+  @JsonKey(includeIfNull: false)
+  final AppointmentStatus? status;
   @JsonKey(includeIfNull: false)
   final SupportEnded? supportEnded;
   @JsonKey(includeIfNull: false)

@@ -6,19 +6,16 @@
 // computed, never stored; it carries no patient data. A booking's id is chosen by the client and
 // kept across retries: the same id and body again answer the stored appointment.
 import { z } from 'zod';
+import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { ShiftMode, WallTime } from './schedules.ts';
 
-/** «هاتف», «حضوري» (criterion 33); A-05 and A-11 add others. */
-export const AppointmentSource = z.enum(['phone', 'in_person']).meta({ id: 'AppointmentSource' });
-export type AppointmentSource = z.infer<typeof AppointmentSource>;
+export { AppointmentSource, AppointmentStatus };
 
-/** «محجوز», «مؤكد», «ملغى» (criterion 15); A-05 adds the day's states. */
-export const AppointmentStatus = z
-  .enum(['booked', 'confirmed', 'cancelled'])
-  .meta({ id: 'AppointmentStatus' });
-export type AppointmentStatus = z.infer<typeof AppointmentStatus>;
+/** The sources a booking takes (criterion 33): a walk-in comes through the queue (A-05). */
+export const BookingSource = z.enum(['phone', 'in_person']).meta({ id: 'BookingSource' });
+export type BookingSource = z.infer<typeof BookingSource>;
 
 export const APPOINTMENT_RULES = {
   noteMax: 200,
@@ -41,8 +38,14 @@ export const AppointmentDoctor = z
   .object({ memberId: z.uuid(), name: z.string() })
   .meta({ id: 'AppointmentDoctor' });
 
+/** `noShowCount`: the chart's no-shows in this clinic (spec A-05 criterion 13). */
 export const AppointmentPatient = z
-  .object({ id: z.uuid(), displayName: z.string(), fileNumber: z.int().min(1) })
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    fileNumber: z.int().min(1),
+    noShowCount: z.int().min(0),
+  })
   .meta({ id: 'AppointmentPatient' });
 
 export const AppointmentTypeRef = z
@@ -58,13 +61,20 @@ export const AppointmentRoom = z
   .object({ id: z.uuid(), name: z.string() })
   .meta({ id: 'AppointmentRoom' });
 
-/** A queue booking's number, its expected time and its shift occurrence (criteria 9, 13). */
+/**
+ * A queue booking's number, its expected time and its shift occurrence (criteria 9, 13). A slot
+ * appointment has one from its arrival (A-05 criterion 7): `number` is then its ticket number from
+ * the occurrence's counter and `expectedAt` its slot start until A-05-04 computes it. `arrivedAt`
+ * once the patient arrived; `ahead` the patients waiting before them while they wait, else null.
+ */
 export const AppointmentQueue = z
   .object({
     number: z.int().min(1),
     expectedAt: Stamp,
     shiftStart: Stamp,
     shiftEnd: Stamp,
+    arrivedAt: Stamp.nullable(),
+    ahead: z.int().min(0).nullable(),
   })
   .meta({ id: 'AppointmentQueue' });
 
@@ -115,7 +125,7 @@ export const CreateAppointmentRequest = z
       .max(APPOINTMENT_RULES.noteMax)
       .refine((v) => !HIDDEN.test(v))
       .nullable(),
-    source: AppointmentSource,
+    source: BookingSource,
     overbook: z.boolean(),
   })
   .superRefine((value, ctx) => {

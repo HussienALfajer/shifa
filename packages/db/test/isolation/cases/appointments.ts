@@ -62,8 +62,10 @@ async function prepareParents(ctx: PrepareContext): Promise<void> {
   }
 }
 
-/** The parents and the appointment itself, before the event seeds. */
-async function prepareAppointments(ctx: PrepareContext): Promise<void> {
+export { APPOINTMENT as ISOLATION_APPOINTMENT };
+
+/** The parents and the appointment itself, before the event and queue seeds. */
+export async function prepareAppointments(ctx: PrepareContext): Promise<void> {
   await prepareParents(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => tx.insert(appointment).values(appointmentRow(tenantId)));

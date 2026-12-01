@@ -20,12 +20,16 @@ AppointmentDetail _$AppointmentDetailFromJson(
       : DateTime.parse(json['cancelledAt'] as String),
   cancelledByName: json['cancelledByName'] as String?,
   clinicPhone: json['clinicPhone'] as String?,
+  dayRefusal: $enumDecodeNullable(_$QueueDayRefusalEnumMap, json['dayRefusal']),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
   history: (json['history'] as List<dynamic>)
       .map((e) => AppointmentHistoryEntry.fromJson(e as Map<String, dynamic>))
       .toList(),
   id: json['id'] as String,
+  lateArrival: json['lateArrival'] == null
+      ? null
+      : LateArrival.fromJson(json['lateArrival'] as Map<String, dynamic>),
   note: json['note'] as String?,
   overbooked: json['overbooked'] as bool,
   patient: AppointmentDetailPatient.fromJson(
@@ -52,10 +56,12 @@ Map<String, dynamic> _$AppointmentDetailToJson(AppointmentDetail instance) =>
       'cancelledAt': instance.cancelledAt?.toIso8601String(),
       'cancelledByName': instance.cancelledByName,
       'clinicPhone': instance.clinicPhone,
+      'dayRefusal': instance.dayRefusal,
       'doctor': instance.doctor,
       'end': instance.end.toIso8601String(),
       'history': instance.history,
       'id': instance.id,
+      'lateArrival': instance.lateArrival,
       'note': instance.note,
       'overbooked': instance.overbooked,
       'patient': instance.patient,
@@ -75,13 +81,23 @@ const _$CancelReasonEnumMap = {
   CancelReason.other: 'other',
 };
 
+const _$QueueDayRefusalEnumMap = {
+  QueueDayRefusal.notToday: 'not_today',
+  QueueDayRefusal.outsideArrivalWindow: 'outside_arrival_window',
+};
+
 const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
+  AppointmentSource.walkIn: 'walk_in',
 };
 
 const _$AppointmentStatusEnumMap = {
   AppointmentStatus.booked: 'booked',
   AppointmentStatus.confirmed: 'confirmed',
+  AppointmentStatus.waiting: 'waiting',
+  AppointmentStatus.inRoom: 'in_room',
+  AppointmentStatus.done: 'done',
+  AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };

@@ -13,6 +13,7 @@ class NeedsMovingPatient {
     required this.displayName,
     required this.fileNumber,
     required this.id,
+    required this.noShowCount,
   });
 
   factory NeedsMovingPatient.fromJson(Map<String, Object?> json) =>
@@ -22,6 +23,7 @@ class NeedsMovingPatient {
   final String displayName;
   final int fileNumber;
   final String id;
+  final int noShowCount;
 
   Map<String, Object?> toJson() => _$NeedsMovingPatientToJson(this);
 }

@@ -79,6 +79,9 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-04-04: appointments, their history and the queue counters (audited per booking)
   appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
+  // A-05-02: the day's occurrences, queue entries, kept commands and reception devices (audited
+  // per move); an appointment's status and history go through the appointments module
+  queue: ['queueOccurrence', 'queueEntry', 'queueCommand', 'memberDevice', 'auditEvent'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -139,13 +142,23 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     supportAccessGrant:
       'read: the chart read log names the super admin of a support session’s opening (A-03 criterion 19)',
     appointment:
-      'a merge moves the other chart’s appointments to the kept chart (A-03 criterion 8, A-04-04)',
+      'a merge moves the other chart’s appointments to the kept chart (A-03 criterion 8, A-04-04); a search result counts the chart’s no-shows (A-05 criterion 13)',
     appointmentEvent:
       'a merge writes a `moved_chart` line in each moved appointment’s history (A-04-05)',
   },
   appointments: {
     membership:
       'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
+    queueEntry:
+      'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39)',
+    queueOccurrence:
+      'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
+    memberDevice:
+      'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
+  },
+  queue: {
+    appointment:
+      'read: today’s appointments of a branch make its queues, and the automatic no-show finds the due bookings (A-05 criteria 1, 4); their changes go through the appointments module',
   },
   places: {
     branch:

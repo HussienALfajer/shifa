@@ -98,6 +98,12 @@ final _decoders = <String, Object Function(_Json)>{
   'AppointmentDetail': (json) => AppointmentDetail.fromJson(json).toJson(),
   // A-04-05: «مواعيد تحتاج نقلاً» and a zone change's preview.
   'NeedsMoving': (json) => NeedsMoving.fromJson(json).toJson(),
+  // A-05-02: today's queues, a move, the search, a doctor's list, a device.
+  'QueueToday': (json) => QueueToday.fromJson(json).toJson(),
+  'QueueMoveResult': (json) => QueueMoveResult.fromJson(json).toJson(),
+  'QueueSearchResult': (json) => QueueSearchResult.fromJson(json).toJson(),
+  'QueueList': (json) => QueueList.fromJson(json).toJson(),
+  'DeviceRef': (json) => DeviceRef.fromJson(json).toJson(),
   'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
   // A-04-05: the calendar's day and the chart's appointments card.
   'CalendarDay': (json) => CalendarDay.fromJson(json).toJson(),

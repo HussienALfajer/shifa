@@ -14,6 +14,8 @@ import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'appointment_type_ref.dart';
 import 'cancel_reason.dart';
+import 'late_arrival.dart';
+import 'queue_day_refusal.dart';
 
 part 'appointment_detail.g.dart';
 
@@ -26,10 +28,12 @@ class AppointmentDetail {
     required this.cancelledAt,
     required this.cancelledByName,
     required this.clinicPhone,
+    required this.dayRefusal,
     required this.doctor,
     required this.end,
     required this.history,
     required this.id,
+    required this.lateArrival,
     required this.note,
     required this.overbooked,
     required this.patient,
@@ -55,10 +59,14 @@ class AppointmentDetail {
   final String? cancelledByName;
   @JsonKey(includeIfNull: true)
   final String? clinicPhone;
+  @JsonKey(includeIfNull: true)
+  final QueueDayRefusal? dayRefusal;
   final AppointmentDoctor doctor;
   final DateTime end;
   final List<AppointmentHistoryEntry> history;
   final String id;
+  @JsonKey(includeIfNull: true)
+  final LateArrival? lateArrival;
   @JsonKey(includeIfNull: true)
   final String? note;
   final bool overbooked;

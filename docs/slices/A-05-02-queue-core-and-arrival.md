@@ -22,7 +22,25 @@ Names: the contract replaces the plan's `GET /queue/day` and `DayQueue` with `GE
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~4,300 + search ~200 + history devices ~80 + counts in other answers ~40 = **~4,600**, over the budget: checkpoint 1 after the move table, arrival and the device registry; checkpoint 2 the day read, search and no-shows.
 
 ## Stopped at
-Not started.
+Built (contracts → db → API); review and PR next. Branch: the cloud session's `claude/modest-dirac-7xnjno` (docs/process/cloud-sessions.md §4).
+
+## What was built
+- **Contracts** (`packages/contracts/src/queue.ts`, `appointment-status.ts`): `AppointmentStatus` gains `waiting`, `in_room`, `done`, `no_show`; `AppointmentSource` gains `walk_in` (a booking takes `BookingSource`, the old two: walk-ins come through the queue); `QueueEntry`, `QueueCard`, `QueueToday`, `QueueSearch*`, `QueueList`, `QueueCommandRequest`, `QueueMoveResult`, `RegisterDeviceRequest`, `DeviceRef`; routes `GET /queue/today`, `POST /queue/search`, `GET /queue/:queueId/list`, `POST /appointments/:id/arrive`, `POST /appointments/:id/no-show`, `POST /devices`; `AppointmentPatient.noShowCount`, `PatientSearchResult.noShowCount`; `AppointmentQueue.arrivedAt` and `ahead`; history `actorKind`, `deviceLabel`, `deviceTime`, `ticketNumber` and the queue `action` values; detail `allowed.arrive`/`noShow`, `dayRefusal`, `lateArrival`; error codes `invalid_transition` (with `status`), `not_today`, `outside_arrival_window`, `device_mismatch`, `label_taken`, `command_id_taken`; reason `too_short`.
+- **Database** (expand only): `20261201141737_a05_queue` (tables `member_device`, `queue_occurrence`, `queue_entry`, `queue_command`; `appointment_event.device_id`, `device_time`, `by` nullable for the system; the status, source and event-kind checks widened) and `20261201141738_a05_queue_policies` (ENABLE + FORCE RLS, tenant policies, grants: no DELETE anywhere, `queue_command` append-only). Classification and an isolation case each (direct and pooled). Rollback: drop the policies and grants, then the tables in a contract migration; the widened checks stay.
+- **API**: permissions `queue.view`, `queue.manage`, `queue.call`, `queue.setup.manage`, `queue.offline` with the spec's grants (PLT-46); module `queue` (reads, moves, devices; one writer `queue-store.ts`); the move table in `appointments/lifecycle.ts` and the day rules and base order in `appointments/queue-rules.ts` (re-exported by `queue/day-rules.ts`, `queue/order.ts`); the queue id `queue/queue-id.ts` (UUID v5 of the occurrence in the clinic's namespace); audit `queue.arrived`, `queue.no_show` (`by`: manual/system), `queue.no_show_undone`, `queue.device_registered`, `queue.device_bound` (ids, numbers and keys only).
+
+## Decisions taken in the build (reported to the owner)
+1. **No-show count is counted, not stored**: `count(*)` of the chart's `no_show` appointments. A merge moves the appointments, so it moves the count; no merge registry step and no counter to repair. Index `appointment_tenant_id_patient_id_idx` serves it.
+2. **The automatic no-show runs in the queue's reads** (`GET /queue/today`, the search, the list; not in a support session): only the guard issues a tenant scope (A-01b criterion 8, ADR-0043), so a process-wide timer cannot reach a clinic's rows. Each due booking is locked and checked again, so two readers or two API instances mark it once. Effect: the no-show is recorded at the first queue read after its due time (reception's board refreshes all day; A-05-05's realtime and A-05-08's pull also read). A timer would need a new owner decision (a system scope or a SECURITY DEFINER sweep).
+3. **`409 invalid_transition` carries `status`, not the card**: the contract said "the card redrawn from `card`"; an error body never holds names (spec "Money, abuse and privacy"), so the screen refetches the card. Contract row to be updated with the owner.
+4. **Arrival does not run the automatic no-show**: between the end + 1 h and the next read, «حضر» answers `outside_arrival_window`; after the sweep it is the same-day undo. At the end + 1 h exactly arrival is still open and the card then moves on to the next occurrence.
+5. **Search**: four digits or more match the phone's end or a file number; fewer digits a file number only, and `too_short` when none of today's patients holds it; names match the start of name words (Arabic folded).
+6. **`POST /devices` with `deviceId`** binds a device the member registered before to the new session (the offline device after a new sign-in); another member's or a revoked one answers 403 `device_mismatch`.
+7. **`GET /queue/:queueId/list`** reads the occurrence's branch from its row once written in, else the session's branch.
+8. **Dart client size budget** raised to 980 files and 38,600 lines (about 1.5 × the 652 files and 25,726 lines this slice reached), as `scripts/drift.config.mjs` asks.
+
+## Locked test changes
+None.
 
 ## Evidence
 - `verify` (full): —

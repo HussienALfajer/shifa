@@ -274,6 +274,8 @@ export const PatientSearchResult = z
     familySize: z.int().min(1),
     /** A-03-04: the relation to the phone's holder. */
     relation: PatientRelation.nullable(),
+    /** A-05-02: the chart's no-shows in this clinic («لم يحضر مرتين», spec A-05 criterion 13). */
+    noShowCount: z.int().min(0),
   })
   .meta({ id: 'PatientSearchResult' });
 export type PatientSearchResult = z.infer<typeof PatientSearchResult>;

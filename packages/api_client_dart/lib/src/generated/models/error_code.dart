@@ -194,7 +194,19 @@ enum ErrorCode {
   @JsonValue('appointment_cancelled')
   appointmentCancelled('appointment_cancelled'),
   @JsonValue('appointment_past')
-  appointmentPast('appointment_past');
+  appointmentPast('appointment_past'),
+  @JsonValue('invalid_transition')
+  invalidTransition('invalid_transition'),
+  @JsonValue('not_today')
+  notToday('not_today'),
+  @JsonValue('outside_arrival_window')
+  outsideArrivalWindow('outside_arrival_window'),
+  @JsonValue('device_mismatch')
+  deviceMismatch('device_mismatch'),
+  @JsonValue('label_taken')
+  labelTaken('label_taken'),
+  @JsonValue('command_id_taken')
+  commandIdTaken('command_id_taken');
 
   const ErrorCode(this.json);
 

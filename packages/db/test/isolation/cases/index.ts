@@ -23,6 +23,12 @@ import {
   patientTreatingDoctorCase,
 } from './patients.ts';
 import { permissionOverrideCase } from './permission-override.ts';
+import {
+  memberDeviceCase,
+  queueCommandCase,
+  queueEntryCase,
+  queueOccurrenceCase,
+} from './queue.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
 import {
   scheduleCase,
@@ -75,4 +81,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   appointmentCase,
   appointmentEventCase,
   appointmentQueueCounterCase,
+  memberDeviceCase,
+  queueOccurrenceCase,
+  queueEntryCase,
+  queueCommandCase,
 ];

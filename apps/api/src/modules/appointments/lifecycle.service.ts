@@ -36,6 +36,7 @@ import {
 import {
   appointmentBranch,
   bookingType,
+  DEFAULT_TIME_ZONE,
   memberOfUser,
   typeListsRooms,
 } from '../scheduling/index.ts';
@@ -61,8 +62,15 @@ import {
   lockAppointment,
 } from './lifecycle-store.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { queueDayOf } from './queue-day.ts';
 
-const NONE: AppointmentAllowed = { confirm: false, reschedule: false, cancel: false };
+const NONE: AppointmentAllowed = {
+  confirm: false,
+  reschedule: false,
+  cancel: false,
+  arrive: false,
+  noShow: false,
+};
 
 /** Who acts: the scope, the principal and the permission check. */
 interface Actor {
@@ -245,11 +253,27 @@ export class LifecycleService {
   ): Promise<AppointmentDetail> {
     const branch = await appointmentBranch(tx, row.branchId);
     const manages = await this.#manages(tx, actor, row);
-    const allowed = manages ? allowedMoves(row.status, hasPassed(row, this.clock.now())) : NONE;
+    const now = this.clock.now();
+    const day = await queueDayOf(tx, row, branch?.timeZone ?? DEFAULT_TIME_ZONE, now);
+    const queue = await this.#managesQueue(tx, actor, row);
+    const allowed = {
+      ...(manages ? allowedMoves(row.status, hasPassed(row, now)) : NONE),
+      arrive: queue && day.arrive,
+      noShow: queue && day.noShow,
+    };
     // The phone is for those who call about the appointment: who manages it (security review
     // L2); the accountant, a support session and another branch's reader get none.
     const shown = manages ? chart : { ...chart, contactPhone: null };
-    return detailOf(tx, row, shown, allowed, branch?.phone ?? null);
+    return detailOf(tx, row, shown, allowed, branch?.phone ?? null, day);
+  }
+
+  /** Whether the member may move this appointment in the queue (`queue.manage`, A-05). */
+  async #managesQueue(tx: Tx, actor: Actor, row: AppointmentRow): Promise<boolean> {
+    if (actor.principal.support) return false;
+    const { here } = actor.permissions.rolesGranting(actor.principal, 'queue.manage', row.branchId);
+    if (here.length === 0) return false;
+    if (!here.every((role) => role === 'doctor')) return true;
+    return (await memberOfUser(tx, actor.scope.userId)) === row.memberId;
   }
 
   /** Whether the member may change this appointment: their reach in its branch and calendar. */

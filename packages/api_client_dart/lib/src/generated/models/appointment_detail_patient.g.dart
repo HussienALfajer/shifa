@@ -14,6 +14,7 @@ AppointmentDetailPatient _$AppointmentDetailPatientFromJson(
   displayName: json['displayName'] as String,
   fileNumber: (json['fileNumber'] as num).toInt(),
   id: json['id'] as String,
+  noShowCount: (json['noShowCount'] as num).toInt(),
   sex: $enumDecode(_$SexEnumMap, json['sex']),
 );
 
@@ -25,6 +26,7 @@ Map<String, dynamic> _$AppointmentDetailPatientToJson(
   'displayName': instance.displayName,
   'fileNumber': instance.fileNumber,
   'id': instance.id,
+  'noShowCount': instance.noShowCount,
   'sex': instance.sex,
 };
 

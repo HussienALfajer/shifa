@@ -153,6 +153,14 @@ export const TENANT_EVENTS = [
   'appointment.rescheduled',
   'appointment.confirmed',
   'appointment.cancelled',
+  // A-05-02 (spec A-05 criterion 30): arrival (ticket number, late minutes), the no-show (manual
+  // or system) and its undo, and a reception device registered or bound (ids and keys only: no
+  // name, phone, note or label)
+  'queue.arrived',
+  'queue.no_show',
+  'queue.no_show_undone',
+  'queue.device_registered',
+  'queue.device_bound',
 ] as const;
 
 export type AuditEventName =

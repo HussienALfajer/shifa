@@ -82,6 +82,11 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     appointment: ['SELECT', 'INSERT', 'UPDATE'],
     appointment_event: ['SELECT', 'INSERT'],
     appointment_queue_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-05-02: devices are revoked and entries never deleted; commands are append-only
+    member_device: ['SELECT', 'INSERT', 'UPDATE'],
+    queue_occurrence: ['SELECT', 'INSERT', 'UPDATE'],
+    queue_entry: ['SELECT', 'INSERT', 'UPDATE'],
+    queue_command: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

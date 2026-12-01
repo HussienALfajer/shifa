@@ -10,6 +10,14 @@ enum AppointmentStatus {
   booked('booked'),
   @JsonValue('confirmed')
   confirmed('confirmed'),
+  @JsonValue('waiting')
+  waiting('waiting'),
+  @JsonValue('in_room')
+  inRoom('in_room'),
+  @JsonValue('done')
+  done('done'),
+  @JsonValue('no_show')
+  noShow('no_show'),
   @JsonValue('cancelled')
   cancelled('cancelled');
 

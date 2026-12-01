@@ -26,6 +26,7 @@ PatientSearchResult _$PatientSearchResultFromJson(Map<String, dynamic> json) =>
           .map((e) => (e as num).toInt())
           .toList(),
       mergedFileNumber: (json['mergedFileNumber'] as num?)?.toInt(),
+      noShowCount: (json['noShowCount'] as num).toInt(),
       relation: $enumDecodeNullable(_$PatientRelationEnumMap, json['relation']),
       sex: $enumDecode(_$SexEnumMap, json['sex']),
       state: $enumDecode(_$PatientStateEnumMap, json['state']),
@@ -48,6 +49,7 @@ Map<String, dynamic> _$PatientSearchResultToJson(
   'matchedBy': instance.matchedBy,
   'matchedParts': instance.matchedParts,
   'mergedFileNumber': instance.mergedFileNumber,
+  'noShowCount': instance.noShowCount,
   'relation': instance.relation,
   'sex': instance.sex,
   'state': instance.state,

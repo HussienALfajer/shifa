@@ -1,6 +1,7 @@
 // The one error envelope and the central error-code catalogue (ADR-0013), shared by the API,
 // the web apps and the patient app. Codes are stable: clients translate them, never `message`.
 import { z } from 'zod';
+import { AppointmentStatus } from './appointment-status.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 
 /** Every error code the API answers with. Add codes; never rename or reuse one. */
@@ -123,6 +124,13 @@ export const ErrorCode = z
     // the appointment's lifecycle (A-04-05)
     'appointment_cancelled',
     'appointment_past',
+    // the queue and reception day (A-05-02)
+    'invalid_transition',
+    'not_today',
+    'outside_arrival_window',
+    'device_mismatch',
+    'label_taken',
+    'command_id_taken',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -167,6 +175,8 @@ export const ValidationIssueReason = z
     'past',
     'not_offered',
     'room_not_of_type',
+    // the queue's search of today's patients (A-05-02)
+    'too_short',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -282,6 +292,11 @@ export const ErrorBody = z
     existingName: z.string().optional(),
     /** The other branch's shift: only with `shift_overlap` (A-04-03). */
     shiftOverlap: ShiftOverlap.optional(),
+    /**
+     * The appointment's status now: only with `invalid_transition` (A-05-02), so the screen
+     * redraws the row; it refetches the card for the rest (no names in an error).
+     */
+    status: AppointmentStatus.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -387,6 +402,12 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   appointment_id_taken: 'This appointment id holds another booking',
   appointment_cancelled: 'This appointment is cancelled',
   appointment_past: 'This appointment’s time has passed; it can only be cancelled',
+  invalid_transition: 'This appointment cannot make this move from its status',
+  not_today: 'This appointment is not today',
+  outside_arrival_window: 'The arrival window of this shift has closed',
+  device_mismatch: 'This device is not the one bound to the session',
+  label_taken: 'Another device of the clinic has this name',
+  command_id_taken: 'This command id holds another change',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

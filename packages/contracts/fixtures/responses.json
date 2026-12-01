@@ -2020,7 +2020,8 @@
             "matchedParts": [0, 1],
             "mergedFileNumber": null,
             "familySize": 3,
-            "relation": "daughter"
+            "relation": "daughter",
+            "noShowCount": 2
           },
           {
             "id": "1c7a3f5e-6e8b-4d2f-8b4c-3a2f1e0d9c8b",
@@ -2039,7 +2040,8 @@
             "matchedParts": [],
             "mergedFileNumber": 1077,
             "familySize": 1,
-            "relation": "holder"
+            "relation": "holder",
+            "noShowCount": 0
           }
         ],
         "truncated": false,
@@ -2476,7 +2478,8 @@
         "patient": {
           "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
           "displayName": "ريم أحمد الحلبي",
-          "fileNumber": 1042
+          "fileNumber": 1042,
+          "noShowCount": 0
         },
         "type": {
           "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4",
@@ -2491,7 +2494,9 @@
           "number": 13,
           "expectedAt": "2026-12-09T15:36:00.000Z",
           "shiftStart": "2026-12-09T14:00:00.000Z",
-          "shiftEnd": "2026-12-09T18:00:00.000Z"
+          "shiftEnd": "2026-12-09T18:00:00.000Z",
+          "arrivedAt": null,
+          "ahead": null
         },
         "status": "booked",
         "overbooked": false,
@@ -2603,6 +2608,241 @@
       }
     },
     {
+      "name": "error invalid_transition with the status",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "invalid_transition",
+          "message": "This appointment cannot make this move from its status",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "name": "error not_today",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_today", "message": "This appointment is not today" } }
+    },
+    {
+      "name": "error outside_arrival_window",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "outside_arrival_window",
+          "message": "The arrival window of this shift has closed"
+        }
+      }
+    },
+    {
+      "name": "error device_mismatch",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "device_mismatch",
+          "message": "This device is not the one bound to the session"
+        }
+      }
+    },
+    {
+      "name": "error label_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "label_taken", "message": "Another device of the clinic has this name" }
+      }
+    },
+    {
+      "name": "error command_id_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "command_id_taken", "message": "This command id holds another change" }
+      }
+    },
+    {
+      "name": "today's queues of a branch, one doctor live with a late arrival waiting",
+      "schema": "QueueToday",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "date": "2026-12-09",
+        "now": "2026-12-09T07:30:00.000Z",
+        "hasShiftsToday": true,
+        "cards": [
+          {
+            "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+            "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+            "occurrence": {
+              "date": "2026-12-09",
+              "start": "2026-12-09T06:00:00.000Z",
+              "end": "2026-12-09T10:00:00.000Z",
+              "mode": "slot",
+              "capacity": null,
+              "taken": 1
+            },
+            "room": null,
+            "state": "live",
+            "delay": null,
+            "inRoom": null,
+            "waiting": [
+              {
+                "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+                "ticketNumber": 14,
+                "status": "waiting",
+                "source": "phone",
+                "patient": {
+                  "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+                  "displayName": "ريم أحمد الحلبي",
+                  "fileNumber": 1042,
+                  "ageYears": 34,
+                  "noShowCount": 2
+                },
+                "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
+                "slotStart": "2026-12-09T07:00:00.000Z",
+                "arrivedAt": "2026-12-09T07:26:00.000Z",
+                "calledAt": null,
+                "inRoomSince": null,
+                "expectedAt": null,
+                "ahead": 0,
+                "marks": ["late_arrival"],
+                "emergencyReason": null,
+                "recallCount": 0,
+                "noShowBy": null,
+                "noShowAt": null
+              }
+            ],
+            "notArrived": [],
+            "notArrivedCount": 0,
+            "exits": [],
+            "counts": { "waiting": 1, "done": 0, "noShow": 0 },
+            "lastCall": null,
+            "nextOccurrence": {
+              "start": "2026-12-09T14:00:00.000Z",
+              "end": "2026-12-09T18:00:00.000Z",
+              "mode": "queue",
+              "bookedCount": 3
+            },
+            "autoNoShowAt": "2026-12-09T11:00:00.000Z",
+            "version": 4
+          }
+        ],
+        "summary": { "waiting": 1, "inRoom": 0, "done": 0, "noShow": 0, "avgWaitMinutes": null },
+        "screens": []
+      }
+    },
+    {
+      "name": "a no-show by the system, with the card's exits",
+      "schema": "QueueMoveResult",
+      "body": {
+        "entry": {
+          "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+          "ticketNumber": null,
+          "status": "no_show",
+          "source": "in_person",
+          "patient": {
+            "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+            "displayName": "ريم أحمد الحلبي",
+            "fileNumber": 1042,
+            "ageYears": null,
+            "noShowCount": 3
+          },
+          "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
+          "slotStart": "2026-12-09T09:00:00.000Z",
+          "arrivedAt": null,
+          "calledAt": null,
+          "inRoomSince": null,
+          "expectedAt": null,
+          "ahead": null,
+          "marks": [],
+          "emergencyReason": null,
+          "recallCount": 0,
+          "noShowBy": "system",
+          "noShowAt": "2026-12-09T11:00:00.000Z"
+        },
+        "card": {
+          "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+          "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+          "occurrence": {
+            "date": "2026-12-09",
+            "start": "2026-12-09T06:00:00.000Z",
+            "end": "2026-12-09T10:00:00.000Z",
+            "mode": "slot",
+            "capacity": null,
+            "taken": 0
+          },
+          "room": null,
+          "state": "ended",
+          "delay": null,
+          "inRoom": null,
+          "waiting": [],
+          "notArrived": [],
+          "notArrivedCount": 0,
+          "exits": [],
+          "counts": { "waiting": 0, "done": 0, "noShow": 1 },
+          "lastCall": null,
+          "nextOccurrence": null,
+          "autoNoShowAt": "2026-12-09T11:00:00.000Z",
+          "version": 9
+        }
+      }
+    },
+    {
+      "name": "a search of today's patients by the last phone digits",
+      "schema": "QueueSearchResult",
+      "body": {
+        "items": [
+          {
+            "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+            "ticketNumber": 13,
+            "status": "booked",
+            "source": "phone",
+            "patient": {
+              "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+              "displayName": "ريم أحمد الحلبي",
+              "fileNumber": 1042,
+              "ageYears": 34,
+              "noShowCount": 0
+            },
+            "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
+            "slotStart": null,
+            "arrivedAt": null,
+            "calledAt": null,
+            "inRoomSince": null,
+            "expectedAt": null,
+            "ahead": null,
+            "marks": [],
+            "emergencyReason": null,
+            "recallCount": 0,
+            "noShowBy": null,
+            "noShowAt": null,
+            "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+            "phoneMasked": "0930 ••• 2345",
+            "actions": { "arrive": true }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a doctor's list of an occurrence, for print",
+      "schema": "QueueList",
+      "body": {
+        "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+        "timeZone": "Asia/Damascus",
+        "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
+        "occurrence": {
+          "date": "2026-12-09",
+          "start": "2026-12-09T14:00:00.000Z",
+          "end": "2026-12-09T18:00:00.000Z",
+          "mode": "queue",
+          "capacity": 30,
+          "taken": 0
+        },
+        "entries": []
+      }
+    },
+    {
+      "name": "a reception device bound to the session",
+      "schema": "DeviceRef",
+      "body": { "deviceId": "7f8091a2-b3c4-4d5e-9f60-718293a4b5c6", "label": "استقبال-1" }
+    },
+    {
       "name": "an appointment detail, cancelled, with its history",
       "schema": "AppointmentDetail",
       "body": {
@@ -2613,6 +2853,7 @@
           "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
           "displayName": "ريم أحمد الحلبي",
           "fileNumber": 1042,
+          "noShowCount": 1,
           "sex": "female",
           "birthDate": "1992-01-01",
           "contactPhone": "+963930012345"
@@ -2644,7 +2885,11 @@
             "fromQueueNumber": null,
             "queueNumber": null,
             "reason": "patient_request",
-            "channel": null
+            "channel": null,
+            "actorKind": "member",
+            "deviceLabel": "استقبال-1",
+            "deviceTime": null,
+            "ticketNumber": null
           },
           {
             "at": "2026-12-01T08:15:00.000Z",
@@ -2654,11 +2899,23 @@
             "fromQueueNumber": null,
             "queueNumber": null,
             "reason": null,
-            "channel": "whatsapp"
+            "channel": "whatsapp",
+            "actorKind": "member",
+            "deviceLabel": null,
+            "deviceTime": null,
+            "ticketNumber": null
           }
         ],
-        "allowed": { "confirm": false, "reschedule": false, "cancel": false },
-        "clinicPhone": "+963212000000"
+        "allowed": {
+          "confirm": false,
+          "reschedule": false,
+          "cancel": false,
+          "arrive": false,
+          "noShow": false
+        },
+        "clinicPhone": "+963212000000",
+        "dayRefusal": null,
+        "lateArrival": null
       }
     },
     {
@@ -2683,6 +2940,7 @@
               "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
               "displayName": "ريم أحمد",
               "fileNumber": 1042,
+              "noShowCount": 0,
               "contactPhone": "+963930012345"
             },
             "type": {

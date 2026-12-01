@@ -11,6 +11,7 @@ CalendarPatient _$CalendarPatientFromJson(Map<String, dynamic> json) =>
       displayName: json['displayName'] as String,
       fileNumber: (json['fileNumber'] as num).toInt(),
       id: json['id'] as String,
+      noShowCount: (json['noShowCount'] as num).toInt(),
       contactPhone: json['contactPhone'] as String?,
     );
 
@@ -20,4 +21,5 @@ Map<String, dynamic> _$CalendarPatientToJson(CalendarPatient instance) =>
       'displayName': instance.displayName,
       'fileNumber': instance.fileNumber,
       'id': instance.id,
+      'noShowCount': instance.noShowCount,
     };

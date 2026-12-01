@@ -3,6 +3,7 @@
 // so a database error is logged as SQLSTATE, constraint, table and column only.
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import {
+  type AppointmentStatus,
   CODE_MESSAGES,
   type DuplicateCandidate,
   type ErrorCode,
@@ -53,8 +54,31 @@ export class ApiError extends HttpException {
     readonly existingName?: string,
     /** The other branch's shift: only with `shift_overlap` (A-04-03). */
     readonly shiftOverlap?: ShiftOverlap,
+    /** The appointment's status now: only with `invalid_transition` (A-05-02). */
+    readonly appointmentStatus?: AppointmentStatus,
   ) {
     super(CODE_MESSAGES[code] ?? code, status);
+  }
+
+  /** 409 `invalid_transition` with the appointment's status now (spec A-05 criterion 2). */
+  static invalidTransition(appointmentStatus: AppointmentStatus): ApiError {
+    const none = undefined;
+    return new ApiError(
+      409,
+      'invalid_transition',
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      appointmentStatus,
+    );
   }
 
   /** 409 `name_taken` with the active record's name, as the clinic typed it (A-04-02). */
@@ -147,6 +171,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.fieldKeys ? { fieldKeys: [...exception.fieldKeys] } : {}),
         ...(exception.existingName === undefined ? {} : { existingName: exception.existingName }),
         ...(exception.shiftOverlap ? { shiftOverlap: { ...exception.shiftOverlap } } : {}),
+        ...(exception.appointmentStatus ? { status: exception.appointmentStatus } : {}),
       },
     };
   }
