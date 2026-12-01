@@ -10305,6 +10305,10 @@
       }
     }
   },
+  "schedulingRoomsLineAny": "لكل فرع غرفه · ترتيبها هو ترتيب الأعمدة في «المواعيد» بعرض «الغرف»",
+  "@schedulingRoomsLineAny": {
+    "description": "scheduling.roomsLineAny"
+  },
   "schedulingRoomsLoadFailed": "تعذّر تحميل الغرف",
   "@schedulingRoomsLoadFailed": {
     "description": "scheduling.roomsLoadFailed"

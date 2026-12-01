@@ -66,9 +66,12 @@ describe('the list (A04Rooms: list, otherBranch, archivedShown, none, support)',
       b.getAttribute('aria-label'),
     );
     expect(titles).toEqual(ROOMS.map((r) => `تعديل «${r.name}»`));
-    // The first cannot go up, the last cannot go down.
-    expect(button(shown.container, `نقل «${must(ROOMS[0]).name}» للأعلى`).disabled).toBe(true);
-    expect(button(shown.container, `نقل «${must(ROOMS[3]).name}» للأسفل`).disabled).toBe(true);
+    // The first cannot go up, the last cannot go down (RecordList's `aria-disabled`: it stays
+    // focusable).
+    const off = (name: string) =>
+      button(shown?.container ?? document.body, name).getAttribute('aria-disabled');
+    expect(off(`نقل «${must(ROOMS[0]).name}» للأعلى`)).toBe('true');
+    expect(off(`نقل «${must(ROOMS[3]).name}» للأسفل`)).toBe('true');
   });
 
   it('another branch: read with its id; its count in the branch select', async () => {

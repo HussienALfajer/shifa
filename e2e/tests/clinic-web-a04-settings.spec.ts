@@ -5,8 +5,10 @@
 // count once a booking exists and saves it to «مواعيد تحتاج نقلاً», then books into the new week
 // through the API (the spec's first story); (2) the doctor, with own hours only, sets their own
 // week, is refused with the other branch named (`shift_overlap`), and is refused a closure;
-// (3) the owner adds a leave from the exceptions page with its preview. Every screen is axe clean
-// in light and dark (`look()`); the hours page also at tablet and phone width.
+// (3) the owner adds a leave from the exceptions page with its preview. Part 2: (4) the owner adds
+// a room and a type limited to it, archives the room and sees the type named in the question;
+// (5) moves a branch to another zone of the same offset. Every screen is axe clean in light and
+// dark (`look()`); the hours and types pages also at tablet and phone width.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import type {
   AppointmentTypeList,
@@ -251,4 +253,81 @@ test('(3) the owner adds a leave with its impact, and removes it', async () => {
   await page.getByRole('button', { name: 'إغلاق الفرع' }).click();
   await expect(form.getByText('عطل رسمية قادمة')).toBeVisible();
   await look(page, 'a04-exceptions-add-closure');
+});
+
+// Part 2: «الغرف والكراسي», «أنواع المواعيد» and the branch's zone (criteria 1–3, 30; rows of
+// `A04Rooms`, `A04Types` and `A04BranchZone`).
+const ROOM = 'غرفة الإجراءات';
+const TYPE = 'تضميد جرح';
+
+test('(4) the owner adds a room and a type limited to it, then archives the room', async () => {
+  await page.goto(`${urls().clinic}/settings/scheduling/rooms`);
+  await expect(page.getByRole('heading', { name: 'الغرف والكراسي', level: 1 })).toBeVisible();
+  await expect(page.getByText('لا غرف في هذا الفرع')).toBeVisible();
+  await look(page, 'a04-rooms-none');
+  await page.getByRole('button', { name: 'إضافة', exact: true }).click();
+  const roomForm = page.getByTestId('room-form');
+  await roomForm.getByLabel('الاسم').fill(ROOM);
+  await look(page, 'a04-rooms-add');
+  await roomForm.getByRole('button', { name: 'إضافة', exact: true }).click();
+  await expect(page.getByText(`أُضيفت «${ROOM}» في آخر الترتيب`)).toBeVisible();
+
+  // The starter set of journey (1) is there; a new type that needs the room.
+  await page.getByRole('tab', { name: 'أنواع المواعيد' }).click();
+  await expect(page.getByRole('heading', { name: 'أنواع المواعيد', level: 1 })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: 'استشارة جديدة' })).toBeVisible();
+  await look(page, 'a04-types-list');
+  await page.getByRole('button', { name: 'نوع جديد' }).click();
+  const typeForm = page.getByTestId('type-form');
+  await typeForm.getByLabel('الاسم').fill(TYPE);
+  await typeForm.getByRole('combobox', { name: 'الغرف (اختياري)' }).click();
+  await page.getByRole('option', { name: new RegExp(ROOM) }).click();
+  await look(page, 'a04-types-add');
+  await typeForm.getByRole('button', { name: 'إضافة النوع' }).click();
+  await expect(page.getByText(`أُضيف «${TYPE}»`)).toBeVisible();
+  await expect(page.getByRole('listitem', { name: TYPE })).toContainText(ROOM);
+  for (const [width, label] of [
+    [1024, 'tablet'],
+    [390, 'phone'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.reload();
+    await expect(page.getByRole('listitem', { name: TYPE })).toBeVisible();
+    await look(page, `a04-types-${label}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  // Archiving the room names the type that needs it.
+  await page.goto(`${urls().clinic}/settings/scheduling/rooms`);
+  await page.getByRole('button', { name: `أرشفة «${ROOM}»` }).click();
+  const ask = page.getByRole('alertdialog');
+  await expect(ask).toContainText(TYPE);
+  await expect(ask).toContainText('لا مواعيد قادمة فيها');
+  await look(page, 'a04-rooms-archive-ask');
+  await ask.getByRole('button', { name: 'أرشفة', exact: true }).click();
+  await expect(page.getByText(`أُرشفت «${ROOM}»`)).toBeVisible();
+  await page.getByRole('radio', { name: /المؤرشفة/ }).click();
+  await expect(page.getByText(ROOM)).toBeVisible();
+  await look(page, 'a04-rooms-archived');
+});
+
+test('(5) the owner moves a branch to another zone of the same offset', async () => {
+  await page.goto(`${urls().clinic}/branches`);
+  const card = page.getByRole('group', { name: home.name });
+  await expect(card).toContainText('دمشق (UTC+3)');
+  await expect(card).toContainText('الساعة الآن');
+  await look(page, 'a04-zone-cards');
+  await card.getByRole('button', { name: 'تعديل' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'المنطقة الزمنية' }).fill('إسط');
+  await page.getByRole('option', { name: /^إسطنبول/ }).click();
+  await expect(dialog.locator('[data-notice="zone-same"]')).toBeVisible();
+  await look(page, 'a04-zone-same');
+  await dialog.getByRole('button', { name: 'حفظ' }).click();
+  const ask = page.getByRole('alertdialog');
+  await expect(ask).toContainText(`تغيير منطقة ${home.name} إلى إسطنبول؟`);
+  await ask.getByRole('button', { name: 'تغيير المنطقة' }).click();
+  await expect(page.getByText(`صارت منطقة ${home.name} الزمنية: إسطنبول (UTC+3)`)).toBeVisible();
+  await expect(card).toContainText('إسطنبول (UTC+3)');
+  await look(page, 'a04-zone-saved');
 });

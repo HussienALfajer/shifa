@@ -1,14 +1,48 @@
 // A branch's card and an archived branch's row on «الفروع» (moved out of `branches-page.tsx`,
 // slice A-04-08 part 0; A-01-08 checkpoint 4, A-02-10): name, place, address, phone, members,
 // «عرض فريقه», «تعديل», «أرشفة»; the archived row's date and «استعادة».
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { Button, Card, IconButton } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { dayDate } from '../auth/dates.ts';
+import { clockIn } from '../scheduling/format.ts';
+import { useSchedulingText } from '../scheduling/text.ts';
+import { zoneLabel } from '../scheduling/zones.ts';
 import { ReadOnlyNote, useReadOnly } from '../support/support-banner.tsx';
 import type { Branch } from '../team/data.ts';
 import { useText } from '../text.ts';
 import { BranchPlaceLine } from './place-fields.tsx';
+
+/**
+ * «المنطقة الزمنية» and «الساعة الآن» (A-04-08 part 2, improvement 36): the client's clock shown in
+ * the branch's zone, moving with the minute.
+ */
+function BranchClock({ zone: stored }: { zone: string | undefined }) {
+  const words = useSchedulingText();
+  const zone = stored ?? DEFAULT_TIME_ZONE;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 30_000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, []);
+  return (
+    <>
+      <p className="m-0 flex flex-wrap gap-x-2 text-data leading-body">
+        <span className="text-text-muted">{words('zoneField')}</span>
+        <span>{zoneLabel(words, zone, now)}</span>
+      </p>
+      <p className="m-0 flex flex-wrap gap-x-2 text-data leading-body">
+        <span className="text-text-muted">{words('zoneNow')}</span>
+        <bdi className="tabular-nums">{clockIn(zone, now)}</bdi>
+      </p>
+    </>
+  );
+}
 
 export function BranchCard({
   branch,
@@ -57,6 +91,7 @@ export function BranchCard({
         <p className="m-0 text-data leading-body">
           {text('branchMembers', { count: branch.memberCount })}
         </p>
+        <BranchClock zone={branch.timeZone} />
         {last && (
           <p id={reasonId} className="m-0 text-caption leading-body text-text-muted">
             {text('branchLastActive')}

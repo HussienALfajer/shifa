@@ -119,7 +119,8 @@ export function AppFrame({
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
     (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
-    (place !== 'scheduling' || schedules.manage) &&
+    // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
+    (place !== 'scheduling' || schedules.manage || schedules.setup) &&
     (place !== 'myHours' || schedules.ownOnly);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">

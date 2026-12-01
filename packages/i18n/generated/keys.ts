@@ -2005,6 +2005,7 @@ export type SchedulingKey =
   | 'roomsColTypes'
   | 'roomsFoot'
   | 'roomsLine'
+  | 'roomsLineAny'
   | 'roomsLoadFailed'
   | 'roomsNoneText'
   | 'roomsNoneTitle'

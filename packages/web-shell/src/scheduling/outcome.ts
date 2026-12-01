@@ -24,7 +24,13 @@ export type Failure =
   | { kind: 'stale'; name: string | null; at: string | null }
   | { kind: 'invalid'; issues: Issue[] }
   | { kind: 'overlap'; overlap: Overlap }
-  | { kind: 'refused'; code: string; status: number };
+  | {
+      kind: 'refused';
+      code: string;
+      status: number;
+      /** `name_taken` (types and rooms, A-04-02): the name already there, as stored. */
+      existingName?: string;
+    };
 
 export type Outcome<T> = { ok: true; data: T } | { ok: false; failure: Failure };
 
@@ -33,6 +39,7 @@ interface ErrorShape {
     details?: { path?: unknown; reason?: unknown }[];
     stale?: { updatedAt?: unknown; updatedByName?: unknown };
     shiftOverlap?: Overlap;
+    existingName?: unknown;
   };
 }
 
@@ -61,7 +68,10 @@ export function failureOf(body: unknown, status: number): Failure {
       })),
     };
   }
-  return { kind: 'refused', code, status };
+  const existing = error?.existingName;
+  return typeof existing === 'string'
+    ? { kind: 'refused', code, status, existingName: existing }
+    : { kind: 'refused', code, status };
 }
 
 interface Answer<T> {

@@ -18,6 +18,9 @@ export interface ClinicPages {
   /** «إعدادات المواعيد» (A-04-08): working hours and the exceptions of the active branch. */
   schedulingHours?: ComponentType;
   schedulingExceptions?: ComponentType;
+  /** «أنواع المواعيد» and «الغرف والكراسي» (A-04-08 part 2, `scheduling.setup.manage`). */
+  schedulingTypes?: ComponentType;
+  schedulingRooms?: ComponentType;
   /** A doctor's own «أوقات عملي» and «إجازاتي» (`schedules.manage_own` only). */
   myHours?: ComponentType;
   myLeave?: ComponentType;
@@ -35,6 +38,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/patient-fields', 'patientFields'],
   ['/settings/scheduling/hours', 'schedulingHours'],
   ['/settings/scheduling/exceptions', 'schedulingExceptions'],
+  ['/settings/scheduling/types', 'schedulingTypes'],
+  ['/settings/scheduling/rooms', 'schedulingRooms'],
   ['/account/hours', 'myHours'],
   ['/account/leave', 'myLeave'],
 ];

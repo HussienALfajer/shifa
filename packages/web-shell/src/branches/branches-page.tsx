@@ -19,6 +19,8 @@ import { LoadFailed } from '../account/load-failed.tsx';
 import { BRANCHES, capabilitiesKey, isFull, limitReachedOf, useLimit } from '../capabilities.ts';
 import { errorFacts } from '../client.ts';
 import { useShell } from '../providers.tsx';
+import { useSchedulingText } from '../scheduling/text.ts';
+import { zoneLabel } from '../scheduling/zones.ts';
 import { ReadOnlyNote, useReadOnly } from '../support/support-banner.tsx';
 import { type Branch, branchesKey, teamKey, useBranchList } from '../team/data.ts';
 import { useLimitSentence } from '../team/limit-parts.tsx';
@@ -56,6 +58,7 @@ function Branches({
   clinicName?: string;
 }) {
   const text = useText();
+  const words = useSchedulingText();
   const { shell } = useShell();
   const { data, isError, isPending, refetch } = useBranchList(tenantId);
   const changed = useBranchesChanged(tenantId, userId);
@@ -217,16 +220,33 @@ function Branches({
         />
       ) : target ? (
         <BranchDialog
+          tenantId={tenantId}
           {...(target.kind === 'edit' ? { branch: target.branch } : {})}
           onSaved={(b, added) => {
+            const before = target.kind === 'edit' ? target.branch.timeZone : undefined;
             setTarget(null);
-            setNote({
-              tone: 'success',
-              title: text(added ? 'branchAdded' : 'branchSaved', { name: b.name }),
-            });
+            setNote(
+              before !== undefined && b.timeZone !== before
+                ? {
+                    tone: 'success',
+                    title: words('zoneSavedTitle', {
+                      branch: b.name,
+                      zone: zoneLabel(words, b.timeZone),
+                    }),
+                    text: words('zoneSavedText'),
+                  }
+                : {
+                    tone: 'success',
+                    title: text(added ? 'branchAdded' : 'branchSaved', { name: b.name }),
+                  },
+            );
             void changed();
           }}
           onRefused={refused}
+          onReload={() => {
+            setTarget(null);
+            void changed();
+          }}
           onClose={() => {
             setTarget(null);
           }}
