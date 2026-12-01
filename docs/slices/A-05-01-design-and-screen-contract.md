@@ -108,6 +108,9 @@ Presented with the research (a walk-in in 20–30 s, found by the last phone dig
 ### Owner review, arrival in the list and detail (2026-12-01)
 Presented with the research (the Syrian status words [RN-11 §1]; every move timed with its actor, the spec adds the device; the no-show count [RN-06 §4]). Owner's decision: everything kept as drawn: the late-arrival note (criterion 5), `not_today` shown as disabled buttons with the reason and the two ways out, the automatic no-show in the history with its same-day undo, device time shown only when it differs. Family arrival stays out. Screen approved; no redraw needed.
 
+### Owner review, offline and after sync (2026-12-01)
+Presented with the research (remaps in half the tickets of the two-hour run and persistent storage [S1]; a persistent indicator [Material]; say what the app does [web.dev]; pending marked, failures kept, server-only actions disabled with the reason [Expensify]). Owner's decision: everything kept as drawn: the banner states, spec gap 9 (what each conflict offers), improvements 10, 11, 12, 14, 15 and 16, the sign-out question and the expired-session state. Screen approved; no redraw needed.
+
 ### Component changes (proposed)
 1. **QrCode:** used for the ticket's public link as well, with a `size` in millimetres for print (30 mm on 80 mm paper, 26 mm on 58 mm); the drawing scales the 150 px code. ~60 lines in A-05-10.
 
