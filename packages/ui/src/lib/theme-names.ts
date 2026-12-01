@@ -18,7 +18,7 @@ export const THEME_NAMES = {
     'pill',
   ],
   shadow: ['card', 'dropdown', 'raised', 'overlay', 'modal', 'focus'],
-  font: ['sans', 'serif', 'mono', 'ui', 'reading', 'code'],
+  font: ['sans', 'serif', 'mono', 'vazirmatn', 'ui', 'reading', 'code', 'print'],
   text: [
     '100',
     '200',

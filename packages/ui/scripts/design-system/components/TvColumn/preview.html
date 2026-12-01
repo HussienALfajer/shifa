@@ -1,0 +1,26 @@
+<!-- @dsCard group="Reception" height=420 subtitle="Four rooms at 1280×720: a delayed doctor, a doctor not started yet · always dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .screen { --tv-scale: 0.6667; display: flex; gap: 16px; padding: 16px; background: var(--shifa-color-bg-app); }
+  .screen > div { flex: 1; display: flex; }
+  .screen > div > * { flex: 1; }
+</style>
+</head>
+<body>
+<div class="screen" data-theme="dark" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div></div>
+<script>
+  var cols = [
+    { room: 'العيادة 1', doctor: 'د. لينا العلي', now: 8, next: [9, 10, 11], waiting: 3 },
+    { room: 'العيادة 2', doctor: 'د. باسل الخطيب', now: 3, next: [6, 4, 5], delay: 'متأخر 15 د', waiting: 3 },
+    { room: 'العيادة 3', doctor: 'د. سامر حداد', now: 12, next: [13, 15, 14], waiting: 4 },
+    { room: 'العيادة 4', doctor: 'د. ديما الأحمد', now: null, nowLabel: 'تبدأ 11:00', next: [1], waiting: 1, quiet: true }
+  ];
+  ['.a', '.b', '.c', '.d'].forEach(function (sel, i) { window.Shifa.mount(document.querySelector(sel), 'TvColumn', cols[i]); });
+</script>
+</body>
+</html>

@@ -183,8 +183,9 @@ describe('the design-system output (the token source)', () => {
     expect(control?.usage).toMatch(/Compact: 32px\./);
   });
 
-  it('type: the three families, the self-hosted fonts and the named styles', () => {
-    expect(Object.keys(ds.type.families).sort()).toEqual(['mono', 'sans', 'serif']);
+  it('type: the four families, the self-hosted fonts and the named styles', () => {
+    // Vazirmatn is the print family of the queue ticket (A-05-01, ADR-0034), loaded by its page.
+    expect(Object.keys(ds.type.families).sort()).toEqual(['mono', 'sans', 'serif', 'vazirmatn']);
     expect(ds.type.families['sans']).toBe("'Shifa Sans Arabic', system-ui, sans-serif");
     const groups = ds.type.groups.map((g) => g.name);
     expect(groups).toEqual(['Titles', 'Labels', 'Paragraphs']);

@@ -52,6 +52,7 @@ abstract final class ShifaTokens {
   static const List<String> fontFamilySans = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const List<String> fontFamilySerif = ['Noto Naskh Arabic', 'serif'];
   static const List<String> fontFamilyMono = ['ui-monospace', 'monospace'];
+  static const List<String> fontFamilyVazirmatn = ['Vazirmatn', 'Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const int fontWeightRegular = 400;
   static const int fontWeightMedium = 500;
   static const int fontWeightSemibold = 600;
@@ -111,6 +112,7 @@ abstract final class ShifaTokens {
   static const List<String> textFamilyUi = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const List<String> textFamilyReading = ['Noto Naskh Arabic', 'serif'];
   static const List<String> textFamilyCode = ['ui-monospace', 'monospace'];
+  static const List<String> textFamilyPrint = ['Vazirmatn', 'Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textSizeCaption = 12;
   static const double textSizeBodyLg = 18;
   static const double textSizeHeadingSm = 20;

@@ -17,6 +17,9 @@ Estimated hand-written lines: ~3,200.
 ## From A-05-01
 Screens `A05Tv` (10 states, both sizes), `A05Qr` (11 states), the ticket (`A05SheetTicket`); improvements 9 and 19 (TV side), 22–25; spec criteria 40, 45–47; contract sections TV and public page.
 
+## From A-05-10
+Components ready in `@shifa/ui`: `Ticket` with `ticketPrintCss(width, ticketHeightMm(ticket))` for the page's `@page` rule (two lengths: `80mm auto` is invalid and Chrome drops it), `TvColumn`, `CallFlash` (shows one call, reports `onDone(id)`, never shows an id twice; the screen keeps the queue and drops calls older than 60 s), `PairingCode`, `QrCode` `printSize`. TV sizes scale by one unit: `tv-720` on the screen's root for 1280×720; each TV component carries its own dark scope. The ticket names the `font-print` family (Vazirmatn first): the print page loads Vazirmatn itself (`@fontsource/vazirmatn`, licence in `dependency-licences.json`, ADR-0034), or the ticket prints in Shifa Sans Arabic.
+
 ## Stopped at
 Not started.
 
