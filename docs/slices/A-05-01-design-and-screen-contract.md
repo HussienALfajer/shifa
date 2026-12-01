@@ -1,6 +1,6 @@
 # A-05-01 Design slice: every A-05 screen and the screen-to-API contract
 
-Status: In progress (checkpoint 1 drawn, awaiting the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
+Status: In progress (checkpoint 1 approved; checkpoint 2 being drawn) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md), section "Screens" (all of it), criteria 1–30 as seen on screen · Requirements: SCH-16 to SCH-34 (as the spec lists them), VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-80, OD-163 to OD-173
 
 First slice of A-05 (ADR-0047, ADR-0053): nothing of A-05 is built before its drawings, contract and kept improvements are approved. No product code, so it may run beside the A-04 UI code slices A-04-07 and A-04-08.
@@ -33,7 +33,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,400 in the repository (contract ~1,000 with the command table, spec amendments ~200, slice and roadmap updates ~200).
 
 ## Stopped at
-Checkpoint 1 drawn and published (2026-12-01): research done, five screens and two proposed components on the canvas, each state rendered and checked. Next: the owner reviews checkpoint 1 one screen at a time, starting with «الدور اليوم»; then checkpoint 2.
+Checkpoint 1 approved by the owner (2026-12-01), everything kept. Next: checkpoint 2 (doctor, settings, TV, public page).
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-06 §3, §4, §6], [RN-07 §1], [RN-11 §1, §3, §5], [RN-15 §1, §2, §8–§11], [RN-17 §11, §12], spikes S1 (`docs/spikes/s1-offline-sync.md`), S3 (`s3-arabic-output.md`), S6 (`s6-voice.md`), `docs/domain/scheduling-queue.md`, OD-29, OD-37, OD-39, OD-163 to OD-173. What it gives the drawings:
@@ -111,6 +111,9 @@ Presented with the research (the Syrian status words [RN-11 §1]; every move tim
 ### Owner review, offline and after sync (2026-12-01)
 Presented with the research (remaps in half the tickets of the two-hour run and persistent storage [S1]; a persistent indicator [Material]; say what the app does [web.dev]; pending marked, failures kept, server-only actions disabled with the reason [Expensify]). Owner's decision: everything kept as drawn: the banner states, spec gap 9 (what each conflict offers), improvements 10, 11, 12, 14, 15 and 16, the sign-out question and the expired-session state. Screen approved; no redraw needed.
 
+### Owner review, the two components (2026-12-01)
+Owner's decision: QueueCard (every state on its sheet, keyboard F1–F4, ~900 lines in A-05-10) and Ticket (80 and 58 mm, normal, «مؤقت», «نسخة», Vazirmatn on the ticket only, ~350 lines in A-05-10, golden images in A-05-07) kept as drawn, with the QrCode change below. **Checkpoint 1 approved (2026-12-01).** The printed QR scan stays for the OD-39 printer gate.
+
 ### Component changes (proposed)
 1. **QrCode:** used for the ticket's public link as well, with a `size` in millimetres for print (30 mm on 80 mm paper, 26 mm on 58 mm); the drawing scales the 150 px code. ~60 lines in A-05-10.
 
@@ -120,7 +123,7 @@ Presented with the research (remaps in half the tickets of the two-hour run and 
 - Not new components: the offline and sync banners (PageBanner), the after-sync lists (RecordList), the drawer (the Drawer's tokens with real fields).
 
 ## Evidence
-- Owner approval per checkpoint: —
+- Owner approval per checkpoint: checkpoint 1 approved 2026-12-01 (every gap, improvement and component kept).
 - Design system check: checkpoint 1 above (2026-12-01).
 
 ## Notes for the next session
