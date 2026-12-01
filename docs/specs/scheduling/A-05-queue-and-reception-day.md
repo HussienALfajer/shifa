@@ -1,0 +1,126 @@
+# Spec A-05: queue and reception day — daily queue, walk-ins, next patient, thermal ticket, waiting-room screen, offline reception
+
+Status: Approved by the owner 2026-12-01 · Date: 2026-12-01 · Risk tier: T0 (tenancy/RLS, permissions, migrations, patient data, a public route, device tokens, offline sync) · Owner: product owner
+Builds on [A-03](../patients/A-03-patients.md) and [A-04](A-04-appointments.md) (order: OD-75). Decisions: ADR-0014, ADR-0015, ADR-0031, ADR-0034, ADR-0047, ADR-0053; OD-29, OD-37, OD-39, OD-163 to OD-173. One spec by the owner's choice (OD-163), above the usual size. Screens: inventory below; drawn in the design slice before the API (ADR-0047).
+
+## Goal
+The clinic day runs from one list per doctor: booked patients and walk-ins arrive, wait, are called into the room and finish, in an order the clinic can trust and reception can correct. Each waiting patient gets a printed ticket with a number and a QR code that shows their place without signing in; a TV in the waiting room shows who is called, with no names. When the internet drops, reception keeps today's queue working on the same device and syncs without loss when it returns. Voice calling is A-10, cash (online and offline) A-06, patient notices A-09.
+
+Requirements: SCH-16 (walk-in numbers), SCH-17, SCH-18 (amended by OD-165), SCH-20 to SCH-24, SCH-25 (recorded and shown; sending in A-09), SCH-27, SCH-28, SCH-29, SCH-30 (offline print), SCH-31 (without cash and voice), SCH-32, SCH-33, SCH-34; VOX-14, VOX-19, VOX-20 and VOX-24 visual parts (OD-167); A-03 offline registration (A-03 out of scope); backlog A-03-02 L3.
+
+## User stories
+- Receptionist → «ريم أحمد» arrives for her 10:15 → «حضر» → she is «في الانتظار», third in Dr. Samer's list; the ticket prints «الرقم 14 · قبلك 2 · ~10:40».
+- Receptionist → a walk-in «مراجع بدون موعد» → quick registration → he is placed after the next two booked patients and gets a ticket.
+- Doctor → «التالي» on the tablet in room 2 → the current patient is «انتهى», number 15 flashes on the TV «الرقم 15 ← العيادة 2».
+- Receptionist → a child with a deep cut → «طارئ» with reason «إصابة» → top of the list, audited.
+- Receptionist → the internet drops → the banner «دون اتصال منذ 12 د · 7 تغييرات بانتظار المزامنة» → registers two walk-ins and prints tickets «مؤقت» → on reconnect the numbers are confirmed or changed and the changes are listed for reprint.
+- Patient → scans the ticket's QR → sees «الآن: 12 · رقمك 14 · قبلك 2 · ~10:40 · الطبيب متأخر 15 د».
+
+## Acceptance criteria
+Daily queue (SCH-17, SCH-18; OD-165, OD-171)
+1. Each doctor × branch × shift occurrence of today has one queue holding its appointments of every source (`phone`, `in_person`, `walk_in`; A-11 adds app and web).
+2. Statuses: booked «محجوز», confirmed «مؤكد», waiting «في الانتظار» (arrival recorded with its time), in room «في الغرفة», done «انتهى»; exits no-show «لم يحضر» and cancelled «ملغى». A-04's table of allowed moves gains: booked/confirmed → waiting, waiting → in room, in room → done, in room → waiting («أعِده للانتظار»), done → in room (the same day, «تراجع»), booked/confirmed → no-show, no-show → waiting (the same day). Each move records who, when and the device; 409 `invalid_transition` otherwise.
+3. Arrival «حضر» is allowed from the shift's day start to its end + 1 h; a booking of another day answers 409 `not_today`.
+4. One hour after a shift occurrence ends, its remaining booked and confirmed appointments become no-show by themselves (actor: system); reception may undo it the same day (criterion 2) or mark it earlier by hand.
+
+Order (SCH-20, SCH-21, SCH-23; OD-164, OD-172)
+5. Slot shifts: waiting patients are ordered by appointment time; one who arrives more than 10 min after their time is placed by arrival. Walk-ins follow the doctor × branch rule: one walk-in after every N booked patients (N 1–10, default 2), or «حسب الوصول» for everyone.
+6. Queue-number shifts: waiting patients are called by number; a walk-in takes the next number from the shift's counter (A-04 criterion 13), past the capacity if needed (marked «فوق السعة»); a patient whose number has passed while absent enters right after the next waiting patient.
+7. Slot-shift arrivals receive a ticket number at arrival from the same occurrence counter, so every waiting patient has one number for the ticket and the screen.
+8. «طارئ» puts a waiting patient at the top with a reason key (`pain`, `trauma`, `bleeding`, `other`); audited. Reception may also move a patient up or down, «تخطٍّ» (after the next waiting patient), call a specific patient, recall «إعادة نداء» the current one, and mark no-show; each is logged with who and when. A manual order is kept until the patient leaves waiting.
+
+Next patient (SCH-22; OD-173)
+9. «التالي» for a doctor, in one transaction: the doctor's patient in room becomes done, the first waiting patient becomes in room and a call event is created (number, room label, time). Two presses at once call one patient; the second answers the state.
+10. Reception presses it from the doctor's card; the doctor from «دوري» on a phone or tablet (their own queue only). The room is the appointment's room, else the doctor's room for the day (set on the board), else none (the screen shows the doctor).
+
+Waiting time and delay (SCH-24, SCH-25; OD-169)
+11. Each waiting patient has an expected time: now + the expected lengths of those ahead, from the doctor's average room time over their last 20 done visits in 30 days (fallback: the type's duration), plus the doctor's current delay. Shown to staff, on the ticket and on the QR page; never stored as a promise.
+12. «تأخير» records a delay for a doctor's occurrence (5–180 min, or «بدأ») with an optional reason key; it shifts expected times and shows on the board, the TV and the QR page. Sending it to patients is A-09.
+
+No-show counter (SCH-27)
+13. Each chart keeps a count of no-shows in this clinic, shown in booking («لم يحضر 3 مرات»), the appointment detail and the chart's appointments card; undoing a no-show decrements it.
+
+Ticket (SCH-28; OD-166, OD-168)
+14. A ticket shows the clinic and branch name, the doctor's name or the room label (branch setting), the number, «قبلك N», the expected time, date and time, and a QR code; no patient name or phone. Width 58 or 80 mm per branch (default 80); Vazirmatn, Western digits (OD-20), the tear-off block of spike S3.
+15. Tickets print through the browser from an HTML page sized to the roll (printing silently where Chrome runs with kiosk printing; the setup note says how); «إعادة طباعة» prints it again; an offline ticket is marked «مؤقت».
+16. The QR holds a public URL with a random 128-bit token per queue entry, expiring at the end of the branch day. The page shows the clinic, the doctor or room label, «الآن», your number, ahead count, expected time and delay; or «انتهى دورك», «تم إلغاؤه», «انتهت صلاحية الرابط». No name, phone, file number or ids; `noindex`; rate-limited per IP; refreshes every 20 s. A token minted offline shows «لم تتم المزامنة بعد» until synced.
+
+Waiting-room screen (SCH-29; OD-167)
+17. «شاشة الانتظار» shows, per doctor or room of the branch (chosen per screen): the number in room, the next three numbers, the delay; a full-screen flash of the number and room for ~8 s on each call and the last 5 calls; the time. Numbers and room labels only, never names (first-name mode is A-10). Dark theme by default, 16:9 at 1280×720 and 1920×1080.
+18. Tier 1: reception opens the screen as a second window on its own PC; it follows the reception's state through `BroadcastChannel` and keeps working offline.
+19. Tier 2: a paired device (Android TV box, Fully Kiosk). The owner adds «شاشة» to a branch and enters the 6-digit code the device shows (valid 10 min); the device gets a revocable token for that screen only, which reads only the screen's numbers. Updates arrive through Centrifugo (ADR-0015: per tenant × branch channels, short-lived JWTs, signals after commit, refetch, history recovery) with polling every 15 s as fallback. Reception sees each screen's status: online, last seen, last call shown.
+20. Reception, doctor and screens see a change within 2 s on a LAN.
+
+Offline reception (SCH-31 to SCH-34; OD-170; ADR-0031)
+21. A reception device that synced today keeps its branch's today in IndexedDB (appointments, queues, ticket numbers, charts of today's patients, doctors, rooms, settings), pulled as a snapshot plus changes since a commit-ordered counter through `withTenant()`, and requests persistent storage.
+22. Offline it can: register a chart with a provisional file number «مؤقت», add a walk-in, mark arrival, «التالي», skip, recall, move, emergency, no-show and its undo, record a delay, print tickets and the day list (A4, SCH-30), and drive the tier-1 screen. Booking, rescheduling, settings and everything else need the network and say so.
+23. Each change is a command with a client UUID, kept in order and uploaded to one command endpoint; a replay returns the stored result; a network error retries the same ids; a 401 keeps the queue until sign-in; sign-out warns about pending changes and then deletes the store.
+24. The server is the authority: numbers and file numbers come from its counters in upload order and remaps are returned; a command whose target changed meanwhile (cancelled online, already called) is returned as a conflict, never dropped. «بعد المزامنة» lists every remap and conflict with «إعادة طباعة» for changed tickets.
+25. A chart registered offline runs A-03's duplicate check at sync; probable duplicates are listed for the owner's merge (A-03).
+26. The banner shows the time offline and pending changes; it returns to «متصل» when the queue is empty.
+27. Device ids are issued by the server per member and device and bound into the token; a command naming another device is refused. A command carries its device time; the server records both times.
+28. The chart replay hash becomes keyed (HMAC with a server key) before offline registration (backlog A-03-02 L3).
+
+Settings and audit
+29. Per doctor × branch: walk-in rule and N, the doctor's default room; per branch: ticket width, doctor name or room label on tickets and screens; screens (add, pair, rename, choose doctors or rooms, revoke).
+30. Audit rows (no names, phones or notes): arrival, call, done, no-show (manual or system) and undo, emergency (reason key), manual move, delay, screen paired and revoked, offline batch synced (count, remaps, conflicts).
+
+## Edge cases
+- A patient with two appointments today (two doctors) is in two queues; arrival is per appointment.
+- A doctor with two shifts today has two queues; «التالي» uses the current occurrence.
+- A walk-in for a doctor with no shift now is refused (409 `no_shift_now`); an extra shift (A-04) is the way.
+- A cancelled appointment leaves the queue; its number is not reused (A-04 criterion 34).
+- An offline command synced after midnight applies to its day; a no-show already set by the system is undone by an offline arrival with a visible conflict line.
+- Two offline devices calling «التالي» for one doctor: applied in upload order; the second returns a conflict if its patient was already called.
+- Clock skew of a device: order comes from the server; device time is shown only in history.
+
+## Permissions
+| Action | Owner | Doctor | Receptionist | Assistant | Accountant | Support session |
+|---|---|---|---|---|---|---|
+| See the day's queues (`queue.view`) | ✓ | own | ✓ | ✓ | ✓ | read |
+| Arrival, walk-in, order, emergency, no-show, delay, tickets (`queue.manage`) | ✓ | own | ✓ | ✓ | – | – |
+| «التالي», recall (`queue.call`) | ✓ | own | ✓ | ✓ | – | – |
+| Queue settings, screens (`queue.setup.manage`) | ✓ | – | – | – | – | read |
+| Offline reception on a device | ✓ | – | ✓ | ✓ | – | – |
+Branch-scoped roles act in their branches. A screen token reads its screen only; the QR token reads its entry's public view only.
+
+## Money, abuse and privacy
+No money (A-06 adds offline cash on this outbox). Tenant scoping: queue entries, call events, delays, ticket tokens, screens, devices, commands and the change counter carry `tenant_id` with FORCE RLS and isolation cases; the merge step (A-03-08) moves no-show counts and queue entries. Public surface: the QR page and screen reads are unauthenticated or device-token reads that return no personal data; tokens are random, hashed at rest, expiring, revocable; rate limits; pairing codes single-use, 10 min, 5 attempts. Abuse: emergency and manual moves audited; the device binding stops one device's commands posing as another. Never in logs, spans, errors, audit, URLs, the screen or the public page: names, phones, notes, file numbers; the QR token is never logged. Offline store: today and this branch only, deleted at sign-out. Synthetic data only; the generator adds a day of arrivals and walk-ins.
+
+## Verification contract
+| Criteria | Proof |
+|---|---|
+| 1–4 | Unit tests of the move table; API tests of each move, `invalid_transition`, `not_today`; job test of the auto no-show and its undo |
+| 5–8 | Unit tests of the order function (N rule, arrival mode, late arrivals, queue numbers, emergency, manual moves); API tests of walk-in numbers past capacity |
+| 9, 10 | Concurrency test: 20 parallel «التالي» → one call per waiting patient, no skip; route matrix: a doctor calls only their queue |
+| 11, 12 | Unit tests of the expected time (average, fallback, delay); API tests of delay |
+| 13 | API tests: count up on no-show (manual, system), down on undo, moved by merge |
+| 14, 15 | Golden images of the 58 and 80 mm tickets (online, offline «مؤقت»); browser print run |
+| 16 | API tests: expiry, unknown token 404 without timing difference worth measuring, no personal fields (leak test), rate limit; browser run of the page |
+| 17–20 | Playwright: tier-1 window offline; pairing, revoke; realtime update ≤ 2 s; polling fallback with WebSocket blocked; screen response holds no names (leak test) |
+| 21–27 | The S1 scenario suite pointed at the real reception module: 2 h offline on two devices, degraded link, token expiry, browser restart, tenant scoping; remaps and conflicts shown; sync-after-midnight case |
+| 28 | Unit and API tests of the keyed hash; replay still idempotent |
+| 29, 30 | API tests: one audit row per event without personal data; isolation cases for every new table |
+| Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend (arrival to done; walk-in; emergency; offline walk-in and reprint) |
+| Pilot gate | Owner's 2-hour manual run on two devices (OD-37 checklist) and a real-printer run of both widths (OD-39), before the first pilot |
+
+## Screens (inventory; drawn before the API, ADR-0047)
+Clinic web, Arabic RTL, light and dark unless noted.
+Reception (desktop, 10-inch tablet):
+- **«الدور اليوم»**: a card per doctor of the branch: in room, waiting list in order (number, name, file number, type, arrival, expected time, no-show count, emergency and «فوق السعة» marks), «التالي», recall, delay, room. States: no shifts today, before shift, empty queue, doctor delayed, shift ended, loading, error, read-only, offline.
+- **«مراجع بدون موعد» (drawer)**: chart search or quick registration, doctor (only those in a shift now), ticket. States: no shift now, offline (provisional numbers), saved.
+- **Arrival** in A-04's list view and appointment detail: «حضر», no-show and undo, history with times and devices.
+- **Emergency, delay, move dialogs.**
+- **Ticket preview** 58 and 80 mm; offline «مؤقت»; reprint.
+- **Offline banner** and **«بعد المزامنة»** list (remaps, conflicts, duplicates to review). States: none, pending, conflicts.
+- **Screen status** strip (online, last seen, last call).
+Doctor (phone, tablet): **«دوري»**: current patient, next ones, «التالي», recall, «أعِده للانتظار», delay. States: no shift, empty, ended, error.
+Settings (owner): **«إعدادات الدور»** (walk-in rule, default room, ticket width, label), **«الشاشات»** (list, add with pairing code, choose doctors/rooms, revoke). States: none, pairing, expired code, offline screen.
+Waiting-room screen (TV 1280×720 and 1920×1080, dark): numbers per doctor or room, call flash, last 5 calls, delay; pairing code screen; states: no shift, not connected, revoked, polling.
+Public QR page (phone, light and dark): waiting, called, done, cancelled, expired, not yet synced, error.
+
+## Out of scope
+Voice calls, voice packs, first-name mode, the call log's played acknowledgement (A-10); offline and online cash and receipts (A-06); sending delay notices and «turn is near» pushes (A-09, A-11); patient QR self check-in (SCH-19, A-11); one-tap follow-up from a visit (SCH-26, A-07); booking offline; a LAN relay box (VOX-21, Later); automatic no-show blocking (Later).
+
+## Open questions
+None.
