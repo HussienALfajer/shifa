@@ -170,6 +170,9 @@ Considered and not recommended (not drawn): an idle message area on the TV (need
 ### Where the unauthenticated pages live (analysis 4, for the owner)
 Recommended: both in clinic web as their own entry chunks, loading no session code: `/tv` (pairing and display; the device token kept in the browser after pairing) and `/q/<token>` (the public page: under 100 KB, `noindex`, the token never logged, rate-limited). One deploy, one design system, and the tier-1 window is the same `/tv` page fed by `BroadcastChannel`. The alternative, a separate small app per page, doubles builds and checks for no gain at this size.
 
+### Owner review, «دوري» (2026-12-01)
+Presented with the research (doctor-side calling [RN-15 §8, §9], Wake Lock [RN-15 §8], «التالي» closes the visit [RN-11 §1]). Owner's decision: everything kept as drawn: spec gaps 13–15, improvements 20 and 21. Screen approved; no redraw needed.
+
 ### Missing components (checkpoint 2)
 3. **TvColumn** «عمود الشاشة»: room or doctor, now, next three, delay, waiting count; quiet when not started. ~250 lines in A-05-10.
 4. **CallFlash** «النداء»: the number and room full screen for 8 s, queued calls, no pulse under reduced motion. ~200 lines in A-05-10.
