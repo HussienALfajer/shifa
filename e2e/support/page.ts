@@ -14,7 +14,7 @@ export interface Answer {
 /** Any API call from the page; the body (never logged) is returned to the journey. */
 export async function callInPage(
   page: Page,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT',
   path: string,
   body?: unknown,
 ): Promise<Answer> {
@@ -36,7 +36,7 @@ export async function callInPage(
 export async function expectCall<T>(
   page: Page,
   status: number,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT',
   path: string,
   body?: unknown,
 ): Promise<T> {

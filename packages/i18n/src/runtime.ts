@@ -4,6 +4,8 @@
 import i18next, { type i18n } from 'i18next';
 import ICU from 'i18next-icu';
 import type { CommonKey, Namespace } from '../generated/keys.ts';
+// A-04-07: the appointment screens' words.
+import appointments from './locales/ar/appointments.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
@@ -14,7 +16,7 @@ export type { i18n as I18n } from 'i18next';
 /** The locale plural rules and numbers are formatted in: Arabic, Latin digits (OD-20). */
 export const FORMAT_LOCALE = 'ar-SY-u-nu-latn';
 
-const RESOURCES = { ar: { common, errors, patients } } satisfies Record<
+const RESOURCES = { ar: { appointments, common, errors, patients } } satisfies Record<
   string,
   Record<Namespace, object>
 >;
@@ -60,7 +62,7 @@ export function createI18n(): i18n {
     lng: 'ar',
     fallbackLng: 'ar',
     supportedLngs: ['ar'],
-    ns: ['common', 'errors', 'patients'],
+    ns: ['appointments', 'common', 'errors', 'patients'],
     defaultNS: 'common',
     resources: RESOURCES,
     initAsync: false,

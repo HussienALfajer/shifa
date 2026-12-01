@@ -67,10 +67,30 @@ Estimated hand-written lines: ~9,360 (part 1 ~1,200 with the OD-162 change ~100,
 - Re-estimated (2026-11-30): ~9,200 lines (+~2,100: list, room, month and print views ~750, booking additions ~350, WhatsApp, call and channel ~200, needs-moving filters and nearest move ~250, chart card rules and history ~300, more states and journeys ~250); part 1 ~4,700 (booking, detail, needs moving, chart card), part 2 ~4,500 (the calendar). Above the budget by the owner's choice (eight slices kept, 2026-11-30).
 
 ## Stopped at
-Not started.
+Checkpoint 1 (part 1) committed on `claude/ui-booking-calendar-docs-xntmzv` (the session's branch; the plan named `feat/A-04-07-ui-booking-and-calendar`): OD-162 in the API (its own commit, `security-reviewer` due before the PR), the contract check, the shared layer (`packages/web-shell/src/appointments/{data,status,time,links}.ts`), the `appointments` i18n namespace and the A-04 clinic of the e2e seed. Next: part 2, the booking Drawer (tests `a04-book*.test.tsx` written first).
+
+## Part 1 notes (2026-12-01)
+- **Tests first, partly.** The OD-162 API test was written and seen failing first (`expected 'confirmed' to be 'booked'`). The four helper tests (`a04-time`, `a04-links`, `a04-status`, `a04-contract`) were written right after their small pure modules, so they never failed; they are locked.
+- **The e2e seed builds through the API.** `e2e/scripts/seed.ts` adds a seventh clinic (multi-branch) with its owner; `e2e/scripts/seed-a04.ts` builds its world from the owner's page through the real routes (a second branch, a slot doctor, a queue doctor, a doctor in both branches, a branch receptionist, an accountant, two rooms, two types, the weeks, eight charts, a week of bookings in the pattern of `syntheticAppointments`, one overbooked booking, then a leave and a closure). Inserting `syntheticAppointments` rows straight into the database would skip the placement, the history and the audit, and their chart and member ids belong to the synthetic dataset, not to the API's clinic. The journeys of parts 2 and 4 call it.
+- **Closure reasons are keys or text.** The screens map `holiday`, `power` and `maintenance` to words and show any other text as typed (see the contract check).
 
 ## Evidence
-- Contract check: —
+- Contract check (part 1, 2026-12-01): every row of `A04Book`, `A04Detail`, `A04NeedsMoving`, `A04ChartCard` and `A04Calendar` read against `packages/contracts/src/{appointments,appointment-lifecycle,needs-moving,calendar}.ts`, the controllers and their tests; the screens' fixtures (`packages/web-shell/test/a04-support.ts`, `a04-views.ts`) parse with the contract schemas in `a04-contract.test.ts` (9 tests). One change made (OD-162, its own commit); the rest match:
+
+  | Checked | Contract and API | Result |
+  |---|---|---|
+  | Day's `work` bands without leave and closures (backlog A-04-06 N3) | `calendar-columns.ts` takes the resolved shifts; `calendar.test.ts` «a leave blocks the doctor’s day»: `shifts: []`, `blocked` `00:00`–`24:00` | Matches; the screen draws `shifts` as work and `blocked` hatched, no cutting on the client |
+  | Detail `patient.contactPhone` | `AppointmentDetailPatient.contactPhone` nullable; null for readers (security review L2) | Matches; «اتصال» and WhatsApp hide when null |
+  | `needsMovingCount` | nullable in day and week; null without `appointments.manage` (`calendar-access.test.ts`) | Matches; no bar and no menu count when null |
+  | Chart-card row | one `PatientAppointmentRow` (`restricted`, `readOnly`, `appointment` nullable) for the card and the history | Matches |
+  | Reschedule answer | `AppointmentDetail` (A-04-05 change 1), the contract row said `AppointmentCard` | Row corrected (with OD-162) |
+  | Confirming a confirmed appointment | 409 `conflict` (A-04-05 change 2) | Matches the lifecycle; the screen never offers it (`allowed.confirm`) |
+  | Closure reason | `CalendarBlocked.reason`, `CalendarClosure.reason`, `NeedsMovingItem.causeDetail` carry the key (`holiday`, `power`, `maintenance`) or the typed text of «أخرى» | Not a mismatch: the screens map the three keys to words and show other text as typed |
+  | `specialty` | always null (A-04-05 change 12) | The doctor's line shows no specialty |
+  | Room column | `span` nullable (A-04-05 change 16) | Matches |
+  | Queue numbers | `CalendarQueueNumber.expectedAt` present | Matches the list view's need |
+  | Doctors, types, rooms for the form | `GET /scheduling/doctors` (`hasSchedule`), `/appointment-types` and `/rooms` answer `items` | Matches |
+  | OD-162 | a reschedule kept `confirmed` | Changed: `booked` again, channel cleared, `fromStatus: 'confirmed'` in the audit data; `apps/api/test/appointments/reschedule-confirmed.test.ts` |
 - Journeys and page tests: —
 - Screenshots compared with the drawings: —
 - Reviewer findings: —
