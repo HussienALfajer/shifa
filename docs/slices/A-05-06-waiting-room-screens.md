@@ -16,6 +16,11 @@ The owner adds «شاشة» to a branch and pairs a TV box with its 6-digit code
 Tests written first: pairing (expiry, 5 attempts, single use, wrong tenant), revoke ends reads and the channel; screen read leak test (no names, phones, file numbers, ids of charts); polling fallback answer; status fields; route matrix (`queue.setup.manage` owner only, support read); isolation cases; audit rows.
 Estimated hand-written lines: ~3,500.
 
+## From A-05-01
+Rows: the screens strip in `GET /queue/today` (`screens[]`); «الشاشات» (list with `status`, `lastSeenAt`, `lastCall`, `deviceKind`; add, pair with 400 `code_invalid` and `attemptsLeft`, 410 `code_expired`, 423 `code_locked`; rename; revoke; test, I9); the TV's pairing codes and poll, `GET /screen/state` (`columns[]` with `waitingCount`, I23; `lastCalls[]`; `nextShift`), 401 `screen_revoked`, `GET /screen/realtime-token`; the add page prefilled from the TV's QR (I19). Criteria 37, 45, 47. Leak test: no name, phone, file number or appointment id in the screen read.
+Names: the contract replaces `POST /screen/pairing` and `/screen/pairing/claim` with `POST /screen-devices/pairing-codes`, `POST /screen-devices/pairing-codes/poll` (the poll token in the body, the device token returned once) and `POST /queue/screens/:id/pair`; `GET /screen/realtime-token` (not `POST`). The contract wins where the plan above differs.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,500 + test flash ~90 + `deviceKind` ~30 + `waitingCount` ~20 + prefill ~30 = **~3,700**.
+
 ## Stopped at
 Not started.
 
