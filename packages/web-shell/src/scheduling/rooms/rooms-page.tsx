@@ -18,7 +18,7 @@ import {
   Select,
 } from '@shifa/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useActiveClinic } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
@@ -55,6 +55,7 @@ function Rooms({ place }: { place: SchedulingPlace }) {
   const [open, setOpen] = useState<{ editing: Room | null } | null>(null);
   const [asking, setAsking] = useState<Room | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const moving = useRef(false);
   const readOnly = place.access.readOnly;
   const timeZone = zoneOf(branchId);
   const today = todayIn(timeZone);
@@ -83,6 +84,9 @@ function Rooms({ place }: { place: SchedulingPlace }) {
   });
 
   async function move(room: Room, by: -1 | 1) {
+    // One move at a time: a second press before the list is read again would repeat the first.
+    if (moving.current) return;
+    moving.current = true;
     setNotice(null);
     const ids = moveRoom(
       items.map((r) => r.id),
@@ -92,7 +96,10 @@ function Rooms({ place }: { place: SchedulingPlace }) {
     const result = await send(() =>
       shell.api.PUT('/scheduling/rooms/order', { body: orderBody(branchId, ids) }),
     );
-    reload();
+    await queryClient
+      .invalidateQueries({ queryKey: roomsKey(place.tenantId) })
+      .catch(() => undefined);
+    moving.current = false;
     if (result.ok) return;
     const f = result.failure;
     setNotice(
@@ -123,7 +130,7 @@ function Rooms({ place }: { place: SchedulingPlace }) {
     if (f.kind === 'refused' && (f.code === 'already_archived' || f.code === 'not_archived')) {
       setNotice({ kind: 'changed' });
     } else if (f.kind === 'refused' && f.code === 'name_taken') {
-      setNotice({ kind: 'restoreTaken', name: room.name });
+      setNotice({ kind: 'restoreTaken', name: f.existingName ?? room.name });
     } else setNotice({ kind: 'failure', failure: f });
   }
 
@@ -131,6 +138,7 @@ function Rooms({ place }: { place: SchedulingPlace }) {
     roomRow(r, i, items.length, {
       text,
       today,
+      timeZone,
       stack,
       canEdit: !readOnly,
       onMove: (x, by) => void move(x, by),
@@ -329,13 +337,16 @@ function Rooms({ place }: { place: SchedulingPlace }) {
                   ]
                     .filter((x) => x !== '')
                     .join(' ')
-                : text('roomArchiveLoading')
+                : text(preview.isError ? 'roomArchiveFailed' : 'roomArchiveLoading')
             }
           >
             <AlertDialogCancel>{text('back')}</AlertDialogCancel>
-            <AlertDialogAction variant="primary" onAction={() => flip(asking, 'archive')}>
-              {text('archiveAction')}
-            </AlertDialogAction>
+            {/* Archived only once the bookings and types it touches are shown (review N2). */}
+            {preview.data !== undefined && (
+              <AlertDialogAction variant="primary" onAction={() => flip(asking, 'archive')}>
+                {text('archiveAction')}
+              </AlertDialogAction>
+            )}
           </AlertDialogContent>
         </AlertDialog>
       )}

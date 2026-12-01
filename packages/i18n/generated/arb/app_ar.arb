@@ -10158,6 +10158,10 @@
       }
     }
   },
+  "schedulingRoomArchiveFailed": "تعذّر حساب المواعيد القادمة فيها، فلم يُؤرشف شيء. تحقّق من الاتصال وأعد المحاولة.",
+  "@schedulingRoomArchiveFailed": {
+    "description": "scheduling.roomArchiveFailed"
+  },
   "schedulingRoomArchiveLoading": "جارٍ حساب المواعيد القادمة فيها",
   "@schedulingRoomArchiveLoading": {
     "description": "scheduling.roomArchiveLoading"
@@ -11065,6 +11069,10 @@
       }
     }
   },
+  "schedulingZoneAskFailed": "تعذّر حساب أثر المنطقة الجديدة على المواعيد، فلم يُغيَّر شيء. تحقّق من الاتصال وأعد المحاولة.",
+  "@schedulingZoneAskFailed": {
+    "description": "scheduling.zoneAskFailed"
+  },
   "schedulingZoneAskSame": "لا تتغيّر ساعة أي موعد اليوم. يُسجَّل التغيير في سجل التدقيق.",
   "@schedulingZoneAskSame": {
     "description": "scheduling.zoneAskSame"
@@ -11080,6 +11088,10 @@
         "type": "String"
       }
     }
+  },
+  "schedulingZoneAskWaiting": "جارٍ حساب أثر المنطقة الجديدة على المواعيد القادمة…",
+  "@schedulingZoneAskWaiting": {
+    "description": "scheduling.zoneAskWaiting"
   },
   "schedulingZoneAthens": "أثينا",
   "@schedulingZoneAthens": {

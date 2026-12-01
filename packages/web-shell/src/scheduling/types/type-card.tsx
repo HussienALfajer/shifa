@@ -4,7 +4,7 @@
 // often it was used and when last; edit and archive, or «استعادة» for an archived one. The block
 // is the same picture the form previews in light and dark (improvement 34).
 import { Badge, Button, cn, DescriptionList, IconButton } from '@shifa/ui';
-import { shortDate } from '../format.ts';
+import { shortDate, todayIn } from '../format.ts';
 import type { AppointmentType } from '../setup-data.ts';
 import type { SchedulingText } from '../text.ts';
 
@@ -104,11 +104,13 @@ export function TypeCard({ type: t, ctx }: { type: AppointmentType; ctx: CardCon
             return ctx.branchNames.size > 1 && branch ? `${name} · ${branch}` : name;
           })
           .join('، ');
-  const used = archived
-    ? `${text('usedCount', { count: t.usedCount })} · ${text('typeArchivedOn', {
-        date: shortDate(t.archivedAt?.slice(0, 10) ?? ctx.today, ctx.today),
-      })}`
-    : usedText(text, t, ctx.today, ctx.timeZone);
+  // The day it was archived in the branch's zone, not UTC's (review N1).
+  const used =
+    t.archivedAt !== null
+      ? `${text('usedCount', { count: t.usedCount })} · ${text('typeArchivedOn', {
+          date: shortDate(todayIn(ctx.timeZone, Date.parse(t.archivedAt)), ctx.today),
+        })}`
+      : usedText(text, t, ctx.today, ctx.timeZone);
   return (
     <article
       role="listitem"

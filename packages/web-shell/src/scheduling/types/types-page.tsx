@@ -191,7 +191,7 @@ function Types({ place }: { place: SchedulingPlace }) {
     if (f.kind === 'refused' && (f.code === 'already_archived' || f.code === 'not_archived')) {
       setNotice({ kind: 'changed' });
     } else if (f.kind === 'refused' && f.code === 'name_taken') {
-      setNotice({ kind: 'restoreTaken', name: t.name });
+      setNotice({ kind: 'restoreTaken', name: f.existingName ?? t.name });
     } else setNotice({ kind: 'failure', failure: f });
   }
 

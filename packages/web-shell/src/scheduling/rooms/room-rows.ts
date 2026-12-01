@@ -3,7 +3,7 @@
 // today's bookings (the archive's date for an archived one); the order arrows, «تعديل» and «أرشفة»
 // (on a phone only «تعديل»: the rest is in its form), «استعادة» for an archived one.
 import type { IconName, RecordListItem } from '@shifa/ui';
-import { shortDate } from '../format.ts';
+import { shortDate, todayIn } from '../format.ts';
 import type { SchedulingText } from '../text.ts';
 import type { Room } from './room-draft.ts';
 
@@ -19,6 +19,8 @@ export const KIND_LOOK: Record<
 export interface RowContext {
   text: SchedulingText;
   today: string;
+  /** The branch's zone. */
+  timeZone: string;
   stack: boolean;
   canEdit: boolean;
   onMove: (room: Room, by: -1 | 1) => void;
@@ -32,11 +34,13 @@ export function roomRow(room: Room, index: number, count: number, ctx: RowContex
   const look = KIND_LOOK[room.kind];
   const archived = room.archivedAt !== null;
   const types = room.typeNames.length > 0 ? room.typeNames.join('، ') : text('noTypeNeeds');
-  const today = archived
-    ? text('roomArchivedOn', {
-        date: shortDate(room.archivedAt?.slice(0, 10) ?? ctx.today, ctx.today),
-      })
-    : text('todayCount', { count: room.todayCount });
+  // The day it was archived in the branch's zone, not UTC's (review N1).
+  const today =
+    room.archivedAt !== null
+      ? text('roomArchivedOn', {
+          date: shortDate(todayIn(ctx.timeZone, Date.parse(room.archivedAt)), ctx.today),
+        })
+      : text('todayCount', { count: room.todayCount });
   const edit = {
     icon: 'pencil' as const,
     label: text('editNamed', { name: room.name }),

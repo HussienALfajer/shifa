@@ -133,8 +133,11 @@ export function BranchDialog({
       setProblem('name');
       return;
     }
-    if (branch !== undefined && zone !== held) setAsking(true);
-    else void send();
+    if (branch !== undefined && zone !== held) {
+      // A preview that failed is asked again with the question.
+      if (preview.isError) void preview.refetch();
+      setAsking(true);
+    } else void send();
   }
 
   async function send() {
@@ -321,18 +324,24 @@ export function BranchDialog({
               tone="info"
               title={words('zoneAskTitle', { branch: branch.name, city: zoneCity(words, zone) })}
               description={
-                preview.data?.offsetDiffers === true
-                  ? words('zoneAskDiff', {
-                      count: preview.data.futureCount,
-                      outside: preview.data.outsideHoursCount,
-                    })
-                  : words('zoneAskSame')
+                // The answer is asked only once the impact is known (review B1): never «لا
+                // تتغيّر» on a preview still on its way or one that failed.
+                preview.data === undefined
+                  ? words(preview.isError ? 'zoneAskFailed' : 'zoneAskWaiting')
+                  : preview.data.offsetDiffers
+                    ? words('zoneAskDiff', {
+                        count: preview.data.futureCount,
+                        outside: preview.data.outsideHoursCount,
+                      })
+                    : words('zoneAskSame')
               }
             >
               <AlertDialogCancel>{words('back')}</AlertDialogCancel>
-              <AlertDialogAction variant="primary" onAction={() => send()}>
-                {words('zoneAskAction')}
-              </AlertDialogAction>
+              {preview.data !== undefined && (
+                <AlertDialogAction variant="primary" onAction={() => send()}>
+                  {words('zoneAskAction')}
+                </AlertDialogAction>
+              )}
             </AlertDialogContent>
           </AlertDialog>
         )}

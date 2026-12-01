@@ -112,6 +112,8 @@ export const lengthChanged = (d: TypeDraft, t: AppointmentType): boolean =>
  */
 export function limitsRemoved(d: TypeDraft, t: AppointmentType): PreviewBody | null {
   const doctorIds = doctorsOf(d);
+  // «أطباء بعينهم» with none chosen yet is refused before sending: nothing to preview (review N4).
+  if (doctorIds !== null && doctorIds.length === 0) return null;
   const lostDoctor =
     doctorIds !== null &&
     (t.doctorIds === null || t.doctorIds.some((id) => !doctorIds.includes(id)));
