@@ -36,7 +36,6 @@ export function TimeStep({ b }: { b: Booking }) {
   const rooms = roomChoices(type, b.rooms.data ?? [], picked ?? null);
   const autoRoom = rooms.find((r) => r.auto);
   const empty = b.free.isSuccess && dayIsEmpty(day, state.overbook);
-  const step = day?.slots.length ? stepOf(slots.map((s) => s.time)) : null;
   const earliest = b.free.data?.earliest ?? null;
   const next = b.free.data?.nextFreeDate ?? null;
   const errorWord = (key: keyof typeof state.errors) => {
@@ -136,9 +135,10 @@ export function TimeStep({ b }: { b: Booking }) {
       {(hasSlots || !b.free.isSuccess || empty) && !queueOnly && (
         <SlotPicker
           label={state.overbook ? text('pickerAll') : text('pickerFree')}
+          // The free-time answer names no step, so the head says the type and its length only.
           meta={
-            type && step !== null
-              ? text('pickerMeta', { type: type.name, minutes: type.durationMinutes, step })
+            type
+              ? text('typeOption', { name: type.name, minutes: type.durationMinutes })
               : undefined
           }
           loading={b.free.isFetching && !b.free.data}
@@ -217,17 +217,6 @@ export function TimeStep({ b }: { b: Booking }) {
       )}
     </>
   );
-}
-
-/** The doctor's step: the smallest gap between the offered starts. */
-function stepOf(times: readonly string[]): number | null {
-  const minutes = times.map((t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)));
-  let best: number | null = null;
-  for (let i = 1; i < minutes.length; i += 1) {
-    const gap = (minutes[i] ?? 0) - (minutes[i - 1] ?? 0);
-    if (gap > 0 && (best === null || gap < best)) best = gap;
-  }
-  return best;
 }
 
 export function DetailsStep({ b }: { b: Booking }) {

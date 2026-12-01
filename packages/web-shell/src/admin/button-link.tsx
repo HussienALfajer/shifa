@@ -25,6 +25,10 @@ const LOOK = {
   ),
 } as const;
 
+/** The same look for a plain anchor (`tel:` in the appointment detail, A-04-07). */
+export const buttonLinkClass = (variant: keyof typeof LOOK = 'secondary') =>
+  cn(BASE, LOOK[variant]);
+
 export function ButtonLink({
   to,
   variant = 'secondary',

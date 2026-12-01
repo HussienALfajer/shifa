@@ -15,6 +15,7 @@ import { ClinicsPage } from './admin/clinics-page.tsx';
 import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
 import { PlacesPage } from './admin/places/places-page.tsx';
+import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
 import { MfaPage } from './auth/mfa.tsx';
 import { SetupLinkPage } from './auth/setup-link.tsx';
@@ -197,6 +198,7 @@ export const shellPages: ShellPages = {
   patientMerge: MergePage,
   patientReads: ReadLogPage,
   patientFields: FieldsPage,
+  needsMoving: NeedsMovingPage,
   supportHandoff: SupportHandoffPage,
   supportEnded: SupportEndedPage,
   clinics: ClinicsPage,

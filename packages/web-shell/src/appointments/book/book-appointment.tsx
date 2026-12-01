@@ -13,15 +13,12 @@ import {
   AlertDialogContent,
   Button,
   Callout,
-  Drawer,
-  DrawerContent,
-  IconButton,
   useToast,
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useId, useState } from 'react';
-import { useIsPhone } from '../../auth/media.ts';
-import type { AppointmentDetail } from '../data.ts';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { AppointmentCard, AppointmentDetail } from '../data.ts';
+import { SideFrame } from '../frame.tsx';
 import { joined, longDay, shortDay, useAppointmentText, zoneWord } from '../text.ts';
 import { dayIn, dayMonth, wallClock } from '../time.ts';
 import { NoticeCallout } from './notices.tsx';
@@ -50,7 +47,7 @@ export interface BookAppointmentProps {
   /** The chart already chosen (the chart card, the detail's «موعد جديد لها»). */
   patient?: BookPatient | null | undefined;
   /** «نقل»: the appointment to move. */
-  reschedule?: AppointmentDetail | null | undefined;
+  reschedule?: AppointmentCard | null | undefined;
   onClose: () => void;
   onRescheduled?: ((detail: AppointmentDetail) => void) | undefined;
 }
@@ -68,60 +65,11 @@ function Frame({
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const text = useAppointmentText();
-  const phone = useIsPhone();
-  const titleId = useId();
-  const body = (
-    <div className="flex flex-col gap-6">
+  return (
+    <SideFrame testId="book-form" title={title} description={description} onClose={onClose}>
       {children}
       {footer}
-    </div>
-  );
-  if (phone) {
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        data-testid="book-form"
-        className="fixed inset-0 z-20 flex flex-col overflow-auto bg-bg-surface font-ui text-text-default"
-      >
-        <div className="flex items-start gap-2 border-b border-border-default px-4 py-3">
-          <IconButton
-            icon="arrow-back"
-            label={text('backToCalendar')}
-            variant="ghost"
-            onClick={onClose}
-          />
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 id={titleId} className="m-0 text-heading-sm leading-heading font-semibold">
-              {title}
-            </h2>
-            <p className="m-0 text-caption leading-body text-text-muted">{description}</p>
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col px-4 pt-4 pb-6">{body}</div>
-      </div>
-    );
-  }
-  return (
-    <Drawer
-      open
-      side="end"
-      size="wide"
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DrawerContent
-        data-testid="book-form"
-        title={title}
-        description={description}
-        closeLabel={text('close')}
-      >
-        {body}
-      </DrawerContent>
-    </Drawer>
+    </SideFrame>
   );
 }
 
@@ -152,6 +100,12 @@ export function BookAppointment(props: BookAppointmentProps) {
   const b = useBooking(props);
   const [quick, setQuick] = useState(false);
   const [asking, setAsking] = useState(false);
+  // A refusal's notice sits above the form: bring it into view when it appears.
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const noticeKind = b.state.notice?.kind;
+  useEffect(() => {
+    if (noticeKind !== undefined) noticeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [noticeKind]);
   const { state, zone, slots } = b;
   const moving = b.moving;
   const doctor = (b.doctors.data ?? []).find((d) => d.memberId === state.doctorId);
@@ -255,12 +209,14 @@ export function BookAppointment(props: BookAppointmentProps) {
         </Callout>
       )}
       {state.notice && (
-        <NoticeCallout
-          notice={state.notice}
-          doctor={doctorName}
-          onRetry={() => void save()}
-          onLatest={props.onClose}
-        />
+        <div ref={noticeRef}>
+          <NoticeCallout
+            notice={state.notice}
+            doctor={doctorName}
+            onRetry={() => void save()}
+            onLatest={props.onClose}
+          />
+        </div>
       )}
       <Section
         title={text('sectionPatient')}

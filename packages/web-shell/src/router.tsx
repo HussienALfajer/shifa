@@ -56,6 +56,9 @@ export interface ShellPages {
   patientMerge?: ComponentType;
   patientReads?: ComponentType;
   patientFields?: ComponentType;
+  /** Clinic web only: «المواعيد» and «مواعيد تحتاج نقلاً» (A-04-07). */
+  appointments?: ComponentType;
+  needsMoving?: ComponentType;
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
@@ -232,6 +235,12 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   }
   if (app === 'clinic' && pages.patientFields) {
     children.push(route('/settings/patient-fields', 'signed-in', pages.patientFields));
+  }
+  if (app === 'clinic' && pages.appointments) {
+    children.push(route('/appointments', 'signed-in', pages.appointments));
+  }
+  if (app === 'clinic' && pages.needsMoving) {
+    children.push(route('/appointments/needs-moving', 'signed-in', pages.needsMoving));
   }
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));

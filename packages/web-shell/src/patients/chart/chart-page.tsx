@@ -22,6 +22,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
+import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
@@ -243,6 +244,15 @@ function Chart({ id }: { id: string }) {
         />
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+            {holds(session, 'appointments.view') && (
+              <AppointmentsCard
+                patient={{
+                  id: data.id,
+                  displayName: data.displayName,
+                  fileNumber: data.fileNumber,
+                }}
+              />
+            )}
             <FamilyCard
               chart={data}
               muted={archived || merged}

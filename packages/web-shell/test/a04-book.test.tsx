@@ -6,7 +6,7 @@
 // the overbook switch with its count, saving, saved (slot and queue) and offline. Errors and the
 // reschedule: a04-book-errors.test.tsx.
 import { afterEach, describe, expect, it } from 'vitest';
-import { control, must } from './a03-support.ts';
+import { control, must, person, phone } from './a03-support.ts';
 import {
   bookApi,
   buttonIn,
@@ -189,17 +189,18 @@ describe('the patient step', () => {
     const root = await openBook(bench, { patient: null });
     await click(buttonIn(root, 'تسجيل سريع'));
     expect(textOf(root)).toContain('اختياري');
-    await typeInto(control(root, 'الاسم الأول'), 'سلمى');
-    await typeInto(control(root, 'الكنية'), 'الأحمد');
-    await typeInto(control(root, 'هاتف التواصل'), '0944221908');
+    const who = person('female');
+    await typeInto(control(root, 'الاسم الأول'), who.given);
+    await typeInto(control(root, 'الكنية'), who.family);
+    await typeInto(control(root, 'هاتف التواصل'), phone());
     await click(radioNamed(root, 'أنثى'));
     await typeInto(control(root, 'العمر بالسنوات'), '28');
     await click(buttonIn(root, 'تسجيل واختيار'));
     await flush(60);
     const sent = (bench.api.bodies['/api/patients']?.[0] ?? {}) as Record<string, unknown>;
     expect(sent).toMatchObject({
-      givenName: 'سلمى',
-      familyName: 'الأحمد',
+      givenName: who.given,
+      familyName: who.family,
       sex: 'female',
       age: { value: 28, unit: 'years' },
     });

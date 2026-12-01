@@ -1139,5 +1139,7 @@
   "placeAreaArchived": "أُرشفت هذه المنطقة. اختر غيرها.",
   "placeAreaNotInCity": "ليست هذه المنطقة في المدينة المختارة.",
   "placeUnknown": "لم يعد هذا المكان موجودًا. اختر غيره.",
-  "placeClear": "مسح"
+  "placeClear": "مسح",
+  "navNeedsMoving": "تحتاج نقلاً",
+  "navAppointments": "المواعيد"
 }

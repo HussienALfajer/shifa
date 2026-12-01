@@ -9,12 +9,24 @@
 // or the owner's support banners, then the announcement banner; the plan's capabilities read with
 // the session; a support session names its clinic without a switcher and a refused write.
 import type { CommonKey } from '@shifa/i18n';
-import { Avatar, Badge, Button, Callout, cn, Icon, IconButton, type IconName } from '@shifa/ui';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Callout,
+  CountBadge,
+  cn,
+  Icon,
+  IconButton,
+  type IconName,
+} from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.svg';
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { AnnouncementBanner } from '../announcement-banner.tsx';
+import { useNeedsMovingCount } from '../appointments/data.ts';
+import { useAppointmentText } from '../appointments/text.ts';
 import { useIsPhone } from '../auth/media.ts';
 import { BRANCHES, useLimit } from '../capabilities.ts';
 import { isSupport } from '../guard.ts';
@@ -27,19 +39,33 @@ import { isOwner, useActiveClinic, useMfaStatus, useProfile, useSignedIn } from 
 
 export const LOW_CODES = 2;
 
-type Place = 'home' | 'patients' | 'account' | 'settings' | 'team' | 'branches';
+type Place = 'home' | 'patients' | 'needsMoving' | 'account' | 'settings' | 'team' | 'branches';
 
 /** The owner's places: a member has no item for them. */
 const OWNER_ONLY: ReadonlySet<Place> = new Set(['team', 'branches', 'settings']);
 
 const ITEMS: {
   place: Place;
-  to: '/' | '/patients' | '/account' | '/settings' | '/team' | '/branches';
+  to:
+    | '/'
+    | '/patients'
+    | '/appointments/needs-moving'
+    | '/account'
+    | '/settings'
+    | '/team'
+    | '/branches';
   icon: IconName;
   key: CommonKey;
 }[] = [
   { place: 'home', to: '/', icon: 'house', key: 'navHome' },
   { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
+  // A-04-07: the appointments to move, with their count (hidden at 0).
+  {
+    place: 'needsMoving',
+    to: '/appointments/needs-moving',
+    icon: 'warning',
+    key: 'navNeedsMoving',
+  },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   { place: 'settings', to: '/settings', icon: 'gear', key: 'navClinicSettings' },
@@ -51,6 +77,12 @@ const NAV_ITEM = cn(
   'hover:bg-selection-subtle focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-border-focus',
   'aria-[current=page]:bg-selection-default aria-[current=page]:font-semibold',
 );
+
+function MovingCount({ count }: { count: number }) {
+  const text = useAppointmentText();
+  if (count === 0) return null;
+  return <CountBadge tone="danger" count={count} label={text('navNeedsMovingCount', { count })} />;
+}
 
 function CodesBadge({ userId }: { userId: string }) {
   const text = useText();
@@ -91,13 +123,21 @@ export function AppFrame({
   // has no clinic of its own in GET /me/clinics, so the plan's count of active branches says it.
   const multiBranch = support ? (branchLimit?.used ?? 0) > 1 : clinic?.solo === false;
   const showNav = !phone || menu;
+  const manages = session?.permissions.includes('appointments.manage') === true;
+  const moving = useNeedsMovingCount(
+    session?.tenantId ?? '',
+    session?.branchId ?? clinic?.branches[0]?.id ?? null,
+    manages,
+  );
   // A support session has no account of its own to manage here: «حسابي» is absent (A-02-10).
   const shown = (place: Place) =>
     (!OWNER_ONLY.has(place) || owner) &&
     (place !== 'branches' || multiBranch) &&
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
-    (place !== 'patients' || session?.permissions.includes('patients.view') === true);
+    (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
+    // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
+    (place !== 'needsMoving' || manages);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       {session && support && <SupportSessionBanner session={session} />}
@@ -169,7 +209,8 @@ export function AppFrame({
                 }}
               >
                 <Icon name={item.icon} />
-                {text(item.key)}
+                <span className="flex-1">{text(item.key)}</span>
+                {item.place === 'needsMoving' && <MovingCount count={moving.data ?? 0} />}
               </Link>
             ))}
             <span className="flex-1" />

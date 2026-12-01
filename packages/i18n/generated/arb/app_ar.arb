@@ -4,6 +4,10 @@
   "@appointmentsAckSimilar": {
     "description": "appointments.ackSimilar"
   },
+  "appointmentsActorUnknown": "غير معروف",
+  "@appointmentsActorUnknown": {
+    "description": "appointments.actorUnknown"
+  },
   "appointmentsAfternoon": "بعد الظهر",
   "@appointmentsAfternoon": {
     "description": "appointments.afternoon"
@@ -37,13 +41,69 @@
   "@appointmentsBookTitle": {
     "description": "appointments.bookTitle"
   },
+  "appointmentsCall": "اتصال",
+  "@appointmentsCall": {
+    "description": "appointments.call"
+  },
+  "appointmentsCallName": "اتصال بـ{name}",
+  "@appointmentsCallName": {
+    "description": "appointments.callName",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsCancel": "إلغاء",
   "@appointmentsCancel": {
     "description": "appointments.cancel"
   },
+  "appointmentsCancelAppointment": "إلغاء الموعد",
+  "@appointmentsCancelAppointment": {
+    "description": "appointments.cancelAppointment"
+  },
+  "appointmentsCancelNote": "لا يُحذف شيء: يبقى الموعد «ملغى» في سجله، ويتحرّر وقته فورًا. رقم الدور لا يُعاد استعماله.",
+  "@appointmentsCancelNote": {
+    "description": "appointments.cancelNote"
+  },
+  "appointmentsCancelReason": "السبب",
+  "@appointmentsCancelReason": {
+    "description": "appointments.cancelReason"
+  },
+  "appointmentsCancelledText": "السبب: {reason} · ألغاه {name} في {at}. تحرّر وقته لغيره.",
+  "@appointmentsCancelledText": {
+    "description": "appointments.cancelledText",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsCancelledTextNoName": "السبب: {reason} · أُلغي في {at}. تحرّر وقته لغيره.",
+  "@appointmentsCancelledTextNoName": {
+    "description": "appointments.cancelledTextNoName",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsCancelledTitle": "أُلغي هذا الموعد",
   "@appointmentsCancelledTitle": {
     "description": "appointments.cancelledTitle"
+  },
+  "appointmentsCancelledToast": "أُلغي الموعد",
+  "@appointmentsCancelledToast": {
+    "description": "appointments.cancelledToast"
   },
   "appointmentsCauseBranchClosure": "عطلة الفرع",
   "@appointmentsCauseBranchClosure": {
@@ -69,9 +129,122 @@
   "@appointmentsCauseTypeLimits": {
     "description": "appointments.causeTypeLimits"
   },
+  "appointmentsCcAll": "كل المواعيد",
+  "@appointmentsCcAll": {
+    "description": "appointments.ccAll"
+  },
+  "appointmentsCcCancelled": "{count, plural, zero {لا ملغاة} one {{count} ملغى} two {{count} ملغاة} few {{count} ملغاة} many {{count} ملغاة} other {{count} ملغاة}}",
+  "@appointmentsCcCancelled": {
+    "description": "appointments.ccCancelled",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "appointmentsCcError": "تعذّر تحميل المواعيد.",
+  "@appointmentsCcError": {
+    "description": "appointments.ccError"
+  },
+  "appointmentsCcLast": "آخرها {date} مع {doctor}",
+  "@appointmentsCcLast": {
+    "description": "appointments.ccLast",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsCcNew": "موعد جديد",
+  "@appointmentsCcNew": {
+    "description": "appointments.ccNew"
+  },
+  "appointmentsCcNoUpcomingText": "آخر موعد كان في {date} مع {doctor}.",
+  "@appointmentsCcNoUpcomingText": {
+    "description": "appointments.ccNoUpcomingText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsCcNoUpcomingTitle": "لا موعد قادمًا",
+  "@appointmentsCcNoUpcomingTitle": {
+    "description": "appointments.ccNoUpcomingTitle"
+  },
+  "appointmentsCcNoneText": "ما يُحجز له من «المواعيد» أو من هنا يظهر في هذه البطاقة.",
+  "@appointmentsCcNoneText": {
+    "description": "appointments.ccNoneText"
+  },
+  "appointmentsCcNoneTitle": "لا مواعيد له بعد",
+  "@appointmentsCcNoneTitle": {
+    "description": "appointments.ccNoneTitle"
+  },
+  "appointmentsCcOtherDoctor": "طبيب آخر",
+  "@appointmentsCcOtherDoctor": {
+    "description": "appointments.ccOtherDoctor"
+  },
+  "appointmentsCcPast": "{count, plural, zero {لا مواعيد سابقة} one {موعد سابق واحد} two {موعدان سابقان} few {{count} مواعيد سابقة} many {{count} موعدًا سابقًا} other {{count} موعد سابق}}",
+  "@appointmentsCcPast": {
+    "description": "appointments.ccPast",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "appointmentsCcReadOnlyBranch": "{branch} · للقراءة",
+  "@appointmentsCcReadOnlyBranch": {
+    "description": "appointments.ccReadOnlyBranch",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsCcSub": "{count, plural, zero {القادمة، الأقرب أولًا} one {موعد قادم واحد، الأقرب أولًا} two {موعدان قادمان، الأقرب أولًا} few {{count} مواعيد قادمة، الأقرب أولًا} many {{count} موعدًا قادمًا، الأقرب أولًا} other {{count} موعد قادم، الأقرب أولًا}}",
+  "@appointmentsCcSub": {
+    "description": "appointments.ccSub",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "appointmentsCcSubDoctor": "مواعيدك كاملة، ومواعيد زملائك بالتاريخ والاسم فقط",
+  "@appointmentsCcSubDoctor": {
+    "description": "appointments.ccSubDoctor"
+  },
+  "appointmentsCcTitle": "المواعيد",
+  "@appointmentsCcTitle": {
+    "description": "appointments.ccTitle"
+  },
+  "appointmentsCcUpcoming": "المواعيد القادمة",
+  "@appointmentsCcUpcoming": {
+    "description": "appointments.ccUpcoming"
+  },
+  "appointmentsCcWith": "مع {doctor}",
+  "@appointmentsCcWith": {
+    "description": "appointments.ccWith",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsChange": "تغيير",
   "@appointmentsChange": {
     "description": "appointments.change"
+  },
+  "appointmentsChangeFailed": "لم يُحفظ التغيير. أعد المحاولة.",
+  "@appointmentsChangeFailed": {
+    "description": "appointments.changeFailed"
   },
   "appointmentsChannelInPerson": "حضوريًا",
   "@appointmentsChannelInPerson": {
@@ -93,6 +266,34 @@
   "@appointmentsClose": {
     "description": "appointments.close"
   },
+  "appointmentsClosureHoliday": "عطلة رسمية",
+  "@appointmentsClosureHoliday": {
+    "description": "appointments.closureHoliday"
+  },
+  "appointmentsClosureMaintenance": "صيانة",
+  "@appointmentsClosureMaintenance": {
+    "description": "appointments.closureMaintenance"
+  },
+  "appointmentsClosurePower": "انقطاع الكهرباء",
+  "@appointmentsClosurePower": {
+    "description": "appointments.closurePower"
+  },
+  "appointmentsConfirm": "تأكيد",
+  "@appointmentsConfirm": {
+    "description": "appointments.confirm"
+  },
+  "appointmentsConfirmVia": "أكّد المريض عبر",
+  "@appointmentsConfirmVia": {
+    "description": "appointments.confirmVia"
+  },
+  "appointmentsConfirmedToast": "أُكِّد الموعد",
+  "@appointmentsConfirmedToast": {
+    "description": "appointments.confirmedToast"
+  },
+  "appointmentsConflictText": "تغيّر الموعد قبل لحظات؛ حُمّل كما هو الآن.",
+  "@appointmentsConflictText": {
+    "description": "appointments.conflictText"
+  },
   "appointmentsContactPhone": "هاتف التواصل",
   "@appointmentsContactPhone": {
     "description": "appointments.contactPhone"
@@ -104,6 +305,18 @@
   "appointmentsDate": "التاريخ",
   "@appointmentsDate": {
     "description": "appointments.date"
+  },
+  "appointmentsDetailNotFoundText": "قد يكون الرابط خاطئًا، أو الموعد ليس من المواعيد التي تراها.",
+  "@appointmentsDetailNotFoundText": {
+    "description": "appointments.detailNotFoundText"
+  },
+  "appointmentsDetailNotFoundTitle": "لا يوجد هذا الموعد",
+  "@appointmentsDetailNotFoundTitle": {
+    "description": "appointments.detailNotFoundTitle"
+  },
+  "appointmentsDetailTitle": "تفاصيل الموعد",
+  "@appointmentsDetailTitle": {
+    "description": "appointments.detailTitle"
   },
   "appointmentsDoctor": "الطبيب",
   "@appointmentsDoctor": {
@@ -136,6 +349,15 @@
   "appointmentsEvening": "مساءً",
   "@appointmentsEvening": {
     "description": "appointments.evening"
+  },
+  "appointmentsExpectedAt": "متوقَّع نحو {time}",
+  "@appointmentsExpectedAt": {
+    "description": "appointments.expectedAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "appointmentsExtraMark": "إضافي",
   "@appointmentsExtraMark": {
@@ -216,6 +438,84 @@
   "@appointmentsGoBack": {
     "description": "appointments.goBack"
   },
+  "appointmentsHCancelled": "أُلغي · {reason} · {actor}",
+  "@appointmentsHCancelled": {
+    "description": "appointments.hCancelled",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHConfirmed": "أُكِّد · {channel} · {actor}",
+  "@appointmentsHConfirmed": {
+    "description": "appointments.hConfirmed",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHCreated": "حُجز · {actor}",
+  "@appointmentsHCreated": {
+    "description": "appointments.hCreated",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHMovedChart": "نُقل إلى ملف آخر بالدمج · {actor}",
+  "@appointmentsHMovedChart": {
+    "description": "appointments.hMovedChart",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHOverbooked": "حُجز إضافيًا · {actor}",
+  "@appointmentsHOverbooked": {
+    "description": "appointments.hOverbooked",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHQueueMoved": "نُقل من الرقم {from} إلى الرقم {to} · {actor}",
+  "@appointmentsHQueueMoved": {
+    "description": "appointments.hQueueMoved",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHRescheduled": "نُقل من {from} · {actor}",
+  "@appointmentsHRescheduled": {
+    "description": "appointments.hRescheduled",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsHasNext": "له موعد في {date}",
   "@appointmentsHasNext": {
     "description": "appointments.hasNext",
@@ -225,6 +525,43 @@
       }
     }
   },
+  "appointmentsHistFoot": "الحضور والتغيب يُضافان إلى هذا السجل لاحقًا.",
+  "@appointmentsHistFoot": {
+    "description": "appointments.histFoot"
+  },
+  "appointmentsHistPast": "مضى",
+  "@appointmentsHistPast": {
+    "description": "appointments.histPast"
+  },
+  "appointmentsHistReason": "السبب: {reason}",
+  "@appointmentsHistReason": {
+    "description": "appointments.histReason",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHistSub": "{name} · ملف {number} · الأحدث أولًا",
+  "@appointmentsHistSub": {
+    "description": "appointments.histSub",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHistTitle": "كل المواعيد",
+  "@appointmentsHistTitle": {
+    "description": "appointments.histTitle"
+  },
+  "appointmentsHistoryTitle": "سجل الموعد",
+  "@appointmentsHistoryTitle": {
+    "description": "appointments.historyTitle"
+  },
   "appointmentsIdTakenText": "حدث تعارض في رقم الحجز. احفظ مرة أخرى.",
   "@appointmentsIdTakenText": {
     "description": "appointments.idTakenText"
@@ -233,9 +570,17 @@
   "@appointmentsIdTakenTitle": {
     "description": "appointments.idTakenTitle"
   },
+  "appointmentsLabelBranch": "الفرع",
+  "@appointmentsLabelBranch": {
+    "description": "appointments.labelBranch"
+  },
   "appointmentsLabelDoctor": "الطبيب",
   "@appointmentsLabelDoctor": {
     "description": "appointments.labelDoctor"
+  },
+  "appointmentsLabelNote": "ملاحظة",
+  "@appointmentsLabelNote": {
+    "description": "appointments.labelNote"
   },
   "appointmentsLabelPatient": "المريض",
   "@appointmentsLabelPatient": {
@@ -322,13 +667,234 @@
   "@appointmentsMorning": {
     "description": "appointments.morning"
   },
+  "appointmentsMove": "نقل",
+  "@appointmentsMove": {
+    "description": "appointments.move"
+  },
   "appointmentsMovedToast": "نُقل الموعد",
   "@appointmentsMovedToast": {
     "description": "appointments.movedToast"
   },
+  "appointmentsNavNeedsMovingCount": "{count, plural, zero {لا مواعيد تحتاج نقلاً} one {موعد واحد يحتاج نقلاً} two {موعدان يحتاجان نقلاً} few {{count} مواعيد تحتاج نقلاً} many {{count} موعدًا تحتاج نقلاً} other {{count} موعد تحتاج نقلاً}}",
+  "@appointmentsNavNeedsMovingCount": {
+    "description": "appointments.navNeedsMovingCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "appointmentsNewForPatient": "موعد جديد للمريض",
+  "@appointmentsNewForPatient": {
+    "description": "appointments.newForPatient"
+  },
   "appointmentsNewTimeBelow": "الوقت الجديد أدناه",
   "@appointmentsNewTimeBelow": {
     "description": "appointments.newTimeBelow"
+  },
+  "appointmentsNmAdded": "{cause} · أُضيف {date}",
+  "@appointmentsNmAdded": {
+    "description": "appointments.nmAdded",
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmAddedDetail": "{cause}: {detail} · أُضيف {date}",
+  "@appointmentsNmAddedDetail": {
+    "description": "appointments.nmAddedDetail",
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmAllCauses": "كل الأسباب ({count})",
+  "@appointmentsNmAllCauses": {
+    "description": "appointments.nmAllCauses",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmAllDoctors": "كل الأطباء",
+  "@appointmentsNmAllDoctors": {
+    "description": "appointments.nmAllDoctors"
+  },
+  "appointmentsNmAskText": "أقرب وقت حر مع {doctor} للنوع نفسه. يبقى الموعد نفسه ويتحرّر وقته القديم.",
+  "@appointmentsNmAskText": {
+    "description": "appointments.nmAskText",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmAskTitle": "نقل موعد {name} إلى {when}؟",
+  "@appointmentsNmAskTitle": {
+    "description": "appointments.nmAskTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmCall": "اتصال بـ{name}",
+  "@appointmentsNmCall": {
+    "description": "appointments.nmCall",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmCancel": "إلغاء موعد {name}",
+  "@appointmentsNmCancel": {
+    "description": "appointments.nmCancel",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmCause": "السبب",
+  "@appointmentsNmCause": {
+    "description": "appointments.nmCause"
+  },
+  "appointmentsNmColDoctor": "الطبيب",
+  "@appointmentsNmColDoctor": {
+    "description": "appointments.nmColDoctor"
+  },
+  "appointmentsNmColPatient": "المريض",
+  "@appointmentsNmColPatient": {
+    "description": "appointments.nmColPatient"
+  },
+  "appointmentsNmColWhen": "الموعد",
+  "@appointmentsNmColWhen": {
+    "description": "appointments.nmColWhen"
+  },
+  "appointmentsNmDoctor": "الطبيب",
+  "@appointmentsNmDoctor": {
+    "description": "appointments.nmDoctor"
+  },
+  "appointmentsNmErrorText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@appointmentsNmErrorText": {
+    "description": "appointments.nmErrorText"
+  },
+  "appointmentsNmErrorTitle": "تعذّر تحميل القائمة",
+  "@appointmentsNmErrorTitle": {
+    "description": "appointments.nmErrorTitle"
+  },
+  "appointmentsNmFoot": "يخرج كل موعد من القائمة حين يُنقل أو يُلغى.",
+  "@appointmentsNmFoot": {
+    "description": "appointments.nmFoot"
+  },
+  "appointmentsNmMoveNearest": "نقل إلى {when}",
+  "@appointmentsNmMoveNearest": {
+    "description": "appointments.nmMoveNearest",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmMoveOther": "نقل موعد {name} إلى وقت آخر",
+  "@appointmentsNmMoveOther": {
+    "description": "appointments.nmMoveOther",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmMovedText": "مع {doctor}، وخرج من هذه القائمة. أبلغ المريض برسالة جاهزة تفتح في واتساب العيادة.",
+  "@appointmentsNmMovedText": {
+    "description": "appointments.nmMovedText",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmMovedTitle": "نُقل موعد {name} إلى {when}",
+  "@appointmentsNmMovedTitle": {
+    "description": "appointments.nmMovedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmNearestLine": "الأقرب: {when}",
+  "@appointmentsNmNearestLine": {
+    "description": "appointments.nmNearestLine",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmNoNearest": "لا وقت قريب: نقل",
+  "@appointmentsNmNoNearest": {
+    "description": "appointments.nmNoNearest"
+  },
+  "appointmentsNmNoneText": "حين تُضاف إجازة أو إغلاق أو تتغيّر أوقات العمل وتمسّ مواعيد محجوزة، تظهر هنا.",
+  "@appointmentsNmNoneText": {
+    "description": "appointments.nmNoneText"
+  },
+  "appointmentsNmNoneTitle": "لا مواعيد تحتاج نقلاً",
+  "@appointmentsNmNoneTitle": {
+    "description": "appointments.nmNoneTitle"
+  },
+  "appointmentsNmNote": "لا يُلغى موعد من تلقاء نفسه. انقل كل موعد إلى وقت متاح، أو ألغه بسبب. الأقرب موعدًا أولًا، ويخرج الموعد وحده إن زال سببه.",
+  "@appointmentsNmNote": {
+    "description": "appointments.nmNote"
+  },
+  "appointmentsNmSub": "{count, plural, zero {لا مواعيد} one {موعد واحد} two {موعدان} few {{count} مواعيد} many {{count} موعدًا} other {{count} موعد}} · بتوقيت {zone}",
+  "@appointmentsNmSub": {
+    "description": "appointments.nmSub",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmSubDoctor": "مواعيدك التي لم تعد تناسب أوقاتك",
+  "@appointmentsNmSubDoctor": {
+    "description": "appointments.nmSubDoctor"
+  },
+  "appointmentsNmTellWhatsapp": "إبلاغ {name} عبر واتساب",
+  "@appointmentsNmTellWhatsapp": {
+    "description": "appointments.nmTellWhatsapp",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNmTitle": "مواعيد تحتاج نقلاً",
+  "@appointmentsNmTitle": {
+    "description": "appointments.nmTitle"
   },
   "appointmentsNoAnswerText": "ربما حُفظ الموعد وانقطع الرد. «إعادة المحاولة» آمنة: ترسل الموعد نفسه برقمه، فلا يُحجز مرتين.",
   "@appointmentsNoAnswerText": {
@@ -391,6 +957,10 @@
   "appointmentsOpenChart": "فتح الملف",
   "@appointmentsOpenChart": {
     "description": "appointments.openChart"
+  },
+  "appointmentsOpeningDetail": "جارٍ فتح الموعد",
+  "@appointmentsOpeningDetail": {
+    "description": "appointments.openingDetail"
   },
   "appointmentsOptional": "اختياري",
   "@appointmentsOptional": {
@@ -483,13 +1053,17 @@
       }
     }
   },
-  "appointmentsPastAppointmentText": "لا يُنقل موعد مضى وقته؛ يمكن إلغاؤه فقط.",
+  "appointmentsPastAppointmentText": "مضى وقت هذا الموعد؛ يمكن إلغاؤه فقط.",
   "@appointmentsPastAppointmentText": {
     "description": "appointments.pastAppointmentText"
   },
   "appointmentsPastAppointmentTitle": "مضى وقت هذا الموعد",
   "@appointmentsPastAppointmentTitle": {
     "description": "appointments.pastAppointmentTitle"
+  },
+  "appointmentsPastDetailText": "لا يُؤكَّد ولا يُغيَّر وقته بعد أن مضى. الحضور والتغيب يُسجَّلان من قائمة الدور اليومية؛ يمكن إلغاؤه بسبب.",
+  "@appointmentsPastDetailText": {
+    "description": "appointments.pastDetailText"
   },
   "appointmentsPastText": "حُدّثت الأوقات المتاحة؛ اختر وقتًا قادمًا.",
   "@appointmentsPastText": {
@@ -523,21 +1097,6 @@
   "@appointmentsPickerFree": {
     "description": "appointments.pickerFree"
   },
-  "appointmentsPickerMeta": "{type} {minutes} د · كل {step} د",
-  "@appointmentsPickerMeta": {
-    "description": "appointments.pickerMeta",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      },
-      "step": {
-        "type": "String"
-      },
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "appointmentsPickerMetaQueue": "بأرقام الدور",
   "@appointmentsPickerMetaQueue": {
     "description": "appointments.pickerMetaQueue"
@@ -545,6 +1104,15 @@
   "appointmentsPickerQueue": "أدوار هذا الطبيب",
   "@appointmentsPickerQueue": {
     "description": "appointments.pickerQueue"
+  },
+  "appointmentsQueueNumber": "الرقم {number}",
+  "@appointmentsQueueNumber": {
+    "description": "appointments.queueNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   },
   "appointmentsQueueSub": "دور · {taken} من {capacity} محجوز",
   "@appointmentsQueueSub": {
@@ -581,6 +1149,10 @@
   "appointmentsQuickSave": "تسجيل واختيار",
   "@appointmentsQuickSave": {
     "description": "appointments.quickSave"
+  },
+  "appointmentsReadOnly": "للقراءة فقط",
+  "@appointmentsReadOnly": {
+    "description": "appointments.readOnly"
   },
   "appointmentsReasonClinic": "العيادة",
   "@appointmentsReasonClinic": {
@@ -731,6 +1303,10 @@
   "@appointmentsSectionPatient": {
     "description": "appointments.sectionPatient"
   },
+  "appointmentsSendWhatsapp": "إرسال عبر واتساب",
+  "@appointmentsSendWhatsapp": {
+    "description": "appointments.sendWhatsapp"
+  },
   "appointmentsSex": "الجنس",
   "@appointmentsSex": {
     "description": "appointments.sex"
@@ -804,6 +1380,10 @@
   "appointmentsStatusConfirmed": "مؤكد",
   "@appointmentsStatusConfirmed": {
     "description": "appointments.statusConfirmed"
+  },
+  "appointmentsTellWhatsapp": "إبلاغ عبر واتساب",
+  "@appointmentsTellWhatsapp": {
+    "description": "appointments.tellWhatsapp"
   },
   "appointmentsTimesError": "تعذّر تحميل الأوقات.",
   "@appointmentsTimesError": {
@@ -890,6 +1470,23 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsWaNote": "يُفتح واتساب على هذا الجهاز بالرسالة جاهزة إلى {phone}، وترسلها أنت. لا يرسل شفاء شيئًا ولا يُحفظ نص الرسالة. حين يردّ المريض اضغط «تأكيد» واختر «واتساب».",
+  "@appointmentsWaNote": {
+    "description": "appointments.waNote",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsWaOpen": "فتح واتساب",
+  "@appointmentsWaOpen": {
+    "description": "appointments.waOpen"
+  },
+  "appointmentsWaTitle": "رسالة التذكير والتأكيد",
+  "@appointmentsWaTitle": {
+    "description": "appointments.waTitle"
   },
   "appointmentsWeekday0": "السبت",
   "@appointmentsWeekday0": {
@@ -4149,6 +4746,10 @@
   "@commonNavAnnouncements": {
     "description": "common.navAnnouncements"
   },
+  "commonNavAppointments": "المواعيد",
+  "@commonNavAppointments": {
+    "description": "common.navAppointments"
+  },
   "commonNavBranches": "الفروع",
   "@commonNavBranches": {
     "description": "common.navBranches"
@@ -4176,6 +4777,10 @@
   "commonNavMenu": "القائمة",
   "@commonNavMenu": {
     "description": "common.navMenu"
+  },
+  "commonNavNeedsMoving": "تحتاج نقلاً",
+  "@commonNavNeedsMoving": {
+    "description": "common.navNeedsMoving"
   },
   "commonNavPatients": "المرضى",
   "@commonNavPatients": {

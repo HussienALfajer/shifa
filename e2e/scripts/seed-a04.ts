@@ -118,8 +118,15 @@ const empty = {
   reasonText: null,
 };
 
-/** Builds the world from the page of the seventh clinic's signed-in, enrolled owner. */
-export async function seedA04World(page: Page): Promise<A04World> {
+/**
+ * Builds the world from the page of the seventh clinic's signed-in, enrolled owner. `activate`
+ * uses a member's setup link elsewhere (a throwaway browser context): a doctor books only once
+ * active (400 `doctor_not_member` before).
+ */
+export async function seedA04World(
+  page: Page,
+  activate: (member: A04Member) => Promise<void>,
+): Promise<A04World> {
   const branches = await expectCall<BranchList>(page, 200, 'GET', '/branches');
   const main = branches.active[0];
   if (!main) throw new Error('the clinic has no branch');
@@ -131,6 +138,7 @@ export async function seedA04World(page: Page): Promise<A04World> {
   const bothDoctor = await addMember(page, 'doctor', null);
   const receptionist = await addMember(page, 'receptionist', main.id);
   const accountant = await addMember(page, 'accountant', null);
+  for (const doctor of [slotDoctor, queueDoctor, bothDoctor]) await activate(doctor);
 
   const rooms: Room[] = [];
   for (const name of ['غرفة 1', 'غرفة 2']) {
