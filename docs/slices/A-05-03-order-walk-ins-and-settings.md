@@ -1,6 +1,6 @@
 # A-05-03 Order, walk-ins, emergency and queue settings
 
-Status: Planned · Tier: T0 · Branch: `feat/A-05-03-order-walk-ins-and-settings`
+Status: In review · Tier: T0 · Branch: `feat/A-05-03-order-walk-ins-and-settings`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 5, 6, 8, 29 (per doctor × branch, branch ticket settings), 30 (emergency, manual move), 33 (order menu), 36 (passed number), 38, 44 (G16, G17) · Requirements: SCH-16 (walk-in numbers), SCH-20, SCH-21, SCH-23 · Decisions: ADR-0032, OD-164, OD-172, OD-174, OD-175 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «الدور اليوم» (order and marks), Emergency, Order, «مراجع بدون موعد» (doctors in a shift now, Add), «إعدادات الدور» (Settings, Save a doctor's rule or room, Save the branch's ticket and label)
 
 After [A-05-02](A-05-02-queue-core-and-arrival.md) (merged; serialised schema). Before [A-05-04](A-05-04-next-patient-expected-time-delay.md). Refined (2026-12-01) against the code A-05-02 built: one slice in **two parts, each ending at a green, committed checkpoint**, above the ~4,000-line budget by the owner's choice (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05).
@@ -83,7 +83,7 @@ Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_set
 
 ## Evidence
 - `pnpm verify` at checkpoint 1: all steps green after fixes (API 1,547 tests; two flaky failures seen once and passing alone: `patient-field-pattern-cost` timing under load, and an axe colour-contrast check in `clinic-web-a04-settings` e2e; 52/52 e2e on rerun). At checkpoint 2: `all green`.
-- `pnpm verify:full` after the review fixes: VERIFY_FULL_RESULT.
+- `pnpm verify:full` after the review fixes: `all green`, 15 steps pass (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots, e2e).
 - Isolation suite: in `@shifa/db` tests, with the new `queue_setting` case (direct and pooled); `queue_setting` privileges pinned in `test/privileges.test.ts`.
 - Reviewer (four blocking, three non-blocking) and security reviewer (no blocking, five non-blocking), all fixed in this slice, each with a test in `apps/api/test/queue/order-review.test.ts`:
   1. Free time counted a walk-in's time as taken: `holdsTime` leaves walk-ins out (OD-174).
