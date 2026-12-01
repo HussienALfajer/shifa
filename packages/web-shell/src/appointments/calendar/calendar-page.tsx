@@ -15,7 +15,7 @@ import {
   SegmentedControl,
   Select,
 } from '@shifa/ui';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
@@ -52,6 +52,14 @@ export function CalendarPage() {
   const belowDesktop = useBelowDesktop();
   const manages = holds(session, 'appointments.manage') && !isSupport(session);
   const ownOnly = !holds(session, 'schedules.manage') && holds(session, 'schedules.manage_own');
+  const navigate = useNavigate();
+  const hoursPage = isSupport(session)
+    ? null
+    : holds(session, 'schedules.manage')
+      ? '/settings/scheduling/hours'
+      : ownOnly
+        ? '/account/hours'
+        : null;
   const [view, setView] = useState<View>(ownOnly ? 'day' : 'list');
   const [groupBy, setGroupBy] = useState<'doctor' | 'room'>('doctor');
   const [date, setDate] = useState<string | null>(null);
@@ -133,6 +141,19 @@ export function CalendarPage() {
         size="page"
         title={text('noHoursTitle')}
         description={ownOnly ? text('noHoursDoctorText') : text('noHoursText')}
+        actions={
+          // A-04-08's pages: the branch's hours (`schedules.manage`), or a doctor's own.
+          hoursPage === null ? undefined : (
+            <Button
+              variant="primary"
+              onClick={() => {
+                void navigate({ to: hoursPage });
+              }}
+            >
+              {hoursPage === '/account/hours' ? text('calMyHours') : text('calSetHours')}
+            </Button>
+          )
+        }
       />
     );
   } else if (view === 'list') {

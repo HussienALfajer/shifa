@@ -10,13 +10,15 @@ import common from './locales/ar/common.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
 import patients from './locales/ar/patients.json' with { type: 'json' };
+// A-04-08: the scheduling settings' words.
+import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 
 export type { i18n as I18n } from 'i18next';
 
 /** The locale plural rules and numbers are formatted in: Arabic, Latin digits (OD-20). */
 export const FORMAT_LOCALE = 'ar-SY-u-nu-latn';
 
-const RESOURCES = { ar: { appointments, common, errors, patients } } satisfies Record<
+const RESOURCES = { ar: { appointments, common, errors, patients, scheduling } } satisfies Record<
   string,
   Record<Namespace, object>
 >;
@@ -62,7 +64,7 @@ export function createI18n(): i18n {
     lng: 'ar',
     fallbackLng: 'ar',
     supportedLngs: ['ar'],
-    ns: ['appointments', 'common', 'errors', 'patients'],
+    ns: ['appointments', 'common', 'errors', 'patients', 'scheduling'],
     defaultNS: 'common',
     resources: RESOURCES,
     initAsync: false,

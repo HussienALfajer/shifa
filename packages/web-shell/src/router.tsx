@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.ts';
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
+import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   fetchSession,
   type SessionState,
@@ -32,7 +33,7 @@ export type { ShellApp } from './guard.ts';
 /** A page: a function component without props (the router's route component). */
 type ComponentType = () => ReactNode;
 
-export interface ShellPages {
+export interface ShellPages extends ClinicPages {
   signIn: ComponentType;
   mfa: ComponentType;
   home: ComponentType;
@@ -42,23 +43,8 @@ export interface ShellPages {
   adminWeb?: ComponentType;
   /** Clinic web only: the clinic chooser with its branch step (A-01-07 checkpoint 4). */
   choose?: ComponentType;
-  /** Clinic web only: My account and the clinic's settings (A-01-10 checkpoint 2). */
-  account?: ComponentType;
-  settings?: ComponentType;
   /** Clinic web only: the owner's team (A-01-08 checkpoint 3); `?branch=` from a branch card. */
   team?: ComponentType;
-  /** Clinic web only: the owner's branches (A-01-08 checkpoint 4). */
-  branches?: ComponentType;
-  /** Clinic web only: «المرضى» and a chart, `/patients/$id` (A-03-09). */
-  patients?: ComponentType;
-  patient?: ComponentType;
-  /** Clinic web only, the owner's tools (A-03-10): merge, the full read log, the patient fields. */
-  patientMerge?: ComponentType;
-  patientReads?: ComponentType;
-  patientFields?: ComponentType;
-  /** Clinic web only: «المواعيد» and «مواعيد تحتاج نقلاً» (A-04-07). */
-  appointments?: ComponentType;
-  needsMoving?: ComponentType;
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
@@ -212,35 +198,8 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   if (app === 'clinic' && pages.supportEnded) {
     children.push(route('/support/ended', 'open', pages.supportEnded));
   }
-  if (app === 'clinic' && pages.account) {
-    children.push(route('/account', 'signed-in', pages.account));
-  }
-  if (app === 'clinic' && pages.settings) {
-    children.push(route('/settings', 'signed-in', pages.settings));
-  }
-  if (app === 'clinic' && pages.branches) {
-    children.push(route('/branches', 'signed-in', pages.branches));
-  }
-  if (app === 'clinic' && pages.patients) {
-    children.push(route('/patients', 'signed-in', pages.patients));
-  }
-  if (app === 'clinic' && pages.patient) {
-    children.push(route('/patients/$id', 'signed-in', pages.patient));
-  }
-  if (app === 'clinic' && pages.patientMerge) {
-    children.push(route('/patients/$id/merge', 'signed-in', pages.patientMerge));
-  }
-  if (app === 'clinic' && pages.patientReads) {
-    children.push(route('/patients/$id/reads', 'signed-in', pages.patientReads));
-  }
-  if (app === 'clinic' && pages.patientFields) {
-    children.push(route('/settings/patient-fields', 'signed-in', pages.patientFields));
-  }
-  if (app === 'clinic' && pages.appointments) {
-    children.push(route('/appointments', 'signed-in', pages.appointments));
-  }
-  if (app === 'clinic' && pages.needsMoving) {
-    children.push(route('/appointments/needs-moving', 'signed-in', pages.needsMoving));
+  if (app === 'clinic') {
+    children.push(...clinicRoutes(pages, (path, page) => route(path, 'signed-in', page)));
   }
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));

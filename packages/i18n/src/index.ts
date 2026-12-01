@@ -7,6 +7,7 @@ export type {
   MessageKeys,
   Namespace,
   PatientsKey,
+  SchedulingKey,
 } from '../generated/keys.ts';
 export {
   checkErrorCodes,

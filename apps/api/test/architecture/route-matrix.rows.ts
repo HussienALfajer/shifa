@@ -108,6 +108,8 @@ export const CLINIC_ROWS: Matrix = {
   'GET /scheduling/needs-moving/count': patientManagers,
   'POST /scheduling/schedules/:id/preview': scheduleWeek,
   'POST /scheduling/exceptions/preview': scheduleWeek,
+  // A-04-08 review B2: an edit's preview, the edit's reach.
+  'POST /scheduling/exceptions/:id/preview': scheduleWeek,
   'POST /scheduling/appointment-types/:id/preview': ownerOnly,
   'GET /scheduling/rooms/:id/archive-preview': ownerOnly,
   'POST /branches/:id/time-zone-preview': ownerOnly,

@@ -121,6 +121,41 @@ describe('previews equal the save and store nothing', () => {
     expect(added).toMatchObject({ movedToNeedsMoving: 2 });
   });
 
+  it('an edit of a leave (A-04-08 review B2): only what the edit adds, the item not counted twice', async () => {
+    const d = await newDoctor();
+    const next = ahead(clock, 3);
+    await bookAt(d.membershipId, '09:00');
+    await booked(world.app, owner, {
+      patientId: await chartId(world, clinic),
+      branchId: clinic.branchId,
+      doctorId: d.membershipId,
+      typeId: plain,
+      start: at(next, '10:00'),
+    });
+    const item = await addException(world.app, owner, leave(clinic.branchId, d.membershipId, day));
+    expect(item).toMatchObject({ movedToNeedsMoving: 1 });
+    // The edit's fields: the dates and details (the kind, doctor and branch stay).
+    const { from, to, startTime, endTime, mode, stepMinutes, capacity, reasonKey, reasonText } =
+      leave(clinic.branchId, d.membershipId, day, { to: next });
+    const fields = { from, to, startTime, endTime, mode, stepMinutes, capacity, reasonKey };
+    const body = { ...fields, reasonText, expectedUpdatedAt: item.updatedAt };
+    const audits = await auditCount();
+    const preview = await post(world.app, `/scheduling/exceptions/${item.id}/preview`, body, owner);
+    expect(preview.statusCode, preview.body).toBe(200);
+    const shape = preview.json<{ affectedCount: number; items: { start: string }[] }>();
+    expect([shape.affectedCount, shape.items.map((i) => i.start)]).toEqual([
+      1,
+      [at(next, '10:00')],
+    ]);
+    expect(await auditCount()).toBe(audits);
+    const saved = await patch(world.app, `/scheduling/exceptions/${item.id}`, body, owner);
+    expect(saved.statusCode, saved.body).toBe(200);
+    expect(saved.json<{ movedToNeedsMoving: number }>().movedToNeedsMoving).toBe(1);
+    // A stale stamp is refused as the edit would be.
+    const stale = await post(world.app, `/scheduling/exceptions/${item.id}/preview`, body, owner);
+    expect(stale.statusCode).toBe(409);
+  });
+
   it('a type’s doctors and rooms', async () => {
     const a = await newDoctor();
     const b = await newDoctor();
