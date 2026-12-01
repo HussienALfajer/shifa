@@ -18,6 +18,7 @@ Estimated hand-written lines: ~3,800.
 
 ## From A-05-01
 Rows: «التالي» (409 `already_called` with the card, `nobody_waiting`), undo of a call within 8 s (I8), recall with `recallCount` and 429 `recall_too_soon` (I6, G24), call a patient, back to waiting (G14), delay with reasons (G1) and `affectedCount`, room for the day (G3), the summary (I2), `expectedAt` on every waiting entry and in walk-in options; «دوري» (`GET /queue/mine`, G13, G15). Criteria 31, 33, 34, 35, 43.
+Names: the contract replaces `POST /queue/doctors/:id/next` with `POST /queue/:queueId/next` (200 with `call: null` for «إنهاء الحالي»), and `POST /queue/delays` with `PUT`/`DELETE /queue/:queueId/delay`; adds `POST /queue/calls/:callId/undo`, `POST /queue/entries/:appointmentId/reopen` (criterion 2) and `GET /queue/mine`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,800 + summary ~80 + undo ~150 + recall count and limit ~90 = **~4,100**.
 
 ## Stopped at

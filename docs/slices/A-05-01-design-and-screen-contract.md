@@ -82,17 +82,17 @@ In Play: the state panel beside each board reaches every state; links join the b
 |---|---|---|---|---|---|
 | 1 | «التالي: 13» names the number to be called | own | none · QueueCard · board | ~10 | A-05-10 |
 | 2 | Day summary: waiting, in rooms, done, no-show, today's average wait | [RN-11 §1] | `summary` in the board read · none · board | ~80 | A-05-04, A-05-11 |
-| 3 | Search today's patients on the board (name, last phone digits, file number) with «حضر» from the result | [RN-11 §3] | `q` on the board read · none · board | ~200 | A-05-02, A-05-11 |
-| 4 | «مراجع بدون موعد لهذا الطبيب» in the card menu, doctor preselected | research §1 | none · QueueCard · board, drawer | ~30 | A-05-10, A-05-11, A-05-14 |
-| 5 | Long-wait mark «تنتظر منذ 48 د» past 45 minutes | own | `arrivedAt` (already) · QueueCard · board | ~40 | A-05-10 |
+| 3 | Search today's patients on the board (name, last phone digits, file number) with «حضر» from the result | [RN-11 §3] | `POST /queue/search` (text in the body) · none · board | ~200 | A-05-02, A-05-11 |
+| 4 | «مراجع بدون موعد لهذا الطبيب» in the card menu, doctor preselected | own | none · QueueCard · board, drawer | ~30 | A-05-10, A-05-11, A-05-14 |
+| 5 | Long-wait mark «تنتظر منذ 48 د» past 45 minutes | own | none (client, from `arrivedAt`) · QueueCard · board | ~40 | A-05-10 |
 | 6 | Recall count «أُعيد النداء ×2» | [RN-15 §9] | `recallCount` on the call · QueueCard · board | ~50 | A-05-04, A-05-10 |
 | 7 | Keyboard «التالي» per card (F1–F4 in card order) | [RN-15 §9] | none · QueueCard · board | ~80 | A-05-11 |
-| 8 | Undo toast for 8 s after «التالي» (maps to «أعِده للانتظار» and «تراجع») | [RN-15 §9] | none · none · board, «دوري» | ~80 | A-05-11, A-05-12 |
-| 9 | «اختبار الشاشة»: a test flash on each screen | [RN-15 §9] | `POST /queue/screens/:id/test` · none · strip | ~90 | A-05-06, A-05-11 |
-| 10 | «طباعة قائمة اليوم» in the offline banner (the paper fallback, SCH-30) | [RN-11 §3] | none · none · banner | ~30 | A-05-13 |
+| 8 | Undo toast for 8 s after «التالي» (maps to «أعِده للانتظار» and «تراجع») | [RN-15 §9] | `POST /queue/calls/:callId/undo` · none · board, «دوري» | ~80 | A-05-04, A-05-11, A-05-15 |
+| 9 | «اختبار الشاشة»: a test flash on each screen | [RN-15 §9] | `POST /queue/screens/:id/test` · none · strip | ~90 | A-05-06, A-05-11, A-05-12 |
+| 10 | «طباعة قائمة اليوم» in the offline banner (the paper fallback, SCH-30) | [RN-11 §3] | none · none · banner | ~30 | A-05-13 (banner), A-05-16 (the A4 list) |
 | 11 | «بانتظار المزامنة» mark on rows changed offline | [Expensify], [web.dev] | none · QueueCard · board | ~40 | A-05-13 |
 | 12 | «ما يعمل دون اتصال على هذا الجهاز» card | [web.dev] | none · none · offline page | ~40 | A-05-13 |
-| 13 | The walk-in's place and expected time per doctor before saving | research §2 | `place` preview per doctor · none · drawer | ~60 | A-05-03, A-05-14 |
+| 13 | The walk-in's place and expected time per doctor before saving | [RN-11 §3] | `place` preview per doctor · none · drawer | ~60 | A-05-03, A-05-14 |
 | 14 | «إعادة طباعة التذاكر المتغيّرة» for all at once | [S1] | none · none · after sync | ~40 | A-05-16 |
 | 15 | Storage health line (persistent storage granted, last snapshot) | [S1] | none · none · offline page | ~40 | A-05-13 |
 | 16 | After-sync rows stay until «تمّت المراجعة» | [Expensify] | none (device store) · none · after sync | ~80 | A-05-16 |
@@ -157,15 +157,15 @@ Below the checkpoint 1 sheets (from y 79300):
 ### Improvements (checkpoint 2)
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 17 | «طباعة تذكرة تجريبية» beside the width (supports the OD-39 printer gate) | research §5 | none · Ticket · settings | ~60 | A-05-15 |
-| 18 | A live example of the order under each walk-in rule | research §9 | none · none · settings | ~40 | A-05-15 |
-| 19 | A QR on the TV's pairing screen opening «إضافة شاشة» with the code filled | [RFC 8628 §3.3.1] | `code` prefill on the add page · PairingCode · TV, screens | ~150 | A-05-05, A-05-12, A-05-15 |
-| 20 | «التالي» asks once when the patient has been in the room under a minute (a likely mis-tap) | research §8 | none · none · «دوري» | ~40 | A-05-15 |
+| 17 | «طباعة تذكرة تجريبية» beside the width (supports the OD-39 printer gate) | [S3], OD-39 | none · Ticket · settings | ~60 | A-05-15 |
+| 18 | A live example of the order under each walk-in rule | [RN-06 §3] | none · none · settings | ~40 | A-05-15 |
+| 19 | A QR on the TV's pairing screen opening «إضافة شاشة» with the code filled | [RFC 8628 §3.3.1] | `code` prefill on the add page · PairingCode · TV, screens | ~150 | A-05-06, A-05-12, A-05-15 |
+| 20 | «التالي» asks once when the patient has been in the room under a minute (a likely mis-tap) | [RN-15 §9] | none · none · «دوري» | ~40 | A-05-15 |
 | 21 | Keep the doctor's screen awake while «دوري» is open (Wake Lock) | [RN-15 §8] | none · none · «دوري» | ~20 | A-05-15 |
 | 22 | «اتصال بالعيادة» on the QR page (the clinic's public phone) | [Waitwhile] | `clinicPhone` in the public view · none · QR page | ~30 | A-05-07, A-05-12 |
 | 23 | The waiting count under each TV column | [Qminder] | `waitingCount` in the screen read · TvColumn · TV | ~20 | A-05-06, A-05-12 |
 | 24 | Paging every 10 s past four columns | own | none · TvColumn · TV | ~80 | A-05-12 |
-| 25 | A few-pixel shift every few minutes against burn-in | research §11 | none · none · TV | ~20 | A-05-12 |
+| 25 | A few-pixel shift every few minutes against burn-in | signage practice (own) | none · none · TV | ~20 | A-05-12 |
 
 Considered and not recommended (not drawn): an idle message area on the TV (needs content management); «اضغط لتفعيل الصوت» and a chime (A-10); «add to home screen» and an app link on the QR page (A-11).
 
@@ -193,14 +193,18 @@ Presented with the research (patients wait without knowing their turn [RN-11 §1
 5. **PairingCode** «رمز الربط»: six large digits left to right with the QR and the time left. ~120 lines in A-05-10.
 
 ## Checkpoint 3 (re-plan)
+- Review (reviewer agent, 2026-12-01): three blocking findings fixed: the API slice plans' old route names mapped to the contract in each «From A-05-01» section; the history keeps A-04's `action` field and values and gains the queue values; «إنهاء الحالي» answers 200 with `call: null` (409 `nobody_waiting` only when the room is empty too). Non-blocking ones fixed: rows for the doctor's list print, reopening a done visit (criterion 2; the done detail gains «تراجع: أعِده إلى الغرفة» on the drawing), and device registration; `occurrence_not_live` defined; privacy wording; the pairing poll in a POST body with the device token returned once; the slot ticket number lives in A-04's `queue.number`; owners and totals; citations; `queue.offline` in the spec's permissions table.
 - Contract written: `docs/specs/scheduling/A-05-screen-contract.md` (every screen and state of both checkpoints, the offline command table, realtime signals, the existing API met). Two spec gaps found while writing it (24, 25) and one drawing changed: the duplicate rows of «بعد المزامنة» carry «أُحيل إلى المالك» instead of a button, since the server flags them at sync (owner told 2026-12-01). Improvement 3's search goes in a POST body, never a URL.
 - Spec amended with criteria 31–47 (every kept gap and improvement, and where the public pages live).
 - Re-estimate: API slices 02 ~4,600 (two checkpoints), 03 ~4,100, 04 ~4,100, 05 ~3,500, 06 ~3,700, 07 ~2,800, 08 ~3,200, 09 ~4,650 (two checkpoints); components 10 ~2,300; the three UI slices came to ~5,600, ~5,800 and ~5,300.
-- **Owner's decision (2026-12-01): sixteen slices.** Each UI slice split in two within the PR budget: A-05-11 «الدور اليوم» (~2,900) and A-05-14 walk-ins and arrival (~2,700); A-05-12 tickets, QR page and TV (~3,200) and A-05-15 «دوري» and settings (~2,800); A-05-13 offline store and actions (~2,800) and A-05-16 after sync (~2,500). Existing ids kept; the new slices take 14–16. Total ~55,400 lines. Every later slice file has a «From A-05-01» section with its contract rows, criteria and components.
+- **Owner's decision (2026-12-01): sixteen slices.** Each UI slice split in two within the PR budget: A-05-11 «الدور اليوم» (~2,900) and A-05-14 walk-ins and arrival (~2,700); A-05-12 tickets, QR page and TV (~3,200) and A-05-15 «دوري» and settings (~2,800); A-05-13 offline store and actions (~2,800) and A-05-16 after sync (~2,500). Existing ids kept; the new slices take 14–16. Total ~51,250 lines (design 1,400, API 30,650, components 2,300, UI 16,900; the second UI pair is 6,000 against 5,800 before the split, each half checking its own contract rows). Every later slice file has a «From A-05-01» section with its contract rows, criteria and components.
 
 ## Evidence
 - Owner approval per checkpoint: checkpoint 1 approved 2026-12-01; checkpoint 2 approved 2026-12-01 (every gap, improvement and component kept, public pages in clinic web); checkpoint 3 approved 2026-12-01 (sixteen slices).
-- Design system check: checkpoint 1 above (2026-12-01).
+- Design system check: checkpoint 1 above (2026-12-01). Checkpoint 2 above.
+- Renders: every state of every A-05 board in Chromium with a local copy of the canvas runtime (three sizes; the TV at both; light and dark on sheets and the QR page): 0 page errors, 0 unfilled values.
+- `pnpm verify` (fast, affected): all green (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, e2e skipped: nothing it covers changed). Docs-only: CI runs `verify (full)`.
+- Reviewer agent (2026-12-01): 3 blocking and 12 non-blocking findings, all fixed in this slice (Checkpoint 3 above).
 
 ## Notes for the next session
 - The A-04 contract (`docs/specs/scheduling/A-04-screen-contract.md`) is the form to copy; A-04-01 is the model slice.

@@ -18,6 +18,7 @@ Estimated hand-written lines: ~3,900.
 
 ## From A-05-01
 Rows: «الدور اليوم» emergency and order; «مراجع بدون موعد» doctors in a shift now (`GET /queue/walk-in-options` with `ahead`, `placeAfter`, `nextNumber`, `overCapacity`; I13) and `POST /queue/walk-ins` (with a new chart in one transaction, 409 `no_shift_now`); «إعدادات الدور» (`GET /queue/settings`, the doctor and branch PATCH routes, `appliesFrom`). Criteria 33 (order menu), 36 (passed number), 38, 44 (G16, G17).
+Names: settings are `GET /queue/settings` with two PATCH routes (`/queue/settings/doctors/:memberId`, `/queue/settings/branch/:branchId`), not one `PATCH /queue/settings`; walk-ins `POST /queue/walk-ins` and `GET /queue/walk-in-options`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,900 + walk-in options ~120 + split settings routes ~60 = **~4,100**.
 
 ## Stopped at

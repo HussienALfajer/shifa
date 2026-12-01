@@ -108,7 +108,7 @@ Doctor, settings, screens, TV, public page
 | Arrival, walk-in, order, emergency, no-show, delay, tickets (`queue.manage`) | ✓ | own | ✓ | ✓ | – | – |
 | «التالي», recall (`queue.call`) | ✓ | own | ✓ | ✓ | – | – |
 | Queue settings, screens (`queue.setup.manage`) | ✓ | – | – | – | – | read |
-| Offline reception on a device | ✓ | – | ✓ | ✓ | – | – |
+| Offline reception on a device (`queue.offline`) | ✓ | – | ✓ | ✓ | – | – |
 Branch-scoped roles act in their branches. A screen token reads its screen only; the QR token reads its entry's public view only.
 
 ## Money, abuse and privacy

@@ -18,6 +18,7 @@ Estimated hand-written lines: ~3,200.
 
 ## From A-05-01
 Rows: `GET /offline/snapshot` (cards, today's appointments and patients with `noShowCount`, doctors, rooms, types, settings, counters, `deviceId`) and `GET /offline/changes` with 410 `cursor_too_old`.
+Names: the contract replaces `/reception/snapshot`, `/reception/changes`, `resnapshot` and `reception.offline` with `GET /offline/snapshot`, `GET /offline/changes`, 410 `cursor_too_old` and `queue.offline`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,200**.
 
 ## Stopped at

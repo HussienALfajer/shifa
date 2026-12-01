@@ -19,6 +19,7 @@ Estimated hand-written lines: ~3,500.
 
 ## From A-05-01
 Rows: the realtime row of every live screen; staff signals `{ kind: "queue" | "screens" }`, screen signals `{ kind: "screen" | "call" | "test" }`, `GET /realtime/token`; no personal data in any signal (leak test).
+Names: `GET /realtime/token` (not `POST`) and `GET /screen/realtime-token`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 
 ## Stopped at
