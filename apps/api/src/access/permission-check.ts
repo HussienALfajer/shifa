@@ -67,6 +67,26 @@ export class PermissionCheck {
   }
 
   /**
+   * The roles of `principal` that grant a non-sensitive `key` anywhere in its active clinic (any
+   * branch; A-04-05: a doctor reads only their own appointments when only the doctor role grants
+   * `appointments.view`).
+   */
+  rolesGrantingInClinic(principal: Principal, key: PermissionKey): readonly Role[] {
+    if (this.catalogue.isSensitive(key)) {
+      throw new Error(`rolesGrantingInClinic: ${key} is sensitive`);
+    }
+    return principal.roles
+      .filter(
+        (r) =>
+          r.role !== 'platform_admin' &&
+          principal.tenantId !== null &&
+          r.tenantId === principal.tenantId &&
+          this.grants[r.role].includes(key),
+      )
+      .map((r) => r.role);
+  }
+
+  /**
    * Whether `principal` holds `key` in `branchId` of its active clinic (role grants there, then a
    * sensitive key's override), whatever its active branch (A-04-04: the booking's branch).
    */

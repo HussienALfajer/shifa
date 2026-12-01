@@ -1,0 +1,195 @@
+// The lifecycle's reads and writes of appointments (spec A-04 criteria 15, 17, 20, 34, 35; slice
+// A-04-05), beside the booking's (appointment-store.ts): the row locked for a change, the stale
+// check naming who changed it last, one change with its history row and its audit row (codes,
+// ids and instants only: never the note, a name or a phone), and the detail with its history.
+// The change's stamp is the database's time, after the row's previous stamp, so a form opened
+// before always answers 409 `stale`.
+import type {
+  AppointmentAction,
+  AppointmentAllowed,
+  AppointmentDetail,
+  AppointmentHistoryEntry,
+  CancelReason,
+  ConfirmChannel,
+  StaleChange,
+} from '@shifa/contracts';
+import {
+  type AuditEventName,
+  appointment,
+  appointmentEvent,
+  auditEvent,
+  membership,
+  type Tx,
+} from '@shifa/db';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
+import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
+import type { RequestScope } from '../../access/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import type { DetailChart } from '../patients/index.ts';
+import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+
+type EventKind = (typeof appointmentEvent.$inferInsert)['kind'];
+type EventData = Record<string, string | number | boolean | null>;
+
+/** The appointment `id` of this clinic, locked until the transaction ends. */
+export async function lockAppointment(tx: Tx, id: string): Promise<AppointmentRow | undefined> {
+  const [row] = await tx.select().from(appointment).where(eq(appointment.id, id)).for('update');
+  return row;
+}
+
+/** Members' names as the clinic typed them, by user id. */
+export async function namesByUser(
+  tx: Tx,
+  userIds: readonly (string | null)[],
+): Promise<Map<string, string>> {
+  const ids = [...new Set(userIds.filter((id): id is string => id !== null))];
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ userId: membership.userId, name: membership.displayName })
+    .from(membership)
+    .where(inArray(membership.userId, ids));
+  return new Map(rows.flatMap((r) => (r.userId ? [[r.userId, r.name] as const] : [])));
+}
+
+/** Members' names as the clinic typed them, by member id. */
+export async function namesByMember(
+  tx: Tx,
+  memberIds: readonly string[],
+): Promise<Map<string, string>> {
+  const ids = [...new Set(memberIds)];
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: membership.id, name: membership.displayName })
+    .from(membership)
+    .where(inArray(membership.id, ids));
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+/** 409 `stale` (who and when) unless the row still carries the stamp the screen read. */
+export async function assertFresh(tx: Tx, row: AppointmentRow, expected: string): Promise<void> {
+  if (row.updatedAt.getTime() === Date.parse(expected)) return;
+  const names = await namesByUser(tx, [row.updatedBy]);
+  const change: StaleChange = {
+    updatedAt: row.updatedAt.toISOString(),
+    updatedByName: names.get(row.updatedBy) ?? null,
+  };
+  throw ApiError.stale(change);
+}
+
+export interface Change {
+  /** The columns the change sets (its stamp and author are added). */
+  set: PgUpdateSetSource<typeof appointment>;
+  kind: EventKind;
+  event: AuditEventName;
+  data: EventData;
+}
+
+/** The change's stamp: the database's time, after the row's previous one. */
+const NEXT_STAMP = sql`greatest(now(), ${appointment.updatedAt} + interval '1 millisecond')`;
+
+/** Applies one change to the row with its history and audit rows; the row as written. */
+export async function applyChange(
+  tx: Tx,
+  scope: RequestScope,
+  id: string,
+  change: Change,
+  requestId: string,
+): Promise<AppointmentRow> {
+  const [row] = await tx
+    .update(appointment)
+    .set({ ...change.set, updatedAt: NEXT_STAMP, updatedBy: scope.userId })
+    .where(eq(appointment.id, id))
+    .returning();
+  if (!row) throw new Error('appointment not changed');
+  await tx.insert(appointmentEvent).values({
+    tenantId: scope.tenantId,
+    appointmentId: row.id,
+    kind: change.kind,
+    at: row.updatedAt,
+    by: scope.userId,
+    data: change.data,
+  });
+  await tx.insert(auditEvent).values({
+    tenantId: scope.tenantId,
+    actorId: scope.userId,
+    targetId: row.id,
+    event: change.event,
+    requestId,
+    data: change.data,
+  });
+  return row;
+}
+
+/** The cancellation's columns: the reason key, who and when (the change's stamp). */
+export const cancelColumns = (reason: CancelReason, userId: string) => ({
+  status: 'cancelled' as const,
+  cancelReason: reason,
+  cancelledBy: userId,
+  cancelledAt: NEXT_STAMP,
+});
+
+export const confirmColumns = (channel: ConfirmChannel) => ({
+  status: 'confirmed' as const,
+  confirmedChannel: channel,
+});
+
+const text = (data: EventData, key: string): string | null => {
+  const v = data[key];
+  return typeof v === 'string' ? v : null;
+};
+const num = (data: EventData, key: string): number | null => {
+  const v = data[key];
+  return typeof v === 'number' ? v : null;
+};
+
+function actionOf(kind: EventKind, data: EventData): AppointmentAction {
+  if (kind === 'created') return data['overbooked'] === true ? 'overbooked' : 'created';
+  return kind;
+}
+
+/** The appointment's history, newest first. */
+async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]> {
+  const rows = await tx
+    .select()
+    .from(appointmentEvent)
+    .where(eq(appointmentEvent.appointmentId, id))
+    .orderBy(desc(appointmentEvent.at), desc(appointmentEvent.id));
+  const names = await namesByUser(
+    tx,
+    rows.map((r) => r.by),
+  );
+  return rows.map((r) => ({
+    at: r.at.toISOString(),
+    actorName: names.get(r.by) ?? null,
+    action: actionOf(r.kind, r.data),
+    from: text(r.data, 'from'),
+    fromQueueNumber: num(r.data, 'fromQueueNumber'),
+    queueNumber: num(r.data, 'queueNumber'),
+    reason: text(r.data, 'reason') as CancelReason | null,
+    channel: text(r.data, 'channel') as ConfirmChannel | null,
+  }));
+}
+
+/** The detail of `row` for a member who may see its chart. */
+export async function detailOf(
+  tx: Tx,
+  row: AppointmentRow,
+  chart: Omit<DetailChart, 'contactPhone'> & { contactPhone: string | null },
+  allowed: AppointmentAllowed,
+  clinicPhone: string | null,
+): Promise<AppointmentDetail> {
+  const [card] = await cardsOf(tx, [row]);
+  if (!card) throw new Error('appointment card not built');
+  const names = await namesByUser(tx, [row.cancelledBy]);
+  return {
+    ...card,
+    patient: chart,
+    note: row.note,
+    cancelReason: row.cancelReason,
+    cancelledByName: row.cancelledBy ? (names.get(row.cancelledBy) ?? null) : null,
+    cancelledAt: row.cancelledAt?.toISOString() ?? null,
+    history: await historyOf(tx, row.id),
+    allowed,
+    clinicPhone,
+  };
+}

@@ -148,6 +148,11 @@ export const TENANT_EVENTS = [
   'schedule.exception_removed',
   // A-04-04: a booking (overbooked flag, source, queue number; no name, phone or note)
   'appointment.created',
+  // A-04-05: the lifecycle (data: the confirmation's channel, the cancellation's reason key, a
+  // reschedule's previous start, queue numbers and changed ids; no name, phone or note)
+  'appointment.rescheduled',
+  'appointment.confirmed',
+  'appointment.cancelled',
 ] as const;
 
 export type AuditEventName =

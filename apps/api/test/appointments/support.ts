@@ -216,11 +216,16 @@ export function createdAudit(tenantId: string, id: string) {
     );
 }
 
-/** Cancels an appointment as the superuser (the cancel route is A-04-05's). */
+/** Cancels an appointment as the superuser, as the cancel route would (reason, who, when). */
 export async function cancelDirectly(tenantId: string, id: string): Promise<void> {
   await db()
     .update(appointment)
-    .set({ status: 'cancelled' })
+    .set({
+      status: 'cancelled',
+      cancelReason: 'clinic',
+      cancelledBy: randomUUID(),
+      cancelledAt: new Date(),
+    })
     .where(and(eq(appointment.tenantId, tenantId), eq(appointment.id, id)));
 }
 

@@ -6,7 +6,8 @@
 // `POST /auth/support/end`; public routes act as nobody and are left out. Then a write forced past
 // the guard (a GET that writes) fails on the READ ONLY transaction.
 import { Controller, Get, Inject } from '@nestjs/common';
-import { branch } from '@shifa/db';
+import { appointment, branch, patient } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   CurrentScope,
@@ -73,6 +74,21 @@ beforeAll(async () => {
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);
+  // A-04-05: «مواعيد تحتاج نقلاً» of the branch, and a room's archive preview (a room the owner adds).
+  samples.set('GET /scheduling/needs-moving', `/scheduling/needs-moving?branchId=${branchId}`);
+  samples.set(
+    'GET /scheduling/needs-moving/count',
+    `/scheduling/needs-moving/count?branchId=${branchId}`,
+  );
+  const room = await request(world, 'POST', '/scheduling/rooms', world.owner, {
+    branchId,
+    name: 'غرفة الدعم',
+    kind: 'room',
+  });
+  samples.set(
+    'GET /scheduling/rooms/:id/archive-preview',
+    `/scheduling/rooms/${room.json<{ id?: string }>().id ?? ANY_ID}/archive-preview`,
+  );
   // A-04-03: the branch's doctors and a doctor's week (a doctor the owner invites).
   const doctor = await request(world, 'POST', '/team/members', world.owner, {
     name: 'طبيب الدعم',
@@ -117,6 +133,45 @@ beforeAll(async () => {
   samples.set('GET /patients/:id', `/patients/${chartId}`);
   // A-03-07: the chart's read log, as the owner reads it.
   samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
+  // A-04-05: an appointment's detail (a read); written as the superuser (the invited doctor has
+  // no week to book on).
+  const db = superuserDb(workerDatabaseName());
+  const [owned] = await db.select({ tenantId: patient.tenantId }).from(patient);
+  const appointmentId = '00000000-0000-4000-8000-0000000000a1';
+  await db.insert(appointment).values({
+    tenantId: owned?.tenantId ?? ANY_ID,
+    id: appointmentId,
+    patientId: chartId,
+    memberId: doctorId,
+    branchId,
+    typeId,
+    startsAt: new Date('2099-01-05T07:00:00.000Z'),
+    endsAt: new Date('2099-01-05T07:20:00.000Z'),
+    bufferUntil: new Date('2099-01-05T07:20:00.000Z'),
+    source: 'phone',
+    createHash: 's'.repeat(64),
+    createdBy: ANY_ID,
+    updatedBy: ANY_ID,
+  });
+  samples.set('GET /appointments/:id', `/appointments/${appointmentId}`);
+  // A-04-05 part 3: the calendar and the chart's appointments (reads).
+  samples.set(
+    'GET /scheduling/calendar/day',
+    `/scheduling/calendar/day?branchId=${branchId}&date=2099-01-05`,
+  );
+  samples.set(
+    'GET /scheduling/calendar/week',
+    `/scheduling/calendar/week?branchId=${branchId}&doctorId=${doctorId}&from=2099-01-03`,
+  );
+  samples.set(
+    'GET /scheduling/calendar/month',
+    `/scheduling/calendar/month?branchId=${branchId}&month=2099-01`,
+  );
+  samples.set('GET /patients/:id/appointments', `/patients/${chartId}/appointments`);
+  samples.set(
+    'GET /patients/:id/appointments/history',
+    `/patients/${chartId}/appointments/history?page=1`,
+  );
   // A-03-08: the merge preview of two of the clinic's charts (a read; its rows via recordRead).
   const second = await request(world, 'POST', '/patients', world.owner, {
     id: '00000000-0000-4000-8000-0000000000c2',

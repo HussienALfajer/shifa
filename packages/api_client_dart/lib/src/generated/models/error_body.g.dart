@@ -145,6 +145,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.shiftFull: 'shift_full',
   ErrorCode.overbookLimit: 'overbook_limit',
   ErrorCode.appointmentIdTaken: 'appointment_id_taken',
+  ErrorCode.appointmentCancelled: 'appointment_cancelled',
+  ErrorCode.appointmentPast: 'appointment_past',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

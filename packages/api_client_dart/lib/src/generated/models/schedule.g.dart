@@ -27,12 +27,14 @@ Schedule _$ScheduleFromJson(Map<String, dynamic> json) => Schedule(
   updatedAt: json['updatedAt'] == null
       ? null
       : DateTime.parse(json['updatedAt'] as String),
+  movedToNeedsMoving: (json['movedToNeedsMoving'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$ScheduleToJson(Schedule instance) => <String, dynamic>{
   'branchId': instance.branchId,
   'current': instance.current,
   'memberId': instance.memberId,
+  'movedToNeedsMoving': ?instance.movedToNeedsMoving,
   'otherBranches': instance.otherBranches,
   'overbookLimit': instance.overbookLimit,
   'pending': instance.pending,

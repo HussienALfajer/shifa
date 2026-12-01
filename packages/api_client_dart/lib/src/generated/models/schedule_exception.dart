@@ -14,6 +14,7 @@ part 'schedule_exception.g.dart';
 @JsonSerializable()
 class ScheduleException {
   const ScheduleException({
+    required this.affectedCount,
     required this.branchId,
     required this.capacity,
     required this.createdAt,
@@ -33,11 +34,14 @@ class ScheduleException {
     required this.stepMinutes,
     required this.to,
     required this.updatedAt,
+    this.movedToNeedsMoving,
+    this.returnedFromNeedsMoving,
   });
 
   factory ScheduleException.fromJson(Map<String, Object?> json) =>
       _$ScheduleExceptionFromJson(json);
 
+  final int affectedCount;
   @JsonKey(includeIfNull: true)
   final String? branchId;
   @JsonKey(includeIfNull: true)
@@ -57,12 +61,16 @@ class ScheduleException {
   final String? memberId;
   @JsonKey(includeIfNull: true)
   final ShiftMode? mode;
+  @JsonKey(includeIfNull: false)
+  final int? movedToNeedsMoving;
   @JsonKey(includeIfNull: true)
   final ExceptionReasonKey? reasonKey;
   @JsonKey(includeIfNull: true)
   final String? reasonText;
   @JsonKey(includeIfNull: true)
   final DateTime? removedAt;
+  @JsonKey(includeIfNull: false)
+  final int? returnedFromNeedsMoving;
   @JsonKey(includeIfNull: true)
   final WallTime? startTime;
   @JsonKey(includeIfNull: true)

@@ -10,13 +10,14 @@ import type {
   ScheduleDoctorList,
   SetScheduleRequest,
 } from '@shifa/contracts';
-import { minutesOf, timeOf } from '@shifa/contracts';
+import { minutesOf, NEEDS_MOVING_RULES, type SchedulePreview, timeOf } from '@shifa/contracts';
 import { branch, schedule, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { added, BOOKINGS_PORT, type BookingsPort, dryRun } from './bookings-port.ts';
 import type { ScheduleReach } from './schedule-access.ts';
 import {
   activeSchedule,
@@ -39,7 +40,7 @@ import {
 } from './schedule-store.ts';
 import { assertFresh, auditSetup, nextStamp } from './setup-store.ts';
 import { assertWeeksFree, checkedWeek } from './week-check.ts';
-import { addDays, todayIn } from './zone.ts';
+import { addDays, todayIn, wallClockOf } from './zone.ts';
 
 const DEFAULTS = { stepMinutes: 15, overbookLimit: 2 } as const;
 
@@ -48,6 +49,7 @@ export class SchedulesService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
   ) {}
 
   list(scope: RequestScope, branchId: string): Promise<ScheduleDoctorList> {
@@ -108,6 +110,50 @@ export class SchedulesService {
     requestId: string,
   ): Promise<Schedule> {
     return this.tenants.run(scope, async (tx) => {
+      const moving = { branchId: input.branchId, memberId };
+      const before = await this.bookings.needsMoving(tx, moving);
+      const saved = await this.#save(tx, scope, reach, memberId, input, requestId);
+      const after = await this.bookings.needsMoving(tx, moving);
+      return { ...saved, movedToNeedsMoving: added(before, after).length };
+    });
+  }
+
+  /**
+   * What a save would send to «مواعيد تحتاج نقلاً» (A-04-05, improvement 27): the save's own
+   * checks and writes in a savepoint rolled back; the first dates of the moved bookings.
+   */
+  preview(
+    scope: RequestScope,
+    reach: ScheduleReach,
+    memberId: string,
+    input: SetScheduleRequest,
+  ): Promise<SchedulePreview> {
+    return this.tenants.run(scope, async (tx) => {
+      const moving = { branchId: input.branchId, memberId };
+      const before = await this.bookings.needsMoving(tx, moving);
+      const after = await dryRun(tx, async (sp) => {
+        await this.#save(sp, scope, reach, memberId, input, 'preview');
+        return this.bookings.needsMoving(sp, moving);
+      });
+      const zone = (await this.#branch(tx, input.branchId)).timeZone;
+      const moved = added(before, after);
+      const dates = [...new Set(moved.map((b) => wallClockOf(b.start, zone).date))].sort();
+      return {
+        affectedCount: moved.length,
+        firstDates: dates.slice(0, NEEDS_MOVING_RULES.firstDatesMax),
+      };
+    });
+  }
+
+  async #save(
+    tx: Tx,
+    scope: RequestScope,
+    reach: ScheduleReach,
+    memberId: string,
+    input: SetScheduleRequest,
+    requestId: string,
+  ): Promise<Schedule> {
+    {
       await lockDoctor(tx, scope.tenantId, memberId);
       const home = await this.#branch(tx, input.branchId);
       await this.#doctor(tx, scope, reach, memberId, input.branchId);
@@ -176,7 +222,7 @@ export class SchedulesService {
           : { overbookLimit: input.overbookLimit }),
       });
       return this.#view(tx, home, memberId, saved);
-    });
+    }
   }
 
   cancelPending(

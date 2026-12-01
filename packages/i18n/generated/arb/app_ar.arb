@@ -5883,9 +5883,17 @@
   "@errorsAnnouncementLink": {
     "description": "errors.announcement_link"
   },
+  "errorsAppointmentCancelled": "أُلغي هذا الموعد.",
+  "@errorsAppointmentCancelled": {
+    "description": "errors.appointment_cancelled"
+  },
   "errorsAppointmentIdTaken": "تعذّر حفظ الموعد. أعد فتح النموذج ثم احفظ مجددًا.",
   "@errorsAppointmentIdTaken": {
     "description": "errors.appointment_id_taken"
+  },
+  "errorsAppointmentPast": "مضى وقت هذا الموعد، ولا يمكن إلا إلغاؤه.",
+  "@errorsAppointmentPast": {
+    "description": "errors.appointment_past"
   },
   "errorsBadRequest": "تعذّر تنفيذ الطلب. تحقّق من البيانات وحاول مرة أخرى.",
   "@errorsBadRequest": {

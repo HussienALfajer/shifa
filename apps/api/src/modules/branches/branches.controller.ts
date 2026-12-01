@@ -10,18 +10,24 @@ import {
   branchesCreate,
   branchesList,
   branchesRestore,
+  branchesTimeZonePreview,
   branchesUpdate,
   type RequestBody,
   type RequestParams,
+  type TimeZonePreview,
 } from '@shifa/contracts';
 import { CurrentScope, type RequestScope, RequirePermission } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
 import { BranchesService } from './branches.service.ts';
+import { ZonePreviewService } from './zone-preview.service.ts';
 
 @Controller('branches')
 export class BranchesController {
-  constructor(@Inject(BranchesService) private readonly branches: BranchesService) {}
+  constructor(
+    @Inject(BranchesService) private readonly branches: BranchesService,
+    @Inject(ZonePreviewService) private readonly zones: ZonePreviewService,
+  ) {}
 
   @RequirePermission('branches.manage')
   @Contract(branchesList)
@@ -51,6 +57,19 @@ export class BranchesController {
     @ClientRequest() request: RequestMeta,
   ): Promise<Branch> {
     return this.branches.update(scope, params.id, body, request.requestId);
+  }
+
+  /** A-04-05 (criterion 22): what a zone change would do to the branch's bookings. */
+  @RequirePermission('branches.manage')
+  @Contract(branchesTimeZonePreview)
+  @HttpCode(200)
+  @Post(':id/time-zone-preview')
+  timeZonePreview(
+    @Param() params: RequestParams<typeof branchesTimeZonePreview>,
+    @Body() body: RequestBody<typeof branchesTimeZonePreview>,
+    @CurrentScope() scope: RequestScope,
+  ): Promise<TimeZonePreview> {
+    return this.zones.preview(scope, params.id, body.timeZone);
   }
 
   @RequirePermission('branches.manage')

@@ -140,6 +140,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'read: the chart read log names the super admin of a support session’s opening (A-03 criterion 19)',
     appointment:
       'a merge moves the other chart’s appointments to the kept chart (A-03 criterion 8, A-04-04)',
+    appointmentEvent:
+      'a merge writes a `moved_chart` line in each moved appointment’s history (A-04-05)',
   },
   appointments: {
     membership:
@@ -163,6 +165,8 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   patients: {
     appointment:
       'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',
+    appointmentEvent:
+      'the merge step writes a `moved_chart` history line on each moved appointment (A-04-05)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

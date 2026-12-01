@@ -5,6 +5,7 @@
 // caller reaches another doctor's calendar: 404 (OD-155).
 import { randomUUID } from 'node:crypto';
 import {
+  appointment,
   branch,
   membership,
   roleAssignment,
@@ -14,9 +15,10 @@ import {
   user,
 } from '@shifa/db';
 import { fixtureId, superuserDb, syntheticPhones, workerDatabaseName } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import type { Sample } from './route-matrix.expected.ts';
 
-const phones = syntheticPhones(2026_12_04, 300);
+const phones = syntheticPhones(2026_12_04, 600);
 let phoneIndex = 0;
 function nextPhone(): string {
   const phone = phones[phoneIndex];
@@ -100,7 +102,113 @@ const readDoctor = (ctx: Parameters<Sample>[0]): Promise<BookingDoctor> => {
   return shared;
 };
 
+/**
+ * A fresh booked appointment (A-04-05) of a fresh booking doctor at 2099-01-05 10:00 Damascus,
+ * written as the superuser; a caller that is a doctor is not its doctor (404).
+ */
+async function appointmentFor(ctx: Parameters<Sample>[0]) {
+  const db = superuserDb(workerDatabaseName());
+  const d = await ctx.bookingDoctor();
+  const type = await ctx.appointmentType();
+  const chart = await ctx.chart();
+  const [b] = await db
+    .select({ tenantId: branch.tenantId })
+    .from(branch)
+    .where(eq(branch.id, d.branchId));
+  if (!b) throw new Error('booking branch not found');
+  const actor = fixtureId('matrix booking owner');
+  const [row] = await db
+    .insert(appointment)
+    .values({
+      tenantId: b.tenantId,
+      id: randomUUID(),
+      patientId: chart.id,
+      memberId: d.memberId,
+      branchId: d.branchId,
+      typeId: type.id,
+      startsAt: new Date('2099-01-05T07:00:00.000Z'),
+      endsAt: new Date('2099-01-05T07:20:00.000Z'),
+      bufferUntil: new Date('2099-01-05T07:25:00.000Z'),
+      source: 'phone',
+      createHash: 'm'.repeat(64),
+      createdBy: actor,
+      updatedBy: actor,
+    })
+    .returning({ id: appointment.id, updatedAt: appointment.updatedAt });
+  if (!row) throw new Error('appointment not written');
+  return { id: row.id, updatedAt: row.updatedAt.toISOString(), doctor: d, typeId: type.id };
+}
+
 export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
+  // A-04-05 part 2: «مواعيد تحتاج نقلاً» of the booking branch, the previews of the setup
+  'GET /scheduling/needs-moving': async (ctx) => ({
+    url: `/scheduling/needs-moving?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'GET /scheduling/needs-moving/count': async (ctx) => ({
+    url: `/scheduling/needs-moving/count?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /scheduling/appointment-types/:id/preview': async (ctx) => ({
+    url: `/scheduling/appointment-types/${(await ctx.appointmentType()).id}/preview`,
+    body: { doctorIds: null, roomIds: [] },
+  }),
+  'GET /scheduling/rooms/:id/archive-preview': async (ctx) => ({
+    url: `/scheduling/rooms/${(await ctx.room()).id}/archive-preview`,
+  }),
+  // A-04-05 part 3: the calendar of the booking branch and a chart's appointments
+  'GET /scheduling/calendar/day': async (ctx) => ({
+    url: `/scheduling/calendar/day?branchId=${(await readDoctor(ctx)).branchId}&date=2099-01-05`,
+  }),
+  'GET /scheduling/calendar/week': async (ctx) => {
+    const d = await readDoctor(ctx);
+    return {
+      url: `/scheduling/calendar/week?branchId=${d.branchId}&doctorId=${d.memberId}&from=2099-01-03`,
+    };
+  },
+  'GET /scheduling/calendar/month': async (ctx) => ({
+    url: `/scheduling/calendar/month?branchId=${(await readDoctor(ctx)).branchId}&month=2099-01`,
+  }),
+  'GET /patients/:id/appointments': async (ctx) => ({
+    url: `/patients/${(await ctx.chart()).id}/appointments`,
+  }),
+  'GET /patients/:id/appointments/history': async (ctx) => ({
+    url: `/patients/${(await ctx.chart()).id}/appointments/history?page=1`,
+  }),
+  'POST /branches/:id/time-zone-preview': async (ctx) => ({
+    url: `/branches/${await ctx.branchId()}/time-zone-preview`,
+    body: { timeZone: 'Europe/Berlin' },
+  }),
+  'GET /appointments/:id': async (ctx) => ({
+    url: `/appointments/${(await appointmentFor(ctx)).id}`,
+  }),
+  'POST /appointments/:id/confirm': async (ctx) => {
+    const a = await appointmentFor(ctx);
+    return {
+      url: `/appointments/${a.id}/confirm`,
+      body: { channel: 'phone', expectedUpdatedAt: a.updatedAt },
+    };
+  },
+  'POST /appointments/:id/cancel': async (ctx) => {
+    const a = await appointmentFor(ctx);
+    return {
+      url: `/appointments/${a.id}/cancel`,
+      body: { reason: 'clinic', expectedUpdatedAt: a.updatedAt },
+    };
+  },
+  'POST /appointments/:id/reschedule': async (ctx) => {
+    const a = await appointmentFor(ctx);
+    return {
+      url: `/appointments/${a.id}/reschedule`,
+      body: {
+        doctorId: a.doctor.memberId,
+        typeId: a.typeId,
+        start: '2099-01-05T08:00:00.000Z',
+        queue: null,
+        roomId: null,
+        overbook: false,
+        expectedUpdatedAt: a.updatedAt,
+      },
+    };
+  },
   'GET /scheduling/free-time': async (ctx) => {
     const d = await readDoctor(ctx);
     const type = await ctx.appointmentType();

@@ -120,6 +120,9 @@ export const ErrorCode = z
     'shift_full',
     'overbook_limit',
     'appointment_id_taken',
+    // the appointment's lifecycle (A-04-05)
+    'appointment_cancelled',
+    'appointment_past',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -382,6 +385,8 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   shift_full: 'This shift has no number left',
   overbook_limit: 'The doctor’s extra bookings for this shift are used up',
   appointment_id_taken: 'This appointment id holds another booking',
+  appointment_cancelled: 'This appointment is cancelled',
+  appointment_past: 'This appointment’s time has passed; it can only be cancelled',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

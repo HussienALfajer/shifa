@@ -60,6 +60,8 @@ describe('the A-01 catalogue and grants', () => {
       ['schedules.manage_own', false],
       // A-04-04: «حجز إضافي», sensitive (owner and doctor by default, switchable per member)
       ['appointments.overbook', true],
+      // A-04-05: reading appointments (every clinic role; a doctor their own)
+      ['appointments.view', false],
     ]);
   });
 
@@ -67,6 +69,7 @@ describe('the A-01 catalogue and grants', () => {
     expect([...PRODUCTION_GRANTS.owner].sort()).toEqual([
       'appointments.manage',
       'appointments.overbook',
+      'appointments.view',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
@@ -87,7 +90,8 @@ describe('the A-01 catalogue and grants', () => {
     // all but the accountant book (appointments.manage). A-04-03: a doctor sets their own hours,
     // the receptionist every doctor's.
     const clinical = ['clinical.notes.view', 'clinic.capabilities.view'];
-    const charts = ['patients.view', 'patients.manage', 'appointments.manage'];
+    // A-04-05: every clinic role reads appointments (appointments.view).
+    const charts = ['patients.view', 'patients.manage', 'appointments.view', 'appointments.manage'];
     // A-04-04: the owner and the doctor overbook by default (sensitive, switchable).
     expect(PRODUCTION_GRANTS.doctor).toEqual([
       ...clinical,
@@ -102,7 +106,11 @@ describe('the A-01 catalogue and grants', () => {
       ...charts,
       'schedules.manage',
     ]);
-    expect(PRODUCTION_GRANTS.accountant).toEqual(['clinic.capabilities.view', 'patients.view']);
+    expect(PRODUCTION_GRANTS.accountant).toEqual([
+      'clinic.capabilities.view',
+      'patients.view',
+      'appointments.view',
+    ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });
 

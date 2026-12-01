@@ -43,6 +43,8 @@ const sessionOf = async (cookie: string) =>
 describe('`permissions[]` in the session', () => {
   it('lists each role’s effective keys, sorted', async () => {
     expect((await sessionOf(accountant.cookie)).permissions).toEqual([
+      // A-04-05: the accountant reads appointments.
+      'appointments.view',
       'clinic.capabilities.view',
       'patients.view',
     ]);

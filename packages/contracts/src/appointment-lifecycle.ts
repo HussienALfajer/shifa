@@ -1,0 +1,165 @@
+// An appointment's lifecycle (spec A-04 criteria 15, 17, 34, 35; slice A-04-05 part 1; screen
+// contract rows of `A04Detail` and «نقل» of `A04Book`): the detail with its history and what the
+// member may do, and the three changes, confirm (with its channel), cancel (with one of four reason
+// keys, no free text) and reschedule (the same id; a queue move takes the next number of its new
+// occurrence). Every change sends the `updatedAt` it read: after someone else's change it answers
+// 409 `stale` naming who and when. A cancelled appointment answers 409 `appointment_cancelled`; a
+// booked or confirmed one whose time has passed may only be cancelled (409 `appointment_past`).
+import { z } from 'zod';
+import { AppointmentCard, AppointmentPatient, QueueChoice } from './appointments.ts';
+import { defineContract } from './define.ts';
+import { ErrorEnvelope } from './errors.ts';
+import { Sex } from './patient-card.ts';
+
+const Stamp = z.iso.datetime();
+
+/** How a confirmation was given (criterion 35): a call, WhatsApp, or at the desk. */
+export const ConfirmChannel = z
+  .enum(['phone', 'whatsapp', 'in_person'])
+  .meta({ id: 'ConfirmChannel' });
+export type ConfirmChannel = z.infer<typeof ConfirmChannel>;
+
+/** «طلب المريض», «العيادة», «إجازة الطبيب», «أخرى» (criteria 15, 34). */
+export const CancelReason = z
+  .enum(['patient_request', 'clinic', 'doctor_leave', 'other'])
+  .meta({ id: 'CancelReason' });
+export type CancelReason = z.infer<typeof CancelReason>;
+
+/** A line of «سجل الموعد». `moved_chart`: the chart was merged into another (A-03-08). */
+export const AppointmentAction = z
+  .enum(['created', 'overbooked', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart'])
+  .meta({ id: 'AppointmentAction' });
+export type AppointmentAction = z.infer<typeof AppointmentAction>;
+
+/**
+ * One change, newest first in the detail. `actorName`: the member's name as the clinic typed it
+ * (null when not a member: support, removed). `from`: the previous start of a reschedule;
+ * `fromQueueNumber` and `queueNumber`: a queue booking's numbers before and after (spec gap 12);
+ * `reason` a cancellation's key; `channel` a confirmation's.
+ */
+export const AppointmentHistoryEntry = z
+  .object({
+    at: Stamp,
+    actorName: z.string().nullable(),
+    action: AppointmentAction,
+    from: Stamp.nullable(),
+    fromQueueNumber: z.int().min(1).nullable(),
+    queueNumber: z.int().min(1).nullable(),
+    reason: CancelReason.nullable(),
+    channel: ConfirmChannel.nullable(),
+  })
+  .meta({ id: 'AppointmentHistoryEntry' });
+export type AppointmentHistoryEntry = z.infer<typeof AppointmentHistoryEntry>;
+
+/** Which changes this member may make now (role, status, time, a support session's reading). */
+export const AppointmentAllowed = z
+  .object({ confirm: z.boolean(), reschedule: z.boolean(), cancel: z.boolean() })
+  .meta({ id: 'AppointmentAllowed' });
+export type AppointmentAllowed = z.infer<typeof AppointmentAllowed>;
+
+/** The chart as the detail names it: the line under the name, and the phone for a call. */
+export const AppointmentDetailPatient = AppointmentPatient.extend({
+  sex: Sex,
+  birthDate: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
+  /** Only for a member who manages the appointment (null for readers). */
+  contactPhone: z.string().nullable(),
+}).meta({ id: 'AppointmentDetailPatient' });
+
+/**
+ * An appointment opened (the `A04Detail` drawer); also the answer of every change. `note` is the
+ * booking's administrative note; `clinicPhone` the branch's phone for the WhatsApp message built on
+ * the client (criterion 35), null when the branch has none.
+ */
+export const AppointmentDetail = AppointmentCard.extend({
+  patient: AppointmentDetailPatient,
+  note: z.string().nullable(),
+  cancelReason: CancelReason.nullable(),
+  cancelledByName: z.string().nullable(),
+  cancelledAt: Stamp.nullable(),
+  history: z.array(AppointmentHistoryEntry),
+  allowed: AppointmentAllowed,
+  clinicPhone: z.string().nullable(),
+}).meta({ id: 'AppointmentDetail' });
+export type AppointmentDetail = z.infer<typeof AppointmentDetail>;
+
+export const ConfirmAppointmentRequest = z
+  .strictObject({ channel: ConfirmChannel, expectedUpdatedAt: Stamp })
+  .meta({ id: 'ConfirmAppointmentRequest' });
+export type ConfirmAppointmentRequest = z.infer<typeof ConfirmAppointmentRequest>;
+
+/** A reason key only: no free text (criterion 34). */
+export const CancelAppointmentRequest = z
+  .strictObject({ reason: CancelReason, expectedUpdatedAt: Stamp })
+  .meta({ id: 'CancelAppointmentRequest' });
+export type CancelAppointmentRequest = z.infer<typeof CancelAppointmentRequest>;
+
+/**
+ * «نقل»: the same appointment to `start` (a slot) or `queue` (the next number of that occurrence)
+ * with `doctorId` and `typeId`, in its branch. `roomId` null: the first free room of the type.
+ * `overbook`: as for a booking (`appointments.overbook`).
+ */
+export const RescheduleAppointmentRequest = z
+  .object({
+    doctorId: z.uuid(),
+    typeId: z.uuid(),
+    start: Stamp.nullable(),
+    queue: QueueChoice.nullable(),
+    roomId: z.uuid().nullable(),
+    overbook: z.boolean(),
+    expectedUpdatedAt: Stamp,
+  })
+  .superRefine((value, ctx) => {
+    if ((value.start === null) === (value.queue === null)) {
+      ctx.addIssue({ code: 'custom', path: ['start'] });
+    }
+  })
+  .meta({ id: 'RescheduleAppointmentRequest' });
+export type RescheduleAppointmentRequest = z.infer<typeof RescheduleAppointmentRequest>;
+
+export const AppointmentIdParams = z.object({ id: z.uuid() }).meta({ id: 'AppointmentIdParams' });
+
+// ---------------------------------------------------------------------------------------------
+// Routes. The detail: `appointments.view` (a doctor: their own, another doctor's answers 404,
+// OD-155). The changes: `appointments.manage` in the appointment's branch (403 `branch_not_held`
+// in another), a doctor their own calendar only.
+
+export const appointmentsDetail = defineContract({
+  operationId: 'appointmentsDetail',
+  method: 'GET',
+  path: '/appointments/:id',
+  summary: 'An appointment with its history and what this member may do',
+  request: { params: AppointmentIdParams },
+  responses: { 200: AppointmentDetail, 404: ErrorEnvelope },
+});
+
+export const appointmentsConfirm = defineContract({
+  operationId: 'appointmentsConfirm',
+  method: 'POST',
+  path: '/appointments/:id/confirm',
+  summary: 'Confirm an appointment with the channel the patient confirmed on',
+  // 409 `stale`, `appointment_cancelled`, `appointment_past`, `conflict` (already confirmed).
+  request: { params: AppointmentIdParams, body: ConfirmAppointmentRequest },
+  responses: { 200: AppointmentDetail, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const appointmentsCancel = defineContract({
+  operationId: 'appointmentsCancel',
+  method: 'POST',
+  path: '/appointments/:id/cancel',
+  summary: 'Cancel an appointment with a reason; its time (or queue place) is free at once',
+  // 409 `stale`, `appointment_cancelled`.
+  request: { params: AppointmentIdParams, body: CancelAppointmentRequest },
+  responses: { 200: AppointmentDetail, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const appointmentsReschedule = defineContract({
+  operationId: 'appointmentsReschedule',
+  method: 'POST',
+  path: '/appointments/:id/reschedule',
+  summary: 'Move an appointment (same id) to another time, queue shift, doctor or type',
+  // As a booking: 409 `slot_taken`, `outside_hours`, `shift_full`, `overbook_limit`; 400 `past`,
+  // `not_offered`, `room_not_of_type`; and 409 `stale`, `appointment_cancelled`,
+  // `appointment_past`.
+  request: { params: AppointmentIdParams, body: RescheduleAppointmentRequest },
+  responses: { 200: AppointmentDetail, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});

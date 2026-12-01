@@ -75,6 +75,12 @@ export const Room = z
     order: z.int().min(0),
     /** The active appointment types that use this room, by name (improvement 35). */
     typeNames: z.array(z.string()),
+    /** Active bookings today in the branch's zone (improvement 35; A-04-05). */
+    todayCount: z.int().min(0),
+    /** Active future bookings, which a rename keeps (gap 35; A-04-05). */
+    futureCount: z.int().min(0),
+    /** On an archive's answer: the bookings it sent to «مواعيد تحتاج نقلاً» (A-04-05). */
+    movedToNeedsMoving: z.int().min(0).optional(),
     archivedAt: Stamp.nullable(),
     updatedAt: Stamp,
   })
@@ -141,6 +147,11 @@ export const AppointmentType = z
     roomIds: z.array(z.uuid()),
     roomNames: z.array(z.string()),
     roomBranchIds: z.array(z.uuid()),
+    /** Bookings of the type not cancelled, the last start before now (improvement 33; A-04-05). */
+    usedCount: z.int().min(0),
+    lastUsedAt: Stamp.nullable(),
+    /** Future bookings, which keep their duration on an edit (gap 30; A-04-05). */
+    futureCount: z.int().min(0),
     archivedAt: Stamp.nullable(),
     updatedAt: Stamp,
   })

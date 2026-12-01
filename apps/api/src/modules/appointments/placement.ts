@@ -1,0 +1,186 @@
+// Where a booking or a reschedule lands (spec A-04 criteria 8–14, 26, 31; OD-161; slices A-04-04,
+// A-04-05): one path for both, so a moved appointment meets every check a new one does. A slot:
+// not past (400 `past`), on a slot shift's step with its buffer inside the shift (409
+// `outside_hours`), the room sent (400 `room_not_of_type`) or the first free one of the type; the
+// exclusion constraints decide a double booking (409 `slot_taken`). A queue number: the
+// occurrence's counter row taken first (it serialises the occurrence's bookings), then the place
+// counted among the active, not overbooked bookings there (OD-161: a cancelled one frees its
+// place, never its number; 409 `shift_full`). An overbook (`appointments.overbook`) is placed
+// normally when it can (a savepoint); only a conflict or a full shift makes it overbooked, within
+// the doctor's cap for the occurrence under the doctor's lock (409 `overbook_limit`). A moved
+// appointment (`moving`) does not count against itself: its own range, place and overbooking.
+import { NotFoundException } from '@nestjs/common';
+import { timeOf } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import {
+  type BookingType,
+  bookingBranch,
+  lockDoctor,
+  overbookLimitOf,
+  type ResolvedShift,
+  shiftsOf,
+  wallClockOf,
+} from '../scheduling/index.ts';
+import {
+  type AppointmentRow,
+  activeInQueue,
+  overbookedIn,
+  roomBusy,
+  takeNumber,
+} from './appointment-store.ts';
+import { isDoubleBooking } from './db-errors.ts';
+import { expectedAt, slotShiftAt } from './free-time.ts';
+
+const MINUTE = 60_000;
+
+export const invalid = (path: string, reason?: 'past' | 'not_offered' | 'room_not_of_type') =>
+  new RequestValidationError([{ path, code: 'custom', ...(reason ? { reason } : {}) }]);
+
+/** What a placement needs to know. */
+export interface Place {
+  tx: Tx;
+  tenantId: string;
+  now: Date;
+  doctorId: string;
+  branchId: string;
+  type: BookingType;
+  /** The type lists rooms (maybe none usable in this branch: then no room is free). */
+  needsRoom: boolean;
+  roomId: string | null;
+  overbook: boolean;
+  /** The appointment being moved, or null for a new booking. */
+  moving: string | null;
+}
+
+/** The time fields of a placed appointment. */
+export interface Placed {
+  roomId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  bufferUntil: Date;
+  overbooked: boolean;
+  queueDate: string | null;
+  queueShiftStart: number | null;
+  queueNumber: number | null;
+  queueExpectedAt: Date | null;
+}
+
+/** Writes the placed appointment (an insert, or the moved row's update) in `tx`. */
+export type Write = (tx: Tx, placed: Placed) => Promise<AppointmentRow>;
+
+/** The doctor's shifts in the branch on the date `date(zone)`. */
+async function shiftsOn(p: Place, date: (zone: string) => string): Promise<ResolvedShift[]> {
+  const branch = await bookingBranch(p.tx, p.branchId);
+  if (!branch) throw new NotFoundException();
+  return shiftsOf(p.tx, p.doctorId, p.branchId, branch.timeZone, [date(branch.timeZone)]);
+}
+
+/** 409 `overbook_limit` when the doctor's overbookings in the occurrence reached the cap. */
+async function withinCap(p: Place, shift: ResolvedShift, lock = true): Promise<void> {
+  if (lock) await lockDoctor(p.tx, p.tenantId, p.doctorId);
+  const limit = await overbookLimitOf(p.tx, p.doctorId, p.branchId);
+  const used = await overbookedIn(p.tx, p.doctorId, p.branchId, shift, p.moving);
+  if (used >= limit) throw new ApiError(409, 'overbook_limit');
+}
+
+const NO_QUEUE = {
+  queueDate: null,
+  queueShiftStart: null,
+  queueNumber: null,
+  queueExpectedAt: null,
+} as const;
+
+export async function placeSlot(p: Place, start: Date, write: Write): Promise<AppointmentRow> {
+  const { tx, type } = p;
+  if (start.getTime() <= p.now.getTime()) throw invalid('body.start', 'past');
+  const shifts = await shiftsOn(p, (zone) => wallClockOf(start, zone).date);
+  const shift = slotShiftAt(shifts, start, type.durationMinutes, type.bufferMinutes);
+  if (!shift) throw new ApiError(409, 'outside_hours');
+  const endsAt = new Date(start.getTime() + type.durationMinutes * MINUTE);
+  const bufferUntil = new Date(endsAt.getTime() + type.bufferMinutes * MINUTE);
+  const placed = (roomId: string | null, overbooked: boolean): Placed => ({
+    roomId,
+    startsAt: start,
+    endsAt,
+    bufferUntil,
+    overbooked,
+    ...NO_QUEUE,
+  });
+  let roomId = p.roomId;
+  if (roomId !== null && !type.roomIds.includes(roomId)) {
+    throw invalid('body.roomId', 'room_not_of_type');
+  }
+  if (roomId === null && type.roomIds.length > 0) {
+    const busy = await roomBusy(tx, type.roomIds, start, bufferUntil, p.moving);
+    roomId = type.roomIds.find((id) => (busy.get(id) ?? []).length === 0) ?? null;
+  }
+  // A type listing rooms none of which is usable here has no free room (as free time shows).
+  const roomFound = roomId !== null || !p.needsRoom;
+  // No usable room at all: not even an overbook can place it.
+  if (p.needsRoom && type.roomIds.length === 0) throw new ApiError(409, 'slot_taken');
+  if (!p.overbook) {
+    if (!roomFound) throw new ApiError(409, 'slot_taken');
+    return write(tx, placed(roomId, false));
+  }
+  // An overbook is placed normally when it can (a savepoint keeps the transaction usable).
+  if (roomFound) {
+    try {
+      // The savepoint runs on the same connection and transaction (as inTenantContext of @shifa/db).
+      return await tx.transaction((sp) => write(sp as unknown as Tx, placed(roomId, false)));
+    } catch (err) {
+      if (!isDoubleBooking(err)) throw err;
+    }
+  }
+  await withinCap(p, shift);
+  return write(tx, placed(roomId ?? type.roomIds[0] ?? null, true));
+}
+
+export async function placeQueue(
+  p: Place,
+  choice: { date: string; shiftId: string },
+  write: Write,
+): Promise<AppointmentRow> {
+  const { tx } = p;
+  if (p.roomId !== null) throw invalid('body.roomId');
+  const shifts = await shiftsOn(p, () => choice.date);
+  const shift = shifts.find((s) => s.mode === 'queue' && timeOf(s.startMinute) === choice.shiftId);
+  if (!shift) throw new ApiError(409, 'outside_hours');
+  if (shift.end.getTime() <= p.now.getTime()) throw invalid('body.queue', 'past');
+  // An overbook holds the doctor's lock before the counter, as every overbook does.
+  if (p.overbook) await lockDoctor(tx, p.tenantId, p.doctorId);
+  const capacity = shift.capacity ?? 0;
+  const number = await takeNumber(
+    tx,
+    p.tenantId,
+    p.doctorId,
+    p.branchId,
+    shift.date,
+    shift.startMinute,
+  );
+  // The counter row is held now: the count sees every booking of the occurrence that committed.
+  const active = await activeInQueue(
+    tx,
+    p.doctorId,
+    p.branchId,
+    shift.date,
+    shift.startMinute,
+    p.moving,
+  );
+  const overbooked = active >= capacity;
+  if (overbooked && !p.overbook) throw new ApiError(409, 'shift_full');
+  if (overbooked) await withinCap(p, shift, false);
+  return write(tx, {
+    roomId: null,
+    startsAt: shift.start,
+    endsAt: shift.end,
+    bufferUntil: shift.end,
+    overbooked,
+    queueDate: shift.date,
+    queueShiftStart: shift.startMinute,
+    queueNumber: number,
+    // The expected time of its place in the queue (the active bookings before it).
+    queueExpectedAt: expectedAt(shift, capacity, active + 1),
+  });
+}

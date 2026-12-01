@@ -53,6 +53,39 @@ export async function assertOverbook(
   if ((await memberOfUser(tx, userId)) !== doctorId) throw new ApiError(403, 'forbidden');
 }
 
+/**
+ * Whose appointments a member reads (A-04-05; `appointments.view`): `own` when only the doctor role
+ * grants it anywhere in the clinic (OD-155), else every doctor's in every branch (a branch-scoped
+ * member reads other branches' read-only, criterion 38). 403 `forbidden` without it.
+ */
+export function viewReach(permissions: PermissionCheck, principal: Principal): BookingReach {
+  const roles = permissions.rolesGrantingInClinic(principal, 'appointments.view');
+  if (roles.length === 0) throw new ApiError(403, 'forbidden');
+  return roles.every((role) => role === 'doctor') ? 'own' : 'all';
+}
+
+/** The member's role names anywhere in the active clinic. */
+export function clinicRoles(principal: Principal): string[] {
+  return principal.roles
+    .filter((r) => r.role !== 'platform_admin' && r.tenantId === principal.tenantId)
+    .map((r) => r.role);
+}
+
+/** The member's booking reach in `branchId`, or null where they may not change appointments. */
+export function manageReachOrNull(
+  permissions: PermissionCheck,
+  principal: Principal,
+  branchId: string,
+): BookingReach | null {
+  if (principal.support) return null;
+  try {
+    return bookingReach(permissions, principal, branchId);
+  } catch (err) {
+    if (err instanceof ApiError) return null;
+    throw err;
+  }
+}
+
 /** The member's role names in `branchId` ("my patients only" reads them, A-03-07). */
 export function rolesIn(principal: Principal, branchId: string): string[] {
   return principal.roles

@@ -33,7 +33,18 @@ import { branch, membership } from './tenancy.ts';
 
 export const APPOINTMENT_STATUSES = ['booked', 'confirmed', 'cancelled'] as const;
 export const APPOINTMENT_SOURCES = ['phone', 'in_person'] as const;
-export const APPOINTMENT_EVENT_KINDS = ['created'] as const;
+export const APPOINTMENT_EVENT_KINDS = [
+  'created',
+  // A-04-05: the lifecycle and an A-03 merge moving the appointment to the kept chart
+  'rescheduled',
+  'confirmed',
+  'cancelled',
+  'moved_chart',
+] as const;
+/** A-04-05 (criteria 15, 34): «طلب المريض», «العيادة», «إجازة الطبيب», «أخرى». */
+export const CANCEL_REASONS = ['patient_request', 'clinic', 'doctor_leave', 'other'] as const;
+/** A-04-05 (criterion 35): how a confirmation was given. */
+export const CONFIRM_CHANNELS = ['phone', 'whatsapp', 'in_person'] as const;
 
 const keys = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
 const tenantId = () =>
@@ -72,6 +83,13 @@ export const appointment = pgTable(
     queueNumber: integer('queue_number'),
     /** The number's expected time when it was given (criterion 9). */
     queueExpectedAt: at('queue_expected_at'),
+    /** A-04-05: a cancellation's reason key, set exactly when cancelled; who and when. */
+    cancelReason: text('cancel_reason').$type<(typeof CANCEL_REASONS)[number]>(),
+    /** A user id (audit actor; no foreign key). */
+    cancelledBy: uuid('cancelled_by'),
+    cancelledAt: at('cancelled_at'),
+    /** A-04-05: the channel of the confirmation, set when confirmed. */
+    confirmedChannel: text('confirmed_channel').$type<(typeof CONFIRM_CHANNELS)[number]>(),
     /** sha256 of the create request (a replay with another body is refused). */
     createHash: text('create_hash').notNull(),
     /** User ids (audit actors; no foreign key). */
@@ -129,6 +147,26 @@ export const appointment = pgTable(
           and ${t.queueNumber} >= 1 and ${t.queueExpectedAt} is not null and ${t.roomId} is null)`,
     ),
     check('appointment_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
+    // A-04-05: the lifecycle's columns.
+    check(
+      'appointment_cancel_check',
+      sql`(${t.status} = 'cancelled') = (${t.cancelReason} is not null
+          and ${t.cancelledBy} is not null and ${t.cancelledAt} is not null)
+        and (${t.cancelReason} is null or ${t.cancelReason} in (${sql.raw(keys(CANCEL_REASONS))}))`,
+    ),
+    check(
+      'appointment_confirmed_channel_check',
+      sql`(${t.status} <> 'confirmed' or ${t.confirmedChannel} is not null)
+        and (${t.confirmedChannel} is null
+          or ${t.confirmedChannel} in (${sql.raw(keys(CONFIRM_CHANNELS))}))`,
+    ),
+    // «مواعيد تحتاج نقلاً» and the calendar read active appointments by branch and by type.
+    index('appointment_tenant_id_branch_id_starts_at_active_idx')
+      .on(t.tenantId, t.branchId, t.startsAt)
+      .where(sql`${t.status} <> 'cancelled'`),
+    index('appointment_tenant_id_type_id_starts_at_active_idx')
+      .on(t.tenantId, t.typeId, t.startsAt)
+      .where(sql`${t.status} <> 'cancelled'`),
   ],
 );
 

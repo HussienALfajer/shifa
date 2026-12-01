@@ -5,7 +5,18 @@
 // there → the member's own week only; either key held only in other branches → 403
 // `branch_not_held`; neither → 403 `forbidden` (the assistant). A support session holds the
 // owner's grants and reads (its writes are refused by the guard).
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   type BookingDoctorList,
   type RequestBody,
@@ -13,9 +24,11 @@ import {
   type RequestQuery,
   type Schedule,
   type ScheduleDoctorList,
+  type SchedulePreview,
   schedulingDoctors,
   schedulingScheduleGet,
   schedulingSchedulePendingCancel,
+  schedulingSchedulePreview,
   schedulingScheduleSet,
   schedulingSchedulesList,
 } from '@shifa/contracts';
@@ -98,6 +111,21 @@ export class SchedulesController {
   ): Promise<Schedule> {
     const reach = this.#reach(principal, body.branchId);
     return this.schedules.set(scope, reach, params.id, body, request.requestId);
+  }
+
+  /** A-04-05: what the save would send to «مواعيد تحتاج نقلاً» (computes, stores nothing). */
+  @RequirePermission('appointments.manage')
+  @Contract(schedulingSchedulePreview)
+  @HttpCode(200)
+  @Post('schedules/:id/preview')
+  preview(
+    @Param() params: RequestParams<typeof schedulingSchedulePreview>,
+    @Body() body: RequestBody<typeof schedulingSchedulePreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<SchedulePreview> {
+    const reach = this.#reach(principal, body.branchId);
+    return this.schedules.preview(scope, reach, params.id, body);
   }
 
   @RequirePermission('appointments.manage')

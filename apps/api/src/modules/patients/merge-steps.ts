@@ -7,7 +7,13 @@
 // without a step, so a later table (A-04 appointments, A-05 queue, A-06 invoices, A-07 visits)
 // cannot forget its own.
 import type { ChartForeignKey } from '@shifa/db';
-import { appointment, patientNameToken, patientTreatingDoctor, type Tx } from '@shifa/db';
+import {
+  appointment,
+  appointmentEvent,
+  patientNameToken,
+  patientTreatingDoctor,
+  type Tx,
+} from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
 
@@ -16,6 +22,8 @@ export interface MergeContext {
   readonly tenantId: string;
   readonly keepId: string;
   readonly otherId: string;
+  /** The user who merges (a step's history rows name them; A-04-05). */
+  readonly actorId: string;
 }
 
 export interface MergeStep {
@@ -58,17 +66,34 @@ async function dropTokens(tx: Tx, { tenantId, otherId }: MergeContext): Promise<
 
 /**
  * Appointments (A-04-04): the other chart's bookings, every status, belong to the kept chart; their
- * times, numbers and history stay (the double-booking constraints do not look at the chart).
+ * times, numbers and history stay (the double-booking constraints do not look at the chart). Each
+ * gains a `moved_chart` history line by the merging user (A-04-05; ids only).
  */
 async function moveAppointments(
   tx: Tx,
-  { tenantId, keepId, otherId }: MergeContext,
+  { tenantId, keepId, otherId, actorId }: MergeContext,
 ): Promise<void> {
-  await tx
+  const moved = await tx
     .update(appointment)
     // A stamp, so a form opened before the merge answers 409 `stale` (security review L4).
-    .set({ patientId: keepId, updatedAt: sql`greatest(now(), ${appointment.updatedAt})` })
-    .where(and(eq(appointment.tenantId, tenantId), eq(appointment.patientId, otherId)));
+    .set({
+      patientId: keepId,
+      updatedAt: sql`greatest(now(), ${appointment.updatedAt} + interval '1 millisecond')`,
+      updatedBy: actorId,
+    })
+    .where(and(eq(appointment.tenantId, tenantId), eq(appointment.patientId, otherId)))
+    .returning({ id: appointment.id, at: appointment.updatedAt });
+  if (moved.length === 0) return;
+  await tx.insert(appointmentEvent).values(
+    moved.map((m) => ({
+      tenantId,
+      appointmentId: m.id,
+      kind: 'moved_chart' as const,
+      at: m.at,
+      by: actorId,
+      data: { fromPatientId: otherId },
+    })),
+  );
 }
 
 export const MERGE_STEPS: readonly MergeStep[] = [

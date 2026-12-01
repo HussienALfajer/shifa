@@ -10,8 +10,10 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AppointmentType,
   AppointmentTypeList,
+  AppointmentTypePreview,
   CreateAppointmentTypeRequest,
   StarterSet,
+  TypePreviewRequest,
   UpdateAppointmentTypeRequest,
 } from '@shifa/contracts';
 import {
@@ -26,6 +28,7 @@ import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { added, BOOKINGS_PORT, type BookingsPort, dryRun } from './bookings-port.ts';
 import {
   assertFresh,
   auditSetup,
@@ -38,6 +41,7 @@ import {
 } from './setup-store.ts';
 import { STARTER_TYPES } from './starter-sets.ts';
 import { checkedLinks, linksOf, sameSet, writeLinks } from './type-links.ts';
+import { typePreview } from './type-preview.ts';
 
 type TypeRow = typeof appointmentType.$inferSelect;
 
@@ -56,11 +60,43 @@ export class AppointmentTypesService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
   ) {}
+
+  /**
+   * What removing doctors or rooms from a type would send to «مواعيد تحتاج نقلاً» (A-04-05, gap
+   * 31): the links replaced in a savepoint rolled back; nothing is stored.
+   */
+  preview(
+    scope: RequestScope,
+    id: string,
+    input: TypePreviewRequest,
+  ): Promise<AppointmentTypePreview> {
+    return this.tenants.run(scope, async (tx) => {
+      const current = await findType(tx, id);
+      const all = { branchId: null, memberId: null };
+      const before = await this.bookings.needsMoving(tx, all);
+      const after = await dryRun(tx, async (sp) => {
+        const links = await linksOf(sp, current);
+        const next = await checkedLinks(sp, links, {
+          doctorIds: input.doctorIds,
+          roomIds: input.roomIds,
+        });
+        await sp
+          .update(appointmentType)
+          .set({ allDoctors: next.doctorIds === null, updatedAt: new Date() })
+          .where(eq(appointmentType.id, id));
+        await writeLinks(sp, scope.tenantId, id, links, next);
+        return this.bookings.needsMoving(sp, all);
+      });
+      const moved = added(before, after).filter((b) => b.causeRef === id);
+      return typePreview(tx, moved, input);
+    });
+  }
 
   list(scope: RequestScope, setup: boolean, archived: boolean): Promise<AppointmentTypeList> {
     if (archived && !setup) throw new ApiError(403, 'forbidden');
-    return this.tenants.run(scope, (tx) => typeList(tx, archived));
+    return this.tenants.run(scope, (tx) => typeList(this.bookings, tx, archived));
   }
 
   create(
@@ -86,7 +122,7 @@ export class AppointmentTypesService {
         allDoctors: links.doctorIds === null,
         roomCount: links.roomIds.length,
       });
-      return typeView(tx, row);
+      return typeView(this.bookings, tx, row);
     });
   }
 
@@ -105,7 +141,7 @@ export class AppointmentTypesService {
           starter: set,
         });
       }
-      return typeList(tx, false);
+      return typeList(this.bookings, tx, false);
     });
   }
 
@@ -137,7 +173,7 @@ export class AppointmentTypesService {
         if (field === 'roomIds') return !sameSet(before.roomIds, after.roomIds);
         return next[field] !== current[field];
       });
-      if (changed.length === 0) return typeView(tx, current);
+      if (changed.length === 0) return typeView(this.bookings, tx, current);
       if (key !== undefined && key !== current.nameKey && current.archivedAt === null) {
         await assertNameFree(tx, key, current.id);
       }
@@ -157,7 +193,7 @@ export class AppointmentTypesService {
       await auditSetup(tx, scope, 'scheduling.type.edited', row.id, requestId, {
         changed: [...changed],
       });
-      return typeView(tx, row);
+      return typeView(this.bookings, tx, row);
     });
   }
 
@@ -180,7 +216,7 @@ export class AppointmentTypesService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditSetup(tx, scope, 'scheduling.type.archived', row.id, requestId);
-      return typeView(tx, row);
+      return typeView(this.bookings, tx, row);
     });
   }
 
@@ -207,7 +243,7 @@ export class AppointmentTypesService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditSetup(tx, scope, 'scheduling.type.restored', row.id, requestId);
-      return typeView(tx, row);
+      return typeView(this.bookings, tx, row);
     });
   }
 }
@@ -258,10 +294,15 @@ async function assertNameFree(tx: Tx, key: string, self: string | null): Promise
   if (holder) throw ApiError.nameTaken(holder.name);
 }
 
-/** The answers of `rows`, with their doctors and rooms named. */
-async function typeViews(tx: Tx, rows: readonly TypeRow[]): Promise<AppointmentType[]> {
+/** The answers of `rows`, with their doctors and rooms named and their use (A-04-05). */
+async function typeViews(
+  bookings: BookingsPort,
+  tx: Tx,
+  rows: readonly TypeRow[],
+): Promise<AppointmentType[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
+  const use = await bookings.typeUse(tx, ids);
   const doctors = await tx
     .select({
       typeId: appointmentTypeDoctor.typeId,
@@ -308,27 +349,34 @@ async function typeViews(tx: Tx, rows: readonly TypeRow[]): Promise<AppointmentT
       roomIds: ownRooms.map((r) => r.id),
       roomNames: ownRooms.map((r) => r.name),
       roomBranchIds: ownRooms.map((r) => r.branchId),
+      usedCount: use.get(row.id)?.usedCount ?? 0,
+      lastUsedAt: use.get(row.id)?.lastUsedAt?.toISOString() ?? null,
+      futureCount: use.get(row.id)?.futureCount ?? 0,
       archivedAt: row.archivedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),
     };
   });
 }
 
-async function typeView(tx: Tx, row: TypeRow): Promise<AppointmentType> {
-  const [view] = await typeViews(tx, [row]);
+async function typeView(bookings: BookingsPort, tx: Tx, row: TypeRow): Promise<AppointmentType> {
+  const [view] = await typeViews(bookings, tx, [row]);
   if (!view) throw new Error('type view missing');
   return view;
 }
 
 /** Active types by name, then (when asked) archived ones by name; the clinic's counts. */
-async function typeList(tx: Tx, archived: boolean): Promise<AppointmentTypeList> {
+async function typeList(
+  bookings: BookingsPort,
+  tx: Tx,
+  archived: boolean,
+): Promise<AppointmentTypeList> {
   const rows = await tx.select().from(appointmentType);
   const sorted = (list: TypeRow[]) =>
     list.sort((a, b) => byName(a.name, b.name) || a.id.localeCompare(b.id));
   const active = sorted(rows.filter((r) => r.archivedAt === null));
   const gone = sorted(rows.filter((r) => r.archivedAt !== null));
   return {
-    items: await typeViews(tx, archived ? [...active, ...gone] : active),
+    items: await typeViews(bookings, tx, archived ? [...active, ...gone] : active),
     counts: { active: active.length, archived: gone.length },
   };
 }

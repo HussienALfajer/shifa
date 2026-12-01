@@ -82,7 +82,10 @@ describe('the week', () => {
     expect(week.current).toEqual({ effectiveFrom: today(clock), effectiveUntil: null, shifts });
     expect(week.pending).toBeNull();
     expect(week.updatedAt).not.toBeNull();
-    expect(await readWeek(world.app, owner, id, clinic.branchId)).toEqual(week);
+    // A-04-05: the save's answer also says how many bookings it moved (none here).
+    const { movedToNeedsMoving, ...saved } = week as typeof week & { movedToNeedsMoving: number };
+    expect(movedToNeedsMoving).toBe(0);
+    expect(await readWeek(world.app, owner, id, clinic.branchId)).toEqual(saved);
   });
 
   it('refuses each invalid shift with its reason and path', async () => {

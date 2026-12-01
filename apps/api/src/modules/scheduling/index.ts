@@ -1,5 +1,6 @@
 // Public surface of the scheduling module: other code imports from here, never from its files.
 export {
+  appointmentBranch,
   type BookingType,
   bookingBranch,
   bookingType,
@@ -9,7 +10,30 @@ export {
   typeListsRooms,
   typeRefs,
 } from './booking-facts.ts';
+export {
+  added,
+  BOOKINGS_PORT,
+  type BookingsPort,
+  dryRun,
+  type MovingBooking,
+  type MovingScope,
+  type TypeUse,
+} from './bookings-port.ts';
+export {
+  activeRooms,
+  branchClosures,
+  branchDoctors,
+  branchHasSchedule,
+} from './calendar-facts.ts';
 export { shiftsOf } from './day-plan.ts';
+export {
+  type DoctorMovingFacts,
+  doctorMovingFacts,
+  type ExceptionRow,
+  roomStates,
+  type TypeLimits,
+  typeLimits,
+} from './moving-facts.ts';
 export {
   datesBetween,
   RESOLVE_MAX_DAYS,
