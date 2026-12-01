@@ -9,6 +9,8 @@ export interface FakeApi {
   signedOutCode: string;
   /** Method and path of every request, in order. */
   calls: string[];
+  /** Path and query string of every request, in order (ids and dates only, A-04). */
+  requested: string[];
   /** Makes every request after this one answer 401 with this code. */
   endSession(code: string, reason?: string): void;
   /** Answers by path (`/api/auth/sign-in`), given the parsed JSON body; checked first. */
@@ -50,6 +52,7 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
     session,
     signedOutCode: 'unauthorized',
     calls: [],
+    requested: [],
     answers: {},
     bodies: {},
     endSession: (code, reason) => {
@@ -61,6 +64,8 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
     fetch: async (request) => {
       const path = new URL(request.url).pathname;
       api.calls.push(`${request.method} ${path}`);
+      const url = new URL(request.url);
+      api.requested.push(`${url.pathname}${url.search}`);
       const text = request.method === 'GET' ? '' : await request.clone().text();
       const body: unknown = text ? JSON.parse(text) : undefined;
       if (body !== undefined) (api.bodies[path] ??= []).push(body);

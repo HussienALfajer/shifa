@@ -105,33 +105,6 @@
   "@appointmentsDate": {
     "description": "appointments.date"
   },
-  "appointmentsDayLong": "{weekday} {day} {month}",
-  "@appointmentsDayLong": {
-    "description": "appointments.dayLong",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
-  "appointmentsDayShort": "{weekday} {date}",
-  "@appointmentsDayShort": {
-    "description": "appointments.dayShort",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "appointmentsDoctor": "الطبيب",
   "@appointmentsDoctor": {
     "description": "appointments.doctor"
@@ -216,21 +189,6 @@
         "type": "String"
       },
       "number": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "appointmentsFootSlot": "{day} · {time} · {doctor}",
-  "@appointmentsFootSlot": {
-    "description": "appointments.footSlot",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "doctor": {
         "type": "String"
       },
       "time": {
@@ -612,21 +570,6 @@
       }
     }
   },
-  "appointmentsQueueTitle": "{day} · {start}–{end}",
-  "@appointmentsQueueTitle": {
-    "description": "appointments.queueTitle",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      },
-      "start": {
-        "type": "String"
-      }
-    }
-  },
   "appointmentsQuickNote": "تسجيل سريع في الحجز نفسه: يأخذ الملف رقمه الآن، وتُكمل بقية بياناته لاحقًا من «ملف المريض».",
   "@appointmentsQuickNote": {
     "description": "appointments.quickNote"
@@ -746,15 +689,6 @@
   "appointmentsSavedTitle": "حُجز الموعد",
   "@appointmentsSavedTitle": {
     "description": "appointments.savedTitle"
-  },
-  "appointmentsSavedWhen": "{day} ·",
-  "@appointmentsSavedWhen": {
-    "description": "appointments.savedWhen",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
   },
   "appointmentsSavedWhenQueue": "{day} · الرقم",
   "@appointmentsSavedWhenQueue": {

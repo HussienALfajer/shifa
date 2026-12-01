@@ -39,6 +39,9 @@ export type Reschedule = Schemas['RescheduleAppointmentRequest'];
 export type StaleChange = Schemas['StaleChange'];
 export type ValidationIssue = NonNullable<Schemas['ErrorBody']['details']>[number];
 
+/** A booking's note at most (the contract's `APPOINTMENT_RULES.noteMax`). */
+export const APPOINTMENT_NOTE_MAX = 200;
+
 export const QUIET = {
   retry: false,
   refetchOnWindowFocus: false,
