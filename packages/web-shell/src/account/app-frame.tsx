@@ -25,6 +25,7 @@ import { type ReactNode, useState } from 'react';
 import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.svg';
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { AnnouncementBanner } from '../announcement-banner.tsx';
+import { useWorkingBranch } from '../appointments/branch.ts';
 import { useNeedsMovingCount } from '../appointments/data.ts';
 import { useAppointmentText } from '../appointments/text.ts';
 import { useIsPhone } from '../auth/media.ts';
@@ -134,11 +135,7 @@ export function AppFrame({
   const multiBranch = support ? (branchLimit?.used ?? 0) > 1 : clinic?.solo === false;
   const showNav = !phone || menu;
   const manages = session?.permissions.includes('appointments.manage') === true;
-  const moving = useNeedsMovingCount(
-    session?.tenantId ?? '',
-    session?.branchId ?? clinic?.branches[0]?.id ?? null,
-    manages,
-  );
+  const moving = useNeedsMovingCount(session?.tenantId ?? '', useWorkingBranch(), manages);
   // A support session has no account of its own to manage here: «حسابي» is absent (A-02-10).
   const shown = (place: Place) =>
     (!OWNER_ONLY.has(place) || owner) &&

@@ -93,15 +93,19 @@ export function CalendarPage() {
     );
   };
 
-  const book = (doctor: string, time: string | null) => {
-    const shift = answer?.doctors
-      .find((d) => d.memberId === doctor)
-      ?.shifts.find((s) => time !== null && s.start <= time && time < s.end);
+  /** «موعد جديد» from a pressed band: the doctor, the band's date and its shift's step. */
+  const book = (doctor: string, time: string | null, on: string = shown) => {
+    // A week's column is a day of its own answer; a day's column is the shown day's doctor.
+    const shifts =
+      view === 'week'
+        ? week.data?.days.find((d) => d.date === on)?.shifts
+        : answer?.doctors.find((d) => d.memberId === doctor)?.shifts;
+    const shift = shifts?.find((s) => time !== null && s.start <= time && time < s.end);
     const start =
       time === null || !shift
         ? undefined
-        : instantOf(shown, roundToStep(time, shift.start, shift.stepMinutes ?? 0), zone);
-    setBooking({ doctorId: doctor, date: shown, ...(start === undefined ? {} : { start }) });
+        : instantOf(on, roundToStep(time, shift.start, shift.stepMinutes ?? 0), zone);
+    setBooking({ doctorId: doctor, date: on, ...(start === undefined ? {} : { start }) });
   };
 
   let body;
@@ -178,8 +182,7 @@ export function CalendarPage() {
         }}
         onBook={(request) => {
           if (view === 'week') {
-            setDate(request.columnId);
-            if (weekDoctor !== null) book(weekDoctor, request.at);
+            if (weekDoctor !== null) book(weekDoctor, request.at, request.columnId);
           } else if (groupBy === 'doctor') book(request.columnId, request.at);
         }}
       />

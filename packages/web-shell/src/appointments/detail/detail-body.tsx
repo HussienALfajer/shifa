@@ -7,8 +7,11 @@ import { Avatar, Badge, Button, Callout, DescriptionList, Icon } from '@shifa/ui
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { isSupport } from '../../guard.ts';
+import { holds } from '../../patients/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../../patients/text.ts';
 import type { BookPatient } from '../book/book-appointment.tsx';
@@ -52,6 +55,10 @@ export function DetailBody({
   const nothing = !allowed.confirm && !allowed.reschedule && !allowed.cancel;
   const past = !cancelled && !allowed.confirm && !allowed.reschedule && allowed.cancel;
   const phone = d.patient.contactPhone;
+  // «موعد جديد للمريض» for a member who books, never in a support session (`allowed` is all
+  // false for a cancelled appointment, so it cannot say).
+  const session = useSignedIn();
+  const canBook = holds(session, 'appointments.manage') && !isSupport(session);
 
   /** A change answered: redraw from it, or say why not. */
   function changed(result: Result<AppointmentDetail>) {
@@ -224,7 +231,7 @@ export function DetailBody({
         >
           {text('openChart')}
         </Button>
-        {cancelled && (
+        {cancelled && canBook && (
           <Button
             variant="ghost"
             size="sm"

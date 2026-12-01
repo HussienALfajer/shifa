@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
 import { useShell } from '../../providers.tsx';
 import { BookAppointment } from '../book/book-appointment.tsx';
@@ -40,6 +41,9 @@ export function NeedsMovingPage() {
   const tenantId = session?.tenantId ?? '';
   const branchId = useWorkingBranch() ?? '';
   const own = !holds(session, 'schedules.manage');
+  // Writes only for a member who manages appointments, never in a support session (A-02).
+  const writes = holds(session, 'appointments.manage') && !isSupport(session);
+  const phoned = (item: NeedsMovingItem) => item.patient.contactPhone.trim() !== '';
   const [cause, setCause] = useState<NeedsMovingCause | undefined>(undefined);
   const [doctorId, setDoctorId] = useState<string | undefined>(undefined);
   const list = useNeedsMoving(tenantId, branchId, { cause, doctorId });
@@ -55,13 +59,23 @@ export function NeedsMovingPage() {
     void queryClient.invalidateQueries({ queryKey: appointmentsKey(tenantId) });
   };
 
-  function message(item: NeedsMovingItem, start = item.start) {
-    const date = dayIn(start, zone);
+  /** The message of the appointment as it is, or at its new start after a move. */
+  function message(item: NeedsMovingItem, start?: string) {
+    const at = start ?? item.start;
+    const date = dayIn(at, zone);
+    // A queue booking as it is: its number and expected time, not the shift's start.
+    const time =
+      start === undefined && item.queue
+        ? text('queueTime', {
+            number: item.queue.number,
+            time: wallClock(item.queue.expectedAt, zone),
+          })
+        : wallClock(at, zone);
     return whatsappMessage((key, facts) => text(key, { ...facts }), {
       name: item.patient.displayName,
       weekday: weekdayWord(text, date),
       date: fullDate(date),
-      time: wallClock(start, zone),
+      time,
       doctor: item.doctor.name,
       clinicPhone: list.data?.clinicPhone ?? null,
     });
@@ -75,9 +89,18 @@ export function NeedsMovingPage() {
     const result = await rescheduleAppointment(shell.api, item.id, {
       doctorId: item.doctor.memberId,
       typeId: item.type.id,
-      start: item.nearest.start,
-      queue: null,
-      roomId: item.nearest.roomId,
+      // A queue booking's nearest is a queue occurrence's start: its date and `shiftId` (the
+      // shift's wall-clock start) take the next number there; a slot moves to the start itself.
+      ...(item.queue
+        ? {
+            start: null,
+            queue: {
+              date: dayIn(item.nearest.start, zone),
+              shiftId: wallClock(item.nearest.start, zone),
+            },
+            roomId: null,
+          }
+        : { start: item.nearest.start, queue: null, roomId: item.nearest.roomId }),
       overbook: false,
       expectedUpdatedAt: item.updatedAt,
     });
@@ -131,21 +154,30 @@ export function NeedsMovingPage() {
             details: [{ badge: causeLine(text, item, zone), tone: 'warning' as const }],
             cells: [{ text: whenOf(text, item, zone) }, { text: item.doctor.name }],
             tools: [
-              {
-                icon: 'calendar' as const,
-                label: text('nmMoveOther', { name }),
-                onClick: () => {
-                  setOpen({ kind: 'move', item });
-                },
-              },
-              {
-                icon: 'share' as const,
-                label: text('nmTellWhatsapp', { name }),
-                onClick: () => {
-                  tell(item);
-                },
-              },
-              ...(belowDesktop
+              ...(writes
+                ? [
+                    {
+                      icon: 'calendar' as const,
+                      label: text('nmMoveOther', { name }),
+                      onClick: () => {
+                        setOpen({ kind: 'move', item });
+                      },
+                    },
+                  ]
+                : []),
+              // WhatsApp and the call only with a phone (the contract: hidden without one).
+              ...(phoned(item)
+                ? [
+                    {
+                      icon: 'share' as const,
+                      label: text('nmTellWhatsapp', { name }),
+                      onClick: () => {
+                        tell(item);
+                      },
+                    },
+                  ]
+                : []),
+              ...(belowDesktop && phoned(item)
                 ? [
                     {
                       icon: 'phone' as const,
@@ -156,31 +188,39 @@ export function NeedsMovingPage() {
                     },
                   ]
                 : []),
-              {
-                icon: 'x-circle' as const,
-                label: text('nmCancel', { name }),
-                onClick: () => {
-                  setOpen({ kind: 'detail', item });
-                },
-              },
+              ...(writes
+                ? [
+                    {
+                      icon: 'x-circle' as const,
+                      label: text('nmCancel', { name }),
+                      onClick: () => {
+                        setOpen({ kind: 'detail', item });
+                      },
+                    },
+                  ]
+                : []),
             ],
-            action: item.nearest
-              ? {
-                  label: text('nmMoveNearest', {
-                    when: nearestWhen(text, item.nearest.start, zone),
-                  }),
-                  variant: 'secondary' as const,
-                  onClick: () => {
-                    setAsking(item);
-                  },
-                }
+            ...(!writes
+              ? {}
               : {
-                  label: text('nmNoNearest'),
-                  variant: 'secondary' as const,
-                  onClick: () => {
-                    setOpen({ kind: 'move', item });
-                  },
-                },
+                  action: item.nearest
+                    ? {
+                        label: text('nmMoveNearest', {
+                          when: nearestWhen(text, item.nearest.start, zone),
+                        }),
+                        variant: 'secondary' as const,
+                        onClick: () => {
+                          setAsking(item);
+                        },
+                      }
+                    : {
+                        label: text('nmNoNearest'),
+                        variant: 'secondary' as const,
+                        onClick: () => {
+                          setOpen({ kind: 'move', item });
+                        },
+                      },
+                }),
           };
         })}
       />

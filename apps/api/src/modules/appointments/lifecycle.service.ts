@@ -209,7 +209,8 @@ export class LifecycleService {
   /**
    * The reschedule's columns, history and audit data (where it came from; numbers; ids). A
    * confirmed appointment returns to `booked` (OD-162): the patient confirmed the old time; its
-   * confirmation stays in the history and the channel is cleared with the status.
+   * confirmation stays in the history and the channel is cleared with the status here (the
+   * A-04-05 CHECK would allow a booked row to keep one: this code is what clears it).
    */
   #moved(row: AppointmentRow, input: RescheduleAppointmentRequest, placed: Placed): Change {
     const wasConfirmed = row.status === 'confirmed';

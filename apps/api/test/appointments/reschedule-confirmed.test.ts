@@ -1,8 +1,12 @@
 // OD-162 (owner, 2026-12-01; slice A-04-07 part 1; spec A-04 criterion 15): a reschedule of a
 // confirmed appointment returns it to `booked`, because the patient confirmed the old time, not
-// the new one. The history keeps the old confirmation with its channel; the confirmation's
-// channel is cleared with the status (the A-04-05 CHECK); reception may confirm the new time.
+// the new one. The history keeps the old confirmation with its channel; the row's channel is
+// cleared with the status (the code clears it: the A-04-05 CHECK alone would allow a booked row
+// to keep one, so the column is read here); reception may confirm the new time.
 import { AppointmentDetail } from '@shifa/contracts';
+import { appointment } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
@@ -73,6 +77,12 @@ describe('reschedule of a confirmed appointment (OD-162)', () => {
     );
     expect(AppointmentDetail.safeParse(moved).success).toBe(true);
     expect(moved.status).toBe('booked');
+    // The row keeps no channel for a time the patient never confirmed (security review N1).
+    const [row] = await superuserDb(workerDatabaseName())
+      .select({ channel: appointment.confirmedChannel })
+      .from(appointment)
+      .where(eq(appointment.id, card.id));
+    expect(row?.channel).toBeNull();
     expect(moved.allowed).toEqual({ confirm: true, reschedule: true, cancel: true });
     expect(moved.history.map((h) => [h.action, h.channel])).toEqual([
       ['rescheduled', null],
