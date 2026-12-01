@@ -1,0 +1,241 @@
+// «مراجع بدون موعد» (spec A-05 criteria 5–7, 30, 38; SCH-16; slice A-05-03; contract rows "Doctors
+// in a shift now" and "Add"). The options: each doctor of the branch the member reaches with a
+// shift today, available only while it is live (`before_shift` with its start, or `ended`), and
+// where a walk-in would go (walk-in-place.ts). A walk-in, in one transaction: `queue.manage` in the
+// branch (403 `branch_not_held` or `forbidden`; a doctor their own queue, 404 for another's), the
+// doctor's live shift (409 `no_shift_now`), the chart (a new one through A-03's registration,
+// `patients.manage`, or one the member sees), the appointment (source `walk_in`, waiting, no room:
+// in a queue shift the occurrence's next number, past the capacity if need be; in a slot shift the
+// type's duration from now, holding no calendar time, OD-174), its entry with the ticket number and
+// the place the rule gives it now (OD-175), history `created` and `arrived`, audit
+// `appointment.created` and `queue.walk_in` (ids and numbers). The command id is the
+// appointment's id, so a repeat answers the same walk-in.
+import { createHash } from 'node:crypto';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type {
+  AddWalkInRequest,
+  AddWalkInResult,
+  QueueWalkInDoctor,
+  QueueWalkInOptions,
+} from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
+import { TenantDb } from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import {
+  insertAppointment,
+  lockAppointment,
+  type QueueActor,
+  takeNumber,
+  writeQueueNote,
+} from '../appointments/index.ts';
+import { memberAccessOf, queueCharts, walkInChart } from '../patients/index.ts';
+import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
+import { assertManage, type Reach, viewReach, type Who } from './access.ts';
+import { answerOf } from './command.ts';
+import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
+import { placeOnArrival } from './moves.service.ts';
+import { bumpOccurrence, claimCommand, sessionDevice, writeArrival } from './queue-store.ts';
+import { walkInPlace } from './walk-in-place.ts';
+
+const isLive = (o: DayOccurrence, now: Date) => o.start <= now && now < o.end;
+
+@Injectable()
+export class WalkInsService {
+  constructor(
+    @Inject(TenantDb) private readonly tenants: TenantDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  options(who: Who, branchId: string): Promise<QueueWalkInOptions> {
+    return this.tenants.run(who.scope, async (tx) => {
+      const { here } = who.permissions.rolesGranting(who.principal, 'queue.manage', branchId);
+      if (here.length === 0) throw new NotFoundException();
+      const reach = await viewReach(tx, who, branchId);
+      const zone = await branchZone(tx, branchId);
+      const now = this.clock.now();
+      const today = todayIn(zone, this.clock);
+      const doctors: QueueWalkInDoctor[] = [];
+      for (const d of await this.#doctors(tx, branchId, reach)) {
+        const list = await occurrencesOn(tx, who.scope.tenantId, d.memberId, branchId, zone, today);
+        const o =
+          list.find((x) => isLive(x, now)) ?? list.find((x) => now < x.start) ?? list.at(-1);
+        if (!o) continue;
+        const place = await walkInPlace(tx, o, now);
+        const shown = reach.visible ? await reach.visible(place.after) : null;
+        const charts = await queueCharts(tx, place.after);
+        const available = isLive(o, now);
+        const before = !available && now < o.start;
+        doctors.push({
+          memberId: d.memberId,
+          name: d.name,
+          queueId: o.queueId,
+          room: null,
+          mode: o.mode,
+          available,
+          reason: available ? null : before ? 'before_shift' : 'ended',
+          startsAt: before ? o.start.toISOString() : null,
+          ahead: place.after.length,
+          expectedAt: null,
+          delayMinutes: null,
+          placeAfter: place.after
+            .filter((id) => shown === null || shown.has(id))
+            .map((id) => charts.get(id)?.displayName ?? ''),
+          rule: { rule: place.rule.rule, n: place.rule.n },
+          nextNumber: place.nextNumber,
+          overCapacity: place.overCapacity,
+        });
+      }
+      return { doctors };
+    });
+  }
+
+  add(who: Who, body: AddWalkInRequest, requestId: string): Promise<AddWalkInResult> {
+    const chart = chartOf(body);
+    return this.tenants.run(who.scope, async (tx) => {
+      const { here, elsewhere } = who.permissions.rolesGranting(
+        who.principal,
+        'queue.manage',
+        body.branchId,
+      );
+      if (here.length === 0) throw new ApiError(403, elsewhere ? 'branch_not_held' : 'forbidden');
+      if ('newPatient' in chart && !who.permissions.holds(who.principal, 'patients.manage')) {
+        throw new ApiError(403, 'forbidden');
+      }
+      const reach = await viewReach(tx, who, body.branchId);
+      const doctors = await this.#doctors(tx, body.branchId, reach);
+      if (!doctors.some((d) => d.memberId === body.doctorMemberId)) throw new NotFoundException();
+      const device = await sessionDevice(tx, who.principal.sessionId);
+      if (body.deviceId !== undefined && body.deviceId !== device?.id) {
+        throw new ApiError(403, 'device_mismatch');
+      }
+      const now = this.clock.now();
+      const actor: QueueActor = {
+        tenantId: who.scope.tenantId,
+        userId: who.scope.userId,
+        deviceId: device?.id ?? null,
+        deviceTime: new Date(body.deviceTime),
+        requestId,
+        at: now,
+      };
+      const claim = await claimCommand(tx, actor, body.commandId, 'walk_in', body.commandId);
+      if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
+      if (claim === 'replay') return this.#replay(tx, who, body.commandId);
+      const zone = await branchZone(tx, body.branchId);
+      const today = todayIn(zone, this.clock);
+      const list = await occurrencesOn(
+        tx,
+        who.scope.tenantId,
+        body.doctorMemberId,
+        body.branchId,
+        zone,
+        today,
+      );
+      const o = list.find((x) => isLive(x, now));
+      if (!o) throw new ApiError(409, 'no_shift_now');
+      const type = await bookingType(tx, body.typeId, body.doctorMemberId, body.branchId);
+      if (!type?.offered) {
+        throw new RequestValidationError([
+          { path: 'body.typeId', code: 'custom', reason: 'not_offered' },
+        ]);
+      }
+      const access = memberAccessOf(who.permissions, who.principal, who.scope);
+      const patient = await walkInChart(tx, who.scope, access, chart, now, requestId);
+      const manageReach = await assertManage(
+        tx,
+        who,
+        body.branchId,
+        body.doctorMemberId,
+        patient.id,
+      );
+      const { rule } = await bumpOccurrence(tx, who.scope.tenantId, o);
+      const number =
+        o.mode === 'queue'
+          ? await takeNumber(tx, who.scope.tenantId, o.memberId, o.branchId, o.date, o.shiftStart)
+          : null;
+      const ends = new Date(now.getTime() + type.durationMinutes * 60_000);
+      const row = await insertAppointment(
+        tx,
+        who.scope,
+        {
+          tenantId: who.scope.tenantId,
+          id: body.commandId,
+          patientId: patient.id,
+          memberId: o.memberId,
+          branchId: o.branchId,
+          typeId: type.id,
+          startsAt: number === null ? now : o.start,
+          endsAt: number === null ? ends : o.end,
+          bufferUntil: number === null ? ends : o.end,
+          status: 'waiting',
+          source: 'walk_in',
+          ...(number === null
+            ? {}
+            : {
+                queueDate: o.date,
+                queueShiftStart: o.shiftStart,
+                queueNumber: number,
+                queueExpectedAt: now,
+              }),
+          createHash: hashOf(body),
+          createdBy: who.scope.userId,
+          updatedBy: who.scope.userId,
+        },
+        requestId,
+      );
+      const ticket =
+        number ??
+        (await takeNumber(tx, who.scope.tenantId, o.memberId, o.branchId, o.date, o.shiftStart));
+      const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, now);
+      await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter);
+      await writeQueueNote(tx, actor, row.id, {
+        kind: 'arrived',
+        event: 'queue.walk_in',
+        data: { ticketNumber: ticket, newChart: 'newPatient' in chart },
+      });
+      const answer = await answerOf(tx, who.scope.tenantId, manageReach, row, o, now);
+      return { ...answer, patient, ticket: null };
+    });
+  }
+
+  /** The walk-in a command id made before, as the member reads it now. */
+  async #replay(tx: Tx, who: Who, id: string): Promise<AddWalkInResult> {
+    const row = await lockAppointment(tx, id);
+    if (!row) throw new NotFoundException();
+    const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
+    const zone = await branchZone(tx, row.branchId);
+    const o = await occurrenceOfRow(tx, who.scope.tenantId, row, zone);
+    const answer = await answerOf(tx, who.scope.tenantId, reach, row, o, this.clock.now());
+    const { id: patientId, fileNumber } = answer.entry.patient;
+    return { ...answer, patient: { id: patientId, fileNumber }, ticket: null };
+  }
+
+  /** The branch's doctors the member reaches (a doctor their own). */
+  async #doctors(tx: Tx, branchId: string, reach: Reach) {
+    const all = await branchDoctors(tx, branchId);
+    return reach.reach === 'own' ? all.filter((d) => d.memberId === reach.me) : all;
+  }
+}
+
+/** The walk-in's chart: `patientId` or `newPatient`, exactly one (400 otherwise). */
+function chartOf(body: AddWalkInRequest) {
+  if (body.newPatient !== undefined && body.patientId === undefined) {
+    return { newPatient: body.newPatient };
+  }
+  if (body.patientId !== undefined && body.newPatient === undefined) {
+    return { patientId: body.patientId };
+  }
+  throw new RequestValidationError([{ path: 'body.patientId', code: 'custom' }]);
+}
+
+/** sha256 of what the walk-in was for (the appointment's create hash). */
+function hashOf(body: AddWalkInRequest): string {
+  const what = {
+    branchId: body.branchId,
+    doctorMemberId: body.doctorMemberId,
+    typeId: body.typeId,
+    patientId: body.patientId ?? body.newPatient?.id ?? null,
+  };
+  return createHash('sha256').update(JSON.stringify(what)).digest('hex');
+}

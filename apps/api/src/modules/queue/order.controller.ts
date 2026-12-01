@@ -5,15 +5,19 @@
 // handler takes the scope the guard checked.
 import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import {
+  type AddWalkInResult,
   type QueueBranchSettingsResult,
   type QueueDoctorSettingResult,
   type QueueMoveResult,
   type QueueSettings,
+  type QueueWalkInOptions,
   queueBranchSettingsUpdate,
   queueDoctorSettingUpdate,
   queueEmergency,
   queueMove,
   queueSettings,
+  queueWalkIn,
+  queueWalkInOptions,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
@@ -31,12 +35,14 @@ import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts'
 import type { Who } from './access.ts';
 import { QueueOrderService } from './order.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
+import { WalkInsService } from './walk-ins.service.ts';
 
 @Controller('queue')
 export class QueueOrderController {
   constructor(
     @Inject(QueueOrderService) private readonly order: QueueOrderService,
     @Inject(QueueSettingsService) private readonly settings: QueueSettingsService,
+    @Inject(WalkInsService) private readonly walkIns: WalkInsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -80,6 +86,29 @@ export class QueueOrderController {
       body,
       request.requestId,
     );
+  }
+
+  @RequirePermission('queue.manage')
+  @Contract(queueWalkInOptions)
+  @Get('walk-in-options')
+  walkInOptions(
+    @Query() query: RequestQuery<typeof queueWalkInOptions>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<QueueWalkInOptions> {
+    return this.walkIns.options(this.#who(scope, principal), query.branchId);
+  }
+
+  @RequirePermission('queue.manage')
+  @Contract(queueWalkIn)
+  @Post('walk-ins')
+  walkIn(
+    @Body() body: RequestBody<typeof queueWalkIn>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<AddWalkInResult> {
+    return this.walkIns.add(this.#who(scope, principal), body, request.requestId);
   }
 
   @RequirePermission('queue.setup.manage')

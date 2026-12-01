@@ -335,6 +335,8 @@ describe('OpenAPI document', () => {
       '/queue/settings/branch/{branchId}',
       '/queue/settings/doctors/{memberId}',
       '/queue/today',
+      '/queue/walk-in-options',
+      '/queue/walk-ins',
       '/queue/{queueId}/list',
       '/scheduling/appointment-types',
       '/scheduling/appointment-types/starter',

@@ -7,6 +7,8 @@ export 'clients/core_client.dart';
 // Data classes
 export 'models/active_clinic.dart';
 export 'models/add_member_request.dart';
+export 'models/add_walk_in_request.dart';
+export 'models/add_walk_in_result.dart';
 export 'models/affected_by_doctor.dart';
 export 'models/affected_by_room.dart';
 export 'models/age_unit.dart';
@@ -289,7 +291,11 @@ export 'models/queue_summary.dart';
 export 'models/queue_ticket_label.dart';
 export 'models/queue_ticket_width.dart';
 export 'models/queue_today.dart';
+export 'models/queue_walk_in_doctor.dart';
+export 'models/queue_walk_in_options.dart';
 export 'models/queue_walk_in_rule.dart';
+export 'models/queue_walk_in_rule_view.dart';
+export 'models/queue_walk_in_unavailable.dart';
 export 'models/recent_patient.dart';
 export 'models/recent_patients.dart';
 export 'models/recovery_codes.dart';
@@ -380,6 +386,7 @@ export 'models/usage_totals.dart';
 export 'models/validation_issue.dart';
 export 'models/validation_issue_code.dart';
 export 'models/validation_issue_reason.dart';
+export 'models/walk_in_patient_ref.dart';
 export 'models/wall_time.dart';
 export 'models/weekly_shift.dart';
 // Root client

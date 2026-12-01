@@ -7,6 +7,8 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/active_clinic.dart';
 import '../models/add_member_request.dart';
+import '../models/add_walk_in_request.dart';
+import '../models/add_walk_in_result.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
@@ -118,6 +120,7 @@ import '../models/queue_search_request.dart';
 import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
 import '../models/queue_today.dart';
+import '../models/queue_walk_in_options.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/register_device_request.dart';
@@ -828,6 +831,16 @@ abstract class CoreClient {
   /// Today’s queue of each doctor in a branch, with the day summary
   @GET('/queue/today')
   Future<QueueToday> queueToday({@Query('branchId') required String branchId});
+
+  /// The branch’s doctors with a shift today, and where a walk-in would go now
+  @GET('/queue/walk-in-options')
+  Future<QueueWalkInOptions> queueWalkInOptions({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Add a walk-in (with a new chart, in one transaction) to a doctor’s shift now
+  @POST('/queue/walk-ins')
+  Future<AddWalkInResult> queueWalkIn({@Body() required AddWalkInRequest body});
 
   /// A doctor’s list of today’s occurrence, for print
   @GET('/queue/{queueId}/list')

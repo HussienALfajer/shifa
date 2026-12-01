@@ -173,6 +173,22 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/queue/entries/${(await appointmentFor(ctx)).id}/move`,
     body: { ...queueCommand(), expectVersion: 0, to: 'up' },
   }),
+  'GET /queue/walk-in-options': async (ctx) => ({
+    url: `/queue/walk-in-options?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /queue/walk-ins': async (ctx) => {
+    const doctor = await readDoctor(ctx);
+    return {
+      url: '/queue/walk-ins',
+      body: {
+        ...queueCommand(),
+        branchId: doctor.branchId,
+        doctorMemberId: doctor.memberId,
+        typeId: (await ctx.appointmentType()).id,
+        patientId: (await ctx.chart()).id,
+      },
+    };
+  },
   'GET /queue/settings': async (ctx) => ({
     url: `/queue/settings?branchId=${(await readDoctor(ctx)).branchId}`,
   }),

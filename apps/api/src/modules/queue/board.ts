@@ -140,7 +140,8 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
         noShowCount: counts.get(r.patientId) ?? 0,
       },
       type: { id: type.id, name: type.name },
-      slotStart: r.queueNumber === null ? r.startsAt.toISOString() : null,
+      // A walk-in holds no slot (OD-174); a queue booking has its number instead.
+      slotStart: r.queueNumber === null && r.source !== 'walk_in' ? r.startsAt.toISOString() : null,
       arrivedAt: iso(entry?.arrivedAt),
       calledAt: null,
       inRoomSince: null,

@@ -169,6 +169,16 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 409,
     doctor: 404,
   },
+  // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
+  // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
+  'GET /queue/walk-in-options': patientManagers,
+  'POST /queue/walk-ins': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
   'GET /queue/settings': ownerOnly,
   'PATCH /queue/settings/doctors/:memberId': { ...ownerOnly, owner: 404 },
   'PATCH /queue/settings/branch/:branchId': ownerOnly,

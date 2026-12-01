@@ -160,6 +160,7 @@ beforeAll(async () => {
   samples.set('GET /queue/:queueId/list', `/queue/${ANY_ID}/list`);
   // A-05-03: the branch's queue settings (the owner's read)
   samples.set('GET /queue/settings', `/queue/settings?branchId=${branchId}`);
+  samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
   samples.set(

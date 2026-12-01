@@ -85,11 +85,18 @@ export function frozenRule(row: QueueOccurrenceRow | undefined): WalkInRule {
     : DEFAULT_RULE;
 }
 
+/** An arrived appointment as its occurrence's order sees it. */
+export interface OccurrenceItem {
+  item: QueueItem;
+  status: AppointmentStatus;
+  patientId: string;
+}
+
 /** Each arrived appointment of these occurrences as an order item, with its status, by queue. */
 export async function occurrenceItems(
   tx: Tx,
   queueIds: readonly string[],
-): Promise<Map<string, { item: QueueItem; status: AppointmentStatus }[]>> {
+): Promise<Map<string, OccurrenceItem[]>> {
   const ids = [...new Set(queueIds)];
   if (ids.length === 0) return new Map();
   const rows = await tx
@@ -103,11 +110,12 @@ export async function occurrenceItems(
       ),
     )
     .where(and(inArray(queueEntry.queueId, ids), isNotNull(queueEntry.arrivedAt)));
-  const out = new Map<string, { item: QueueItem; status: AppointmentStatus }[]>();
+  const out = new Map<string, OccurrenceItem[]>();
   for (const { entry, row } of rows) {
     const item = queueItemOf(row, entry);
     if (!item) continue;
-    out.set(entry.queueId, [...(out.get(entry.queueId) ?? []), { item, status: row.status }]);
+    const one = { item, status: row.status, patientId: row.patientId };
+    out.set(entry.queueId, [...(out.get(entry.queueId) ?? []), one]);
   }
   return out;
 }

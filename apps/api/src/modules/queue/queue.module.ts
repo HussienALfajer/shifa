@@ -12,6 +12,7 @@ import { QueueOrderService } from './order.service.ts';
 import { DevicesController, QueueController, QueueMovesController } from './queue.controller.ts';
 import { QueueReadsService } from './reads.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
+import { WalkInsService } from './walk-ins.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
 
@@ -29,6 +30,7 @@ export class QueueModule {
         DevicesService,
         QueueOrderService,
         QueueSettingsService,
+        WalkInsService,
       ],
     };
   }

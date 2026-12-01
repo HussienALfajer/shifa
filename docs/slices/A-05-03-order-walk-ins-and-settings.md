@@ -60,7 +60,7 @@ Names: settings are `GET /queue/settings` with two PATCH routes (`/queue/setting
 - A-05-04 reads `default_room_id` for the room fallback (`room.source: default`) and fills `expectedAt` and `delayMinutes` in the walk-in options.
 
 ## Stopped at
-Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_settings` (expand) and `20261201201611_a05_order_settings_policies`, `orderQueue()`, «طارئ», moves, settings, N2. Next: part 2 (walk-ins).
+Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_settings` (expand) and `20261201201611_a05_order_settings_policies`, `orderQueue()`, «طارئ», moves, settings, N2. Part 2 built (checkpoint 2): walk-in options, walk-ins with a new chart in one transaction, migration `20261201212325_a05_walk_in_no_time` (expand). Next: `verify:full`, the reviewers, the PR.
 
 ## Built differently from the plan
 - **Branch:** the cloud session must push to `claude/trusting-einstein-b6a1p8`; the work lives there instead of `feat/A-05-03-order-walk-ins-and-settings`.
@@ -71,6 +71,12 @@ Part 1 built (checkpoint 1): contracts, migrations `20261201201607_a05_order_set
 - **Who saved, with `stale`:** a settings save answers `updatedByName: null`.
 - **`updatedAt` of the settings** is the branch's last save of a doctor row or a ticket key; every save moves it on by at least 1 ms.
 - **A role held in another branch only** answers 403 `branch_not_held` for «طارئ» and moves, as A-05-02's writes do (the queue contract's access rule), not 404 as the plan's test list said.
+- **The exclusion constraints** (migration `20261201212325_a05_walk_in_no_time`): PostgreSQL has no `NOT VALID` for an exclusion constraint, so each is dropped and added again in the migration's one transaction (a short lock on `appointment` while the GiST index is built). The test reads both definitions (`source <> 'walk_in'`, validated); the API test proves a booking can take a walk-in's time and two slot bookings still clash.
+- **A walk-in's chart** is A-03's full `CreatePatientRequest` (`newPatient`), registered through `registerChart()`, which `PatientsService.create` now calls too (`patients/register.ts`). It needs `patients.manage`, A-03's register permission: the catalogue has no `patients.create`, so the planned "`patients.create` missing 403" case is not a test (every role with `queue.manage` holds `patients.manage`).
+- **The walk-in's id** is its `commandId`, so a repeat finds and answers the same walk-in.
+- **A walk-in needs a live shift** (409 `no_shift_now` before the shift and after it), as criterion 38 and the options' `available` say; the plan's "or before its start the same day" was not built.
+- **A walk-in's history:** `created` (A-04's row, source `walk_in`, with `appointment.created`) and `arrived` (with `queue.walk_in`: the ticket number and whether the chart is new).
+- **After the day's last shift:** the test uses a doctor whose only shift ends at 13:00, so the test clock stays within the sessions' 12-hour limit.
 
 ## Locked test changes
 - `apps/api/test/queue/emergency-move.test.ts` (fixture, OD-148): a support grant is opened by the database's time and checked against the test clock, which runs hours ahead, so the grant failed with 500 once the clock had moved. The support session's two writes now run in `beforeAll` before the clock moves; the test still asserts 403 for both. No assertion was loosened.

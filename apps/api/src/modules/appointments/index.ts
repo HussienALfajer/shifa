@@ -4,6 +4,10 @@ export {
   type AppointmentRow,
   cardsOf,
   findAppointment,
+  insertAppointment,
+  lastNumbers,
+  type NewAppointment,
+  occurrenceKey,
   takeNumber,
 } from './appointment-store.ts';
 export { AppointmentsModule } from './appointments.module.ts';
@@ -16,6 +20,7 @@ export {
   entriesByAppointment,
   frozenRule,
   noShowCounts,
+  type OccurrenceItem,
   occurrenceItems,
   occurrenceOfAppointment,
   occurrencesById,
