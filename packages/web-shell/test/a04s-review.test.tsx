@@ -2,13 +2,20 @@
 // preview route (B2), `shift_overlap` on an extra shift, `stale` and no connection on the removal
 // and on the scheduled change's cancel, an extra shift that keeps the week's step, and the error
 // envelopes the screens read checked against the contract.
-import { ErrorEnvelope } from '@shifa/contracts';
+import {
+  ErrorEnvelope,
+  ExceptionPreview,
+  schedulingExceptionEditPreview,
+  UpdateScheduleExceptionRequest,
+} from '@shifa/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
+import { draftFrom, updateBody } from '../src/scheduling/exceptions/exception-draft.ts';
 import {
   callsTo,
   day,
   exception,
   goOffline,
+  LINA,
   must,
   OTHER_BRANCH,
   OTHER_BRANCH_NAME,
@@ -17,6 +24,7 @@ import {
   SAMER,
   schedule,
   settingsApi,
+  TODAY,
   textOf,
 } from './a04s-support.ts';
 import { click, flush, type Rendered } from './render.tsx';
@@ -170,6 +178,53 @@ describe('stale and offline on the removal and the cancel', () => {
     } finally {
       await back();
     }
+  });
+});
+
+describe('second review: the edit preview row, dates and the doctor list', () => {
+  it('contract row: POST /scheduling/exceptions/:id/preview takes the edit body', () => {
+    expect(`${schedulingExceptionEditPreview.method} ${schedulingExceptionEditPreview.path}`).toBe(
+      'POST /scheduling/exceptions/:id/preview',
+    );
+    const item = exception(1);
+    const body = updateBody(draftFrom(item, null), item.updatedAt);
+    expect(UpdateScheduleExceptionRequest.safeParse(body).success).toBe(true);
+    expect(
+      ExceptionPreview.safeParse({ affectedCount: 0, items: [], inactive: true }).success,
+    ).toBe(true);
+  });
+
+  it('«أضافها» names the day in the branch’s zone, not UTC’s', async () => {
+    const api = settingsApi('receptionist');
+    // 22:30 UTC on 1 December is 01:30 on 2 December in Damascus.
+    const late = exception(1, { createdAt: '2026-12-01T22:30:00.000Z' });
+    api.answers['/api/scheduling/exceptions'] = () =>
+      json(200, { timeZone: 'Asia/Damascus', items: [late], total: 1 });
+    shown = await open(api, PAGE);
+    expect(textOf(shown.container)).toMatch(/2\/12/);
+    expect(textOf(shown.container)).not.toMatch(/ 1\/12/);
+  });
+
+  it('the scheduled badge names the day without this year; another doctor opens their week', async () => {
+    const api = settingsApi('owner');
+    const lina = schedule({ memberId: LINA.memberId, otherBranches: [] });
+    api.answers[`/api/scheduling/schedules/${LINA.memberId}`] = () => json(200, lina);
+    shown = await open(api, '/settings/scheduling/hours');
+    const pending = day(30);
+    const [y, m, d] = pending.split('-');
+    const sameYear = pending.slice(0, 4) === TODAY.slice(0, 4);
+    const expected = `${String(Number(d))}/${String(Number(m))}${sameYear ? '' : `/${String(y)}`}`;
+    expect(textOf(shown.container)).toContain(`مجدول ${expected}`);
+    const row = must(
+      [...shown.container.querySelectorAll<HTMLElement>('a')].find((a) =>
+        a.textContent.includes(LINA.name),
+      ),
+      LINA.name,
+    );
+    await click(row);
+    await flush(60);
+    expect(callsTo(api, 'GET', `/scheduling/schedules/${LINA.memberId}`)).toBe(1);
+    expect(textOf(shown.container)).toContain(`${LINA.name} · `);
   });
 });
 

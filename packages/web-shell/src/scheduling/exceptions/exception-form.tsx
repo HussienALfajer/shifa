@@ -129,6 +129,8 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
         if (shown) map.set(shown, issue.reason ?? 'range');
       }
       setFields(map);
+      // A refusal no field shows (the mode, the reason) is never silent.
+      if (map.size === 0) setFailure(f);
       return;
     }
     if (f.kind === 'refused' && f.code === 'exception_overlap') {

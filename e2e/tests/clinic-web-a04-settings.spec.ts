@@ -1,6 +1,6 @@
 // Slice A-04-08 part 1: «أوقات العمل», «أوقات عملي», «الإجازات والاستثناءات» and «إجازاتي» on
 // clinic web against the built API and a real database (spec A-04 criteria 1–7, 21, 26, 27 as seen
-// on screen; screen contract rows of `A04Hours` and `A04Exceptions`). The seventh seeded clinic's
+// on screen; screen contract rows of `A04Hours` and `A04Exceptions`). The eighth seeded clinic's
 // owner, in order: (1) sets a doctor's week from a template with a queue evening, sees the preview
 // count once a booking exists and saves it to «مواعيد تحتاج نقلاً», then books into the new week
 // through the API (the spec's first story); (2) the doctor, with own hours only, sets their own
@@ -65,8 +65,8 @@ async function enrol(target: Page) {
 test.beforeAll(async ({ browser }) => {
   owner = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
   page = await owner.newPage();
-  const clinic = seeded().clinics[6];
-  if (!clinic) throw new Error('the seventh seeded clinic is missing');
+  const clinic = seeded().clinics[7];
+  if (!clinic) throw new Error('the eighth seeded clinic is missing');
   tenantId = clinic.tenantId;
   await page.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(page, clinic.owner.token, PASSWORD);
@@ -200,7 +200,8 @@ test('(2) a doctor sets their own week, is refused with the other branch named, 
     await doc.getByRole('button', { name: 'إضافة فترة يوم الخميس' }).click();
     await doc.getByRole('button', { name: 'حفظ الأسبوع' }).click();
     await expect(doc.getByText('لم يُحفظ الأسبوع: فترة الخميس تتداخل مع فرع آخر')).toBeVisible();
-    // The shift's own line names the other branch too.
+    // The Callout names the other branch, and so does the shift's own line.
+    await expect(doc.locator('[data-notice="overlap"]')).toContainText(SECOND);
     await expect(
       doc.getByTestId('shift').getByRole('alert').filter({ hasText: SECOND }),
     ).toBeVisible();
