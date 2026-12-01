@@ -33,7 +33,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,400 in the repository (contract ~1,000 with the command table, spec amendments ~200, slice and roadmap updates ~200).
 
 ## Stopped at
-Checkpoint 1 approved by the owner (2026-12-01), everything kept. Next: checkpoint 2 (doctor, settings, TV, public page).
+Checkpoint 1 approved by the owner (2026-12-01), everything kept. Checkpoint 2 drawn and published (2026-12-01); next: the owner reviews it one screen at a time, then the contract and the re-plan.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-06 §3, §4, §6], [RN-07 §1], [RN-11 §1, §3, §5], [RN-15 §1, §2, §8–§11], [RN-17 §11, §12], spikes S1 (`docs/spikes/s1-offline-sync.md`), S3 (`s3-arabic-output.md`), S6 (`s6-voice.md`), `docs/domain/scheduling-queue.md`, OD-29, OD-37, OD-39, OD-163 to OD-173. What it gives the drawings:
@@ -121,6 +121,59 @@ Owner's decision: QueueCard (every state on its sheet, keyboard F1–F4, ~900 li
 1. **QueueCard** «بطاقة دور الطبيب» (sheet `A05SheetQueueCard`, source `A05QueueCard`): head (doctor, shift and mode, room, waiting count, state badge, menu), the delay line, «في الغرفة» with the number large, «التالي: N» (busy) and «إعادة نداء», the waiting list in order with marks and expected times, «لم يحضروا بعد» with «حضر», no-shows with undo, the footer counts. States: live, delayed, busy, before the shift, nobody waiting, ended, read-only, compact, English, 358 px. Estimate ~900 lines (component, stories, tests, screenshots) in A-05-10.
 2. **Ticket** «تذكرة الدور» (sheet `A05SheetTicket`, source `A05Ticket`): 80 and 58 mm at true scale; normal, «مؤقت», «نسخة»; the doctor's name or the room label. Estimate ~350 lines with the print stylesheet in A-05-10; golden images in A-05-07.
 - Not new components: the offline and sync banners (PageBanner), the after-sync lists (RecordList), the drawer (the Drawer's tokens with real fields).
+
+## Checkpoint 2 (doctor, settings, TV, public page)
+### Research used
+The research above, and: doctor-side calling from a phone removes the reception bottleneck; keep the screen awake [RN-15 §8, §9]; walk-in rules vary by doctor and belong to settings [RN-06 §3], queue mode in setup [RN-11 §5]; pairing as Qminder (code on the TV typed into the dashboard) [help.qminder.com](https://help.qminder.com/set-up-your-apple-tv), Screenly (short codes without confusable characters, a new code after reboot) [screenly.io](https://www.screenly.io/docs/screens/reference/pairing-codes/), RFC 8628 (rate limits, the code always shown, an optional QR to the verification page) [RFC 8628 §3.3.1, §5.1, §6.1](https://datatracker.ietf.org/doc/html/rfc8628); TV legibility from 1 in of letter height per 10 ft [digitalsignage.com](https://digitalsignage.com/digital_signage/docs/guides/typography-viewing-distance) and ADA Table 703.5.5 [access-board.gov](https://www.access-board.gov/ada/chapter/ch07): for a 6 m room on a 43-inch TV, secondary text ≥ 100 px and the number now ≥ 200 px at 1080p (drawn 184 and 40–80 px for the column, 448 px in the flash); a call id so a reconnect never replays an old call, the screen never blanked when offline [RN-15 §8, §11]; Fully Kiosk free tier enough for tier 2 [S6]; the status page as Waitwhile's (position, wait, messages) [help.waitwhile.com](https://help.waitwhile.com/en/articles/9949637-the-customer-status-page-real-time-updates-for-your-customers), times as approximate [RN-06 §3].
+
+### What is drawn
+Below the checkpoint 1 sheets (from y 79300):
+- `A05MyQueue` «دوري» (12 states; phone, tablet): the patient in the room (number large, name, age, type, since when, «فتح الملف»), the next patients with expected times, a sticky bar on the phone (two panes on the tablet) with «التالي: 13», «إعادة نداء», «أعِده للانتظار», the delay button. States: live, delayed, «التالي» busy, called (undo toast), a press under a minute (confirm), «أعِده للانتظار» (confirm), pressed with reception at once, nobody waiting, no shift now, shift ended, connection lost (buttons disabled, reception can still call), error.
+- `A05QueueSettings` «إعدادات الدور» (6 states; owner): a row per doctor (walk-in rule «بعد كل N محجوزين» or «حسب الوصول», N 1–10, a live example of the order, default room), the branch's ticket width (80 or 58 mm with the real ticket as a thumbnail), what tickets and screens show (doctor and room, or the room only, with the privacy reason), «طباعة تذكرة تجريبية», the kiosk printing note. States: settings, saved, no doctors, support session (read-only), loading, error. Placed as a tab beside A-04's settings tabs.
+- `A05Screens` «الشاشات» (10 states; owner): a card per screen (shows what, state, last seen, last call, device), the tier-1 note (no pairing for the reception's own window), «إضافة شاشة» in three steps (name and doctors or rooms; the 6-digit code; done with «اختبار الشاشة»). States: list, none, step 1, step 2, wrong code (attempts left), expired, locked after 5, paired, revoke question, revoked.
+- `A05Tv` «شاشة الانتظار» (10 states; 1920×1080 and 1280×720, dark): a column per doctor or room (now, next three, delay, waiting count), the last 5 calls, the clock. States: numbers, rooms only, more than 4 (pages), call flash 8 s, several calls queued, not connected (corner badge, numbers kept), polling dot, no shift, pairing code (with a QR to the add page), revoked.
+- `A05Qr` public page (11 states; phone, light and dark, no app frame): your number, now, ahead, expected time «~», delay, last update with «تحديث», «اتصال بالعيادة». States: waiting, delayed, you are next, called (green, «توجّه إلى العيادة 3»), done, cancelled, link expired, not synced yet, from a «مؤقت» ticket, update failed (last numbers kept with their time), loading.
+- Proposed components: TvColumn, CallFlash and PairingCode on sheet `A05SheetTv` (eight specimens at 1280×720); the screen itself is their source.
+
+### Design system check
+- Real components as in checkpoint 1, plus OtpInput (the pairing code), MultiCombobox (doctors on a screen), SegmentedControl (walk-in rule), QrCode (pairing). TV sizes are computed from tokens with one scale variable (`--tv`, `--tvu`); no literal colours or lengths, no unknown `--shifa-` names (local `--tk-w`, `--tv`, `--tvu`).
+- Every state rendered in Chromium (desktop, tablet, phone; the TV at both sizes; the QR page light and dark): 0 page errors, 0 unfilled values; nothing wider than its window except the settings tab strip on the phone, which scrolls by design (as A-04's). Fixed before publishing: the doctor's delayed times shifted twice, the TV columns cut their last line, the walk-in N field too narrow to show its number.
+
+### Spec gaps (drawn)
+13. **Doctor offline:** «دوري» needs a connection (offline is reception's, criterion 22); its buttons are disabled with the reason, and reception can still call.
+14. **«أعِده للانتظار»** puts the patient first among the waiting and leaves the room empty until «التالي»; asked once.
+15. **Delay from «دوري»:** the doctor records or clears their own delay; who recorded it shows on both.
+16. **A walk-in rule change** applies from the doctor's next occurrence; today's queue keeps its order.
+17. **Default room «بلا غرفة»:** the screen then shows the doctor's name (criterion 10).
+18. **A screen with more than 4 doctors or rooms:** two pages alternating every 10 s, with «صفحة 1 من 2».
+19. **Pairing flow:** name and what it shows before the code; a wrong code names the attempts left; locked after 5; expired after 10 minutes; the TV offers a new code.
+20. **Revoked:** the TV returns to the pairing screen saying so.
+21. **Not connected:** the TV keeps its numbers with a corner badge, never blank; polling shows a small dot.
+22. **QR page wording:** «أنت التالي», «حان دورك · توجّه إلى العيادة 3», a «مؤقت» ticket note, a failed update keeps the last numbers with their time.
+23. **No shift on the TV:** «لا دوام الآن» with the next shift.
+
+### Improvements (checkpoint 2)
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 17 | «طباعة تذكرة تجريبية» beside the width (supports the OD-39 printer gate) | research §5 | none · Ticket · settings | ~60 | A-05-12 |
+| 18 | A live example of the order under each walk-in rule | research §9 | none · none · settings | ~40 | A-05-12 |
+| 19 | A QR on the TV's pairing screen opening «إضافة شاشة» with the code filled | [RFC 8628 §3.3.1] | `code` prefill on the add page · PairingCode · TV, screens | ~150 | A-05-05, A-05-12 |
+| 20 | «التالي» asks once when the patient has been in the room under a minute (a likely mis-tap) | research §8 | none · none · «دوري» | ~40 | A-05-12 |
+| 21 | Keep the doctor's screen awake while «دوري» is open (Wake Lock) | [RN-15 §8] | none · none · «دوري» | ~20 | A-05-12 |
+| 22 | «اتصال بالعيادة» on the QR page (the clinic's public phone) | [Waitwhile] | `clinicPhone` in the public view · none · QR page | ~30 | A-05-07, A-05-12 |
+| 23 | The waiting count under each TV column | [Qminder] | `waitingCount` in the screen read · TvColumn · TV | ~20 | A-05-06, A-05-12 |
+| 24 | Paging every 10 s past four columns | own | none · TvColumn · TV | ~80 | A-05-12 |
+| 25 | A few-pixel shift every few minutes against burn-in | research §11 | none · none · TV | ~20 | A-05-12 |
+
+Considered and not recommended (not drawn): an idle message area on the TV (needs content management); «اضغط لتفعيل الصوت» and a chime (A-10); «add to home screen» and an app link on the QR page (A-11).
+
+### Where the unauthenticated pages live (analysis 4, for the owner)
+Recommended: both in clinic web as their own entry chunks, loading no session code: `/tv` (pairing and display; the device token kept in the browser after pairing) and `/q/<token>` (the public page: under 100 KB, `noindex`, the token never logged, rate-limited). One deploy, one design system, and the tier-1 window is the same `/tv` page fed by `BroadcastChannel`. The alternative, a separate small app per page, doubles builds and checks for no gain at this size.
+
+### Missing components (checkpoint 2)
+3. **TvColumn** «عمود الشاشة»: room or doctor, now, next three, delay, waiting count; quiet when not started. ~250 lines in A-05-10.
+4. **CallFlash** «النداء»: the number and room full screen for 8 s, queued calls, no pulse under reduced motion. ~200 lines in A-05-10.
+5. **PairingCode** «رمز الربط»: six large digits left to right with the QR and the time left. ~120 lines in A-05-10.
 
 ## Evidence
 - Owner approval per checkpoint: checkpoint 1 approved 2026-12-01 (every gap, improvement and component kept).
