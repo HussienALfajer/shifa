@@ -105,6 +105,9 @@ Presented with the research above (paper notebook as the competitor and one merg
 ### Owner review, «مراجع بدون موعد» (2026-12-01)
 Presented with the research (a walk-in in 20–30 s, found by the last phone digits [RN-11 §3]; remaps common offline [S1]). Owner's decision: everything kept as drawn: the 409 `no_shift_now` answer, spec gap 8 (provisional «م17» and «م-0012», duplicate check at sync), the over-capacity warning that does not block, and improvement 13. A visit-reason field stays out. Screen approved; no redraw needed.
 
+### Owner review, arrival in the list and detail (2026-12-01)
+Presented with the research (the Syrian status words [RN-11 §1]; every move timed with its actor, the spec adds the device; the no-show count [RN-06 §4]). Owner's decision: everything kept as drawn: the late-arrival note (criterion 5), `not_today` shown as disabled buttons with the reason and the two ways out, the automatic no-show in the history with its same-day undo, device time shown only when it differs. Family arrival stays out. Screen approved; no redraw needed.
+
 ### Component changes (proposed)
 1. **QrCode:** used for the ticket's public link as well, with a `size` in millimetres for print (30 mm on 80 mm paper, 26 mm on 58 mm); the drawing scales the 150 px code. ~60 lines in A-05-10.
 
