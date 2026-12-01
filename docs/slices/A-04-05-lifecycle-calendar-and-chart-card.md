@@ -115,7 +115,7 @@ Estimated hand-written lines: ~8,300 (part 1 ~2,600, part 2 ~3,100, part 3 ~2,60
 - `lifecycle-more.test.ts` (setup): the race runs four rounds (09:00–12:00), not five: 13:00 is outside the 09:00–13:00 shift, so the booking was refused for the wrong reason.
 
 ## Stopped at
-All three parts built, each checkpoint green and committed (16e75a9, 663f267, a1cccf0); review running.
+All three parts built, each checkpoint green and committed (16e75a9, 663f267, a1cccf0); reviewed, findings fixed (e75aaed); PR open. Open: OD-162.
 
 ## Evidence
 - `pnpm verify` at each checkpoint (cloud session with Docker): `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` (the API and database suites against PostgreSQL 18 and PgBouncer; the API's 1,383 tests at checkpoint 1), `e2e` (build) all PASS, "all green" (checkpoint 3: typecheck+lint+test 436.8 s). Earlier runs failed on: missing response fixtures for the new error codes and schemas (both clients), a real-format phone in a fixture, the Dart decoders, lint (nullish coalescing, an unneeded assertion, a file over 400 lines), and the pinning tests of the catalogue, the session's keys, the route list, table access and the support matrix; each fixed on the branch.
