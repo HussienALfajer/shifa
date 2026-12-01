@@ -1,6 +1,6 @@
 # Spec A-05: queue and reception day — daily queue, walk-ins, next patient, thermal ticket, waiting-room screen, offline reception
 
-Status: Approved by the owner 2026-12-01 · Date: 2026-12-01 · Risk tier: T0 (tenancy/RLS, permissions, migrations, patient data, a public route, device tokens, offline sync) · Owner: product owner
+Status: Approved by the owner 2026-12-01; amended with criteria 31–47 from the design slice A-05-01 (owner 2026-12-01) · Date: 2026-12-01 · Risk tier: T0 (tenancy/RLS, permissions, migrations, patient data, a public route, device tokens, offline sync) · Owner: product owner
 Builds on [A-03](../patients/A-03-patients.md) and [A-04](A-04-appointments.md) (order: OD-75). Decisions: ADR-0014, ADR-0015, ADR-0031, ADR-0034, ADR-0047, ADR-0053; OD-29, OD-37, OD-39, OD-163 to OD-173. One spec by the owner's choice (OD-163), above the usual size. Screens: inventory below; drawn in the design slice before the API (ADR-0047).
 
 ## Goal
@@ -64,6 +64,33 @@ Offline reception (SCH-31 to SCH-34; OD-170; ADR-0031)
 Settings and audit
 29. Per doctor × branch: walk-in rule and N, the doctor's default room; per branch: ticket width, doctor name or room label on tickets and screens; screens (add, pair, rename, choose doctors or rooms, revoke).
 30. Audit rows (no names, phones or notes): arrival, call, done, no-show (manual or system) and undo, emergency (reason key), manual move, delay, screen paired and revoked, offline batch synced (count, remaps, conflicts).
+
+Amendments from the design slice (A-05-01; owner 2026-12-01; the drawings and [the screen contract](A-05-screen-contract.md) give the detail; G = spec gap, I = improvement in the [slice file](../../slices/A-05-01-design-and-screen-contract.md))
+
+Reception board
+31. «الدور اليوم» shows a card per doctor (QueueCard): head with shift, mode, room and waiting count; the delay line; the patient in the room with the number large; «التالي: N» naming the number it calls (I1); «إعادة نداء»; the waiting list in order with expected times and marks as words (emergency, walk-in, late, over capacity, passed number, manual order, «تنتظر منذ 48 د» past 45 minutes (I5), «لم يحضر 3 مرات»); «لم يحضروا بعد» with «حضر» (G2); the day's no-shows with their undo; counts and the last call. With nobody waiting «التالي» becomes «إنهاء الحالي» (done, no call); with nobody in the room and nobody waiting it is disabled (G4).
+32. A day summary line (waiting, in rooms, done, no-show, today's average wait) and a search of today's patients (name, last phone digits, file number, sent in a POST body) with «حضر» from the result (I2, I3).
+33. The card menu sets the room for the day (G3), records the delay, sends the patient in the room back to waiting (first among the waiting, asked once; G14), opens «مراجع بدون موعد» with the doctor chosen (I4) and prints the doctor's list.
+34. Delay reasons are keys `late_start`, `emergency_case`, `long_procedure`, `other`, no free text (G1); the doctor records or clears their own delay from «دوري», and who recorded it shows (G15).
+35. A second «التالي» pressed at the same time answers 409 `already_called` with the card and the call, and the screen names the device that called (G5); «التالي» works before the shift starts (G6); recall is refused for 10 s after a call (429 `recall_too_soon`, G24) and the card shows «أُعيد النداء ×N» (I6); «التالي» can be undone for 8 s from its Toast (I8); each card's «التالي» has a keyboard key (F1–F4, I7).
+36. A passed queue number re-entering shows «بعد التالي: فات رقمه» (G7). A manual no-show is asked once and allowed any time the same day (G10). The accountant and a support session see the board without actions (G11).
+37. The screens strip names each screen «متصلة», «تحديث كل 15 ث», «غير متصلة» with the last time, and the tier-1 window «مغلقة» (G12); «اختبار الشاشة» shows «اختبار» on a screen for 3 s (I9).
+
+Walk-ins, arrival and tickets
+38. The walk-in drawer offers only the doctors in a shift now, each with «قبله N · ~الوقت», the place it would take by the rule and the next number (I13); a doctor without a shift now is shown disabled with the reason; a full queue-number shift warns «فوق السعة» without blocking; a shift that ended before saving answers 409 `no_shift_now`.
+39. The appointment history shows each move with time, actor and device, and the device time only when it differs by more than a minute; an arrival over 10 minutes late explains that it is placed by arrival; a booking of another day disables «حضر» and «لم يحضر» with the reason and the two ways out.
+40. Tickets print «مؤقت» in reverse when made offline and «نسخة» with the time when reprinted; reception reprints from the list, the detail and after sync; the QR code takes a print size in millimetres (30 mm on 80, 26 mm on 58).
+
+Offline
+41. Offline numbers and charts show as «م17» and «م-0012» with «رقم مؤقت» (G8); rows changed offline are marked «بانتظار المزامنة» (I11); the offline page lists what works on the device and the pending commands, with the storage state (I12, I15); the offline banner offers «طباعة قائمة اليوم» (I10).
+42. «بعد المزامنة» lists number and file remaps (old → new) with reprint, all at once too (I14); conflicts in plain words with device and server times, an arrival on an appointment cancelled online offering «مراجع بدون موعد», a «التالي» already called offering nothing (G9); probable duplicate charts flagged for the owner's merge; each row stays until «تمّت المراجعة» (I16).
+
+Doctor, settings, screens, TV, public page
+43. «دوري» needs a connection and says so, disabling its buttons while reception can still call (G13); «التالي» asks once when the patient has been in the room under a minute (I20); the screen stays awake while open (I21).
+44. A walk-in rule change applies from the doctor's next occurrence (G16); a doctor with no default room shows on screens by name (G17); settings show a live example of the order (I18) and print a test ticket (I17).
+45. A screen shows up to 4 columns, more alternating in pages of 4 every 10 s (G18, I24); pairing takes the name and what it shows before the code, names the attempts left, locks after 5 and expires after 10 minutes (G19); the TV pairing screen shows a QR opening «إضافة شاشة» with the code filled (I19); a revoked TV returns to pairing saying so (G20); a disconnected TV keeps its numbers with a corner badge and a polling dot (G21); with no shift it shows «لا دوام الآن» and the next shift (G23); each column shows its waiting count (I23); the picture shifts a few pixels every few minutes (I25).
+46. The public page says «أنت التالي», «حان دورك · توجّه إلى العيادة 3», notes a «مؤقت» ticket, keeps the last numbers with their time when an update fails (G22), offers the clinic's public phone (I22), and answers a token of the offline format not yet synced with «لم تتم المزامنة بعد» (G25).
+47. The TV screen lives at `/tv` and the public page at `/q/<token>`, both in clinic web as their own entry chunks loading no session code (owner, 2026-12-01).
 
 ## Edge cases
 - A patient with two appointments today (two doctors) is in two queues; arrival is per appointment.

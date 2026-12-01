@@ -151,6 +151,8 @@ Below the checkpoint 1 sheets (from y 79300):
 21. **Not connected:** the TV keeps its numbers with a corner badge, never blank; polling shows a small dot.
 22. **QR page wording:** «أنت التالي», «حان دورك · توجّه إلى العيادة 3», a «مؤقت» ticket note, a failed update keeps the last numbers with their time.
 23. **No shift on the TV:** «لا دوام الآن» with the next shift.
+24. **Recall limit** (found while writing the contract): recall is refused for 10 s after a call (429 `recall_too_soon`); the bell shows why.
+25. **A public token minted offline** has its own format, so the public read answers «لم تتم المزامنة بعد» (404 `not_synced`) until the command is synced, instead of «انتهت صلاحية الرابط».
 
 ### Improvements (checkpoint 2)
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
