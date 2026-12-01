@@ -1,25 +1,21 @@
-# A-05-12 UI code 2: tickets, QR page, waiting-room screen, «دوري» and settings
+# A-05-12 UI code 2a: tickets, the public QR page and the waiting-room screen
 
 Status: Planned · Tier: T1 · Branch: `feat/A-05-12-ui-tickets-screens-doctor-settings`
-Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens ticket, public QR page, waiting-room screen, «دوري», «إعدادات الدور», «الشاشات»; criteria 10, 14–19, 29 on screen
+Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens ticket, public QR page, waiting-room screen; criteria 14–19, 40, 45–47 on screen
 
-After A-05-04 to A-05-07 and A-05-10; may run beside A-05-11 if their files do not meet.
+After A-05-05 to A-05-07 and A-05-10; may run beside A-05-11 if their files do not meet. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).
 
 ## Goal
-Tickets print at 58 and 80 mm from the browser; the patient's QR page shows their place; the waiting-room screen runs as a second window (tier 1, `BroadcastChannel`) or on a paired device (tier 2, Centrifugo with polling); doctors call from «دوري»; the owner sets the queue and pairs screens.
+Tickets print at 58 and 80 mm from the browser; the patient's QR page shows their place; the waiting-room screen runs as a second window (tier 1, `BroadcastChannel`) or on a paired device (tier 2, Centrifugo with polling).
 
 ## Plan
-### Part 1 — ticket, QR page, waiting-room screen (checkpoint)
-The ticket HTML page sized to the roll (Vazirmatn, Western digits, S3 tear-off block), reprint, a kiosk-printing setup note; the public QR page (every state, 20 s refresh, `noindex`, no session code loaded); the TV screen at 1280×720 and 1920×1080, dark, call flash, last 5 calls, pairing code screen, not connected, revoked, polling.
-### Part 2 — «دوري» and settings
-«دوري» on phone and tablet (every state), «إعدادات الدور», «الشاشات» (add, pair, rename, choose doctors or rooms, revoke, offline screen).
+Contract rows of the ticket, `A05Qr` and `A05Tv` checked against the built API first; the ticket HTML page sized to the roll (Vazirmatn, Western digits, the 10 mm tear-off block), reprint, a kiosk-printing setup note; the public page `/q/<token>` (every state, 20 s refresh, `noindex`, no session code loaded, «اتصال بالعيادة», I22); the TV `/tv` at 1280×720 and 1920×1080, dark: columns with waiting counts (I23), paging past four (I24), call flash and queue, last 5 calls, pairing code with its QR (I19), not connected, polling, no shift, revoked, burn-in shift (I25); both pages as their own entry chunks (criterion 47).
 
-Tests written first: golden images of both ticket widths (online); a browser print run; page tests; Playwright — QR page states, tier-1 window following reception, pairing and revoke, polling with WebSocket blocked, screen and QR leak checks in the DOM; axe; screenshots compared with the drawings.
-Estimated hand-written lines: ~5,400 (part 1 ~3,000, part 2 ~2,400), above the budget unless the owner splits it.
+Tests written first: golden images of both ticket widths (normal and «نسخة»); a browser print run; page tests; Playwright: QR page states, tier-1 window following reception, polling with WebSocket blocked, screen and QR leak checks in the DOM; axe; screenshots compared with the drawings.
+Estimated hand-written lines: ~3,200.
 
 ## From A-05-01
-Screens `A05MyQueue`, `A05QueueSettings`, `A05Screens`, `A05Tv` (`/tv`, tier 1 and tier 2), `A05Qr` (`/q/<token>`), the ticket print; improvements 17–25; criteria 40, 43–47.
-Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~5,400 + improvements ~400 = **~5,800**, over the budget (see the re-plan in A-05-01).
+Screens `A05Tv` (10 states, both sizes), `A05Qr` (11 states), the ticket (`A05SheetTicket`); improvements 19 (TV side), 22–25; spec criteria 40, 45–47; contract sections TV and public page.
 
 ## Stopped at
 Not started.
