@@ -176,9 +176,12 @@ describe('arrival «حضر»', () => {
     const res = await arriveOf(w.world.app, w.desk.cookie, appt.id, command(w.clock));
     expect(res.statusCode).toBe(409);
     expect(errorOf(res).code).toBe('outside_arrival_window');
-    // The slot occurrence is closed now: the card shows the evening queue (21:00 + 1 h Damascus).
+    // The slot occurrence is closed for arrival, but its card stays while patients wait in it
+    // (review B2); the read's automatic no-show took the one who did not come.
     const card = cardOf(await today(w), doctor.membershipId);
-    expect(card.occurrence.mode).toBe('queue');
-    expect(card.autoNoShowAt).toBe(at(DAY, '22:00'));
+    expect(card.occurrence.mode).toBe('slot');
+    expect(card.autoNoShowAt).toBe(at(DAY, '14:00'));
+    expect(card.waiting.map((e) => e.appointmentId)).toContain(edge.id);
+    expect(card.exits.map((e) => e.appointmentId)).toContain(appt.id);
   });
 });

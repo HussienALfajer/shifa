@@ -41,11 +41,20 @@ function ageOn(birthDate: string, today: string): number {
 const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
 
 /**
- * The occurrence a card shows: until its automatic no-show (end + 1 h), else the next, else the
- * last. At that instant the card moves on, as the no-show takes the rest.
+ * The occurrence a card shows: the first that still holds patients waiting or in the room (they
+ * must stay callable whatever the hour; review B2), else the first until its automatic no-show
+ * (end + 1 h), else the last. Without patients there, the card moves on at end + 1 h.
  */
-function shownOccurrence(list: readonly DayOccurrence[], now: Date): DayOccurrence | undefined {
-  return list.find((o) => now.getTime() < noShowDueAt(o.end).getTime()) ?? list.at(-1);
+function shownOccurrence(
+  list: readonly DayOccurrence[],
+  now: Date,
+  active: ReadonlySet<string>,
+): DayOccurrence | undefined {
+  return (
+    list.find((o) => active.has(o.queueId)) ??
+    list.find((o) => now.getTime() < noShowDueAt(o.end).getTime()) ??
+    list.at(-1)
+  );
 }
 
 export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
@@ -141,6 +150,11 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
 
   const cards = new Map<string, QueueCard>();
   const shown: QueueCard[] = [];
+  const active = new Set(
+    day.rows
+      .filter((r) => r.status === 'waiting' || r.status === 'in_room')
+      .map((r) => day.queueOf.get(r.id) ?? ''),
+  );
   for (const doctor of day.doctors) {
     const list = day.occurrences.get(doctor.memberId) ?? [];
     list.forEach((o, i) => {
@@ -148,7 +162,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       const next = list[i + 1];
       cards.set(o.queueId, cardOf(day, doctor, o, rows, entries, order, versions, next, byQueue));
     });
-    const chosen = shownOccurrence(list, day.now);
+    const chosen = shownOccurrence(list, day.now, active);
     const card = chosen ? cards.get(chosen.queueId) : undefined;
     if (card) shown.push(card);
   }

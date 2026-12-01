@@ -1,4 +1,4 @@
--- A-05-02 (expand): row security and grants of the queue tables (20261201141737_a05_queue). Runs as
+-- A-05-02 (expand): row security and grants of the queue tables (20261201154025_a05_queue). Runs as
 -- shifa_owner, which is NOBYPASSRLS.
 -- * member_device (tenant): a reception device of a member, bound to their session (spec A-05
 --   criterion 27). shifa_app reads, adds and updates (binds, revokes) its own clinic's rows; a

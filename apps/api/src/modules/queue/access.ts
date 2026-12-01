@@ -56,14 +56,17 @@ export async function viewReach(tx: Tx, who: Who, branchId: string): Promise<Rea
   return reachOf(tx, who, branchId, here);
 }
 
-/** The write reach over an appointment of `memberId` in `branchId`: 403 or 404 when none. */
+/**
+ * The write reach over an appointment of `memberId` in `branchId`: 403 or 404 when none. The
+ * reach returned is the member's read reach there too, for the answer (review M1).
+ */
 export async function assertManage(
   tx: Tx,
   who: Who,
   branchId: string,
   memberId: string,
   patientId: string,
-): Promise<void> {
+): Promise<Reach> {
   const { here, elsewhere } = who.permissions.rolesGranting(
     who.principal,
     'queue.manage',
@@ -75,6 +78,7 @@ export async function assertManage(
   if (reach.visible && !(await reach.visible([patientId])).has(patientId)) {
     throw new NotFoundException();
   }
+  return reach;
 }
 
 /** Whether the member may move appointments in `branchId` at all (search's «حضر»). */

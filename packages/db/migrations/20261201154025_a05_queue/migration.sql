@@ -86,6 +86,7 @@ ALTER TABLE "queue_entry" ADD CONSTRAINT "queue_entry_device_fk" FOREIGN KEY ("t
 ALTER TABLE "queue_occurrence" ADD CONSTRAINT "queue_occurrence_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "queue_occurrence" ADD CONSTRAINT "queue_occurrence_member_fk" FOREIGN KEY ("tenant_id","member_id") REFERENCES "membership"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "queue_occurrence" ADD CONSTRAINT "queue_occurrence_branch_fk" FOREIGN KEY ("tenant_id","branch_id") REFERENCES "branch"("tenant_id","id");--> statement-breakpoint
+ALTER TABLE "appointment_event" ADD CONSTRAINT "appointment_event_by_check" CHECK ("by" is not null or "kind" = 'no_show');--> statement-breakpoint
 ALTER TABLE "appointment" DROP CONSTRAINT "appointment_status_check", ADD CONSTRAINT "appointment_status_check" CHECK ("status" in ('booked', 'confirmed', 'waiting', 'in_room', 'done', 'no_show', 'cancelled'));--> statement-breakpoint
 ALTER TABLE "appointment" DROP CONSTRAINT "appointment_source_check", ADD CONSTRAINT "appointment_source_check" CHECK ("source" in ('phone', 'in_person', 'walk_in'));--> statement-breakpoint
 ALTER TABLE "appointment_event" DROP CONSTRAINT "appointment_event_kind_check", ADD CONSTRAINT "appointment_event_kind_check" CHECK ("kind" in ('created', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart', 'arrived', 'called', 'recalled', 'done', 'done_undone', 'back_to_waiting', 'no_show', 'no_show_undone', 'emergency', 'moved_in_queue'));

@@ -120,9 +120,11 @@ describe('the automatic no-show', () => {
     const card = body.cards.find(
       (c) => c.occurrence.mode === 'slot' && c.doctor.memberId === doctor.membershipId,
     );
-    // The slot occurrence is past its auto no-show: the card moved to the evening queue.
-    expect(card).toBeUndefined();
-    expect(cardOf(body, doctor.membershipId).occurrence.mode).toBe('queue');
+    // The slot occurrence is past its auto no-show but still has a patient waiting: its card stays,
+    // with the no-show among its exits (review B2).
+    expect(card?.waiting.map((e) => e.appointmentId)).toContain(came.id);
+    expect(card?.exits.map((e) => e.appointmentId)).toContain(left.id);
+    expect(cardOf(body, doctor.membershipId).occurrence.mode).toBe('slot');
     const d = AppointmentDetail.parse(await detail(w.world.app, w.desk.cookie, left.id));
     expect(d.status).toBe('no_show');
     const line = d.history.find((h) => h.action === 'no_show');

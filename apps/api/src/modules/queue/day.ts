@@ -39,6 +39,8 @@ export interface Day {
   rows: AppointmentRow[];
   /** The queue id of each row's occurrence. */
   queueOf: Map<string, string>;
+  /** Some doctor of the day has a shift (bookings outside the shifts aside). */
+  hasShifts: boolean;
 }
 
 /** An occurrence of a doctor in a branch with its queue id. */
@@ -93,9 +95,11 @@ export async function loadDay(
   reach: Reach,
   now: Date,
   onlyMember: string | null = null,
+  /** Another day than today (a move's answer on its occurrence's day). */
+  date: string | null = null,
 ): Promise<Day> {
   const zone = await branchZone(tx, branchId);
-  const today = todayIn(zone, { now: () => now });
+  const today = date ?? todayIn(zone, { now: () => now });
   let doctors = await branchDoctors(tx, branchId);
   if (reach.reach === 'own') doctors = doctors.filter((d) => d.memberId === reach.me);
   if (onlyMember !== null) doctors = doctors.filter((d) => d.memberId === onlyMember);
@@ -128,11 +132,25 @@ export async function loadDay(
     const shown = await reach.visible(rows.map((r) => r.patientId));
     rows = rows.filter((r) => shown.has(r.patientId));
   }
+  const hasShifts = [...occurrences.values()].some((list) => list.length > 0);
   const queueOf = new Map<string, string>();
   for (const row of rows) {
     const list = occurrences.get(row.memberId) ?? [];
-    const occurrence = await occurrenceOfAppointment(tx, row, zone, () => Promise.resolve(list));
-    queueOf.set(row.id, withQueueId(tenantId, row.memberId, branchId, occurrence).queueId);
+    const placed = withQueueId(
+      tenantId,
+      row.memberId,
+      branchId,
+      await occurrenceOfAppointment(tx, row, zone, () => Promise.resolve(list)),
+    );
+    queueOf.set(row.id, placed.queueId);
+    // A booking outside every shift of the day (a leave or closure added after it): its own
+    // occurrence joins the doctor's day, so it has a card and its moves an answer (review B3).
+    if (!list.some((o) => o.queueId === placed.queueId)) {
+      occurrences.set(
+        row.memberId,
+        [...list, placed].sort((a, b) => a.start.getTime() - b.start.getTime()),
+      );
+    }
   }
-  return { tenantId, branchId, zone, today, now, doctors, occurrences, rows, queueOf };
+  return { tenantId, branchId, zone, today, now, doctors, occurrences, rows, queueOf, hasShifts };
 }

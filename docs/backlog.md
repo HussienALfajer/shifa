@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Living · Last updated: 2026-11-30 · Owner: product owner
+Status: Living · Last updated: 2026-12-01 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
 
@@ -292,3 +292,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **No test that an exception preview hides a chart's name from a limited viewer** (A-04-08 security review N2): both previews share `describe` (`chartVisibility`), but no case shows `patient.displayName` blank for, say, a doctor who is also a receptionist with «مرضاي فقط» on. One test covers both previews.
 - **The exception preview runs on every keystroke of a closure's «أخرى» text** (A-04-08 review N8): debounce the preview (or leave `reasonText` out of its key, the impact not depending on it).
 - **No light token scope inside a dark page** (A-04-08 part 2, improvement 34): the tokens have `:root` (light) and `[data-theme='dark']` only, so the type form's light block preview cannot be drawn on a dark page; it shows the dark block alone there. A `[data-theme='light']` block in `packages/tokens` would let both previews show in either theme.
+- **A queue id follows the day's current shifts** (A-05-02 review N2): the card's `queueId` is derived from the shift occurrence resolved now, so an exception added during the day that splits or moves a shift regroups the entries under a new occurrence (its counter and `version` start again; two tickets may show the same number). Take the queue id from the stored `queue_entry.queue_id` where it exists, or freeze an occurrence once written in; settle it with A-05-03's stale checks.
+- **The doctor's list reads the session's branch** (A-05-02 review N4): `GET /queue/:queueId/list` finds an occurrence nobody wrote in only in the session's branch; a member printing another branch's card gets 404. Add `branchId` to its query (contract change, owner).
+- **Moves without a registered device** (A-05-02 review N5): criterion 2 says each move records the device; a member with no device registered moves with `deviceLabel` null in history. Decide (owner) whether reception moves without a device are refused once A-05-13 registers devices on first run.
+- **Shifts ending within an hour of midnight** (A-05-02 review N6): at 00:15 «حضر» for a shift that ended 23:30 answers `not_today` and the board shows yesterday nothing, though criterion 3 keeps arrival open to the end + 1 h. Read the previous day's occurrences while their end + 1 h has not passed.
+- **Unbounded device registration and label squatting** (A-05-02 security review L5): any member with `queue.manage` can register any number of devices and take labels others want (409 `label_taken`); no revoke route yet. Cap active devices per member or make labels unique per branch, and make sure the revoke route lands with A-05-08/A-05-09.
+- **Queue reads that write** (A-05-02 security review, informational): `GET /queue/today` and the list write the automatic no-shows for any reader with `queue.view`, a cross-site GET included (the result is fixed by the clock; not exploitable). Mind link prefetchers and A-05-08's change counter. A process-wide sweep needs an owner decision (a system scope).
+- **Queue tests to add** (A-05-02 review N7, security review): the undo's 409 `not_today` after the day; arrive/no-show 404 on an unknown id; a branch-scoped receptionist reading and moving in another branch of the same clinic; the `member_device` isolation case's real lookup paths (`session_id`, the id list).
+- **Calendar queue numbers carry no status** (A-05-02 build): the contract row "The list view" mentions `queues[].numbers[]` statuses; `CalendarQueueNumber` has none (the slot card carries its status). Add `status` to the number rows when A-05-14 draws the arrival column for queue shifts.

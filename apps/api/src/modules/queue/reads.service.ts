@@ -57,7 +57,7 @@ export class QueueReadsService {
         timeZone: day.zone,
         date: day.today,
         now: now.toISOString(),
-        hasShiftsToday: [...day.occurrences.values()].some((list) => list.length > 0),
+        hasShiftsToday: day.hasShifts || board.shown.length > 0,
         cards: board.shown,
         summary: board.summary,
         screens: [],
@@ -117,7 +117,8 @@ export class QueueReadsService {
         items.push({
           ...entry,
           doctor,
-          phoneMasked: maskPhone(chart.contactPhone, shown),
+          // Only for who calls about the appointment (as A-04-05 L2): readers get none.
+          phoneMasked: manages ? maskPhone(chart.contactPhone, shown) : null,
           actions: {
             arrive: manages && arriveOpen && (reach.reach === 'all' || reach.me === row.memberId),
           },

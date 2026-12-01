@@ -129,7 +129,9 @@ export async function claimCommand(
     .returning({ id: queueCommand.id });
   if (kept) return 'new';
   const [held] = await tx.select().from(queueCommand).where(eq(queueCommand.id, commandId));
-  return held?.kind === kind && held.targetId === targetId ? 'replay' : 'taken';
+  // A replay is the same member's same move; anyone else's use of the id is refused (review L2).
+  const same = held?.kind === kind && held.targetId === targetId && held.userId === actor.userId;
+  return same ? 'replay' : 'taken';
 }
 
 export type DeviceRow = typeof memberDevice.$inferSelect;

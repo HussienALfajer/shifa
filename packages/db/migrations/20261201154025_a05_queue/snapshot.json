@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "cd5e46f9-67b0-436c-b2e3-204e91dd0f27",
+  "id": "6d465375-d61b-41d1-a83b-51fd6496ce34",
   "prevIds": [
     "e65f7e05-c109-490a-bd7d-9f4e380806db"
   ],
@@ -600,6 +600,26 @@
         "n|col|public.branch.tenant_id",
         "n|col|public.branch.id",
         "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_by_check",
+        "n|ck|public.appointment_event.appointment_event_by_check",
+        "e|ck|public.appointment_event.appointment_event_by_check",
+        "n|con|public.appointment_event.appointment_event_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.by",
+        "n|col|public.appointment_event.kind"
       ]
     },
     {
@@ -1943,6 +1963,16 @@
         ],
         "nameExplicit": true,
         "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment_event",
+        "name": "appointment_event_by_check",
+        "value": "\"by\" is not null or \"kind\" = 'no_show'",
+        "entityType": "checks"
       }
     },
     {

@@ -27,8 +27,8 @@ import {
   takeNumber,
   writeQueueStatus,
 } from '../appointments/index.ts';
-import { memberOfUser, todayIn } from '../scheduling/index.ts';
-import { assertManage, type Who } from './access.ts';
+import { todayIn } from '../scheduling/index.ts';
+import { assertManage, type Reach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { branchZone, type DayOccurrence, loadDay, withQueueId } from './day.ts';
 import {
@@ -38,7 +38,7 @@ import {
   writeArrival,
   writeNoShow,
 } from './queue-store.ts';
-import { dueNoShows } from './sweep.ts';
+import { dueNoShows, lockDue } from './sweep.ts';
 
 type Move = 'arrive' | 'no_show';
 
@@ -75,7 +75,7 @@ export class QueueMovesService {
         at: now,
       };
       for (const due of await dueNoShows(tx, who.scope.tenantId, branchId, zone, now)) {
-        const row = await lockAppointment(tx, due.id);
+        const row = await lockDue(tx, due.id);
         if (row?.status !== 'booked' && row?.status !== 'confirmed') continue;
         await this.#write(tx, actor, row, 'no_show', due.occurrence);
       }
@@ -92,7 +92,7 @@ export class QueueMovesService {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await lockAppointment(tx, id);
       if (!row) throw new NotFoundException();
-      await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
+      const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
       const device = await sessionDevice(tx, who.principal.sessionId);
       if (body.deviceId !== undefined && body.deviceId !== device?.id) {
         throw new ApiError(403, 'device_mismatch');
@@ -128,7 +128,7 @@ export class QueueMovesService {
         if (refusal) throw new ApiError(409, refusal);
         await this.#write(tx, actor, row, move, occurrence);
       }
-      return this.#answer(tx, who, row, occurrence);
+      return this.#answer(tx, who.scope.tenantId, reach, row, occurrence);
     });
   }
 
@@ -165,16 +165,26 @@ export class QueueMovesService {
     });
   }
 
-  /** The entry and its occurrence's card, as the member reads them now. */
-  async #answer(tx: Tx, who: Who, row: AppointmentRow, o: DayOccurrence): Promise<QueueMoveResult> {
-    const me = await memberOfUser(tx, who.scope.userId);
+  /**
+   * The entry and its occurrence's card as the member reads them now: within their reach ("my
+   * patients only" applies; review M1), on the occurrence's own day (a replay after midnight
+   * answers too; review B3).
+   */
+  async #answer(
+    tx: Tx,
+    tenantId: string,
+    reach: Reach,
+    row: AppointmentRow,
+    o: DayOccurrence,
+  ): Promise<QueueMoveResult> {
     const day = await loadDay(
       tx,
-      who.scope.tenantId,
+      tenantId,
       row.branchId,
-      { reach: 'all', me, visible: null },
+      reach,
       this.clock.now(),
       row.memberId,
+      o.date,
     );
     const board = await buildBoard(tx, day);
     const entry = board.entries.get(row.id);
