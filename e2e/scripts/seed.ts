@@ -100,7 +100,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // link checks the browser history and the used-link page (refusals.spec.ts); the fifth's owner
     // registers, finds, archives and restores charts (A-03-09, clinic-web-a03.spec.ts); the
     // sixth's owner merges, turns "my patients only" on for a doctor and manages the patient
-    // fields (A-03-10, clinic-web-a03-owner.spec.ts), so it has several doctors.
+    // fields (A-03-10, clinic-web-a03-owner.spec.ts), so it has several doctors. The seventh is
+    // A-04-07's (its synthetic week of appointments, added there; the same line on both branches);
+    // the eighth's owner sets working hours and exceptions in two branches (A-04-08,
+    // clinic-web-a04-settings.spec.ts). Both hold several doctors and branches.
+    const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
+      'عيادة الرحلات السادسة': 'multi_doctor',
+      'عيادة الرحلات السابعة': 'multi_branch',
+      'عيادة الرحلات الثامنة': 'multi_branch',
+    };
     for (const name of [
       'عيادة الرحلات الأولى',
       'عيادة الرحلات الثانية',
@@ -108,6 +116,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات الرابعة',
       'عيادة الرحلات الخامسة',
       'عيادة الرحلات السادسة',
+      'عيادة الرحلات السابعة',
+      'عيادة الرحلات الثامنة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -116,7 +126,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
         (tx) =>
           createClinic(tx, {
             name,
-            type: name === 'عيادة الرحلات السادسة' ? 'multi_doctor' : 'solo',
+            type: types[name] ?? 'solo',
             owner: {
               displayName: person(),
               phoneE164: phone,

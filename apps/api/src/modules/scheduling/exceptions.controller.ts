@@ -22,6 +22,7 @@ import {
   type ResolvedShiftList,
   type ScheduleException,
   type ScheduleExceptionList,
+  schedulingExceptionEditPreview,
   schedulingExceptionsCreate,
   schedulingExceptionsList,
   schedulingExceptionsPreview,
@@ -93,6 +94,23 @@ export class ExceptionsController {
       .filter((r) => r.role !== 'platform_admin' && r.tenantId === principal.tenantId)
       .map((r) => r.role);
     return this.exceptions.preview(scope, this.#access(principal), body, roles);
+  }
+
+  /** A-04-08 review B2: the bookings the edit would move (computes, stores nothing). */
+  @RequirePermission('appointments.manage')
+  @Contract(schedulingExceptionEditPreview)
+  @HttpCode(200)
+  @Post('exceptions/:id/preview')
+  previewEdit(
+    @Param() params: RequestParams<typeof schedulingExceptionEditPreview>,
+    @Body() body: RequestBody<typeof schedulingExceptionEditPreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ExceptionPreview> {
+    const roles = principal.roles
+      .filter((r) => r.role !== 'platform_admin' && r.tenantId === principal.tenantId)
+      .map((r) => r.role);
+    return this.exceptions.previewEdit(scope, this.#access(principal), params.id, body, roles);
   }
 
   @RequirePermission('appointments.manage')

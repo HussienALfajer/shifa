@@ -1,0 +1,56 @@
+// Clinic web's own pages (moved out of `router.tsx`, slice A-04-08 part 0): My account, the
+// clinic's settings, branches, the patient screens and the scheduling settings, each behind the
+// signed-in guard; routes whose page an app does not pass are not added.
+import type { ReactNode } from 'react';
+
+type ComponentType = () => ReactNode;
+
+/** The clinic pages of `ShellPages` (all optional: admin web passes none of them). */
+export interface ClinicPages {
+  account?: ComponentType;
+  settings?: ComponentType;
+  branches?: ComponentType;
+  patients?: ComponentType;
+  patient?: ComponentType;
+  patientMerge?: ComponentType;
+  patientReads?: ComponentType;
+  patientFields?: ComponentType;
+  /** «إعدادات المواعيد» (A-04-08): working hours and the exceptions of the active branch. */
+  schedulingHours?: ComponentType;
+  schedulingExceptions?: ComponentType;
+  /** «أنواع المواعيد» and «الغرف والكراسي» (A-04-08 part 2, `scheduling.setup.manage`). */
+  schedulingTypes?: ComponentType;
+  schedulingRooms?: ComponentType;
+  /** A doctor's own «أوقات عملي» and «إجازاتي» (`schedules.manage_own` only). */
+  myHours?: ComponentType;
+  myLeave?: ComponentType;
+}
+
+/** Path → page, in the order the router adds them. */
+const PATHS: [string, keyof ClinicPages][] = [
+  ['/account', 'account'],
+  ['/settings', 'settings'],
+  ['/branches', 'branches'],
+  ['/patients', 'patients'],
+  ['/patients/$id', 'patient'],
+  ['/patients/$id/merge', 'patientMerge'],
+  ['/patients/$id/reads', 'patientReads'],
+  ['/settings/patient-fields', 'patientFields'],
+  ['/settings/scheduling/hours', 'schedulingHours'],
+  ['/settings/scheduling/exceptions', 'schedulingExceptions'],
+  ['/settings/scheduling/types', 'schedulingTypes'],
+  ['/settings/scheduling/rooms', 'schedulingRooms'],
+  ['/account/hours', 'myHours'],
+  ['/account/leave', 'myLeave'],
+];
+
+/** The clinic routes, built with the shell's signed-in `route()` factory. */
+export function clinicRoutes<R>(
+  pages: ClinicPages,
+  route: (path: string, component: ComponentType) => R,
+): R[] {
+  return PATHS.flatMap(([path, key]) => {
+    const page = pages[key];
+    return page ? [route(path, page)] : [];
+  });
+}

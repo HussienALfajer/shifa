@@ -863,6 +863,13 @@ abstract class CoreClient {
     @Body() required UpdateScheduleExceptionRequest body,
   });
 
+  /// The bookings an edit of a leave, extra shift or closure would move
+  @POST('/scheduling/exceptions/{id}/preview')
+  Future<ExceptionPreview> schedulingExceptionEditPreview({
+    @Path('id') required String id,
+    @Body() required UpdateScheduleExceptionRequest body,
+  });
+
   /// A doctor’s free slots and queue shifts for a type in a branch
   @GET('/scheduling/free-time')
   Future<FreeTime> schedulingFreeTime({

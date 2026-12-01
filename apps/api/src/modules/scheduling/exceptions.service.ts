@@ -14,7 +14,7 @@ import type {
   ScheduleExceptionList,
   UpdateScheduleExceptionRequest,
 } from '@shifa/contracts';
-import { EXCEPTION_RULES, exceptionIssues, NEEDS_MOVING_RULES, timeOf } from '@shifa/contracts';
+import { EXCEPTION_RULES, exceptionIssues } from '@shifa/contracts';
 import { branch, roleAssignment, scheduleException, type Tx } from '@shifa/db';
 import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
@@ -38,6 +38,7 @@ import {
   exceptionViews,
   rowFields,
 } from './exception-store.ts';
+import { previewOf, resolvedView } from './exception-views.ts';
 import { datesBetween } from './resolve.ts';
 import { managesAny, ownsAnywhere, reachIn, type ScheduleAccess } from './schedule-access.ts';
 import {
@@ -154,16 +155,8 @@ export class ExceptionsService {
         const view = await exceptionView(sp, row);
         return { after: await this.bookings.needsMoving(sp, moving), inactive: view.inactive };
       });
-      const moved = added(before, after);
-      return {
-        affectedCount: moved.length,
-        items: await this.bookings.describe(
-          tx,
-          moved.slice(0, NEEDS_MOVING_RULES.previewItemsMax).map((b) => b.id),
-          { tenantId: scope.tenantId, userId: scope.userId, roles },
-        ),
-        inactive,
-      };
+      const asker = { tenantId: scope.tenantId, userId: scope.userId, roles };
+      return previewOf(tx, this.bookings, { before, after, inactive }, asker);
     });
   }
 
@@ -233,6 +226,49 @@ export class ExceptionsService {
     requestId: string,
   ): Promise<ScheduleException> {
     return this.tenants.run(scope, async (tx) => {
+      const { row, before, after } = await this.#edit(tx, scope, access, id, input, requestId);
+      return {
+        ...(await exceptionView(tx, row, affectedBy(after))),
+        movedToNeedsMoving: added(before, after).length,
+        returnedFromNeedsMoving: added(after, before).length,
+      };
+    });
+  }
+
+  /**
+   * What an edit would send to «مواعيد تحتاج نقلاً» (A-04-08 review B2): the edit's own checks and
+   * write in a savepoint rolled back, so the item is compared with its stored row, never with
+   * itself; nothing is stored.
+   */
+  previewEdit(
+    scope: RequestScope,
+    access: ScheduleAccess,
+    id: string,
+    input: UpdateScheduleExceptionRequest,
+    /** The asker's roles in the clinic: a chart "my patients only" hides is not named. */
+    roles: readonly string[],
+  ): Promise<ExceptionPreview> {
+    return this.tenants.run(scope, async (tx) => {
+      const change = await dryRun(tx, async (sp) => {
+        const edit = await this.#edit(sp, scope, access, id, input, 'preview');
+        const view = await exceptionView(sp, edit.row);
+        return { before: edit.before, after: edit.after, inactive: view.inactive };
+      });
+      const asker = { tenantId: scope.tenantId, userId: scope.userId, roles };
+      return previewOf(tx, this.bookings, change, asker);
+    });
+  }
+
+  /** The edit's checks and write with its audit row; «تحتاج نقلاً» before and after it. */
+  async #edit(
+    tx: Tx,
+    scope: RequestScope,
+    access: ScheduleAccess,
+    id: string,
+    input: UpdateScheduleExceptionRequest,
+    requestId: string,
+  ) {
+    {
       const current = await this.#writable(tx, scope, access, id, input.expectedUpdatedAt);
       const moving = exceptionScope(
         current.row.kind,
@@ -277,12 +313,8 @@ export class ExceptionsService {
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_edited', row, requestId);
       const after = await this.bookings.needsMoving(tx, moving);
-      return {
-        ...(await exceptionView(tx, row, affectedBy(after))),
-        movedToNeedsMoving: added(before, after).length,
-        returnedFromNeedsMoving: added(after, before).length,
-      };
-    });
+      return { row, before, after };
+    }
   }
 
   remove(
@@ -332,20 +364,7 @@ export class ExceptionsService {
       }
       if (!(await isDoctorOf(tx, query.doctorId, home.id))) throw new NotFoundException();
       const shifts = await shiftsOf(tx, query.doctorId, home.id, home.timeZone, dates);
-      return {
-        timeZone: home.timeZone,
-        shifts: shifts.map((s) => ({
-          date: s.date,
-          start: s.start.toISOString(),
-          end: s.end.toISOString(),
-          startTime: timeOf(s.startMinute),
-          endTime: timeOf(s.endMinute),
-          mode: s.mode,
-          stepMinutes: s.stepMinutes,
-          capacity: s.capacity,
-          source: s.source,
-        })),
-      };
+      return { timeZone: home.timeZone, shifts: shifts.map(resolvedView) };
     });
   }
 
