@@ -83,7 +83,14 @@ describe('reschedule of a confirmed appointment (OD-162)', () => {
       .from(appointment)
       .where(eq(appointment.id, card.id));
     expect(row?.channel).toBeNull();
-    expect(moved.allowed).toEqual({ confirm: true, reschedule: true, cancel: true });
+    // A-05-02: «حضر» and «لم يحضر» are closed on an appointment of another day.
+    expect(moved.allowed).toEqual({
+      confirm: true,
+      reschedule: true,
+      cancel: true,
+      arrive: false,
+      noShow: false,
+    });
     expect(moved.history.map((h) => [h.action, h.channel])).toEqual([
       ['rescheduled', null],
       ['confirmed', 'whatsapp'],
