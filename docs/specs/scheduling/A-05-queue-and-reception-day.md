@@ -96,6 +96,7 @@ Doctor, settings, screens, TV, public page
 - A patient with two appointments today (two doctors) is in two queues; arrival is per appointment.
 - A doctor with two shifts today has two queues; «التالي» uses the current occurrence.
 - A walk-in for a doctor with no shift now is refused (409 `no_shift_now`); an extra shift (A-04) is the way.
+- A walk-in in a slot shift holds no calendar time; it enters the queue by the rule (OD-174). A booked patient arriving after a walk-in with an earlier time goes behind it: the walk-in keeps the place its ticket showed (OD-175).
 - A cancelled appointment leaves the queue; its number is not reused (A-04 criterion 34).
 - An offline command synced after midnight applies to its day; a no-show already set by the system is undone by an offline arrival with a visible conflict line.
 - Two offline devices calling «التالي» for one doctor: applied in upload order; the second returns a conflict if its patient was already called.
