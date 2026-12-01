@@ -17,6 +17,11 @@ Reception and doctors see every queue change within 2 s on a LAN: the API publis
 Tests written first: a signal arrives after commit and never for a rolled-back change; a member of another tenant or branch cannot subscribe (token refused); token expiry and refresh; recovery after a disconnect; ≤ 2 s from «التالي» to a second client (20); leak test of every signal payload; relay survives a Centrifugo restart.
 Estimated hand-written lines: ~3,500.
 
+## From A-05-01
+Rows: the realtime row of every live screen; staff signals `{ kind: "queue" | "screens" }`, screen signals `{ kind: "screen" | "call" | "test" }`, `GET /realtime/token`; no personal data in any signal (leak test).
+Names: `GET /realtime/token` (not `POST`) and `GET /screen/realtime-token`. The contract wins where the plan above differs.
+Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
+
 ## Stopped at
 Not started.
 
