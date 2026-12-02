@@ -2720,7 +2720,7 @@
       "name": "a realtime token for the current branch's queue channel",
       "schema": "RealtimeToken",
       "body": {
-        "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJl",
+        "token": "synthetic-connection-token",
         "expiresAt": "2026-12-02T09:05:00.000Z",
         "channels": [
           "queue:6f1c1a52-2b8e-4b51-9a0e-6c2d1f0a7e11:0b9d3f6e-8a4c-4f2d-b1e7-3c5a9d8e2f40"
