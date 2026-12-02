@@ -51,9 +51,11 @@ A TV has no session and no clinic, so the screen routes are `@Public()` and the 
 - `apps/api/test/realtime/screen-token.test.ts`: the app is built with `relay: true`, as the latency test does. Without it the relay never runs in tests (A-05-05), so nothing could reach Centrifugo. No assertion changed.
 
 ## Stopped at
-Checkpoint 1 (contracts, tables) committed. API built: screens routes, pairing on the auth path, the device read, screen signals and channel token; the new tests pass. Next: `verify`, the reviewers, the PR.
+Done: contracts and tables (a6b25e4), the API (12e9faa) and the review fixes (eef09b5), `verify` green; PR open. Next: A-05-07 (tickets and the QR read).
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` on the reviewed tree: all green (`typecheck+lint+test` 580 s, 1,707 API tests; `drift`; `e2e` 52 journeys, 258 s). `verify:full` was not run here: the slice touches no build, boot check, harness, generator or CI; CI's `verify (full)` is the gate (ADR-0033).
+- Isolation suite (direct and pooled) with the `queue_screen` case, RLS presence, privileges (`queue_screen` for shifa_app, `screen_pairing` for shifa_auth only): pass (177 db tests in the targeted run).
+- New tests: `screens` (18), `screen-devices` (11), `screen-state` (8), `screens-review` (7), `screen-token` against Centrifugo 6.10.4 in Testcontainers (3: channel and claims, a call delivered after commit, the disconnect on revoke). Leak test: no patient name, phone, file number or id, and no appointment id, in either screen read.
+- Red phase: 18 tests failed with 404 before any route was wired.
+- Reviewer: 2 blocking (B1 fixed; B2 is process, noted above), 11 non-blocking (8 fixed, 3 in the backlog). Security reviewer: no blocking; 3 should-fix (all fixed; the 8-digit question is for the owner), notes fixed or in the backlog.
