@@ -1,6 +1,7 @@
 // A-01b criterion 8 (review 3 of A-01-04): product modules reach tenant data only through
 // TenantDb with the scope the guard checked. The raw handle (SHIFA_DB), a direct withTenant(),
-// and the link-scope exception (linkScope(), withScope()) are allowed only in the files listed
+// and the scope exceptions (linkScope(), withScope(); A-05-06 deviceScope()) are allowed only in
+// the files listed
 // here, each with its reason; anything new must be added with a reason, in review.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -44,6 +45,10 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'identity/invitations.service.ts': 'the invited person is not yet a member there',
     'identity/my-invitations.service.ts':
       'the invited person is not yet a member there; the invitation found on the auth path by id and phone',
+  },
+  deviceScope: {
+    'queue/screen-device.service.ts':
+      'a waiting-room TV has no session: its clinic comes from a device token whose signature was checked first (A-05-06)',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',
@@ -101,16 +106,18 @@ describe('tenant access in product modules', () => {
       writeFileSync(
         join(root, 'reports', 'r.ts'),
         [
-          "import { linkScope as ls, withScope as ws } from '../../access/index.ts';",
+          "import { deviceScope as ds, linkScope as ls, withScope as ws } from '../../access/index.ts';",
           'class R {',
           '  constructor(@Inject(SHIFA_DB) private db: X) {}',
           "  run(body: B) { return this.db['withTenant']({ tenantId: body.clinicId }, fn); }",
           '  other(p: P) { return ws(this.db, ls({ tenantId: p.id, userId }), fn); }',
+          '  third(q: Q) { return this.tenants.run(ds({ tenantId: q.id, branchId: null }), fn); }',
           '}',
         ].join('\n'),
       );
       expect(tenantAccessViolations(root)).toEqual([
         'reports/r.ts uses SHIFA_DB',
+        'reports/r.ts uses deviceScope',
         'reports/r.ts uses linkScope',
         'reports/r.ts uses withScope',
         'reports/r.ts uses withTenant',

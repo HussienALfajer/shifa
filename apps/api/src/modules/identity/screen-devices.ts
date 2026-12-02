@@ -22,7 +22,7 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import { SCREEN_RULES, SCREEN_TOKEN, type ScreenDeviceKind } from '@shifa/contracts';
 import { type AuthDb, screenPairing } from '@shifa/db';
-import { and, count, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, count, eq, gt, gte, isNull, lt, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ipKey } from './ip-key.ts';
@@ -31,6 +31,16 @@ import { AUTH_DB, IDENTITY_CONFIG, type IdentitySecrets } from './tokens.ts';
 const MINUTE = 60_000;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
+/**
+ * The network a code request is counted on: an IPv4 address, or an IPv6 /48 (security review 3:
+ * one site holds a /48, so counting /64s would let it ask for 65,536 times as many codes).
+ */
+export function networkOf(ip: string): string {
+  const key = ipKey(ip);
+  if (!key.endsWith('::/64')) return key;
+  return `${key.split(':').slice(0, 3).join(':')}::/48`;
+}
+
 /** The kind of device from its user agent (a key the client names). */
 export function deviceKindOf(userAgent: string | undefined): ScreenDeviceKind {
   const ua = userAgent ?? '';
@@ -38,7 +48,7 @@ export function deviceKindOf(userAgent: string | undefined): ScreenDeviceKind {
   if (/Android/i.test(ua) && /(TV|BRAVIA|AFT|SmartTV|GoogleTV|Chromecast)/i.test(ua)) {
     return 'android_tv';
   }
-  if (/Mozilla\//.test(ua)) return 'browser';
+  if (ua.includes('Mozilla/')) return 'browser';
   return 'other';
 }
 
@@ -131,11 +141,11 @@ export class ScreenDevices {
     userAgent: string | undefined,
   ): Promise<{ code: string; pollToken: string; expiresAt: string }> {
     const now = this.clock.now();
-    const ipHmac = createHmac('sha256', this.#ipKey).update(ipKey(ip)).digest('hex');
+    const ipHmac = createHmac('sha256', this.#ipKey).update(networkOf(ip)).digest('hex');
     const expiresAt = new Date(now.getTime() + SCREEN_RULES.codeMinutes * MINUTE);
     const pollToken = randomBytes(32).toString('base64url');
     return this.authDb.withAuth(async (tx) => {
-      // One IP's requests are counted one at a time (no burst past the limit).
+      // One address's requests are counted one at a time (no burst past the limit).
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ipHmac}, 7306))`);
       const since = new Date(now.getTime() - SCREEN_RULES.codeRateMinutes * MINUTE);
       const [made] = await tx
@@ -143,26 +153,43 @@ export class ScreenDevices {
         .from(screenPairing)
         .where(and(eq(screenPairing.ipHmac, ipHmac), gte(screenPairing.createdAt, since)));
       if ((made?.n ?? 0) >= SCREEN_RULES.codesPerIp) throw new ApiError(429, 'rate_limited');
+      // At most 2% of the code space is live at once (security review 3): a typed code then
+      // hits a stranger's live code at most 1 time in 50, even when someone fills the cap.
+      const [live] = await tx
+        .select({ n: count() })
+        .from(screenPairing)
+        .where(and(gt(screenPairing.expiresAt, now), isNull(screenPairing.pairedAt)));
+      if ((live?.n ?? 0) >= SCREEN_RULES.liveCodesMax) throw new ApiError(429, 'rate_limited');
       await tx
         .delete(screenPairing)
         .where(lt(screenPairing.expiresAt, new Date(now.getTime() - 60 * MINUTE)));
       for (let attempt = 0; attempt < 8; attempt += 1) {
         const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+        const values = {
+          codeHmac: this.#codeHmac(code),
+          pollHash: sha256(pollToken),
+          ipHmac,
+          deviceKind: deviceKindOf(userAgent),
+          expiresAt,
+          pairedAt: null,
+          sealed: null,
+          deliveredAt: null,
+          createdAt: now,
+        };
+        // An expired code's value is free again: its row is taken over (its TV's poll then
+        // answers 404 and it asks for a new code). A live code's value is not.
         const [row] = await tx
           .insert(screenPairing)
-          .values({
-            codeHmac: this.#codeHmac(code),
-            pollHash: sha256(pollToken),
-            ipHmac,
-            deviceKind: deviceKindOf(userAgent),
-            expiresAt,
-            createdAt: now,
+          .values(values)
+          .onConflictDoUpdate({
+            target: screenPairing.codeHmac,
+            set: values,
+            setWhere: lt(screenPairing.expiresAt, now),
           })
-          .onConflictDoNothing({ target: screenPairing.codeHmac })
           .returning({ id: screenPairing.id });
         if (row) return { code, pollToken, expiresAt: expiresAt.toISOString() };
       }
-      throw new Error('no free pairing code');
+      throw new ApiError(429, 'rate_limited');
     });
   }
 
@@ -178,11 +205,17 @@ export class ScreenDevices {
         .from(screenPairing)
         .where(eq(screenPairing.codeHmac, this.#codeHmac(code)))
         .for('update');
-      if (!row || row.pairedAt !== null) return 'invalid';
+      if (row?.pairedAt !== null) return 'invalid';
       if (row.expiresAt <= now) return 'expired';
+      // The code is spent: its value no longer names this row, so it is free for another TV
+      // and the same code entered again answers `invalid`.
       await tx
         .update(screenPairing)
-        .set({ pairedAt: now, sealed: this.#seal(token, row.id) })
+        .set({
+          pairedAt: now,
+          sealed: this.#seal(token, row.id),
+          codeHmac: this.#codeHmac(`spent:${randomBytes(16).toString('hex')}`),
+        })
         .where(eq(screenPairing.id, row.id));
       return { deviceKind: row.deviceKind };
     });
@@ -197,7 +230,7 @@ export class ScreenDevices {
         .from(screenPairing)
         .where(eq(screenPairing.pollHash, sha256(pollToken)))
         .for('update');
-      if (!row || row.deliveredAt !== null) return null;
+      if (row?.deliveredAt !== null) return null;
       if (row.pairedAt !== null && row.sealed !== null) {
         const deviceToken = this.#open(row.sealed, row.id);
         await tx

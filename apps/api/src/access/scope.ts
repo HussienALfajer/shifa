@@ -1,9 +1,11 @@
 // Scope binding (A-01b criterion 8, backlog M1): the guard checks a permission in one tenant,
 // branch and person, and hands exactly that scope to the handler (@CurrentScope()). TenantDb
 // opens withTenant() only with a scope issued here, so a handler cannot run in a tenant the guard
-// did not check: a copied, edited or hand-made object is no scope. The one documented exception
-// is linkScope(): a route bound to a verified link (invitation acceptance) takes the link's
-// tenant, because the person is not yet a member there.
+// did not check: a copied, edited or hand-made object is no scope. Two documented exceptions:
+// linkScope(), a route bound to a verified link (invitation acceptance) takes the link's tenant,
+// because the person is not yet a member there; deviceScope() (A-05-06), a waiting-room TV takes
+// the clinic of a device token whose signature was checked. test/architecture/tenant-access
+// lists the only files that may call either.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
 export interface RequestScope {
@@ -54,7 +56,10 @@ export function deviceScope(scope: { tenantId: string; branchId: string | null }
   return issue({ tenantId: scope.tenantId, branchId: scope.branchId, userId: NO_PERSON });
 }
 
-/** True only for a scope the guard or linkScope() issued (and nobody changed: it is frozen). */
+/**
+ * True only for a scope the guard, linkScope() or deviceScope() issued (and nobody changed: it
+ * is frozen).
+ */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);
 }

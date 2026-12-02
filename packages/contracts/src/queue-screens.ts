@@ -28,6 +28,8 @@ export const SCREEN_RULES = {
   /** New pairing codes per IP per `codeRateMinutes` (then 429 `rate_limited`). */
   codesPerIp: 10,
   codeRateMinutes: 15,
+  /** Live, unpaired codes at once across the platform (2% of the space; then 429). */
+  liveCodesMax: 20_000,
   /** The TV polls its code this often (s). */
   pollSeconds: 3,
   /** A screen read this recently is `online` (with a socket) or `polling` (without). */

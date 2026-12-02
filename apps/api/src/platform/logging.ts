@@ -41,6 +41,13 @@ const REDACT_PATHS = [
   'cookie',
   'body',
   '*.body',
+  // A-05-06: a waiting-room TV's credentials, should any code ever log one by hand
+  'screenToken',
+  '*.screenToken',
+  'deviceToken',
+  '*.deviceToken',
+  'pollToken',
+  '*.pollToken',
 ];
 
 interface RequestLike {

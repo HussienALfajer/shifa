@@ -6,7 +6,7 @@
 // itself is checked and spent on the auth path (identity's ScreenDevices), the screen row then
 // takes the token's hash. Audit rows hold ids and keys only, never a name or a code. Every change
 // tells the staff channel (`screens`) so the board's strip and «الشاشات» refetch.
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   type CreateQueueScreen,
   type PairQueueScreen,
@@ -51,6 +51,9 @@ function checkSelection(s: Selection): { memberIds: string[]; roomIds: string[] 
 
 @Injectable()
 export class ScreensService {
+  /** Wrong or expired codes are logged with the screen's id (never the code). */
+  readonly #log = new Logger('Screens');
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -130,24 +133,30 @@ export class ScreensService {
     body: PairQueueScreen,
     requestId: string,
   ): Promise<QueueScreenResult> {
-    // First the screen and its locks (no code is checked while locked).
-    await this.tenants.run(who.scope, async (tx) => {
-      const row = await this.#screen(tx, who, id);
-      await this.#notLocked(tx, row);
-    });
-    const minted = this.devices.mint(who.scope.tenantId, id);
-    const claim = await this.devices.claim(body.code, minted.token);
+    // One transaction: the clinic's pairings one at a time (security review 1), the screen
+    // locked, the locks checked, the attempt counted as wrong before the code is checked, and
+    // given back only when the code was right. Parallel guesses cannot pass the limits, and a
+    // success does not wipe the count.
     const outcome = await this.tenants.run(who.scope, async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${who.scope.tenantId}, 7307))`,
+      );
       const row = await this.#screen(tx, who, id, true);
+      await this.#notLocked(tx, row);
       const now = this.clock.now();
+      const fresh =
+        !row.pairWindowStart || now.getTime() - row.pairWindowStart.getTime() >= WINDOW_MS;
+      const failures = fresh ? 1 : row.pairFailures + 1;
+      await tx
+        .update(queueScreen)
+        .set({ pairFailures: failures, pairWindowStart: fresh ? now : row.pairWindowStart })
+        .where(eq(queueScreen.id, row.id));
+      // On the auth path (another pool): the code is spent there only when it is right.
+      // The token names the screen as stored (lower-case), never the path's spelling (review 4).
+      const minted = this.devices.mint(who.scope.tenantId, row.id);
+      const claim = await this.devices.claim(body.code, minted.token);
       if (claim === 'invalid' || claim === 'expired') {
-        const fresh =
-          !row.pairWindowStart || now.getTime() - row.pairWindowStart.getTime() >= WINDOW_MS;
-        const failures = fresh ? 1 : row.pairFailures + 1;
-        await tx
-          .update(queueScreen)
-          .set({ pairFailures: failures, pairWindowStart: fresh ? now : row.pairWindowStart })
-          .where(eq(queueScreen.id, row.id));
+        this.#log.warn({ screenId: row.id, outcome: claim, failures }, 'screen pairing refused');
         return { refused: claim, left: Math.max(0, SCREEN_RULES.attempts - failures) };
       }
       const [saved] = await tx
@@ -156,8 +165,8 @@ export class ScreensService {
           tokenHash: minted.secretHash,
           pairedAt: now,
           deviceKind: claim.deviceKind,
-          pairFailures: 0,
-          pairWindowStart: null,
+          pairFailures: row.pairFailures,
+          pairWindowStart: row.pairWindowStart,
           lastSeenAt: null,
           lastSeenLive: false,
           updatedAt: this.#stamp(row),
@@ -168,9 +177,13 @@ export class ScreensService {
       await this.#changed(tx, who, saved, 'queue.screen_paired', requestId, {
         deviceKind: claim.deviceKind,
       });
-      return { screen: await this.#one(tx, saved) };
+      return { screen: await this.#one(tx, saved), replaced: row.tokenHash !== null };
     });
-    if ('screen' in outcome) return { screen: outcome.screen };
+    if ('screen' in outcome) {
+      // A re-pair: the old TV's socket ends now, not when its token does.
+      if (outcome.replaced) await this.channels.disconnect(id);
+      return { screen: outcome.screen };
+    }
     if (outcome.refused === 'expired') throw new ApiError(410, 'code_expired');
     if (outcome.left === 0) throw new ApiError(423, 'code_locked');
     throw ApiError.codeInvalid(outcome.left);
@@ -295,7 +308,8 @@ export class ScreensService {
     });
     await signal(tx, who.scope.tenantId, row.branchId, {
       kind: 'screens',
-      version: Math.floor(row.updatedAt.getTime() / 1000),
+      // Milliseconds: every change moves `updated_at` on (#stamp), so versions never repeat.
+      version: row.updatedAt.getTime(),
     });
   }
 }

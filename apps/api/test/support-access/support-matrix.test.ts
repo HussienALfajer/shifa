@@ -16,7 +16,7 @@ import {
   TenantDb,
 } from '../../src/access/index.ts';
 import { Contract } from '../../src/platform/contract/index.ts';
-import { EXPECTED_MATRIX } from '../architecture/route-matrix.expected.ts';
+import { CREDENTIAL_ROUTES, EXPECTED_MATRIX } from '../architecture/route-matrix.expected.ts';
 import { errorCode } from '../platform/support.ts';
 import { testContract } from '../support.ts';
 import {
@@ -160,6 +160,8 @@ beforeAll(async () => {
   samples.set('GET /queue/:queueId/list', `/queue/${ANY_ID}/list`);
   // A-05-03: the branch's queue settings (the owner's read)
   samples.set('GET /queue/settings', `/queue/settings?branchId=${branchId}`);
+  // A-05-06: a support session reads «الشاشات» (contract: "support: read")
+  samples.set('GET /queue/screens', `/queue/screens?branchId=${branchId}`);
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
@@ -203,7 +205,8 @@ afterAll(async () => {
 function expected(route: string): { status: number; code?: string } | null {
   const row = EXPECTED_MATRIX[route];
   if (!row) throw new Error(`no matrix row for ${route}`);
-  if (row.anonymous !== 401) return null; // public: acts as nobody
+  // Public: acts as nobody (A-05-06: the TV's routes take their own credential, not a session).
+  if (row.anonymous !== 401 || CREDENTIAL_ROUTES.has(route)) return null;
   const [method = ''] = route.split(' ');
   if (route === ALLOWED_WRITE) return null; // ends the grant: its own test
   // A-03-03: reads by POST (@ReadInBody) answer as an owner's GET would.

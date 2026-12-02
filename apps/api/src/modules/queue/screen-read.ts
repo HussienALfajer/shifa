@@ -107,11 +107,35 @@ export async function readScreen(
 
   // A doctor calling before the shift's start (G6) is working: no «لا دوام الآن» then.
   const live = columns.some((c) => c.state === 'live' || c.nowNumber !== null);
+  // Every later occurrence of today of the doctors shown counts, not only the shown card's: in
+  // the hour after a first shift ends the card still shows it (review 12).
+  const shownDoctors = new Map<string, string>(
+    row.showBy === 'doctor'
+      ? row.memberIds.flatMap((id) => {
+          const name = doctors.get(id);
+          return name === undefined ? [] : [[id, name] as const];
+        })
+      : board.shown.flatMap((c) =>
+          c.room && row.roomIds.includes(c.room.id)
+            ? [[c.doctor.memberId, c.room.name] as const]
+            : [],
+        ),
+  );
+  const later = [...shownDoctors].flatMap(([memberId, label]) =>
+    (day.occurrences.get(memberId) ?? [])
+      .filter((o) => o.start.getTime() > now.getTime())
+      .map((o) => ({ startsAt: o.start.toISOString(), label })),
+  );
   const soonest = live
     ? undefined
-    : columns
-        .filter((c) => c.state === 'before' && c.startsAt !== null)
-        .sort((a, b) => (a.startsAt ?? '').localeCompare(b.startsAt ?? ''))[0];
+    : [
+        ...columns.flatMap((c) =>
+          c.state === 'before' && c.startsAt !== null
+            ? [{ startsAt: c.startsAt, label: c.label }]
+            : [],
+        ),
+        ...later,
+      ].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
 
   return {
     clinicName: place?.clinic ?? '',
@@ -120,7 +144,7 @@ export async function readScreen(
     now: now.toISOString(),
     columns,
     lastCalls,
-    nextShift: soonest?.startsAt ? { startsAt: soonest.startsAt, label: soonest.label } : null,
+    nextShift: soonest ? { startsAt: soonest.startsAt, label: soonest.label } : null,
   };
 }
 

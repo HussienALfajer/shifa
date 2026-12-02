@@ -134,8 +134,10 @@ export async function screensOf(
 ): Promise<QueueScreen[]> {
   const names = await namesOf(tx, rows);
   const ref = (id: string) => ({ id, name: names.get(id) ?? '' });
-  return Promise.all(
-    rows.map(async (row) => ({
+  // One query at a time on the transaction's connection (review 10).
+  const out: QueueScreen[] = [];
+  for (const row of rows) {
+    out.push({
       id: row.id,
       branchId: row.branchId,
       name: row.name,
@@ -148,8 +150,9 @@ export async function screensOf(
       deviceKind: row.deviceKind,
       pairedAt: row.pairedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),
-    })),
-  );
+    });
+  }
+  return out;
 }
 
 /** The paired screens of a branch (whose channels a change reaches). */

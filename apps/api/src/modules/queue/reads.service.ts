@@ -34,18 +34,18 @@ import { lastCallOf, liveScreens, statusOf } from './screens-store.ts';
 /** The board's strip (A-05-06): the branch's paired screens, how each is reached, its last call. */
 async function screenStrip(tx: Tx, branchId: string, now: Date): Promise<QueueScreenStatus[]> {
   const rows = (await liveScreens(tx, branchId)).filter((r) => r.tokenHash !== null);
-  return Promise.all(
-    rows.map(async (row) => {
-      const status = statusOf(row, now);
-      return {
-        id: row.id,
-        name: row.name,
-        status: status === 'unpaired' ? 'offline' : status,
-        lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
-        lastCall: await lastCallOf(tx, row, now),
-      };
-    }),
-  );
+  const out: QueueScreenStatus[] = [];
+  for (const row of rows) {
+    const status = statusOf(row, now);
+    out.push({
+      id: row.id,
+      name: row.name,
+      status: status === 'unpaired' ? 'offline' : status,
+      lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
+      lastCall: await lastCallOf(tx, row, now),
+    });
+  }
+  return out;
 }
 
 const tooShort = () =>

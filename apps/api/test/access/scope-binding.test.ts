@@ -115,7 +115,7 @@ describe('scope binding', () => {
     expect(app.db.contexts).toEqual([]);
   });
 
-  it('only the guard and linkScope() issue scopes; plain objects are not scopes', () => {
+  it('only the guard, linkScope() and deviceScope() issue scopes; plain objects are not', () => {
     const plain = { tenantId: TENANT_A, branchId: null, userId: 'u-1' };
     expect(isIssuedScope(plain)).toBe(false);
     const link = linkScope({ tenantId: TENANT_A, userId: 'u-1' });
