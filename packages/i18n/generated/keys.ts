@@ -1578,6 +1578,7 @@ export type ErrorsKey =
   | 'possible_duplicate'
   | 'previous_file_number_taken'
   | 'rate_limited'
+  | 'realtime_unavailable'
   | 'recall_too_soon'
   | 'request_timeout'
   | 'searchable_limit'

@@ -2717,6 +2717,16 @@
       }
     },
     {
+      "name": "error realtime_unavailable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "realtime_unavailable",
+          "message": "Live updates are not available; the screen refreshes on its own"
+        }
+      }
+    },
+    {
       "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
       "schema": "QueueSettings",
       "body": {

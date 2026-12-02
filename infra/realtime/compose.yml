@@ -1,0 +1,44 @@
+# Local realtime stack (slice A-05-05, ADR-0015): Centrifugo OSS with Valkey as its engine.
+# Development only: the one published port is bound to 127.0.0.1. Start it with
+# `pnpm realtime:up`, which writes the two secrets this file references into ./.env (git-ignored)
+# on first run and prints the API's REALTIME_* keys. The web apps' Vite proxies forward
+# `/connection/websocket` here, so the browser stays same-origin.
+# Images are pinned by version and digest; update both together (docs/process/realtime.md), and
+# REALTIME_IMAGE in apps/api/test/realtime/centrifugo.ts with them (a test compares).
+name: shifa-realtime
+
+services:
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.4@sha256:3299e4d3359cba433c563576535ee75b0621248ebaaa2ceff2b7d9258759abf5
+    command: ["centrifugo", "-c", "/etc/shifa/config.json"]
+    volumes:
+      - ./config.json:/etc/shifa/config.json:ro
+    environment:
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${REALTIME_TOKEN_SECRET:?run pnpm realtime:up}
+      CENTRIFUGO_HTTP_API_KEY: ${REALTIME_API_KEY:?run pnpm realtime:up}
+      CENTRIFUGO_ENGINE_TYPE: redis
+      CENTRIFUGO_ENGINE_REDIS_ADDRESS: valkey:6379
+      # The Vite dev servers of the clinic and admin apps (the proxy keeps their Origin).
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: http://localhost:5173 http://127.0.0.1:5173 http://localhost:5174 http://127.0.0.1:5174
+    ports:
+      # 8010 on the host: GlitchTip of the observability stack holds 8000.
+      - 127.0.0.1:8010:8000
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:8.1.12-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped

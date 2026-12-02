@@ -94,6 +94,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueDoctorRoom',
     'auditEvent',
   ],
+  // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
+  realtime: ['realtimeOutbox'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */

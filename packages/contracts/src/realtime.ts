@@ -1,0 +1,79 @@
+// Realtime (spec A-05 criteria 19, 20; SCH-29; ADR-0015; slice A-05-05; the screen contract's
+// "Realtime" rows): after a change commits, the API publishes a minimal signal on Centrifugo and
+// clients refetch what they may read. A signal holds kinds, ids and integers only, never a name,
+// phone, file number, note or appointment id: every shape is `.strict()` and no string field can
+// hold free text (the leak test parses every payload the queue suite writes against it).
+// * Staff: `GET /realtime/token` gives a 5-minute connection token whose `channels` claim names
+//   one channel, `queue:<tenant>:<branch>` of the session's current branch (server-side
+//   subscription: a client cannot ask for another). A branch switch fetches a new token.
+// * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
+//   branch's screens changed). `screen`, `call` and `test` go to a screen's own channel and are
+//   published by A-05-06 (`GET /screen/realtime-token`).
+import { z } from 'zod';
+import { defineContract } from './define.ts';
+import { ErrorEnvelope } from './errors.ts';
+
+const version = z.int().min(0);
+
+export const QueueSignal = z
+  .object({ kind: z.literal('queue'), queueId: z.uuid(), version })
+  .strict()
+  .meta({ id: 'QueueSignal' });
+export const ScreensSignal = z
+  .object({ kind: z.literal('screens'), version })
+  .strict()
+  .meta({ id: 'ScreensSignal' });
+export const ScreenSignal = z
+  .object({ kind: z.literal('screen'), version })
+  .strict()
+  .meta({ id: 'ScreenSignal' });
+export const CallSignal = z
+  .object({ kind: z.literal('call'), callId: z.uuid() })
+  .strict()
+  .meta({ id: 'CallSignal' });
+export const TestSignal = z
+  .object({ kind: z.literal('test') })
+  .strict()
+  .meta({ id: 'TestSignal' });
+
+/** Every payload the relay may publish (A-05-05 `queue`, `screens`; A-05-06 the rest). */
+export const RealtimeSignal = z
+  .discriminatedUnion('kind', [QueueSignal, ScreensSignal, ScreenSignal, CallSignal, TestSignal])
+  .meta({ id: 'RealtimeSignal' });
+export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
+
+/** Signals of a staff channel `queue:<tenant>:<branch>`. */
+export const StaffSignal = z
+  .discriminatedUnion('kind', [QueueSignal, ScreensSignal])
+  .meta({ id: 'StaffSignal' });
+export type StaffSignal = z.infer<typeof StaffSignal>;
+
+export const REALTIME_RULES = {
+  /** A connection token lives this long; clients refresh it before it ends. */
+  tokenSeconds: 300,
+  /** While the socket is down this long, staff screens poll (criterion 19's fallback). */
+  offlineBeforePollMs: 5000,
+  pollMs: 15_000,
+} as const;
+
+export const RealtimeToken = z
+  .object({
+    /** Connection JWT for Centrifugo (HS256). */
+    token: z.string().min(1).max(4096),
+    expiresAt: z.iso.datetime({ offset: true }),
+    /** The channels the token subscribes to (server-side), today one. */
+    channels: z.array(z.string().regex(/^queue:[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
+    /** The WebSocket path on the same origin, e.g. `/connection/websocket`. */
+    url: z.string().regex(/^\/[A-Za-z0-9/_-]*$/),
+  })
+  .meta({ id: 'RealtimeToken' });
+export type RealtimeToken = z.infer<typeof RealtimeToken>;
+
+export const realtimeToken = defineContract({
+  operationId: 'realtimeToken',
+  method: 'GET',
+  path: '/realtime/token',
+  summary: 'A short-lived Centrifugo connection token for the current branch’s queue channel',
+  // 403 a branch the member does not reach; 404 an archived branch; 503 `realtime_unavailable`.
+  responses: { 200: RealtimeToken, 403: ErrorEnvelope, 404: ErrorEnvelope, 503: ErrorEnvelope },
+});

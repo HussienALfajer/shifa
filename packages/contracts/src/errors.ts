@@ -142,6 +142,8 @@ export const ErrorCode = z
     'occurrence_not_live',
     'undo_expired',
     'recall_too_soon',
+    // realtime (A-05-05): the server runs without Centrifugo; clients poll
+    'realtime_unavailable',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -435,6 +437,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   occurrence_not_live: 'This shift has closed for calls',
   undo_expired: 'This call can no longer be undone',
   recall_too_soon: 'The last call was a moment ago',
+  realtime_unavailable: 'Live updates are not available; the screen refreshes on its own',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

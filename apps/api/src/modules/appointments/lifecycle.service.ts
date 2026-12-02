@@ -63,6 +63,7 @@ import {
 } from './lifecycle-store.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 import { queueDayOf } from './queue-day.ts';
+import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
 const NONE: AppointmentAllowed = {
   confirm: false,
@@ -87,6 +88,7 @@ export class LifecycleService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
   ) {}
 
   detail(actor: Actor, id: string): Promise<AppointmentDetail> {
@@ -161,6 +163,8 @@ export class LifecycleService {
         const refusal = refusalOf(row.status, action, hasPassed(row, this.clock.now()));
         if (refusal) throw new ApiError(409, refusal);
         const written = await plan(tx, row);
+        // A-05-05: today's board moves (and signals) for the old and the new day's occurrence.
+        await this.today.changed(tx, actor.scope.tenantId, [row, written]);
         return this.#detail(tx, actor, written, chart);
       });
     try {

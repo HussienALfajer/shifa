@@ -75,8 +75,26 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 ## Left to A-05-06
 `GET /screen/realtime-token`, the `screen:<tenant>:<screenId>` namespace and its config, and publishing `screens`, `screen`, `call` and `test` through `signal()`.
 
+## Built in part 1 (changes from the plan, for the reviewers)
+- **Outbox id is `uuid` `uuidv7()`, not a bigint identity**: `test/schema-keys.test.ts` (A-01a criterion 1) refuses every sequence, since a counter would show other clinics' writes. PostgreSQL 18's `uuidv7()` is time-ordered, so `ORDER BY id` keeps write order.
+- **Claim leases, it does not delete**: `realtime_outbox_claim(batch, lease_ms)` moves `next_attempt_at` by a lease (10 s) and counts the attempt. `realtime_outbox_done(ids)` deletes after the publish and `realtime_outbox_retry(ids)` applies the back-off. A relay that crashes mid-batch loses nothing: its rows come back when the lease ends, so delivery stays at least once.
+- **A fourth function, `realtime_outbox_backlog()`**: integers only (pending count, oldest age in s), for the relay's gauges.
+- **The role**: `shifa_realtime` (NOLOGIN, NOINHERIT, no BYPASSRLS) in `sql/roles.sql`. `shifa_owner` may `SET ROLE` to it without inheriting its rights, because PostgreSQL requires that to hand the functions over. The migration grants it `CREATE` on `public` only for the hand-over and revokes it in the same migration. Its one policy, `realtime_outbox_relay` (`USING (true)` for that role alone), has a `roleAccess` reason. The RLS presence check now accepts `shifa_realtime` as a side role, and `test/privileges-relay.test.ts` pins the role, its one table and the four functions.
+- **shifa_app holds SELECT too** (its own clinic's rows, tenant policy): the isolation case needs a read path, and a pending signal holds ids only. It never holds UPDATE or DELETE.
+- **The relay's nudge**: a global interceptor calls `relay.nudge()` after any request that wrote a signal. The handler has answered, so its transaction has committed.
+- **Without Centrifugo configured** the relay still runs and drops each signal at once, so the outbox does not grow. Tests build the app with the relay off, so the outbox rows stay for them to read.
+- **Centrifugo on 127.0.0.1:8010**: GlitchTip of the observability stack holds 8000.
+- **A-04 port lock order**: A-04 writes lock the appointment, then the occurrence; queue writes lock the occurrence first (A-05-04 B1). A concurrent reschedule and queue move on the same appointment can deadlock. PostgreSQL picks a victim; on the A-04 side `withDeadlockRetry` retries it.
+- **Not done here (backlog)**: scraping Centrifugo's Prometheus metrics into the local stack with a health line in `obs:smoke`, and the `env:check` line for the image. Both touch the observability and env-check suites well beyond this slice; the relay's own metrics go out through OpenTelemetry.
+
+## Locked test changes
+- `packages/db/test/realtime-outbox.test.ts`: ids are uuid strings, no longer integers (the schema-keys rule above). The order check sorts strings, and the retry calls pass a string id. No assertion was loosened.
+- `apps/api/test/realtime/realtime-infra.test.ts`: the published port is `127.0.0.1:8010:8000`, not `8000:8000`, because GlitchTip holds 8000.
+- `apps/api/test/realtime/relay.test.ts` (before locking): "the outbox is empty" now waits up to 3 s for the relay to settle its run. A client can see a publication before its row is deleted. The expectation itself (0 rows) is unchanged.
+- Not locked, changed by the planned behaviour: `apps/api/test/queue/emergency-move.test.ts` re-reads the card's version after a booking of today, because that booking now moves the version (step 3).
+
 ## Stopped at
-Not started.
+Checkpoint 1 committed (part 1: infra, migration, writer, relay, A-04 port; `pnpm verify` all green). Next: part 2 (token route, config, web client); its tests are drafted.
 
 ## Evidence
 - `verify` (full): —

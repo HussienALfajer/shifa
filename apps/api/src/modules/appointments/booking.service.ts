@@ -43,6 +43,7 @@ import {
   withDeadlockRetry,
 } from './db-errors.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
 /** SHA-256 of the request as parsed, keys sorted. */
 function requestHash(input: CreateAppointmentRequest): string {
@@ -79,6 +80,7 @@ export class BookingService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
   ) {}
 
   async create(
@@ -133,6 +135,8 @@ export class BookingService {
             ? await placeSlot(place, new Date(input.start), write)
             : await placeQueue(place, input.queue ?? { date: '', shiftId: '' }, write);
         await joinTreatingDoctor(tx, scope, chart.id, input.doctorId, requestId);
+        // A-05-05: a booking of today moves its occurrence's version (and signals).
+        await this.today.changed(tx, scope.tenantId, [row]);
         return this.#card(tx, row);
       });
     try {

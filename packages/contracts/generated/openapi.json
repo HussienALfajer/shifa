@@ -3980,7 +3980,8 @@
           "nobody_in_room",
           "occurrence_not_live",
           "undo_expired",
-          "recall_too_soon"
+          "recall_too_soon",
+          "realtime_unavailable"
         ],
         "type": "string"
       },

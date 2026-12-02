@@ -74,6 +74,20 @@ export const COUNT_FUNCTIONS: Readonly<Record<string, string>> = {
     'a clinic’s members, active members and branches beside its usage (A-02 criterion 17; A-02-07)',
 };
 
+/**
+ * SECURITY DEFINER functions of the realtime relay (A-05-05, ADR-0015): owned by the NOLOGIN role
+ * shifa_realtime, which reaches realtime_outbox alone; EXECUTE for shifa_app alone. Pinned in
+ * test/privileges.test.ts. Signature → what the relay does with it.
+ */
+export const RELAY_FUNCTIONS: Readonly<Record<string, string>> = {
+  'realtime_outbox_claim(integer,integer)':
+    'leases due signals across clinics in id order (SKIP LOCKED) for one publish attempt',
+  'realtime_outbox_done(uuid[])': 'deletes signals once published or dropped as too old',
+  'realtime_outbox_retry(uuid[])': 'makes failed signals due again after a back-off',
+  'realtime_outbox_backlog()':
+    'counts waiting signals and the oldest one’s age in seconds (integers only, relay metrics)',
+};
+
 export const TABLE_CLASSIFICATION: TableClassification = {
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
@@ -252,6 +266,15 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   queue_call: { kind: 'tenant' },
   queue_delay: { kind: 'tenant', access: 'append-only' },
   queue_doctor_room: { kind: 'tenant' },
+  // A-05-05: signals waiting for the relay (ids, numbers and kinds only; deleted once published).
+  // shifa_app inserts and reads its own clinic's rows, never updates or deletes one.
+  realtime_outbox: {
+    kind: 'tenant',
+    roleAccess: {
+      realtime_outbox_relay:
+        'shifa_realtime (NOLOGIN) owns the relay’s functions (RELAY_FUNCTIONS) and claims, deletes and re-times due signals across clinics through them only (A-05 criteria 19, 20; ADR-0015)',
+    },
+  },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

@@ -20,6 +20,8 @@
     "env:check": "node scripts/env-check.mjs",
     "obs:up": "node scripts/obs.mjs up",
     "obs:down": "node scripts/obs.mjs down",
+    "realtime:up": "node scripts/realtime.mjs up",
+    "realtime:down": "node scripts/realtime.mjs down",
     "obs:reset": "node scripts/obs.mjs reset",
     "obs:smoke": "node scripts/obs.mjs smoke",
     "backup:up": "node scripts/backup.mjs up",

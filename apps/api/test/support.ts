@@ -19,6 +19,7 @@ import {
   PRODUCTION_ENTITLEMENTS,
 } from '../src/modules/entitlements/index.ts';
 import { type FlagDefinition, PRODUCTION_FLAGS } from '../src/modules/flags/index.ts';
+import type { RealtimeOptions } from '../src/modules/realtime/index.ts';
 import { PRODUCTION_SETTINGS, type SettingDefinition } from '../src/modules/settings/index.ts';
 import type { Clock } from '../src/platform/clock.ts';
 import { createLogger } from '../src/platform/logging.ts';
@@ -158,6 +159,7 @@ export async function buildTestApp({
   flags,
   settings,
   forwardLogs = false,
+  realtime,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -188,6 +190,8 @@ export async function buildTestApp({
   flags?: readonly FlagDefinition[];
   /** Added to the production setting catalogue (test keys; test/settings/support.ts). */
   settings?: readonly SettingDefinition[];
+  /** Centrifugo and the relay (A-05-05); unset: neither, the outbox rows stay for the test. */
+  realtime?: RealtimeOptions;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -208,6 +212,7 @@ export async function buildTestApp({
         ...(entitlements ? { entitlements: [...PRODUCTION_ENTITLEMENTS, ...entitlements] } : {}),
         ...(flags ? { flags: [...PRODUCTION_FLAGS, ...flags] } : {}),
         ...(settings ? { settings: [...PRODUCTION_SETTINGS, ...settings] } : {}),
+        realtime,
         testRoutes,
       }),
     ],

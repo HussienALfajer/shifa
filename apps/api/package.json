@@ -54,7 +54,9 @@
     "@shifa/tsconfig": "workspace:*",
     "@types/node": "24.19.2",
     "ajv": "8.20.0",
+    "centrifuge": "5.8.0",
     "eslint": "10.14.0",
+    "testcontainers": "12.2.1",
     "tsdown": "0.23.7",
     "typescript": "6.0.3",
     "vitest": "5.1.0"

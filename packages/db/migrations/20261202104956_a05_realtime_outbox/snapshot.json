@@ -1,0 +1,292 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c1c8609b-d85a-461b-b12b-d09a12a08476",
+  "prevIds": [
+    "4cdf47a1-da06-4e1e-8b71-9cc0946327ad"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "realtime_outbox"
+      ],
+      "writes": [
+        "s|tbl|public.realtime_outbox",
+        "n|tbl|public.realtime_outbox",
+        "e|tbl|public.realtime_outbox",
+        "n|rel|public.realtime_outbox",
+        "n|type|public.realtime_outbox",
+        "n|rel|public.realtime_outbox_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "realtime_outbox",
+        "realtime_outbox_tenant_id_next_attempt_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.realtime_outbox_tenant_id_next_attempt_at_idx",
+        "n|idx|public.realtime_outbox_tenant_id_next_attempt_at_idx",
+        "e|idx|public.realtime_outbox_tenant_id_next_attempt_at_idx",
+        "n|rel|public.realtime_outbox_tenant_id_next_attempt_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.realtime_outbox",
+        "n|sch|public",
+        "n|col|public.realtime_outbox.tenant_id",
+        "n|col|public.realtime_outbox.next_attempt_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "realtime_outbox"
+      ],
+      "writes": [
+        "s|fk|public.realtime_outbox.realtime_outbox_tenant_id_tenant_id_fkey",
+        "n|fk|public.realtime_outbox.realtime_outbox_tenant_id_tenant_id_fkey",
+        "e|fk|public.realtime_outbox.realtime_outbox_tenant_id_tenant_id_fkey",
+        "n|con|public.realtime_outbox.realtime_outbox_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.realtime_outbox",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.realtime_outbox.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "realtime_outbox",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "next_attempt_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_tenant_id_next_attempt_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "next_attempt_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_channel_check",
+        "value": "\"channel\" ~ '^(queue|screen):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(\"channel\", ':', 2) = \"tenant_id\"::text",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_payload_check",
+        "value": "jsonb_typeof(\"payload\") = 'object'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "realtime_outbox",
+        "name": "realtime_outbox_attempts_check",
+        "value": "\"attempts\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

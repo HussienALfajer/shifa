@@ -111,6 +111,8 @@ async function main(): Promise<void> {
       hmacKey: config.identity.hmacKey,
     },
     logger,
+    // A-05-05: the relay runs in every API process (SKIP LOCKED shares the work).
+    realtime: { relay: true },
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();
