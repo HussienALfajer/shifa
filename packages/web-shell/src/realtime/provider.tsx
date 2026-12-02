@@ -1,0 +1,142 @@
+// The shell's realtime client (spec A-05 criterion 19; slice A-05-05; ADR-0015): one Centrifugo
+// connection per provider, opened with the staff token of `GET /realtime/token` for the session's
+// current branch (key the provider by branch: a switch reconnects with a new token). Centrifugo
+// subscribes the client to the branch's channel itself; the client asks for nothing. Signals are
+// parsed against the strict staff schema (anything else is dropped) and handed to the hooks; a
+// reconnect whose history recovery failed tells them to refetch everything. `live` is false while
+// disconnected (or when the server runs without Centrifugo: the token answers 503), and the hooks
+// then poll. The token is fetched again whenever the client asks (refresh before expiry).
+import { type RealtimeToken, StaffSignal } from '@shifa/contracts';
+import { Centrifuge } from 'centrifuge';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { useShell } from '../providers.tsx';
+
+/** What the provider needs of a Centrifuge client (tests pass a fake). */
+export interface RealtimeClientLike {
+  on(event: string, fn: (ctx: never) => void): unknown;
+  connect(): void;
+  disconnect(): void;
+}
+
+export type RealtimeClientFactory = (
+  url: string,
+  token: string,
+  getToken: () => Promise<string>,
+) => RealtimeClientLike;
+
+export type RealtimeEvent = { type: 'signal'; signal: StaffSignal } | { type: 'resync' };
+
+interface RealtimeContextValue {
+  live: boolean;
+  listen: (listener: (event: RealtimeEvent) => void) => () => void;
+}
+
+const RealtimeContext = createContext<RealtimeContextValue>({
+  live: false,
+  listen: () => () => undefined,
+});
+
+const defaultClient: RealtimeClientFactory = (url, token, getToken) =>
+  new Centrifuge(url, { token, getToken });
+
+/** `ws(s)://<origin host><path>` of the token's WebSocket path, on the page's own origin. */
+export function socketUrl(origin: string, path: string): string {
+  const url = new URL(path, origin);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  return url.toString();
+}
+
+/** The token through the shell's client: null when the server runs without Centrifugo (503). */
+export function useShellRealtimeToken(): () => Promise<RealtimeToken | null> {
+  const { shell } = useShell();
+  return useMemo(
+    () => async () => {
+      const { data, response } = await shell.api.GET('/realtime/token');
+      if (response.status === 503) return null;
+      if (!data) throw new Error(`GET /realtime/token answered ${String(response.status)}`);
+      return data;
+    },
+    [shell],
+  );
+}
+
+export function RealtimeProvider({
+  children,
+  fetchToken,
+  createClient = defaultClient,
+  origin,
+}: {
+  children: ReactNode;
+  /** The staff token, or null when realtime is unavailable (`useShellRealtimeToken()`). */
+  fetchToken: () => Promise<RealtimeToken | null>;
+  createClient?: RealtimeClientFactory;
+  /** The page's origin; `location.origin` by default (tests pass one). */
+  origin?: string;
+}) {
+  const [live, setLive] = useState(false);
+  const [listeners] = useState(() => new Set<(event: RealtimeEvent) => void>());
+
+  useEffect(() => {
+    let cancelled = false;
+    let client: RealtimeClientLike | undefined;
+    const emit = (event: RealtimeEvent) => {
+      for (const listener of listeners) listener(event);
+    };
+    const refresh = async () => {
+      const next = await fetchToken();
+      if (!next) throw new Error('realtime unavailable');
+      return next.token;
+    };
+    fetchToken()
+      .then((first) => {
+        if (cancelled || !first) return;
+        client = createClient(
+          socketUrl(origin ?? location.origin, first.url),
+          first.token,
+          refresh,
+        );
+        client.on('connected', () => {
+          setLive(true);
+        });
+        client.on('connecting', () => {
+          setLive(false);
+        });
+        client.on('disconnected', () => {
+          setLive(false);
+        });
+        client.on('publication', (ctx: { data: unknown }) => {
+          const parsed = StaffSignal.safeParse(ctx.data);
+          if (parsed.success) emit({ type: 'signal', signal: parsed.data });
+        });
+        client.on('subscribed', (ctx: { wasRecovering?: boolean; recovered?: boolean }) => {
+          if (ctx.wasRecovering === true && ctx.recovered !== true) emit({ type: 'resync' });
+        });
+        client.connect();
+      })
+      .catch(() => {
+        // No token (refused, offline): no connection; the hooks poll.
+      });
+    return () => {
+      cancelled = true;
+      client?.disconnect();
+    };
+  }, [fetchToken, createClient, origin, listeners]);
+
+  const value = useMemo<RealtimeContextValue>(
+    () => ({
+      live,
+      listen: (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    }),
+    [live, listeners],
+  );
+  return <RealtimeContext value={value}>{children}</RealtimeContext>;
+}
+
+export function useRealtimeContext(): RealtimeContextValue {
+  return useContext(RealtimeContext);
+}

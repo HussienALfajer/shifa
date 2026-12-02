@@ -53,6 +53,10 @@ const KNOWN_KEYS = new Set([
   'DATABASE_URL_AUTH',
   'DATABASE_URL_PLATFORM',
   'CLINIC_WEB_URL',
+  'REALTIME_API_URL',
+  'REALTIME_API_KEY',
+  'REALTIME_TOKEN_SECRET',
+  'REALTIME_WS_PATH',
 ]);
 
 /**
@@ -267,5 +271,55 @@ export function loadIdentityConfig(
     databaseUrlAuth: parsed.data.DATABASE_URL_AUTH,
     databaseUrlPlatform: parsed.data.DATABASE_URL_PLATFORM,
     clinicWebUrl,
+  };
+}
+
+const REALTIME_KEYS = [
+  'REALTIME_API_URL',
+  'REALTIME_API_KEY',
+  'REALTIME_TOKEN_SECRET',
+  'REALTIME_WS_PATH',
+] as const;
+
+const realtimeSchema = z
+  .object({
+    REALTIME_API_URL: z.string().refine((value) => httpUrl(value)),
+    REALTIME_API_KEY: serverSecret(),
+    REALTIME_TOKEN_SECRET: serverSecret(),
+    REALTIME_WS_PATH: z.string().regex(/^\/[A-Za-z0-9/_-]*$/),
+  })
+  .refine((v) => v.REALTIME_API_KEY !== v.REALTIME_TOKEN_SECRET, {
+    path: ['REALTIME_TOKEN_SECRET'],
+  });
+
+/** Centrifugo as the API reaches it (A-05-05). */
+export interface RealtimeEnvConfig {
+  apiUrl: string;
+  apiKey: string;
+  tokenSecret: string;
+  wsPath: string;
+}
+
+/**
+ * The realtime keys (A-05-05): all four or none. None: the API runs without Centrifugo (the relay
+ * drops signals, the token route answers 503, clients poll). Some: refused, naming keys only.
+ */
+export function loadRealtimeConfig(
+  env: Readonly<Record<string, string | undefined>>,
+): RealtimeEnvConfig | undefined {
+  const set = REALTIME_KEYS.filter((key) => env[key] !== undefined && env[key] !== '');
+  if (set.length === 0) return undefined;
+  const parsed = realtimeSchema.safeParse(
+    Object.fromEntries(REALTIME_KEYS.map((k) => [k, env[k]])),
+  );
+  if (!parsed.success) {
+    const keys = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))].sort();
+    throw new ConfigError(`missing or invalid configuration: ${keys.join(', ')}`);
+  }
+  return {
+    apiUrl: parsed.data.REALTIME_API_URL,
+    apiKey: parsed.data.REALTIME_API_KEY,
+    tokenSecret: parsed.data.REALTIME_TOKEN_SECRET,
+    wsPath: parsed.data.REALTIME_WS_PATH,
   };
 }

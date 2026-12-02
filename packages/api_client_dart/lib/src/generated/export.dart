@@ -306,6 +306,7 @@ export 'models/queue_walk_in_options.dart';
 export 'models/queue_walk_in_rule.dart';
 export 'models/queue_walk_in_rule_view.dart';
 export 'models/queue_walk_in_unavailable.dart';
+export 'models/realtime_token.dart';
 export 'models/recent_patient.dart';
 export 'models/recent_patients.dart';
 export 'models/recovery_codes.dart';

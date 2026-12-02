@@ -25,6 +25,14 @@ export { type MountOptions, mountShellApp } from './mount.tsx';
 export { ICON_CREDIT, shellPages, useText } from './pages.tsx';
 export { type ShellContextValue, ShellProviders, useShell } from './providers.tsx';
 export {
+  QUEUE_KEY,
+  RealtimeProvider,
+  useQueueSignals,
+  useRealtimeLive,
+  useRefetchOnSignal,
+  useShellRealtimeToken,
+} from './realtime/index.ts';
+export {
   buildRouteTree,
   createShellRouter,
   type ShellPages,

@@ -2,7 +2,13 @@
 // writes only, A-01-02). The dev and preview servers proxy /api/* to the API with the prefix
 // removed, and nothing else: /apix or /x/api stay with the app.
 import { describe, expect, it } from 'vitest';
-import { apiProxy, shellViteConfig } from '../src/vite/index.ts';
+import {
+  apiProxy,
+  DEFAULT_REALTIME_URL,
+  REALTIME_WS_PATH,
+  realtimeProxy,
+  shellViteConfig,
+} from '../src/vite/index.ts';
 
 describe('the /api proxy', () => {
   const [[key, rule]] = Object.entries(apiProxy('http://127.0.0.1:4100')) as [
@@ -32,7 +38,28 @@ describe('the /api proxy', () => {
     expect(config.server?.port).toBe(5173);
     expect(config.server?.strictPort).toBe(true);
     expect(config.preview?.port).toBe(5173);
-    expect(Object.keys(config.server?.proxy ?? {})).toEqual([key]);
-    expect(Object.keys(config.preview?.proxy ?? {})).toEqual([key]);
+    // A-05-05: and the realtime WebSocket path, nothing else.
+    expect(Object.keys(config.server?.proxy ?? {})).toEqual([key, REALTIME_WS_PATH]);
+    expect(Object.keys(config.preview?.proxy ?? {})).toEqual([key, REALTIME_WS_PATH]);
+  });
+});
+
+describe('the realtime proxy (A-05-05)', () => {
+  it('forwards the WebSocket path to Centrifugo, keeping the path', () => {
+    const rule = realtimeProxy('http://127.0.0.1:8010')[REALTIME_WS_PATH];
+    expect(rule).toMatchObject({ target: 'http://127.0.0.1:8010', ws: true });
+    const config = shellViteConfig({
+      port: 5173,
+      apiUrl: 'http://127.0.0.1:4100',
+      realtimeUrl: 'http://127.0.0.1:8099',
+    });
+    expect(config.server?.proxy?.[REALTIME_WS_PATH]).toMatchObject({
+      target: 'http://127.0.0.1:8099',
+      ws: true,
+    });
+  });
+
+  it('defaults to the local stack', () => {
+    expect(DEFAULT_REALTIME_URL).toBe('http://127.0.0.1:8010');
   });
 });

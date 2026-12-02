@@ -9,7 +9,7 @@ import {
   user,
 } from '@shifa/db';
 import { createApp } from './app.ts';
-import { ConfigError, loadConfig, loadIdentityConfig } from './config/env.ts';
+import { ConfigError, loadConfig, loadIdentityConfig, loadRealtimeConfig } from './config/env.ts';
 import {
   assertEntitlementKeysKnown,
   EntitlementCatalogue,
@@ -34,7 +34,11 @@ const SIGNALS = ['SIGTERM', 'SIGINT'] as const;
 
 function readConfig() {
   try {
-    return { ...loadConfig(process.env), identity: loadIdentityConfig(process.env) };
+    return {
+      ...loadConfig(process.env),
+      identity: loadIdentityConfig(process.env),
+      realtime: loadRealtimeConfig(process.env),
+    };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
     const message = err instanceof ConfigError ? err.message : 'configuration failed';
@@ -111,8 +115,9 @@ async function main(): Promise<void> {
       hmacKey: config.identity.hmacKey,
     },
     logger,
-    // A-05-05: the relay runs in every API process (SKIP LOCKED shares the work).
-    realtime: { relay: true },
+    // A-05-05: the relay runs in every API process (SKIP LOCKED shares the work); without the
+    // REALTIME_* keys it drops signals and the token route answers 503 (clients poll).
+    realtime: { config: config.realtime, relay: true },
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

@@ -180,6 +180,10 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
   },
+  realtime: {
+    branch:
+      'read: the staff token is issued only for the session’s branch while it is not archived (A-05-05)',
+  },
   scheduling: {
     branch:
       'read: a room belongs to an active branch of the clinic; a booking role reads the rooms of its branches (A-04 criterion 2)',

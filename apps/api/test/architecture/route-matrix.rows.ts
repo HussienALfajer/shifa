@@ -261,4 +261,15 @@ export const CLINIC_ROWS: Matrix = {
     receptionist: 403,
     assistant: 403,
   },
+  // A-05-05: the realtime token (queue.view, every clinic role). The matrix's app runs without
+  // Centrifugo, so every caller past the permission gets 503 `realtime_unavailable`; the 200 path
+  // and its claims are proven in test/realtime/token.test.ts.
+  'GET /realtime/token': {
+    ...clinicMember,
+    owner: 503,
+    doctor: 503,
+    receptionist: 503,
+    assistant: 503,
+    accountant: 503,
+  },
 };

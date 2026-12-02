@@ -19,20 +19,12 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import type { ShifaDb } from '@shifa/db';
 import { finalize, type Observable } from 'rxjs';
 import { SHIFA_DB } from '../../platform/database.module.ts';
+import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
 import { CentrifugoPublisher, discardPublisher } from './publisher.ts';
+import { RealtimeController } from './realtime.controller.ts';
 import { RelayService } from './relay.service.ts';
 import { takeWritten } from './signal.ts';
-
-/** Centrifugo as the API reaches it (config keys REALTIME_*). */
-export interface RealtimeConfig {
-  /** Centrifugo's HTTP API base URL (internal). */
-  apiUrl: string;
-  apiKey: string;
-  /** HMAC secret of connection tokens, shared with Centrifugo (≥ 32 bytes). */
-  tokenSecret: string;
-  /** WebSocket path on the web apps' origin, e.g. `/connection/websocket`. */
-  wsPath: string;
-}
+import { RealtimeTokenService } from './token.ts';
 
 export interface RealtimeOptions {
   /** Unset: the relay drops signals and the token route answers 503 `realtime_unavailable`. */
@@ -41,7 +33,6 @@ export interface RealtimeOptions {
   relay?: boolean;
 }
 
-export const REALTIME_CONFIG = Symbol('REALTIME_CONFIG');
 export const RELAY = Symbol('RELAY');
 const RUN_RELAY = Symbol('RUN_RELAY');
 
@@ -87,8 +78,14 @@ export class RealtimeModule {
           new RelayService(db, config ? new CentrifugoPublisher(config) : discardPublisher),
       },
       RelayLifecycle,
+      RealtimeTokenService,
       { provide: APP_INTERCEPTOR, useClass: RelayNudge },
     ];
-    return { module: RealtimeModule, providers, exports: [REALTIME_CONFIG, RELAY] };
+    return {
+      module: RealtimeModule,
+      controllers: [RealtimeController],
+      providers,
+      exports: [REALTIME_CONFIG, RELAY],
+    };
   }
 }

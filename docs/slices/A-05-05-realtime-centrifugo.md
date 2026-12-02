@@ -87,6 +87,13 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 - **A-04 port lock order**: A-04 writes lock the appointment, then the occurrence; queue writes lock the occurrence first (A-05-04 B1). A concurrent reschedule and queue move on the same appointment can deadlock. PostgreSQL picks a victim; on the A-04 side `withDeadlockRetry` retries it.
 - **Not done here (backlog)**: scraping Centrifugo's Prometheus metrics into the local stack with a health line in `obs:smoke`, and the `env:check` line for the image. Both touch the observability and env-check suites well beyond this slice; the relay's own metrics go out through OpenTelemetry.
 
+## Built in part 2 (changes from the plan, for the reviewers)
+- **Token `exp` uses the real clock**, not the injected one: Centrifugo checks it against its own clock. `sub` is the membership id, or the person's id for a support session (no membership). Claims are `sub`, `iat`, `exp` and `channels`, nothing more.
+- **No active branch → 404** (`branchId` null, or the branch archived since the switch: the principal drops an archived branch). A branch the member's roles do not reach → 403 (`branch_not_held` or `forbidden`). The guard already refuses most of these first.
+- **The route matrix expects 503** for every allowed caller: its app runs without Centrifugo. `Expected` now includes 503.
+- **Web keys**: tenant keys lead with the clinic (web-shell rule). So after a failed recovery the client refetches every query whose key holds `'queue'` (`QUEUE_KEY`), using a predicate rather than a key prefix. `useShellRealtimeToken()` gives the provider its token through the shell's client; a 503 means no connection and polling. Key `RealtimeProvider` by branch: a switch reconnects with a new token.
+- **Vite**: `/connection/websocket` is proxied (`ws: true`) to `SHIFA_REALTIME_URL`, default `http://127.0.0.1:8010`. `test/vite-proxy.test.ts` now expects the two keys.
+
 ## Locked test changes
 - `packages/db/test/realtime-outbox.test.ts`: ids are uuid strings, no longer integers (the schema-keys rule above). The order check sorts strings, and the retry calls pass a string id. No assertion was loosened.
 - `apps/api/test/realtime/realtime-infra.test.ts`: the published port is `127.0.0.1:8010:8000`, not `8000:8000`, because GlitchTip holds 8000.
@@ -94,7 +101,7 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 - Not locked, changed by the planned behaviour: `apps/api/test/queue/emergency-move.test.ts` re-reads the card's version after a booking of today, because that booking now moves the version (step 3).
 
 ## Stopped at
-Checkpoint 1 committed (part 1: infra, migration, writer, relay, A-04 port; `pnpm verify` all green). Next: part 2 (token route, config, web client); its tests are drafted.
+Checkpoint 2 committed (part 2: config, token route, web client; `pnpm verify` all green). Next: `verify:full`, reviewer and security reviewer, PR.
 
 ## Evidence
 - `verify` (full): —
