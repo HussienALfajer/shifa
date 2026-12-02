@@ -185,6 +185,16 @@ export class ApiError extends HttpException {
     return new ApiError(409, 'stale', none, none, none, none, none, none, change);
   }
 
+  /** Wrong codes the screen may still take: only with `code_invalid` (A-05-06). */
+  attemptsLeft?: number;
+
+  /** 400 `code_invalid` with the attempts the screen has left (A-05-06, G19). */
+  static codeInvalid(attemptsLeft: number): ApiError {
+    const error = new ApiError(400, 'code_invalid');
+    error.attemptsLeft = attemptsLeft;
+    return error;
+  }
+
   /** 409 `possible_duplicate` with the candidates (A-03 criterion 7); nothing was saved. */
   static possibleDuplicate(candidates: readonly DuplicateCandidate[]): ApiError {
     const none = undefined;
@@ -225,6 +235,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.appointmentStatus ? { status: exception.appointmentStatus } : {}),
         ...(exception.card ? { card: exception.card } : {}),
         ...(exception.call ? { call: exception.call } : {}),
+        ...(exception.attemptsLeft === undefined ? {} : { attemptsLeft: exception.attemptsLeft }),
       },
     };
   }

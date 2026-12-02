@@ -55,6 +55,7 @@ export const QueueScreenState = z
 export const QueueScreenCall = z
   .object({ number: z.int().min(1), label: z.string(), at: Stamp })
   .meta({ id: 'QueueScreenCall' });
+export type QueueScreenCall = z.infer<typeof QueueScreenCall>;
 
 /** A paired waiting-room screen of the branch (A-05-06; empty before). */
 export const QueueScreenStatus = z
@@ -66,6 +67,7 @@ export const QueueScreenStatus = z
     lastCall: QueueScreenCall.nullable(),
   })
   .meta({ id: 'QueueScreenStatus' });
+export type QueueScreenStatus = z.infer<typeof QueueScreenStatus>;
 
 /** «الدور اليوم»: the branch's cards of today in its zone. */
 export const QueueToday = z

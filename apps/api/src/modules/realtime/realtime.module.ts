@@ -23,6 +23,7 @@ import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
 import { CentrifugoPublisher, discardPublisher } from './publisher.ts';
 import { RealtimeController } from './realtime.controller.ts';
 import { RelayService } from './relay.service.ts';
+import { ScreenChannels } from './screen-channels.ts';
 import { takeWritten } from './signal.ts';
 import { RealtimeTokenService } from './token.ts';
 
@@ -80,13 +81,16 @@ export class RealtimeModule {
       },
       RelayLifecycle,
       RealtimeTokenService,
+      ScreenChannels,
       { provide: APP_INTERCEPTOR, useClass: RelayNudge },
     ];
     return {
       module: RealtimeModule,
+      // A-05-06: the queue module issues screen tokens and ends a revoked screen's connections.
+      global: true,
       controllers: [RealtimeController],
       providers,
-      exports: [REALTIME_CONFIG, RELAY],
+      exports: [REALTIME_CONFIG, RELAY, ScreenChannels],
     };
   }
 }

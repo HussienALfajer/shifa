@@ -42,7 +42,13 @@ export {
 } from './principal.ts';
 export type { Role } from './roles.ts';
 export { PRODUCTION_GRANTS } from './roles.ts';
-export { CurrentScope, linkScope, type RequestScope } from './scope.ts';
+export {
+  CurrentScope,
+  deviceScope,
+  linkScope,
+  NO_PERSON,
+  type RequestScope,
+} from './scope.ts';
 export { SUPPORT_AUDIT, type SupportAuditPort, type SupportRequest } from './support.ts';
 export {
   READ_AUDIT_EVENTS,

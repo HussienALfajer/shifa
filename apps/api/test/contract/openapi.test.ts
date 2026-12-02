@@ -10,7 +10,11 @@ import {
 } from '../../src/platform/contract/openapi.ts';
 import { GatedProbeController, TEST_ENTITLEMENTS, TEST_FLAGS } from '../access/gated-probe.ts';
 import { ProbeController, TEST_PERMISSIONS } from '../access/probe.ts';
-import { EXPECTED_MATRIX, TEST_ONLY_ROUTES } from '../architecture/route-matrix.expected.ts';
+import {
+  CREDENTIAL_ROUTES,
+  EXPECTED_MATRIX,
+  TEST_ONLY_ROUTES,
+} from '../architecture/route-matrix.expected.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
 import { ContractProbeController } from './probe.ts';
 
@@ -183,7 +187,7 @@ describe('OpenAPI document', () => {
       ];
       expect(op, route).toBeDefined();
       const row = EXPECTED_MATRIX[route];
-      const isPublic = row?.anonymous === 200;
+      const isPublic = row?.anonymous === 200 || CREDENTIAL_ROUTES.has(route);
       // Signed-in routes: 401 for anonymous, 200 for every role.
       // A-02-05: ending support from the support tab is @SignedIn, and refuses every session
       // that is not a support session (the matrix shows 403 for each role).
@@ -335,6 +339,11 @@ describe('OpenAPI document', () => {
       '/queue/entries/{appointmentId}/move',
       '/queue/entries/{appointmentId}/reopen',
       '/queue/mine',
+      '/queue/screens',
+      '/queue/screens/{id}',
+      '/queue/screens/{id}/pair',
+      '/queue/screens/{id}/revoke',
+      '/queue/screens/{id}/test',
       '/queue/search',
       '/queue/settings',
       '/queue/settings/branch/{branchId}',
@@ -376,6 +385,10 @@ describe('OpenAPI document', () => {
       '/scheduling/schedules/{id}/pending',
       '/scheduling/schedules/{id}/preview',
       '/scheduling/shifts',
+      '/screen-devices/pairing-codes',
+      '/screen-devices/pairing-codes/poll',
+      '/screen/realtime-token',
+      '/screen/state',
       '/team/members',
       '/team/members/{id}',
       '/team/members/{id}/deactivate',

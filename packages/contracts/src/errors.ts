@@ -144,6 +144,13 @@ export const ErrorCode = z
     'recall_too_soon',
     // realtime (A-05-05): the server runs without Centrifugo; clients poll
     'realtime_unavailable',
+    // waiting-room screens (A-05-06): a wrong, expired or locked pairing code; a revoked screen's
+    // token; a test of a screen that is not reached now
+    'code_invalid',
+    'code_expired',
+    'code_locked',
+    'screen_revoked',
+    'screen_offline',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -192,6 +199,8 @@ export const ValidationIssueReason = z
     'too_short',
     // a queue move's `after` names no waiting patient of the same queue (A-05-03)
     'move_target',
+    // a screen's `memberIds` or `roomIds` missing for its `showBy`, or given for the other (A-05-06)
+    'show_by',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -319,6 +328,8 @@ export const ErrorBody = z
     card: QueueCard.optional(),
     /** The call another device made first: only with `already_called` (A-05-04, G5). */
     call: QueueCall.optional(),
+    /** Wrong codes the screen may still take: only with `code_invalid` (A-05-06, G19). */
+    attemptsLeft: z.int().min(0).optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -438,6 +449,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   undo_expired: 'This call can no longer be undone',
   recall_too_soon: 'The last call was a moment ago',
   realtime_unavailable: 'Live updates are not available; the screen refreshes on its own',
+  code_invalid: 'This pairing code is not valid',
+  code_expired: 'This pairing code has expired',
+  code_locked: 'Too many wrong pairing codes; try again later',
+  screen_revoked: 'This screen was removed from the clinic',
+  screen_offline: 'This screen is not connected now',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

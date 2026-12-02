@@ -11,6 +11,11 @@ export interface RequestMeta {
   /** Socket address; X-Forwarded-For is ignored until the reverse proxy exists. */
   ip: string;
   userAgent: string | undefined;
+  /**
+   * The credential of `Authorization: Screen <token>` (a waiting-room screen's device token,
+   * A-05-06), or undefined. Never logged.
+   */
+  screenToken: string | undefined;
   /** Value of one cookie, or undefined. */
   cookie(name: string): string | undefined;
   /** Adds one Set-Cookie line to the reply. */
@@ -44,10 +49,14 @@ export function requestMetaFactory(_data: unknown, context: ExecutionContext): R
   const reply = http.getResponse<FastifyReply>();
   const cookieHeader = request.headers.cookie;
   const userAgent = request.headers['user-agent'];
+  const authorization = request.headers.authorization;
+  const screen =
+    typeof authorization === 'string' ? /^Screen ([^\s]{1,512})$/.exec(authorization) : null;
   return {
     requestId: request.id,
     ip: request.ip,
     userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+    screenToken: screen?.[1],
     cookie: (name) => parseCookies(cookieHeader).get(name),
     setCookie: (line) => {
       void reply.header('set-cookie', line);

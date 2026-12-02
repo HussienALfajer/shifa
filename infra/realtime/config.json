@@ -28,6 +28,23 @@
         "allow_history_for_subscriber": false,
         "allow_presence_for_client": false,
         "allow_presence_for_subscriber": false
+      },
+      {
+        "name": "screen",
+        "history_size": 20,
+        "history_ttl": "2m",
+        "force_positioning": true,
+        "force_recovery": true,
+        "presence": false,
+        "join_leave": false,
+        "allow_subscribe_for_client": false,
+        "allow_subscribe_for_anonymous": false,
+        "allow_publish_for_client": false,
+        "allow_publish_for_subscriber": false,
+        "allow_history_for_client": false,
+        "allow_history_for_subscriber": false,
+        "allow_presence_for_client": false,
+        "allow_presence_for_subscriber": false
       }
     ]
   }

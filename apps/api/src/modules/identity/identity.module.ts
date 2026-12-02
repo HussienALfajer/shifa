@@ -18,6 +18,7 @@ import { MfaService } from './mfa.service.ts';
 import { MyInvitations } from './my-invitations.service.ts';
 import { OnboardingController } from './onboarding.controller.ts';
 import { OwnerAccounts } from './owner-accounts.service.ts';
+import { ScreenDevices } from './screen-devices.ts';
 import { SessionIssuer } from './session-issuer.ts';
 import { SessionsService } from './sessions.service.ts';
 import { SetupLinksService } from './setup-links.service.ts';
@@ -97,8 +98,17 @@ export class IdentityModule implements OnApplicationShutdown {
         SwitcherService,
         AccountService,
         BetterAuthAdapter,
+        // A-05-06: waiting-room TVs' pairing codes and device tokens (the auth path, its keys)
+        ScreenDevices,
       ],
-      exports: [BetterAuthAdapter, OwnerAccounts, MemberAccounts, SupportDirectory, CLOCK],
+      exports: [
+        BetterAuthAdapter,
+        OwnerAccounts,
+        MemberAccounts,
+        SupportDirectory,
+        ScreenDevices,
+        CLOCK,
+      ],
     };
   }
 

@@ -42,6 +42,19 @@ describe('the realtime infrastructure', () => {
         allow_history_for_client: false,
         allow_presence_for_client: false,
       }),
+      // A-05-06: a screen's own channel, server-side only as well; a short history (a TV that
+      // missed more refetches its state).
+      expect.objectContaining({
+        name: 'screen',
+        history_size: 20,
+        history_ttl: '2m',
+        force_recovery: true,
+        presence: false,
+        allow_subscribe_for_client: false,
+        allow_publish_for_client: false,
+        allow_history_for_client: false,
+        allow_presence_for_client: false,
+      }),
     ]);
   });
 });

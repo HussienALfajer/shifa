@@ -48,6 +48,12 @@ export const StaffSignal = z
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
 
+/** Signals of a screen's channel `screen:<tenant>:<screen>` (A-05-06). */
+export const ScreenChannelSignal = z
+  .discriminatedUnion('kind', [ScreenSignal, CallSignal, TestSignal])
+  .meta({ id: 'ScreenChannelSignal' });
+export type ScreenChannelSignal = z.infer<typeof ScreenChannelSignal>;
+
 export const REALTIME_RULES = {
   /** A connection token lives this long; clients refresh it before it ends. */
   tokenSeconds: 300,

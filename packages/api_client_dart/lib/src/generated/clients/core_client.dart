@@ -51,6 +51,7 @@ import '../models/create_branch_request.dart';
 import '../models/create_clinic_request.dart';
 import '../models/create_patient_field_request.dart';
 import '../models/create_patient_request.dart';
+import '../models/create_queue_screen.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
 import '../models/device_ref.dart';
@@ -88,6 +89,7 @@ import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
+import '../models/pair_queue_screen.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
 import '../models/patient_chart.dart';
@@ -125,6 +127,8 @@ import '../models/queue_move_result.dart';
 import '../models/queue_next_request.dart';
 import '../models/queue_recall_result.dart';
 import '../models/queue_room_request.dart';
+import '../models/queue_screen_list.dart';
+import '../models/queue_screen_result.dart';
 import '../models/queue_search_request.dart';
 import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
@@ -147,6 +151,11 @@ import '../models/schedule_exception.dart';
 import '../models/schedule_exception_list.dart';
 import '../models/schedule_preview.dart';
 import '../models/scheduling_archive_request.dart';
+import '../models/screen_pairing_code.dart';
+import '../models/screen_pairing_poll.dart';
+import '../models/screen_pairing_state.dart';
+import '../models/screen_realtime_token.dart';
+import '../models/screen_state.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
@@ -183,6 +192,7 @@ import '../models/update_patient_field_request.dart';
 import '../models/update_patient_request.dart';
 import '../models/update_queue_branch_settings_request.dart';
 import '../models/update_queue_doctor_setting_request.dart';
+import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 
@@ -843,6 +853,40 @@ abstract class CoreClient {
   @GET('/queue/mine')
   Future<QueueMine> queueMine({@Query('branchId') String? branchId});
 
+  /// The branch’s waiting-room screens with their status, last call and device
+  @GET('/queue/screens')
+  Future<QueueScreenList> queueScreens({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Add a screen to a branch with the doctors or rooms it shows (unpaired)
+  @POST('/queue/screens')
+  Future<QueueScreenResult> queueScreenCreate({
+    @Body() required CreateQueueScreen body,
+  });
+
+  /// Rename a screen or change what it shows
+  @PATCH('/queue/screens/{id}')
+  Future<QueueScreenResult> queueScreenUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateQueueScreen body,
+  });
+
+  /// Pair a screen with the code its TV shows
+  @POST('/queue/screens/{id}/pair')
+  Future<QueueScreenResult> queueScreenPair({
+    @Path('id') required String id,
+    @Body() required PairQueueScreen body,
+  });
+
+  /// Revoke a screen: it leaves the list and its TV’s token stops working
+  @POST('/queue/screens/{id}/revoke')
+  Future<void> queueScreenRevoke({@Path('id') required String id});
+
+  /// Show «اختبار» on a paired screen for 3 s
+  @POST('/queue/screens/{id}/test')
+  Future<void> queueScreenTest({@Path('id') required String id});
+
   /// Find today’s appointments of a branch by name, last phone digits or file number
   @POST('/queue/search')
   Future<QueueSearchResult> queueSearch({
@@ -1160,6 +1204,24 @@ abstract class CoreClient {
     @Query('from') required String from,
     @Query('to') required String to,
   });
+
+  /// A new 6-digit pairing code for this TV, valid 10 minutes
+  @POST('/screen-devices/pairing-codes')
+  Future<ScreenPairingCode> screenPairingCreate();
+
+  /// Whether the owner entered the code yet; the device token once paired
+  @POST('/screen-devices/pairing-codes/poll')
+  Future<ScreenPairingState> screenPairingPoll({
+    @Body() required ScreenPairingPoll body,
+  });
+
+  /// A short-lived Centrifugo token for the paired screen’s own channel
+  @GET('/screen/realtime-token')
+  Future<ScreenRealtimeToken> screenRealtimeToken();
+
+  /// The paired screen’s numbers: columns, last calls, the next shift
+  @GET('/screen/state')
+  Future<ScreenState> screenState({@Query('live') String? live});
 
   /// The clinic’s members with roles, scope and status
   @GET('/team/members')

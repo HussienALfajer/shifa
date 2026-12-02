@@ -145,7 +145,19 @@ export interface SampleRequest {
   body?: unknown;
   /** The caller's MFA state for this call (test auth only), e.g. `pending` for the challenge. */
   mfa?: 'none' | 'pending' | 'verified';
+  /** The socket address (A-05-06: a fresh one per call keeps a per-IP limit out of the row). */
+  remoteAddress?: string;
 }
+
+/**
+ * Public routes whose credential is in the request, not a session (A-05-06: the TV's poll token
+ * and device token): `@Public()`, yet the matrix shows the answer to a caller without one.
+ */
+export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
+  'POST /screen-devices/pairing-codes/poll',
+  'GET /screen/state',
+  'GET /screen/realtime-token',
+]);
 
 export type Sample = (ctx: SampleContext) => SampleRequest | Promise<SampleRequest>;
 

@@ -7852,6 +7852,18 @@
   "@errorsClockSkew": {
     "description": "errors.clock_skew"
   },
+  "errorsCodeExpired": "انتهت صلاحية هذا الرمز. ستعرض الشاشة رمزًا جديدًا.",
+  "@errorsCodeExpired": {
+    "description": "errors.code_expired"
+  },
+  "errorsCodeInvalid": "الرمز غير صحيح. تأكد من الأرقام الظاهرة على الشاشة.",
+  "@errorsCodeInvalid": {
+    "description": "errors.code_invalid"
+  },
+  "errorsCodeLocked": "محاولات كثيرة برمز خاطئ. انتظر عشر دقائق ثم حاول مجددًا.",
+  "@errorsCodeLocked": {
+    "description": "errors.code_locked"
+  },
   "errorsCommandIdTaken": "تعذّر حفظ التغيير. حدّث الصفحة ثم حاول مجددًا.",
   "@errorsCommandIdTaken": {
     "description": "errors.command_id_taken"
@@ -8135,6 +8147,14 @@
   "errorsRequestTimeout": "استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.",
   "@errorsRequestTimeout": {
     "description": "errors.request_timeout"
+  },
+  "errorsScreenOffline": "الشاشة غير متصلة الآن.",
+  "@errorsScreenOffline": {
+    "description": "errors.screen_offline"
+  },
+  "errorsScreenRevoked": "أُلغي ربط هذه الشاشة.",
+  "@errorsScreenRevoked": {
+    "description": "errors.screen_revoked"
   },
   "errorsSearchableLimit": "بلغت العيادة الحدّ الأعلى للحقول القابلة للبحث. أوقف البحث في حقل آخر أولًا.",
   "@errorsSearchableLimit": {

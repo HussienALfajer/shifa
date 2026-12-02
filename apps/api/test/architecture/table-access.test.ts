@@ -24,6 +24,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'twoFactor',
     'platformAdmin',
     'authThrottle',
+    // A-05-06: waiting-room TVs' pairing codes, before any clinic is known (the auth path)
+    'screenPairing',
     'auditEvent',
   ],
   platform: ['tenant', 'auditEvent'],
@@ -92,6 +94,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueCall',
     'queueDelay',
     'queueDoctorRoom',
+    // A-05-06: a branch's waiting-room screens
+    'queueScreen',
     'auditEvent',
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
@@ -175,6 +179,11 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   queue: {
     appointment:
       'read: today’s appointments of a branch make its queues, and the automatic no-show finds the due bookings (A-05 criteria 1, 4); their changes go through the appointments module',
+    membership:
+      'read: a screen’s doctors are named in «الشاشات», its calls and its columns (A-05 criteria 17, 29; A-05-06)',
+    room: 'read: a screen’s rooms are named in «الشاشات», its calls and its columns (A-05-06)',
+    tenant: 'read: the waiting-room screen shows the clinic’s name (A-05 criterion 17; A-05-06)',
+    branch: 'read: the waiting-room screen shows its branch’s name (A-05 criterion 17; A-05-06)',
   },
   places: {
     branch:

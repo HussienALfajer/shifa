@@ -43,6 +43,28 @@ export class CentrifugoPublisher implements Publisher {
   }
 }
 
+/** Centrifugo's code for a disconnect without reconnect (3500–3999: the client stays away). */
+export const DISCONNECT_REVOKED = 3501;
+
+/**
+ * Ends every connection of `user` at once (A-05-06: a revoked screen), without reconnect.
+ * Throws when Centrifugo did not accept it; the caller treats it as best effort.
+ */
+export async function disconnectUser(
+  { apiUrl, apiKey }: { apiUrl: string; apiKey: string },
+  user: string,
+): Promise<void> {
+  const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/api/disconnect`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': apiKey },
+    body: JSON.stringify({ user, disconnect: { code: DISCONNECT_REVOKED, reason: 'revoked' } }),
+    signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new PublishError(`centrifugo answered ${String(res.status)}`);
+  const body = (await res.json().catch(() => null)) as { error?: { code?: number } } | null;
+  if (body?.error) throw new PublishError(`centrifugo error ${String(body.error.code ?? '')}`);
+}
+
 export const discardPublisher: Publisher = {
   live: false,
   publish: () => Promise.resolve(),
