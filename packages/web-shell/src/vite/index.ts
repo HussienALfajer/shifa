@@ -30,16 +30,31 @@ export function apiProxy(target: string): Record<string, ProxyOptions> {
   };
 }
 
+/** Centrifugo of the local stack (`pnpm realtime:up`, A-05-05). */
+export const DEFAULT_REALTIME_URL = 'http://127.0.0.1:8010';
+/** The WebSocket path the staff token names (REALTIME_WS_PATH of the API). */
+export const REALTIME_WS_PATH = '/connection/websocket';
+
+/** The realtime WebSocket on the app's own origin, forwarded to Centrifugo (path kept). */
+export function realtimeProxy(target: string): Record<string, ProxyOptions> {
+  return { [REALTIME_WS_PATH]: { target, ws: true, changeOrigin: false } };
+}
+
 export interface ShellViteOptions {
   /** The app's port (clinic web 5173, admin web 5174). */
   port: number;
   mode?: string;
   /** The API's origin; defaults to SHIFA_API_URL, then DEFAULT_API_URL. */
   apiUrl?: string;
+  /** Centrifugo's origin; defaults to SHIFA_REALTIME_URL, then DEFAULT_REALTIME_URL. */
+  realtimeUrl?: string;
 }
 
-export function shellViteConfig({ port, mode, apiUrl }: ShellViteOptions): UserConfig {
-  const proxy = apiProxy(apiUrl ?? process.env['SHIFA_API_URL'] ?? DEFAULT_API_URL);
+export function shellViteConfig({ port, mode, apiUrl, realtimeUrl }: ShellViteOptions): UserConfig {
+  const proxy = {
+    ...apiProxy(apiUrl ?? process.env['SHIFA_API_URL'] ?? DEFAULT_API_URL),
+    ...realtimeProxy(realtimeUrl ?? process.env['SHIFA_REALTIME_URL'] ?? DEFAULT_REALTIME_URL),
+  };
   return {
     plugins: [react(), tailwindcss(), shellServiceWorker()],
     // Named outright for builds: the condition must not depend on NODE_ENV (tests set `test`).

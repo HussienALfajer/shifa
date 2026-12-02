@@ -9,6 +9,7 @@
 -- shifa_auth:     the identity path (Better Auth adapter, setup-link lookup, a person's own
 --                 memberships across tenants); ADR-0043.
 -- shifa_platform: the super-admin path (withPlatformAdmin(), audited); ADR-0043, ADR-0005.
+-- shifa_realtime: NOLOGIN owner of the realtime relay's functions (A-05-05), below.
 -- The three application roles have the same safety attributes; what each reaches is set by
 -- table privileges and policies in the migrations.
 
@@ -26,8 +27,17 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_platform') THEN
     CREATE ROLE shifa_platform LOGIN;
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_realtime') THEN
+    CREATE ROLE shifa_realtime NOLOGIN;
+  END IF;
 END
 $$;
+
+-- shifa_realtime (A-05-05): never logs in; it owns the realtime relay's SECURITY DEFINER
+-- functions and reaches realtime_outbox alone. shifa_owner may SET ROLE to it (to hand the
+-- functions over in a migration) without inheriting its rights.
+ALTER ROLE shifa_realtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+GRANT shifa_realtime TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Re-assert the safety attributes on every run, in case someone changed them by hand.
 ALTER ROLE shifa_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;

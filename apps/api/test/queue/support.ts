@@ -28,7 +28,13 @@ import {
 } from '../appointments/support.ts';
 import { get, patch, post } from '../scheduling/support.ts';
 import type { TestApp } from '../support.ts';
-import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
+import {
+  activeMember,
+  type Clinic,
+  type TeamWorld,
+  type TeamWorldOptions,
+  teamWorld,
+} from '../team/support.ts';
 
 export { get, post };
 
@@ -128,9 +134,12 @@ const SPARE_CLINICS = 2;
  * ahead of it: the spare members and clinics are made first and handed out by `member`, `doctor`
  * and `world.clinic()` (each owner kept alive), new ones only once the spares are used up.
  */
-export async function dayWorld(seed: number): Promise<DayWorld> {
+export async function dayWorld(
+  seed: number,
+  options: Pick<TeamWorldOptions, 'realtime'> = {},
+): Promise<DayWorld> {
   const clock = new FixedClock(START < new Date() ? new Date() : START);
-  const base = await teamWorld(clock, seed);
+  const base = await teamWorld(clock, seed, options);
   const clinic = await base.clinic();
   const owner = clinic.owner.cookie;
   const zone = await patch(base.app, `/branches/${clinic.branchId}`, { timeZone: ZONE }, owner);

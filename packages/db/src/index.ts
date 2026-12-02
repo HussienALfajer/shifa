@@ -50,7 +50,14 @@ export {
   type PlatformDb,
   type PlatformTx,
 } from './platform.ts';
-export { COUNT_FUNCTIONS } from './schema/classification.ts';
+export {
+  claimSignals,
+  type OutboxRow,
+  retrySignals,
+  signalBacklog,
+  signalsDone,
+} from './realtime.ts';
+export { COUNT_FUNCTIONS, RELAY_FUNCTIONS } from './schema/classification.ts';
 export * from './schema/index.ts';
 export { type TenantContext, TenantContextError } from './tenant.ts';
 export type { Tx } from './transaction.ts';

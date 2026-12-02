@@ -4,7 +4,7 @@
 // what keeps them off clinic data: any drift (a new default privilege, a stray GRANT) fails here.
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { COUNT_FUNCTIONS } from '../src/schema/classification.ts';
+import { COUNT_FUNCTIONS, RELAY_FUNCTIONS } from '../src/schema/classification.ts';
 import { ownerDb } from '../test-harness/index.ts';
 
 type Priv = 'SELECT' | 'INSERT' | 'UPDATE' | 'DELETE' | 'TRUNCATE' | 'REFERENCES' | 'TRIGGER';
@@ -93,6 +93,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_call: ['SELECT', 'INSERT', 'UPDATE'],
     queue_delay: ['SELECT', 'INSERT'],
     queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
+    realtime_outbox: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {
@@ -442,8 +444,10 @@ describe('application role privileges', () => {
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and p.prosecdef
        order by 1`);
-    expect(rows.map((r) => r.fn).sort()).toEqual(Object.keys(COUNT_FUNCTIONS).sort());
-    for (const row of rows) {
+    expect(rows.map((r) => r.fn).sort()).toEqual(
+      [...Object.keys(COUNT_FUNCTIONS), ...Object.keys(RELAY_FUNCTIONS)].sort(),
+    );
+    for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {
       expect(row.roles, row.fn).toEqual(['shifa_platform']);
       expect(row.config, row.fn).toEqual(['search_path=pg_catalog, public']);
       expect(row.results.length, row.fn).toBeGreaterThan(0);

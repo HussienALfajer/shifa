@@ -225,6 +225,7 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     body: queueCommand(),
   }),
   'GET /queue/mine': () => ({ url: '/queue/mine' }),
+  'GET /realtime/token': () => ({ url: '/realtime/token' }),
   'GET /queue/settings': async (ctx) => ({
     url: `/queue/settings?branchId=${(await readDoctor(ctx)).branchId}`,
   }),

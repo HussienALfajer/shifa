@@ -24,6 +24,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'a support session’s banner names its clinic, read before any scope exists (AuthPort)',
     'support/request-audit.ts':
       'the guard records each support-session request in the clinic before any scope is bound',
+    'realtime/realtime.module.ts':
+      'the relay (A-05-05) works across clinics only through the realtime_outbox_* SECURITY DEFINER functions (ids and integers, never tenant rows)',
   },
   withTenant: {
     'identity/support-sessions.ts':

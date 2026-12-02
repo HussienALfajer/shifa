@@ -18,6 +18,7 @@ import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
 import { QueueModule } from './modules/queue/index.ts';
+import { RealtimeModule, type RealtimeOptions } from './modules/realtime/index.ts';
 import { SchedulingModule } from './modules/scheduling/index.ts';
 import { type SettingDefinition, SettingsModule } from './modules/settings/index.ts';
 import { SupportModule } from './modules/support/index.ts';
@@ -43,6 +44,7 @@ export class AppModule {
     entitlements: entitlementKeys,
     flags: flagKeys,
     settings: settingKeys,
+    realtime,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -63,6 +65,8 @@ export class AppModule {
     flags?: readonly FlagDefinition[] | undefined;
     /** The setting catalogue; production's by default (tests add their own keys). */
     settings?: readonly SettingDefinition[] | undefined;
+    /** Centrifugo and the relay (A-05-05); unset: no Centrifugo and no relay (tests). */
+    realtime?: RealtimeOptions | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -105,6 +109,7 @@ export class AppModule {
         PatientsModule.register({ identity, entitlements }),
         SchedulingModule.register({ identity }),
         AppointmentsModule.register({ identity }),
+        RealtimeModule.register(realtime),
         QueueModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),

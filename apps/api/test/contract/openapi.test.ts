@@ -347,6 +347,7 @@ describe('OpenAPI document', () => {
       '/queue/{queueId}/next',
       '/queue/{queueId}/recall',
       '/queue/{queueId}/room',
+      '/realtime/token',
       '/scheduling/appointment-types',
       '/scheduling/appointment-types/starter',
       '/scheduling/appointment-types/{id}',

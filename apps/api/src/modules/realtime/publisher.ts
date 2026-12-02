@@ -1,0 +1,49 @@
+// Where the relay sends a signal (A-05-05): Centrifugo's HTTP API `publish` (2 s timeout, the
+// API key in a header), or nowhere when the server runs without Centrifugo (the relay then drops
+// each signal at once, so the outbox does not grow; clients poll).
+export interface Publisher {
+  /** Publishes `data` on `channel`; throws when it was not accepted. */
+  publish(channel: string, data: Record<string, unknown>): Promise<void>;
+  /** False for the publisher that drops everything. */
+  readonly live: boolean;
+}
+
+export class PublishError extends Error {
+  override name = 'PublishError';
+}
+
+export const PUBLISH_TIMEOUT_MS = 2000;
+
+export class CentrifugoPublisher implements Publisher {
+  readonly live = true;
+  readonly #url: string;
+  readonly #key: string;
+
+  constructor({ apiUrl, apiKey }: { apiUrl: string; apiKey: string }) {
+    this.#url = `${apiUrl.replace(/\/+$/, '')}/api/publish`;
+    this.#key = apiKey;
+  }
+
+  async publish(channel: string, data: Record<string, unknown>): Promise<void> {
+    let res: Response;
+    try {
+      res = await fetch(this.#url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': this.#key },
+        body: JSON.stringify({ channel, data }),
+        signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
+      });
+    } catch {
+      // The cause can name the host: the class of failure is enough.
+      throw new PublishError('centrifugo unreachable');
+    }
+    if (!res.ok) throw new PublishError(`centrifugo answered ${String(res.status)}`);
+    const body = (await res.json().catch(() => null)) as { error?: { code?: number } } | null;
+    if (body?.error) throw new PublishError(`centrifugo error ${String(body.error.code ?? '')}`);
+  }
+}
+
+export const discardPublisher: Publisher = {
+  live: false,
+  publish: () => Promise.resolve(),
+};

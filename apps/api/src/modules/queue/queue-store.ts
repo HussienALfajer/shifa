@@ -3,6 +3,7 @@
 // arrival, the no-show), the commands kept for replay, and the reception devices. A-05-03 adds the
 // rule frozen per occurrence, the place fixed at arrival, «طارئ» and places by hand; A-05-04 and
 // the offline commands (A-05-09) add their moves here, and A-05-08 bumps its change counter here.
+// A-05-05: each bump writes the occurrence's realtime signal in the same transaction.
 // Locks: the appointment row first (the caller), then the occurrence row, then the occurrence's
 // counter (ticket numbers), so concurrent moves in one occurrence queue in order.
 import {
@@ -23,6 +24,7 @@ import {
   type SavedRule,
   type WalkInRule,
 } from '../appointments/index.ts';
+import { signal } from '../realtime/index.ts';
 import type { DayOccurrence } from './day.ts';
 
 export type CommandKind = (typeof queueCommand.$inferInsert)['kind'];
@@ -85,6 +87,12 @@ export async function bumpOccurrence(
       walkInN: queueOccurrence.walkInN,
     });
   if (!row) throw new Error('queue occurrence not written');
+  // A-05-05: every write of the occurrence publishes its new version after commit.
+  await signal(tx, tenantId, o.branchId, {
+    kind: 'queue',
+    queueId: o.queueId,
+    version: row.version,
+  });
   return {
     version: row.version,
     rule: ruleFor(

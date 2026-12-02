@@ -8124,6 +8124,10 @@
   "@errorsRateLimited": {
     "description": "errors.rate_limited"
   },
+  "errorsRealtimeUnavailable": "التحديث الفوري غير متاح الآن، وستتحدث الشاشة وحدها كل بضع ثوانٍ.",
+  "@errorsRealtimeUnavailable": {
+    "description": "errors.realtime_unavailable"
+  },
   "errorsRecallTooSoon": "نُودي الرقم قبل لحظة. انتظر قليلًا ثم أعد النداء.",
   "@errorsRecallTooSoon": {
     "description": "errors.recall_too_soon"

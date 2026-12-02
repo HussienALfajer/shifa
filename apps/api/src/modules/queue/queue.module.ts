@@ -5,8 +5,10 @@
 // commands, devices, settings, calls, delays, rooms of the day); an appointment's status, history
 // and ticket numbers go through the appointments module's public surface, schedules through
 // scheduling's and charts through patients'. Tenant work through TenantDb (the guard's scope); the
-// clock from identity.
+// clock from identity. A-05-05: it provides the appointments module's TODAY_CHANGES_PORT (global),
+// and every write signals through the realtime module (queue-store.ts).
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
+import { TODAY_CHANGES_PORT } from '../appointments/index.ts';
 import { QueueCallsController } from './calls.controller.ts';
 import { QueueCallsService } from './calls.service.ts';
 import { QueueDayService } from './day-queue.service.ts';
@@ -17,6 +19,7 @@ import { QueueOrderService } from './order.service.ts';
 import { DevicesController, QueueController, QueueMovesController } from './queue.controller.ts';
 import { QueueReadsService } from './reads.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
+import { TodayChanges } from './today-changes.ts';
 import { WalkInsService } from './walk-ins.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -27,6 +30,7 @@ export class QueueModule {
   static register({ identity }: { identity: Import }): DynamicModule {
     return {
       module: QueueModule,
+      global: true,
       imports: [identity],
       controllers: [
         QueueController,
@@ -44,7 +48,10 @@ export class QueueModule {
         WalkInsService,
         QueueCallsService,
         QueueDayService,
+        // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
+        { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],
+      exports: [TODAY_CHANGES_PORT],
     };
   }
 }

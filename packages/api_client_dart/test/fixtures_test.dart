@@ -112,6 +112,7 @@ final _decoders = <String, Object Function(_Json)>{
       QueueBranchSettingsResult.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
+  'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),
   'AddWalkInResult': (json) => AddWalkInResult.fromJson(json).toJson(),
   'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
   // A-04-05: the calendar's day and the chart's appointments card.

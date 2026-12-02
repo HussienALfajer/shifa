@@ -3980,7 +3980,8 @@
           "nobody_in_room",
           "occurrence_not_live",
           "undo_expired",
-          "recall_too_soon"
+          "recall_too_soon",
+          "realtime_unavailable"
         ],
         "type": "string"
       },
@@ -9677,6 +9678,39 @@
           "ended"
         ],
         "type": "string"
+      },
+      "RealtimeToken": {
+        "properties": {
+          "channels": {
+            "items": {
+              "pattern": "^queue:[0-9a-f-]{36}:[0-9a-f-]{36}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "pattern": "^\\/(?!\\/)[A-Za-z0-9/_-]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt",
+          "channels",
+          "url"
+        ],
+        "type": "object"
       },
       "RecentPatient": {
         "properties": {
@@ -21661,6 +21695,65 @@
         },
         "summary": "Set the doctor’s room for the day (null: the default room)",
         "x-permission": "queue.manage"
+      }
+    },
+    "/realtime/token": {
+      "get": {
+        "operationId": "realtimeToken",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealtimeToken"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "A short-lived Centrifugo connection token for the current branch’s queue channel",
+        "x-permission": "queue.view"
       }
     },
     "/scheduling/appointment-types": {

@@ -183,10 +183,11 @@ describe('moves', () => {
     });
     expect(self.statusCode).toBe(400);
     const other = await slotAt(w, doctor.membershipId, '12:00');
+    // A-05-05: a booking of today moves the occurrence's version, so read it again.
     const booked = await moveOf(w, w.desk.cookie, id('a'), {
       to: 'after',
       appointmentId: other.id,
-      expectVersion: v,
+      expectVersion: (await card()).version,
     });
     expect(booked.statusCode).toBe(400);
     expect(booked.json<{ error: { details: { reason?: string }[] } }>().error.details).toEqual([

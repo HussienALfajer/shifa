@@ -57,3 +57,8 @@ d3ce4b77eec7e2194253ed3930b2aeadb592ec38:packages/web-shell/scripts/screens/worl
 # reworded in the next commit. The later entry is this comment's first wording, which quoted it.
 cc87a4a71ddf3ab3df8482d8267c47d6e0e72e8e:docs/slices/A-04-02-zone-rooms-types.md:generic-api-key:71
 348d61a6d3304fc236e73e590985945cb668bb2f:.gitleaksignore:generic-api-key:56
+
+# A-05-05: synthetic unsigned JWT in the RealtimeToken response fixture (header {"alg":"HS256"},
+# payload {"sub":"test"}, signature the base64 of "signature"); replaced by a plain synthetic
+# string in the next commit.
+3ab2c752b5f4569410d65c35438b9b7ae18c2d46:packages/contracts/fixtures/responses.json:jwt:2723

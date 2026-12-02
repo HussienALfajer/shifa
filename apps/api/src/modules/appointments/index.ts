@@ -67,3 +67,4 @@ export {
   writeQueueNote,
   writeQueueStatus,
 } from './queue-write.ts';
+export { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';

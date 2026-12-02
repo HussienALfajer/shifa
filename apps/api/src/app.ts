@@ -7,6 +7,7 @@ import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { AppModule } from './app.module.ts';
 import type { IdentitySecrets } from './modules/identity/index.ts';
+import type { RealtimeOptions } from './modules/realtime/index.ts';
 import { envelopeFor, GlobalExceptionFilter } from './platform/errors.ts';
 import {
   CLIENT_REQUEST_ID_KEY,
@@ -77,6 +78,7 @@ export async function createApp({
   secrets,
   clinicWebUrl,
   logger,
+  realtime,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -85,11 +87,13 @@ export async function createApp({
   secrets: IdentitySecrets;
   clinicWebUrl?: string | undefined;
   logger: Logger;
+  /** Centrifugo and the relay (A-05-05). */
+  realtime?: RealtimeOptions | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule.register({ db, authDb, platformDb, secrets, clinicWebUrl, testRoutes }),
+    AppModule.register({ db, authDb, platformDb, secrets, clinicWebUrl, realtime, testRoutes }),
     createAdapter(logger),
     // From the first line on, so errors while Nest builds providers also go through pino.
     { logger: new NestPinoLogger(logger) },

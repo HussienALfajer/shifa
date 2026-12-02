@@ -87,6 +87,7 @@ export {
   queueDoctorRoom,
 } from './queue-calls.ts';
 export { queueSetting } from './queue-settings.ts';
+export { realtimeOutbox } from './realtime.ts';
 export {
   CLOSURE_REASONS,
   EXCEPTION_KINDS,

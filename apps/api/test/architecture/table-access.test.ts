@@ -94,6 +94,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueDoctorRoom',
     'auditEvent',
   ],
+  // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
+  realtime: ['realtimeOutbox'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -177,6 +179,10 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
+  },
+  realtime: {
+    branch:
+      'read: the staff token is issued only for the session’s branch while it is not archived (A-05-05)',
   },
   scheduling: {
     branch:

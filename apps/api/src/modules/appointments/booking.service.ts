@@ -43,6 +43,7 @@ import {
   withDeadlockRetry,
 } from './db-errors.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
 /** SHA-256 of the request as parsed, keys sorted. */
 function requestHash(input: CreateAppointmentRequest): string {
@@ -79,6 +80,7 @@ export class BookingService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
   ) {}
 
   async create(
@@ -95,8 +97,11 @@ export class BookingService {
       : null;
     const access: Access = { scope, reach, roles: rolesIn(principal, input.branchId) };
     const hash = requestHash(input);
+    /** The row this request wrote (none for a replay), for the board after commit. */
+    let written: AppointmentRow[] = [];
     const attempt = () =>
       this.tenants.run(scope, async (tx) => {
+        written = [];
         const stored = await findAppointment(tx, input.id);
         if (stored) return this.#replay(tx, access, stored, hash);
         if (!(await bookingBranch(tx, input.branchId))) throw new NotFoundException();
@@ -133,10 +138,14 @@ export class BookingService {
             ? await placeSlot(place, new Date(input.start), write)
             : await placeQueue(place, input.queue ?? { date: '', shiftId: '' }, write);
         await joinTreatingDoctor(tx, scope, chart.id, input.doctorId, requestId);
+        written = [row];
         return this.#card(tx, row);
       });
     try {
-      return await withDeadlockRetry(attempt);
+      const card = await withDeadlockRetry(attempt);
+      // A-05-05: a booking of today moves its occurrence's version (and signals), after commit.
+      await this.today.changed(scope, written);
+      return card;
     } catch (err) {
       // A save of the same id at the same moment won, or took the time or number this retry
       // wanted: answer as a replay of it (review N1).

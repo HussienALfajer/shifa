@@ -1,0 +1,34 @@
+{
+  "client": {
+    "allowed_origins": []
+  },
+  "health": { "enabled": true },
+  "prometheus": { "enabled": true },
+  "sse": { "enabled": false },
+  "http_stream": { "enabled": false },
+  "uni_websocket": { "enabled": false },
+  "uni_sse": { "enabled": false },
+  "uni_http_stream": { "enabled": false },
+  "uni_grpc": { "enabled": false },
+  "channel": {
+    "namespaces": [
+      {
+        "name": "queue",
+        "history_size": 100,
+        "history_ttl": "10m",
+        "force_positioning": true,
+        "force_recovery": true,
+        "presence": false,
+        "join_leave": false,
+        "allow_subscribe_for_client": false,
+        "allow_subscribe_for_anonymous": false,
+        "allow_publish_for_client": false,
+        "allow_publish_for_subscriber": false,
+        "allow_history_for_client": false,
+        "allow_history_for_subscriber": false,
+        "allow_presence_for_client": false,
+        "allow_presence_for_subscriber": false
+      }
+    ]
+  }
+}

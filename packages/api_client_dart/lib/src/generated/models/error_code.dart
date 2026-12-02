@@ -220,7 +220,9 @@ enum ErrorCode {
   @JsonValue('undo_expired')
   undoExpired('undo_expired'),
   @JsonValue('recall_too_soon')
-  recallTooSoon('recall_too_soon');
+  recallTooSoon('recall_too_soon'),
+  @JsonValue('realtime_unavailable')
+  realtimeUnavailable('realtime_unavailable');
 
   const ErrorCode(this.json);
 

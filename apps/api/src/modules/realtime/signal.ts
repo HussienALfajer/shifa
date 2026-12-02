@@ -1,0 +1,32 @@
+// The outbox writer (spec A-05 criteria 19, 20; slice A-05-05; ADR-0015): a change writes its
+// signal in its own transaction, so a rolled-back change leaves none. The payload is parsed
+// against the strict contract schema first (ids, numbers and kinds only, never personal data).
+import { type RealtimeSignal, RealtimeSignal as SignalSchema } from '@shifa/contracts';
+import { realtimeOutbox, type Tx } from '@shifa/db';
+
+/** The staff channel of a branch: `queue:<tenant>:<branch>`. */
+export const queueChannel = (tenantId: string, branchId: string): string =>
+  `queue:${tenantId}:${branchId}`;
+
+let written = false;
+
+/** True once since the last call when some request wrote a signal (the relay's nudge). */
+export function takeWritten(): boolean {
+  const was = written;
+  written = false;
+  return was;
+}
+
+/** Writes one signal for the branch's staff channel in the caller's transaction. */
+export async function signal(
+  tx: Tx,
+  tenantId: string,
+  branchId: string,
+  payload: RealtimeSignal,
+): Promise<void> {
+  const parsed = SignalSchema.parse(payload);
+  await tx
+    .insert(realtimeOutbox)
+    .values({ tenantId, channel: queueChannel(tenantId, branchId), payload: parsed });
+  written = true;
+}

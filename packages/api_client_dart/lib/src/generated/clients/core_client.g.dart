@@ -3738,6 +3738,33 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<RealtimeToken> realtimeToken() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<RealtimeToken>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/realtime/token',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late RealtimeToken _value;
+    try {
+      _value = RealtimeToken.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<AppointmentTypeList> schedulingTypesList({String? archived}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'archived': archived};

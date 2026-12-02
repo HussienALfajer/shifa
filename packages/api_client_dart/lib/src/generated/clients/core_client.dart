@@ -130,6 +130,7 @@ import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
 import '../models/queue_today.dart';
 import '../models/queue_walk_in_options.dart';
+import '../models/realtime_token.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/register_device_request.dart';
@@ -921,6 +922,10 @@ abstract class CoreClient {
     @Path('queueId') required String queueId,
     @Body() required QueueRoomRequest body,
   });
+
+  /// A short-lived Centrifugo connection token for the current branch’s queue channel
+  @GET('/realtime/token')
+  Future<RealtimeToken> realtimeToken();
 
   /// The clinic’s appointment types by name
   @GET('/scheduling/appointment-types')
