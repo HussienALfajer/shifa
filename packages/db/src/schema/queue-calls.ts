@@ -20,6 +20,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { appointment, memberDevice } from './appointments.ts';
@@ -153,6 +154,7 @@ export const queueDoctorRoom = pgTable(
   'queue_doctor_room',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().defaultRandom(),
     memberId: uuid('member_id').notNull(),
     branchId: uuid('branch_id').notNull(),
     roomDate: date('room_date', { mode: 'string' }).notNull(),
@@ -163,10 +165,13 @@ export const queueDoctorRoom = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
-    primaryKey({
-      name: 'queue_doctor_room_pkey',
-      columns: [t.tenantId, t.memberId, t.branchId, t.roomDate],
-    }),
+    primaryKey({ name: 'queue_doctor_room_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('queue_doctor_room_member_branch_date_key').on(
+      t.tenantId,
+      t.memberId,
+      t.branchId,
+      t.roomDate,
+    ),
     index('queue_doctor_room_tenant_id_branch_id_room_date_idx').on(
       t.tenantId,
       t.branchId,

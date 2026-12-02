@@ -1,4 +1,4 @@
--- A-05-04 (expand): row security and grants of the call tables (20261202031251_a05_calls).
+-- A-05-04 (expand): row security and grants of the call tables (20261202041559_a05_calls).
 -- Runs as shifa_owner, which is NOBYPASSRLS.
 -- * queue_call (tenant): calls and recalls (spec A-05 criterion 9). shifa_app reads, adds and
 --   updates (`undone_at`, the undo of «التالي») its own clinic's rows; never deleted.

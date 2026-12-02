@@ -40,14 +40,15 @@ CREATE TABLE "queue_delay" (
 --> statement-breakpoint
 CREATE TABLE "queue_doctor_room" (
 	"tenant_id" uuid,
-	"member_id" uuid,
-	"branch_id" uuid,
-	"room_date" date,
+	"id" uuid DEFAULT gen_random_uuid(),
+	"member_id" uuid NOT NULL,
+	"branch_id" uuid NOT NULL,
+	"room_date" date NOT NULL,
 	"room_id" uuid,
 	"set_by" uuid NOT NULL,
 	"set_at" timestamp with time zone NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "queue_doctor_room_pkey" PRIMARY KEY("tenant_id","member_id","branch_id","room_date")
+	CONSTRAINT "queue_doctor_room_pkey" PRIMARY KEY("tenant_id","id")
 );
 --> statement-breakpoint
 ALTER TABLE "queue_entry" ADD COLUMN "called_at" timestamp with time zone;--> statement-breakpoint
@@ -56,6 +57,7 @@ ALTER TABLE "queue_entry" ADD COLUMN "done_at" timestamp with time zone;--> stat
 ALTER TABLE "queue_entry" ADD COLUMN "recall_count" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
 CREATE INDEX "queue_call_tenant_id_queue_id_at_idx" ON "queue_call" ("tenant_id","queue_id","at");--> statement-breakpoint
 CREATE INDEX "queue_delay_tenant_id_queue_id_at_idx" ON "queue_delay" ("tenant_id","queue_id","at");--> statement-breakpoint
+CREATE UNIQUE INDEX "queue_doctor_room_member_branch_date_key" ON "queue_doctor_room" ("tenant_id","member_id","branch_id","room_date");--> statement-breakpoint
 CREATE INDEX "queue_doctor_room_tenant_id_branch_id_room_date_idx" ON "queue_doctor_room" ("tenant_id","branch_id","room_date");--> statement-breakpoint
 ALTER TABLE "queue_call" ADD CONSTRAINT "queue_call_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "queue_call" ADD CONSTRAINT "queue_call_occurrence_fk" FOREIGN KEY ("tenant_id","queue_id") REFERENCES "queue_occurrence"("tenant_id","id");--> statement-breakpoint
