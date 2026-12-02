@@ -191,6 +191,8 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
 export interface DetailDay {
   dayRefusal: QueueDayRefusal | null;
   lateArrival: { minutes: number } | null;
+  /** A-05-04: the reader's time, for a waiting patient's expected time. */
+  now?: Date;
 }
 
 /** The detail of `row` for a member who may see its chart. */
@@ -202,7 +204,7 @@ export async function detailOf(
   clinicPhone: string | null,
   day: DetailDay,
 ): Promise<AppointmentDetail> {
-  const [card] = await cardsOf(tx, [row]);
+  const [card] = await cardsOf(tx, [row], day.now ?? null);
   if (!card) throw new Error('appointment card not built');
   const names = await namesByUser(tx, [row.cancelledBy]);
   return {

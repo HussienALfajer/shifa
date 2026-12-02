@@ -51,10 +51,13 @@ export async function openCommand(
 ): Promise<Opened> {
   // The occurrence's row first, then the appointment's (A-05-04): «التالي» locks the occurrence
   // before the appointments it moves, so every queue write takes them in that order.
+  // The reach is checked on the row first, so a member refused never holds a lock (review L3).
   const peek = await findAppointment(tx, id);
   if (!peek) throw new NotFoundException();
+  await assertManage(tx, who, peek.branchId, peek.memberId, peek.patientId, key);
   const peekZone = await branchZone(tx, peek.branchId);
-  await lockOccurrence(tx, (await occurrenceOfRow(tx, who.scope.tenantId, peek, peekZone)).queueId);
+  const peeked = (await occurrenceOfRow(tx, who.scope.tenantId, peek, peekZone)).queueId;
+  await lockOccurrence(tx, peeked);
   const row = await lockAppointment(tx, id);
   if (!row) throw new NotFoundException();
   const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId, key);
@@ -72,6 +75,9 @@ export async function openCommand(
   };
   const zone = await branchZone(tx, row.branchId);
   const occurrence = await occurrenceOfRow(tx, who.scope.tenantId, row, zone);
+  // Moved to another occurrence (rescheduled) between the peek and the lock: lock that one too
+  // (review N7); its writes then run under the right occurrence's lock.
+  if (occurrence.queueId !== peeked) await lockOccurrence(tx, occurrence.queueId);
   const claim = await claimCommand(tx, actor, body.commandId, kind, row.id);
   if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
   return { row, reach, actor, zone, today: todayIn(zone, clock), occurrence, claim };

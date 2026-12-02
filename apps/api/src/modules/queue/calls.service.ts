@@ -31,6 +31,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   dayRefusal,
+  entriesByAppointment,
   findAppointment,
   type QueueAction,
   type QueueActor,
@@ -300,7 +301,12 @@ export class QueueCallsService {
         await moveStatus(tx, actor, id, 'done', 'reopen', {
           kind: 'done_undone',
           event: 'queue.reopened',
-          data: { ticketNumber: opened.row.queueNumber },
+          data: {
+            ticketNumber:
+              opened.row.queueNumber ??
+              (await entriesByAppointment(tx, [id])).get(id)?.ticketNumber ??
+              null,
+          },
         });
       }
       return answerOf(

@@ -145,7 +145,12 @@ export const queueRecall = defineContract({
   summary: 'Call the patient in the room again',
   // 409 `nobody_in_room`, `occurrence_not_live`; 429 `recall_too_soon`.
   request: { params: QueueIdParams, body: QueueCommandRequest },
-  responses: { 200: QueueRecallResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: {
+    200: QueueRecallResult,
+    404: ErrorEnvelope,
+    409: ErrorEnvelope,
+    429: ErrorEnvelope,
+  },
 });
 
 export const queueCallEntry = defineContract({
@@ -153,8 +158,7 @@ export const queueCallEntry = defineContract({
   method: 'POST',
   path: '/queue/entries/:appointmentId/call',
   summary: 'Call a specific waiting patient now',
-  // 409 `invalid_transition` (not waiting; with `status`), `stale` (with `card`),
-  // `occurrence_not_live`, `not_today`.
+  // 409 `invalid_transition` (not waiting; with `status`), `stale` (with `card`), `not_today`.
   request: { params: QueueEntryParams, body: QueueCallEntryRequest },
   responses: { 200: QueueCallResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -202,7 +206,7 @@ export const queueRoomSet = defineContract({
   method: 'PUT',
   path: '/queue/:queueId/room',
   summary: 'Set the doctor’s room for the day (null: the default room)',
-  // 404 `not_found` (an archived room or another branch's).
+  // 404 `not_found` (an archived room or another branch's); 409 `occurrence_not_live`.
   request: { params: QueueIdParams, body: QueueRoomRequest },
   responses: { 200: QueueCardResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

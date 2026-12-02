@@ -11,7 +11,7 @@ import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, type QueueActor } from '../appointments/index.ts';
-import { branchDoctors, todayIn } from '../scheduling/index.ts';
+import { branchDoctors, scheduleBranchesOf, todayIn } from '../scheduling/index.ts';
 import { assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { branchZone, type DayOccurrence, loadDay, occurrencesOn } from './day.ts';
@@ -41,10 +41,9 @@ export async function findOccurrence(
   now: Date,
 ): Promise<DayOccurrence | null> {
   const stored = (await occurrencesById(tx, [queueId])).get(queueId);
-  const branchId = stored?.branchId ?? fallbackBranch;
-  if (!branchId) return null;
-  const zone = await branchZone(tx, branchId);
   if (stored) {
+    const branchId = stored.branchId;
+    const zone = await branchZone(tx, branchId);
     const list = await occurrencesOn(
       tx,
       tenantId,
@@ -67,11 +66,22 @@ export async function findOccurrence(
       }
     );
   }
-  const today = todayIn(zone, { now: () => now });
-  for (const d of await branchDoctors(tx, branchId)) {
-    const list = await occurrencesOn(tx, tenantId, d.memberId, branchId, zone, today);
-    const found = list.find((o) => o.queueId === queueId);
-    if (found) return found;
+  // Not written in yet (a delay or room before anyone arrived): today's occurrences of the
+  // session's branch first, then of every branch with a schedule (review N1).
+  const branches = [
+    ...new Set([
+      ...(fallbackBranch ? [fallbackBranch] : []),
+      ...(await scheduleBranchesOf(tx, null)),
+    ]),
+  ];
+  for (const branchId of branches) {
+    const zone = await branchZone(tx, branchId);
+    const today = todayIn(zone, { now: () => now });
+    for (const d of await branchDoctors(tx, branchId)) {
+      const list = await occurrencesOn(tx, tenantId, d.memberId, branchId, zone, today);
+      const found = list.find((o) => o.queueId === queueId);
+      if (found) return found;
+    }
   }
   return null;
 }

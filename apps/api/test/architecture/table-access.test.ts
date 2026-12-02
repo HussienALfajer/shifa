@@ -167,6 +167,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
     memberDevice:
       'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
+    queueDelay:
+      'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
   },
   queue: {
     appointment:

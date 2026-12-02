@@ -276,7 +276,7 @@ export class LifecycleService {
     // The phone is for those who call about the appointment: who manages it (security review
     // L2); the accountant, a support session and another branch's reader get none.
     const shown = manages ? chart : { ...chart, contactPhone: null };
-    return detailOf(tx, row, shown, allowed, branch?.phone ?? null, day);
+    return detailOf(tx, row, shown, allowed, branch?.phone ?? null, { ...day, now });
   }
 
   /** Whether the member may move this appointment in the queue (`queue.manage`, A-05). */

@@ -4,9 +4,8 @@
 // occurrence's last, so calls keep the order they were made in), an undo marked on its call, the
 // occurrence's delays (`queue_delay`, append-only) and a doctor's room for a day
 // (`queue_doctor_room`); and their reads for the cards: the last call, the delay now, the room of
-// the day and the default room, and a doctor's visits done (their pace).
+// the day and the default room (a doctor's pace is the appointments module's reader).
 import {
-  appointment,
   queueCall,
   queueDelay,
   queueDoctorRoom,
@@ -14,9 +13,8 @@ import {
   queueSetting,
   type Tx,
 } from '@shifa/db';
-import { and, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { QueueActor } from '../appointments/index.ts';
-import type { DoneVisit } from './expected.ts';
 
 export type CallRow = typeof queueCall.$inferSelect;
 export type DelayRow = typeof queueDelay.$inferSelect;
@@ -224,44 +222,4 @@ export async function defaultRooms(tx: Tx, branchId: string): Promise<Map<string
     .where(eq(queueSetting.branchId, branchId))
     .orderBy(queueSetting.memberId, desc(queueSetting.setAt));
   return new Map(rows.flatMap((r) => (r.roomId ? [[r.memberId, r.roomId] as const] : [])));
-}
-
-/** The doctors' visits done since `since` (any branch), by member: their pace. */
-export async function doneVisits(
-  tx: Tx,
-  memberIds: readonly string[],
-  since: Date,
-): Promise<Map<string, DoneVisit[]>> {
-  const ids = [...new Set(memberIds)];
-  if (ids.length === 0) return new Map();
-  const rows = await tx
-    .select({
-      memberId: appointment.memberId,
-      inRoomSince: queueEntry.inRoomSince,
-      doneAt: queueEntry.doneAt,
-    })
-    .from(queueEntry)
-    .innerJoin(
-      appointment,
-      and(
-        eq(appointment.tenantId, queueEntry.tenantId),
-        eq(appointment.id, queueEntry.appointmentId),
-      ),
-    )
-    .where(
-      and(
-        inArray(appointment.memberId, ids),
-        eq(appointment.status, 'done'),
-        isNotNull(queueEntry.inRoomSince),
-        gte(queueEntry.doneAt, since),
-      ),
-    );
-  const out = new Map<string, DoneVisit[]>();
-  for (const r of rows) {
-    if (!r.inRoomSince || !r.doneAt) continue;
-    const list = out.get(r.memberId) ?? [];
-    list.push({ inRoomSince: r.inRoomSince, doneAt: r.doneAt });
-    out.set(r.memberId, list);
-  }
-  return out;
 }

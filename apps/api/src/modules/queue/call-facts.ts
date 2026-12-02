@@ -5,16 +5,20 @@
 //   else their default room in the branch, else none (criterion 10; G3, G17);
 // * the delay now (the newest row unless cleared) with who recorded it (G15);
 // * the last call or recall not undone, with the device's label;
-// * each waiting patient's expected time (expected.ts) from the doctor's pace;
+// * each waiting patient's expected time (the appointments module's reader, over every arrived
+//   entry of the occurrence, so a "my patients only" reader sees the same times);
 // * today's average wait: arrival to the call, of those called.
 import type { QueueCall, QueueDelay, QueueRoom } from '@shifa/contracts';
-import { QUEUE_CALL_RULES } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
   deviceLabels,
   entriesByAppointment,
+  expectedByAppointment,
+  expectedTimes,
   findAppointment,
   namesByUser,
+  pacesByMember,
+  visitMinutes,
 } from '../appointments/index.ts';
 import { roomRefs, typeRefs } from '../scheduling/index.ts';
 import type { Board } from './board.ts';
@@ -24,14 +28,11 @@ import {
   type DelayRow,
   dayRooms,
   defaultRooms,
-  doneVisits,
   lastCalls,
   latestDelays,
 } from './call-store.ts';
 import type { Day, DayOccurrence } from './day.ts';
-import { expectedTimes, paceMinutes, visitMinutes } from './expected.ts';
 
-const DAY_MS = 24 * 60 * 60_000;
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
 
 /** The rooms a branch's doctors have for a day: of the day, and the default. */
@@ -55,17 +56,6 @@ export function pickRoom(
   if (day) return { id: day, source: 'day' };
   const fallback = rooms.fallback.get(memberId);
   return fallback ? { id: fallback, source: 'default' } : null;
-}
-
-/** Each doctor's pace (minutes) now, or null without a visit. */
-export async function pacesOf(
-  tx: Tx,
-  memberIds: readonly string[],
-  now: Date,
-): Promise<Map<string, number | null>> {
-  const since = new Date(now.getTime() - QUEUE_CALL_RULES.paceDays * DAY_MS);
-  const visits = await doneVisits(tx, memberIds, since);
-  return new Map(memberIds.map((id) => [id, paceMinutes(visits.get(id) ?? [], now)]));
 }
 
 /** A delay row as the card shows it (null when cleared). */
@@ -114,7 +104,7 @@ export async function walkInTiming(
   const names = await roomRefs(tx, room ? [room.id] : []);
   const delay = delayOf((await latestDelays(tx, [o.queueId])).get(o.queueId), new Map());
   const state = await callState(tx, o);
-  const pace = (await pacesOf(tx, [o.memberId], now)).get(o.memberId) ?? null;
+  const pace = (await pacesByMember(tx, [o.memberId], now)).get(o.memberId) ?? null;
   const ids = [...(state.inRoom ? [state.inRoom.id] : []), ...state.waiting.map((w) => w.id)];
   const rows = await Promise.all(ids.map((id) => findAppointment(tx, id)));
   const types = await typeRefs(
@@ -160,15 +150,7 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
   );
   const rooms = await branchRooms(tx, day.branchId, day.today);
   const rows = new Map(day.rows.map((r) => [r.id, r]));
-  const paces = await pacesOf(
-    tx,
-    day.doctors.map((d) => d.memberId),
-    day.now,
-  );
-  const types = await typeRefs(
-    tx,
-    day.rows.map((r) => r.typeId),
-  );
+  const expected = await expectedByAppointment(tx, queueIds, day.now);
 
   for (const [id, e] of board.entries) {
     const stored = day.entries.get(id);
@@ -176,6 +158,7 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
     e.calledAt = inRoom || e.status === 'done' ? iso(stored?.calledAt) : null;
     e.inRoomSince = inRoom ? iso(stored?.inRoomSince) : null;
     e.recallCount = inRoom ? (stored?.recallCount ?? 0) : 0;
+    e.expectedAt = e.status === 'waiting' ? iso(expected.get(id)) : null;
   }
 
   const picked = new Map<string, { id: string; source: QueueRoom['source'] } | null>();
@@ -204,21 +187,6 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
     card.delay = delayOf(delays.get(o.queueId), recorders);
     const room = picked.get(o.queueId);
     card.room = room ? { ...room, name: names.get(room.id)?.name ?? '' } : null;
-    const pace = paces.get(o.memberId) ?? null;
-    const length = (appointmentId: string) =>
-      visitMinutes(pace, types.get(rows.get(appointmentId)?.typeId ?? '')?.durationMinutes ?? 0);
-    const since = card.inRoom?.inRoomSince;
-    const expected = expectedTimes({
-      now: day.now,
-      start: o.start,
-      delay: card.delay,
-      inRoom:
-        card.inRoom && since
-          ? { since: new Date(since), minutes: length(card.inRoom.appointmentId) }
-          : null,
-      waiting: card.waiting.map((e) => ({ id: e.appointmentId, minutes: length(e.appointmentId) })),
-    });
-    for (const e of card.waiting) e.expectedAt = iso(expected.get(e.appointmentId));
   }
 
   const waits = day.rows.flatMap((r) => {

@@ -136,7 +136,7 @@ export class CalendarService {
     includePhone: boolean,
     visible: ReadonlySet<string>,
   ) {
-    const cards = (await cardsOf(tx, rows)).map((c) =>
+    const cards = (await cardsOf(tx, rows, this.clock.now())).map((c) =>
       // A-05-02 (security review L3): a hidden chart's no-show count is hidden with its name.
       visible.has(c.patient.id)
         ? c

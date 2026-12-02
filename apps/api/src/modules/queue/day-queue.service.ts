@@ -23,7 +23,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { activeRooms, memberOfUser, scheduleBranchesOf } from '../scheduling/index.ts';
-import type { Who } from './access.ts';
+import { viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { insertDelay, type NewDelay, setDayRoom } from './call-store.ts';
 import { loadDay } from './day.ts';
@@ -82,6 +82,7 @@ export class QueueDayService {
       );
       const o = opened.occurrence;
       if (opened.claim === 'new') {
+        if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
         if (body.roomId !== null) {
           const rooms = await activeRooms(tx, o.branchId);
           if (!rooms.some((r) => r.id === body.roomId)) throw new NotFoundException();
@@ -118,7 +119,8 @@ export class QueueDayService {
           if (branchId) throw new ApiError(403, 'forbidden');
           continue;
         }
-        const reach = { reach: 'own' as const, me, visible: null };
+        // The member's own queue, with "my patients only" applied as on the board (review B1).
+        const reach = { ...(await viewReach(tx, who, branch)), reach: 'own' as const, me };
         const day = await loadDay(tx, who.scope.tenantId, branch, reach, now);
         const board = await buildBoard(tx, day);
         const card = me ? (board.shown.find((c) => c.doctor.memberId === me) ?? null) : null;
