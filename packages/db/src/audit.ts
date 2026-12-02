@@ -179,6 +179,12 @@ export const TENANT_EVENTS = [
   'queue.delay',
   'queue.delay_cleared',
   'queue.room_set',
+  // A-05-06 (criterion 30): a waiting-room screen added, changed (name or what it shows),
+  // paired with its TV (the device kind) and revoked (the screen's id; never the name or a code)
+  'queue.screen_added',
+  'queue.screen_changed',
+  'queue.screen_paired',
+  'queue.screen_revoked',
 ] as const;
 
 export type AuditEventName =

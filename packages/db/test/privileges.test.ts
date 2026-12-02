@@ -95,6 +95,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
     // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
     realtime_outbox: ['SELECT', 'INSERT'],
+    // A-05-06: a branch's screens, revoked (never deleted)
+    queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {
@@ -104,6 +106,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     two_factor: DML,
     verification: DML,
     auth_throttle: DML,
+    // A-05-06: TV pairing codes before any clinic is known
+    screen_pairing: DML,
     tenant: ['SELECT'],
     membership: ['SELECT'],
     setup_link: ['SELECT'],

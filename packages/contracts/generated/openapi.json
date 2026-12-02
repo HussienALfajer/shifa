@@ -3805,6 +3805,11 @@
       },
       "ErrorBody": {
         "properties": {
+          "attemptsLeft": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "call": {
             "$ref": "#/components/schemas/QueueCall"
           },
@@ -3981,7 +3986,12 @@
           "occurrence_not_live",
           "undo_expired",
           "recall_too_soon",
-          "realtime_unavailable"
+          "realtime_unavailable",
+          "code_invalid",
+          "code_expired",
+          "code_locked",
+          "screen_revoked",
+          "screen_offline"
         ],
         "type": "string"
       },

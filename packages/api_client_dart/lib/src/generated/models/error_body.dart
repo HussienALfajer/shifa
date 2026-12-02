@@ -24,6 +24,7 @@ class ErrorBody {
   const ErrorBody({
     required this.code,
     required this.message,
+    this.attemptsLeft,
     this.call,
     this.candidates,
     this.card,
@@ -43,6 +44,8 @@ class ErrorBody {
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
       _$ErrorBodyFromJson(json);
 
+  @JsonKey(includeIfNull: false)
+  final int? attemptsLeft;
   @JsonKey(includeIfNull: false)
   final QueueCall? call;
   @JsonKey(includeIfNull: false)

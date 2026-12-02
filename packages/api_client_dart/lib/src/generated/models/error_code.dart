@@ -222,7 +222,17 @@ enum ErrorCode {
   @JsonValue('recall_too_soon')
   recallTooSoon('recall_too_soon'),
   @JsonValue('realtime_unavailable')
-  realtimeUnavailable('realtime_unavailable');
+  realtimeUnavailable('realtime_unavailable'),
+  @JsonValue('code_invalid')
+  codeInvalid('code_invalid'),
+  @JsonValue('code_expired')
+  codeExpired('code_expired'),
+  @JsonValue('code_locked')
+  codeLocked('code_locked'),
+  @JsonValue('screen_revoked')
+  screenRevoked('screen_revoked'),
+  @JsonValue('screen_offline')
+  screenOffline('screen_offline');
 
   const ErrorCode(this.json);
 

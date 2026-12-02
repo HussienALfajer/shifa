@@ -2739,6 +2739,48 @@
       }
     },
     {
+      "name": "error code_invalid",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "code_invalid",
+          "message": "This pairing code is not valid",
+          "attemptsLeft": 3
+        }
+      }
+    },
+    {
+      "name": "error code_expired",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "code_expired", "message": "This pairing code has expired" }
+      }
+    },
+    {
+      "name": "error code_locked",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "code_locked",
+          "message": "Too many wrong pairing codes; try again later"
+        }
+      }
+    },
+    {
+      "name": "error screen_revoked",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "screen_revoked", "message": "This screen was removed from the clinic" }
+      }
+    },
+    {
+      "name": "error screen_offline",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "screen_offline", "message": "This screen is not connected now" }
+      }
+    },
+    {
       "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
       "schema": "QueueSettings",
       "body": {

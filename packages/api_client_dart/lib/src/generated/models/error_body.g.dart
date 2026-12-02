@@ -9,6 +9,7 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
   message: json['message'] as String,
+  attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
   call: json['call'] == null
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
@@ -44,6 +45,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
+  'attemptsLeft': ?instance.attemptsLeft,
   'call': ?instance.call,
   'candidates': ?instance.candidates,
   'card': ?instance.card,
@@ -171,6 +173,11 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.undoExpired: 'undo_expired',
   ErrorCode.recallTooSoon: 'recall_too_soon',
   ErrorCode.realtimeUnavailable: 'realtime_unavailable',
+  ErrorCode.codeInvalid: 'code_invalid',
+  ErrorCode.codeExpired: 'code_expired',
+  ErrorCode.codeLocked: 'code_locked',
+  ErrorCode.screenRevoked: 'screen_revoked',
+  ErrorCode.screenOffline: 'screen_offline',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

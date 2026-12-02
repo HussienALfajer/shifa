@@ -275,6 +275,8 @@ export const TABLE_CLASSIFICATION: TableClassification = {
         'shifa_realtime (NOLOGIN) owns the relay’s functions (RELAY_FUNCTIONS) and claims, deletes and re-times due signals across clinics through them only (A-05 criteria 19, 20; ADR-0015)',
     },
   },
+  // A-05-06: a branch's waiting-room screens (revoked, never deleted)
+  queue_screen: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',
@@ -339,6 +341,15 @@ export const TABLE_CLASSIFICATION: TableClassification = {
     reason:
       'sign-in failure windows keyed by an HMAC of the phone or IP (A-01a 7); never read by shifa_app',
     roleAccess: authAll('auth_throttle'),
+  },
+  screen_pairing: {
+    kind: 'system',
+    reason:
+      'pairing codes of waiting-room TVs before any clinic is known (A-05-06): HMACs of the code and IP, a poll-token hash, the device kind, times and the device token sealed under a server key; no clinic or screen id; never read by shifa_app',
+    roleAccess: {
+      screen_pairing_auth_all:
+        'a TV asks for a code and polls it before any clinic is known, and the owner’s pairing finds the code by its HMAC (A-05 criterion 19)',
+    },
   },
   deployment_route: {
     kind: 'tenant',
