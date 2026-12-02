@@ -49,12 +49,14 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,800 + summary ~80 + undo ~150
 - `apps/api/test/queue/delay-room.test.ts` (type check only, OD-148): `ids.a = …` on a `Record<string, string>` failed `noPropertyAccessFromIndexSignature`; `ids` is now typed with its four keys. No assertion changed.
 
 ## Stopped at
-Built: contracts, migrations, the calls, the delay, the room, «دوري», walk-in options' fields, the route matrix rows, OpenAPI and clients regenerated. Next: `verify:full`, the reviewers, the PR.
+Built, reviewed and fixed; the PR is open. Next: CI's `verify (full)`, the owner's answers to OD-176 and OD-177.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify:full` on the code before the last test-list fix: 14 of 15 steps pass (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots, e2e); `typecheck+lint+test` failed only on `test/contract/openapi.test.ts`, whose list of production paths lacked the ten new routes, now added (41/41 contract tests pass). Final `pnpm verify` on the last commit: format, instructions, lint-root, scripts-test, file-length, pub-get, drift and `typecheck+lint+test` pass; `e2e` failed once on the axe colour-contrast check of `clinic-web-a04-settings` (the flaky check A-05-03 recorded; no UI changed here) and passed 52/52 on the rerun.
+- Earlier runs found and fixed: the new error codes' Arabic messages (`@shifa/i18n`), their error-envelope fixtures (`@shifa/api-client-ts`), a bare `QueueCall` fixture the Dart client cannot decode (dropped), and `queue_doctor_room`'s key (uuid-only primary keys: an `id`, unique per doctor, branch and day).
+- Isolation suite and the RLS presence test: `@shifa/db` 68 files, 882 tests pass, with the cases `queue_call`, `queue_delay`, `queue_doctor_room` (direct and pooled); privileges pinned in `test/privileges.test.ts`.
+- API: `test/queue` 18 files, 202 tests; with `test/appointments` and `test/architecture` (route matrix, table access) 43 files, 365 tests pass. Contract tests per row: `calls.test.ts` («التالي», undo, recall, call a patient, back to waiting, reopen), `calls-concurrency.test.ts`, `delay-room.test.ts` (delay, room for the day, «دوري», walk-in options' delay), `calls-review.test.ts` (list view and detail `expectedAt`).
+- Reviewer and security reviewer findings: see "Review" above.
 
 ## Notes for the next session
 - Every write here emits a realtime signal once A-05-05 lands; keep the post-commit hook in the store.
