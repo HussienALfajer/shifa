@@ -1,0 +1,38 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'screen_call.dart';
+import 'screen_column.dart';
+import 'screen_next_shift.dart';
+
+part 'screen_state.g.dart';
+
+@JsonSerializable()
+class ScreenState {
+  const ScreenState({
+    required this.branchName,
+    required this.clinicName,
+    required this.columns,
+    required this.lastCalls,
+    required this.nextShift,
+    required this.now,
+    required this.timeZone,
+  });
+
+  factory ScreenState.fromJson(Map<String, Object?> json) =>
+      _$ScreenStateFromJson(json);
+
+  final String branchName;
+  final String clinicName;
+  final List<ScreenColumn> columns;
+  final List<ScreenCall> lastCalls;
+  @JsonKey(includeIfNull: true)
+  final ScreenNextShift? nextShift;
+  final DateTime now;
+  final String timeZone;
+
+  Map<String, Object?> toJson() => _$ScreenStateToJson(this);
+}

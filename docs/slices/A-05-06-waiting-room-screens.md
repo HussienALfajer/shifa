@@ -1,6 +1,6 @@
 # A-05-06 Waiting-room screens: pairing, device tokens and the screen read
 
-Status: Planned · Tier: T0 (device tokens, a public read) · Branch: `feat/A-05-06-waiting-room-screens`
+Status: In review (built 2026-12-02) · Tier: T0 (device tokens, a public read) · Branch: `feat/A-05-06-waiting-room-screens` (built on the cloud session's branch `ccr-d297e86b-x8vscl`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 17, 19, 29 (branch and screens), 30 (paired, revoked) · Requirements: SCH-29, VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0015, OD-167
 
 After [A-05-05](A-05-05-realtime-centrifugo.md).
@@ -31,8 +31,12 @@ A TV has no session and no clinic, so the screen routes are `@Public()` and the 
 - **Signals**: every queue change of a branch writes `{ kind: "screen", version }` to each paired screen of the branch (`version` the occurrence's; the TV refetches on any). Every call or recall also writes `{ kind: "call", callId }`; screens CRUD writes `{ kind: "screens", version }` on the staff channel. Revoke also asks Centrifugo to disconnect the screen's connections (`sub` = `screen:<id>`), best effort after commit. Tokens last 5 minutes either way.
 - **Columns**: `showBy: doctor` gives one column per chosen doctor, labelled with the doctor's name. `showBy: room` gives one column per chosen room, labelled with the room's name, showing the doctor whose room it is today (pickRoom of A-05-04). `doctorName` appears only when the branch's ticket label is `doctor_and_room`. A room with nobody today is an `ended` column with no numbers.
 
+## Locked test changes
+- `apps/api/test/queue/screen-state.test.ts`: the branch-label save sent `expectedUpdatedAt: null`, but the test's own earlier save of the doctor's room had already given the branch an `updatedAt`, so 409 `stale` was the right answer. The test now reads the settings' `updatedAt` first. No assertion changed.
+- `apps/api/test/realtime/screen-token.test.ts`: the app is built with `relay: true`, as the latency test does. Without it the relay never runs in tests (A-05-05), so nothing could reach Centrifugo. No assertion changed.
+
 ## Stopped at
-Started 2026-12-02: decisions above; contracts next.
+Checkpoint 1 (contracts, tables) committed. API built: screens routes, pairing on the auth path, the device read, screen signals and channel token; the new tests pass. Next: `verify`, the reviewers, the PR.
 
 ## Evidence
 - `verify` (full): —

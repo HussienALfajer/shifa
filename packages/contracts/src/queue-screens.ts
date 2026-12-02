@@ -107,7 +107,7 @@ const Items = z
 /**
  * What a screen shows: `memberIds` with `showBy: doctor`, `roomIds` with `showBy: room`; the
  * other list absent. A missing list, or one given for the other kind, answers 400
- * `validation_failed` at that field (`required` or `not_allowed`).
+ * `validation_failed` at that field (reason `show_by`).
  */
 const selection = {
   showBy: ScreenShowBy,

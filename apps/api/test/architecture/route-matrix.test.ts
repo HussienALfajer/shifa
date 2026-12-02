@@ -281,6 +281,7 @@ async function observe(app: TestApp): Promise<Observed> {
         method: method as 'GET',
         url: sample.url ?? url,
         headers,
+        ...(sample.remoteAddress === undefined ? {} : { remoteAddress: sample.remoteAddress }),
         ...(sample.body === undefined ? {} : { payload: sample.body as Record<string, unknown> }),
       });
       row[caller] = statusClass(res.statusCode);

@@ -272,4 +272,57 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 503,
     accountant: 503,
   },
+  // A-05-06: screens. `queue.setup.manage` (the owner) lists, adds, changes, pairs and revokes;
+  // the samples name a doctor, room or screen the clinic does not hold, so the owner gets 404
+  // past the gate (the 2xx paths are in test/queue/screens.test.ts). The test is `queue.manage`.
+  'GET /queue/screens': ownerOnly,
+  'POST /queue/screens': { ...ownerOnly, owner: 404 },
+  'PATCH /queue/screens/:id': { ...ownerOnly, owner: 404 },
+  'POST /queue/screens/:id/pair': { ...ownerOnly, owner: 404 },
+  'POST /queue/screens/:id/revoke': { ...ownerOnly, owner: 404 },
+  'POST /queue/screens/:id/test': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  // The TV's routes are public: a code for anyone; a poll token it never gave 404; the screen
+  // read and its channel token need the device token (none in the matrix: 401).
+  'POST /screen-devices/pairing-codes': {
+    anonymous: 200,
+    owner: 200,
+    doctor: 200,
+    receptionist: 200,
+    assistant: 200,
+    accountant: 200,
+    platform_admin: 200,
+  },
+  'POST /screen-devices/pairing-codes/poll': {
+    anonymous: 404,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+    accountant: 404,
+    platform_admin: 404,
+  },
+  'GET /screen/state': {
+    anonymous: 401,
+    owner: 401,
+    doctor: 401,
+    receptionist: 401,
+    assistant: 401,
+    accountant: 401,
+    platform_admin: 401,
+  },
+  'GET /screen/realtime-token': {
+    anonymous: 401,
+    owner: 401,
+    doctor: 401,
+    receptionist: 401,
+    assistant: 401,
+    accountant: 401,
+    platform_admin: 401,
+  },
 };

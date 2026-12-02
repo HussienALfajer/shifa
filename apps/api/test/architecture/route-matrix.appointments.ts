@@ -3,7 +3,7 @@
 // written as the superuser so each call sees access only. Every booking takes a fresh doctor and
 // a fresh chart, so no call meets another's slot. The callers are not that doctor, so a doctor
 // caller reaches another doctor's calendar: 404 (OD-155).
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import {
   appointment,
   branch,
@@ -233,6 +233,52 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/queue/settings/doctors/${randomUUID()}?branchId=${(await readDoctor(ctx)).branchId}`,
     body: { walkInRule: 'every_n', n: 2, defaultRoomId: null, expectedUpdatedAt: null },
   }),
+  // A-05-06: screens of the shared branch; a doctor, room or screen the clinic does not hold.
+  'GET /queue/screens': async (ctx) => ({
+    url: `/queue/screens?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /queue/screens': async (ctx) => ({
+    url: '/queue/screens',
+    body: {
+      branchId: (await readDoctor(ctx)).branchId,
+      name: 'شاشة',
+      showBy: 'doctor',
+      memberIds: [randomUUID()],
+    },
+  }),
+  'PATCH /queue/screens/:id': () => ({
+    url: `/queue/screens/${randomUUID()}`,
+    body: {
+      name: 'شاشة',
+      showBy: 'doctor',
+      memberIds: [randomUUID()],
+      expectedUpdatedAt: new Date().toISOString(),
+    },
+  }),
+  'POST /queue/screens/:id/pair': () => ({
+    url: `/queue/screens/${randomUUID()}/pair`,
+    body: { code: '123456' },
+  }),
+  'POST /queue/screens/:id/revoke': () => ({
+    url: `/queue/screens/${randomUUID()}/revoke`,
+    body: {},
+  }),
+  'POST /queue/screens/:id/test': () => ({
+    url: `/queue/screens/${randomUUID()}/test`,
+    body: {},
+  }),
+  'POST /screen-devices/pairing-codes': () => ({
+    url: '/screen-devices/pairing-codes',
+    body: {},
+    // A fresh documentation-range address per call: the limit is 10 codes per IP.
+    remoteAddress: `203.0.113.${String(randomInt(1, 255))}`,
+  }),
+  'POST /screen-devices/pairing-codes/poll': () => ({
+    url: '/screen-devices/pairing-codes/poll',
+    body: { pollToken: randomBytes(32).toString('base64url') },
+  }),
+  'GET /screen/state': () => ({ url: '/screen/state' }),
+  'GET /screen/realtime-token': () => ({ url: '/screen/realtime-token' }),
   'PATCH /queue/settings/branch/:branchId': async (ctx) => ({
     url: `/queue/settings/branch/${(await readDoctor(ctx)).branchId}`,
     body: { ticketWidth: '58', ticketLabel: 'room', expectedUpdatedAt: null },

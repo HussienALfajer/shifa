@@ -12,11 +12,13 @@ import {
   matchesWordStart,
   QUEUE_RULES,
   type QueueList,
+  type QueueScreenStatus,
   type QueueSearchItem,
   type QueueSearchRequest,
   type QueueSearchResult,
   type QueueToday,
 } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
@@ -27,6 +29,24 @@ import { buildBoard } from './board.ts';
 import { loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
+import { lastCallOf, liveScreens, statusOf } from './screens-store.ts';
+
+/** The board's strip (A-05-06): the branch's paired screens, how each is reached, its last call. */
+async function screenStrip(tx: Tx, branchId: string, now: Date): Promise<QueueScreenStatus[]> {
+  const rows = (await liveScreens(tx, branchId)).filter((r) => r.tokenHash !== null);
+  return Promise.all(
+    rows.map(async (row) => {
+      const status = statusOf(row, now);
+      return {
+        id: row.id,
+        name: row.name,
+        status: status === 'unpaired' ? 'offline' : status,
+        lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
+        lastCall: await lastCallOf(tx, row, now),
+      };
+    }),
+  );
+}
 
 const tooShort = () =>
   new RequestValidationError([{ path: 'body.text', code: 'custom', reason: 'too_short' }]);
@@ -60,7 +80,7 @@ export class QueueReadsService {
         hasShiftsToday: day.hasShifts || board.shown.length > 0,
         cards: board.shown,
         summary: board.summary,
-        screens: [],
+        screens: await screenStrip(tx, branchId, now),
       };
     });
   }

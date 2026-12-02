@@ -15,6 +15,8 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { QueueActor } from '../appointments/index.ts';
+import { occurrenceBranch } from './queue-store.ts';
+import { signalBranchCall } from './screens-store.ts';
 
 export type CallRow = typeof queueCall.$inferSelect;
 export type DelayRow = typeof queueDelay.$inferSelect;
@@ -101,6 +103,9 @@ export async function insertCall(tx: Tx, actor: QueueActor, call: NewCall): Prom
     })
     .returning();
   if (!row) throw new Error('call not written');
+  // A-05-06: every paired screen of the branch flashes the call once.
+  const branchId = await occurrenceBranch(tx, call.queueId);
+  if (branchId) await signalBranchCall(tx, actor.tenantId, branchId, row.id);
   return row;
 }
 

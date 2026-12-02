@@ -199,6 +199,8 @@ export const ValidationIssueReason = z
     'too_short',
     // a queue move's `after` names no waiting patient of the same queue (A-05-03)
     'move_target',
+    // a screen's `memberIds` or `roomIds` missing for its `showBy`, or given for the other (A-05-06)
+    'show_by',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

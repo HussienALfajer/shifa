@@ -31,7 +31,9 @@ enum ValidationIssueReason {
   @JsonValue('too_short')
   tooShort('too_short'),
   @JsonValue('move_target')
-  moveTarget('move_target');
+  moveTarget('move_target'),
+  @JsonValue('show_by')
+  showBy('show_by');
 
   const ValidationIssueReason(this.json);
 

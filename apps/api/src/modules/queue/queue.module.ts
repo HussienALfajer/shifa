@@ -6,7 +6,9 @@
 // and ticket numbers go through the appointments module's public surface, schedules through
 // scheduling's and charts through patients'. Tenant work through TenantDb (the guard's scope); the
 // clock from identity. A-05-05: it provides the appointments module's TODAY_CHANGES_PORT (global),
-// and every write signals through the realtime module (queue-store.ts).
+// and every write signals through the realtime module (queue-store.ts). A-05-06: the branch's
+// waiting-room screens (pairing through identity's ScreenDevices, the TV's read by device token)
+// and their signals on each screen's channel.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { TODAY_CHANGES_PORT } from '../appointments/index.ts';
 import { QueueCallsController } from './calls.controller.ts';
@@ -18,6 +20,9 @@ import { QueueOrderController } from './order.controller.ts';
 import { QueueOrderService } from './order.service.ts';
 import { DevicesController, QueueController, QueueMovesController } from './queue.controller.ts';
 import { QueueReadsService } from './reads.service.ts';
+import { ScreenDeviceService } from './screen-device.service.ts';
+import { QueueScreensController, ScreenDeviceController } from './screens.controller.ts';
+import { ScreensService } from './screens.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
 import { TodayChanges } from './today-changes.ts';
 import { WalkInsService } from './walk-ins.service.ts';
@@ -38,6 +43,9 @@ export class QueueModule {
         QueueCallsController,
         QueueMovesController,
         DevicesController,
+        // A-05-06: «الشاشات» and the waiting-room TV
+        QueueScreensController,
+        ScreenDeviceController,
       ],
       providers: [
         QueueMovesService,
@@ -48,6 +56,8 @@ export class QueueModule {
         WalkInsService,
         QueueCallsService,
         QueueDayService,
+        ScreensService,
+        ScreenDeviceService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],

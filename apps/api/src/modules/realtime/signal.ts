@@ -1,7 +1,12 @@
 // The outbox writer (spec A-05 criteria 19, 20; slice A-05-05; ADR-0015): a change writes its
 // signal in its own transaction, so a rolled-back change leaves none. The payload is parsed
 // against the strict contract schema first (ids, numbers and kinds only, never personal data).
-import { type RealtimeSignal, RealtimeSignal as SignalSchema } from '@shifa/contracts';
+import {
+  type RealtimeSignal,
+  type ScreenChannelSignal,
+  ScreenChannelSignal as ScreenSchema,
+  RealtimeSignal as SignalSchema,
+} from '@shifa/contracts';
 import { realtimeOutbox, type Tx } from '@shifa/db';
 
 /** The staff channel of a branch: `queue:<tenant>:<branch>`. */
@@ -15,6 +20,29 @@ export function takeWritten(): boolean {
   const was = written;
   written = false;
   return was;
+}
+
+/** A waiting-room screen's own channel: `screen:<tenant>:<screen>` (A-05-06). */
+export const screenChannel = (tenantId: string, screenId: string): string =>
+  `screen:${tenantId}:${screenId}`;
+
+/** Writes one signal for each of `screenIds`' channels in the caller's transaction. */
+export async function screenSignal(
+  tx: Tx,
+  tenantId: string,
+  screenIds: readonly string[],
+  payload: ScreenChannelSignal,
+): Promise<void> {
+  if (screenIds.length === 0) return;
+  const parsed = ScreenSchema.parse(payload);
+  await tx.insert(realtimeOutbox).values(
+    screenIds.map((id) => ({
+      tenantId,
+      channel: screenChannel(tenantId, id),
+      payload: parsed,
+    })),
+  );
+  written = true;
 }
 
 /** Writes one signal for the branch's staff channel in the caller's transaction. */

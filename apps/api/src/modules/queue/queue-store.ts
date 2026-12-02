@@ -26,6 +26,7 @@ import {
 } from '../appointments/index.ts';
 import { signal } from '../realtime/index.ts';
 import type { DayOccurrence } from './day.ts';
+import { signalBranchScreens } from './screens-store.ts';
 
 export type CommandKind = (typeof queueCommand.$inferInsert)['kind'];
 
@@ -93,6 +94,8 @@ export async function bumpOccurrence(
     queueId: o.queueId,
     version: row.version,
   });
+  // A-05-06: every paired screen of the branch refetches too.
+  await signalBranchScreens(tx, tenantId, o.branchId, row.version);
   return {
     version: row.version,
     rule: ruleFor(
