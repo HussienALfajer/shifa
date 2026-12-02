@@ -29,6 +29,7 @@ import {
   queueEntryCase,
   queueOccurrenceCase,
 } from './queue.ts';
+import { queueCallCase, queueDelayCase, queueDoctorRoomCase } from './queue-calls.ts';
 import { queueSettingCase } from './queue-settings.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
 import {
@@ -87,4 +88,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   queueEntryCase,
   queueCommandCase,
   queueSettingCase,
+  queueCallCase,
+  queueDelayCase,
+  queueDoctorRoomCase,
 ];

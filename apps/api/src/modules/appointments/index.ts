@@ -14,7 +14,17 @@ export { AppointmentsModule } from './appointments.module.ts';
 export { assertCalendar, type BookingReach, bookingReach } from './booking-access.ts';
 export { isIdTaken } from './db-errors.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
-export { lockAppointment } from './lifecycle-store.ts';
+export { lockAppointment, namesByUser } from './lifecycle-store.ts';
+export {
+  type DoneVisit,
+  delaysByQueue,
+  type ExpectedInput,
+  expectedByAppointment,
+  expectedTimes,
+  paceMinutes,
+  pacesByMember,
+  visitMinutes,
+} from './queue-expected.ts';
 export {
   aheadByAppointment,
   deviceLabels,

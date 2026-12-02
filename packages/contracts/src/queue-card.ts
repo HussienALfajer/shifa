@@ -93,6 +93,7 @@ export const QueueRoomSource = z
 export const QueueRoom = z
   .object({ id: z.uuid(), name: z.string(), source: QueueRoomSource })
   .meta({ id: 'QueueRoom' });
+export type QueueRoom = z.infer<typeof QueueRoom>;
 
 /** «تأخير» keys (spec gap 1; A-05-04). */
 export const QueueDelayReason = z
@@ -109,6 +110,25 @@ export const QueueDelay = z
     recordedAt: Stamp,
   })
   .meta({ id: 'QueueDelay' });
+export type QueueDelay = z.infer<typeof QueueDelay>;
+
+/**
+ * A call into the room (criterion 9; A-05-04): the number, where to go (`label`: the room's name,
+ * else the doctor's, criterion 10), when, whether it repeats the call (`recall`), and the device
+ * that made it (null: none registered). No patient name.
+ */
+export const QueueCall = z
+  .object({
+    callId: z.uuid(),
+    queueId: z.uuid(),
+    ticketNumber: z.int().min(1),
+    label: z.string(),
+    at: Stamp,
+    recall: z.boolean(),
+    byDeviceLabel: z.string().nullable(),
+  })
+  .meta({ id: 'QueueCall' });
+export type QueueCall = z.infer<typeof QueueCall>;
 
 export const QueueLastCall = z
   .object({ number: z.int().min(1), at: Stamp, deviceLabel: z.string().nullable() })

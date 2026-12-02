@@ -179,6 +179,75 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 409,
     doctor: 404,
   },
+  // A-05-04: the calls (queue.call) and the delay and room (queue.manage): not the accountant. The
+  // matrix's queue id names no occurrence (404 once access passed; the 200 paths are proven in
+  // test/queue/calls.test.ts and delay-room.test.ts); the entry routes act on the booked
+  // appointment (409 `invalid_transition`; a doctor caller reaches another doctor's: 404); «دوري»
+  // answers every caller with `queue.call` (no card without a shift).
+  'POST /queue/:queueId/next': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'POST /queue/:queueId/recall': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'POST /queue/calls/:callId/undo': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'PUT /queue/:queueId/delay': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'DELETE /queue/:queueId/delay': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'PUT /queue/:queueId/room': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
+  'POST /queue/entries/:appointmentId/call': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'POST /queue/entries/:appointmentId/back-to-waiting': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'POST /queue/entries/:appointmentId/reopen': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
+  'GET /queue/mine': patientManagers,
   'GET /queue/settings': ownerOnly,
   'PATCH /queue/settings/doctors/:memberId': { ...ownerOnly, owner: 404 },
   'PATCH /queue/settings/branch/:branchId': ownerOnly,

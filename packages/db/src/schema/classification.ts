@@ -247,6 +247,11 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   // A-05-03: each doctor × branch's walk-in rule from a date and default room (never deleted: a
   // newer row takes over)
   queue_setting: { kind: 'tenant' },
+  // A-05-04: calls and recalls (never deleted; an undo is marked), an occurrence's delays
+  // (append-only) and a doctor's room for a day
+  queue_call: { kind: 'tenant' },
+  queue_delay: { kind: 'tenant', access: 'append-only' },
+  queue_doctor_room: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

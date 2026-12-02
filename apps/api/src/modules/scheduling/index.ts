@@ -40,7 +40,7 @@ export {
   type ResolvedShift,
   resolveShifts,
 } from './resolve.ts';
-export { archiveLeftSchedules, memberOfUser } from './schedule-store.ts';
+export { archiveLeftSchedules, memberOfUser, scheduleBranchesOf } from './schedule-store.ts';
 export { SchedulingModule } from './scheduling.module.ts';
 export {
   addDays,

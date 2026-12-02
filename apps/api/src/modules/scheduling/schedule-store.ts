@@ -86,6 +86,24 @@ export async function doctorsOf(
   );
 }
 
+/**
+ * The branches a doctor (or, with null, any doctor) has an active schedule in (A-05-04: «دوري»
+ * without a branch; a queue id not yet written in is looked for there).
+ */
+export async function scheduleBranchesOf(tx: Tx, memberId: string | null): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ branchId: schedule.branchId })
+    .from(schedule)
+    .where(
+      and(
+        memberId === null ? undefined : eq(schedule.memberId, memberId),
+        isNull(schedule.archivedAt),
+      ),
+    )
+    .orderBy(asc(schedule.branchId));
+  return rows.map((r) => r.branchId);
+}
+
 /** The member the signed-in person is in this clinic (null: none). */
 export async function memberOfUser(tx: Tx, userId: string): Promise<string | null> {
   const [row] = await tx

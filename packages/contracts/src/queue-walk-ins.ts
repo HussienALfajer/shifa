@@ -30,7 +30,8 @@ export const QueueWalkInRuleView = z
 /**
  * A doctor of the branch with a shift today: its occurrence (`queueId`, mode, room from A-05-04);
  * `available` while it is live, else `reason` (`before_shift` with `startsAt`, or `ended`).
- * `expectedAt` and `delayMinutes` are null until A-05-04.
+ * `expectedAt`: when a walk-in added now would be expected (A-05-04); `delayMinutes` the doctor's
+ * delay in minutes (null without one, 0 once «بدأ»).
  */
 export const QueueWalkInDoctor = z
   .object({

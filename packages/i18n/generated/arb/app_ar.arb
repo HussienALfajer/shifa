@@ -7800,6 +7800,10 @@
   "@errorsAlreadyArchived": {
     "description": "errors.already_archived"
   },
+  "errorsAlreadyCalled": "نُودي المريض التالي من جهاز آخر قبل لحظة.",
+  "@errorsAlreadyCalled": {
+    "description": "errors.already_called"
+  },
   "errorsAnnouncementEnded": "انتهى هذا الإعلان.",
   "@errorsAnnouncementEnded": {
     "description": "errors.announcement_ended"
@@ -7984,6 +7988,14 @@
   "@errorsNoShiftNow": {
     "description": "errors.no_shift_now"
   },
+  "errorsNobodyInRoom": "لا أحد في الغرفة الآن.",
+  "@errorsNobodyInRoom": {
+    "description": "errors.nobody_in_room"
+  },
+  "errorsNobodyWaiting": "لا أحد في الانتظار أو في الغرفة.",
+  "@errorsNobodyWaiting": {
+    "description": "errors.nobody_waiting"
+  },
   "errorsNotAcceptable": "تعذّر تقديم الاستجابة بالصيغة المطلوبة.",
   "@errorsNotAcceptable": {
     "description": "errors.not_acceptable"
@@ -7999,6 +8011,10 @@
   "errorsNotToday": "هذا الموعد ليس اليوم.",
   "@errorsNotToday": {
     "description": "errors.not_today"
+  },
+  "errorsOccurrenceNotLive": "انتهى يوم هذه الفترة، فلا نداء فيها.",
+  "@errorsOccurrenceNotLive": {
+    "description": "errors.occurrence_not_live"
   },
   "errorsOrderChanged": "تغيّرت القائمة منذ فتحتها. أعد تحميلها ثم رتّبها.",
   "@errorsOrderChanged": {
@@ -8108,6 +8124,10 @@
   "@errorsRateLimited": {
     "description": "errors.rate_limited"
   },
+  "errorsRecallTooSoon": "نُودي الرقم قبل لحظة. انتظر قليلًا ثم أعد النداء.",
+  "@errorsRecallTooSoon": {
+    "description": "errors.recall_too_soon"
+  },
   "errorsRequestTimeout": "استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.",
   "@errorsRequestTimeout": {
     "description": "errors.request_timeout"
@@ -8179,6 +8199,10 @@
   "errorsUnauthorized": "انتهت الجلسة أو لم تسجّل الدخول. سجّل الدخول للمتابعة.",
   "@errorsUnauthorized": {
     "description": "errors.unauthorized"
+  },
+  "errorsUndoExpired": "لم يعد التراجع ممكنًا.",
+  "@errorsUndoExpired": {
+    "description": "errors.undo_expired"
   },
   "errorsUnprocessableEntity": "تعذّرت معالجة الطلب. تحقّق من البيانات.",
   "@errorsUnprocessableEntity": {

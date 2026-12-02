@@ -208,7 +208,19 @@ enum ErrorCode {
   @JsonValue('command_id_taken')
   commandIdTaken('command_id_taken'),
   @JsonValue('no_shift_now')
-  noShiftNow('no_shift_now');
+  noShiftNow('no_shift_now'),
+  @JsonValue('already_called')
+  alreadyCalled('already_called'),
+  @JsonValue('nobody_waiting')
+  nobodyWaiting('nobody_waiting'),
+  @JsonValue('nobody_in_room')
+  nobodyInRoom('nobody_in_room'),
+  @JsonValue('occurrence_not_live')
+  occurrenceNotLive('occurrence_not_live'),
+  @JsonValue('undo_expired')
+  undoExpired('undo_expired'),
+  @JsonValue('recall_too_soon')
+  recallTooSoon('recall_too_soon');
 
   const ErrorCode(this.json);
 

@@ -189,6 +189,42 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
       },
     };
   },
+  // A-05-04: the calls on a queue id naming no occurrence, the entry routes on the booked
+  // appointment, «دوري»
+  'POST /queue/:queueId/next': () => ({ url: `/queue/${randomUUID()}/next`, body: queueCommand() }),
+  'POST /queue/:queueId/recall': () => ({
+    url: `/queue/${randomUUID()}/recall`,
+    body: queueCommand(),
+  }),
+  'POST /queue/calls/:callId/undo': () => ({
+    url: `/queue/calls/${randomUUID()}/undo`,
+    body: queueCommand(),
+  }),
+  'PUT /queue/:queueId/delay': () => ({
+    url: `/queue/${randomUUID()}/delay`,
+    body: { ...queueCommand(), minutes: 15, reason: 'late_start' },
+  }),
+  'DELETE /queue/:queueId/delay': () => ({
+    url: `/queue/${randomUUID()}/delay`,
+    body: queueCommand(),
+  }),
+  'PUT /queue/:queueId/room': () => ({
+    url: `/queue/${randomUUID()}/room`,
+    body: { ...queueCommand(), roomId: null },
+  }),
+  'POST /queue/entries/:appointmentId/call': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/call`,
+    body: { ...queueCommand(), expectVersion: 0 },
+  }),
+  'POST /queue/entries/:appointmentId/back-to-waiting': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/back-to-waiting`,
+    body: queueCommand(),
+  }),
+  'POST /queue/entries/:appointmentId/reopen': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/reopen`,
+    body: queueCommand(),
+  }),
+  'GET /queue/mine': () => ({ url: '/queue/mine' }),
   'GET /queue/settings': async (ctx) => ({
     url: `/queue/settings?branchId=${(await readDoctor(ctx)).branchId}`,
   }),

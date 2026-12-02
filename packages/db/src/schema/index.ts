@@ -78,6 +78,14 @@ export {
   queueOccurrence,
   WALK_IN_RULES,
 } from './queue.ts';
+export {
+  QUEUE_CALL_KINDS,
+  QUEUE_DELAY_KINDS,
+  QUEUE_DELAY_REASONS,
+  queueCall,
+  queueDelay,
+  queueDoctorRoom,
+} from './queue-calls.ts';
 export { queueSetting } from './queue-settings.ts';
 export {
   CLOSURE_REASONS,

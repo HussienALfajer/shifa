@@ -9,6 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
   message: json['message'] as String,
+  call: json['call'] == null
+      ? null
+      : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -41,6 +44,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
+  'call': ?instance.call,
   'candidates': ?instance.candidates,
   'card': ?instance.card,
   'code': instance.code,
@@ -160,6 +164,12 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.labelTaken: 'label_taken',
   ErrorCode.commandIdTaken: 'command_id_taken',
   ErrorCode.noShiftNow: 'no_shift_now',
+  ErrorCode.alreadyCalled: 'already_called',
+  ErrorCode.nobodyWaiting: 'nobody_waiting',
+  ErrorCode.nobodyInRoom: 'nobody_in_room',
+  ErrorCode.occurrenceNotLive: 'occurrence_not_live',
+  ErrorCode.undoExpired: 'undo_expired',
+  ErrorCode.recallTooSoon: 'recall_too_soon',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

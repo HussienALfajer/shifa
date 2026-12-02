@@ -11,6 +11,7 @@ import {
   envelopeFor,
   type LimitReached,
   type PlaceKind,
+  type QueueCall,
   type QueueCard,
   type SessionEndReason,
   type ShiftOverlap,
@@ -59,8 +60,33 @@ export class ApiError extends HttpException {
     readonly appointmentStatus?: AppointmentStatus,
     /** The occurrence's card now: only with `stale` on a queue write (A-05-03). */
     readonly card?: QueueCard,
+    /** The call another device made first: only with `already_called` (A-05-04). */
+    readonly call?: QueueCall,
   ) {
     super(CODE_MESSAGES[code] ?? code, status);
+  }
+
+  /** 409 `already_called` with the card and the call made first (spec A-05 criterion 9, G5). */
+  static alreadyCalled(card: QueueCard, call: QueueCall): ApiError {
+    const none = undefined;
+    return new ApiError(
+      409,
+      'already_called',
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      none,
+      card,
+      call,
+    );
   }
 
   /** 409 `stale` with the occurrence's card now (spec A-05 screen contract, stale writes). */
@@ -198,6 +224,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.shiftOverlap ? { shiftOverlap: { ...exception.shiftOverlap } } : {}),
         ...(exception.appointmentStatus ? { status: exception.appointmentStatus } : {}),
         ...(exception.card ? { card: exception.card } : {}),
+        ...(exception.call ? { call: exception.call } : {}),
       },
     };
   }
