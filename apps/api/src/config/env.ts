@@ -286,7 +286,8 @@ const realtimeSchema = z
     REALTIME_API_URL: z.string().refine((value) => httpUrl(value)),
     REALTIME_API_KEY: serverSecret(),
     REALTIME_TOKEN_SECRET: serverSecret(),
-    REALTIME_WS_PATH: z.string().regex(/^\/[A-Za-z0-9/_-]*$/),
+    // A path on the app's own origin: never `//host` (security review 5).
+    REALTIME_WS_PATH: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/),
   })
   .refine((v) => v.REALTIME_API_KEY !== v.REALTIME_TOKEN_SECRET, {
     path: ['REALTIME_TOKEN_SECRET'],
@@ -309,6 +310,17 @@ export function loadRealtimeConfig(
 ): RealtimeEnvConfig | undefined {
   const set = REALTIME_KEYS.filter((key) => env[key] !== undefined && env[key] !== '');
   if (set.length === 0) return undefined;
+  // The token secret sits in Centrifugo's environment too: never one of the auth secrets
+  // (security review 4), whose holder could otherwise mint tokens for any clinic's channel.
+  const reused = [env['BETTER_AUTH_SECRET'], env['AUTH_HMAC_KEY']].filter(
+    (s) =>
+      s !== undefined &&
+      s !== '' &&
+      (s === env['REALTIME_TOKEN_SECRET'] || s === env['REALTIME_API_KEY']),
+  );
+  if (reused.length > 0) {
+    throw new ConfigError('missing or invalid configuration: REALTIME_TOKEN_SECRET');
+  }
   const parsed = realtimeSchema.safeParse(
     Object.fromEntries(REALTIME_KEYS.map((k) => [k, env[k]])),
   );

@@ -64,7 +64,7 @@ export const RealtimeToken = z
     /** The channels the token subscribes to (server-side), today one. */
     channels: z.array(z.string().regex(/^queue:[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
     /** The WebSocket path on the same origin, e.g. `/connection/websocket`. */
-    url: z.string().regex(/^\/[A-Za-z0-9/_-]*$/),
+    url: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/),
   })
   .meta({ id: 'RealtimeToken' });
 export type RealtimeToken = z.infer<typeof RealtimeToken>;

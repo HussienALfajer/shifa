@@ -150,8 +150,11 @@ export class LifecycleService {
     plan: Plan,
   ): Promise<AppointmentDetail> {
     const view = viewReach(actor.permissions, actor.principal);
+    /** The states before and after, for the board after commit. */
+    let changed: AppointmentRow[] = [];
     const attempt = () =>
       this.tenants.run(actor.scope, async (tx) => {
+        changed = [];
         const row = await lockAppointment(tx, id);
         if (!row) throw new NotFoundException();
         await assertCalendar(tx, view, actor.scope.userId, row.memberId);
@@ -163,12 +166,15 @@ export class LifecycleService {
         const refusal = refusalOf(row.status, action, hasPassed(row, this.clock.now()));
         if (refusal) throw new ApiError(409, refusal);
         const written = await plan(tx, row);
-        // A-05-05: today's board moves (and signals) for the old and the new day's occurrence.
-        await this.today.changed(tx, actor.scope.tenantId, [row, written]);
+        changed = [row, written];
         return this.#detail(tx, actor, written, chart);
       });
     try {
-      return await withDeadlockRetry(attempt);
+      const detail = await withDeadlockRetry(attempt);
+      // A-05-05: today's board moves (and signals) for the old and the new day's occurrence,
+      // after commit.
+      await this.today.changed(actor.scope, changed);
+      return detail;
     } catch (err) {
       if (isDoubleBooking(err) || isDeadlock(err)) throw new ApiError(409, 'slot_taken');
       if (isMergedChart(err)) throw new NotFoundException();

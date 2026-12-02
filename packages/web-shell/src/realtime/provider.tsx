@@ -87,7 +87,23 @@ export function RealtimeProvider({
       if (!next) throw new Error('realtime unavailable');
       return next.token;
     };
-    fetchToken()
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    // A failed first fetch (the API restarting, a LAN blip) is tried again, 1 s doubling to
+    // 30 s; only a 503 (null) means no realtime here (review N1). The hooks poll meanwhile.
+    const first = (delay: number): Promise<RealtimeToken | null> =>
+      fetchToken().catch(
+        () =>
+          new Promise<RealtimeToken | null>((resolve) => {
+            if (cancelled) {
+              resolve(null);
+              return;
+            }
+            retry = setTimeout(() => {
+              resolve(first(Math.min(delay * 2, 30_000)));
+            }, delay);
+          }),
+      );
+    first(1000)
       .then((first) => {
         if (cancelled || !first) return;
         client = createClient(
@@ -118,6 +134,7 @@ export function RealtimeProvider({
       });
     return () => {
       cancelled = true;
+      if (retry) clearTimeout(retry);
       client?.disconnect();
     };
   }, [fetchToken, createClient, origin, listeners]);

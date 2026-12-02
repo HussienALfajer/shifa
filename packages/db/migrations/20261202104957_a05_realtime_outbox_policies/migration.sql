@@ -14,6 +14,9 @@
 --   - realtime_outbox_retry(ids): a failed row is due again after 1 s doubling to 30 s.
 --   - realtime_outbox_backlog(): how many rows wait and the oldest one's age in seconds
 --     (integers only, for the relay's metrics).
+--   Each acts only outside a tenant context (app.tenant_id unset, as the relay's
+--   withoutContext() runs): inside a clinic's transaction they see and change nothing (security
+--   review 1).
 --   A row the relay leased and never answered (a crash) is due again when its lease ends, so
 --   delivery is at least once; clients compare versions.
 -- Each function is listed in RELAY_FUNCTIONS (src/schema/classification.ts) and pinned in
@@ -50,6 +53,7 @@ CREATE FUNCTION public.realtime_outbox_claim(p_batch integer, p_lease_ms integer
     SELECT o.tenant_id, o.id
       FROM public.realtime_outbox o
      WHERE o.next_attempt_at <= clock_timestamp()
+       AND nullif(current_setting('app.tenant_id', true), '') IS NULL
      ORDER BY o.id
      LIMIT least(greatest(coalesce(p_batch, 1), 1), 500)
        FOR UPDATE SKIP LOCKED
@@ -68,7 +72,10 @@ CREATE FUNCTION public.realtime_outbox_done(p_ids uuid[])
   LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, public
   AS $$
   WITH gone AS (
-    DELETE FROM public.realtime_outbox o WHERE o.id = ANY (p_ids) RETURNING 1
+    DELETE FROM public.realtime_outbox o
+     WHERE o.id = ANY (p_ids)
+       AND nullif(current_setting('app.tenant_id', true), '') IS NULL
+    RETURNING 1
   )
   SELECT count(*)::integer FROM gone
 $$;
@@ -82,6 +89,7 @@ CREATE FUNCTION public.realtime_outbox_retry(p_ids uuid[])
        SET next_attempt_at = clock_timestamp()
              + make_interval(secs => least(30, power(2, greatest(o.attempts, 1) - 1))::double precision)
      WHERE o.id = ANY (p_ids)
+       AND nullif(current_setting('app.tenant_id', true), '') IS NULL
     RETURNING 1
   )
   SELECT count(*)::integer FROM later
@@ -94,6 +102,7 @@ CREATE FUNCTION public.realtime_outbox_backlog()
   SELECT count(*)::integer,
          coalesce(extract(epoch FROM clock_timestamp() - min(o.created_at)), 0)::integer
     FROM public.realtime_outbox o
+   WHERE nullif(current_setting('app.tenant_id', true), '') IS NULL
 $$;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.realtime_outbox_backlog() FROM PUBLIC;

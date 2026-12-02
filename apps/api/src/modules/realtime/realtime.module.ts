@@ -4,6 +4,7 @@
 // answered). Without Centrifugo configured the relay drops each signal at once (clients poll).
 // `relay: false` (tests by default) leaves the relay off and the outbox rows in place.
 import {
+  type BeforeApplicationShutdown,
   type CallHandler,
   type DynamicModule,
   type ExecutionContext,
@@ -12,7 +13,6 @@ import {
   Module,
   type NestInterceptor,
   type OnApplicationBootstrap,
-  type OnApplicationShutdown,
   type Provider,
 } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
@@ -50,7 +50,7 @@ class RelayNudge implements NestInterceptor {
 }
 
 @Injectable()
-class RelayLifecycle implements OnApplicationBootstrap, OnApplicationShutdown {
+class RelayLifecycle implements OnApplicationBootstrap, BeforeApplicationShutdown {
   constructor(
     @Inject(RELAY) private readonly relay: RelayService,
     @Inject(RUN_RELAY) private readonly run: boolean,
@@ -60,7 +60,8 @@ class RelayLifecycle implements OnApplicationBootstrap, OnApplicationShutdown {
     if (this.run) this.relay.start();
   }
 
-  async onApplicationShutdown(): Promise<void> {
+  /** Before any module's shutdown, so the pool is still open for a run in progress (review N5). */
+  async beforeApplicationShutdown(): Promise<void> {
     await this.relay.stop();
   }
 }

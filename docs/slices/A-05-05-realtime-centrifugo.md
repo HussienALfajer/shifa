@@ -1,6 +1,6 @@
 # A-05-05 Realtime: Centrifugo, signals after commit, staff channels
 
-Status: Planned (refined 2026-12-02) · Tier: T0 (infrastructure, tenancy) · Branch: `feat/A-05-05-realtime-centrifugo`
+Status: In review (built 2026-12-02) · Tier: T0 (infrastructure, tenancy) · Branch: `feat/A-05-05-realtime-centrifugo`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 19 (transport), 20 · Requirements: SCH-29 (transport) · Decisions: ADR-0015, ADR-0032, OD-167 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «الدور اليوم» Live updates, «دوري» Live updates, Realtime (Staff token, Staff signal; the screen signal's transport)
 
 After [A-05-04](A-05-04-next-patient-expected-time-delay.md) (merged; it publishes every queue change). First realtime in the product. Refined (2026-12-02) against the code A-05-02 to A-05-04 built: one slice in **two parts, each ending at a green, committed checkpoint**, within the ~4,000-line budget (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the relay's cross-tenant claim (step 2) with care.
@@ -84,7 +84,7 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 - **The relay's nudge**: a global interceptor calls `relay.nudge()` after any request that wrote a signal. The handler has answered, so its transaction has committed.
 - **Without Centrifugo configured** the relay still runs and drops each signal at once, so the outbox does not grow. Tests build the app with the relay off, so the outbox rows stay for them to read.
 - **Centrifugo on 127.0.0.1:8010**: GlitchTip of the observability stack holds 8000.
-- **A-04 port lock order**: A-04 writes lock the appointment, then the occurrence; queue writes lock the occurrence first (A-05-04 B1). A concurrent reschedule and queue move on the same appointment can deadlock. PostgreSQL picks a victim; on the A-04 side `withDeadlockRetry` retries it.
+- **A-04 port lock order**: superseded by review B1 (below). The bump now runs after the A-04 commit.
 - **Not done here (backlog)**: scraping Centrifugo's Prometheus metrics into the local stack with a health line in `obs:smoke`, and the `env:check` line for the image. Both touch the observability and env-check suites well beyond this slice; the relay's own metrics go out through OpenTelemetry.
 
 ## Built in part 2 (changes from the plan, for the reviewers)
@@ -93,6 +93,13 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 - **The route matrix expects 503** for every allowed caller: its app runs without Centrifugo. `Expected` now includes 503.
 - **Web keys**: tenant keys lead with the clinic (web-shell rule). So after a failed recovery the client refetches every query whose key holds `'queue'` (`QUEUE_KEY`), using a predicate rather than a key prefix. `useShellRealtimeToken()` gives the provider its token through the shell's client; a 503 means no connection and polling. Key `RealtimeProvider` by branch: a switch reconnects with a new token.
 - **Vite**: `/connection/websocket` is proxied (`ws: true`) to `SHIFA_REALTIME_URL`, default `http://127.0.0.1:8010`. `test/vite-proxy.test.ts` now expects the two keys.
+
+## Review (reviewer and security reviewer, 2026-12-02)
+- **B1 (blocking, fixed)**: A-04's writes locked the counter or appointment before the occurrence, and queue writes lock the occurrence first. A queue booking racing a walk-in or an arrival, or a confirmation racing an arrival, could deadlock, and a queue write that lost answered 500. A-04's occurrence bump now runs **after the A-04 commit, in its own transaction that locks only the occurrence** (`TodayChangesPort.changed(scope, rows)`). It never fails the committed write: a failure is logged and the board catches up at the next signal or the 15 s poll. `test/realtime/today-concurrency.test.ts` races bookings with walk-ins and confirmations with arrivals: no 500, every change signalled. The earlier note on the lock order is superseded.
+- **Security review 1, fixed in part**: the four relay functions act only when `app.tenant_id` is unset. Inside a clinic's transaction they lease, delete, re-time and count nothing (`packages/db/test/realtime-outbox-gate.test.ts`). The relay parses each payload against the strict schema again before publishing, and drops anything else. The DB CHECK on the payload's keys is in the backlog.
+- **Security review 4 and 5, fixed**: a realtime secret equal to `BETTER_AUTH_SECRET` or `AUTH_HMAC_KEY` stops the start, and the WebSocket path cannot be `//host` (config and contract; `test/config-realtime-review.test.ts`).
+- **Review N1, fixed**: the web client retries a failed first token fetch (1 s doubling to 30 s); only a 503 means no realtime (`test/realtime-retry.test.tsx`). **N5, fixed**: the relay stops in `beforeApplicationShutdown`, before the pool closes. **N3**: the relay's comment now says order holds within a run.
+- Non-blocking items left: `docs/backlog.md`, "From A-05-05".
 
 ## Locked test changes
 - `packages/db/test/realtime-outbox.test.ts`: ids are uuid strings, no longer integers (the schema-keys rule above). The order check sorts strings, and the retry calls pass a string id. No assertion was loosened.

@@ -27,8 +27,8 @@ Add to `apps/api/.env` the keys `realtime:up` prints:
 Tests start their own Centrifugo with Testcontainers: the same image and `config.json`, the memory engine and fresh secrets. CI needs no service.
 
 ## Production notes
-- `REALTIME_API_KEY` and `REALTIME_TOKEN_SECRET` are secrets: at least 32 bytes each and different from each other. They live in the host's secret store, never in the repository. Centrifugo reads them from `CENTRIFUGO_HTTP_API_KEY` and `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY`.
-- The WebSocket goes through the same reverse proxy as the web app, at `/connection/websocket` on the app's origin. Centrifugo's HTTP API and metrics stay on the internal network. `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` lists the web apps' origins.
+- `REALTIME_API_KEY` and `REALTIME_TOKEN_SECRET` are secrets: at least 32 bytes each, different from each other and from `BETTER_AUTH_SECRET` and `AUTH_HMAC_KEY` (the API refuses to start otherwise). They live in the host's secret store, never in the repository. Centrifugo reads them from `CENTRIFUGO_HTTP_API_KEY` and `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY`.
+- The WebSocket goes through the same reverse proxy as the web app, at `/connection/websocket` on the app's origin. Centrifugo's HTTP API and metrics stay on the internal network: the proxy forwards only that path, and Centrifugo serves its API, `/metrics` and `/health` on its internal port. Valkey requires authentication and sits on an isolated network. `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` lists the web apps' origins.
 - `sql/roles.sql` creates `shifa_realtime` (NOLOGIN) and lets `shifa_owner` hand the relay's functions to it. Run it before the A-05-05 migration.
 - Metrics (OpenTelemetry, no tenant or channel labels): `realtime.relay.published`, `realtime.relay.publish_failures`, `realtime.relay.dropped`, `realtime.outbox.pending`, `realtime.outbox.oldest_age`. Centrifugo exposes Prometheus metrics on `/metrics`. Scraping them into the local stack is a backlog item.
 

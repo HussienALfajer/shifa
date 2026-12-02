@@ -3,12 +3,14 @@
 // that wrote a signal); each run leases a batch of due rows across clinics (SKIP LOCKED, so
 // several API processes share the work), publishes each channel's rows in id order, deletes the
 // published ones and re-times the failed ones (1 s doubling to 30 s; a failed row holds back the
-// rest of its channel in that run, so order is kept). Delivery is at least once: a duplicate or an
+// rest of its channel in that run, so order is kept within a run; across retries a later row can go
+// first, which clients absorb by comparing versions). Delivery is at least once: a duplicate or an
 // older version is harmless (clients compare versions). A row older than 10 minutes is dropped and
 // counted: a client that missed it refetches through recovery. Metrics carry no tenant, channel or
 // payload value.
 import { Logger } from '@nestjs/common';
 import { metrics } from '@opentelemetry/api';
+import { RealtimeSignal } from '@shifa/contracts';
 import {
   claimSignals,
   type OutboxRow,
@@ -161,7 +163,9 @@ export class RelayService {
     const byChannel = new Map<string, OutboxRow[]>();
     const now = Date.now();
     for (const row of rows) {
-      if (now - row.createdAt.getTime() > this.#maxAgeMs || !this.publisher.live) {
+      // Parsed again before it leaves (security review 1): only a strict signal is published.
+      const valid = RealtimeSignal.safeParse(row.payload).success;
+      if (!valid || now - row.createdAt.getTime() > this.#maxAgeMs || !this.publisher.live) {
         done.push(row.id);
         this.#count('dropped');
         continue;
