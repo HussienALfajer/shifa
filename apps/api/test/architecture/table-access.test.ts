@@ -88,6 +88,10 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueCommand',
     'memberDevice',
     'queueSetting',
+    // A-05-04: calls and recalls, the occurrence's delays, a doctor's room for a day
+    'queueCall',
+    'queueDelay',
+    'queueDoctorRoom',
     'auditEvent',
   ],
 };

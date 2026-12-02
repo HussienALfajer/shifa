@@ -167,6 +167,18 @@ export const TENANT_EVENTS = [
   'queue.moved',
   'queue.settings_changed',
   'queue.walk_in',
+  // A-05-04 (criterion 30): a call into the room (the number, the room's id, the call's id) and a
+  // recall, a visit done and reopened, the undo of «التالي», back to waiting, the delay set
+  // (minutes or started, the reason key) or cleared, the doctor's room for a day (ids only)
+  'queue.called',
+  'queue.recalled',
+  'queue.done',
+  'queue.reopened',
+  'queue.call_undone',
+  'queue.back_to_waiting',
+  'queue.delay',
+  'queue.delay_cleared',
+  'queue.room_set',
 ] as const;
 
 export type AuditEventName =

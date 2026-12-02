@@ -11,7 +11,7 @@ import { ISOLATION_APPOINTMENT, prepareAppointments } from './appointments.ts';
 import { parentsOf, prepareBranches, prepareMemberships } from './parents.ts';
 
 const DEVICE = fixtureId('isolation reception device');
-const QUEUE = fixtureId('isolation queue occurrence');
+export const QUEUE = fixtureId('isolation queue occurrence');
 const COMMAND = fixtureId('isolation queue command');
 const ACTOR = fixtureId('isolation queue actor');
 const DATE = '2026-12-05';
@@ -34,7 +34,7 @@ async function prepareMembers(ctx: PrepareContext): Promise<void> {
 }
 
 /** The appointment and its occurrence in each clinic, before the entry seeds. */
-async function prepareOccurrences(ctx: PrepareContext): Promise<void> {
+export async function prepareOccurrences(ctx: PrepareContext): Promise<void> {
   await prepareAppointments(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) =>

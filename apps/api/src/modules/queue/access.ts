@@ -4,7 +4,8 @@
 // (`own`); any other role (owner, receptionist, assistant, accountant; a support session's owner)
 // → every doctor's. Writes carry `queue.manage` in the appointment's branch: none there answers
 // 403 (`branch_not_held` when held in another branch, else `forbidden`); `own` reaches only the
-// member's own appointments (another doctor's answers 404, OD-155).
+// member's own appointments (another doctor's answers 404, OD-155). A-05-04: the calls carry
+// `queue.call` the same way.
 import { NotFoundException } from '@nestjs/common';
 import type { Tx } from '@shifa/db';
 import type { PermissionCheck, Principal, RequestScope } from '../../access/index.ts';
@@ -65,21 +66,22 @@ export async function assertManage(
   who: Who,
   branchId: string,
   memberId: string,
-  patientId: string,
+  patientId: string | null,
+  /** A-05-04: «التالي» and the calls carry `queue.call`. */
+  key: QueueWriteKey = 'queue.manage',
 ): Promise<Reach> {
-  const { here, elsewhere } = who.permissions.rolesGranting(
-    who.principal,
-    'queue.manage',
-    branchId,
-  );
+  const { here, elsewhere } = who.permissions.rolesGranting(who.principal, key, branchId);
   if (here.length === 0) throw new ApiError(403, elsewhere ? 'branch_not_held' : 'forbidden');
   const reach = await reachOf(tx, who, branchId, here);
   if (reach.reach === 'own' && reach.me !== memberId) throw new NotFoundException();
-  if (reach.visible && !(await reach.visible([patientId])).has(patientId)) {
+  if (patientId !== null && reach.visible && !(await reach.visible([patientId])).has(patientId)) {
     throw new NotFoundException();
   }
   return reach;
 }
+
+/** The permissions a queue write carries. */
+export type QueueWriteKey = 'queue.manage' | 'queue.call';
 
 /** Whether the member may move appointments in `branchId` at all (search's «حضر»). */
 export function managesIn(who: Who, branchId: string): boolean {

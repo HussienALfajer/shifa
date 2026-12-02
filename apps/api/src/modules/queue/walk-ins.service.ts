@@ -40,6 +40,7 @@ import {
 } from '../patients/index.ts';
 import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
 import { assertManage, type Reach, viewReach, type Who } from './access.ts';
+import { walkInTiming } from './call-facts.ts';
 import { answerOf } from './command.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
 import { placeOnArrival } from './moves.service.ts';
@@ -72,20 +73,22 @@ export class WalkInsService {
         const place = await walkInPlace(tx, o, now);
         const shown = reach.visible ? await reach.visible(place.after) : null;
         const charts = await queueCharts(tx, place.after);
+        const timing = await walkInTiming(tx, o, now, place.after.length);
         const available = isLive(o, now);
         const before = !available && now < o.start;
         doctors.push({
           memberId: d.memberId,
           name: d.name,
           queueId: o.queueId,
-          room: null,
+          room: timing.room,
           mode: o.mode,
           available,
           reason: available ? null : before ? 'before_shift' : 'ended',
           startsAt: before ? o.start.toISOString() : null,
           ahead: place.after.length,
-          expectedAt: null,
-          delayMinutes: null,
+          // Only while a walk-in can be added (the shift is live).
+          expectedAt: available ? timing.expectedAt : null,
+          delayMinutes: timing.delayMinutes,
           placeAfter: place.after
             .filter((id) => shown === null || shown.has(id))
             .map((id) => charts.get(id)?.displayName ?? ''),

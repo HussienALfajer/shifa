@@ -1,6 +1,6 @@
 # A-05-04 Next patient, calls, expected time and delay
 
-Status: Planned · Tier: T0 · Branch: `feat/A-05-04-next-patient-expected-time-delay`
+Status: In review · Tier: T0 · Branch: `feat/A-05-04-next-patient-expected-time-delay` (built on `claude/dreamy-turing-75l59p`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 2 (room moves), 9–12, 30 (call, done, delay) · Requirements: SCH-22, SCH-24, SCH-25 (recorded and shown) · Decisions: OD-169, OD-173
 
 After [A-05-03](A-05-03-order-walk-ins-and-settings.md) (serialised schema).
@@ -21,8 +21,28 @@ Rows: «التالي» (409 `already_called` with the card, `nobody_waiting`), u
 Names: the contract replaces `POST /queue/doctors/:id/next` with `POST /queue/:queueId/next` (200 with `call: null` for «إنهاء الحالي»), and `POST /queue/delays` with `PUT`/`DELETE /queue/:queueId/delay`; adds `POST /queue/calls/:callId/undo`, `POST /queue/entries/:appointmentId/reopen` (criterion 2) and `GET /queue/mine`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~3,800 + summary ~80 + undo ~150 + recall count and limit ~90 = **~4,100**.
 
+## Built differently from the plan
+- **Branch:** the cloud session must push to `claude/dreamy-turing-75l59p`; the work lives there instead of `feat/A-05-04-next-patient-expected-time-delay`.
+- **Routes:** the contract's names (A-05-01) were built: `POST /queue/:queueId/next`, `POST /queue/calls/:callId/undo`, `POST /queue/:queueId/recall`, `POST /queue/entries/:appointmentId/call`, `…/back-to-waiting`, `…/reopen`, `PUT` and `DELETE /queue/:queueId/delay`, `PUT /queue/:queueId/room`, `GET /queue/mine`. Contracts in `packages/contracts/src/queue-calls.ts`; `QueueCall` (the contract's `Call`) in `queue-card.ts`, so the error body carries it with `already_called`.
+- **`expectVersion` on «التالي» is optional.** With it, a press decided on a card older than the occurrence's last call answers 409 `already_called` with the card and that call (criterion 9, G5); a version moved by anything else (an arrival) does not stop it. Without it (an offline command, A-05-09) each press calls the next waiting patient: the concurrency test proves 20 such presses at once call 20 patients once each, in order, none skipped, and 10 presses on one card call one.
+- **Lock order:** every queue write now locks the occurrence's row before the appointment's (`openCommand` peeks at the appointment, locks its occurrence, then locks the appointment), because «التالي» locks the occurrence first and then moves two appointments; A-05-02's and A-05-03's writes took the appointment first, which could deadlock with «التالي».
+- **`occurrence_not_live`** answers only when the occurrence's day is not today. The contract's "or its end + 1 h is past" was not built: A-05-02 review B2 keeps an occurrence with patients waiting or in the room on the board and callable at any hour of its day.
+- **Another doctor's queue answers 404**, not 403 as the plan's test list said, as every queue write does (OD-155); a role without `queue.call` (the accountant) 403.
+- **The delay:** `PUT` takes `minutes` (5–180) with an optional reason, or `started: true` («بدأ»: counts from now, even before the start); `DELETE` clears it (the card's `delay` null). Each is a `queue_delay` row (`minutes`, `started`, `cleared`); the newest is the delay now. `affectedCount` is the number of waiting patients on the card.
+- **Expected time** (`queue/expected.ts`, pure): the base is now, or the occurrence's start when later, or the end of the visit in the room by the pace when later still; plus the delay's minutes; plus the lengths of those ahead (the doctor's pace: average room time of their last 20 visits done in 30 days, a visit under a minute not counted; else each patient's type duration). Computed on every read, never stored.
+- **The room** of a call and a card: the appointment's room (of the patient in the room, for the card), else the doctor's room for the day (`queue_doctor_room`), else the default room (A-05-03), else none: the call's `label` is then the doctor's name.
+- **Undo of «التالي»:** the called patient goes back to waiting with their place unchanged (they were first, and nothing changed since: the occurrence's version must equal the call's `version_after`), the one done back in the room; history `back_to_waiting` and `done_undone`, audit `queue.call_undone` and `queue.reopened`.
+- **Back to waiting and reopen** put a patient first among the waiting as a place by hand at the top (A-05-03's `NIL_ANCHOR`, mark `manual_order`), after any emergencies.
+- **«دوري»** takes an optional `branchId`; without it the session's branch, else the first branch where the doctor has a schedule and a card today.
+- **Walk-in options:** `expectedAt` only while the doctor's shift is live (a walk-in can be added only then); `delayMinutes` 0 once «بدأ»; `room` filled.
+- **Calls keep their order:** a call's time is strictly after the occurrence's last call (`greatest(now, last + 1 ms)`), as A-05-03 did for emergencies and places by hand.
+- **Migrations:** `20261202031251_a05_calls` (expand: `queue_call`, `queue_delay`, `queue_doctor_room`, four `queue_entry` columns `called_at`, `in_room_since`, `done_at`, `recall_count` default 0, `queue_command.kind` widened) and `20261202031256_a05_calls_policies` (ENABLE + FORCE RLS, tenant policies, grants: `queue_call` and `queue_doctor_room` SELECT/INSERT/UPDATE, `queue_delay` append-only). Rollback: drop the policies and grants; the tables and columns go with a contract migration.
+
+## Locked test changes
+- `apps/api/test/queue/delay-room.test.ts` (type check only, OD-148): `ids.a = …` on a `Record<string, string>` failed `noPropertyAccessFromIndexSignature`; `ids` is now typed with its four keys. No assertion changed.
+
 ## Stopped at
-Not started.
+Built: contracts, migrations, the calls, the delay, the room, «دوري», walk-in options' fields, the route matrix rows, OpenAPI and clients regenerated. Next: `verify:full`, the reviewers, the PR.
 
 ## Evidence
 - `verify` (full): —

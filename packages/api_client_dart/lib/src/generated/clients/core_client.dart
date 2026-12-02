@@ -110,12 +110,21 @@ import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
 import '../models/queue_branch_settings_result.dart';
+import '../models/queue_call_entry_request.dart';
+import '../models/queue_call_result.dart';
+import '../models/queue_card_result.dart';
 import '../models/queue_command_request.dart';
+import '../models/queue_delay_request.dart';
+import '../models/queue_delay_result.dart';
 import '../models/queue_doctor_setting_result.dart';
 import '../models/queue_emergency_request.dart';
 import '../models/queue_list.dart';
+import '../models/queue_mine.dart';
 import '../models/queue_move_request.dart';
 import '../models/queue_move_result.dart';
+import '../models/queue_next_request.dart';
+import '../models/queue_recall_result.dart';
+import '../models/queue_room_request.dart';
 import '../models/queue_search_request.dart';
 import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
@@ -787,6 +796,27 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Undo «التالي» within 8 seconds while nothing else changed
+  @POST('/queue/calls/{callId}/undo')
+  Future<QueueCardResult> queueCallUndo({
+    @Path('callId') required String callId,
+    @Body() required QueueCommandRequest body,
+  });
+
+  /// Send the patient in the room back to waiting, first among the waiting
+  @POST('/queue/entries/{appointmentId}/back-to-waiting')
+  Future<QueueMoveResult> queueBackToWaiting({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required QueueCommandRequest body,
+  });
+
+  /// Call a specific waiting patient now
+  @POST('/queue/entries/{appointmentId}/call')
+  Future<QueueCallResult> queueCallEntry({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required QueueCallEntryRequest body,
+  });
+
   /// Put a waiting patient at the top of the queue as an emergency («طارئ»)
   @POST('/queue/entries/{appointmentId}/emergency')
   Future<QueueMoveResult> queueEmergency({
@@ -800,6 +830,17 @@ abstract class CoreClient {
     @Path('appointmentId') required String appointmentId,
     @Body() required QueueMoveRequest body,
   });
+
+  /// Reopen a visit done today: back in the room
+  @POST('/queue/entries/{appointmentId}/reopen')
+  Future<QueueMoveResult> queueReopen({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required QueueCommandRequest body,
+  });
+
+  /// The doctor’s own queue of today («دوري»)
+  @GET('/queue/mine')
+  Future<QueueMine> queueMine({@Query('branchId') String? branchId});
 
   /// Find today’s appointments of a branch by name, last phone digits or file number
   @POST('/queue/search')
@@ -842,9 +883,44 @@ abstract class CoreClient {
   @POST('/queue/walk-ins')
   Future<AddWalkInResult> queueWalkIn({@Body() required AddWalkInRequest body});
 
+  /// Clear the doctor’s delay for the occurrence
+  @DELETE('/queue/{queueId}/delay')
+  Future<QueueDelayResult> queueDelayClear({
+    @Path('queueId') required String queueId,
+    @Body() required QueueCommandRequest body,
+  });
+
+  /// Record the doctor’s delay for the occurrence, or that they started
+  @PUT('/queue/{queueId}/delay')
+  Future<QueueDelayResult> queueDelaySet({
+    @Path('queueId') required String queueId,
+    @Body() required QueueDelayRequest body,
+  });
+
   /// A doctor’s list of today’s occurrence, for print
   @GET('/queue/{queueId}/list')
   Future<QueueList> queueList({@Path('queueId') required String queueId});
+
+  /// Finish the patient in the room and call the first waiting one («التالي»)
+  @POST('/queue/{queueId}/next')
+  Future<QueueCallResult> queueNext({
+    @Path('queueId') required String queueId,
+    @Body() required QueueNextRequest body,
+  });
+
+  /// Call the patient in the room again
+  @POST('/queue/{queueId}/recall')
+  Future<QueueRecallResult> queueRecall({
+    @Path('queueId') required String queueId,
+    @Body() required QueueCommandRequest body,
+  });
+
+  /// Set the doctor’s room for the day (null: the default room)
+  @PUT('/queue/{queueId}/room')
+  Future<QueueCardResult> queueRoomSet({
+    @Path('queueId') required String queueId,
+    @Body() required QueueRoomRequest body,
+  });
 
   /// The clinic’s appointment types by name
   @GET('/scheduling/appointment-types')

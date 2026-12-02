@@ -89,6 +89,10 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_command: ['SELECT', 'INSERT'],
     // A-05-03: a doctor × branch's walk-in rule and default room, never deleted
     queue_setting: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-05-04: calls (an undo sets `undone_at`), delays (append-only), the room of the day
+    queue_call: ['SELECT', 'INSERT', 'UPDATE'],
+    queue_delay: ['SELECT', 'INSERT'],
+    queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

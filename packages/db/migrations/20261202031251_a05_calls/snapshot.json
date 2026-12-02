@@ -1,0 +1,1692 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "347cfda0-281b-4d61-bbd1-541ccfdb4db7",
+  "prevIds": [
+    "9c331f00-bc22-4259-a548-bee2597951b1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|tbl|public.queue_call",
+        "n|tbl|public.queue_call",
+        "e|tbl|public.queue_call",
+        "n|rel|public.queue_call",
+        "n|type|public.queue_call",
+        "n|rel|public.queue_call_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_delay"
+      ],
+      "writes": [
+        "s|tbl|public.queue_delay",
+        "n|tbl|public.queue_delay",
+        "e|tbl|public.queue_delay",
+        "n|rel|public.queue_delay",
+        "n|type|public.queue_delay",
+        "n|rel|public.queue_delay_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_doctor_room"
+      ],
+      "writes": [
+        "s|tbl|public.queue_doctor_room",
+        "n|tbl|public.queue_doctor_room",
+        "e|tbl|public.queue_doctor_room",
+        "n|rel|public.queue_doctor_room",
+        "n|type|public.queue_doctor_room",
+        "n|rel|public.queue_doctor_room_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "called_at"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.called_at",
+        "n|col|public.queue_entry.called_at",
+        "e|col|public.queue_entry.called_at"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "in_room_since"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.in_room_since",
+        "n|col|public.queue_entry.in_room_since",
+        "e|col|public.queue_entry.in_room_since"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "done_at"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.done_at",
+        "n|col|public.queue_entry.done_at",
+        "e|col|public.queue_entry.done_at"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "recall_count"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.recall_count",
+        "n|col|public.queue_entry.recall_count",
+        "e|col|public.queue_entry.recall_count"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "queue_call",
+        "queue_call_tenant_id_queue_id_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.queue_call_tenant_id_queue_id_at_idx",
+        "n|idx|public.queue_call_tenant_id_queue_id_at_idx",
+        "e|idx|public.queue_call_tenant_id_queue_id_at_idx",
+        "n|rel|public.queue_call_tenant_id_queue_id_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.queue_id",
+        "n|col|public.queue_call.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "queue_delay",
+        "queue_delay_tenant_id_queue_id_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.queue_delay_tenant_id_queue_id_at_idx",
+        "n|idx|public.queue_delay_tenant_id_queue_id_at_idx",
+        "e|idx|public.queue_delay_tenant_id_queue_id_at_idx",
+        "n|rel|public.queue_delay_tenant_id_queue_id_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.queue_delay",
+        "n|sch|public",
+        "n|col|public.queue_delay.tenant_id",
+        "n|col|public.queue_delay.queue_id",
+        "n|col|public.queue_delay.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "queue_doctor_room",
+        "queue_doctor_room_tenant_id_branch_id_room_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.queue_doctor_room_tenant_id_branch_id_room_date_idx",
+        "n|idx|public.queue_doctor_room_tenant_id_branch_id_room_date_idx",
+        "e|idx|public.queue_doctor_room_tenant_id_branch_id_room_date_idx",
+        "n|rel|public.queue_doctor_room_tenant_id_branch_id_room_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.queue_doctor_room",
+        "n|sch|public",
+        "n|col|public.queue_doctor_room.tenant_id",
+        "n|col|public.queue_doctor_room.branch_id",
+        "n|col|public.queue_doctor_room.room_date"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_call.queue_call_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_call.queue_call_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_call.queue_call_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_occurrence_fk",
+        "n|fk|public.queue_call.queue_call_occurrence_fk",
+        "e|fk|public.queue_call.queue_call_occurrence_fk",
+        "n|con|public.queue_call.queue_call_occurrence_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.queue_occurrence",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.queue_id",
+        "n|col|public.queue_occurrence.tenant_id",
+        "n|col|public.queue_occurrence.id",
+        "e|uniqueness|public.queue_occurrence.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_appointment_fk",
+        "n|fk|public.queue_call.queue_call_appointment_fk",
+        "e|fk|public.queue_call.queue_call_appointment_fk",
+        "n|con|public.queue_call.queue_call_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_done_appointment_fk",
+        "n|fk|public.queue_call.queue_call_done_appointment_fk",
+        "e|fk|public.queue_call.queue_call_done_appointment_fk",
+        "n|con|public.queue_call.queue_call_done_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.done_appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_room_fk",
+        "n|fk|public.queue_call.queue_call_room_fk",
+        "e|fk|public.queue_call.queue_call_room_fk",
+        "n|con|public.queue_call.queue_call_room_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.room_id",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.id",
+        "e|uniqueness|public.room.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|fk|public.queue_call.queue_call_device_fk",
+        "n|fk|public.queue_call.queue_call_device_fk",
+        "e|fk|public.queue_call.queue_call_device_fk",
+        "n|con|public.queue_call.queue_call_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_delay"
+      ],
+      "writes": [
+        "s|fk|public.queue_delay.queue_delay_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_delay.queue_delay_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_delay.queue_delay_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_delay.queue_delay_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_delay",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_delay.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_delay"
+      ],
+      "writes": [
+        "s|fk|public.queue_delay.queue_delay_occurrence_fk",
+        "n|fk|public.queue_delay.queue_delay_occurrence_fk",
+        "e|fk|public.queue_delay.queue_delay_occurrence_fk",
+        "n|con|public.queue_delay.queue_delay_occurrence_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_delay",
+        "n|sch|public",
+        "n|tbl|public.queue_occurrence",
+        "n|sch|public",
+        "n|col|public.queue_delay.tenant_id",
+        "n|col|public.queue_delay.queue_id",
+        "n|col|public.queue_occurrence.tenant_id",
+        "n|col|public.queue_occurrence.id",
+        "e|uniqueness|public.queue_occurrence.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_delay"
+      ],
+      "writes": [
+        "s|fk|public.queue_delay.queue_delay_device_fk",
+        "n|fk|public.queue_delay.queue_delay_device_fk",
+        "e|fk|public.queue_delay.queue_delay_device_fk",
+        "n|con|public.queue_delay.queue_delay_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_delay",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.queue_delay.tenant_id",
+        "n|col|public.queue_delay.device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_doctor_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_doctor_room.queue_doctor_room_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_doctor_room.queue_doctor_room_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_doctor_room.queue_doctor_room_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_doctor_room.queue_doctor_room_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_doctor_room",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_doctor_room.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_doctor_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_doctor_room.queue_doctor_room_member_fk",
+        "n|fk|public.queue_doctor_room.queue_doctor_room_member_fk",
+        "e|fk|public.queue_doctor_room.queue_doctor_room_member_fk",
+        "n|con|public.queue_doctor_room.queue_doctor_room_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_doctor_room",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.queue_doctor_room.tenant_id",
+        "n|col|public.queue_doctor_room.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_doctor_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_doctor_room.queue_doctor_room_branch_fk",
+        "n|fk|public.queue_doctor_room.queue_doctor_room_branch_fk",
+        "e|fk|public.queue_doctor_room.queue_doctor_room_branch_fk",
+        "n|con|public.queue_doctor_room.queue_doctor_room_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_doctor_room",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.queue_doctor_room.tenant_id",
+        "n|col|public.queue_doctor_room.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_doctor_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_doctor_room.queue_doctor_room_room_fk",
+        "n|fk|public.queue_doctor_room.queue_doctor_room_room_fk",
+        "e|fk|public.queue_doctor_room.queue_doctor_room_room_fk",
+        "n|con|public.queue_doctor_room.queue_doctor_room_room_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_doctor_room",
+        "n|sch|public",
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.queue_doctor_room.tenant_id",
+        "n|col|public.queue_doctor_room.room_id",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.id",
+        "e|uniqueness|public.room.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_entry"
+      ],
+      "writes": [
+        "s|ck|public.queue_entry.queue_entry_recall_count_check",
+        "n|ck|public.queue_entry.queue_entry_recall_count_check",
+        "e|ck|public.queue_entry.queue_entry_recall_count_check",
+        "n|con|public.queue_entry.queue_entry_recall_count_check"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public",
+        "n|col|public.queue_entry.recall_count"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_command"
+      ],
+      "writes": [
+        "s|ck|public.queue_command.queue_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.queue_command",
+        "n|sch|public",
+        "n|col|public.queue_command.kind",
+        "e|col|public.queue_command.kind"
+      ],
+      "sqlHash": "6517fa083b30e577"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_call",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_delay",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_doctor_room",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "ticket_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "called_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "done_appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "version_after",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "undone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "recorded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "room_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "set_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "set_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "called_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "in_room_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "done_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "recall_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_tenant_id_queue_id_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "queue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_tenant_id_queue_id_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "queue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_tenant_id_branch_id_room_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "room_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_occurrence_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "queue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_occurrence",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_done_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "done_appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_room_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_occurrence_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "queue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_occurrence",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_room_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_doctor_room",
+        "name": "queue_doctor_room_pkey",
+        "columns": [
+          "tenant_id",
+          "member_id",
+          "branch_id",
+          "room_date"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_kind_check",
+        "value": "\"kind\" in ('call', 'recall')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_ticket_number_check",
+        "value": "\"ticket_number\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_version_after_check",
+        "value": "\"version_after\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_recall_check",
+        "value": "\"kind\" = 'call' or (\"done_appointment_id\" is null and \"undone_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_kind_check",
+        "value": "\"kind\" in ('minutes', 'started', 'cleared')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_minutes_check",
+        "value": "(\"kind\" = 'minutes') = (\"minutes\" is not null)\n        and (\"minutes\" is null or \"minutes\" between 5 and 180)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_delay",
+        "name": "queue_delay_reason_check",
+        "value": "\"reason\" is null or \"reason\" in ('late_start', 'emergency_case', 'long_procedure', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "queue_entry_recall_count_check",
+        "value": "\"recall_count\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"queue_command\",\"queue_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('arrive', 'no_show', 'emergency', 'move', 'walk_in', 'next', 'recall', 'call', 'undo', 'back_to_waiting', 'reopen', 'delay', 'room')"
+      }
+    }
+  ]
+}

@@ -25,6 +25,7 @@ export * from './phone.ts';
 export * from './places.ts';
 export * from './platform.ts';
 export * from './queue.ts';
+export * from './queue-calls.ts';
 export * from './queue-order.ts';
 export * from './queue-settings.ts';
 export * from './queue-walk-ins.ts';

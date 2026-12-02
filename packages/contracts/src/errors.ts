@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
 import { DuplicateCandidate } from './patient-card.ts';
-import { QueueCard } from './queue-card.ts';
+import { QueueCall, QueueCard } from './queue-card.ts';
 
 /** Every error code the API answers with. Add codes; never rename or reuse one. */
 export const ErrorCode = z
@@ -134,6 +134,14 @@ export const ErrorCode = z
     'command_id_taken',
     // walk-ins (A-05-03): the doctor's shift is not live now (or ended before saving)
     'no_shift_now',
+    // calls (A-05-04): another device called first; nobody to call or recall; the shift closed
+    // for calls; an undo too late or after a change; a recall within 10 s of the last call
+    'already_called',
+    'nobody_waiting',
+    'nobody_in_room',
+    'occurrence_not_live',
+    'undo_expired',
+    'recall_too_soon',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -307,6 +315,8 @@ export const ErrorBody = z
      * (A-05-03), so the screen draws the fresh order at once.
      */
     card: QueueCard.optional(),
+    /** The call another device made first: only with `already_called` (A-05-04, G5). */
+    call: QueueCall.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -419,6 +429,12 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   label_taken: 'Another device of the clinic has this name',
   command_id_taken: 'This command id holds another change',
   no_shift_now: 'The doctor has no shift in progress now',
+  already_called: 'Another device called the next patient first',
+  nobody_waiting: 'Nobody is waiting or in the room',
+  nobody_in_room: 'Nobody is in the room',
+  occurrence_not_live: 'This shift has closed for calls',
+  undo_expired: 'This call can no longer be undone',
+  recall_too_soon: 'The last call was a moment ago',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

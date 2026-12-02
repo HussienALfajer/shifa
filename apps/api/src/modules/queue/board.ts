@@ -3,7 +3,7 @@
 // number, status, chart with age and no-show count, arrival, place, marks), and a card per doctor
 // with an occurrence today: the current one (until its end + 1 h), else the next, else the last;
 // its waiting in the server's order, the not-yet-arrived, the no-shows, the counts and the next
-// occurrence. Fields later slices own (calls, room, delay, expected time) are null here.
+// occurrence. A-05-04 fills the calls, room, delay and expected times (call-facts.ts).
 import type { QueueCard, QueueEntry, QueueMark, QueueSummary } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
@@ -19,6 +19,7 @@ import {
 } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { typeRefs } from '../scheduling/index.ts';
+import { fillCalls } from './call-facts.ts';
 import type { Day, DayOccurrence } from './day.ts';
 import { occurrenceRules } from './queue-store.ts';
 
@@ -189,7 +190,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
     if (card) shown.push(card);
   }
   const all = [...entries.values()];
-  return {
+  const board: Board = {
     entries,
     cards,
     shown,
@@ -201,6 +202,9 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       avgWaitMinutes: null,
     },
   };
+  // A-05-04: the room, the delay, the last call, expected times and the average wait.
+  await fillCalls(tx, day, board);
+  return board;
 }
 
 /** The ticket number: a queue booking's number, else the one taken at arrival. */

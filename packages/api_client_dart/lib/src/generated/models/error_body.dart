@@ -9,6 +9,7 @@ import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'limit_reached.dart';
 import 'place_kind.dart';
+import 'queue_call.dart';
 import 'queue_card.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
@@ -23,6 +24,7 @@ class ErrorBody {
   const ErrorBody({
     required this.code,
     required this.message,
+    this.call,
     this.candidates,
     this.card,
     this.details,
@@ -41,6 +43,8 @@ class ErrorBody {
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
       _$ErrorBodyFromJson(json);
 
+  @JsonKey(includeIfNull: false)
+  final QueueCall? call;
   @JsonKey(includeIfNull: false)
   final List<DuplicateCandidate>? candidates;
   @JsonKey(includeIfNull: false)

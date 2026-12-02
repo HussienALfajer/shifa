@@ -33,7 +33,23 @@ export const NO_SHOW_BY = ['manual', 'system'] as const;
 /** «طارئ» reason keys (criterion 8; written by A-05-03). */
 export const EMERGENCY_REASONS = ['pain', 'trauma', 'bleeding', 'other'] as const;
 /** The queue writes kept for replay (A-05-03: «طارئ», a move by hand, a walk-in). */
-export const QUEUE_COMMAND_KINDS = ['arrive', 'no_show', 'emergency', 'move', 'walk_in'] as const;
+export const QUEUE_COMMAND_KINDS = [
+  'arrive',
+  'no_show',
+  'emergency',
+  'move',
+  'walk_in',
+  // A-05-04: «التالي», a recall, a patient called by hand, an undo of «التالي», back to waiting,
+  // a done visit reopened, the delay set or cleared, the room for the day
+  'next',
+  'recall',
+  'call',
+  'undo',
+  'back_to_waiting',
+  'reopen',
+  'delay',
+  'room',
+] as const;
 /** A doctor × branch's walk-in rule (criterion 5; A-05-03). */
 export const WALK_IN_RULES = ['every_n', 'arrival'] as const;
 /** The anchor of a place at the top of the waiting (`manual_after`, `placed_after`). */
@@ -127,6 +143,15 @@ export const queueEntry = pgTable(
      * that passed while absent, after the next waiting patient (OD-172).
      */
     placedAfter: uuid('placed_after'),
+    /**
+     * A-05-04: the last call into the room, the start of the visit in the room (the call, or a
+     * reopen), the end of the visit (done; the doctor's pace is the average of `done_at -
+     * in_room_since`, criterion 11) and the recalls since the call (I6).
+     */
+    calledAt: at('called_at'),
+    inRoomSince: at('in_room_since'),
+    doneAt: at('done_at'),
+    recallCount: integer('recall_count').notNull().default(0),
     noShowBy: text('no_show_by').$type<(typeof NO_SHOW_BY)[number]>(),
     noShowAt: at('no_show_at'),
     /** The device of the last move (null: none registered, or the system). */
@@ -176,6 +201,7 @@ export const queueEntry = pgTable(
       sql`(${t.emergencyReason} is null) = (${t.emergencyAt} is null)`,
     ),
     check('queue_entry_manual_check', sql`(${t.manualAfter} is null) = (${t.manualAt} is null)`),
+    check('queue_entry_recall_count_check', sql`${t.recallCount} >= 0`),
   ],
 );
 

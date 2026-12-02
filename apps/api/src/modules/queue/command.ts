@@ -9,12 +9,23 @@ import type { QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { type AppointmentRow, lockAppointment, type QueueActor } from '../appointments/index.ts';
+import {
+  type AppointmentRow,
+  findAppointment,
+  lockAppointment,
+  type QueueActor,
+} from '../appointments/index.ts';
 import { todayIn } from '../scheduling/index.ts';
-import { assertManage, type Reach, type Who } from './access.ts';
+import { assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { branchZone, type DayOccurrence, loadDay, occurrenceOfRow } from './day.ts';
-import { type Claim, type CommandKind, claimCommand, sessionDevice } from './queue-store.ts';
+import {
+  type Claim,
+  type CommandKind,
+  claimCommand,
+  lockOccurrence,
+  sessionDevice,
+} from './queue-store.ts';
 
 export interface Opened {
   row: AppointmentRow;
@@ -36,10 +47,17 @@ export async function openCommand(
   body: QueueCommandRequest,
   kind: CommandKind,
   requestId: string,
+  key: QueueWriteKey = 'queue.manage',
 ): Promise<Opened> {
+  // The occurrence's row first, then the appointment's (A-05-04): «التالي» locks the occurrence
+  // before the appointments it moves, so every queue write takes them in that order.
+  const peek = await findAppointment(tx, id);
+  if (!peek) throw new NotFoundException();
+  const peekZone = await branchZone(tx, peek.branchId);
+  await lockOccurrence(tx, (await occurrenceOfRow(tx, who.scope.tenantId, peek, peekZone)).queueId);
   const row = await lockAppointment(tx, id);
   if (!row) throw new NotFoundException();
-  const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
+  const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId, key);
   const device = await sessionDevice(tx, who.principal.sessionId);
   if (body.deviceId !== undefined && body.deviceId !== device?.id) {
     throw new ApiError(403, 'device_mismatch');
