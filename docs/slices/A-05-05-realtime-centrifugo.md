@@ -57,6 +57,9 @@ Estimated hand-written lines: ~3,500 (part 1 ~1,900: infrastructure and docs ~35
 - **A revoked permission** keeps receiving signals until the token expires (≤ 5 min): a signal holds no data, and the refetch it triggers is refused.
 - **Staff screens poll too** when the socket is down (15 s, as the screens), driven by `live`.
 
+## Owner's answers (2026-12-02)
+- Plan approved as one slice in two parts with checkpoints; the technical decisions above kept (sixteen slices stay).
+
 ## From A-05-01
 Rows: the realtime row of every live screen; staff signals `{ kind: "queue" | "screens" }`, screen signals `{ kind: "screen" | "call" | "test" }`, `GET /realtime/token`; no personal data in any signal (leak test).
 Names: `GET /realtime/token` (not `POST`) and `GET /screen/realtime-token`. The contract wins where the plan above differs.
