@@ -108,12 +108,14 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): unchanged: **~3,500**.
 - Not locked, changed by the planned behaviour: `apps/api/test/queue/emergency-move.test.ts` re-reads the card's version after a booking of today, because that booking now moves the version (step 3).
 
 ## Stopped at
-Checkpoint 2 committed (part 2: config, token route, web client; `pnpm verify` all green). Next: `verify:full`, reviewer and security reviewer, PR.
+Done: both parts, review fixes, `verify:full` green; PR open. Next: A-05-06 (screens) uses `signal()` and the relay for the screen channel.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` at checkpoint 1 and checkpoint 2: all green (fast, affected; e2e included).
+- `pnpm verify:full` on the reviewed tree (commit 236e6b0): all green, 15 steps (`typecheck+lint+test` 880 s, `build`, `boot`, `ui-browser`, `ui-storybook`, `ui-screenshots`, `e2e` 52 journeys). `boot` runs without the `REALTIME_*` keys; their presence is covered by `test/config-realtime*.test.ts` and the Testcontainers tests that build the app with them.
+- Isolation suite (direct and pooled), RLS presence, privileges and `privileges-relay`: pass, with the `realtime_outbox` case.
+- Realtime tests against Centrifugo 6.10.4 in Testcontainers: relay (7), token (9), recovery (2), latency (p95 of 20 presses ≤ 2 s), today concurrency (no 500).
+- Reviewer: 1 blocking (B1, fixed), N1 to N8 (N1, N3, N5 fixed; the rest in the backlog). Security reviewer: no blocking; findings 1, 4 and 5 fixed, 2, 3 and 6 in the backlog.
 
 ## Notes for the next session
 - A-10 (voice calls) reuses this relay with its own payload exception (ADR-0015).
