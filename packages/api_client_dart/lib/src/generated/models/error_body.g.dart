@@ -178,6 +178,9 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.codeLocked: 'code_locked',
   ErrorCode.screenRevoked: 'screen_revoked',
   ErrorCode.screenOffline: 'screen_offline',
+  ErrorCode.notWaiting: 'not_waiting',
+  ErrorCode.expired: 'expired',
+  ErrorCode.notSynced: 'not_synced',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

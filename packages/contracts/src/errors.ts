@@ -151,6 +151,11 @@ export const ErrorCode = z
     'code_locked',
     'screen_revoked',
     'screen_offline',
+    // tickets and the public QR read (A-05-07): a reprint of an entry that left the queue; a
+    // ticket link past its branch day; an offline ticket's link not yet synced
+    'not_waiting',
+    'expired',
+    'not_synced',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -454,6 +459,9 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   code_locked: 'Too many wrong pairing codes; try again later',
   screen_revoked: 'This screen was removed from the clinic',
   screen_offline: 'This screen is not connected now',
+  not_waiting: 'This patient is no longer waiting',
+  expired: 'This link has expired',
+  not_synced: 'This ticket has not reached the clinic yet',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

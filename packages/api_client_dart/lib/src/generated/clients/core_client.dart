@@ -111,6 +111,7 @@ import '../models/patient_state_change_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/queue_arrive_result.dart';
 import '../models/queue_branch_settings_result.dart';
 import '../models/queue_call_entry_request.dart';
 import '../models/queue_call_result.dart';
@@ -173,6 +174,7 @@ import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
 import '../models/switch_request.dart';
+import '../models/ticket.dart';
 import '../models/time_zone_preview.dart';
 import '../models/time_zone_preview_request.dart';
 import '../models/totp_challenge.dart';
@@ -216,7 +218,7 @@ abstract class CoreClient {
 
   /// Record the patient’s arrival («حضر»), or undo a no-show the same day
   @POST('/appointments/{id}/arrive')
-  Future<QueueMoveResult> queueArrive({
+  Future<QueueArriveResult> queueArrive({
     @Path('id') required String id,
     @Body() required QueueCommandRequest body,
   });
@@ -847,6 +849,12 @@ abstract class CoreClient {
   Future<QueueMoveResult> queueReopen({
     @Path('appointmentId') required String appointmentId,
     @Body() required QueueCommandRequest body,
+  });
+
+  /// Reprint a waiting patient’s ticket: the same link, marked as a copy
+  @GET('/queue/entries/{appointmentId}/ticket')
+  Future<Ticket> queueTicket({
+    @Path('appointmentId') required String appointmentId,
   });
 
   /// The doctor’s own queue of today («دوري»)

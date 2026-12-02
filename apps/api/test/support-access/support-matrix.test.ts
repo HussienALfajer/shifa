@@ -46,8 +46,15 @@ class ForcedWriteController {
 }
 
 const ALLOWED_WRITE = 'POST /auth/support/end';
-/** Owner reads a support session may not make: subscription card, support log (A-02 Permissions). */
-const NOT_IN_SUPPORT = new Set(['GET /clinic/subscription', 'GET /clinic/support-grants']);
+/**
+ * Owner reads a support session may not make: subscription card, support log (A-02 Permissions);
+ * a ticket's reprint (A-05-07: it prints the QR link and writes its audit row).
+ */
+const NOT_IN_SUPPORT = new Set([
+  'GET /clinic/subscription',
+  'GET /clinic/support-grants',
+  'GET /queue/entries/:appointmentId/ticket',
+]);
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */
 const READS_IN_BODY = new Map<string, Record<string, unknown>>([

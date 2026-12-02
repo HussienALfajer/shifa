@@ -125,7 +125,7 @@
             "$ref": "#/components/schemas/WalkInPatientRef"
           },
           "ticket": {
-            "type": "null"
+            "$ref": "#/components/schemas/Ticket"
           }
         },
         "required": [
@@ -4035,7 +4035,10 @@
           "code_expired",
           "code_locked",
           "screen_revoked",
-          "screen_offline"
+          "screen_offline",
+          "not_waiting",
+          "expired",
+          "not_synced"
         ],
         "type": "string"
       },
@@ -7845,6 +7848,25 @@
         },
         "required": [
           "name"
+        ],
+        "type": "object"
+      },
+      "QueueArriveResult": {
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/QueueCard"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/QueueEntry"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/Ticket"
+          }
+        },
+        "required": [
+          "entry",
+          "card",
+          "ticket"
         ],
         "type": "object"
       },
@@ -12020,6 +12042,79 @@
         ],
         "type": "object"
       },
+      "Ticket": {
+        "properties": {
+          "ahead": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "clinicName": {
+            "type": "string"
+          },
+          "copy": {
+            "type": "boolean"
+          },
+          "expectedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "printedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "ticketNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "$ref": "#/components/schemas/QueueTicketWidth"
+          }
+        },
+        "required": [
+          "clinicName",
+          "branchName",
+          "label",
+          "ticketNumber",
+          "ahead",
+          "expectedAt",
+          "printedAt",
+          "width",
+          "url",
+          "provisional",
+          "copy"
+        ],
+        "type": "object"
+      },
       "TimeZonePreview": {
         "properties": {
           "futureCount": {
@@ -13300,7 +13395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QueueMoveResult"
+                  "$ref": "#/components/schemas/QueueArriveResult"
                 }
               }
             },
@@ -21094,6 +21189,87 @@
         },
         "summary": "Reopen a visit done today: back in the room",
         "x-permission": "queue.call"
+      }
+    },
+    "/queue/entries/{appointmentId}/ticket": {
+      "get": {
+        "operationId": "queueTicket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Reprint a waiting patient’s ticket: the same link, marked as a copy",
+        "x-permission": "queue.manage"
       }
     },
     "/queue/mine": {

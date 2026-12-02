@@ -62,8 +62,19 @@ Rows: `ticket` in arrival and walk-in answers (`Ticket` shape, width and label f
 Names: reprint is `GET /queue/entries/:appointmentId/ticket` (`copy: true`), not `POST …/reprint`; the public read is `GET /public/queue/:token`. The contract wins where the plan above differs.
 Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~2,700 + phone ~30 + offline token format ~80 = **~2,800**.
 
+## Decisions made during the build (part 1)
+- **`token_hash` is hex `text`** (repository convention for stored hashes); the row `id` is the hash's first 128 bits as a uuid, so the table keeps a single-uuid surrogate key under the RLS presence rule and the lookup still compares the full hash.
+- **A dedicated NOLOGIN role `shifa_ticket`** owns `queue_ticket_lookup(text)` (as `shifa_realtime` owns the relay functions): SELECT on `queue_ticket_token` only, through a policy for that role alone; the function answers nothing inside a tenant context.
+- **The label carries no «د.» prefix**: the server sends names, the clients add Arabic wording.
+- **Reprint is refused in a support session** (`@NotInSupportSession`), checks the status before the day (409 `not_waiting` first), and audits `queue.ticket_reprinted` with the ticket number only, never the token.
+- **A replayed arrival or walk-in returns the same ticket** (the token is derived, so the replay prints the same QR).
+- Rows more than two days past expiry are deleted when a new ticket is minted (no job needed).
+
+## Locked test changes
+- `apps/api/test/queue/tickets.test.ts`: the expected link origin is the test world's `CLINIC_WEB_URL` (`test/platform/support.ts`), not the production default; the assertion is otherwise unchanged.
+
 ## Stopped at
-Not started. Plan refined and approved by the owner 2026-12-02.
+Part 1 done (2026-12-02): contracts, `queue_ticket_token` with its lookup function and role, the derived token, tickets in arrival and walk-in answers, reprint. `pnpm verify` green. Next: part 2, the public read.
 
 ## Evidence
 - `verify` (full): —

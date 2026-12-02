@@ -57,7 +57,8 @@ export {
   signalBacklog,
   signalsDone,
 } from './realtime.ts';
-export { COUNT_FUNCTIONS, RELAY_FUNCTIONS } from './schema/classification.ts';
+export { COUNT_FUNCTIONS, RELAY_FUNCTIONS, TICKET_FUNCTIONS } from './schema/classification.ts';
 export * from './schema/index.ts';
 export { type TenantContext, TenantContextError } from './tenant.ts';
+export { type FoundTicket, lookupTicket } from './tickets.ts';
 export type { Tx } from './transaction.ts';

@@ -24,6 +24,8 @@ import { ScreenDeviceService } from './screen-device.service.ts';
 import { QueueScreensController, ScreenDeviceController } from './screens.controller.ts';
 import { ScreensService } from './screens.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
+import { QueueTicketsController } from './tickets.controller.ts';
+import { TicketsService } from './tickets.service.ts';
 import { TodayChanges } from './today-changes.ts';
 import { WalkInsService } from './walk-ins.service.ts';
 
@@ -46,6 +48,8 @@ export class QueueModule {
         // A-05-06: «الشاشات» and the waiting-room TV
         QueueScreensController,
         ScreenDeviceController,
+        // A-05-07: a ticket's reprint
+        QueueTicketsController,
       ],
       providers: [
         QueueMovesService,
@@ -58,6 +62,7 @@ export class QueueModule {
         QueueDayService,
         ScreensService,
         ScreenDeviceService,
+        TicketsService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],

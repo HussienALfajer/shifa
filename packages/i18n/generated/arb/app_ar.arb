@@ -7888,6 +7888,10 @@
   "@errorsExceptionPast": {
     "description": "errors.exception_past"
   },
+  "errorsExpired": "انتهت صلاحية الرابط.",
+  "@errorsExpired": {
+    "description": "errors.expired"
+  },
   "errorsFeatureUnavailable": "هذه الميزة غير متاحة في خطة عيادتك.",
   "@errorsFeatureUnavailable": {
     "description": "errors.feature_unavailable"
@@ -8020,9 +8024,17 @@
   "@errorsNotFound": {
     "description": "errors.not_found"
   },
+  "errorsNotSynced": "لم تتم المزامنة بعد. أعد المحاولة بعد قليل.",
+  "@errorsNotSynced": {
+    "description": "errors.not_synced"
+  },
   "errorsNotToday": "هذا الموعد ليس اليوم.",
   "@errorsNotToday": {
     "description": "errors.not_today"
+  },
+  "errorsNotWaiting": "لم يعد هذا المراجع في الانتظار، فلا تُعاد طباعة بطاقته.",
+  "@errorsNotWaiting": {
+    "description": "errors.not_waiting"
   },
   "errorsOccurrenceNotLive": "انتهى يوم هذه الفترة، فلا نداء فيها.",
   "@errorsOccurrenceNotLive": {

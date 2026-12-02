@@ -88,6 +88,16 @@ export const RELAY_FUNCTIONS: Readonly<Record<string, string>> = {
     'counts waiting signals and the oldest one’s age in seconds (integers only, relay metrics)',
 };
 
+/**
+ * SECURITY DEFINER function of the public QR read (A-05-07): owned by the NOLOGIN role
+ * shifa_ticket, which reads queue_ticket_token alone; EXECUTE for shifa_app alone. Pinned in
+ * test/privileges-ticket.test.ts. Signature → what the read does with it.
+ */
+export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
+  'queue_ticket_lookup(text)':
+    'finds a ticket token by its SHA-256 across clinics: the clinic, appointment, expiry and origin of the one matching row',
+};
+
 export const TABLE_CLASSIFICATION: TableClassification = {
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
@@ -277,6 +287,15 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   },
   // A-05-06: a branch's waiting-room screens (revoked, never deleted)
   queue_screen: { kind: 'tenant' },
+  // A-05-07: tickets' QR tokens, hashes only (deleted two days after the branch day ends).
+  // shifa_app reads, adds and deletes its own clinic's rows, never updates one.
+  queue_ticket_token: {
+    kind: 'tenant',
+    roleAccess: {
+      queue_ticket_token_lookup:
+        'shifa_ticket (NOLOGIN) owns queue_ticket_lookup() (TICKET_FUNCTIONS) and reads one row by its token’s hash across clinics through it only: the public QR read finds the ticket’s clinic before any clinic is known (A-05 criterion 16)',
+    },
+  },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

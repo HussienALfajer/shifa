@@ -29,6 +29,7 @@ import { SupportSessionController } from './support-session.controller.ts';
 import { SupportSessions } from './support-sessions.ts';
 import { SwitcherService } from './switcher.service.ts';
 import { ThrottleService } from './throttle.service.ts';
+import { TicketLinks } from './ticket-links.ts';
 import {
   AUTH_DB,
   BETTER_AUTH,
@@ -100,6 +101,8 @@ export class IdentityModule implements OnApplicationShutdown {
         BetterAuthAdapter,
         // A-05-06: waiting-room TVs' pairing codes and device tokens (the auth path, its keys)
         ScreenDevices,
+        // A-05-07: tickets' link key and origin
+        TicketLinks,
       ],
       exports: [
         BetterAuthAdapter,
@@ -107,6 +110,7 @@ export class IdentityModule implements OnApplicationShutdown {
         MemberAccounts,
         SupportDirectory,
         ScreenDevices,
+        TicketLinks,
         CLOCK,
       ],
     };

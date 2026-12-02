@@ -338,6 +338,7 @@ describe('OpenAPI document', () => {
       '/queue/entries/{appointmentId}/emergency',
       '/queue/entries/{appointmentId}/move',
       '/queue/entries/{appointmentId}/reopen',
+      '/queue/entries/{appointmentId}/ticket',
       '/queue/mine',
       '/queue/screens',
       '/queue/screens/{id}',

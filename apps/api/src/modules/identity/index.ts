@@ -20,4 +20,5 @@ export {
   seedSuperAdmin,
 } from './super-admin-seed.ts';
 export { SupportDirectory } from './support-directory.ts';
+export { TicketLinks } from './ticket-links.ts';
 export type { IdentitySecrets } from './tokens.ts';

@@ -95,7 +95,8 @@ describe('a slot shift', () => {
       ahead: 0,
     });
     expect(res.entry.marks).toContain('walk_in');
-    expect(res.ticket).toBeNull();
+    // A-05-07: the walk-in's ticket comes with it (its fields: test/queue/tickets.test.ts).
+    expect(res.ticket).toMatchObject({ ticketNumber: 1, ahead: 0, copy: false });
     expect(res.patient.fileNumber).toBeGreaterThan(0);
     expect(res.card.occurrence.mode).toBe('slot');
     expect(res.card.waiting.map((e) => e.appointmentId)).toEqual([res.entry.appointmentId]);

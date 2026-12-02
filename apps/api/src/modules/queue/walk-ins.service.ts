@@ -15,8 +15,10 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AddWalkInRequest,
   AddWalkInResult,
+  QueueMoveResult,
   QueueWalkInDoctor,
   QueueWalkInOptions,
+  Ticket,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -31,6 +33,7 @@ import {
   takeNumber,
   writeQueueNote,
 } from '../appointments/index.ts';
+import { TicketLinks } from '../identity/index.ts';
 import {
   isChartIdTaken,
   joinTreatingDoctor,
@@ -45,6 +48,7 @@ import { answerOf } from './command.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
 import { placeOnArrival } from './moves.service.ts';
 import { bumpOccurrence, claimCommand, sessionDevice, writeArrival } from './queue-store.ts';
+import { buildTicket, mintTicket } from './tickets.ts';
 import { walkInPlace } from './walk-in-place.ts';
 
 const isLive = (o: DayOccurrence, now: Date) => o.start <= now && now < o.end;
@@ -54,6 +58,7 @@ export class WalkInsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TicketLinks) private readonly links: TicketLinks,
   ) {}
 
   options(who: Who, branchId: string): Promise<QueueWalkInOptions> {
@@ -222,8 +227,25 @@ export class WalkInsService {
         data: { ticketNumber: ticket, newChart: 'newPatient' in chart },
       });
       const answer = await answerOf(tx, who.scope.tenantId, manageReach, row, o, now);
-      return { ...answer, patient, ticket: null };
+      const printed = await this.#ticket(tx, who, row.id, row.branchId, o, zone, answer, now);
+      return { ...answer, patient, ticket: printed };
     });
+  }
+
+  /** The walk-in's ticket (A-05-07): its token recorded once, the ticket as the card shows it. */
+  async #ticket(
+    tx: Tx,
+    who: Who,
+    appointmentId: string,
+    branchId: string,
+    o: DayOccurrence,
+    zone: string,
+    answer: QueueMoveResult,
+    now: Date,
+  ): Promise<Ticket> {
+    const tenantId = who.scope.tenantId;
+    const token = await mintTicket(tx, this.links, tenantId, appointmentId, o, zone, now);
+    return buildTicket(tx, this.links, { tenantId, branchId, token, ...answer, now, copy: false });
   }
 
   /** The walk-in a command id made before, as the member reads it now. */
@@ -235,9 +257,11 @@ export class WalkInsService {
     const reach = await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
     const zone = await branchZone(tx, row.branchId);
     const o = await occurrenceOfRow(tx, who.scope.tenantId, row, zone);
-    const answer = await answerOf(tx, who.scope.tenantId, reach, row, o, this.clock.now());
+    const now = this.clock.now();
+    const answer = await answerOf(tx, who.scope.tenantId, reach, row, o, now);
     const { id: patientId, fileNumber } = answer.entry.patient;
-    return { ...answer, patient: { id: patientId, fileNumber }, ticket: null };
+    const ticket = await this.#ticket(tx, who, row.id, row.branchId, o, zone, answer, now);
+    return { ...answer, patient: { id: patientId, fileNumber }, ticket };
   }
 
   /** The branch's doctors the member reaches (a doctor their own). */

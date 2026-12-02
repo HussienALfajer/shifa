@@ -173,6 +173,10 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/queue/entries/${(await appointmentFor(ctx)).id}/move`,
     body: { ...queueCommand(), expectVersion: 0, to: 'up' },
   }),
+  // A-05-07: a reprint of the booked appointment's ticket (not waiting)
+  'GET /queue/entries/:appointmentId/ticket': async (ctx) => ({
+    url: `/queue/entries/${(await appointmentFor(ctx)).id}/ticket`,
+  }),
   'GET /queue/walk-in-options': async (ctx) => ({
     url: `/queue/walk-in-options?branchId=${(await readDoctor(ctx)).branchId}`,
   }),

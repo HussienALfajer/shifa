@@ -4,7 +4,11 @@
 // what keeps them off clinic data: any drift (a new default privilege, a stray GRANT) fails here.
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { COUNT_FUNCTIONS, RELAY_FUNCTIONS } from '../src/schema/classification.ts';
+import {
+  COUNT_FUNCTIONS,
+  RELAY_FUNCTIONS,
+  TICKET_FUNCTIONS,
+} from '../src/schema/classification.ts';
 import { ownerDb } from '../test-harness/index.ts';
 
 type Priv = 'SELECT' | 'INSERT' | 'UPDATE' | 'DELETE' | 'TRUNCATE' | 'REFERENCES' | 'TRIGGER';
@@ -97,6 +101,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     realtime_outbox: ['SELECT', 'INSERT'],
     // A-05-06: a branch's screens, revoked (never deleted)
     queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-05-07: tickets' token hashes, minted once and deleted two days after their day
+    queue_ticket_token: ['SELECT', 'INSERT', 'DELETE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {
@@ -449,7 +455,11 @@ describe('application role privileges', () => {
        where n.nspname = 'public' and p.prosecdef
        order by 1`);
     expect(rows.map((r) => r.fn).sort()).toEqual(
-      [...Object.keys(COUNT_FUNCTIONS), ...Object.keys(RELAY_FUNCTIONS)].sort(),
+      [
+        ...Object.keys(COUNT_FUNCTIONS),
+        ...Object.keys(RELAY_FUNCTIONS),
+        ...Object.keys(TICKET_FUNCTIONS),
+      ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {
       expect(row.roles, row.fn).toEqual(['shifa_platform']);

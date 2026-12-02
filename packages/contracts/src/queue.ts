@@ -13,8 +13,10 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { QueueCard, QueueDoctor, QueueEntry, QueueOccurrenceInfo } from './queue-card.ts';
+import { Ticket } from './queue-tickets.ts';
 
 export * from './queue-card.ts';
+export * from './queue-tickets.ts';
 
 const Stamp = z.iso.datetime();
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -143,11 +145,17 @@ export const QueueCommandRequest = z
   .meta({ id: 'QueueCommandRequest' });
 export type QueueCommandRequest = z.infer<typeof QueueCommandRequest>;
 
-/** The entry after the move and its card redrawn (A-05-07 adds the ticket). */
+/** The entry after the move and its card redrawn. */
 export const QueueMoveResult = z
   .object({ entry: QueueEntry, card: QueueCard })
   .meta({ id: 'QueueMoveResult' });
 export type QueueMoveResult = z.infer<typeof QueueMoveResult>;
+
+/** An arrival's answer: the move's, with the ticket to print (A-05-07, criterion 14). */
+export const QueueArriveResult = QueueMoveResult.extend({ ticket: Ticket }).meta({
+  id: 'QueueArriveResult',
+});
+export type QueueArriveResult = z.infer<typeof QueueArriveResult>;
 
 export const QueueAppointmentParams = z
   .object({ id: z.uuid() })
@@ -216,7 +224,7 @@ export const queueArrive = defineContract({
   // 409 `invalid_transition` (with `status`), `not_today`, `outside_arrival_window`,
   // `command_id_taken`; 403 `device_mismatch`.
   request: { params: QueueAppointmentParams, body: QueueCommandRequest },
-  responses: { 200: QueueMoveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: { 200: QueueArriveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const queueNoShow = defineContract({

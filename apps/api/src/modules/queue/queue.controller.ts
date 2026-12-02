@@ -7,6 +7,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import {
   type DeviceRef,
   devicesRegister,
+  type QueueArriveResult,
   type QueueList,
   type QueueMoveResult,
   type QueueSearchResult,
@@ -104,7 +105,7 @@ export class QueueMovesController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<QueueMoveResult> {
+  ): Promise<QueueArriveResult> {
     const who = { scope, permissions: this.permissions, principal };
     return this.moves.arrive(who, params.id, body, request.requestId);
   }

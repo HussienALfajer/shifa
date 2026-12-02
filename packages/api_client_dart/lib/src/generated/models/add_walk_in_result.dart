@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'queue_card.dart';
 import 'queue_entry.dart';
+import 'ticket.dart';
 import 'walk_in_patient_ref.dart';
 
 part 'add_walk_in_result.g.dart';
@@ -25,7 +26,7 @@ class AddWalkInResult {
   final QueueCard card;
   final QueueEntry entry;
   final WalkInPatientRef patient;
-  final dynamic ticket;
+  final Ticket ticket;
 
   Map<String, Object?> toJson() => _$AddWalkInResultToJson(this);
 }
