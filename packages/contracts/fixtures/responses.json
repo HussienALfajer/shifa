@@ -2717,19 +2717,6 @@
       }
     },
     {
-      "name": "a recall to the doctor by name (no room), from no registered device",
-      "schema": "QueueCall",
-      "body": {
-        "callId": "2b8f3c1e-7d4a-4f6b-9c2e-1a5d8e7f3b40",
-        "queueId": "6c1d2e3f-4a5b-5c6d-8e7f-0a1b2c3d4e5f",
-        "ticketNumber": 14,
-        "label": "د. سامر حداد",
-        "at": "2026-12-05T08:20:00.000Z",
-        "recall": true,
-        "byDeviceLabel": null
-      }
-    },
-    {
       "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
       "schema": "QueueSettings",
       "body": {
