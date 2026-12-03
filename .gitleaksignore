@@ -62,3 +62,7 @@ cc87a4a71ddf3ab3df8482d8267c47d6e0e72e8e:docs/slices/A-04-02-zone-rooms-types.md
 # payload {"sub":"test"}, signature the base64 of "signature"); replaced by a plain synthetic
 # string in the next commit.
 3ab2c752b5f4569410d65c35438b9b7ae18c2d46:packages/contracts/fixtures/responses.json:jwt:2723
+
+# A-05-12: synthetic public QR token in a test fixture (22 URL-safe characters, the contract's
+# format); no real ticket carries it.
+e5cf5626895ea32e6c426d6505abcb2734e151c1:packages/web-shell/test/a05t-support.tsx:generic-api-key:19
