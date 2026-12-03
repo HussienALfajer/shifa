@@ -1,6 +1,7 @@
 // The journeys' backend (slice A-01-06), run with plain Node by global-setup.ts (Playwright's own
 // loader does not run the API's start script): the @shifa/db harness container (PostgreSQL 18,
-// roles, migrations) under a DB test slot, the built API through api-process.ts, and `vite
+// roles, migrations) under a DB test slot, Centrifugo (A-05-11), the built API through
+// api-process.ts, and `vite
 // preview` of both built apps with /api proxied to that API. When everything answers it writes
 // one READY line (URLs and seed, to the parent's pipe only) and runs until its stdin closes; then,
 // or when a step of the start fails, it stops all of it.
@@ -16,6 +17,7 @@ import {
   startApi,
   waitReady,
 } from '../../apps/api/scripts/api-process.ts';
+import { startCentrifugo } from '../../apps/api/test/realtime/centrifugo.ts';
 import { READY_PREFIX, type RunUrls, type Seeded } from '../support/run.ts';
 import { seed } from './seed.ts';
 
@@ -59,7 +61,18 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
     BETTER_AUTH_SECRET: randomBytes(36).toString('base64'),
     AUTH_HMAC_KEY: randomBytes(36).toString('base64'),
   });
-  const app = startApi(harness.url('app'), apiPort, { CLINIC_WEB_URL: clinic });
+  // Centrifugo (A-05-05) for the live board journeys (A-05-11): the API tests' container (fresh
+  // secrets, memory engine); the previews forward the WebSocket to it on the app's own origin.
+  const realtime = await startCentrifugo([clinic, admin]);
+  stops.push(() => realtime.container.stop());
+  process.env['SHIFA_REALTIME_URL'] = realtime.apiUrl;
+  const app = startApi(harness.url('app'), apiPort, {
+    CLINIC_WEB_URL: clinic,
+    REALTIME_API_URL: realtime.apiUrl,
+    REALTIME_API_KEY: realtime.apiKey,
+    REALTIME_TOKEN_SECRET: realtime.tokenSecret,
+    REALTIME_WS_PATH: '/connection/websocket',
+  });
   stops.push(async () => {
     app.child.kill('SIGTERM');
     await Promise.race([app.exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
