@@ -131,6 +131,21 @@ export async function typeRefs(
   return new Map(rows.map((r) => [r.id, r]));
 }
 
+/** The clinic's active types, by name (A-05-08: what a reception device books walk-ins with). */
+export async function activeTypes(
+  tx: Tx,
+): Promise<{ id: string; name: string; durationMinutes: number }[]> {
+  return tx
+    .select({
+      id: appointmentType.id,
+      name: appointmentType.name,
+      durationMinutes: appointmentType.durationMinutes,
+    })
+    .from(appointmentType)
+    .where(isNull(appointmentType.archivedAt))
+    .orderBy(asc(appointmentType.name), asc(appointmentType.id));
+}
+
 /** Rooms by id as an appointment names them (archived ones too). */
 export async function roomRefs(
   tx: Tx,

@@ -358,3 +358,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Font licence record outside packages/ui** (build): `@fontsource/vazirmatn` 5.3.0 (OFL-1.1) is a web-shell dependency; `dependency-licences.json` exists only in `packages/ui`. Give web-shell its own record (and its test) or move the print page's font loading into `@shifa/ui`.
 - **Ticket golden images** (build): the planned golden images of both widths and a print-to-PDF run were not added; the print path is covered by happy-dom tests and the owner's real-printer run (OD-39, `docs/process/ticket-printing.md`).
 - **A TV with no first read** (A-05-12 review N7): when the very first `GET /screen/state` fails (no network at boot), `/tv` stays a blank dark frame until a read succeeds; show «غير متصل» and the polling dot there too.
+
+## From A-05-08 (change counter and offline pull)
+- **Doctors, rooms, types and settings as changes**: today they reach a device only through a fresh snapshot (at start and on 410). Add change rows for them if reception must see a new room or type without a restart.
+- **A card's next shift** (review 4): the shown card switches occurrence (morning to evening) with no change row and the evening card is not in the store; A-05-13 takes a fresh snapshot at a card's `occurrence.end`, or a later slice adds the switch as a change.
+- **Reach shrinking** (security review N3): a chart leaving a member's reach (treating doctors, «مرضاي فقط», roles) writes no change; the device keeps it until its next snapshot. Put a digest of the reach in the cursor and answer 410 when it changes.
+- **Snapshot is a GET with an audit row** (security review N6): a cross-site link could add a `queue.offline_snapshot` row in a receptionist's name (the response is unreadable). Require `Sec-Fetch-Site: same-origin`/`none`, as for reprint.
+- **Owner data migrations and the change triggers** (review 8, security review N7): the deferred triggers need the tenant context at COMMIT; an owner migration touching `appointment`, `patient` or `queue_*` must disable user triggers (and then has no change rows: devices resnapshot) — add a line to `packages/db/CLAUDE.md` and `/db-migration`.
+- **Unkeyed hashes in backups** (security review N7): pgBackRest backups and WAL keep the retired unkeyed `create_hash` values until retention expires; note it in `docs/process/backup-restore.md`.
+- **Chart deletes clinic-wide**: an archived or merged chart's id goes to every device whose member may see it, not only devices whose today held it.

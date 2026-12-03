@@ -181,6 +181,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notWaiting: 'not_waiting',
   ErrorCode.expired: 'expired',
   ErrorCode.notSynced: 'not_synced',
+  ErrorCode.cursorTooOld: 'cursor_too_old',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

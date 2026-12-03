@@ -88,12 +88,14 @@ export async function registerChart(
   input: CreatePatientRequest,
   now: Date,
   requestId: string,
+  /** The chart replay hash's key (identity's ChartHashKey; A-05-08). */
+  hashKey: Buffer,
 ): Promise<Registered> {
   const contactPhone = phoneAt(input.contactPhone, 'body.contactPhone');
   const secondPhone = optionalPhone(input.secondPhone, 'body.secondPhone') ?? null;
   const birth = birthOf(input, damascusToday({ now: () => now }));
   if (!birth) throw new RequestValidationError([{ path: 'body.birthDate', code: 'custom' }]);
-  const hash = requestHash(input);
+  const hash = requestHash(hashKey, input);
   const reader = await readerIn(tx, scope, access, now);
   // Any chart with this id, seen or not: the id is taken either way.
   const existing = await findChart(tx, input.id, SEES_ALL);
@@ -191,10 +193,11 @@ export async function walkInChart(
   chart: { patientId: string } | { newPatient: CreatePatientRequest },
   now: Date,
   requestId: string,
+  hashKey: Buffer,
 ): Promise<RegisteredRef> {
   let id: string;
   if ('newPatient' in chart) {
-    const done = await registerChart(tx, scope, access, chart.newPatient, now, requestId);
+    const done = await registerChart(tx, scope, access, chart.newPatient, now, requestId, hashKey);
     if (done.created) return { id: done.row.id, fileNumber: done.row.fileNumber };
     // The same registration made before: the chart as it is now (security review N2).
     id = done.row.id;

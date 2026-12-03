@@ -20,9 +20,10 @@ import { A04_SCHEDULE_SAMPLES, type DoctorSchedule } from './route-matrix.schedu
 export type Caller = 'anonymous' | Role;
 /**
  * 409: access passed and the request reached its own rule (A-05-02: a booking not of today).
+ * 410: access passed and the request reached its own rule (A-05-08: a cursor the server never gave).
  * 503: access passed and the service is not configured here (A-05-05: no Centrifugo).
  */
-export type Expected = 200 | 401 | 403 | 404 | 409 | 500 | 503;
+export type Expected = 200 | 401 | 403 | 404 | 409 | 410 | 500 | 503;
 export type MatrixRow = Readonly<Record<Caller, Expected>>;
 export type Matrix = Readonly<Record<string, MatrixRow>>;
 

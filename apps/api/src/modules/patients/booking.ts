@@ -6,7 +6,7 @@
 // transaction (RLS).
 import { patientDisplayName } from '@shifa/contracts';
 import { patient, patientTreatingDoctor, type Tx } from '@shifa/db';
-import { inArray } from 'drizzle-orm';
+import { and, inArray, ne } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { audit } from './chart-input.ts';
 import { findChart } from './charts.ts';
@@ -85,10 +85,14 @@ export async function bookedCharts(
   return new Map(rows.map((r) => [r.id, bookedOf(r)]));
 }
 
-/** A chart as today's queue names it (A-05-02): the age line and the phone the search matches. */
+/**
+ * A chart as today's queue names it (A-05-02): the age line and the phone the search matches; the
+ * sex for the offline store (A-05-08).
+ */
 export interface QueueChart extends BookedChart {
   birthDate: string;
   contactPhone: string;
+  sex: (typeof patient.$inferSelect)['sex'];
 }
 
 /**
@@ -107,9 +111,19 @@ export async function queueCharts(
   return new Map(
     rows.map((r) => [
       r.id,
-      { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone },
+      { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone, sex: r.sex },
     ]),
   );
+}
+
+/** Which of the charts `ids` are archived or merged (A-05-08: an offline device drops them). */
+export async function inactiveCharts(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await tx
+    .select({ id: patient.id })
+    .from(patient)
+    .where(and(inArray(patient.id, [...new Set(ids)]), ne(patient.state, 'active')));
+  return new Set(rows.map((r) => r.id));
 }
 
 /**

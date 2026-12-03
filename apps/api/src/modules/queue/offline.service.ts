@@ -1,0 +1,313 @@
+// Offline reception's pull (spec A-05 criterion 21; slice A-05-08; contract rows "Keep today on
+// the device" and "Changes since"). `queue.offline` in the branch (403 `forbidden`, or
+// `branch_not_held` when held in another branch only; a branch the clinic does not hold 404), never
+// in a support session. Both first apply the automatic no-show (its writes are then in the answer).
+// * The snapshot prunes changes older than 36 h in its own transaction, then reads the counter's
+//   value first: every change up to it is visible to the reads that follow, and a change after it
+//   is answered again by the next changes (an upsert of the state then). One audit row
+//   `queue.offline_snapshot` (the branch, how many appointments and charts).
+// * The changes after a cursor: 410 `cursor_too_old` for a cursor of another day or branch, below
+//   the pruned number or above the counter; else the changed rows up to the counter, turned into
+//   what a fresh snapshot shows of each entity they touch: a doctor's card and counters (an
+//   appointment, its occurrence, its room or its chart's no-show count changed), an appointment,
+//   a chart of today's (an appointment moving out of today also deletes its chart when no other
+//   appointment of today holds it). An entity gone from today, or out of the member's reach, is
+//   `delete`. Each entity once, in the order its first change was committed.
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type {
+  OfflineChange,
+  OfflineChanges,
+  OfflineDoctorSetting,
+  OfflineSnapshot,
+  QueueTicketLabel,
+  QueueTicketWidth,
+} from '@shifa/contracts';
+import { appointment, auditEvent, queueSetting, type Tx } from '@shifa/db';
+import { inArray } from 'drizzle-orm';
+import { TenantDb } from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { occurrencesById, ruleAt } from '../appointments/index.ts';
+import { inactiveCharts } from '../patients/index.ts';
+import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
+import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
+import { type Reach, viewReach, type Who } from './access.ts';
+import { branchZone } from './day.ts';
+import { QueueMovesService } from './moves.service.ts';
+import { type OfflineDay, offlineDay } from './offline-day.ts';
+import {
+  type ChangeRow,
+  changesAfter,
+  counterOf,
+  cursorTooOld,
+  formatCursor,
+  parseCursor,
+  pruneChanges,
+} from './offline-store.ts';
+import { sessionDevice } from './queue-store.ts';
+
+/** The member's offline reach in `branchId`: 403 without `queue.offline` there. */
+async function offlineReach(tx: Tx, who: Who, branchId: string): Promise<Reach> {
+  const { here, elsewhere } = who.permissions.rolesGranting(
+    who.principal,
+    'queue.offline',
+    branchId,
+  );
+  if (here.length === 0) throw new ApiError(403, elsewhere ? 'branch_not_held' : 'forbidden');
+  await branchZone(tx, branchId);
+  return viewReach(tx, who, branchId);
+}
+
+/** Each doctor's walk-in rule in force now and default room (A-05-03). */
+async function doctorSettings(
+  tx: Tx,
+  branchId: string,
+  memberIds: readonly string[],
+  now: Date,
+): Promise<OfflineDoctorSetting[]> {
+  const rows = memberIds.length
+    ? await tx
+        .select()
+        .from(queueSetting)
+        .where(inArray(queueSetting.memberId, [...memberIds]))
+    : [];
+  return memberIds.map((memberId) => {
+    const own = rows.filter((r) => r.memberId === memberId && r.branchId === branchId);
+    const rule = ruleAt(
+      own.map((r) => ({ walkInRule: r.walkInRule, n: r.walkInN, appliesFrom: r.appliesFrom })),
+      now,
+    );
+    const room = [...own].sort((a, b) => b.setAt.getTime() - a.setAt.getTime())[0];
+    return {
+      memberId,
+      walkInRule: rule.rule,
+      n: rule.n,
+      defaultRoomId: room?.defaultRoomId ?? null,
+    };
+  });
+}
+
+@Injectable()
+export class OfflineService {
+  constructor(
+    @Inject(TenantDb) private readonly tenants: TenantDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(QueueMovesService) private readonly moves: QueueMovesService,
+  ) {}
+
+  async snapshot(who: Who, branchId: string, requestId: string): Promise<OfflineSnapshot> {
+    await this.tenants.run(who.scope, (tx) => offlineReach(tx, who, branchId));
+    await this.#sweep(who, branchId, requestId);
+    await this.tenants.run(who.scope, (tx) => pruneChanges(tx, this.clock.now()));
+    return this.tenants.run(who.scope, async (tx) => {
+      const counter = await counterOf(tx);
+      const reach = await offlineReach(tx, who, branchId);
+      const now = this.clock.now();
+      const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
+      const { day } = built;
+      const tickets = await branchValues(tx, who.scope.tenantId, branchId, [
+        QUEUE_TICKET_WIDTH_KEY,
+        QUEUE_TICKET_LABEL_KEY,
+      ]);
+      const device = await sessionDevice(tx, who.principal.sessionId);
+      await tx.insert(auditEvent).values({
+        tenantId: who.scope.tenantId,
+        actorId: who.scope.userId,
+        targetId: branchId,
+        event: 'queue.offline_snapshot',
+        requestId,
+        data: {
+          appointments: built.appointments.length,
+          patients: built.patients.length,
+          deviceId: device?.id ?? null,
+        },
+      });
+      return {
+        cursor: formatCursor({ date: day.today, branchId, seq: counter.value }),
+        timeZone: day.zone,
+        date: day.today,
+        now: now.toISOString(),
+        deviceId: device?.id ?? null,
+        cards: built.cards,
+        appointments: built.appointments,
+        patients: built.patients,
+        doctors: day.doctors,
+        rooms: (await activeRooms(tx, branchId)).map((r) => ({ id: r.id, name: r.name })),
+        types: await activeTypes(tx),
+        settings: {
+          branch: {
+            ticketWidth: tickets.values.get(QUEUE_TICKET_WIDTH_KEY) as QueueTicketWidth,
+            ticketLabel: tickets.values.get(QUEUE_TICKET_LABEL_KEY) as QueueTicketLabel,
+          },
+          doctors: await doctorSettings(
+            tx,
+            branchId,
+            day.doctors.map((d) => d.memberId),
+            now,
+          ),
+        },
+        counters: built.counters,
+      };
+    });
+  }
+
+  async changes(
+    who: Who,
+    branchId: string,
+    since: string,
+    requestId: string,
+  ): Promise<OfflineChanges> {
+    await this.tenants.run(who.scope, (tx) => offlineReach(tx, who, branchId));
+    const cursor = parseCursor(since);
+    await this.#sweep(who, branchId, requestId);
+    await this.tenants.run(who.scope, (tx) => pruneChanges(tx, this.clock.now()));
+    return this.tenants.run(who.scope, async (tx) => {
+      const counter = await counterOf(tx);
+      const reach = await offlineReach(tx, who, branchId);
+      const now = this.clock.now();
+      const today = todayIn(await branchZone(tx, branchId), { now: () => now });
+      if (
+        cursor.date !== today ||
+        cursor.branchId !== branchId ||
+        cursor.seq < counter.prunedThrough ||
+        cursor.seq > counter.value
+      ) {
+        throw cursorTooOld();
+      }
+      const read = await changesAfter(tx, branchId, today, cursor.seq, counter.value);
+      const next = formatCursor({ date: today, branchId, seq: read.last });
+      if (read.rows.length === 0) {
+        return { cursor: next, now: now.toISOString(), changes: [], more: read.more };
+      }
+      const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
+      const changes = await changeSet(tx, read.rows, built, reach);
+      // Charts sent to a device are audited as the snapshot is (counts only, never a name).
+      const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
+      if (charts > 0) {
+        const device = await sessionDevice(tx, who.principal.sessionId);
+        await tx.insert(auditEvent).values({
+          tenantId: who.scope.tenantId,
+          actorId: who.scope.userId,
+          targetId: branchId,
+          event: 'queue.offline_changes',
+          requestId,
+          data: { patients: charts, deviceId: device?.id ?? null },
+        });
+      }
+      return { cursor: next, now: now.toISOString(), changes, more: read.more };
+    });
+  }
+
+  async #sweep(who: Who, branchId: string, requestId: string): Promise<void> {
+    try {
+      await this.moves.sweep(who, branchId, requestId);
+    } catch (err) {
+      if (err instanceof NotFoundException) return;
+      throw err;
+    }
+  }
+}
+
+/** The entities the rows touch, each once by its first change, as a fresh snapshot shows them. */
+async function changeSet(
+  tx: Tx,
+  rows: readonly ChangeRow[],
+  built: OfflineDay,
+  reach: Reach,
+): Promise<OfflineChange[]> {
+  const appointments = new Map(built.appointments.map((a) => [a.id, a]));
+  const patients = new Map(built.patients.map((p) => [p.id, p]));
+  const byPatient = new Map<string, string[]>();
+  for (const a of built.appointments) {
+    byPatient.set(a.patientId, [...(byPatient.get(a.patientId) ?? []), a.memberId]);
+  }
+  // Rows of the touched appointments and occurrences, any day: the doctor and chart they held.
+  const touched = (entity: ChangeRow['entity']) => [
+    ...new Set(rows.filter((r) => r.entity === entity).map((r) => r.entityId)),
+  ];
+  const stored = new Map(
+    (touched('appointment').length
+      ? await tx
+          .select({
+            id: appointment.id,
+            memberId: appointment.memberId,
+            patientId: appointment.patientId,
+          })
+          .from(appointment)
+          .where(inArray(appointment.id, touched('appointment')))
+      : []
+    ).map((r) => [r.id, r]),
+  );
+  const occurrences = await occurrencesById(tx, touched('queue'));
+  // A chart archived or merged away leaves the device (a fresh snapshot no longer holds it).
+  const gone = await inactiveCharts(
+    tx,
+    touched('patient').filter((id) => !patients.has(id)),
+  );
+
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const add = (kind: 'doctor' | 'appointment' | 'patient', id: string) => {
+    const key = `${kind}:${id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    order.push(key);
+  };
+  const doctorsOfPatient = (patientId: string) => {
+    for (const memberId of byPatient.get(patientId) ?? []) add('doctor', memberId);
+  };
+  const removable = new Set<string>();
+  for (const row of rows) {
+    if (row.entity === 'appointment') {
+      const was = stored.get(row.entityId);
+      add('appointment', row.entityId);
+      if (was) {
+        add('doctor', was.memberId);
+        add('patient', was.patientId);
+        removable.add(was.patientId);
+        doctorsOfPatient(was.patientId);
+      }
+    } else if (row.entity === 'queue') {
+      const o = occurrences.get(row.entityId);
+      if (o) add('doctor', o.memberId);
+    } else if (row.entity === 'doctor_day') {
+      add('doctor', row.entityId);
+    } else if (patients.has(row.entityId)) {
+      add('patient', row.entityId);
+      doctorsOfPatient(row.entityId);
+    } else if (gone.has(row.entityId)) {
+      add('patient', row.entityId);
+      removable.add(row.entityId);
+    }
+  }
+
+  // Deletes name only what the member could have held: their own card when they reach their own
+  // queue, charts they may see (a hidden chart's id is never sent, not even as a delete).
+  const seeable = reach.visible ? await reach.visible([...removable]) : removable;
+  const out: OfflineChange[] = [];
+  for (const key of order) {
+    const [kind = '', id = ''] = key.split(':');
+    if (kind === 'doctor' && reach.reach === 'own' && id !== reach.me) continue;
+    if (kind === 'doctor') {
+      const card = built.cards.find((c) => c.doctor.memberId === id) ?? null;
+      const counters = built.counters.filter((c) => c.memberId === id);
+      out.push(
+        card || counters.length > 0
+          ? { entity: 'doctor', id, op: 'upsert', data: { card, counters } }
+          : { entity: 'doctor', id, op: 'delete', data: null },
+      );
+    } else if (kind === 'appointment') {
+      const data = appointments.get(id);
+      out.push(
+        data
+          ? { entity: 'appointment', id, op: 'upsert', data }
+          : { entity: 'appointment', id, op: 'delete', data: null },
+      );
+    } else {
+      const data = patients.get(id);
+      if (data) out.push({ entity: 'patient', id, op: 'upsert', data });
+      else if (seeable.has(id)) out.push({ entity: 'patient', id, op: 'delete', data: null });
+    }
+  }
+  return out;
+}

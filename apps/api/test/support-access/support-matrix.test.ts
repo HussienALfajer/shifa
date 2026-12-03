@@ -54,6 +54,10 @@ const NOT_IN_SUPPORT = new Set([
   'GET /clinic/subscription',
   'GET /clinic/support-grants',
   'GET /queue/entries/:appointmentId/ticket',
+  // A-05-08: offline reception's pull (`queue.offline` has no support session; it writes an audit
+  // row and downloads charts with their phones)
+  'GET /offline/snapshot',
+  'GET /offline/changes',
 ]);
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */

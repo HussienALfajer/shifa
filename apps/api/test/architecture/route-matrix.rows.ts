@@ -178,6 +178,10 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 409,
     doctor: 404,
   },
+  // A-05-08: offline reception's pull (queue.offline: the owner, receptionist and assistant); a
+  // cursor the server never gave answers 410 once access passed.
+  'GET /offline/snapshot': { ...ownerOnly, receptionist: 200, assistant: 200 },
+  'GET /offline/changes': { ...ownerOnly, owner: 410, receptionist: 410, assistant: 410 },
   // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
   // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
   'GET /queue/walk-in-options': patientManagers,

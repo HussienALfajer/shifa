@@ -7,6 +7,7 @@ import { CLOCK, type Clock, systemClock } from '../../platform/clock.ts';
 import { AccountService } from './account.service.ts';
 import { BetterAuthAdapter } from './better-auth.adapter.ts';
 import { createShifaAuth } from './better-auth.ts';
+import { ChartHashKey } from './chart-hash-key.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { InvitationsController } from './invitations.controller.ts';
@@ -103,6 +104,8 @@ export class IdentityModule implements OnApplicationShutdown {
         ScreenDevices,
         // A-05-07: tickets' link key and origin
         TicketLinks,
+        // A-05-08: the chart replay hash's key
+        ChartHashKey,
       ],
       exports: [
         BetterAuthAdapter,
@@ -111,6 +114,7 @@ export class IdentityModule implements OnApplicationShutdown {
         SupportDirectory,
         ScreenDevices,
         TicketLinks,
+        ChartHashKey,
         CLOCK,
       ],
     };

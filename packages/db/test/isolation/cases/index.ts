@@ -13,6 +13,7 @@ import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
 import { membershipCase } from './membership.ts';
+import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { organizationCase } from './organization.ts';
 import { patientFieldValueCase } from './patient-field-values.ts';
 import { patientFieldCase, patientFieldOptionCase } from './patient-fields.ts';
@@ -97,4 +98,6 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   realtimeOutboxCase,
   queueScreenCase,
   queueTicketTokenCase,
+  offlineCounterCase,
+  offlineChangeCase,
 ];

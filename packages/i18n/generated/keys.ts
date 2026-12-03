@@ -1516,6 +1516,7 @@ export type ErrorsKey =
   | 'code_locked'
   | 'command_id_taken'
   | 'conflict'
+  | 'cursor_too_old'
   | 'device_mismatch'
   | 'doctor_not_member'
   | 'exception_overlap'

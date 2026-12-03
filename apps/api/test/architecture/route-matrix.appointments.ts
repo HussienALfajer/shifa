@@ -177,6 +177,14 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /queue/entries/:appointmentId/ticket': async (ctx) => ({
     url: `/queue/entries/${(await appointmentFor(ctx)).id}/ticket`,
   }),
+  // A-05-08: the booking branch's offline snapshot; changes since a cursor the server never gave
+  // (410 `cursor_too_old` once access passed)
+  'GET /offline/snapshot': async (ctx) => ({
+    url: `/offline/snapshot?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'GET /offline/changes': async (ctx) => ({
+    url: `/offline/changes?branchId=${(await readDoctor(ctx)).branchId}&since=never-given`,
+  }),
   'GET /queue/walk-in-options': async (ctx) => ({
     url: `/queue/walk-in-options?branchId=${(await readDoctor(ctx)).branchId}`,
   }),
