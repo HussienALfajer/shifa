@@ -46,6 +46,7 @@ type Place =
   | 'patients'
   | 'appointments'
   | 'needsMoving'
+  | 'queue'
   | 'account'
   | 'settings'
   | 'team'
@@ -63,6 +64,7 @@ const ITEMS: {
     | '/patients'
     | '/appointments'
     | '/appointments/needs-moving'
+    | '/queue'
     | '/account'
     | '/settings'
     | '/team'
@@ -82,6 +84,8 @@ const ITEMS: {
     icon: 'warning',
     key: 'navNeedsMoving',
   },
+  // A-05-11: «الدور اليوم» with `queue.view`.
+  { place: 'queue', to: '/queue', icon: 'bell', key: 'navQueue' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   // A-04-08: «إعدادات المواعيد» for `schedules.manage`; a doctor's own «أوقات عملي» otherwise.
@@ -155,6 +159,7 @@ export function AppFrame({
     // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
     (place !== 'needsMoving' || manages) &&
     (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
+    (place !== 'queue' || session?.permissions.includes('queue.view') === true) &&
     // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
     (place !== 'scheduling' || schedules.manage || schedules.setup) &&
     (place !== 'myHours' || schedules.ownOnly);

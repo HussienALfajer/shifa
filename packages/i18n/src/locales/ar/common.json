@@ -1143,5 +1143,6 @@
   "placeUnknown": "لم يعد هذا المكان موجودًا. اختر غيره.",
   "placeClear": "مسح",
   "navNeedsMoving": "تحتاج نقلاً",
-  "navAppointments": "المواعيد"
+  "navAppointments": "المواعيد",
+  "navQueue": "الدور اليوم"
 }
