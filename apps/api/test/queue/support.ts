@@ -1,5 +1,5 @@
 // Helpers for the A-05-02 queue tests. The clock is the real time (the database's stamps follow
-// it), and the test branch takes a zone without daylight saving in which it is 05:xx now, so its
+// it), and the test branch takes a zone without daylight saving in which it is 06:xx now, so its
 // shifts of today (slots 09:00–13:00, a queue 17:00–21:00) can be booked first and then lived
 // through by moving the clock forward, in steps under the clinic's idle sign-out that keep every
 // session in use alive (the absolute limit is 12 h: a file stays within 10 h). Also the queue
@@ -67,9 +67,13 @@ const ZONES: Readonly<Record<number, string>> = {
 };
 
 const START = new Date();
-/** The offset (hours) at which START is 05:xx local. */
+/**
+ * The offset (hours) at which START is 06:xx local: the latest move (17:05, the evening queue)
+ * then stays under the sessions' 12-hour absolute limit whatever minute the run starts at (from
+ * 05:xx a run started in an hour's first five minutes lost every session at 17:05).
+ */
 const OFFSET = (() => {
-  const offset = 5 - START.getUTCHours();
+  const offset = 6 - START.getUTCHours();
   return offset < -11 ? offset + 24 : offset;
 })();
 /** The test branch's zone. */

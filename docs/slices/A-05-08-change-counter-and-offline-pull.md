@@ -45,6 +45,7 @@ Built: contracts, database, API, clients and fixtures; reviews run; PR open.
 9. **Follows what a write leaves** (review 1–3): a booking given to another doctor also notes the doctor it left (same commit); a no-show set or cleared, and an appointment moved to another chart, note the chart (any branch's devices update its no-show count); a chart archived or merged away is sent as a `delete`.
 10. **Audit**: the snapshot row also names the device; a changes answer that brings charts writes `queue.offline_changes` (the branch, how many charts, the device; never a name or phone) (security review N1, N4). Changes older than 36 h are pruned on both routes (N5). The cursor is read after the access check, so 410 means access passed (review 5).
 7. **One wire object for a change**: the Dart generator models no `oneOf`, so `OfflineChange` is one object whose `data` is any of the three shapes; a refinement ties `data` to `entity` and `op`, and TypeScript still sees the typed union.
+11. **Queue test clock** (CI on this PR): `apps/api/test/queue/support.ts` started the test day at 05:xx local, so a run started in an hour's first five minutes passed the sessions' 12-hour absolute limit at the 17:05 move (`session_expired`, `absolute`); it now starts at 06:xx (latest move 17:05, at most 11 h 05 min later).
 8. **Route matrix** gains `410` as an expected answer (access passed, the never-given cursor reached its own rule).
 
 ## Locked test changes
