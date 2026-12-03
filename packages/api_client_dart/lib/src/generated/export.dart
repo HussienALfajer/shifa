@@ -250,6 +250,8 @@ export 'models/platform_support_grants.dart';
 export 'models/preview_appointment.dart';
 export 'models/preview_appointment_patient.dart';
 export 'models/preview_appointment_type.dart';
+export 'models/public_queue_state.dart';
+export 'models/public_queue_status.dart';
 export 'models/queue_arrive_result.dart';
 export 'models/queue_branch_settings.dart';
 export 'models/queue_branch_settings_result.dart';

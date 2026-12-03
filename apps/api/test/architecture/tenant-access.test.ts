@@ -27,6 +27,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the guard records each support-session request in the clinic before any scope is bound',
     'realtime/realtime.module.ts':
       'the relay (A-05-05) works across clinics only through the realtime_outbox_* SECURITY DEFINER functions (ids and integers, never tenant rows)',
+    'queue/public-queue.service.ts':
+      'the public QR read (A-05-07) finds a ticket across clinics only through the queue_ticket_lookup SECURITY DEFINER function (lookupTicket), before any clinic is known',
   },
   withTenant: {
     'identity/support-sessions.ts':
@@ -49,6 +51,10 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   deviceScope: {
     'queue/screen-device.service.ts':
       'a waiting-room TV has no session: its clinic comes from a device token whose signature was checked first (A-05-06)',
+  },
+  ticketScope: {
+    'queue/public-queue.service.ts':
+      'the public QR read has no session: its clinic comes from a ticket token found by its hash (A-05-07)',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',

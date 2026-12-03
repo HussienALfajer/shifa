@@ -111,6 +111,7 @@ import '../models/patient_state_change_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
 import '../models/queue_branch_settings_result.dart';
 import '../models/queue_call_entry_request.dart';
@@ -807,6 +808,12 @@ abstract class CoreClient {
   @POST('/platform/support-grants/{id}/handoff')
   Future<SupportHandoff> platformSupportHandoff({
     @Path('id') required String id,
+  });
+
+  /// A ticket’s place in the queue, for the QR page: numbers only, no personal data
+  @GET('/public/queue/{token}')
+  Future<PublicQueueStatus> publicQueueStatus({
+    @Path('token') required String token,
   });
 
   /// Undo «التالي» within 8 seconds while nothing else changed

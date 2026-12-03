@@ -325,6 +325,16 @@ export const CLINIC_ROWS: Matrix = {
     accountant: 401,
     platform_admin: 401,
   },
+  // A-05-07: the QR page's read is public; a token no ticket has answers 404 to everyone.
+  'GET /public/queue/:token': {
+    anonymous: 404,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+    accountant: 404,
+    platform_admin: 404,
+  },
   'GET /screen/realtime-token': {
     anonymous: 401,
     owner: 401,

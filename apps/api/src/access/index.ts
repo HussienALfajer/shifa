@@ -48,6 +48,7 @@ export {
   linkScope,
   NO_PERSON,
   type RequestScope,
+  ticketScope,
 } from './scope.ts';
 export { SUPPORT_AUDIT, type SupportAuditPort, type SupportRequest } from './support.ts';
 export {

@@ -283,6 +283,11 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'GET /screen/state': () => ({ url: '/screen/state' }),
   'GET /screen/realtime-token': () => ({ url: '/screen/realtime-token' }),
+  // A-05-07: a well-formed token no ticket has, from a fresh address (20 misses per address).
+  'GET /public/queue/:token': () => ({
+    url: `/public/queue/${randomBytes(16).toString('base64url')}`,
+    remoteAddress: `203.0.113.${String(randomInt(1, 255))}`,
+  }),
   'PATCH /queue/settings/branch/:branchId': async (ctx) => ({
     url: `/queue/settings/branch/${(await readDoctor(ctx)).branchId}`,
     body: { ticketWidth: '58', ticketLabel: 'room', expectedUpdatedAt: null },

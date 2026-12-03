@@ -57,7 +57,15 @@ export function deviceScope(scope: { tenantId: string; branchId: string | null }
 }
 
 /**
- * True only for a scope the guard, linkScope() or deviceScope() issued (and nobody changed: it
+ * The third exception (A-05-07): the public QR read acts in the clinic of a ticket token found by
+ * its hash (queue_ticket_lookup). No branch and no person: the read writes nothing.
+ */
+export function ticketScope(scope: { tenantId: string }): RequestScope {
+  return issue({ tenantId: scope.tenantId, branchId: null, userId: NO_PERSON });
+}
+
+/**
+ * True only for a scope the guard, linkScope(), deviceScope() or ticketScope() issued (and nobody changed: it
  * is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {

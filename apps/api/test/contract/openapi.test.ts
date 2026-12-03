@@ -332,6 +332,7 @@ describe('OpenAPI document', () => {
       '/platform/flags/{key}',
       '/platform/support-grants/{id}/end',
       '/platform/support-grants/{id}/handoff',
+      '/public/queue/{token}',
       '/queue/calls/{callId}/undo',
       '/queue/entries/{appointmentId}/back-to-waiting',
       '/queue/entries/{appointmentId}/call',

@@ -7,12 +7,13 @@
 // number, `ahead` and expected time, the card's doctor and room), so it equals the board, and
 // the branch's `ticketLabel` and `ticketWidth`. The label: the doctor and the room, or the room
 // alone; the doctor's name when the doctor has no room today (criterion 44).
-import type {
-  QueueCard,
-  QueueEntry,
-  QueueTicketLabel,
-  QueueTicketWidth,
-  Ticket,
+import {
+  PROVISIONAL_TICKET_TOKEN,
+  type QueueCard,
+  type QueueEntry,
+  type QueueTicketLabel,
+  type QueueTicketWidth,
+  type Ticket,
 } from '@shifa/contracts';
 import { branch, queueTicketToken, type Tx, tenant } from '@shifa/db';
 import { and, eq, lt } from 'drizzle-orm';
@@ -105,6 +106,55 @@ export async function mintTicket(
     })
     .onConflictDoNothing({ target: queueTicketToken.id });
   return token;
+}
+
+/**
+ * Records a ticket printed offline (A-05-13), for the sync of A-05-09: its token (`p`, the
+ * branch's local date `YYYYMMDD`, 22 characters) as a `provisional` row of the appointment,
+ * expiring at the end of that day as the server's. A repeat for the same appointment is ON
+ * CONFLICT DO NOTHING; a token already held by another appointment or clinic throws
+ * (security review L2: a link seen in a waiting room is never taken over silently).
+ */
+export async function registerProvisionalToken(
+  tx: Tx,
+  input: {
+    tenantId: string;
+    appointmentId: string;
+    queueId: string;
+    /** The occurrence's local date (YYYY-MM-DD). */
+    date: string;
+    zone: string;
+    token: string;
+  },
+): Promise<void> {
+  const match = PROVISIONAL_TICKET_TOKEN.exec(input.token);
+  if (match?.[1] !== input.date.replaceAll('-', '')) {
+    throw new Error('not an offline ticket token of the occurrence’s day');
+  }
+  const hash = ticketTokenHash(input.token);
+  const id = ticketRowId(hash);
+  const added = await tx
+    .insert(queueTicketToken)
+    .values({
+      id,
+      tenantId: input.tenantId,
+      appointmentId: input.appointmentId,
+      queueId: input.queueId,
+      tokenHash: hash,
+      origin: 'provisional',
+      expiresAt: ticketExpiry(input.date, input.zone),
+    })
+    .onConflictDoNothing({ target: queueTicketToken.id })
+    .returning({ id: queueTicketToken.id });
+  if (added.length > 0) return;
+  // Held already: only this clinic's row of this appointment is a repeat (RLS hides another's).
+  const [held] = await tx
+    .select({ appointmentId: queueTicketToken.appointmentId })
+    .from(queueTicketToken)
+    .where(and(eq(queueTicketToken.id, id), eq(queueTicketToken.tenantId, input.tenantId)));
+  if (held?.appointmentId !== input.appointmentId) {
+    throw new Error('the offline ticket token is held by another ticket');
+  }
 }
 
 /** The ticket of `entry` as its card shows it now. */

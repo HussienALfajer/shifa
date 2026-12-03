@@ -1698,6 +1698,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/queue/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ticket’s place in the queue, for the QR page: numbers only, no personal data */
+        get: operations["publicQueueStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queue/calls/{callId}/undo": {
         parameters: {
             query?: never;
@@ -4378,6 +4395,22 @@ export interface components {
         };
         PreviewAppointmentType: {
             name: string;
+        };
+        /** @enum {string} */
+        PublicQueueState: "waiting" | "called" | "done" | "cancelled";
+        PublicQueueStatus: {
+            ahead: number | null;
+            branchName: string;
+            clinicName: string;
+            clinicPhone: string | null;
+            delayMinutes: number | null;
+            expectedAt: string | null;
+            label: string;
+            nowNumber: number | null;
+            provisionalOrigin: boolean;
+            refreshSeconds: number;
+            state: components["schemas"]["PublicQueueState"];
+            ticketNumber: number;
         };
         QueueArriveResult: {
             card: components["schemas"]["QueueCard"];
@@ -11667,6 +11700,64 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    publicQueueStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQueueStatus"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Response */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

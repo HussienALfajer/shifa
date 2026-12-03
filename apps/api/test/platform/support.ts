@@ -24,7 +24,7 @@ export const CLINIC_WEB_URL = 'https://clinic.shifa.invalid';
 /** Extra test controllers and catalogue keys (A-02-03: gated probes, test flags; A-02-04: settings). */
 export type PlatformAppOptions = Pick<
   Parameters<typeof buildTestApp>[0],
-  'controllers' | 'entitlements' | 'flags' | 'settings' | 'realtime'
+  'controllers' | 'entitlements' | 'flags' | 'settings' | 'realtime' | 'forwardLogs'
 >;
 
 export async function platformApp(

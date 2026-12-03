@@ -18,6 +18,8 @@ import { DevicesService } from './devices.service.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { QueueOrderController } from './order.controller.ts';
 import { QueueOrderService } from './order.service.ts';
+import { PublicQueueController } from './public-queue.controller.ts';
+import { PublicQueueService } from './public-queue.service.ts';
 import { DevicesController, QueueController, QueueMovesController } from './queue.controller.ts';
 import { QueueReadsService } from './reads.service.ts';
 import { ScreenDeviceService } from './screen-device.service.ts';
@@ -48,8 +50,9 @@ export class QueueModule {
         // A-05-06: «الشاشات» and the waiting-room TV
         QueueScreensController,
         ScreenDeviceController,
-        // A-05-07: a ticket's reprint
+        // A-05-07: a ticket's reprint and the public QR read
         QueueTicketsController,
+        PublicQueueController,
       ],
       providers: [
         QueueMovesService,
@@ -63,6 +66,7 @@ export class QueueModule {
         ScreensService,
         ScreenDeviceService,
         TicketsService,
+        PublicQueueService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],

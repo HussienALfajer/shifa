@@ -157,6 +157,8 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'POST /screen-devices/pairing-codes/poll',
   'GET /screen/state',
   'GET /screen/realtime-token',
+  // A-05-07: the ticket's token in the path.
+  'GET /public/queue/:token',
 ]);
 
 export type Sample = (ctx: SampleContext) => SampleRequest | Promise<SampleRequest>;

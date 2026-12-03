@@ -1,6 +1,6 @@
 # A-05-07 Tickets and the public QR status read
 
-Status: Planned (refined 2026-12-02) · Tier: T0 (a public route, tokens) · Branch: `feat/A-05-07-tickets-and-qr-page`
+Status: In review (built 2026-12-02/03) · Tier: T0 (a public route, tokens) · Branch: `claude/trusting-curie-di84ix` (the cloud session's branch; planned as `feat/A-05-07-tickets-and-qr-page`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 14 (data), 15 (reprint), 16, 40 and 46 (server side) · Requirements: SCH-28 · Decisions: OD-166, OD-168, OD-178, ADR-0032 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «حضر» (`ticket`), «مراجع بدون موعد» Add (`ticket`), Reprint a ticket, Public QR page «Your turn»
 
 After [A-05-06](A-05-06-waiting-room-screens.md) (branch ticket settings are A-05-03's). The printed page and the public page are drawn in A-05-01 and built in A-05-12. Refined (2026-12-02) against the code A-05-02 to A-05-06 built: one slice in **two parts, each ending at a green, committed checkpoint**, within the budget (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the token, the lookup function and the public route with care.
@@ -70,13 +70,30 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~2,700 + phone ~30 + offline tok
 - **A replayed arrival or walk-in returns the same ticket** (the token is derived, so the replay prints the same QR).
 - Rows more than two days past expiry are deleted when a new ticket is minted (no job needed).
 
+## Decisions made during the build (part 2)
+- **`PublicQueueStatus` stays an open object** in the contract (package rule: responses are open so clients accept later fields); the leak test parses every answer with `.strict()`, so no field beyond the contract's leaves the API.
+- **Two days past its day a token answers 404 by its expiry**, whether or not its row was deleted yet (deletion stays housekeeping on mint): the same single lookup decides 404 or 410.
+- **Format before the database**: anything that is not a 22-character token or the offline format is a miss and 404 with no query. An offline token dated later than any zone's today is 404, not 410.
+- **Past 20 misses an address's misses answer 429, its found tokens still read** (security review M1, replacing the first build's "misses block every read": 20 bad requests on a waiting room's Wi-Fi must not take every patient's page away; 128-bit tokens cannot be enumerated anyway). `not_synced` is no miss (the phone retries on its own).
+- **An offline token held by another ticket throws** in `registerProvisionalToken` (security review L2): a repeat for the same appointment is a no-op, another appointment's or clinic's row is never taken over silently.
+- **Reprint in another branch of the clinic answers 403 `branch_not_held`**, as every queue write (`assertManage`), not the plan's 404; the contract's comment says so (review 1).
+- **The public path parameter has no length limit in the contract**, so any string reaches the format check and answers 404 as a counted miss (review 2), not 400.
+- **`Retry-After`** comes from `ApiError.rateLimited(seconds)` through the global filter; the `noindex`/`no-referrer` headers are set in the `onSend` hook for every `/public/` answer, errors and unmatched paths too.
+- **A cancelled ticket** is left off the board, so the read takes its number from the appointment's queue row and answers `cancelled` with no place numbers.
+- The limiter keys are an HMAC of the network under a key made at start (`randomBytes`), never the address; the map holds at most 50,000 addresses per window kind.
+
 ## Locked test changes
 - `apps/api/test/queue/tickets.test.ts`: the expected link origin is the test world's `CLINIC_WEB_URL` (`test/platform/support.ts`), not the production default; the assertion is otherwise unchanged.
+- `apps/api/test/queue/public-queue.test.ts` and `public-queue-leak.test.ts`: setting an appointment to `cancelled` as the superuser also sets the cancel's reason, actor and time (the table's `appointment_cancel_check` refused the bare status); no assertion changed.
+- `apps/api/test/queue/public-queue-limit.test.ts` (security review M1, a confirmed finding): past 20 misses a valid token from the address answers 200, not 429 (the miss limit refuses misses only); the IPv6 /48 case asserts with misses accordingly; the 429 answer is also checked for `noindex` and `no-referrer` (review 3).
 
 ## Stopped at
-Part 1 done (2026-12-02): contracts, `queue_ticket_token` with its lookup function and role, the derived token, tickets in arrival and walk-in answers, reprint. `pnpm verify` green. Next: part 2, the public read.
+Part 1 done (2026-12-02): contracts, `queue_ticket_token` with its lookup function and role, the derived token, tickets in arrival and walk-in answers, reprint. Part 2 done (2026-12-03): `GET /public/queue/:token`, `ticketScope()`, the per-address limit, headers, `registerProvisionalToken()`; both reviews run and their findings fixed or in the backlog; `pnpm verify` green. Next: `pnpm verify:full`, then the PR.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` (fast, affected), part 1 (2026-12-02): format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, e2e all PASS. An earlier run failed one e2e axe check on the A-04 settings screen (`clinic-web-a04-settings.spec.ts:185`, colour contrast of a primary button); it passed in the three runs after, and this slice changes no UI.
+- `pnpm verify` (fast, affected), part 2 with the review fixes (2026-12-03): all nine steps PASS. The run before failed four A-05-03 walk-in tests with `session lost: 401` (the test clock against the sessions' absolute limit under load, as the date turned); they passed alone (13/13) and in the next full run.
+- Slice tests: `tickets.test.ts` 10/10, `ticket-token.test.ts` 7/7, `public-queue.test.ts`, `public-queue-leak.test.ts`, `public-queue-timing.test.ts`, `public-queue-limit.test.ts`, `ticket-redaction.test.ts` (telemetry project) all pass; route matrix, tenant-access, table-access, support matrix and OpenAPI tests pass.
+- Isolation suite and privileges (`packages/db`): 151/151, `queue_ticket_token` direct and pooled; `privileges-ticket.test.ts` pins `shifa_ticket` and `queue_ticket_lookup`.
+- Reviewer: no blocking findings; non-blocking 1 (403 in another branch), 2 (the path's length limit), 3 (test gaps), 4 (shared address), 5 (any-zone «أمس»): 1, 2 and the 429 headers fixed or recorded in the decisions; the rest in `docs/backlog.md` (From A-05-07).
+- Security reviewer: no high findings; M1 (misses blocked valid reads on a shared address) fixed; L1 (eviction scan) fixed; L2 (an offline token taken over across clinics) fixed in `registerProvisionalToken`, with its integrity in the backlog; L3 (reprint is a GET that writes), L4 (a board per public read) and the proxy access logs in the backlog.
