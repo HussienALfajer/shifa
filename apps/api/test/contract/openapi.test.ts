@@ -281,6 +281,8 @@ describe('OpenAPI document', () => {
       '/me/announcements/{id}/dismiss',
       '/me/clinics',
       '/me/switch',
+      '/offline/changes',
+      '/offline/snapshot',
       '/patients',
       '/patients/count',
       '/patients/doctors',

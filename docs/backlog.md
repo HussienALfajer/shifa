@@ -340,3 +340,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Each public read builds the branch's board** (security review L4): about ten queries per read. A 5–10 s cache keyed by `(tenantId, queueId)` would cap the load one valid token can cause; the reverse proxy's limit stands in front meanwhile.
 - **Leak test gaps** (review 3): the public leak test checks names and ids but not file numbers or phones as values (small file numbers collide with ticket numbers); a reprint of another day's waiting entry (404) and the 409-before-404 order on a past `done` entry have no test.
 - **«اليوم أو أمس» in any zone** (review 5): an offline token answers `not_synced` while its date is today or yesterday anywhere (UTC−12 to UTC+14), so in Damascus a two-day-old date can still read `not_synced` early in the morning. Tighten to the branch's zone once A-05-09 records the branch with the device.
+
+## From A-05-08 (change counter and offline pull)
+- **Doctors, rooms, types and settings as changes**: today they reach a device only through a fresh snapshot (at start and on 410). Add change rows for them if reception must see a new room or type without a restart.

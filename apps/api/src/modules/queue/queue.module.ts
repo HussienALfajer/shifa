@@ -16,6 +16,8 @@ import { QueueCallsService } from './calls.service.ts';
 import { QueueDayService } from './day-queue.service.ts';
 import { DevicesService } from './devices.service.ts';
 import { QueueMovesService } from './moves.service.ts';
+import { OfflineController } from './offline.controller.ts';
+import { OfflineService } from './offline.service.ts';
 import { QueueOrderController } from './order.controller.ts';
 import { QueueOrderService } from './order.service.ts';
 import { PublicQueueController } from './public-queue.controller.ts';
@@ -53,6 +55,8 @@ export class QueueModule {
         // A-05-07: a ticket's reprint and the public QR read
         QueueTicketsController,
         PublicQueueController,
+        // A-05-08: offline reception's snapshot and changes
+        OfflineController,
       ],
       providers: [
         QueueMovesService,
@@ -67,6 +71,7 @@ export class QueueModule {
         ScreenDeviceService,
         TicketsService,
         PublicQueueService,
+        OfflineService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],

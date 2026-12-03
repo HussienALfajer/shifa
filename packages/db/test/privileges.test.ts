@@ -12,16 +12,8 @@ import {
 import { ownerDb } from '../test-harness/index.ts';
 
 type Priv = 'SELECT' | 'INSERT' | 'UPDATE' | 'DELETE' | 'TRUNCATE' | 'REFERENCES' | 'TRIGGER';
-const ALL: readonly Priv[] = [
-  'SELECT',
-  'INSERT',
-  'UPDATE',
-  'DELETE',
-  'TRUNCATE',
-  'REFERENCES',
-  'TRIGGER',
-];
 const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
 /** Table-level privileges each role holds; every table not listed: none. */
 const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>>>> = {
@@ -103,6 +95,9 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
     // A-05-07: tickets' token hashes, minted once and deleted two days after their day
     queue_ticket_token: ['SELECT', 'INSERT', 'DELETE'],
+    // A-05-08: the change counter (moved, never deleted) and its changes (never updated)
+    offline_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    offline_change: ['SELECT', 'INSERT', 'DELETE'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

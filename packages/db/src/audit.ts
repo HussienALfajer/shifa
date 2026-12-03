@@ -188,6 +188,9 @@ export const TENANT_EVENTS = [
   // A-05-07 (criterion 15): a ticket reprinted (the appointment's id and the ticket number;
   // never the token or its link)
   'queue.ticket_reprinted',
+  // A-05-08 (criterion 21): a reception device downloaded its branch's today (the branch's id and
+  // how many appointments and charts; never a name or phone)
+  'queue.offline_snapshot',
 ] as const;
 
 export type AuditEventName =

@@ -98,6 +98,9 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueScreen',
     // A-05-07: tickets' QR token hashes
     'queueTicketToken',
+    // A-05-08: the change feed (rows written by triggers; read and pruned by the offline pull)
+    'offlineCounter',
+    'offlineChange',
     'auditEvent',
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)

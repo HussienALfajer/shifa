@@ -1,5 +1,6 @@
 // Public surface of the scheduling module: other code imports from here, never from its files.
 export {
+  activeTypes,
   appointmentBranch,
   type BookingType,
   bookingBranch,

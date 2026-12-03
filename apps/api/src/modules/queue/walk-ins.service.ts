@@ -33,7 +33,7 @@ import {
   takeNumber,
   writeQueueNote,
 } from '../appointments/index.ts';
-import { TicketLinks } from '../identity/index.ts';
+import { ChartHashKey, TicketLinks } from '../identity/index.ts';
 import {
   isChartIdTaken,
   joinTreatingDoctor,
@@ -59,6 +59,7 @@ export class WalkInsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(TicketLinks) private readonly links: TicketLinks,
+    @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
   ) {}
 
   options(who: Who, branchId: string): Promise<QueueWalkInOptions> {
@@ -171,7 +172,15 @@ export class WalkInsService {
         ]);
       }
       const access = memberAccessOf(who.permissions, who.principal, who.scope);
-      const patient = await walkInChart(tx, who.scope, access, chart, now, requestId);
+      const patient = await walkInChart(
+        tx,
+        who.scope,
+        access,
+        chart,
+        now,
+        requestId,
+        this.hashKey.key,
+      );
       // The doctor treats the chart now, as a booking makes it (A-03 criterion 10; review N5).
       await joinTreatingDoctor(tx, who.scope, patient.id, body.doctorMemberId, requestId);
       const manageReach = await assertManage(

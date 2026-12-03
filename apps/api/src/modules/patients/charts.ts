@@ -3,7 +3,7 @@
 // and `patient_file_counter` (A-03-03 adds the name tokens to the same write path; A-03-04 the
 // family and treating doctors to the summary; A-03-07 "my patients only" to every lookup and
 // `allowed` to the summary).
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import type { PatientAllowed, PatientChart, StaleChange } from '@shifa/contracts';
 import { patientDisplayName } from '@shifa/contracts';
 import { branch, membership, patient, patientFileCounter, type Tx } from '@shifa/db';
@@ -67,10 +67,11 @@ export async function registeringBranch(
 }
 
 /**
- * SHA-256 of the registration as parsed, keys sorted (and the keys of `fields`, A-03-06): the
- * same body hashes the same, whatever order a retry sends its field keys in.
+ * HMAC-SHA256 under the server's chart key (identity's ChartHashKey; A-05-08, criterion 28) of the
+ * registration as parsed, keys sorted (and the keys of `fields`, A-03-06): the same body hashes
+ * the same, whatever order a retry sends its field keys in, and a dump cannot test guesses.
  */
-export function requestHash(input: Readonly<Record<string, unknown>>): string {
+export function requestHash(key: Buffer, input: Readonly<Record<string, unknown>>): string {
   const sorted = (value: unknown) =>
     value && typeof value === 'object' && !Array.isArray(value)
       ? Object.keys(value)
@@ -81,7 +82,7 @@ export function requestHash(input: Readonly<Record<string, unknown>>): string {
     .sort()
     .filter((key) => input[key] !== undefined)
     .map((key) => [key, key === 'fields' ? sorted(input[key]) : input[key]]);
-  return createHash('sha256').update(JSON.stringify(entries)).digest('hex');
+  return createHmac('sha256', key).update(JSON.stringify(entries)).digest('hex');
 }
 
 /** A timestamp after `previous` (ms precision, as the answer shows it), so `stale` sees every save. */

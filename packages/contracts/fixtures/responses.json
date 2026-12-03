@@ -2800,6 +2800,16 @@
       }
     },
     {
+      "name": "error cursor_too_old",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "cursor_too_old",
+          "message": "These changes are no longer kept; take a fresh snapshot"
+        }
+      }
+    },
+    {
       "name": "a reprinted ticket, waiting, with its QR link",
       "schema": "Ticket",
       "body": {
@@ -3408,6 +3418,71 @@
       "name": "a zone change that moves the hours",
       "schema": "TimeZonePreview",
       "body": { "offsetDiffers": true, "futureCount": 12, "outsideHoursCount": 3 }
+    },
+    {
+      "name": "changes since a cursor: a doctor without a card, a moved booking, a renamed chart, a cancelled booking",
+      "schema": "OfflineChanges",
+      "body": {
+        "cursor": "2026-12-09.7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d.42",
+        "now": "2026-12-09T07:30:00.000Z",
+        "changes": [
+          {
+            "entity": "doctor",
+            "id": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+            "op": "upsert",
+            "data": {
+              "card": null,
+              "counters": [
+                {
+                  "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+                  "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+                  "nextTicketNumber": 15
+                }
+              ]
+            }
+          },
+          {
+            "entity": "appointment",
+            "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+            "op": "upsert",
+            "data": {
+              "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+              "patientId": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+              "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+              "typeId": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4",
+              "roomId": null,
+              "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
+              "startsAt": "2026-12-09T07:00:00.000Z",
+              "endsAt": "2026-12-09T07:15:00.000Z",
+              "status": "waiting",
+              "source": "phone",
+              "ticketNumber": 14,
+              "updatedAt": "2026-12-09T07:26:00.000Z"
+            }
+          },
+          {
+            "entity": "patient",
+            "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+            "op": "upsert",
+            "data": {
+              "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718293",
+              "displayName": "ريم أحمد الحلبي",
+              "fileNumber": 1042,
+              "contactPhone": "+963944000123",
+              "sex": "female",
+              "ageYears": 34,
+              "noShowCount": 2
+            }
+          },
+          {
+            "entity": "appointment",
+            "id": "8d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+            "op": "delete",
+            "data": null
+          }
+        ],
+        "more": false
+      }
     }
   ],
   "invalid": [

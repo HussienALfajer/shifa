@@ -85,6 +85,9 @@ import '../models/my_profile.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
+import '../models/offline_changes.dart';
+import '../models/offline_cursor.dart';
+import '../models/offline_snapshot.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
@@ -458,6 +461,19 @@ abstract class CoreClient {
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')
   Future<ActiveClinic> meSwitch({@Body() required SwitchRequest body});
+
+  /// The branch’s changes of today since a cursor, in commit order
+  @GET('/offline/changes')
+  Future<OfflineChanges> offlineChanges({
+    @Query('branchId') required String branchId,
+    @Query('since') required OfflineCursor since,
+  });
+
+  /// The branch’s today for a reception device, with the cursor of its changes
+  @GET('/offline/snapshot')
+  Future<OfflineSnapshot> offlineSnapshot({
+    @Query('branchId') required String branchId,
+  });
 
   /// Register a chart; the same id and body again returns the stored chart
   @POST('/patients')

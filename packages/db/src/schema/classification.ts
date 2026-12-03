@@ -296,6 +296,11 @@ export const TABLE_CLASSIFICATION: TableClassification = {
         'shifa_ticket (NOLOGIN) owns queue_ticket_lookup() (TICKET_FUNCTIONS) and reads one row by its token’s hash across clinics through it only: the public QR read finds the ticket’s clinic before any clinic is known (A-05 criterion 16)',
     },
   },
+  // A-05-08: offline reception's change counter (one row per clinic, never deleted) and the
+  // changes it numbers (ids, dates and numbers only; never updated, deleted after 36 h). Both are
+  // written by the commit-time triggers of the day's tables, as the writing member.
+  offline_counter: { kind: 'tenant' },
+  offline_change: { kind: 'tenant' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

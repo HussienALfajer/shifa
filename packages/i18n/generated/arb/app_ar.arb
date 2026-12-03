@@ -7872,6 +7872,10 @@
   "@errorsConflict": {
     "description": "errors.conflict"
   },
+  "errorsCursorTooOld": "تُحمَّل بيانات اليوم من جديد.",
+  "@errorsCursorTooOld": {
+    "description": "errors.cursor_too_old"
+  },
   "errorsDeviceMismatch": "هذا الجهاز غير مسجّل لهذه الجلسة. سجّل الجهاز مجددًا.",
   "@errorsDeviceMismatch": {
     "description": "errors.device_mismatch"

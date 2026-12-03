@@ -47,7 +47,7 @@ export interface Board {
 }
 
 /** Whole years between `birthDate` and `today`. */
-function ageOn(birthDate: string, today: string): number {
+export function ageOn(birthDate: string, today: string): number {
   const [by = 0, bm = 0, bd = 0] = birthDate.split('-').map(Number);
   const [ty = 0, tm = 0, td = 0] = today.split('-').map(Number);
   return Math.max(0, ty - by - (tm < bm || (tm === bm && td < bd) ? 1 : 0));

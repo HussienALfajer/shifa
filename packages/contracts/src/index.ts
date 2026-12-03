@@ -15,6 +15,7 @@ export * from './identity.ts';
 export { anonymousSchemas, schemaId, unnamedSchemaExports } from './lint.ts';
 export * from './name-key.ts';
 export * from './needs-moving.ts';
+export * from './offline.ts';
 export * from './onboarding.ts';
 export * from './patient-fields.ts';
 export * from './patient-links.ts';

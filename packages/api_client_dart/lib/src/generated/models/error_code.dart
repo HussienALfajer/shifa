@@ -238,7 +238,9 @@ enum ErrorCode {
   @JsonValue('expired')
   expired('expired'),
   @JsonValue('not_synced')
-  notSynced('not_synced');
+  notSynced('not_synced'),
+  @JsonValue('cursor_too_old')
+  cursorTooOld('cursor_too_old');
 
   const ErrorCode(this.json);
 

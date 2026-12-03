@@ -23,6 +23,7 @@ import { eq } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { ChartHashKey } from '../identity/index.ts';
 import { birthOf, damascusToday } from './birth.ts';
 import { audit, EDITABLE, type Editable, editOf } from './chart-input.ts';
 import {
@@ -70,6 +71,7 @@ export class PatientsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
   ) {}
 
   /**
@@ -93,7 +95,15 @@ export class PatientsService {
     };
     try {
       return await this.tenants.run(scope, async (tx) => {
-        const done = await registerChart(tx, scope, access, input, now, requestId);
+        const done = await registerChart(
+          tx,
+          scope,
+          access,
+          input,
+          now,
+          requestId,
+          this.hashKey.key,
+        );
         if (!done.created) return replay(tx, done.row, done.reader);
         // A doctor who registers is on the list (criterion 10), so they see what they saved.
         return this.#read(tx, scope, done.row, done.reader, requestId);
@@ -105,7 +115,7 @@ export class PatientsService {
         return this.tenants.run(scope, async (tx) => {
           const row = await findChart(tx, input.id, SEES_ALL);
           if (!row) throw err;
-          assertReplay(row, scope, requestHash(input));
+          assertReplay(row, scope, requestHash(this.hashKey.key, input));
           return replay(tx, row, await readerIn(tx, scope, access, now));
         });
       }

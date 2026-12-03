@@ -156,6 +156,9 @@ export const ErrorCode = z
     'not_waiting',
     'expired',
     'not_synced',
+    // offline reception's pull (A-05-08): a cursor of another day, branch or clinic, or older
+    // than the changes kept; the device takes a fresh snapshot
+    'cursor_too_old',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -462,6 +465,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_waiting: 'This patient is no longer waiting',
   expired: 'This link has expired',
   not_synced: 'This ticket has not reached the clinic yet',
+  cursor_too_old: 'These changes are no longer kept; take a fresh snapshot',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

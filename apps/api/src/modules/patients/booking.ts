@@ -85,10 +85,14 @@ export async function bookedCharts(
   return new Map(rows.map((r) => [r.id, bookedOf(r)]));
 }
 
-/** A chart as today's queue names it (A-05-02): the age line and the phone the search matches. */
+/**
+ * A chart as today's queue names it (A-05-02): the age line and the phone the search matches; the
+ * sex for the offline store (A-05-08).
+ */
 export interface QueueChart extends BookedChart {
   birthDate: string;
   contactPhone: string;
+  sex: (typeof patient.$inferSelect)['sex'];
 }
 
 /**
@@ -107,7 +111,7 @@ export async function queueCharts(
   return new Map(
     rows.map((r) => [
       r.id,
-      { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone },
+      { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone, sex: r.sex },
     ]),
   );
 }
