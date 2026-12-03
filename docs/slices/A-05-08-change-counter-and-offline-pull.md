@@ -54,7 +54,7 @@ Built: contracts, database, API, clients and fixtures; reviews run; PR open.
 - `apps/api/test/offline/changes.test.ts`: the refused doctor is created before the clock moves, for the same reason; no assertion changed (OD-148).
 
 ## Evidence
-- `pnpm verify` (affected): green on 8efa4c0; re-run green after the review fixes (see the PR). CI runs `verify (full)`.
+- `pnpm verify` (affected): all green on 8efa4c0 and again after the review fixes (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, e2e). CI runs `verify (full)`.
 - Docker suites run in this session: `@shifa/db` 73 files / 913 tests before the reviews; after the fixes `test/offline-changes.test.ts`, `test/privileges.test.ts`, `test/isolation` 6 files / 143 tests. API: `test/offline` (snapshot, changes, busy day, follow-ups), chart hash and replay, `test/architecture`: 11 files / 48 tests. Contracts 509 tests; TS client fixtures 239; Dart `fixtures_test.dart` all passed (the `OfflineChanges` fixture decodes and round-trips).
 - `node scripts/check-drift.mjs --full --fix`: openapi, api-client-ts, api-client-dart, i18n regenerated, then all CLEAN.
 - Reviewer: no blocking findings; 1, 2, 3, 5 fixed; 4, 6–8 in the backlog or below. Security reviewer: B1 (real-format phones in fixtures and tests) fixed; N1, N2, N4, N5 fixed; N3, N6, N7 in the backlog.
