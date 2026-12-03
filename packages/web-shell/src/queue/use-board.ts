@@ -5,7 +5,7 @@
 // words beside its card, the day read again when an appointment moved meanwhile.
 import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useShell } from '../providers.tsx';
 import {
   type QueueCall,
@@ -25,7 +25,7 @@ export function useBoard(tenantId: string, branchId: string) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const text = useQueueText();
-  const writes = queueWrites(shell.api);
+  const writes = useMemo(() => queueWrites(shell.api), [shell.api]);
   const key = todayKey(tenantId, branchId);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [notices, setNotices] = useState<Notices>({});
@@ -45,6 +45,8 @@ export function useBoard(tenantId: string, branchId: string) {
     queryClient.setQueryData<TodayRead>(key, (held) => {
       if (!held) return held;
       const old = held.day.cards.find((c) => c.queueId === card.queueId);
+      // A newer read of this card already landed: keep it.
+      if (old && old.version > card.version) return held;
       return {
         ...held,
         day: {

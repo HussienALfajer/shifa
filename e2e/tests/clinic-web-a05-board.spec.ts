@@ -109,6 +109,10 @@ test('(1) arrival to done; each press reaches the second browser within 2 s', as
   await expect(card(desk).getByRole('button', { name: `حضر: ${name}` })).toHaveCount(0, {
     timeout: LIVE_MS,
   });
+  // Gone from «لم يحضروا بعد» because it now waits there, not because the card failed.
+  await expect(
+    card(desk).getByRole('button', { name: `التالي: ${String(first.ticketNumber)}` }),
+  ).toBeVisible();
   await look(owner, 'a05-board-ticket');
   await ticket.getByRole('button', { name: 'دون طباعة' }).click();
 
@@ -169,7 +173,20 @@ test('(3) two presses of «التالي» at once: one calls, the other is told'
   const next = (page: Page) => card(page).getByRole('button', { name: /^التالي: \d+$/ });
   await expect(next(owner)).toBeVisible();
   await expect(next(desk)).toBeVisible();
+  // Both presses are held at the browser until both were sent, so they meet at the server (else
+  // the second click can come after the first call's signal and rightly call the next number).
+  const { promise: bothSent, resolve: release } = Promise.withResolvers<undefined>();
+  let sent = 0;
+  for (const page of [owner, desk]) {
+    await page.route('**/api/queue/*/next', async (route) => {
+      sent += 1;
+      if (sent === 2) release(undefined);
+      await bothSent;
+      await route.continue();
+    });
+  }
   await Promise.all([next(owner).click(), next(desk).click()]);
+  await bothSent;
   const called = /^نُودي الرقم \d+ إلى /;
   const told = /من جهاز آخر|تغيّر الدور قبل لحظة/;
   // A page counts once: the toast's title is also read out by its live region.

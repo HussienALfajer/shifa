@@ -5,6 +5,7 @@
 // keys F1–F4 for each card's «التالي» (I7). The accountant and a support session read it without
 // actions (G11). Every press goes through `useBoard`; dialogs through `BoardDialog`.
 import { Button, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
@@ -12,7 +13,12 @@ import { useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { isSupport } from '../guard.ts';
-import { RealtimeProvider, useRefetchOnSignal, useShellRealtimeToken } from '../realtime/index.ts';
+import {
+  RealtimeProvider,
+  useQueueSignals,
+  useRefetchOnSignal,
+  useShellRealtimeToken,
+} from '../realtime/index.ts';
 import { BoardCard, type CardActions } from './board-card.tsx';
 import {
   type QueueCard,
@@ -88,6 +94,16 @@ function useClock(read: TodayRead | undefined): number {
   return read ? Date.parse(read.day.now) + (Date.now() - read.receivedAt) : Date.now();
 }
 
+/** The strip's screens change without a queue signal (added, paired, renamed, revoked). */
+function useScreensSignal(tenantId: string, branchId: string) {
+  const queryClient = useQueryClient();
+  useQueueSignals((signal) => {
+    if (signal.kind === 'screens') {
+      void queryClient.invalidateQueries({ queryKey: todayKey(tenantId, branchId) });
+    }
+  });
+}
+
 function BoardBody({
   tenantId,
   branchId,
@@ -108,6 +124,7 @@ function BoardBody({
     [read],
   );
   useRefetchOnSignal(todayKey(tenantId, branchId), { versionOf });
+  useScreensSignal(tenantId, branchId);
   const board = useBoard(tenantId, branchId);
   const rooms = useRooms(tenantId, branchId, manage);
   const now = useClock(read);
@@ -136,6 +153,8 @@ function BoardBody({
   useEffect(() => {
     if (readOnly || !day) return;
     const onKey = (event: KeyboardEvent) => {
+      // A held key repeats: only the first press calls (each repeat would call the next patient).
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
       const index = KEYS.indexOf(event.key as (typeof KEYS)[number]);
       if (index < 0 || ask !== null) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
@@ -181,6 +200,8 @@ function BoardBody({
     },
     printList: answers.printList,
   };
+  const cardOf = (item: QueueSearchItem) =>
+    day.cards.find((c) => c.doctor.memberId === item.doctor.memberId);
   const roomOptions = (rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }));
 
   return (
@@ -191,9 +212,13 @@ function BoardBody({
           branchId={branchId}
           writes={board.writes}
           onArrive={(item: QueueSearchItem) => {
-            const card = day.cards.find((c) => c.doctor.memberId === item.doctor.memberId);
-            answers.arrive(card?.queueId ?? '', item.appointmentId, item.patient.displayName);
+            answers.arrive(
+              cardOf(item)?.queueId ?? '',
+              item.appointmentId,
+              item.patient.displayName,
+            );
           }}
+          isBusy={(item) => board.busy.has(cardOf(item)?.queueId ?? '')}
         />
       )}
       {day.cards.length === 0 ? (

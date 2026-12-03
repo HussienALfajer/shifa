@@ -7,7 +7,7 @@
 // and `already_called`, `call` with `already_called`, `status` with `invalid_transition`,
 // validation `reasons`); or `noAnswer` when nothing came back.
 import type { Schemas } from '@shifa/api-client-ts';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useShell } from '../providers.tsx';
 import { QUEUE_KEY } from '../realtime/hooks.ts';
 
@@ -45,16 +45,35 @@ export interface TodayRead {
   receivedAt: number;
 }
 
+/**
+ * A card's versions only grow: a read that left before a press was answered keeps the card that
+ * press drew (else the called patient would wait again until the next change).
+ */
+export function newestCards(read: QueueToday, held: QueueToday | undefined): QueueToday {
+  if (!held) return read;
+  const versions = new Map(held.cards.map((c) => [c.queueId, c]));
+  return {
+    ...read,
+    cards: read.cards.map((card) => {
+      const mine = versions.get(card.queueId);
+      return mine && mine.version > card.version ? mine : card;
+    }),
+  };
+}
+
 export function useQueueToday(tenantId: string, branchId: string | null) {
   const { shell } = useShell();
+  const queryClient = useQueryClient();
+  const key = todayKey(tenantId, branchId ?? '');
   return useQuery({
-    queryKey: todayKey(tenantId, branchId ?? ''),
+    queryKey: key,
     queryFn: async (): Promise<TodayRead> => {
       const { data } = await shell.api.GET('/queue/today', {
         params: { query: { branchId: branchId ?? '' } },
       });
       if (!data) throw new Error('GET /queue/today failed');
-      return { day: data, receivedAt: Date.now() };
+      const held = queryClient.getQueryData<TodayRead>(key)?.day;
+      return { day: newestCards(data, held), receivedAt: Date.now() };
     },
     enabled: branchId !== null && tenantId !== '',
     ...QUIET,

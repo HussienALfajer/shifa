@@ -8,15 +8,20 @@ import { QUEUE_LIMITS, type QueueSearchItem, type QueueWrites } from './data.ts'
 import { STATUS_WORD, useQueueText } from './text.ts';
 
 const PAUSE_MS = 300;
+/** The API's shortest name search. */
+const NAME_MIN = 2;
 
 export function QueueSearch({
   branchId,
   writes,
   onArrive,
+  isBusy,
 }: {
   branchId: string;
   writes: QueueWrites;
   onArrive: (item: QueueSearchItem) => void;
+  /** A press in flight on the item's card: its «حضر» waits (a double press arrives twice). */
+  isBusy: (item: QueueSearchItem) => boolean;
 }) {
   const text = useQueueText();
   const [term, setTerm] = useState('');
@@ -26,7 +31,8 @@ export function QueueSearch({
 
   useEffect(() => {
     const trimmed = term.trim();
-    if (trimmed === '') {
+    // One letter of a name is too short (the API's `too_short` speaks of phone digits here).
+    if (trimmed === '' || (trimmed.length < NAME_MIN && !/\d/.test(trimmed))) {
       setItems(null);
       setShort(false);
       return;
@@ -97,6 +103,7 @@ export function QueueSearch({
                   variant="secondary"
                   size="sm"
                   startIcon="check"
+                  loading={isBusy(item)}
                   aria-label={text('arriveFor', { name: item.patient.displayName })}
                   onClick={() => {
                     onArrive(item);

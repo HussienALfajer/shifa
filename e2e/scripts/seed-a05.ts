@@ -17,7 +17,8 @@ import { expectCall } from '../support/page.ts';
 import { type A04Member, damascusDate } from './seed-a04.ts';
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
-const random = createRandom(2026_12_11);
+// Its own seed: two journeys on one seed get the same phones (one account, a used link).
+const random = createRandom(2026_12_15);
 const person = (sex: 'male' | 'female') =>
   generatePersonName(random, { sex, adult: true, region: 'aleppo' });
 

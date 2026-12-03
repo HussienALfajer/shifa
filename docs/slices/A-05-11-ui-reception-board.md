@@ -37,8 +37,8 @@ Screen `A05Board` (22 states) and its dialogs; improvements 1–9; spec criteria
 Built, e2e green; review and PR.
 
 ## Evidence
-- Page tests: `vitest run test/a05-board` — 4 files, 51 tests passed (contract fixtures parsed by the real schemas, every state, every action, card menu, search).
+- Page tests: `vitest run test/a05-board` — 5 files, 54 tests passed (contract fixtures parsed by the real schemas, every state, every action, card menu, search).
 - e2e (real API, PostgreSQL 18, Centrifugo): `playwright test tests/clinic-web-a05-board.spec.ts` — 3 passed: (1) arrival to done, each press seen in the second browser within 2 s; (2) walk-in and emergency first; (3) two presses at once, one called, the other told. Every screen axe clean in light and dark.
 - `verify` (fast, affected): see the PR; CI runs `verify (full)`.
 - Screenshots: 12 (6 screens × light/dark) with `E2E_SHOTS`, outside the repository.
-- Reviewer findings: —
+- Reviewer findings: 1 blocking, fixed (a held F key repeated «التالي»: repeats and modifier chords are now ignored, `test/a05-board-draw.test.tsx`). Non-blocking fixed: a read older than a press no longer overwrites the drawn card (`newestCards`, and `draw` keeps a newer card); the `screens` signal refetches the strip; the search no longer re-sends on every render (`writes` memoised), its «حضر» waits while the card is busy, and one letter of a name is not sent. Others in `docs/backlog.md` (search for read-only roles, contract rows handled differently, notices that never expire, a dark TV on a quiet board).
