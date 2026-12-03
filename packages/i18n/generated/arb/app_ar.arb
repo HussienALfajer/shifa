@@ -13355,5 +13355,253 @@
   "schedulingZoneVienna": "فيينا",
   "@schedulingZoneVienna": {
     "description": "scheduling.zoneVienna"
+  },
+  "waitingRoomQrAhead": "قبلك",
+  "@waitingRoomQrAhead": {
+    "description": "waitingRoom.qrAhead"
+  },
+  "waitingRoomQrCall": "اتصال بالعيادة",
+  "@waitingRoomQrCall": {
+    "description": "waitingRoom.qrCall"
+  },
+  "waitingRoomQrCalled": "حان دورك",
+  "@waitingRoomQrCalled": {
+    "description": "waitingRoom.qrCalled"
+  },
+  "waitingRoomQrCancelledText": "إن كان خطأً فراجع الاستقبال.",
+  "@waitingRoomQrCancelledText": {
+    "description": "waitingRoom.qrCancelledText"
+  },
+  "waitingRoomQrCancelledTitle": "تم إلغاء هذا الدور",
+  "@waitingRoomQrCancelledTitle": {
+    "description": "waitingRoom.qrCancelledTitle"
+  },
+  "waitingRoomQrDelay": "{count, plural, zero {الطبيب متأخر. الوقت أعلاه محسوب مع التأخير.} one {الطبيب متأخر دقيقة واحدة. الوقت أعلاه محسوب مع التأخير.} two {الطبيب متأخر دقيقتين. الوقت أعلاه محسوب مع التأخير.} few {الطبيب متأخر {count} دقائق. الوقت أعلاه محسوب مع التأخير.} many {الطبيب متأخر {count} دقيقة. الوقت أعلاه محسوب مع التأخير.} other {الطبيب متأخر {count} دقيقة. الوقت أعلاه محسوب مع التأخير.}}",
+  "@waitingRoomQrDelay": {
+    "description": "waitingRoom.qrDelay",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "waitingRoomQrDoneText": "نتمنى لك الشفاء. هذا الرابط يبقى حتى نهاية يوم العيادة.",
+  "@waitingRoomQrDoneText": {
+    "description": "waitingRoom.qrDoneText"
+  },
+  "waitingRoomQrDoneTitle": "انتهى دورك",
+  "@waitingRoomQrDoneTitle": {
+    "description": "waitingRoom.qrDoneTitle"
+  },
+  "waitingRoomQrEta": "الوقت المتوقع تقريبًا",
+  "@waitingRoomQrEta": {
+    "description": "waitingRoom.qrEta"
+  },
+  "waitingRoomQrExpiredText": "تنتهي الروابط بنهاية يوم العيادة. لدور جديد خذ تذكرة جديدة.",
+  "@waitingRoomQrExpiredText": {
+    "description": "waitingRoom.qrExpiredText"
+  },
+  "waitingRoomQrExpiredTitle": "انتهت صلاحية الرابط",
+  "@waitingRoomQrExpiredTitle": {
+    "description": "waitingRoom.qrExpiredTitle"
+  },
+  "waitingRoomQrFailedText": "{count, plural, zero {نعيد المحاولة تلقائيًا. الأرقام أدناه من {time}.} one {نعيد المحاولة كل ثانية. الأرقام أدناه من {time}.} two {نعيد المحاولة كل ثانيتين. الأرقام أدناه من {time}.} few {نعيد المحاولة كل {count} ثوانٍ. الأرقام أدناه من {time}.} many {نعيد المحاولة كل {count} ثانية. الأرقام أدناه من {time}.} other {نعيد المحاولة كل {count} ثانية. الأرقام أدناه من {time}.}}",
+  "@waitingRoomQrFailedText": {
+    "description": "waitingRoom.qrFailedText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomQrFailedTitle": "تعذّر التحديث",
+  "@waitingRoomQrFailedTitle": {
+    "description": "waitingRoom.qrFailedTitle"
+  },
+  "waitingRoomQrFirstFailed": "تعذّر الوصول إلى العيادة. نعيد المحاولة بعد قليل.",
+  "@waitingRoomQrFirstFailed": {
+    "description": "waitingRoom.qrFirstFailed"
+  },
+  "waitingRoomQrFoot": "احتفظ بالتذكرة حتى دورك. هذه الصفحة لا تحمل اسمك ولا بياناتك.",
+  "@waitingRoomQrFoot": {
+    "description": "waitingRoom.qrFoot"
+  },
+  "waitingRoomQrGo": "توجّه إلى {room}",
+  "@waitingRoomQrGo": {
+    "description": "waitingRoom.qrGo",
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomQrLoading": "جارٍ تحميل دورك",
+  "@waitingRoomQrLoading": {
+    "description": "waitingRoom.qrLoading"
+  },
+  "waitingRoomQrMine": "رقمك",
+  "@waitingRoomQrMine": {
+    "description": "waitingRoom.qrMine"
+  },
+  "waitingRoomQrNext": "أنت التالي",
+  "@waitingRoomQrNext": {
+    "description": "waitingRoom.qrNext"
+  },
+  "waitingRoomQrNotSyncedText": "طُبعت تذكرتك والعيادة دون اتصال. يظهر دورك هنا حين يعود اتصال العيادة؛ رقمك على التذكرة صالح في الصالة.",
+  "@waitingRoomQrNotSyncedText": {
+    "description": "waitingRoom.qrNotSyncedText"
+  },
+  "waitingRoomQrNotSyncedTitle": "لم تتم المزامنة بعد",
+  "@waitingRoomQrNotSyncedTitle": {
+    "description": "waitingRoom.qrNotSyncedTitle"
+  },
+  "waitingRoomQrNow": "الآن",
+  "@waitingRoomQrNow": {
+    "description": "waitingRoom.qrNow"
+  },
+  "waitingRoomQrRefresh": "تحديث",
+  "@waitingRoomQrRefresh": {
+    "description": "waitingRoom.qrRefresh"
+  },
+  "waitingRoomQrRegion": "دورك",
+  "@waitingRoomQrRegion": {
+    "description": "waitingRoom.qrRegion"
+  },
+  "waitingRoomQrTemp": "رقمك من تذكرة «مؤقت». إن تغيّر بعد عودة اتصال العيادة، تعطيك الاستقبال تذكرة جديدة.",
+  "@waitingRoomQrTemp": {
+    "description": "waitingRoom.qrTemp"
+  },
+  "waitingRoomQrTitle": "دورك · شفاء",
+  "@waitingRoomQrTitle": {
+    "description": "waitingRoom.qrTitle"
+  },
+  "waitingRoomQrUpdatedAgo": "{count, plural, zero {آخر تحديث الآن} one {آخر تحديث قبل {count} ث} two {آخر تحديث قبل {count} ث} few {آخر تحديث قبل {count} ث} many {آخر تحديث قبل {count} ث} other {آخر تحديث قبل {count} ث}}",
+  "@waitingRoomQrUpdatedAgo": {
+    "description": "waitingRoom.qrUpdatedAgo",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "waitingRoomQrUpdatedAt": "آخر تحديث ناجح {time}",
+  "@waitingRoomQrUpdatedAt": {
+    "description": "waitingRoom.qrUpdatedAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvDelay": "{count, plural, zero {بدأ} one {متأخر {count} د} two {متأخر {count} د} few {متأخر {count} د} many {متأخر {count} د} other {متأخر {count} د}}",
+  "@waitingRoomTvDelay": {
+    "description": "waitingRoom.tvDelay",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "waitingRoomTvLastCalls": "آخر النداءات",
+  "@waitingRoomTvLastCalls": {
+    "description": "waitingRoom.tvLastCalls"
+  },
+  "waitingRoomTvLocalWaiting": "بانتظار نافذة الاستقبال… افتح «الدور اليوم» على هذا الجهاز.",
+  "@waitingRoomTvLocalWaiting": {
+    "description": "waitingRoom.tvLocalWaiting"
+  },
+  "waitingRoomTvNextShift": "الفترة التالية اليوم {time} · {label}",
+  "@waitingRoomTvNextShift": {
+    "description": "waitingRoom.tvNextShift",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvNoShiftTitle": "لا دوام الآن",
+  "@waitingRoomTvNoShiftTitle": {
+    "description": "waitingRoom.tvNoShiftTitle"
+  },
+  "waitingRoomTvNoShiftToday": "لا فترات أخرى اليوم.",
+  "@waitingRoomTvNoShiftToday": {
+    "description": "waitingRoom.tvNoShiftToday"
+  },
+  "waitingRoomTvOffline": "غير متصل · آخر تحديث {time} · الأرقام المعروضة قد لا تكون الأحدث",
+  "@waitingRoomTvOffline": {
+    "description": "waitingRoom.tvOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvPage": "صفحة {page} من {pages}",
+  "@waitingRoomTvPage": {
+    "description": "waitingRoom.tvPage",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvPairHint": "اضغط OK على جهاز التحكم لرمز جديد",
+  "@waitingRoomTvPairHint": {
+    "description": "waitingRoom.tvPairHint"
+  },
+  "waitingRoomTvPairText": "في شفاء افتح الإعدادات ← الشاشات ← إضافة شاشة، واكتب هذا الرمز. أو امسح الرمز بهاتف المالك.",
+  "@waitingRoomTvPairText": {
+    "description": "waitingRoom.tvPairText"
+  },
+  "waitingRoomTvPairTitle": "اربط هذه الشاشة",
+  "@waitingRoomTvPairTitle": {
+    "description": "waitingRoom.tvPairTitle"
+  },
+  "waitingRoomTvPolling": "{count, plural, zero {تحديث دوري} one {تحديث كل ثانية} two {تحديث كل ثانيتين} few {تحديث كل {count} ثوانٍ} many {تحديث كل {count} ثانية} other {تحديث كل {count} ثانية}}",
+  "@waitingRoomTvPolling": {
+    "description": "waitingRoom.tvPolling",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "waitingRoomTvRateLimited": "طُلبت رموز كثيرة من هذه الشبكة. حاول بعد قليل.",
+  "@waitingRoomTvRateLimited": {
+    "description": "waitingRoom.tvRateLimited"
+  },
+  "waitingRoomTvRegion": "شاشة الانتظار",
+  "@waitingRoomTvRegion": {
+    "description": "waitingRoom.tvRegion"
+  },
+  "waitingRoomTvRevokedText": "لإعادتها: في شفاء افتح الإعدادات ← الشاشات ← إضافة شاشة، واكتب الرمز التالي أو امسح الرمز بالهاتف.",
+  "@waitingRoomTvRevokedText": {
+    "description": "waitingRoom.tvRevokedText"
+  },
+  "waitingRoomTvRevokedTitle": "أُلغي ربط هذه الشاشة",
+  "@waitingRoomTvRevokedTitle": {
+    "description": "waitingRoom.tvRevokedTitle"
+  },
+  "waitingRoomTvStarts": "تبدأ {time}",
+  "@waitingRoomTvStarts": {
+    "description": "waitingRoom.tvStarts",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvTest": "اختبار",
+  "@waitingRoomTvTest": {
+    "description": "waitingRoom.tvTest"
   }
 }

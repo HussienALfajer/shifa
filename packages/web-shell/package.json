@@ -6,7 +6,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./vite": "./src/vite/index.ts"
+    "./vite": "./src/vite/index.ts",
+    "./tv": "./src/waiting/tv-entry.tsx",
+    "./qr": "./src/waiting/qr-entry.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -16,6 +18,7 @@
     "screens:canvas": "node scripts/screens/canvas.ts"
   },
   "dependencies": {
+    "@fontsource/vazirmatn": "5.3.0",
     "@shifa/api-client-ts": "workspace:*",
     "@shifa/i18n": "workspace:*",
     "@shifa/ui": "workspace:*",

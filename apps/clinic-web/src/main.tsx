@@ -1,12 +1,24 @@
-import { mountShellApp } from '@shifa/web-shell';
+// Clinic web's one entry (A-01-06), split by path (spec A-05 criterion 47): the waiting-room screen
+// `/tv` and the public QR page `/q/<token>` load chunks of their own without the shell, so no
+// session code reaches a TV or a patient's phone; every other path loads the shell.
 import './styles.css';
 
 const element = document.getElementById('root');
 if (!element) throw new Error('no #root element');
 
-mountShellApp({
-  app: 'clinic',
-  element,
-  version: import.meta.env.SHIFA_APP_VERSION,
-  serviceWorker: import.meta.env.PROD,
-});
+const { pathname, search } = window.location;
+const qr = /^\/q\/([^/]+)\/?$/.exec(pathname);
+
+if (pathname === '/tv' || pathname === '/tv/') {
+  void import('@shifa/web-shell/tv').then(({ mountTv }) => {
+    mountTv(element, search);
+  });
+} else if (qr) {
+  void import('@shifa/web-shell/qr').then(({ mountQr }) => {
+    mountQr(element, decodeURIComponent(qr[1] ?? ''));
+  });
+} else {
+  void import('./shell.tsx').then(({ mountClinicShell }) => {
+    mountClinicShell(element);
+  });
+}
