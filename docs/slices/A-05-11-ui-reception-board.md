@@ -22,6 +22,7 @@ Screen `A05Board` (22 states) and its dialogs; improvements 1–9; spec criteria
 
 ## Built
 - `packages/web-shell/src/queue/`: `board-page.tsx` (the page, F1–F4, summary, live through `RealtimeProvider` + `useRefetchOnSignal`, polling every 15 s without the socket), `board-card.tsx` (`QueueCard` per doctor with its notice), `view.ts` (card → component props), `use-board.ts` (every press: busy, draw the answered card and move the day's summary by it, refusals in words), `use-answers.ts` and `dialogs.tsx` (arrival ticket, emergency, order, no-show, back to waiting, delay), `search.tsx`, `screens-strip.tsx`, `print-sheet.tsx` (a ticket or the doctor's list, print only), `data.ts`, `text.ts`.
+- After A-05-12 merged: the board mounts its `LocalScreenHost` (the tier-1 window drawn from the day the board holds) and the strip's first row is «شاشة هذا الجهاز» («مفتوحة» while its hellos come, else «مغلقة»; «فتح الشاشة» and its test; criterion 18, G12).
 - `queue` i18n namespace; `/queue` route and «الدور اليوم» in the menu (`queue.view`); `common.navQueue`.
 - e2e: the ninth seeded clinic (`scripts/seed.ts`), `scripts/seed-a05.ts` (a queue doctor working 00:00–24:00 so the journeys run at any hour, today's first four numbers), `tests/clinic-web-a05-board.spec.ts`; the e2e backend now runs Centrifugo (the API tests' container, the previews forwarding `/connection/websocket`), so live updates are checked against the real relay.
 
@@ -37,7 +38,7 @@ Screen `A05Board` (22 states) and its dialogs; improvements 1–9; spec criteria
 Built, e2e green; review and PR.
 
 ## Evidence
-- Page tests: `vitest run test/a05-board` — 5 files, 54 tests passed (contract fixtures parsed by the real schemas, every state, every action, card menu, search).
+- Page tests: `vitest run test/a05-board` — 5 files, 56 tests passed (contract fixtures parsed by the real schemas, every state, every action, card menu, search).
 - e2e (real API, PostgreSQL 18, Centrifugo): `playwright test tests/clinic-web-a05-board.spec.ts` — 3 passed: (1) arrival to done, each press seen in the second browser within 2 s; (2) walk-in and emergency first; (3) two presses at once, one called, the other told. Every screen axe clean in light and dark.
 - `verify` (fast, affected): see the PR; CI runs `verify (full)`.
 - Screenshots: 12 (6 screens × light/dark) with `E2E_SHOTS`, outside the repository.

@@ -50,5 +50,21 @@ export {
   watchFocus,
 } from './session.ts';
 export { type ThemePreference, useThemePreference } from './theme.ts';
+// A-05-12: the ticket print page and the reception's side of the tier-1 screen window.
+export {
+  type PrintOptions,
+  printTicket,
+  type TicketView,
+  ticketView,
+} from './tickets/ticket-print.tsx';
 export { IdleBoundary, type IdleView, useIdle, useIdleState, useIdleView } from './use-idle.tsx';
 export { useSignOut } from './use-sign-out.ts';
+export {
+  LocalScreenHost,
+  localChannelName,
+  openLocalScreen,
+  postLocalScreenTest,
+  type ScreenPlace,
+  screenFromToday,
+  useLocalScreenOpen,
+} from './waiting/local-screen.tsx';

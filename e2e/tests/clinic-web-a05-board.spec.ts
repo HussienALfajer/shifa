@@ -173,6 +173,8 @@ test('(3) two presses of «التالي» at once: one calls, the other is told'
   const next = (page: Page) => card(page).getByRole('button', { name: /^التالي: \d+$/ });
   await expect(next(owner)).toBeVisible();
   await expect(next(desk)).toBeVisible();
+  const number = /\d+/.exec((await next(owner).textContent()) ?? '')?.[0] ?? '';
+  expect(number).not.toBe('');
   // Both presses are held at the browser until both were sent, so they meet at the server (else
   // the second click can come after the first call's signal and rightly call the next number).
   const { promise: bothSent, resolve: release } = Promise.withResolvers<undefined>();
@@ -187,8 +189,9 @@ test('(3) two presses of «التالي» at once: one calls, the other is told'
   }
   await Promise.all([next(owner).click(), next(desk).click()]);
   await bothSent;
-  const called = /^نُودي الرقم \d+ إلى /;
-  const told = /من جهاز آخر|تغيّر الدور قبل لحظة/;
+  // This number only: journey (1)'s call Toast may still be on screen (8 s).
+  const called = new RegExp(`^نُودي الرقم ${number} إلى `);
+  const told = new RegExp(`نُودي الرقم ${number} من جهاز آخر|تغيّر الدور قبل لحظة`);
   // A page counts once: the toast's title is also read out by its live region.
   const seen = async (page: Page) => {
     const hasCall = (await page.getByText(called).count()) > 0;

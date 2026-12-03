@@ -1,16 +1,26 @@
 // Slice A-05-11 review fixes: a held F key calls once (no auto-repeat, no modifier chords); the
 // day's summary moves with the card a press drew (its own signal is already held, so nothing
-// refetches it); a read that left before a press keeps the newer card the press drew.
+// refetches it); a read that left before a press keeps the newer card the press drew. The
+// strip's first row is this PC's tier-1 window (A-05-12's `/tv?local=`).
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newestCards } from '../src/queue/data.ts';
-import { boardApi, bodiesOf, closeBoard, openBoard, pressKey } from './a05-board-bench.tsx';
+import {
+  boardApi,
+  bodiesOf,
+  buttonNamed,
+  closeBoard,
+  hasButton,
+  openBoard,
+  pressKey,
+} from './a05-board-bench.tsx';
 import { FIRST, IN_ROOM, Q_SAMER, SECOND, samerCard, today } from './a05-board-support.ts';
-import { flush } from './render.tsx';
+import { click, flush } from './render.tsx';
 import { json } from './support.ts';
 
 afterEach(async () => {
   await closeBoard();
+  vi.restoreAllMocks();
 });
 
 const called = samerCard({
@@ -65,5 +75,26 @@ describe('newestCards', () => {
     const later = today({ cards: [samerCard({ version: 9 })] });
     expect(newestCards(later, held).cards[0]?.version).toBe(9);
     expect(newestCards(today(), undefined).cards[0]?.version).toBe(7);
+  });
+});
+
+describe('this PC’s screen window', () => {
+  it('is «مغلقة» until it says hello, and «فتح الشاشة» opens it', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    const root = await openBoard(boardApi());
+    const strip = root.querySelector<HTMLElement>('[data-testid="queue-screens"]');
+    expect(strip?.textContent).toContain('شاشة هذا الجهاز');
+    expect(strip?.textContent).toContain('مغلقة');
+    if (!strip) throw new Error('no strip');
+    await click(buttonNamed(strip, 'فتح الشاشة'));
+    expect(opened.mock.calls[0]?.[0]).toMatch(/^\/tv\?local=[0-9a-f-]{36}$/);
+  });
+
+  it('a read-only board shows its state without the buttons', async () => {
+    const root = await openBoard(boardApi('accountant'));
+    const strip = root.querySelector<HTMLElement>('[data-testid="queue-screens"]');
+    if (!strip) throw new Error('no strip');
+    expect(strip.textContent).toContain('مغلقة');
+    expect(hasButton(strip, 'فتح الشاشة')).toBe(false);
   });
 });

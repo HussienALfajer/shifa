@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Living · Last updated: 2026-12-01 · Owner: product owner
+Status: Living · Last updated: 2026-12-03 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
 
@@ -348,6 +348,13 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **The ticket's printed length** is fixed at 150 mm on the board (the sheet is hidden on screen, so it cannot be measured); A-05-12's print page measures it with `ticketHeightMm`.
 - **«مراجع بدون موعد»** from the card menu opens `?walkIn=<doctor>` only; A-05-14 builds the drawer.
 - **Search for read-only roles** (review 7): the contract opens «Search today's patients» at `queue.view`, but the board shows the search to `queue.manage` only (locked page test). Show it read-only to the accountant (status badges, no «حضر») and check whether a support session may POST it.
-- **Contract rows handled differently** (review 8): recall `429 recall_too_soon` gives a Toast, where the contract draws the bell disabled with a tooltip; 403 and 404 on `GET /queue/today` show the board's load-failure state, not the shell's not-allowed and not-found pages; the tier-1 window state «مغلقة» in the screens strip (criterion 37, G12) comes with A-05-12's TV.
+- **Contract rows handled differently** (review 8): recall `429 recall_too_soon` gives a Toast, where the contract draws the bell disabled with a tooltip; 403 and 404 on `GET /queue/today` show the board's load-failure state, not the shell's not-allowed and not-found pages.
 - **Card notices never expire** (review 9): «نُودي الرقم 13 من جهاز آخر قبل لحظة» stays above the card until the next press on it; clear it when a newer version of the card lands, or after a minute.
 - **A quiet board shows a dark TV as «متصلة»** (review 3): screen state changes without a signal; refresh the strip on a slow timer (the `screens` signal now refetches adds, pairs, renames and revokes).
+
+## From A-05-12 (tickets, the public QR page and the waiting-room screen)
+- **The public read and the ticket carry no zone** (build): `PublicQueueStatus` and `Ticket` have no `timeZone`, so the QR page shows the expected time in the phone's zone and the print caller must pass the branch zone (from the day's read). Add `timeZone` to both in a contract change, as `ScreenState` has.
+- **Tier-1 calls have no id** (build): `QueueCard.lastCall` carries no call id, so the reception's second window keys calls `queueId:at:number`; two calls of the same number in the same millisecond would merge. The tier-1 column names the doctor whatever the branch's ticket-label setting says. Add `callId` to `lastCall` and pass the label rule when A-05-11 mounts `LocalScreenHost`.
+- **Font licence record outside packages/ui** (build): `@fontsource/vazirmatn` 5.3.0 (OFL-1.1) is a web-shell dependency; `dependency-licences.json` exists only in `packages/ui`. Give web-shell its own record (and its test) or move the print page's font loading into `@shifa/ui`.
+- **Ticket golden images** (build): the planned golden images of both widths and a print-to-PDF run were not added; the print path is covered by happy-dom tests and the owner's real-printer run (OD-39, `docs/process/ticket-printing.md`).
+- **A TV with no first read** (A-05-12 review N7): when the very first `GET /screen/state` fails (no network at boot), `/tv` stays a blank dark frame until a read succeeds; show «غير متصل» and the polling dot there too.

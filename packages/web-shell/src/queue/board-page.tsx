@@ -7,9 +7,9 @@
 import { Button, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
-import { useSignedIn } from '../account/data.ts';
+import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { isSupport } from '../guard.ts';
@@ -19,6 +19,7 @@ import {
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../realtime/index.ts';
+import { LocalScreenHost, type ScreenPlace, screenFromToday } from '../waiting/local-screen.tsx';
 import { BoardCard, type CardActions } from './board-card.tsx';
 import {
   type QueueCard,
@@ -44,6 +45,11 @@ export function QueueBoardPage() {
   const session = useSignedIn();
   const branchId = useWorkingBranch();
   const fetchToken = useShellRealtimeToken();
+  const clinic = useActiveClinic(session);
+  const place: ScreenPlace = {
+    clinicName: clinic?.name ?? '',
+    branchName: clinic?.branches.find((b) => b.id === branchId)?.name ?? '',
+  };
   return (
     <AppFrame current="queue" title={text('boardTitle')} description={text('boardDescription')}>
       {session && branchId !== null ? (
@@ -53,6 +59,7 @@ export function QueueBoardPage() {
             branchId={branchId}
             manage={session.permissions.includes('queue.manage') && !isSupport(session)}
             call={session.permissions.includes('queue.call') && !isSupport(session)}
+            place={place}
           />
         </RealtimeProvider>
       ) : (
@@ -109,11 +116,14 @@ function BoardBody({
   branchId,
   manage,
   call,
+  place,
 }: {
   tenantId: string;
   branchId: string;
   manage: boolean;
   call: boolean;
+  /** The names on the tier-1 window's top line. */
+  place: ScreenPlace;
 }) {
   const text = useQueueText();
   const navigate = useNavigate();
@@ -133,6 +143,12 @@ function BoardBody({
   const readOnly = !manage && !call;
   const day = read?.day;
   const answers = useBoardAnswers(board, ask, setAsk, setPrinting, day?.timeZone ?? 'UTC');
+  // The tier-1 window on this PC draws the day the board holds (numbers and labels only).
+  const { clinicName, branchName } = place;
+  const screen = useMemo(
+    () => (read ? screenFromToday(read.day, { clinicName, branchName }, read.receivedAt) : null),
+    [read, clinicName, branchName],
+  );
 
   const next = useCallback(
     (card: QueueCard) => {
@@ -245,9 +261,11 @@ function BoardBody({
           ))}
         </div>
       )}
+      {!readOnly && <LocalScreenHost branchId={branchId} screen={screen} />}
       <ScreensStrip
         screens={day.screens}
         timeZone={day.timeZone}
+        branchId={branchId}
         board={board}
         readOnly={!manage}
       />
