@@ -7,6 +7,7 @@ export {
   chartToBook,
   chartVisibility,
   type DetailChart,
+  inactiveCharts,
   isActiveDoctor,
   joinTreatingDoctor,
   type QueueChart,

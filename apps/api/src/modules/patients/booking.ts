@@ -6,7 +6,7 @@
 // transaction (RLS).
 import { patientDisplayName } from '@shifa/contracts';
 import { patient, patientTreatingDoctor, type Tx } from '@shifa/db';
-import { inArray } from 'drizzle-orm';
+import { and, inArray, ne } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { audit } from './chart-input.ts';
 import { findChart } from './charts.ts';
@@ -114,6 +114,16 @@ export async function queueCharts(
       { ...bookedOf(r), birthDate: r.birthDate, contactPhone: r.contactPhone, sex: r.sex },
     ]),
   );
+}
+
+/** Which of the charts `ids` are archived or merged (A-05-08: an offline device drops them). */
+export async function inactiveCharts(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await tx
+    .select({ id: patient.id })
+    .from(patient)
+    .where(and(inArray(patient.id, [...new Set(ids)]), ne(patient.state, 'active')));
+  return new Set(rows.map((r) => r.id));
 }
 
 /**

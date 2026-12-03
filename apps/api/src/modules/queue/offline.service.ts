@@ -28,6 +28,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, ruleAt } from '../appointments/index.ts';
+import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import { type Reach, viewReach, type Who } from './access.ts';
@@ -115,7 +116,11 @@ export class OfflineService {
         targetId: branchId,
         event: 'queue.offline_snapshot',
         requestId,
-        data: { appointments: built.appointments.length, patients: built.patients.length },
+        data: {
+          appointments: built.appointments.length,
+          patients: built.patients.length,
+          deviceId: device?.id ?? null,
+        },
       });
       return {
         cursor: formatCursor({ date: day.today, branchId, seq: counter.value }),
@@ -152,9 +157,10 @@ export class OfflineService {
     since: string,
     requestId: string,
   ): Promise<OfflineChanges> {
-    const cursor = parseCursor(since);
     await this.tenants.run(who.scope, (tx) => offlineReach(tx, who, branchId));
+    const cursor = parseCursor(since);
     await this.#sweep(who, branchId, requestId);
+    await this.tenants.run(who.scope, (tx) => pruneChanges(tx, this.clock.now()));
     return this.tenants.run(who.scope, async (tx) => {
       const counter = await counterOf(tx);
       const reach = await offlineReach(tx, who, branchId);
@@ -174,12 +180,21 @@ export class OfflineService {
         return { cursor: next, now: now.toISOString(), changes: [], more: read.more };
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
-      return {
-        cursor: next,
-        now: now.toISOString(),
-        changes: await changeSet(tx, read.rows, built),
-        more: read.more,
-      };
+      const changes = await changeSet(tx, read.rows, built, reach);
+      // Charts sent to a device are audited as the snapshot is (counts only, never a name).
+      const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
+      if (charts > 0) {
+        const device = await sessionDevice(tx, who.principal.sessionId);
+        await tx.insert(auditEvent).values({
+          tenantId: who.scope.tenantId,
+          actorId: who.scope.userId,
+          targetId: branchId,
+          event: 'queue.offline_changes',
+          requestId,
+          data: { patients: charts, deviceId: device?.id ?? null },
+        });
+      }
+      return { cursor: next, now: now.toISOString(), changes, more: read.more };
     });
   }
 
@@ -198,6 +213,7 @@ async function changeSet(
   tx: Tx,
   rows: readonly ChangeRow[],
   built: OfflineDay,
+  reach: Reach,
 ): Promise<OfflineChange[]> {
   const appointments = new Map(built.appointments.map((a) => [a.id, a]));
   const patients = new Map(built.patients.map((p) => [p.id, p]));
@@ -223,6 +239,11 @@ async function changeSet(
     ).map((r) => [r.id, r]),
   );
   const occurrences = await occurrencesById(tx, touched('queue'));
+  // A chart archived or merged away leaves the device (a fresh snapshot no longer holds it).
+  const gone = await inactiveCharts(
+    tx,
+    touched('patient').filter((id) => !patients.has(id)),
+  );
 
   const order: string[] = [];
   const seen = new Set<string>();
@@ -254,12 +275,19 @@ async function changeSet(
     } else if (patients.has(row.entityId)) {
       add('patient', row.entityId);
       doctorsOfPatient(row.entityId);
+    } else if (gone.has(row.entityId)) {
+      add('patient', row.entityId);
+      removable.add(row.entityId);
     }
   }
 
+  // Deletes name only what the member could have held: their own card when they reach their own
+  // queue, charts they may see (a hidden chart's id is never sent, not even as a delete).
+  const seeable = reach.visible ? await reach.visible([...removable]) : removable;
   const out: OfflineChange[] = [];
   for (const key of order) {
     const [kind = '', id = ''] = key.split(':');
+    if (kind === 'doctor' && reach.reach === 'own' && id !== reach.me) continue;
     if (kind === 'doctor') {
       const card = built.cards.find((c) => c.doctor.memberId === id) ?? null;
       const counters = built.counters.filter((c) => c.memberId === id);
@@ -278,7 +306,7 @@ async function changeSet(
     } else {
       const data = patients.get(id);
       if (data) out.push({ entity: 'patient', id, op: 'upsert', data });
-      else if (removable.has(id)) out.push({ entity: 'patient', id, op: 'delete', data: null });
+      else if (seeable.has(id)) out.push({ entity: 'patient', id, op: 'delete', data: null });
     }
   }
   return out;

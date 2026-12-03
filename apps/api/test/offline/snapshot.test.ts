@@ -191,6 +191,7 @@ describe('GET /offline/snapshot', () => {
     expect(row?.data).toEqual({
       appointments: snap.appointments.length,
       patients: snap.patients.length,
+      deviceId: snap.deviceId,
     });
   });
 });

@@ -101,6 +101,21 @@ BEGIN
                                          new_date);
     END IF;
   END IF;
+  IF TG_OP = 'UPDATE' THEN
+    -- The doctor it left: their card drops it in the same commit.
+    IF NEW.member_id IS DISTINCT FROM OLD.member_id THEN
+      PERFORM public.offline_change_note(OLD.tenant_id, 'doctor_day', OLD.member_id,
+                                         OLD.branch_id, old_date);
+    END IF;
+    -- A chart's no-show count (any branch's devices) and a chart it left (a merge).
+    IF (NEW.status = 'no_show') IS DISTINCT FROM (OLD.status = 'no_show')
+       OR NEW.patient_id IS DISTINCT FROM OLD.patient_id THEN
+      PERFORM public.offline_change_note(NEW.tenant_id, 'patient', NEW.patient_id, NULL, NULL);
+    END IF;
+    IF NEW.patient_id IS DISTINCT FROM OLD.patient_id THEN
+      PERFORM public.offline_change_note(OLD.tenant_id, 'patient', OLD.patient_id, NULL, NULL);
+    END IF;
+  END IF;
   RETURN NULL;
 END $$;
 --> statement-breakpoint

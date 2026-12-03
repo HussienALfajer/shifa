@@ -41,15 +41,20 @@ Built: contracts, database, API, clients and fixtures; reviews run; PR open.
 3. **Doctor change keyed by the doctor.** A card or counter change is `entity: 'doctor'`, `id` = the member, `data` = their card (null: none today) and counters, so one change replaces what the device shows for that doctor. Contract row "Changes since" unchanged (`entity`, `id`, `op`, `data`).
 4. **Doctors, rooms, types and settings** change through a fresh snapshot only (the device takes one at each start and on 410); backlog item for change rows.
 5. **Time alone is no change**: a card turning live, expected times; the device works them out and every snapshot holds them anew.
-6. **A deleted appointment** may name an id outside the member's reach (an appointment that left it); only the id is sent, never data.
+6. **A deleted appointment** may name an id outside the member's reach (an appointment that left it); only the id is sent, never data. Chart deletes are sent only for charts the member may see, and doctor entries only for their own card when they reach their own queue (security review N2).
+9. **Follows what a write leaves** (review 1–3): a booking given to another doctor also notes the doctor it left (same commit); a no-show set or cleared, and an appointment moved to another chart, note the chart (any branch's devices update its no-show count); a chart archived or merged away is sent as a `delete`.
+10. **Audit**: the snapshot row also names the device; a changes answer that brings charts writes `queue.offline_changes` (the branch, how many charts, the device; never a name or phone) (security review N1, N4). Changes older than 36 h are pruned on both routes (N5). The cursor is read after the access check, so 410 means access passed (review 5).
 7. **One wire object for a change**: the Dart generator models no `oneOf`, so `OfflineChange` is one object whose `data` is any of the three shapes; a refinement ties `data` to `entity` and `op`, and TypeScript still sees the typed union.
 8. **Route matrix** gains `410` as an expected answer (access passed, the never-given cursor reached its own rule).
 
 ## Locked test changes
 - `apps/api/test/offline/snapshot.test.ts`: the doctor, accountant and assistant are created in `beforeAll` before the clock moves (members created after the move were invisible to the harness's clock); no assertion changed (OD-148).
+- `apps/api/test/offline/snapshot.test.ts`: the audit row's `data` also holds `deviceId` (security review N4, confirmed finding).
+- `apps/api/test/patients/chart-hash.test.ts`: the chart's phone `0944000417` replaced by the synthetic-shaped `0940012345` (security review B1; the `no-real-phones` scan refused it). No assertion changed.
 - `apps/api/test/offline/changes.test.ts`: the refused doctor is created before the clock moves, for the same reason; no assertion changed (OD-148).
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` (affected): green on 8efa4c0; re-run green after the review fixes (see the PR). CI runs `verify (full)`.
+- Docker suites run in this session: `@shifa/db` 73 files / 913 tests before the reviews; after the fixes `test/offline-changes.test.ts`, `test/privileges.test.ts`, `test/isolation` 6 files / 143 tests. API: `test/offline` (snapshot, changes, busy day, follow-ups), chart hash and replay, `test/architecture`: 11 files / 48 tests. Contracts 509 tests; TS client fixtures 239; Dart `fixtures_test.dart` all passed (the `OfflineChanges` fixture decodes and round-trips).
+- `node scripts/check-drift.mjs --full --fix`: openapi, api-client-ts, api-client-dart, i18n regenerated, then all CLEAN.
+- Reviewer: no blocking findings; 1, 2, 3, 5 fixed; 4, 6–8 in the backlog or below. Security reviewer: B1 (real-format phones in fixtures and tests) fixed; N1, N2, N4, N5 fixed; N3, N6, N7 in the backlog.
