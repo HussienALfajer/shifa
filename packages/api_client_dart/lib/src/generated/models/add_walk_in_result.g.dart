@@ -13,7 +13,7 @@ AddWalkInResult _$AddWalkInResultFromJson(Map<String, dynamic> json) =>
       patient: WalkInPatientRef.fromJson(
         json['patient'] as Map<String, dynamic>,
       ),
-      ticket: json['ticket'],
+      ticket: Ticket.fromJson(json['ticket'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$AddWalkInResultToJson(AddWalkInResult instance) =>
@@ -21,5 +21,5 @@ Map<String, dynamic> _$AddWalkInResultToJson(AddWalkInResult instance) =>
       'card': instance.card,
       'entry': instance.entry,
       'patient': instance.patient,
-      'ticket': ?instance.ticket,
+      'ticket': instance.ticket,
     };

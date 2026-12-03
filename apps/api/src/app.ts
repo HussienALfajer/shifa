@@ -65,6 +65,12 @@ export async function configureApp(app: NestFastifyApplication, logger: Logger):
     // No answer is cached by a browser or proxy: some carry setup links, TOTP keys, recovery
     // codes or session details (A-01-03 security review L7).
     void reply.header('cache-control', 'no-store');
+    // A-05-07: the public QR page's answers, errors too, are kept out of search engines and send
+    // no Referer onwards (the path holds a ticket's token).
+    if (request.url.startsWith('/public/')) {
+      void reply.header('x-robots-tag', 'noindex, nofollow');
+      void reply.header('referrer-policy', 'no-referrer');
+    }
     return payload;
   });
   await app.init();

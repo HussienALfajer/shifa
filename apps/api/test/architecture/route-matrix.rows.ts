@@ -169,6 +169,15 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 409,
     doctor: 404,
   },
+  // A-05-07: reprint a ticket (queue.manage, as arrival: the matrix's appointment is booked, not
+  // waiting: 409 `not_waiting` once access passed; a doctor caller reaches another doctor's: 404).
+  'GET /queue/entries/:appointmentId/ticket': {
+    ...patientManagers,
+    owner: 409,
+    receptionist: 409,
+    assistant: 409,
+    doctor: 404,
+  },
   // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
   // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
   'GET /queue/walk-in-options': patientManagers,
@@ -315,6 +324,16 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 401,
     accountant: 401,
     platform_admin: 401,
+  },
+  // A-05-07: the QR page's read is public; a token no ticket has answers 404 to everyone.
+  'GET /public/queue/:token': {
+    anonymous: 404,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+    accountant: 404,
+    platform_admin: 404,
   },
   'GET /screen/realtime-token': {
     anonymous: 401,

@@ -1,0 +1,453 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "edd01994-0d74-4cb9-93fb-209ae9c2f233",
+  "prevIds": [
+    "4c1121b0-cb27-45fb-a687-b01f9d1d5bbe"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_ticket_token"
+      ],
+      "writes": [
+        "s|tbl|public.queue_ticket_token",
+        "n|tbl|public.queue_ticket_token",
+        "e|tbl|public.queue_ticket_token",
+        "n|rel|public.queue_ticket_token",
+        "n|type|public.queue_ticket_token",
+        "n|rel|public.queue_ticket_token_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "queue_ticket_token",
+        "queue_ticket_token_tenant_id_appointment_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.queue_ticket_token_tenant_id_appointment_id_idx",
+        "n|idx|public.queue_ticket_token_tenant_id_appointment_id_idx",
+        "e|idx|public.queue_ticket_token_tenant_id_appointment_id_idx",
+        "n|rel|public.queue_ticket_token_tenant_id_appointment_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.queue_ticket_token",
+        "n|sch|public",
+        "n|col|public.queue_ticket_token.tenant_id",
+        "n|col|public.queue_ticket_token.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "queue_ticket_token",
+        "queue_ticket_token_tenant_id_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.queue_ticket_token_tenant_id_expires_at_idx",
+        "n|idx|public.queue_ticket_token_tenant_id_expires_at_idx",
+        "e|idx|public.queue_ticket_token_tenant_id_expires_at_idx",
+        "n|rel|public.queue_ticket_token_tenant_id_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.queue_ticket_token",
+        "n|sch|public",
+        "n|col|public.queue_ticket_token.tenant_id",
+        "n|col|public.queue_ticket_token.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_ticket_token"
+      ],
+      "writes": [
+        "s|fk|public.queue_ticket_token.queue_ticket_token_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_ticket_token.queue_ticket_token_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_ticket_token.queue_ticket_token_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_ticket_token.queue_ticket_token_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_ticket_token",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_ticket_token.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_ticket_token"
+      ],
+      "writes": [
+        "s|fk|public.queue_ticket_token.queue_ticket_token_appointment_fk",
+        "n|fk|public.queue_ticket_token.queue_ticket_token_appointment_fk",
+        "e|fk|public.queue_ticket_token.queue_ticket_token_appointment_fk",
+        "n|con|public.queue_ticket_token.queue_ticket_token_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_ticket_token",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.queue_ticket_token.tenant_id",
+        "n|col|public.queue_ticket_token.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_ticket_token"
+      ],
+      "writes": [
+        "s|fk|public.queue_ticket_token.queue_ticket_token_occurrence_fk",
+        "n|fk|public.queue_ticket_token.queue_ticket_token_occurrence_fk",
+        "e|fk|public.queue_ticket_token.queue_ticket_token_occurrence_fk",
+        "n|con|public.queue_ticket_token.queue_ticket_token_occurrence_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_ticket_token",
+        "n|sch|public",
+        "n|tbl|public.queue_occurrence",
+        "n|sch|public",
+        "n|col|public.queue_ticket_token.tenant_id",
+        "n|col|public.queue_ticket_token.queue_id",
+        "n|col|public.queue_occurrence.tenant_id",
+        "n|col|public.queue_occurrence.id",
+        "e|uniqueness|public.queue_occurrence.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_ticket_token",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "origin",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_tenant_id_appointment_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_tenant_id_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_occurrence_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "queue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_occurrence",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_hash_check",
+        "value": "\"token_hash\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_id_check",
+        "value": "\"id\" = substr(\"token_hash\", 1, 32)::uuid",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_ticket_token",
+        "name": "queue_ticket_token_origin_check",
+        "value": "\"origin\" in ('server', 'provisional')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

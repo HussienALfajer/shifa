@@ -232,7 +232,13 @@ enum ErrorCode {
   @JsonValue('screen_revoked')
   screenRevoked('screen_revoked'),
   @JsonValue('screen_offline')
-  screenOffline('screen_offline');
+  screenOffline('screen_offline'),
+  @JsonValue('not_waiting')
+  notWaiting('not_waiting'),
+  @JsonValue('expired')
+  expired('expired'),
+  @JsonValue('not_synced')
+  notSynced('not_synced');
 
   const ErrorCode(this.json);
 

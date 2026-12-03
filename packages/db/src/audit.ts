@@ -185,6 +185,9 @@ export const TENANT_EVENTS = [
   'queue.screen_changed',
   'queue.screen_paired',
   'queue.screen_revoked',
+  // A-05-07 (criterion 15): a ticket reprinted (the appointment's id and the ticket number;
+  // never the token or its link)
+  'queue.ticket_reprinted',
 ] as const;
 
 export type AuditEventName =

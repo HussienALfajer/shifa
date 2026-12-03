@@ -48,6 +48,7 @@ const unit = [
   'test/realtime/realtime-infra.test.ts',
   'test/config-realtime.test.ts',
   'test/config-realtime-review.test.ts',
+  'test/queue/ticket-token.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg
@@ -67,6 +68,8 @@ const telemetry = [
   'test/telemetry/patients-leak.test.ts',
   // A-03-03 review 5: search terms, with query spans recorded.
   'test/telemetry/patients-search-leak.test.ts',
+  // A-05-07: a ticket's token, with the http and pg instrumentations recording.
+  'test/telemetry/ticket-redaction.test.ts',
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on

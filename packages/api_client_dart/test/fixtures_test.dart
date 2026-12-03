@@ -115,6 +115,9 @@ final _decoders = <String, Object Function(_Json)>{
   'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),
   'AddWalkInResult': (json) => AddWalkInResult.fromJson(json).toJson(),
   'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
+  // A-05-07: a ticket (arrival, walk-in and reprint).
+  'Ticket': (json) => Ticket.fromJson(json).toJson(),
+  'PublicQueueStatus': (json) => PublicQueueStatus.fromJson(json).toJson(),
   // A-04-05: the calendar's day and the chart's appointments card.
   'CalendarDay': (json) => CalendarDay.fromJson(json).toJson(),
   'PatientAppointmentsCard': (json) =>

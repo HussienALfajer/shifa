@@ -48,6 +48,9 @@ const REDACT_PATHS = [
   '*.deviceToken',
   'pollToken',
   '*.pollToken',
+  // A-05-07: a ticket's QR token (the public read's path parameter)
+  'token',
+  '*.token',
 ];
 
 interface RequestLike {

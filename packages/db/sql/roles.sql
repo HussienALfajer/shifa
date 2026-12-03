@@ -10,6 +10,7 @@
 --                 memberships across tenants); ADR-0043.
 -- shifa_platform: the super-admin path (withPlatformAdmin(), audited); ADR-0043, ADR-0005.
 -- shifa_realtime: NOLOGIN owner of the realtime relay's functions (A-05-05), below.
+-- shifa_ticket:   NOLOGIN owner of the public ticket lookup (A-05-07), below.
 -- The three application roles have the same safety attributes; what each reaches is set by
 -- table privileges and policies in the migrations.
 
@@ -30,6 +31,9 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_realtime') THEN
     CREATE ROLE shifa_realtime NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_ticket') THEN
+    CREATE ROLE shifa_ticket NOLOGIN;
+  END IF;
 END
 $$;
 
@@ -38,6 +42,12 @@ $$;
 -- functions over in a migration) without inheriting its rights.
 ALTER ROLE shifa_realtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
 GRANT shifa_realtime TO shifa_owner WITH INHERIT FALSE, SET TRUE;
+
+-- shifa_ticket (A-05-07): never logs in; it owns queue_ticket_lookup(), the public QR read's
+-- lookup of a ticket token by its hash across clinics, and reads queue_ticket_token alone. As
+-- shifa_realtime, shifa_owner may SET ROLE to it without inheriting its rights.
+ALTER ROLE shifa_ticket NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+GRANT shifa_ticket TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Re-assert the safety attributes on every run, in case someone changed them by hand.
 ALTER ROLE shifa_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;

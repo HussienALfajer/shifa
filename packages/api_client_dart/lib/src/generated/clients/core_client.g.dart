@@ -78,7 +78,7 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<QueueMoveResult> queueArrive({
+  Future<QueueArriveResult> queueArrive({
     required String id,
     required QueueCommandRequest body,
   }) async {
@@ -87,7 +87,7 @@ class _CoreClient implements CoreClient {
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<QueueMoveResult>(
+    final _options = _setStreamType<QueueArriveResult>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -98,9 +98,9 @@ class _CoreClient implements CoreClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late QueueMoveResult _value;
+    late QueueArriveResult _value;
     try {
-      _value = QueueMoveResult.fromJson(_result.data!);
+      _value = QueueArriveResult.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -3138,6 +3138,33 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<PublicQueueStatus> publicQueueStatus({required String token}) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<PublicQueueStatus>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/public/queue/${token}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late PublicQueueStatus _value;
+    try {
+      _value = PublicQueueStatus.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<QueueCardResult> queueCallUndo({
     required String callId,
     required QueueCommandRequest body,
@@ -3316,6 +3343,33 @@ class _CoreClient implements CoreClient {
     late QueueMoveResult _value;
     try {
       _value = QueueMoveResult.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Ticket> queueTicket({required String appointmentId}) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Ticket>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/queue/entries/${appointmentId}/ticket',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late Ticket _value;
+    try {
+      _value = Ticket.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

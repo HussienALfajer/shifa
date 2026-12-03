@@ -11,7 +11,7 @@
 // process-wide tenant access): idempotent, each row locked and checked again, safe across API
 // instances.
 import { Inject, Injectable } from '@nestjs/common';
-import type { QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
+import type { QueueArriveResult, QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
@@ -29,11 +29,13 @@ import {
   type WalkInRule,
   writeQueueStatus,
 } from '../appointments/index.ts';
+import { TicketLinks } from '../identity/index.ts';
 import type { Who } from './access.ts';
 import { answerOf, openCommand } from './command.ts';
 import { branchZone, type DayOccurrence } from './day.ts';
 import { bumpOccurrence, lockOccurrence, writeArrival, writeNoShow } from './queue-store.ts';
 import { dueNoShows, lockDue } from './sweep.ts';
+import { buildTicket, mintTicket } from './tickets.ts';
 
 type Move = 'arrive' | 'no_show';
 
@@ -83,10 +85,16 @@ export class QueueMovesService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TicketLinks) private readonly links: TicketLinks,
   ) {}
 
-  arrive(who: Who, id: string, body: QueueCommandRequest, requestId: string) {
-    return this.#move(who, id, 'arrive', body, requestId);
+  arrive(
+    who: Who,
+    id: string,
+    body: QueueCommandRequest,
+    requestId: string,
+  ): Promise<QueueArriveResult> {
+    return this.#move(who, id, 'arrive', body, requestId) as Promise<QueueArriveResult>;
   }
 
   noShow(who: Who, id: string, body: QueueCommandRequest, requestId: string) {
@@ -126,7 +134,7 @@ export class QueueMovesService {
     move: Move,
     body: QueueCommandRequest,
     requestId: string,
-  ): Promise<QueueMoveResult> {
+  ): Promise<QueueMoveResult | QueueArriveResult> {
     return this.tenants.run(who.scope, async (tx) => {
       const opened = await openCommand(tx, who, this.clock, id, body, move, requestId);
       const { row, actor, occurrence } = opened;
@@ -143,7 +151,28 @@ export class QueueMovesService {
         if (refusal) throw new ApiError(409, refusal);
         await this.#write(tx, actor, row, move, occurrence);
       }
-      return answerOf(tx, who.scope.tenantId, opened.reach, row, occurrence, this.clock.now());
+      const now = this.clock.now();
+      const answer = await answerOf(tx, who.scope.tenantId, opened.reach, row, occurrence, now);
+      if (move !== 'arrive') return answer;
+      // A-05-07: the ticket to print; a replay answers the same link (the token is derived).
+      const token = await mintTicket(
+        tx,
+        this.links,
+        who.scope.tenantId,
+        row.id,
+        occurrence,
+        opened.zone,
+        now,
+      );
+      const ticket = await buildTicket(tx, this.links, {
+        tenantId: who.scope.tenantId,
+        branchId: row.branchId,
+        token,
+        ...answer,
+        now,
+        copy: false,
+      });
+      return { ...answer, ticket };
     });
   }
 

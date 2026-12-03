@@ -14,6 +14,7 @@ import { CreatePatientRequest } from './patients.ts';
 import { QueueCommandRequest } from './queue.ts';
 import { QueueCard, QueueEntry, QueueRoom } from './queue-card.ts';
 import { QueueWalkInRule } from './queue-settings.ts';
+import { Ticket } from './queue-tickets.ts';
 import { ShiftMode } from './shift-mode.ts';
 
 const Stamp = z.iso.datetime();
@@ -80,9 +81,9 @@ export const WalkInPatientRef = z
   .object({ id: z.uuid(), fileNumber: z.int().min(1) })
   .meta({ id: 'WalkInPatientRef' });
 
-/** The walk-in waiting, its chart, its card redrawn; `ticket` from A-05-07 (null before). */
+/** The walk-in waiting, its chart, its card redrawn and its ticket to print (A-05-07). */
 export const AddWalkInResult = z
-  .object({ entry: QueueEntry, patient: WalkInPatientRef, card: QueueCard, ticket: z.null() })
+  .object({ entry: QueueEntry, patient: WalkInPatientRef, card: QueueCard, ticket: Ticket })
   .meta({ id: 'AddWalkInResult' });
 export type AddWalkInResult = z.infer<typeof AddWalkInResult>;
 

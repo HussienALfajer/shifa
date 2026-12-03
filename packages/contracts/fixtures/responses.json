@@ -2781,6 +2781,78 @@
       }
     },
     {
+      "name": "error not_waiting",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_waiting", "message": "This patient is no longer waiting" }
+      }
+    },
+    {
+      "name": "error expired",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "expired", "message": "This link has expired" } }
+    },
+    {
+      "name": "error not_synced",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_synced", "message": "This ticket has not reached the clinic yet" }
+      }
+    },
+    {
+      "name": "a reprinted ticket, waiting, with its QR link",
+      "schema": "Ticket",
+      "body": {
+        "clinicName": "عيادة الشفاء التجريبية",
+        "branchName": "فرع تجريبي",
+        "label": "د. طبيب تجريبي · العيادة 3",
+        "ticketNumber": 14,
+        "ahead": 3,
+        "expectedAt": "2026-12-05T08:15:00.000Z",
+        "printedAt": "2026-12-05T07:26:00.000Z",
+        "width": "80",
+        "url": "https://clinic.example.invalid/q/AAAAAAAAAAAAAAAAAAAAAA",
+        "provisional": false,
+        "copy": true
+      }
+    },
+    {
+      "name": "the public QR page, waiting behind three with a delay",
+      "schema": "PublicQueueStatus",
+      "body": {
+        "clinicName": "عيادة الشفاء التجريبية",
+        "branchName": "فرع تجريبي",
+        "label": "طبيب تجريبي · العيادة 3",
+        "state": "waiting",
+        "ticketNumber": 14,
+        "nowNumber": 10,
+        "ahead": 3,
+        "expectedAt": "2026-12-05T08:15:00.000Z",
+        "delayMinutes": 15,
+        "clinicPhone": "+963210000000",
+        "refreshSeconds": 20,
+        "provisionalOrigin": false
+      }
+    },
+    {
+      "name": "the public QR page, called into the room, no phone",
+      "schema": "PublicQueueStatus",
+      "body": {
+        "clinicName": "عيادة الشفاء التجريبية",
+        "branchName": "فرع تجريبي",
+        "label": "العيادة 3",
+        "state": "called",
+        "ticketNumber": 14,
+        "nowNumber": 14,
+        "ahead": null,
+        "expectedAt": null,
+        "delayMinutes": null,
+        "clinicPhone": null,
+        "refreshSeconds": 20,
+        "provisionalOrigin": true
+      }
+    },
+    {
       "name": "the branch's queue settings, one doctor with a rule waiting for the next shift",
       "schema": "QueueSettings",
       "body": {
@@ -2918,7 +2990,19 @@
           "autoNoShowAt": "2026-12-09T11:00:00.000Z",
           "version": 5
         },
-        "ticket": null
+        "ticket": {
+          "clinicName": "عيادة الشفاء التجريبية",
+          "branchName": "فرع تجريبي",
+          "label": "العيادة 3",
+          "ticketNumber": 1,
+          "ahead": 0,
+          "expectedAt": "2026-12-09T08:40:00.000Z",
+          "printedAt": "2026-12-09T08:36:00.000Z",
+          "width": "80",
+          "url": "https://clinic.example.invalid/q/BBBBBBBBBBBBBBBBBBBBBB",
+          "provisional": false,
+          "copy": false
+        }
       }
     },
     {
@@ -3327,6 +3411,40 @@
     }
   ],
   "invalid": [
+    {
+      "name": "a public QR page in an unknown state",
+      "schema": "PublicQueueStatus",
+      "body": {
+        "clinicName": "عيادة",
+        "branchName": "فرع",
+        "label": "العيادة 3",
+        "state": "absent",
+        "ticketNumber": 14,
+        "nowNumber": null,
+        "ahead": null,
+        "expectedAt": null,
+        "delayMinutes": null,
+        "clinicPhone": null,
+        "refreshSeconds": 20,
+        "provisionalOrigin": false
+      }
+    },
+    {
+      "name": "a ticket without its width",
+      "schema": "Ticket",
+      "body": {
+        "clinicName": "عيادة",
+        "branchName": "فرع",
+        "label": "العيادة 3",
+        "ticketNumber": 14,
+        "ahead": null,
+        "expectedAt": null,
+        "printedAt": "2026-12-05T07:26:00.000Z",
+        "url": "https://clinic.example.invalid/q/AAAAAAAAAAAAAAAAAAAAAA",
+        "provisional": false,
+        "copy": true
+      }
+    },
     {
       "name": "an appointment card with an unknown status",
       "schema": "AppointmentCard",

@@ -96,6 +96,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'queueDoctorRoom',
     // A-05-06: a branch's waiting-room screens
     'queueScreen',
+    // A-05-07: tickets' QR token hashes
+    'queueTicketToken',
     'auditEvent',
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)

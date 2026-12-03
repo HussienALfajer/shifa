@@ -136,7 +136,7 @@ const SPARE_CLINICS = 2;
  */
 export async function dayWorld(
   seed: number,
-  options: Pick<TeamWorldOptions, 'realtime'> = {},
+  options: Pick<TeamWorldOptions, 'realtime' | 'forwardLogs'> = {},
 ): Promise<DayWorld> {
   const clock = new FixedClock(START < new Date() ? new Date() : START);
   const base = await teamWorld(clock, seed, options);

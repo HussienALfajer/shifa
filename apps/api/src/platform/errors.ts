@@ -66,6 +66,16 @@ export class ApiError extends HttpException {
     super(CODE_MESSAGES[code] ?? code, status);
   }
 
+  /** Seconds the client should wait: sent as `Retry-After` (A-05-07; set by `rateLimited`). */
+  retryAfterSeconds?: number;
+
+  /** 429 `rate_limited` with `Retry-After: seconds` (the public QR read, A-05-07). */
+  static rateLimited(seconds: number): ApiError {
+    const error = new ApiError(429, 'rate_limited');
+    error.retryAfterSeconds = Math.max(1, Math.ceil(seconds));
+    return error;
+  }
+
   /** 409 `already_called` with the card and the call made first (spec A-05 criterion 9, G5). */
   static alreadyCalled(card: QueueCard, call: QueueCall): ApiError {
     const none = undefined;
@@ -345,6 +355,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (reply.sent) return;
     if (exception instanceof ApiError && exception.setCookie) {
       void reply.header('set-cookie', exception.setCookie);
+    }
+    if (exception instanceof ApiError && exception.retryAfterSeconds !== undefined) {
+      void reply.header('retry-after', String(exception.retryAfterSeconds));
     }
     void reply.status(status).send(bodyFor(exception, status));
   }
