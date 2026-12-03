@@ -103,11 +103,13 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // fields (A-03-10, clinic-web-a03-owner.spec.ts), so it has several doctors. The seventh is
     // A-04-07's (its synthetic week of appointments, added there; the same line on both branches);
     // the eighth's owner sets working hours and exceptions in two branches (A-04-08,
-    // clinic-web-a04-settings.spec.ts). Both hold several doctors and branches.
+    // clinic-web-a04-settings.spec.ts). Both hold several doctors and branches. The ninth runs
+    // today's queue on «الدور اليوم» (A-05-11, clinic-web-a05-board.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
       'عيادة الرحلات الثامنة': 'multi_branch',
+      'عيادة الرحلات التاسعة': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -118,6 +120,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات السادسة',
       'عيادة الرحلات السابعة',
       'عيادة الرحلات الثامنة',
+      'عيادة الرحلات التاسعة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

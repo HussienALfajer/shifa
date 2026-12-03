@@ -13,6 +13,7 @@ What `apps/clinic-web` and `apps/admin-web` share (slice A-01-06), so neither du
 - `src/account/` — clinic web's My account and the owner's clinic setting (A-01-10): `reenrol-dialog.tsx` moves TOTP to a new phone (OD-98, OD-101); dialogs share `codes-once.tsx`, `totp-key.tsx`.
 - `src/team/` — `/team`, owner only (A-01-08): page, one add/edit drawer (asks before closing an unsent link), account actions; reads in `data.ts`; tests: `test/team-support.ts`.
 - `src/admin/` — admin web's clinics (A-01-10 checkpoint 3): `clinics-page.tsx` (its home, `/`), `create-clinic-page.tsx` (`/clinics/new`), `clinic-page.tsx` and `owner-card.tsx` (`/clinics/$id`), `link-shown.tsx` (the owner's link once; `useBlocker` asks before leaving uncopied), reads keyed `['platform', …]` in `data.ts`. A-02-08: `*-tab.tsx`, `clinic-data.ts`, `support-handoff.ts`. A-02-09: `flags/`, `announcements/`, `places/`, `a02.tsx`.
+- `src/queue/` (A-05-11): «الدور اليوم» at `/queue`; every press through `use-board.ts` (draws the answered card, moves the day's summary by it); tests `test/a05-board-*.ts(x)`.
 - `src/patients/` (A-03-09, A-03-10): terms in hook state only; never re-read a chart (each read is audited).
 - `src/pages.tsx` — `shellPages`; home, about and admin web are placeholders until A-01-08 and A-01-10 (ADR-0040, ADR-0042). `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.

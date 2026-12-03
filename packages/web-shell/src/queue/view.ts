@@ -128,6 +128,12 @@ function delayOf(card: QueueCard, clock: ViewClock, text: QueueText): string | u
 export const isEnded = (card: QueueCard) =>
   card.state === 'ended' && card.inRoom === null && card.waiting.length === 0;
 
+/** A shift's end: the next midnight reads `24:00`, as the working hours write it. */
+const endClock = (end: string, zone: string) => {
+  const clock = wallClock(end, zone);
+  return clock === '00:00' ? '24:00' : clock;
+};
+
 export function cardView(card: QueueCard, clock: ViewClock, text: QueueText): CardView {
   const zone = clock.timeZone;
   const occurrence = card.occurrence;
@@ -135,7 +141,7 @@ export function cardView(card: QueueCard, clock: ViewClock, text: QueueText): Ca
   const inRoom = card.inRoom;
   return {
     doctor: card.doctor.name,
-    shift: `${wallClock(occurrence.start, zone)}–${wallClock(occurrence.end, zone)} · ${text(
+    shift: `${wallClock(occurrence.start, zone)}–${endClock(occurrence.end, zone)} · ${text(
       occurrence.mode === 'slot' ? 'modeSlot' : 'modeQueue',
     )}`,
     room: card.room?.name ?? text('noRoom'),

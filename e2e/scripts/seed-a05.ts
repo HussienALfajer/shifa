@@ -1,0 +1,130 @@
+// The «الدور اليوم» journeys' clinic (slice A-05-11), built through the real API from the owner's
+// page like A-04's world: the ninth seeded clinic (multi-doctor) gets a queue doctor working the
+// whole day (00:00–24:00, so the journeys run at any hour), a receptionist of its branch (her link
+// kept in memory for the second browser), a type, six charts and today's first four numbers of the
+// doctor's shift, booked and not yet arrived. Walk-ins are added by the journeys while the shift
+// is live. Synthetic names and phones only (@shifa/testing).
+import type { Page } from '@playwright/test';
+import type {
+  AppointmentCard,
+  AppointmentType,
+  BranchList,
+  MemberAdded,
+  PatientChart,
+} from '@shifa/contracts';
+import { createRandom, generatePersonName, generatePhone } from '@shifa/testing';
+import { expectCall } from '../support/page.ts';
+import { type A04Member, damascusDate } from './seed-a04.ts';
+
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+const random = createRandom(2026_12_11);
+const person = (sex: 'male' | 'female') =>
+  generatePersonName(random, { sex, adult: true, region: 'aleppo' });
+
+export interface A05World {
+  branchId: string;
+  doctor: A04Member;
+  receptionist: A04Member;
+  type: AppointmentType;
+  charts: PatientChart[];
+  /** Today's numbers 1–4 of the doctor's shift, in order. */
+  bookings: AppointmentCard[];
+}
+
+async function addMember(page: Page, role: string, branchId: string | null): Promise<A04Member> {
+  const who = person('female');
+  const full = `${who.given} ${who.father} ${who.family}`;
+  const name = role === 'doctor' ? `د. ${full}` : full;
+  const phone = generatePhone(random, 'SY');
+  const added = await expectCall<MemberAdded>(page, 201, 'POST', '/team/members', {
+    name,
+    phone,
+    roles: [{ role, branchId }],
+  });
+  return { id: added.member.id, name, phone, link: added.link.url };
+}
+
+/** A queue command's envelope: a fresh id and the device's time. */
+export const command = () => ({
+  commandId: crypto.randomUUID(),
+  deviceTime: new Date().toISOString(),
+});
+
+/** Builds the world from the page of the ninth clinic's signed-in, enrolled owner. */
+export async function seedA05World(
+  page: Page,
+  activate: (member: A04Member) => Promise<void>,
+): Promise<A05World> {
+  const branches = await expectCall<BranchList>(page, 200, 'GET', '/branches');
+  const main = branches.active[0];
+  if (!main) throw new Error('the clinic has no branch');
+  const doctor = await addMember(page, 'doctor', null);
+  const receptionist = await addMember(page, 'receptionist', main.id);
+  await activate(doctor);
+
+  const type = await expectCall<AppointmentType>(
+    page,
+    201,
+    'POST',
+    '/scheduling/appointment-types',
+    {
+      name: 'مراجعة',
+      durationMinutes: 15,
+      bufferMinutes: 0,
+      colour: 'plum',
+      doctorIds: null,
+      roomIds: [],
+    },
+  );
+  await expectCall(page, 200, 'PUT', `/scheduling/schedules/${doctor.id}`, {
+    branchId: main.id,
+    stepMinutes: 15,
+    overbookLimit: 2,
+    effectiveUntil: null,
+    expectedUpdatedAt: null,
+    shifts: EVERY_DAY.map((weekday) => ({
+      weekday,
+      start: '00:00',
+      end: '24:00',
+      mode: 'queue',
+      capacity: 40,
+    })),
+  });
+
+  const charts: PatientChart[] = [];
+  for (let i = 0; i < 6; i += 1) {
+    const sex = i % 2 === 0 ? 'female' : 'male';
+    const who = person(sex);
+    charts.push(
+      await expectCall<PatientChart>(page, 201, 'POST', '/patients', {
+        id: crypto.randomUUID(),
+        givenName: who.given,
+        fatherName: who.father,
+        familyName: who.family,
+        contactPhone: generatePhone(random, 'SY'),
+        sex,
+        age: { value: 30 + i, unit: 'years' },
+        acknowledgedCandidateIds: [],
+      }),
+    );
+  }
+  const bookings: AppointmentCard[] = [];
+  for (const chart of charts.slice(0, 4)) {
+    bookings.push(
+      await expectCall<AppointmentCard>(page, 201, 'POST', '/appointments', {
+        id: crypto.randomUUID(),
+        patientId: chart.id,
+        branchId: main.id,
+        doctorId: doctor.id,
+        typeId: type.id,
+        start: null,
+        queue: { date: damascusDate(), shiftId: '00:00' },
+        roomId: null,
+        note: null,
+        source: 'phone',
+        overbook: false,
+      }),
+    );
+  }
+  return { branchId: main.id, doctor, receptionist, type, charts, bookings };
+}

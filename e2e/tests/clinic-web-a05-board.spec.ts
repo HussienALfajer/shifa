@@ -1,0 +1,186 @@
+// Slice A-05-11: «الدور اليوم» on clinic web against the built API, a real database and Centrifugo
+// (spec A-05 criteria 1–12, 31–37 as seen on screen). The ninth seeded clinic's owner builds the
+// A-05 world (scripts/seed-a05.ts: a queue doctor working the whole day, today's first four
+// numbers), and the branch's receptionist watches the same board in a second browser. (1) arrival
+// to done: «حضر» with the ticket, «التالي» with its toast, «إنهاء الحالي»; each press reaches the
+// other browser within 2 s. (2) a walk-in and an emergency: the patient goes first with the
+// reason. (3) two presses of «التالي» at once: one calls, the other is told. The journeys share
+// this file and run in order (the links are one-time). Every screen looked at is axe clean in light
+// and dark (`look()`).
+import {
+  type BrowserContext,
+  devices,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test';
+import type { QueueCard, QueueToday, TotpEnrolStart } from '@shifa/contracts';
+import { type A05World, command, seedA05World } from '../scripts/seed-a05.ts';
+import { look } from '../support/look.ts';
+import { consumeSetupLink, expectCall } from '../support/page.ts';
+import { seeded, urls } from '../support/run.ts';
+import { nextCode } from '../support/totp.ts';
+
+const PASSWORD = 'جملة-سرية-لرحلات-الدور';
+/** A press seen on the other browser: the realtime signal and the refetch (criterion 33). */
+const LIVE_MS = 2_000;
+
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(240_000);
+
+const DESKTOP = { ...devices['Desktop Chrome'], locale: 'ar-SY', serviceWorkers: 'block' as const };
+let ownerContext: BrowserContext | undefined;
+let deskContext: BrowserContext | undefined;
+let owner: Page;
+let desk: Page;
+let world: A05World;
+
+async function enrol(page: Page) {
+  const start = await expectCall<TotpEnrolStart>(page, 200, 'POST', '/auth/mfa/enrol/start');
+  await expectCall(page, 200, 'POST', '/auth/mfa/enrol/confirm', {
+    code: await nextCode(start.manualKey),
+  });
+}
+
+test.beforeAll(async ({ browser }) => {
+  ownerContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
+  owner = await ownerContext.newPage();
+  const clinic = seeded().clinics[8]?.owner;
+  if (!clinic) throw new Error('the ninth seeded clinic is missing');
+  await owner.goto(`${urls().clinic}/sign-in`);
+  await consumeSetupLink(owner, clinic.token, PASSWORD);
+  await enrol(owner);
+  world = await seedA05World(owner, async (member) => {
+    const context = await browser.newContext(DESKTOP);
+    const page = await context.newPage();
+    await page.goto(`${urls().clinic}/sign-in`);
+    await consumeSetupLink(page, new URL(member.link).hash.slice(1), PASSWORD);
+    await context.close();
+  });
+  deskContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1280, height: 900 } });
+  desk = await deskContext.newPage();
+  await desk.goto(`${urls().clinic}/sign-in`);
+  await consumeSetupLink(desk, new URL(world.receptionist.link).hash.slice(1), PASSWORD);
+  await enrol(desk);
+});
+
+test.afterAll(async () => {
+  await deskContext?.close();
+  await ownerContext?.close();
+});
+
+/** The doctor's card on a page. */
+const card = (page: Page): Locator =>
+  page.getByRole('region', { name: `دور ${world.doctor.name}` });
+
+/** The doctor's card as the server holds it now. */
+async function held(): Promise<QueueCard> {
+  const day = await expectCall<QueueToday>(
+    owner,
+    200,
+    'GET',
+    `/queue/today?branchId=${world.branchId}`,
+  );
+  const found = day.cards.find((c) => c.doctor.memberId === world.doctor.id);
+  if (!found) throw new Error('no card for the doctor today');
+  return found;
+}
+
+async function openBoard(page: Page) {
+  await page.goto(`${urls().clinic}/queue`);
+  await expect(page.getByRole('heading', { name: 'الدور اليوم', level: 1 })).toBeVisible();
+  await expect(card(page)).toBeVisible();
+}
+
+test('(1) arrival to done; each press reaches the second browser within 2 s', async () => {
+  await openBoard(owner);
+  await openBoard(desk);
+  await look(owner, 'a05-board-day');
+  const first = (await held()).notArrived[0];
+  if (!first) throw new Error('nobody booked');
+  const name = first.patient.displayName;
+
+  await card(owner)
+    .getByRole('button', { name: `حضر: ${name}` })
+    .click();
+  const ticket = owner.getByRole('dialog');
+  await expect(ticket.getByText(`حضر ${name} · الرقم ${String(first.ticketNumber)}`)).toBeVisible();
+  await expect(card(desk).getByRole('button', { name: `حضر: ${name}` })).toHaveCount(0, {
+    timeout: LIVE_MS,
+  });
+  await look(owner, 'a05-board-ticket');
+  await ticket.getByRole('button', { name: 'دون طباعة' }).click();
+
+  await card(owner)
+    .getByRole('button', { name: `التالي: ${String(first.ticketNumber)}` })
+    .click();
+  await expect(owner.getByText(/^نُودي الرقم \d+ إلى /)).toBeVisible();
+  await expect(owner.getByTestId('queue-summary')).toContainText('في الغرف 1');
+  await expect(card(desk).getByRole('button', { name: /^إعادة نداء \d+$/ })).toBeVisible({
+    timeout: LIVE_MS,
+  });
+  await look(owner, 'a05-board-called');
+
+  await card(owner).getByRole('button', { name: 'إنهاء الحالي' }).click();
+  await expect(owner.getByText(`انتهت زيارة الرقم ${String(first.ticketNumber)}`)).toBeVisible();
+  await expect(card(desk).getByRole('button', { name: /^إعادة نداء \d+$/ })).toHaveCount(0, {
+    timeout: LIVE_MS,
+  });
+});
+
+test('(2) a walk-in, then an emergency goes first with its reason', async () => {
+  for (const booking of world.bookings.slice(1)) {
+    await expectCall(owner, 200, 'POST', `/appointments/${booking.id}/arrive`, command());
+  }
+  const walkInChart = world.charts[4];
+  if (!walkInChart) throw new Error('no chart');
+  await expectCall(owner, 201, 'POST', '/queue/walk-ins', {
+    ...command(),
+    branchId: world.branchId,
+    doctorMemberId: world.doctor.id,
+    typeId: world.type.id,
+    patientId: walkInChart.id,
+  });
+  const now = await held();
+  const last = now.waiting.at(-1);
+  const head = now.waiting[0];
+  if (!last || !head || last.ticketNumber === null) throw new Error('nobody waiting');
+  await expect(card(owner).getByText(last.patient.displayName)).toBeVisible({ timeout: LIVE_MS });
+  await look(owner, 'a05-board-waiting');
+
+  await card(owner)
+    .getByRole('button', { name: `إجراءات ${last.patient.displayName}` })
+    .click();
+  await owner.getByRole('menuitem', { name: 'طارئ: إلى أول الدور' }).click();
+  const ask = owner.getByRole('dialog');
+  await ask.getByRole('radio', { name: 'نزيف' }).check();
+  await look(owner, 'a05-board-emergency');
+  await ask.getByRole('button', { name: 'إلى أول الدور' }).click();
+  await expect(
+    card(owner).getByRole('button', { name: `التالي: ${String(last.ticketNumber)}` }),
+  ).toBeVisible();
+  await expect(
+    card(desk).getByRole('button', { name: `التالي: ${String(last.ticketNumber)}` }),
+  ).toBeVisible({ timeout: LIVE_MS });
+});
+
+test('(3) two presses of «التالي» at once: one calls, the other is told', async () => {
+  const next = (page: Page) => card(page).getByRole('button', { name: /^التالي: \d+$/ });
+  await expect(next(owner)).toBeVisible();
+  await expect(next(desk)).toBeVisible();
+  await Promise.all([next(owner).click(), next(desk).click()]);
+  const called = /^نُودي الرقم \d+ إلى /;
+  const told = /من جهاز آخر|تغيّر الدور قبل لحظة/;
+  // A page counts once: the toast's title is also read out by its live region.
+  const seen = async (page: Page) => {
+    const hasCall = (await page.getByText(called).count()) > 0;
+    const hasTold = (await page.getByText(told).count()) > 0;
+    return hasCall === hasTold ? 'unclear' : hasCall ? 'called' : 'told';
+  };
+  await expect
+    .poll(async () => [await seen(owner), await seen(desk)].sort().join(', '))
+    .toBe('called, told');
+  const loser = (await desk.getByText(told).count()) > 0 ? desk : owner;
+  await look(loser, 'a05-board-raced');
+});

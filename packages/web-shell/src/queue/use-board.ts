@@ -37,19 +37,23 @@ export function useBoard(tenantId: string, branchId: string) {
     });
   };
 
-  /** Puts a card the server answered into the day held, at once. */
+  /**
+   * Puts a card the server answered into the day held, at once, with the day's summary moved by
+   * the card's change (its signal carries the version now held, so nothing refetches it).
+   */
   const draw = (card: QueueCard) => {
-    queryClient.setQueryData<TodayRead>(key, (held) =>
-      held
-        ? {
-            ...held,
-            day: {
-              ...held.day,
-              cards: held.day.cards.map((c) => (c.queueId === card.queueId ? card : c)),
-            },
-          }
-        : held,
-    );
+    queryClient.setQueryData<TodayRead>(key, (held) => {
+      if (!held) return held;
+      const old = held.day.cards.find((c) => c.queueId === card.queueId);
+      return {
+        ...held,
+        day: {
+          ...held.day,
+          cards: held.day.cards.map((c) => (c.queueId === card.queueId ? card : c)),
+          summary: old ? moved(held.day.summary, old, card) : held.day.summary,
+        },
+      };
+    });
   };
 
   const refetch = () => queryClient.invalidateQueries({ queryKey: key });
@@ -160,6 +164,20 @@ export function useBoard(tenantId: string, branchId: string) {
 }
 
 export type Board = ReturnType<typeof useBoard>;
+
+type Summary = TodayRead['day']['summary'];
+
+/** The day's counts after one card changed from `old` to `now` (never below zero). */
+function moved(summary: Summary, old: QueueCard, now: QueueCard): Summary {
+  const by = (held: number, before: number, after: number) => Math.max(0, held - before + after);
+  return {
+    ...summary,
+    waiting: by(summary.waiting, old.counts.waiting, now.counts.waiting),
+    inRoom: by(summary.inRoom, old.inRoom ? 1 : 0, now.inRoom ? 1 : 0),
+    done: by(summary.done, old.counts.done, now.counts.done),
+    noShow: by(summary.noShow, old.counts.noShow, now.counts.noShow),
+  };
+}
 
 function racedWords(text: QueueText, call: QueueCall | null): string {
   if (!call) return text('stale');
