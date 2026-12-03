@@ -1,0 +1,147 @@
+// One doctor's card on «الدور اليوم» (slice A-05-11): QueueCard from @shifa/ui fed by `cardView`,
+// with each press sent through the board (`useBoard`) and the sentence a refusal left above it
+// (the other device's call, a refused arrival). Read only (accountant, support) shows no action.
+import { Callout, QueueCard, type QueueCardAction, type QueueRowAction } from '@shifa/ui';
+import type { QueueCard as Card } from './data.ts';
+import type { Ask } from './dialogs.tsx';
+import type { Board } from './use-board.ts';
+import { cardView, isEnded, type ViewClock } from './view.ts';
+
+export interface CardActions {
+  /** «التالي» of this card (also F1–F4). */
+  next: (card: Card) => void;
+  arrive: (card: Card, id: string) => void;
+  /** «إعادة طباعة التذكرة»: the copy of the ticket (`GET /queue/entries/:id/ticket`). */
+  reprint: (id: string) => void;
+  ask: (ask: Ask) => void;
+  walkIn: (doctorMemberId: string) => void;
+  printList: (card: Card) => void;
+}
+
+export function BoardCard({
+  card,
+  index,
+  clock,
+  board,
+  readOnly,
+  rooms,
+  actions,
+}: {
+  card: Card;
+  index: number;
+  clock: ViewClock;
+  board: Board;
+  readOnly: boolean;
+  rooms: readonly { value: string; label: string }[];
+  actions: CardActions;
+}) {
+  const { text, writes, run, announce, toast } = board;
+  const view = cardView(card, clock, text);
+  const entryName = (id: string) =>
+    [...card.waiting, card.inRoom, ...card.notArrived, ...card.exits].find(
+      (e) => e?.appointmentId === id,
+    )?.patient.displayName ?? '';
+  const notice = board.notices[card.queueId];
+
+  const onRowAction = (action: QueueRowAction, id: string) => {
+    const name = entryName(id);
+    const queueId = card.queueId;
+    switch (action) {
+      case 'call':
+        void run(queueId, () => writes.callEntry(id, card.version)).then((answer) => {
+          if (answer?.call) announce(queueId, answer.call);
+        });
+        return;
+      case 'urgent':
+        actions.ask({ kind: 'emergency', queueId, id, name });
+        return;
+      case 'move':
+        actions.ask({ kind: 'move', queueId, id, name });
+        return;
+      case 'skip':
+        void run(queueId, () => writes.move(id, 'skip', card.version));
+        return;
+      case 'no-show':
+        actions.ask({ kind: 'noShow', queueId, id, name });
+        return;
+      case 'ticket':
+        actions.reprint(id);
+        return;
+    }
+  };
+
+  const onCardAction = (action: QueueCardAction) => {
+    switch (action) {
+      case 'walk-in':
+        actions.walkIn(card.doctor.memberId);
+        return;
+      case 'delay':
+        actions.ask({
+          kind: 'delay',
+          queueId: card.queueId,
+          doctor: card.doctor.name,
+          hasDelay: card.delay !== null,
+        });
+        return;
+      case 'back-to-waiting':
+        if (card.inRoom) {
+          actions.ask({
+            kind: 'back',
+            queueId: card.queueId,
+            id: card.inRoom.appointmentId,
+            name: card.inRoom.patient.displayName,
+          });
+        }
+        return;
+      case 'print':
+        actions.printList(card);
+        return;
+    }
+  };
+
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {notice !== undefined && (
+        <Callout tone="warning" data-testid="queue-card-notice">
+          {notice}
+        </Callout>
+      )}
+      <QueueCard
+        {...view}
+        headingLevel={2}
+        readOnly={readOnly}
+        busy={board.busy.has(card.queueId)}
+        shortcut={index < 4 && !readOnly && !isEnded(card) ? `F${String(index + 1)}` : undefined}
+        rooms={rooms}
+        onRoomChange={(roomId) => {
+          void run(card.queueId, () => writes.setRoom(card.queueId, roomId)).then((answer) => {
+            const room = rooms.find((r) => r.value === roomId)?.label;
+            if (answer && room) {
+              toast.show({ title: text('roomSet', { doctor: card.doctor.name, room }) });
+            }
+          });
+        }}
+        onNext={() => {
+          actions.next(card);
+        }}
+        onRecall={() => {
+          void run(card.queueId, () => writes.recall(card.queueId)).then((answer) => {
+            if (answer)
+              toast.show({ title: text('recalledToast', { number: answer.call.ticketNumber }) });
+          });
+        }}
+        onEditDelay={() => {
+          onCardAction('delay');
+        }}
+        onArrive={(id) => {
+          actions.arrive(card, id);
+        }}
+        onUndoNoShow={(id) => {
+          actions.arrive(card, id);
+        }}
+        onRowAction={onRowAction}
+        onCardAction={onCardAction}
+      />
+    </div>
+  );
+}

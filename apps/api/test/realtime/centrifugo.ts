@@ -25,7 +25,8 @@ export interface TestCentrifugo {
   tokenSecret: string;
 }
 
-export async function startCentrifugo(): Promise<TestCentrifugo> {
+/** `allowedOrigins`: browsers' origins (the e2e previews, A-05-11); Node clients send none. */
+export async function startCentrifugo(allowedOrigins: string[] = []): Promise<TestCentrifugo> {
   const apiKey = randomBytes(32).toString('hex');
   const tokenSecret = randomBytes(32).toString('hex');
   const container = await new GenericContainer(REALTIME_IMAGE)
@@ -37,6 +38,9 @@ export async function startCentrifugo(): Promise<TestCentrifugo> {
       CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: tokenSecret,
       CENTRIFUGO_HTTP_API_KEY: apiKey,
       CENTRIFUGO_ENGINE_TYPE: 'memory',
+      ...(allowedOrigins.length > 0
+        ? { CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: allowedOrigins.join(' ') }
+        : {}),
     })
     .withExposedPorts(8000)
     .withWaitStrategy(Wait.forHttp('/health', 8000))

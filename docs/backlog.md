@@ -341,6 +341,17 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Leak test gaps** (review 3): the public leak test checks names and ids but not file numbers or phones as values (small file numbers collide with ticket numbers); a reprint of another day's waiting entry (404) and the 409-before-404 order on a past `done` entry have no test.
 - **«اليوم أو أمس» in any zone** (review 5): an offline token answers `not_synced` while its date is today or yesterday anywhere (UTC−12 to UTC+14), so in Damascus a two-day-old date can still read `not_synced` early in the morning. Tighten to the branch's zone once A-05-09 records the branch with the device.
 
+## From A-05-11 («الدور اليوم»)
+- **«لم يحضر» on a waiting row** (owner decision): `QueueCard` offers it in every waiting row's menu, but the move table has no `waiting → no_show` (the API answers 409 `invalid_transition` and the board says «تغيّر هذا الموعد»), and booked rows have no manual «لم يحضر». Decide which is meant (spec G10), then either drop the item from waiting rows in `QueueCard` and add it to booked rows, or add the move in the API.
+- **Marks for «رقم فائت» and «ترتيب يدوي»**: shown as words in the arrival line; `QueueCard` has no mark kinds for them.
+- **The device is not sent** (`deviceId`): device registration on clinic web comes with A-05-13; until then a raced call names no device («من جهاز آخر»).
+- **The ticket's printed length** is fixed at 150 mm on the board (the sheet is hidden on screen, so it cannot be measured); A-05-12's print page measures it with `ticketHeightMm`.
+- **«مراجع بدون موعد»** from the card menu opens `?walkIn=<doctor>` only; A-05-14 builds the drawer.
+- **Search for read-only roles** (review 7): the contract opens «Search today's patients» at `queue.view`, but the board shows the search to `queue.manage` only (locked page test). Show it read-only to the accountant (status badges, no «حضر») and check whether a support session may POST it.
+- **Contract rows handled differently** (review 8): recall `429 recall_too_soon` gives a Toast, where the contract draws the bell disabled with a tooltip; 403 and 404 on `GET /queue/today` show the board's load-failure state, not the shell's not-allowed and not-found pages.
+- **Card notices never expire** (review 9): «نُودي الرقم 13 من جهاز آخر قبل لحظة» stays above the card until the next press on it; clear it when a newer version of the card lands, or after a minute.
+- **A quiet board shows a dark TV as «متصلة»** (review 3): screen state changes without a signal; refresh the strip on a slow timer (the `screens` signal now refetches adds, pairs, renames and revokes).
+
 ## From A-05-12 (tickets, the public QR page and the waiting-room screen)
 - **The public read and the ticket carry no zone** (build): `PublicQueueStatus` and `Ticket` have no `timeZone`, so the QR page shows the expected time in the phone's zone and the print caller must pass the branch zone (from the day's read). Add `timeZone` to both in a contract change, as `ScreenState` has.
 - **Tier-1 calls have no id** (build): `QueueCard.lastCall` carries no call id, so the reception's second window keys calls `queueId:at:number`; two calls of the same number in the same millisecond would merge. The tier-1 column names the doctor whatever the branch's ticket-label setting says. Add `callId` to `lastCall` and pass the label rule when A-05-11 mounts `LocalScreenHost`.

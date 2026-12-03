@@ -27,6 +27,8 @@ export interface ClinicPages {
   /** «المواعيد» and «مواعيد تحتاج نقلاً» (A-04-07). */
   appointments?: ComponentType;
   needsMoving?: ComponentType;
+  /** «الدور اليوم» (A-05-11, `queue.view`). */
+  queueBoard?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -47,6 +49,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/account/leave', 'myLeave'],
   ['/appointments', 'appointments'],
   ['/appointments/needs-moving', 'needsMoving'],
+  ['/queue', 'queueBoard'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

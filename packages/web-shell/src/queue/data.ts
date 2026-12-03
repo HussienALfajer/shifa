@@ -1,0 +1,221 @@
+// «الدور اليوم»'s reads and writes (slice A-05-11; screen contract section «الدور اليوم»). As the
+// A-04 screens: keyed by the clinic first (`['clinic', tenantId, 'queue', …]`, so the router drops
+// them when the person, clinic or branch changes, and the realtime hooks find them by `queue`);
+// ids and the branch only in keys and URLs; the search text in a POST body. Every write sends a
+// fresh `commandId` (the idempotency key) and the device's time, and answers a `QueueResult`: the
+// answer; a refusal with its code and what the error carries for the screen (`card` with `stale`
+// and `already_called`, `call` with `already_called`, `status` with `invalid_transition`,
+// validation `reasons`); or `noAnswer` when nothing came back.
+import type { Schemas } from '@shifa/api-client-ts';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useShell } from '../providers.tsx';
+import { QUEUE_KEY } from '../realtime/hooks.ts';
+
+export type QueueToday = Schemas['QueueToday'];
+export type QueueCard = Schemas['QueueCard'];
+export type QueueEntry = Schemas['QueueEntry'];
+export type QueueCall = Schemas['QueueCall'];
+export type QueueTicket = Schemas['Ticket'];
+export type QueueScreen = Schemas['QueueScreenStatus'];
+export type QueueSearchItem = Schemas['QueueSearchItem'];
+export type QueueList = Schemas['QueueList'];
+export type EmergencyReason = Schemas['EmergencyReason'];
+export type DelayReason = Schemas['QueueDelayReason'];
+export type MoveTo = Schemas['QueueMoveTo'];
+export type EntryStatus = Schemas['AppointmentStatus'];
+
+/** The contract's limits the screens draw (`QUEUE_RULES`, `QUEUE_CALL_RULES`). */
+export const QUEUE_LIMITS = {
+  searchPhoneDigitsMin: 4,
+  delayMin: 5,
+  delayMax: 180,
+  undoSeconds: 8,
+  pollSeconds: 15,
+} as const;
+
+const QUIET = { retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
+
+export const queueKey = (tenantId: string) => ['clinic', tenantId, QUEUE_KEY] as const;
+export const todayKey = (tenantId: string, branchId: string) =>
+  [...queueKey(tenantId), 'today', branchId] as const;
+
+/** `GET /queue/today` with when it arrived (the long wait counts from the server's clock). */
+export interface TodayRead {
+  day: QueueToday;
+  receivedAt: number;
+}
+
+/**
+ * A card's versions only grow: a read that left before a press was answered keeps the card that
+ * press drew (else the called patient would wait again until the next change).
+ */
+export function newestCards(read: QueueToday, held: QueueToday | undefined): QueueToday {
+  if (!held) return read;
+  const versions = new Map(held.cards.map((c) => [c.queueId, c]));
+  return {
+    ...read,
+    cards: read.cards.map((card) => {
+      const mine = versions.get(card.queueId);
+      return mine && mine.version > card.version ? mine : card;
+    }),
+  };
+}
+
+export function useQueueToday(tenantId: string, branchId: string | null) {
+  const { shell } = useShell();
+  const queryClient = useQueryClient();
+  const key = todayKey(tenantId, branchId ?? '');
+  return useQuery({
+    queryKey: key,
+    queryFn: async (): Promise<TodayRead> => {
+      const { data } = await shell.api.GET('/queue/today', {
+        params: { query: { branchId: branchId ?? '' } },
+      });
+      if (!data) throw new Error('GET /queue/today failed');
+      const held = queryClient.getQueryData<TodayRead>(key)?.day;
+      return { day: newestCards(data, held), receivedAt: Date.now() };
+    },
+    enabled: branchId !== null && tenantId !== '',
+    ...QUIET,
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Writes
+
+export type QueueResult<T> =
+  | { kind: 'ok'; value: T }
+  | {
+      kind: 'refused';
+      status: number;
+      code: string;
+      card: QueueCard | null;
+      call: QueueCall | null;
+      entryStatus: EntryStatus | null;
+      reasons: string[];
+    }
+  | { kind: 'noAnswer' };
+
+interface Answer<T> {
+  data?: T | undefined;
+  error?: unknown;
+  response: Response;
+}
+
+export async function queueResult<T>(send: () => Promise<Answer<T>>): Promise<QueueResult<T>> {
+  let answer: Answer<T>;
+  try {
+    answer = await send();
+  } catch {
+    return { kind: 'noAnswer' };
+  }
+  if (answer.response.ok) return { kind: 'ok', value: answer.data as T };
+  const error = (answer.error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
+  if (answer.response.status >= 500 || !error) return { kind: 'noAnswer' };
+  return {
+    kind: 'refused',
+    status: answer.response.status,
+    code: error.code,
+    card: error.card ?? null,
+    call: error.call ?? null,
+    entryStatus: error.status ?? null,
+    reasons: (error.details ?? []).flatMap((d) => (d.reason ? [d.reason] : [])),
+  };
+}
+
+export type Api = ReturnType<typeof useShell>['shell']['api'];
+
+/** The envelope of every queue write: a fresh command id and the device's clock. */
+export const command = () => ({
+  commandId: crypto.randomUUID(),
+  deviceTime: new Date().toISOString(),
+});
+
+const queuePath = (queueId: string) => ({ params: { path: { queueId } } });
+const entryPath = (appointmentId: string) => ({ params: { path: { appointmentId } } });
+const appointmentPath = (id: string) => ({ params: { path: { id } } });
+
+export const queueWrites = (api: Api) => ({
+  next: (queueId: string, expectVersion: number) =>
+    queueResult(() =>
+      api.POST('/queue/{queueId}/next', {
+        ...queuePath(queueId),
+        body: { ...command(), expectVersion },
+      }),
+    ),
+  undo: (callId: string) =>
+    queueResult(() =>
+      api.POST('/queue/calls/{callId}/undo', { params: { path: { callId } }, body: command() }),
+    ),
+  recall: (queueId: string) =>
+    queueResult(() =>
+      api.POST('/queue/{queueId}/recall', { ...queuePath(queueId), body: command() }),
+    ),
+  callEntry: (appointmentId: string, expectVersion: number) =>
+    queueResult(() =>
+      api.POST('/queue/entries/{appointmentId}/call', {
+        ...entryPath(appointmentId),
+        body: { ...command(), expectVersion },
+      }),
+    ),
+  backToWaiting: (appointmentId: string) =>
+    queueResult(() =>
+      api.POST('/queue/entries/{appointmentId}/back-to-waiting', {
+        ...entryPath(appointmentId),
+        body: command(),
+      }),
+    ),
+  emergency: (appointmentId: string, reason: EmergencyReason) =>
+    queueResult(() =>
+      api.POST('/queue/entries/{appointmentId}/emergency', {
+        ...entryPath(appointmentId),
+        body: { ...command(), reason },
+      }),
+    ),
+  move: (appointmentId: string, to: MoveTo, expectVersion: number) =>
+    queueResult(() =>
+      api.POST('/queue/entries/{appointmentId}/move', {
+        ...entryPath(appointmentId),
+        body: { ...command(), to, expectVersion },
+      }),
+    ),
+  arrive: (appointmentId: string) =>
+    queueResult(() =>
+      api.POST('/appointments/{id}/arrive', { ...appointmentPath(appointmentId), body: command() }),
+    ),
+  noShow: (appointmentId: string) =>
+    queueResult(() =>
+      api.POST('/appointments/{id}/no-show', {
+        ...appointmentPath(appointmentId),
+        body: command(),
+      }),
+    ),
+  setDelay: (
+    queueId: string,
+    delay: { minutes: number; reason: DelayReason } | { started: true; reason?: DelayReason },
+  ) =>
+    queueResult(() =>
+      api.PUT('/queue/{queueId}/delay', {
+        ...queuePath(queueId),
+        body: { ...command(), ...delay },
+      }),
+    ),
+  clearDelay: (queueId: string) =>
+    queueResult(() =>
+      api.DELETE('/queue/{queueId}/delay', { ...queuePath(queueId), body: command() }),
+    ),
+  setRoom: (queueId: string, roomId: string | null) =>
+    queueResult(() =>
+      api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...command(), roomId } }),
+    ),
+  testScreen: (id: string) =>
+    queueResult(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } } })),
+  ticket: (appointmentId: string) =>
+    queueResult(() => api.GET('/queue/entries/{appointmentId}/ticket', entryPath(appointmentId))),
+  search: (branchId: string, text: string) =>
+    queueResult(() => api.POST('/queue/search', { body: { branchId, text } })),
+  list: (queueId: string) =>
+    queueResult(() => api.GET('/queue/{queueId}/list', queuePath(queueId))),
+});
+
+export type QueueWrites = ReturnType<typeof queueWrites>;
