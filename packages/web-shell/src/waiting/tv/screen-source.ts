@@ -73,6 +73,7 @@ export function useDeviceScreen({
     let next: ReturnType<typeof setTimeout> | undefined;
     let down: ReturnType<typeof setTimeout> | undefined;
     let testTimer: ReturnType<typeof setTimeout> | undefined;
+    let tokenRetry: ReturnType<typeof setTimeout> | undefined;
     let client: ScreenClientLike | undefined;
     const auth = { authorization: `Screen ${token}` };
 
@@ -132,60 +133,73 @@ export function useDeviceScreen({
       }, TV_RULES.downBeforePollMs);
     };
 
-    void read();
-    fetchToken()
-      .then((first) => {
+    const connect = (first: ScreenRealtimeToken) => {
+      client = createClient(
+        socketUrl(origin ?? location.origin, first.url),
+        first.token,
+        async () => {
+          const again = await fetchToken();
+          if (!again) throw new Error('screen realtime unavailable');
+          return again.token;
+        },
+      );
+      client.on('connected', () => {
         if (stopped) return;
-        if (!first) {
-          setConnection('polling');
-          return;
-        }
-        client = createClient(
-          socketUrl(origin ?? location.origin, first.url),
-          first.token,
-          async () => {
-            const again = await fetchToken();
-            if (!again) throw new Error('screen realtime unavailable');
-            return again.token;
-          },
-        );
-        client.on('connected', () => {
-          if (stopped) return;
-          live = true;
-          clearTimeout(down);
-          setConnection('live');
-          // After a drop, read what was missed; the first connection follows the first read.
-          if (wasLive) void read();
-          else schedule();
-          wasLive = true;
-        });
-        client.on('connecting', goDown);
-        client.on('disconnected', goDown);
-        client.on('publication', (ctx: { data?: unknown }) => {
-          const kind = (ctx.data as { kind?: unknown } | null | undefined)?.kind;
-          if (typeof kind !== 'string') return;
-          if (SIGNAL_KINDS.has(kind)) void read();
-          else if (kind === 'test') {
-            setTest(true);
-            clearTimeout(testTimer);
-            testTimer = setTimeout(() => {
-              setTest(false);
-            }, TV_RULES.testMs);
-          }
-        });
-        client.connect();
-        // Not connected within the grace time: poll meanwhile.
-        if (!live) goDown();
-      })
-      .catch(() => {
-        if (!stopped) setConnection('polling');
+        live = true;
+        clearTimeout(down);
+        setConnection('live');
+        // After a drop, read what was missed; the first connection follows the first read.
+        if (wasLive) void read();
+        else schedule();
+        wasLive = true;
       });
+      client.on('connecting', goDown);
+      client.on('disconnected', goDown);
+      client.on('publication', (ctx: { data?: unknown }) => {
+        const kind = (ctx.data as { kind?: unknown } | null | undefined)?.kind;
+        if (typeof kind !== 'string') return;
+        if (SIGNAL_KINDS.has(kind)) void read();
+        else if (kind === 'test') {
+          setTest(true);
+          clearTimeout(testTimer);
+          testTimer = setTimeout(() => {
+            setTest(false);
+          }, TV_RULES.testMs);
+        }
+      });
+      client.connect();
+      // Not connected within the grace time: poll meanwhile.
+      if (!live) goDown();
+    };
+
+    // No token (realtime down, or no network at boot): poll, and ask again later, so the
+    // socket stays the main path once it can be reached (criterion 19).
+    const startRealtime = (): void => {
+      if (stopped) return;
+      const retry = () => {
+        if (stopped) return;
+        setConnection('polling');
+        clearTimeout(tokenRetry);
+        tokenRetry = setTimeout(startRealtime, TV_RULES.tokenRetryMs);
+      };
+      fetchToken()
+        .then((first) => {
+          if (stopped) return;
+          if (first) connect(first);
+          else retry();
+        })
+        .catch(retry);
+    };
+
+    void read();
+    startRealtime();
 
     return () => {
       stopped = true;
       clearTimeout(next);
       clearTimeout(down);
       clearTimeout(testTimer);
+      clearTimeout(tokenRetry);
       client?.disconnect();
     };
   }, [token, createClient, origin]);

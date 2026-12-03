@@ -75,13 +75,17 @@ function Waiting({
   t: WaitingText;
   zone?: string;
 }) {
-  const ahead = status.ahead ?? 0;
+  const ahead = status.ahead;
   return (
     <>
       <div className="grid grid-cols-2 gap-3" aria-live="polite">
         <Tile name="mine" label={t('qrMine')} value={status.ticketNumber} mine />
         <Tile name="now" label={t('qrNow')} value={status.nowNumber ?? '—'} />
-        <Tile name="ahead" label={t('qrAhead')} value={ahead === 0 ? t('qrNext') : ahead} />
+        <Tile
+          name="ahead"
+          label={t('qrAhead')}
+          value={ahead === null ? '—' : ahead === 0 ? t('qrNext') : ahead}
+        />
       </div>
       {status.expectedAt !== null && (
         <div
@@ -180,6 +184,8 @@ export function QrPage({
             : { kind: 'firstFailed' },
       );
     }
+    // A read started by «تحديث» while another was in flight: keep one timer, never two loops.
+    clearTimeout(timer.current);
     if (again) {
       timer.current = setTimeout(() => {
         void read();

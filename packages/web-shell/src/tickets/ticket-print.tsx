@@ -162,7 +162,14 @@ export async function printTicket(
     });
     try {
       await stylesLoaded(doc, LOAD_WAIT_MS);
-      if ('fonts' in doc) await Promise.race([doc.fonts.ready, wait(LOAD_WAIT_MS)]);
+      if ('fonts' in doc) {
+        // Ask for the faces outright: `fonts.ready` can settle before layout has requested them,
+        // and the ticket would then be measured and printed in the fallback font.
+        const faces = Promise.all(
+          ['400', '600', '700'].map((weight) => doc.fonts.load(`${weight} 1em Vazirmatn`, 'رقم 0')),
+        ).then(() => doc.fonts.ready);
+        await Promise.race([faces.catch(() => undefined), wait(LOAD_WAIT_MS)]);
+      }
       const drawn = doc.querySelector('[data-slot="ticket"]');
       const length = Math.max(MIN_LENGTH_MM, drawn ? ticketHeightMm(drawn) : 0);
       const page = doc.createElement('style');

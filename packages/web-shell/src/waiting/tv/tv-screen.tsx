@@ -145,8 +145,16 @@ export function TvScreen({ state, polling, failed, test }: TvScreenProps) {
     for (const call of state.lastCalls) seen.current.add(call.callId);
     if (fresh.length > 0) setQueue((q) => [...q, ...fresh]);
   }, [state]);
+  // The server's clock, to drop queued calls that grew older than 60 s while waiting their turn.
+  const serverOffset = useRef(0);
+  useEffect(() => {
+    serverOffset.current = Date.parse(state.now) - Date.now();
+  }, [state]);
   const done = useCallback((id: string) => {
-    setQueue((q) => q.filter((c) => c.callId !== id));
+    const now = Date.now() + serverOffset.current;
+    setQueue((q) =>
+      q.filter((c) => c.callId !== id && now - Date.parse(c.at) <= TV_RULES.callMaxAgeMs),
+    );
   }, []);
   const head = queue[0];
 

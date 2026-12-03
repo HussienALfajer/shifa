@@ -26,6 +26,8 @@ export const TV_RULES = {
   pairRetryMs: 30_000,
   /** The tier-1 window says hello this often; the reception counts it open meanwhile. */
   helloMs: 10_000,
+  /** No realtime token (503 or no network): ask again this often while polling. */
+  tokenRetryMs: 60_000,
 } as const;
 
 /** Pages of `size` columns. */

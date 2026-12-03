@@ -66,9 +66,16 @@ function columnOf(card: QueueCard): ScreenColumn {
 /**
  * The screen of a branch's day as the reception holds it: a column per doctor (the room's name,
  * else the doctor's), each doctor's last call newest first (an id stable for that call), and the
- * soonest start when nobody is working. Nothing of a patient leaves this function.
+ * soonest start when nobody is working. Nothing of a patient leaves this function. `now` is the
+ * server's: the answer's `now` plus the time since it was received (`receivedAt`, this browser's
+ * `Date.now()` then; the query's `dataUpdatedAt`), so a reception PC whose clock is off neither
+ * hides fresh calls nor flashes old ones (the 60 s rule, criterion 17).
  */
-export function screenFromToday(today: QueueToday, place: ScreenPlace): ScreenState {
+export function screenFromToday(
+  today: QueueToday,
+  place: ScreenPlace,
+  receivedAt: number = Date.now(),
+): ScreenState {
   const columns = today.cards.map(columnOf);
   const lastCalls: ScreenCall[] = today.cards
     .flatMap((card) =>
@@ -101,7 +108,7 @@ export function screenFromToday(today: QueueToday, place: ScreenPlace): ScreenSt
     clinicName: place.clinicName,
     branchName: place.branchName,
     timeZone: today.timeZone,
-    now: new Date().toISOString(),
+    now: new Date(Date.parse(today.now) + Math.max(0, Date.now() - receivedAt)).toISOString(),
     columns,
     lastCalls,
     nextShift: first ? { startsAt: first.at, label: labelOf(first.card) } : null,
