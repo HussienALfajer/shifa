@@ -22,12 +22,14 @@ import {
   FOLLOW_UP,
   LINA,
   NEW_NAME,
+  NEW_PHONE,
   OPTIONS,
   OTHER_WALKER_NAME,
   options,
   overOptions,
   PLACE_AFTER,
   SAMER,
+  SIMILAR_PHONE,
   WALK_INS,
   WALKER_FILE,
   WALKER_ID,
@@ -190,7 +192,7 @@ describe('the patient', () => {
     await click(buttonNamed(root, 'تسجيل سريع'));
     await type(field(root, 'الاسم الأول'), NEW_NAME.given);
     await type(field(root, 'الكنية'), NEW_NAME.family);
-    await type(field(root, 'هاتف التواصل'), '0944 128 777');
+    await type(field(root, 'هاتف التواصل'), NEW_PHONE);
     await type(field(root, 'العمر بالسنوات'), '41');
     await click(radioWith(root, 'ذكر'));
     await flush(500);
@@ -202,7 +204,7 @@ describe('the patient', () => {
     expect(sent.newPatient).toMatchObject({
       givenName: NEW_NAME.given,
       familyName: NEW_NAME.family,
-      contactPhone: '0944 128 777',
+      contactPhone: NEW_PHONE,
       sex: 'male',
       age: { value: 41, unit: 'years' },
     });
@@ -220,7 +222,7 @@ describe('the patient', () => {
     await click(buttonNamed(root, 'تسجيل سريع'));
     await type(field(root, 'الاسم الأول'), NEW_NAME.given);
     await type(field(root, 'الكنية'), NEW_NAME.family);
-    await type(field(root, 'هاتف التواصل'), '0944 128 512');
+    await type(field(root, 'هاتف التواصل'), SIMILAR_PHONE);
     await flush(500);
     expect(drawerText()).toContain(`ملف مشابه: ${WALKER_NAME}`);
     // Saving a new chart waits until the similar one is chosen or set aside.

@@ -44,7 +44,9 @@ export async function queueDayOf(
   return {
     arrive: queueRefusal(row.status, 'arrive') === null && arriveDay === null,
     noShow: queueRefusal(row.status, 'no_show') === null && noShowDay === null,
-    dayRefusal: DAY_BOUND.has(row.status) ? arriveDay : null,
+    // A-05-14: a visit done on another day cannot be reopened («تراجع: أعِده إلى الغرفة»).
+    // `dayRefusal` gives only `not_today` for a done visit (the arrival window is for booked ones).
+    dayRefusal: DAY_BOUND.has(row.status) || row.status === 'done' ? arriveDay : null,
     lateArrival: late === null ? null : { minutes: late },
   };
 }

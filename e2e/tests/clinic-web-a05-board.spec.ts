@@ -248,18 +248,33 @@ test('(5) arrival from the list with the ticket, and the history in the detail',
   const name = booked.patient.displayName;
   await openList(owner);
   const row = rowOf(owner, booked.id);
-  // The row draws its cells for the table and for the narrow layout: one of them is shown.
-  await expect(row.getByText('لم يحضر بعد').first()).toBeVisible();
+  // The row draws its cells for the table and for the narrow layout: the one shown counts.
+  await expect(row.getByText('لم يحضر بعد').filter({ visible: true }).first()).toBeVisible();
   await look(owner, 'a05-arrival-list');
   await row.getByRole('button', { name: 'حضر', exact: true }).click();
   const ticket = owner.getByRole('dialog');
   await expect(ticket.getByText(new RegExp(`^حضر ${name} · الرقم \\d+$`))).toBeVisible();
   await ticket.getByRole('button', { name: 'دون طباعة' }).click();
-  await expect(row.getByText(/^في الانتظار · \d+$/).first()).toBeVisible();
+  await expect(
+    row
+      .getByText(/^في الانتظار · \d+$/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
   await row.getByRole('button', { name: `تفاصيل موعد ${name}` }).click();
   const detail = owner.getByTestId('appointment-detail');
-  await expect(detail.getByText(/^في الانتظار · الرقم \d+$/).first()).toBeVisible();
-  await expect(detail.getByText(/^حضر · .+ · الرقم \d+$/).first()).toBeVisible();
+  await expect(
+    detail
+      .getByText(/^في الانتظار · الرقم \d+$/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+  await expect(
+    detail
+      .getByText(/^حضر · .+ · الرقم \d+$/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
   await expect(detail.getByRole('button', { name: 'إعادة طباعة التذكرة' })).toBeVisible();
   await look(owner, 'a05-arrival-detail');
 });
@@ -276,7 +291,9 @@ test('(6) «لم يحضر» asked once in the detail, then undone with «حضر 
   await expect(detail.getByText(`تسجيل ${name} «لم يحضر»؟`).first()).toBeVisible();
   await look(owner, 'a05-arrival-no-show-ask');
   await detail.getByRole('button', { name: 'تأكيد: لم يحضر' }).click();
-  await expect(detail.getByText('لم يحضر مرة واحدة').first()).toBeVisible();
+  await expect(
+    detail.getByText('لم يحضر مرة واحدة').filter({ visible: true }).first(),
+  ).toBeVisible();
   await detail.getByRole('button', { name: 'حضر الآن (تراجع عن «لم يحضر»)' }).click();
   await expect(
     owner.getByRole('dialog').getByText(new RegExp(`^حضر ${name} · الرقم`)),

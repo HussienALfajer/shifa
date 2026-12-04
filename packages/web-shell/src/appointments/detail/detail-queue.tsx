@@ -169,6 +169,7 @@ export function DetailQueueActions({
       </Button>,
     );
   }
+  // A visit done on another day comes with `not_today` (the server refuses its reopen).
   if (call && status === 'done' && d.dayRefusal === null) {
     buttons.push(
       <Button

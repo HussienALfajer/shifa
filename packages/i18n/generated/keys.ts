@@ -2251,6 +2251,7 @@ export type QueueKey =
   | 'walkInAnother'
   | 'walkInBeforeShift'
   | 'walkInChooseSimilar'
+  | 'walkInCommandTaken'
   | 'walkInCounter'
   | 'walkInDescription'
   | 'walkInDoctor'

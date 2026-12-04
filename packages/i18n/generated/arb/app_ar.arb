@@ -11748,6 +11748,10 @@
   "@queueWalkInChooseSimilar": {
     "description": "queue.walkInChooseSimilar"
   },
+  "queueWalkInCommandTaken": "ربما حُفظت الإضافة السابقة قبل انقطاع الاتصال. راجع بطاقة الطبيب قبل الإضافة من جديد.",
+  "@queueWalkInCommandTaken": {
+    "description": "queue.walkInCommandTaken"
+  },
   "queueWalkInCounter": "الرقم {number} من عدّاد الفترة نفسه.",
   "@queueWalkInCounter": {
     "description": "queue.walkInCounter",

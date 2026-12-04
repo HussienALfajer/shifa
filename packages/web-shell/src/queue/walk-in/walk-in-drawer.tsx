@@ -29,7 +29,11 @@ import {
 } from './new-patient.tsx';
 import { WalkInSaved } from './saved.tsx';
 
-type Problem = { kind: 'gone'; doctor: string } | { kind: 'noAnswer' } | { kind: 'refused' };
+type Problem =
+  | { kind: 'gone'; doctor: string }
+  | { kind: 'noAnswer' }
+  | { kind: 'taken' }
+  | { kind: 'refused' };
 
 export function WalkInDrawer({
   tenantId,
@@ -123,6 +127,10 @@ export function WalkInDrawer({
         setProblem({ kind: 'gone', doctor: doctor.name });
         setPicked(null);
         void options.refetch();
+      } else if (answer.code === 'command_id_taken') {
+        // The lost press may have been saved, then the walk-in changed: say so before a second.
+        setProblem({ kind: 'taken' });
+        void queryClient.invalidateQueries({ queryKey: todayKey(tenantId, branchId) });
       } else setProblem({ kind: 'refused' });
       return;
     }
@@ -214,6 +222,9 @@ export function WalkInDrawer({
           )}
           {problem?.kind === 'noAnswer' && <Callout tone="danger">{text('noAnswer')}</Callout>}
           {problem?.kind === 'refused' && <Callout tone="danger">{text('refused')}</Callout>}
+          {problem?.kind === 'taken' && (
+            <Callout tone="warning">{text('walkInCommandTaken')}</Callout>
+          )}
           <section aria-label={text('walkInPatient')} className="flex flex-col gap-3">
             <h3 className="m-0 text-body font-semibold">{text('walkInPatient')}</h3>
             {patient ? (

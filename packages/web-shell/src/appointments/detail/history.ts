@@ -95,15 +95,22 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
 
 /**
  * The line under a change (`A05Arrival`'s «الوقت · من · الجهاز»): when, «النظام» for the
- * system's own, the device it was pressed on and, when it differs, the device's own clock.
+ * system's own, the device it was pressed on and the device's own clock when the server sends it
+ * (only when it differs from the server's), with its date when that is another day.
  */
 export function historyWhen(text: AppointmentText, h: HistoryEntry, zone: string): string {
-  const at = wallClock(h.at, zone);
-  const device = h.deviceTime === null ? null : wallClock(h.deviceTime, zone);
+  let device = '';
+  if (h.deviceTime !== null) {
+    const day = dayIn(h.deviceTime, zone);
+    const time = wallClock(h.deviceTime, zone);
+    device = text('deviceTime', {
+      time: day === dayIn(h.at, zone) ? time : `${fullDate(day)} ${time}`,
+    });
+  }
   return joined(
     historyLine(text, h, zone).when,
     h.actorKind === 'system' ? text('actorSystem') : '',
     h.deviceLabel ?? '',
-    device !== null && device !== at ? text('deviceTime', { time: device }) : '',
+    device,
   );
 }

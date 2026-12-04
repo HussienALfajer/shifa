@@ -39,6 +39,9 @@ export const WALKER_FILE = 10955;
 export const OTHER_WALKER = person('female');
 export const OTHER_WALKER_NAME = `${OTHER_WALKER.given} ${OTHER_WALKER.family}`;
 export const NEW_NAME = person('male');
+/** The quick registration's phones (the generator's, never a real-format number). */
+export const NEW_PHONE = generatePhone(random, 'SY');
+export const SIMILAR_PHONE = generatePhone(random, 'SY');
 
 const lina = person('female');
 export const LINA = { memberId: AID(112), name: `د. ${lina.given} ${lina.family}` };

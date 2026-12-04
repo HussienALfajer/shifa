@@ -132,7 +132,10 @@ export const AppointmentDetail = AppointmentCard.extend({
   history: z.array(AppointmentHistoryEntry),
   allowed: AppointmentAllowed,
   clinicPhone: z.string().nullable(),
-  /** A-05: why «حضر» and «لم يحضر» are closed by the day, or null. */
+  /**
+   * A-05: why «حضر» and «لم يحضر» are closed by the day, or null; on a done visit (A-05-14),
+   * `not_today` when it was not today, so its reopen is closed too.
+   */
   dayRefusal: QueueDayRefusal.nullable(),
   lateArrival: LateArrival.nullable(),
 }).meta({ id: 'AppointmentDetail' });

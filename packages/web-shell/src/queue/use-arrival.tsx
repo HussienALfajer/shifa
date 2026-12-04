@@ -3,7 +3,7 @@
 // through the queue's writes (a fresh command id each), show the ticket after «حضر» with
 // «طباعة», print the copy, and say a refusal in a toast. `onDone` reads what the screen shows again.
 import { useToast } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { useShell } from '../providers.tsx';
 import { type QueueResult, type QueueTicket, queueWrites } from './data.ts';
 import { TicketDialog } from './dialogs.tsx';
@@ -44,9 +44,15 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
   const [ticket, setTicket] = useState<{ name: string; ticket: QueueTicket } | null>(null);
   const [printing, setPrinting] = useState<Printing | null>(null);
 
+  // A second press while the first is out sends nothing (a double click is one arrival).
+  const pending = useRef(new Set<string>());
+
   async function send<T>(id: string, write: () => Promise<QueueResult<T>>): Promise<T | null> {
+    if (pending.current.has(id)) return null;
+    pending.current.add(id);
     setBusy(id);
     const result = await write();
+    pending.current.delete(id);
     setBusy(null);
     if (result.kind !== 'noAnswer') onDone();
     if (result.kind === 'ok') return result.value;

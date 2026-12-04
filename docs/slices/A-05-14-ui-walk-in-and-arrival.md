@@ -1,6 +1,6 @@
 # A-05-14 UI code 1b: walk-ins and arrival in A-04's views
 
-Status: Planned · Tier: T1 · Branch: `feat/A-05-14-ui-walk-in-and-arrival`
+Status: In review · Tier: T1 · Branch: `claude/modest-galileo-lyuvuw` (the cloud session's branch)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens «مراجع بدون موعد» and arrival; criteria 2–7, 13, 38, 39 on screen
 
 After A-05-11 (it opens from the board). Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).
@@ -33,12 +33,23 @@ Screens `A05WalkIn` (11 states) and `A05Arrival` (8 states); improvement 13; spe
 
 ## Locked test changes
 - `a05w-walk-in.test.tsx`: `sent.newPatient` read through a typed cast instead of an index signature (typecheck only, TS4111); no assertion changed.
+- `a05w-walk-in.test.tsx`, `a05w-contract.test.ts`: the quick registration's phones were typed real-format numbers (`0944 …`), which the repository's synthetic-phone check refuses (0.4-10 F2); they are now the generator's (`NEW_PHONE`, `SIMILAR_PHONE` in `a05w-support.ts`). The assertions are the same.
 - `test/render.tsx` (not locked): `field()` reads a label as a screen reader does (the `aria-hidden` required asterisk left out), so the required quick-registration fields are found by their names.
 
+## Review
+The `reviewer` agent: 2 blocking, 5 non-blocking.
+- B1 (fixed): two print sheets mounted at once (the board's and the walk-in's; the list's and the detail's) both printed. `PrintSheet` now names itself on `<body data-printing>` when it prints, and every other sheet hides itself on paper (`a05w-review-fixes.test.tsx`).
+- B2 (fixed): «تراجع: أعِده إلى الغرفة» showed on a visit done on another day. The API's detail now sends `dayRefusal: not_today` for such a visit (`queue-day.ts`, contract comment), and the button needs `dayRefusal` null.
+- N1 (partly fixed): 409 `command_id_taken` now says the earlier add may have been saved and re-reads the board; locking the inputs is in `docs/backlog.md`.
+- N2 (backlog): field errors and `possible_duplicate` from the walk-in's write.
+- N3 (fixed): a double «حضر» is one arrival (`useArrival` holds a pending set).
+- N4 (fixed): the device's clock is shown whenever the server sends it, with its date on another day.
+- N5 (done here): status, evidence, roadmap.
+
 ## Stopped at
-All layers built; locked tests green; journeys (4)–(6) written. Next: e2e run, screenshots, reviewer, PR.
+Built, reviewed and fixed; PR next.
 
 ## Evidence
-- `verify` (full): —
-- Screenshots: —
-- Reviewer findings: —
+- Page tests: `packages/web-shell` 1012+ tests pass (`vitest run`), the A-05-14 files 36 tests; API `arrival-reads.test.ts` and the calendar tests pass (Testcontainers).
+- `verify` (fast, with the e2e journeys on the real backend): see the PR's last run below.
+- Screenshots: journeys (4)–(6) call `look()` (axe clean in light and dark) on `a05-walk-in-quick`, `a05-walk-in-saved`, `a05-arrival-list`, `a05-arrival-detail`, `a05-arrival-no-show-ask`; compared with the drawings by the owner at acceptance (no `E2E_SHOTS` folder in the cloud session).
