@@ -367,3 +367,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Owner data migrations and the change triggers** (review 8, security review N7): the deferred triggers need the tenant context at COMMIT; an owner migration touching `appointment`, `patient` or `queue_*` must disable user triggers (and then has no change rows: devices resnapshot) — add a line to `packages/db/CLAUDE.md` and `/db-migration`.
 - **Unkeyed hashes in backups** (security review N7): pgBackRest backups and WAL keep the retired unkeyed `create_hash` values until retention expires; note it in `docs/process/backup-restore.md`.
 - **Chart deletes clinic-wide**: an archived or merged chart's id goes to every device whose member may see it, not only devices whose today held it.
+
+## From A-05-09 plan (offline commands)
+- **The owner's list of duplicates flagged at sync** (OD-179): A-05-09 stores `patient_duplicate_flag` rows and an audit row; a read route and the owner's screen to review and merge them are drawn and built with A-03's merge work.

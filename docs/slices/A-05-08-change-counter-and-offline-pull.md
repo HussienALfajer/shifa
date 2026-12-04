@@ -1,6 +1,6 @@
 # A-05-08 Change counter, today's snapshot pull and the keyed replay hash
 
-Status: In review · Tier: T0 (patient data to a device, migration) · Branch: `claude/tender-hopper-9grw1k` (the cloud session's branch; planned as `feat/A-05-08-change-counter-and-offline-pull`)
+Status: Merged (#239) · Tier: T0 (patient data to a device, migration) · Branch: `claude/tender-hopper-9grw1k` (the cloud session's branch; planned as `feat/A-05-08-change-counter-and-offline-pull`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 21, 28 · Requirements: SCH-31 (download), A-03 backlog A-03-02 L3 · Decisions: ADR-0031
 
 After [A-05-07](A-05-07-tickets-and-qr-page.md).
