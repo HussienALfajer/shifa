@@ -149,6 +149,27 @@ function actionOf(kind: EventKind, data: EventData): AppointmentAction {
   return kind;
 }
 
+/**
+ * The appointment's latest history row: who (null: the system), when and from which device
+ * (A-05-09: the change an offline command met).
+ */
+export async function lastEventOf(
+  tx: Tx,
+  id: string,
+): Promise<{ by: string | null; at: Date; deviceId: string | null } | undefined> {
+  const [row] = await tx
+    .select({
+      by: appointmentEvent.by,
+      at: appointmentEvent.at,
+      deviceId: appointmentEvent.deviceId,
+    })
+    .from(appointmentEvent)
+    .where(eq(appointmentEvent.appointmentId, id))
+    .orderBy(desc(appointmentEvent.at), desc(appointmentEvent.id))
+    .limit(1);
+  return row;
+}
+
 /** A device's own time is shown only when it differs from the server's by more than this. */
 const DEVICE_SKEW_MS = 60_000;
 

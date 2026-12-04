@@ -1,0 +1,758 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2c728f33-25e2-4b47-8d3f-07f3eb914d8e",
+  "prevIds": [
+    "73868bef-151b-42f2-a04b-ea4a7703800d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "offline_command"
+      ],
+      "writes": [
+        "s|tbl|public.offline_command",
+        "n|tbl|public.offline_command",
+        "e|tbl|public.offline_command",
+        "n|rel|public.offline_command",
+        "n|type|public.offline_command",
+        "n|rel|public.offline_command_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_duplicate_flag"
+      ],
+      "writes": [
+        "s|tbl|public.patient_duplicate_flag",
+        "n|tbl|public.patient_duplicate_flag",
+        "e|tbl|public.patient_duplicate_flag",
+        "n|rel|public.patient_duplicate_flag",
+        "n|type|public.patient_duplicate_flag",
+        "n|rel|public.patient_duplicate_flag_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offline_command",
+        "offline_command_tenant_id_received_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.offline_command_tenant_id_received_at_idx",
+        "n|idx|public.offline_command_tenant_id_received_at_idx",
+        "e|idx|public.offline_command_tenant_id_received_at_idx",
+        "n|rel|public.offline_command_tenant_id_received_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.offline_command",
+        "n|sch|public",
+        "n|col|public.offline_command.tenant_id",
+        "n|col|public.offline_command.received_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_duplicate_flag",
+        "patient_duplicate_flag_pair_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_duplicate_flag_pair_key",
+        "n|idx|public.patient_duplicate_flag_pair_key",
+        "e|idx|public.patient_duplicate_flag_pair_key",
+        "n|rel|public.patient_duplicate_flag_pair_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_duplicate_flag",
+        "n|sch|public",
+        "n|col|public.patient_duplicate_flag.tenant_id",
+        "n|col|public.patient_duplicate_flag.patient_id",
+        "n|col|public.patient_duplicate_flag.candidate_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_duplicate_flag",
+        "patient_duplicate_flag_tenant_id_candidate_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_duplicate_flag_tenant_id_candidate_id_idx",
+        "n|idx|public.patient_duplicate_flag_tenant_id_candidate_id_idx",
+        "e|idx|public.patient_duplicate_flag_tenant_id_candidate_id_idx",
+        "n|rel|public.patient_duplicate_flag_tenant_id_candidate_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_duplicate_flag",
+        "n|sch|public",
+        "n|col|public.patient_duplicate_flag.tenant_id",
+        "n|col|public.patient_duplicate_flag.candidate_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "offline_command"
+      ],
+      "writes": [
+        "s|fk|public.offline_command.offline_command_tenant_id_tenant_id_fkey",
+        "n|fk|public.offline_command.offline_command_tenant_id_tenant_id_fkey",
+        "e|fk|public.offline_command.offline_command_tenant_id_tenant_id_fkey",
+        "n|con|public.offline_command.offline_command_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.offline_command",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.offline_command.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "offline_command"
+      ],
+      "writes": [
+        "s|fk|public.offline_command.offline_command_device_fk",
+        "n|fk|public.offline_command.offline_command_device_fk",
+        "e|fk|public.offline_command.offline_command_device_fk",
+        "n|con|public.offline_command.offline_command_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.offline_command",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.offline_command.tenant_id",
+        "n|col|public.offline_command.device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_duplicate_flag"
+      ],
+      "writes": [
+        "s|fk|public.patient_duplicate_flag.patient_duplicate_flag_tenant_id_tenant_id_fkey",
+        "n|fk|public.patient_duplicate_flag.patient_duplicate_flag_tenant_id_tenant_id_fkey",
+        "e|fk|public.patient_duplicate_flag.patient_duplicate_flag_tenant_id_tenant_id_fkey",
+        "n|con|public.patient_duplicate_flag.patient_duplicate_flag_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_duplicate_flag",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.patient_duplicate_flag.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_duplicate_flag"
+      ],
+      "writes": [
+        "s|fk|public.patient_duplicate_flag.patient_duplicate_flag_patient_fk",
+        "n|fk|public.patient_duplicate_flag.patient_duplicate_flag_patient_fk",
+        "e|fk|public.patient_duplicate_flag.patient_duplicate_flag_patient_fk",
+        "n|con|public.patient_duplicate_flag.patient_duplicate_flag_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_duplicate_flag",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient_duplicate_flag.tenant_id",
+        "n|col|public.patient_duplicate_flag.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_duplicate_flag"
+      ],
+      "writes": [
+        "s|fk|public.patient_duplicate_flag.patient_duplicate_flag_candidate_fk",
+        "n|fk|public.patient_duplicate_flag.patient_duplicate_flag_candidate_fk",
+        "e|fk|public.patient_duplicate_flag.patient_duplicate_flag_candidate_fk",
+        "n|con|public.patient_duplicate_flag.patient_duplicate_flag_candidate_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_duplicate_flag",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient_duplicate_flag.tenant_id",
+        "n|col|public.patient_duplicate_flag.candidate_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "offline_command",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_duplicate_flag",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "result",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "device_time",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "candidate_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_tenant_id_received_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "received_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_pair_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "candidate_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_tenant_id_candidate_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "candidate_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_candidate_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "candidate_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_type_check",
+        "value": "\"type\" in ('register_patient', 'add_walk_in', 'arrive', 'no_show', 'undo_no_show', 'next', 'recall', 'call', 'back_to_waiting', 'reopen', 'emergency', 'move', 'delay', 'clear_delay', 'room')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offline_command",
+        "name": "offline_command_outcome_check",
+        "value": "\"outcome\" in ('applied', 'replayed', 'conflict', 'rejected')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_duplicate_flag",
+        "name": "patient_duplicate_flag_pair_check",
+        "value": "\"patient_id\" <> \"candidate_id\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

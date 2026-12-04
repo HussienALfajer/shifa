@@ -4039,7 +4039,8 @@
           "not_waiting",
           "expired",
           "not_synced",
-          "cursor_too_old"
+          "cursor_too_old",
+          "batch_too_large"
         ],
         "type": "string"
       },
@@ -5858,6 +5859,328 @@
         ],
         "type": "object"
       },
+      "OfflineCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/OfflineCommandPayload"
+          },
+          "type": {
+            "$ref": "#/components/schemas/OfflineCommandType"
+          }
+        },
+        "required": [
+          "commandId",
+          "type",
+          "payload",
+          "deviceTime"
+        ],
+        "type": "object"
+      },
+      "OfflineCommandPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "afterAppointmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "appointmentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "doctorMemberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "doneAppointmentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/CreatePatientRequest"
+          },
+          "patientRef": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "provisionalFileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "provisionalTicketNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "provisionalToken": {
+            "type": "string"
+          },
+          "queueId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "roomId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "started": {
+            "const": true,
+            "type": "boolean"
+          },
+          "to": {
+            "$ref": "#/components/schemas/QueueMoveTo"
+          },
+          "typeId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OfflineCommandResult": {
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "conflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineConflict"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duplicateOf": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineNotice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/OfflineOutcome"
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineRejected"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaps": {
+            "$ref": "#/components/schemas/OfflineRemaps"
+          }
+        },
+        "required": [
+          "commandId",
+          "outcome",
+          "remaps",
+          "conflict",
+          "notice",
+          "duplicateOf",
+          "rejected"
+        ],
+        "type": "object"
+      },
+      "OfflineCommandType": {
+        "enum": [
+          "register_patient",
+          "add_walk_in",
+          "arrive",
+          "no_show",
+          "undo_no_show",
+          "next",
+          "recall",
+          "call",
+          "back_to_waiting",
+          "reopen",
+          "emergency",
+          "move",
+          "delay",
+          "clear_delay",
+          "room"
+        ],
+        "type": "string"
+      },
+      "OfflineCommandsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineCommand"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "deviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "commands"
+        ],
+        "type": "object"
+      },
+      "OfflineCommandsResult": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineCommandResult"
+            },
+            "type": "array"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serverTime",
+          "results"
+        ],
+        "type": "object"
+      },
+      "OfflineConflict": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/OfflineConflictCode"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/OfflineConflictDetail"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "OfflineConflictCode": {
+        "enum": [
+          "cancelled_online",
+          "not_today",
+          "outside_arrival_window",
+          "invalid_transition",
+          "already_called",
+          "nobody_waiting",
+          "nobody_in_room",
+          "recall_too_soon",
+          "occurrence_not_live",
+          "stale",
+          "no_shift_now"
+        ],
+        "type": "string"
+      },
+      "OfflineConflictDetail": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviceLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "byName",
+          "at",
+          "deviceLabel"
+        ],
+        "type": "object"
+      },
       "OfflineCounter": {
         "properties": {
           "memberId": {
@@ -5950,6 +6273,32 @@
         ],
         "type": "object"
       },
+      "OfflineNotice": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/OfflineNoticeCode"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "OfflineNoticeCode": {
+        "enum": [
+          "auto_no_show_undone"
+        ],
+        "type": "string"
+      },
+      "OfflineOutcome": {
+        "enum": [
+          "applied",
+          "replayed",
+          "conflict",
+          "rejected"
+        ],
+        "type": "string"
+      },
       "OfflinePatient": {
         "properties": {
           "ageYears": {
@@ -5991,6 +6340,76 @@
           "ageYears",
           "noShowCount"
         ],
+        "type": "object"
+      },
+      "OfflineRejected": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/OfflineRejectedCode"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "OfflineRejectedCode": {
+        "enum": [
+          "validation_failed",
+          "forbidden",
+          "not_found",
+          "command_id_taken",
+          "depends_on_failed",
+          "too_old"
+        ],
+        "type": "string"
+      },
+      "OfflineRemapNumber": {
+        "properties": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "OfflineRemapToken": {
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "OfflineRemaps": {
+        "properties": {
+          "fileNumber": {
+            "$ref": "#/components/schemas/OfflineRemapNumber"
+          },
+          "publicToken": {
+            "$ref": "#/components/schemas/OfflineRemapToken"
+          },
+          "ticketNumber": {
+            "$ref": "#/components/schemas/OfflineRemapNumber"
+          }
+        },
         "type": "object"
       },
       "OfflineRoom": {
@@ -16873,6 +17292,75 @@
           }
         },
         "summary": "The branch’s changes of today since a cursor, in commit order",
+        "x-permission": "queue.offline"
+      }
+    },
+    "/offline/commands": {
+      "post": {
+        "operationId": "offlineCommands",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineCommandsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineCommandsResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payload too large"
+          }
+        },
+        "summary": "Upload the changes a reception device made offline, in order; each one’s result",
         "x-permission": "queue.offline"
       }
     },

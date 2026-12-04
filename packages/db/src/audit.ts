@@ -194,6 +194,11 @@ export const TENANT_EVENTS = [
   // A-05-08: a changes answer brought charts to a device (the branch's id, how many charts and
   // the device; never a name or phone)
   'queue.offline_changes',
+  // A-05-09 (criteria 23–25, 30): one row per upload (the device, how many commands applied,
+  // replayed, in conflict, rejected and remapped; never a name, number or id of a patient), and a
+  // chart registered offline flagged as a probable duplicate of another (the two charts' ids)
+  'queue.offline_synced',
+  'patient.duplicate_flagged',
 ] as const;
 
 export type AuditEventName =

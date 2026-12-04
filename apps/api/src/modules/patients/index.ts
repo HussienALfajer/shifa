@@ -14,5 +14,6 @@ export {
   queueCharts,
 } from './booking.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
+export { type OfflineChart, offlineChart } from './offline-chart.ts';
 export { PatientsModule } from './patients.module.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';

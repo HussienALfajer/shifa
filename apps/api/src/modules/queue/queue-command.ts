@@ -27,7 +27,7 @@ export interface QueueOpened {
   occurrence: DayOccurrence;
   reach: Reach;
   actor: QueueActor;
-  /** Today in the branch's zone. */
+  /** Today in the branch's zone (now, or an offline command's device time: A-05-09). */
   today: string;
   claim: Exclude<Claim, 'taken'>;
 }
@@ -97,9 +97,17 @@ export async function openQueue(
   requestId: string,
   /** The command's target when it is not the queue (the undo: the call). */
   target: string = queueId,
+  /** An offline command's bounded device time: decides today (A-05-09); else now. */
+  dayAt?: Date,
 ): Promise<QueueOpened> {
   const now = clock.now();
-  const occurrence = await findOccurrence(tx, who.scope.tenantId, queueId, who.scope.branchId, now);
+  const occurrence = await findOccurrence(
+    tx,
+    who.scope.tenantId,
+    queueId,
+    who.scope.branchId,
+    dayAt ?? now,
+  );
   if (!occurrence) throw new NotFoundException();
   const reach = await assertManage(tx, who, occurrence.branchId, occurrence.memberId, null, key);
   const device = await sessionDevice(tx, who.principal.sessionId);
@@ -118,7 +126,8 @@ export async function openQueue(
   const zone = await branchZone(tx, occurrence.branchId);
   const claim = await claimCommand(tx, actor, body.commandId, kind, target);
   if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
-  return { occurrence, reach, actor, today: todayIn(zone, clock), claim };
+  const dayNow = dayAt ?? now;
+  return { occurrence, reach, actor, today: todayIn(zone, { now: () => dayNow }), claim };
 }
 
 /** The occurrence's card, and its entries, as the member reads them now. */

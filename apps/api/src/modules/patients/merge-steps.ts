@@ -96,11 +96,20 @@ async function moveAppointments(
   );
 }
 
+/**
+ * Duplicate flags of a chart registered offline (A-05-09, OD-179): kept as they are, both sides
+ * (append-only history of what sync found; a flag whose chart was merged reads as resolved in the
+ * owner's list, A-03's merge work).
+ */
+const keepFlags = (): Promise<void> => Promise.resolve();
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
   { constraint: 'patient_field_value_patient_fk', run: mergeFieldValues },
   { constraint: 'appointment_patient_fk', run: moveAppointments },
+  { constraint: 'patient_duplicate_flag_patient_fk', run: keepFlags },
+  { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

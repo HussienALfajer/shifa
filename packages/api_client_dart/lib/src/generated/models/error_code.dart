@@ -240,7 +240,9 @@ enum ErrorCode {
   @JsonValue('not_synced')
   notSynced('not_synced'),
   @JsonValue('cursor_too_old')
-  cursorTooOld('cursor_too_old');
+  cursorTooOld('cursor_too_old'),
+  @JsonValue('batch_too_large')
+  batchTooLarge('batch_too_large');
 
   const ErrorCode(this.json);
 

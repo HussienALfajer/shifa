@@ -185,6 +185,17 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /offline/changes': async (ctx) => ({
     url: `/offline/changes?branchId=${(await readDoctor(ctx)).branchId}&since=never-given`,
   }),
+  'POST /offline/commands': () => ({
+    url: '/offline/commands',
+    body: {
+      deviceId: randomUUID(),
+      commands: Array.from({ length: 201 }, () => ({
+        ...queueCommand(),
+        type: 'no_show',
+        payload: { appointmentId: randomUUID() },
+      })),
+    },
+  }),
   'GET /queue/walk-in-options': async (ctx) => ({
     url: `/queue/walk-in-options?branchId=${(await readDoctor(ctx)).branchId}`,
   }),

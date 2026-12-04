@@ -63,6 +63,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientFieldOption',
     // A-03-06: a chart's custom field values
     'patientFieldValue',
+    // A-05-09: probable duplicates of a chart registered offline, flagged for the owner
+    'patientDuplicateFlag',
     'auditEvent',
   ],
   // A-04-02: rooms and appointment types with their doctor and room links (audited per change)
@@ -101,6 +103,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     // A-05-08: the change feed (rows written by triggers; read and pruned by the offline pull)
     'offlineCounter',
     'offlineChange',
+    // A-05-09: the uploaded offline commands' stored results
+    'offlineCommand',
     'auditEvent',
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)

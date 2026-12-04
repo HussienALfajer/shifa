@@ -7832,6 +7832,10 @@
   "@errorsBadRequest": {
     "description": "errors.bad_request"
   },
+  "errorsBatchTooLarge": "دفعة كبيرة جدًا؛ تُرسَل الأوامر على دفعات.",
+  "@errorsBatchTooLarge": {
+    "description": "errors.batch_too_large"
+  },
   "errorsBranchArchived": "هذا الفرع مؤرشف.",
   "@errorsBranchArchived": {
     "description": "errors.branch_archived"

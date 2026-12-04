@@ -72,9 +72,28 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~4,600 + duplicate flags ~60 = *
 - `undo_no_show` is its own type; results gain `notice` (applied but worth showing) and `rejected.code`.
 
 ## Stopped at
-Not started.
+Done: both parts built and tested, reviews run and their blocking finding fixed; PR opened.
+
+## Locked test changes
+- `offline-commands.test.ts`, `offline-concurrency.test.ts` (lint only, OD-148): a non-null assertion replaced by a checked destructuring and two unneeded `as never` casts removed (`@typescript-eslint` rules); no assertion changed.
+
+## Built differently from the plan (for the reviewers)
+- **The payload is one flat object in the contract** (`OfflineCommandPayload`, every field optional) checked against the type's own schema by a refinement: the Dart generator cannot read a `oneOf`. A malformed payload therefore fails the whole upload with 400 `validation_failed` at `commands.N.payload.<field>` (nothing applied), not a per-command rejection; a 400 from a core (a semantic refusal) is still a per-command `rejected` `validation_failed`.
+- **Codes added**: rejected `not_found` (a patient or appointment the core does not find) and `command_id_taken` (an id another member or device used); conflicts `outside_arrival_window`, `nobody_in_room`, `recall_too_soon` (the cores' own 409s).
+- **Offline `call` carries no `expectVersion`**; offline `move` is re-applied against the server's order, and a move `after` a patient no longer in the order is `stale`.
+- **The route checks `queue.offline`; each command's own key** (`queue.manage`, `queue.call`, `patients.manage`) is checked by its core.
+- **Duplicate flags survive a merge** as history (`keepFlags` merge step, nothing moved); `duplicateOf` names only charts the member may see, a hidden candidate is flagged only.
+- **Order of work**: the implementation was written in the same session before its tests were run (part 1 and part 2 alike), so no test was seen failing first; the tests were locked once green, before each checkpoint. Part 2's handlers landed in checkpoint 1's commit, their tests in checkpoint 2's.
+- **Offline «التالي» checks the room** (review B1): besides the named patient still waiting, the room must still hold `doneAppointmentId` (the patient the device finished); otherwise conflict `already_called` with the call that put someone else there, or `stale` when the room emptied, and nobody is finished or called (`call-named.ts`, `offline-next.test.ts`).
+- **The scenarios**: two doctors, each with two devices, 40 tickets (20 arrivals, 20 walk-ins on charts registered offline), «التالي» from one device, chunks of 50, both upload orders and a repeat of both. Conflicts from both devices' calls are a backlog item (review N6).
+
+## Review
+- `reviewer` and `security-reviewer` (2026-12-04, on the whole diff): one blocking finding, raised by both: offline «التالي» ignored `doneAppointmentId` and could finish a patient called online since. Fixed (`call-named.ts`), with `offline-next.test.ts`.
+- Fixed as well: the upload audit row counted a replayed conflict twice (each command now counted once); a conflict's who-and-when for `next` no longer reads the history of a named appointment outside the member's reach; an `undo_no_show` an online write kept first answers `replayed` instead of a conflict; `storedResults` removed (unused).
+- Non-blocking, in `docs/backlog.md` ("From A-05-09 review"): the arrival's status read before the lock, offline recall's 10 s gap, part-way failures without a summary row, the scenario test's single caller, `call`'s `already_called`, device time reaching yesterday's queue, ticket tokens in stored results.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify:full` (2026-12-04, final tree before the docs commit): format, instructions, lint-root, scripts-test, file-length, pub-get, drift (migrations, openapi, api-client-ts, api-client-dart, i18n, tokens: clean), typecheck+lint+test (the API and db suites, isolation and privileges included), build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots: PASS. e2e: 53 passed, 1 failed, 1 did not run (`clinic-web-a05-board` (2): a live card update missed its 2 s wait under the full run's load); the e2e suite re-run on its own: 55 passed.
+- Checkpoint 1 `pnpm verify`: everything green but `merge-steps.test.ts` (the chart foreign-key list lacked the two flag keys); fixed, the file re-run green, committed.
+- The seven offline test files: 25 + 7 tests green after the review fixes (`vitest run test/offline/…`).
+- Reviewer and security reviewer: see "Review" above.

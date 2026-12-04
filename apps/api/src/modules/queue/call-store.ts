@@ -114,6 +114,23 @@ export async function callById(tx: Tx, id: string): Promise<CallRow | undefined>
   return row;
 }
 
+/** The latest call (not undone) of an appointment into the room (A-05-09: who took it first). */
+export async function lastCallOf(tx: Tx, appointmentId: string): Promise<CallRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(queueCall)
+    .where(
+      and(
+        eq(queueCall.appointmentId, appointmentId),
+        eq(queueCall.kind, 'call'),
+        isNull(queueCall.undoneAt),
+      ),
+    )
+    .orderBy(desc(queueCall.at))
+    .limit(1);
+  return row;
+}
+
 export async function markUndone(tx: Tx, id: string, at: Date): Promise<void> {
   await tx.update(queueCall).set({ undoneAt: at }).where(eq(queueCall.id, id));
 }

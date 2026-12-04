@@ -116,6 +116,9 @@ final _decoders = <String, Object Function(_Json)>{
   'AddWalkInResult': (json) => AddWalkInResult.fromJson(json).toJson(),
   'TimeZonePreview': (json) => TimeZonePreview.fromJson(json).toJson(),
   'OfflineChanges': (json) => OfflineChanges.fromJson(json).toJson(),
+  // A-05-09: an upload's results.
+  'OfflineCommandsResult': (json) =>
+      OfflineCommandsResult.fromJson(json).toJson(),
   // A-05-07: a ticket (arrival, walk-in and reprint).
   'Ticket': (json) => Ticket.fromJson(json).toJson(),
   'PublicQueueStatus': (json) => PublicQueueStatus.fromJson(json).toJson(),

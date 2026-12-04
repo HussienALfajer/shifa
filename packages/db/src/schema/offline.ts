@@ -12,19 +12,31 @@
 //   date it belongs to (null for a chart: charts are not of a branch or day). Ids and numbers
 //   only. shifa_app adds rows (through the triggers) and deletes them after `keepHours`
 //   (`offline_counter.pruned_through` then marks what an older cursor misses: 410).
+// A-05-09 (criteria 23–25):
+// * offline_command: each command a reception device uploaded and the result it was answered
+//   (applied, conflict, rejected; remaps; the conflict's member, device and time as ids), so a
+//   repeat answers the same result. Ids, numbers and keys only. shifa_app reads, adds and deletes
+//   (after `keepDays`, on a later upload); never updates one.
+// * patient_duplicate_flag: a chart registered offline and a probable duplicate A-03's rules found
+//   at sync (OD-179), kept for the owner's merge list (A-03). Ids only; never updated or deleted.
 import { sql } from 'drizzle-orm';
 import {
   bigint,
   check,
   date,
+  foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
+  timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { memberDevice } from './appointments.ts';
 import { createdAt, updatedAt } from './columns.ts';
+import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
 
 /** What a change names: an appointment, an occurrence's card, a chart, a doctor's day. */
@@ -89,5 +101,115 @@ export const offlineChange = pgTable(
         and (${t.entity} = 'patient') = (${t.branchId} is null)`,
     ),
     check('offline_change_seq_check', sql`${t.seq} >= 1`),
+  ],
+);
+
+/** The command types of an upload (`OfflineCommandType` in @shifa/contracts). */
+export const OFFLINE_COMMAND_TYPES = [
+  'register_patient',
+  'add_walk_in',
+  'arrive',
+  'no_show',
+  'undo_no_show',
+  'next',
+  'recall',
+  'call',
+  'back_to_waiting',
+  'reopen',
+  'emergency',
+  'move',
+  'delay',
+  'clear_delay',
+  'room',
+] as const;
+/** How a command was answered the first time (`replayed` when it met an online write first). */
+export const OFFLINE_OUTCOMES = ['applied', 'replayed', 'conflict', 'rejected'] as const;
+
+/**
+ * A command's stored result: the answer without names (the conflict's member and device as ids,
+ * named when answered). Ids, numbers and keys only.
+ */
+export interface OfflineStoredResult {
+  remaps: {
+    ticketNumber?: { from: number; to: number };
+    fileNumber?: { from: number; to: number };
+    publicToken?: { from: string; to: string };
+  };
+  conflict: {
+    code: string;
+    byUserId: string | null;
+    at: string | null;
+    deviceId: string | null;
+  } | null;
+  notice: { code: string } | null;
+  duplicateOf: string[];
+  rejected: { code: string } | null;
+  /** A chart this command made (register_patient), for a later walk-in's `patientRef`. */
+  patientId?: string;
+}
+
+const at = (name: string) => timestamp(name, { withTimezone: true });
+
+export const offlineCommand = pgTable(
+  'offline_command',
+  {
+    tenantId: tenantId(),
+    /** The client's `commandId`. */
+    id: uuid('id').notNull(),
+    deviceId: uuid('device_id').notNull(),
+    userId: uuid('user_id').notNull(),
+    type: text('type').$type<(typeof OFFLINE_COMMAND_TYPES)[number]>().notNull(),
+    outcome: text('outcome').$type<(typeof OFFLINE_OUTCOMES)[number]>().notNull(),
+    result: jsonb('result').$type<OfflineStoredResult>().notNull(),
+    deviceTime: at('device_time').notNull(),
+    receivedAt: at('received_at').notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: 'offline_command_pkey', columns: [t.tenantId, t.id] }),
+    foreignKey({
+      name: 'offline_command_device_fk',
+      columns: [t.tenantId, t.deviceId],
+      foreignColumns: [memberDevice.tenantId, memberDevice.id],
+    }),
+    index('offline_command_tenant_id_received_at_idx').on(t.tenantId, t.receivedAt),
+    check(
+      'offline_command_type_check',
+      sql`${t.type} in (${sql.raw(keys(OFFLINE_COMMAND_TYPES))})`,
+    ),
+    check(
+      'offline_command_outcome_check',
+      sql`${t.outcome} in (${sql.raw(keys(OFFLINE_OUTCOMES))})`,
+    ),
+  ],
+);
+
+export const patientDuplicateFlag = pgTable(
+  'patient_duplicate_flag',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
+    /** The chart registered offline. */
+    patientId: uuid('patient_id').notNull(),
+    /** The chart A-03's duplicate rules found like it. */
+    candidateId: uuid('candidate_id').notNull(),
+    /** The offline command that registered the chart. */
+    commandId: uuid('command_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ name: 'patient_duplicate_flag_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('patient_duplicate_flag_pair_key').on(t.tenantId, t.patientId, t.candidateId),
+    index('patient_duplicate_flag_tenant_id_candidate_id_idx').on(t.tenantId, t.candidateId),
+    foreignKey({
+      name: 'patient_duplicate_flag_patient_fk',
+      columns: [t.tenantId, t.patientId],
+      foreignColumns: [patient.tenantId, patient.id],
+    }),
+    foreignKey({
+      name: 'patient_duplicate_flag_candidate_fk',
+      columns: [t.tenantId, t.candidateId],
+      foreignColumns: [patient.tenantId, patient.id],
+    }),
+    check('patient_duplicate_flag_pair_check', sql`${t.patientId} <> ${t.candidateId}`),
   ],
 );

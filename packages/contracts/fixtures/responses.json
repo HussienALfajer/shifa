@@ -2810,6 +2810,16 @@
       }
     },
     {
+      "name": "error batch_too_large",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "batch_too_large",
+          "message": "Too many commands in one request; send them in chunks"
+        }
+      }
+    },
+    {
       "name": "a reprinted ticket, waiting, with its QR link",
       "schema": "Ticket",
       "body": {
@@ -3483,6 +3493,76 @@
         ],
         "more": false
       }
+    },
+    {
+      "name": "an upload's results: applied with remaps, replayed, a conflict, rejected",
+      "schema": "OfflineCommandsResult",
+      "body": {
+        "serverTime": "2026-12-09T07:30:00.000Z",
+        "results": [
+          {
+            "commandId": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "applied",
+            "remaps": {
+              "ticketNumber": {
+                "from": 17,
+                "to": 19
+              },
+              "publicToken": {
+                "from": "p20261209AbCdEfGhIjKlMnOpQrStUv",
+                "to": "WxYzAbCdEfGhIjKlMnOpQr"
+              }
+            },
+            "conflict": null,
+            "notice": {
+              "code": "auto_no_show_undone"
+            },
+            "duplicateOf": [],
+            "rejected": null
+          },
+          {
+            "commandId": "1a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "replayed",
+            "remaps": {
+              "fileNumber": {
+                "from": 12,
+                "to": 10958
+              }
+            },
+            "conflict": null,
+            "notice": null,
+            "duplicateOf": ["2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182"],
+            "rejected": null
+          },
+          {
+            "commandId": "2a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "conflict",
+            "remaps": {},
+            "conflict": {
+              "code": "already_called",
+              "detail": {
+                "byName": "موظف تجريبي",
+                "at": "2026-12-09T07:20:00.000Z",
+                "deviceLabel": "استقبال-2"
+              }
+            },
+            "notice": null,
+            "duplicateOf": [],
+            "rejected": null
+          },
+          {
+            "commandId": "3a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "rejected",
+            "remaps": {},
+            "conflict": null,
+            "notice": null,
+            "duplicateOf": [],
+            "rejected": {
+              "code": "depends_on_failed"
+            }
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -3830,6 +3910,24 @@
       "schema": "ErrorEnvelope",
       "body": {
         "message": "Not found"
+      }
+    },
+    {
+      "name": "an upload's result with an unknown outcome",
+      "schema": "OfflineCommandsResult",
+      "body": {
+        "serverTime": "2026-12-09T07:30:00.000Z",
+        "results": [
+          {
+            "commandId": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "skipped",
+            "remaps": {},
+            "conflict": null,
+            "notice": null,
+            "duplicateOf": [],
+            "rejected": null
+          }
+        ]
       }
     }
   ]

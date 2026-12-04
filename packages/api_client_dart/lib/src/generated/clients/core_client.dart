@@ -86,6 +86,8 @@ import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
 import '../models/offline_changes.dart';
+import '../models/offline_commands_request.dart';
+import '../models/offline_commands_result.dart';
 import '../models/offline_cursor.dart';
 import '../models/offline_snapshot.dart';
 import '../models/open_support_grant_request.dart';
@@ -467,6 +469,12 @@ abstract class CoreClient {
   Future<OfflineChanges> offlineChanges({
     @Query('branchId') required String branchId,
     @Query('since') required OfflineCursor since,
+  });
+
+  /// Upload the changes a reception device made offline, in order; each one’s result
+  @POST('/offline/commands')
+  Future<OfflineCommandsResult> offlineCommands({
+    @Body() required OfflineCommandsRequest body,
   });
 
   /// The branch’s today for a reception device, with the cursor of its changes

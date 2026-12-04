@@ -370,3 +370,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-05-09 plan (offline commands)
 - **The owner's list of duplicates flagged at sync** (OD-179): A-05-09 stores `patient_duplicate_flag` rows and an audit row; a read route and the owner's screen to review and merge them are drawn and built with A-03's merge work.
+
+## From A-05-09 review (offline commands)
+- **An offline arrival reads the status before the lock** (review N2): `#arrive` reads the appointment's no-show kind before `openCommand` locks the occurrence; a manual no-show committed in between is undone without a conflict. Pass the expected `noShowBy` into the core and check it under the lock.
+- **Offline «إعادة النداء» uploaded with its call** (review N3): the 10 s gap compares server times, so an outbox `[next, recall]` made 30 s apart on the device answers `recall_too_soon`. Compare device times for offline recalls, or skip the gap (A-05-13 decides what the outbox keeps).
+- **An upload that fails part-way writes no summary audit row** (review N5, security review N4): the commands applied before a 500 (or a device revoked mid-upload, 403) are committed and audited one by one, but no `queue.offline_synced` row is written; and a non-transient error is never stored, so a device's outbox retries it for ever. Store `rejected` with a new code for non-transient failures and write the summary row in a `finally`.
+- **The scenario test's calls come from one device** (review N6): add interleaved «التالي» from both devices with conflicts expected and listed, and assert who each applied «التالي» finished.
+- **Offline `call` on a patient called elsewhere answers `invalid_transition`** (review N7): the contract table lists `already_called`; map it with the call that won.
+- **Device time reaches yesterday's queue** (security review N2): within the approved 36 h, any member with `queue.offline` can arrive yesterday's bookings or undo yesterday's system no-shows. Bound the device time from below by the device's last online contact (record it on `member_device` at each snapshot or changes pull), or flag such commands in the audit row.
+- **Live ticket tokens in stored results** (security review N3): `offline_command.result` keeps the provisional and server tokens of a remap for 7 days, where A-05-07 stores only hashes; store a marker and recompute `to` with `ticketToken()` on answer.

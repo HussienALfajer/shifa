@@ -14,6 +14,7 @@ import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './
 import { featureFlagTenantCase } from './feature-flags.ts';
 import { membershipCase } from './membership.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
+import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
 import { organizationCase } from './organization.ts';
 import { patientFieldValueCase } from './patient-field-values.ts';
 import { patientFieldCase, patientFieldOptionCase } from './patient-fields.ts';
@@ -100,4 +101,6 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   queueTicketTokenCase,
   offlineCounterCase,
   offlineChangeCase,
+  offlineCommandCase,
+  patientDuplicateFlagCase,
 ];
