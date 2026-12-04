@@ -72,7 +72,18 @@ Re-estimate (A-05-01 checkpoint 3, 2026-12-01): ~4,600 + duplicate flags ~60 = *
 - `undo_no_show` is its own type; results gain `notice` (applied but worth showing) and `rejected.code`.
 
 ## Stopped at
-Not started.
+Checkpoint 1 committed (contracts, `offline_command` and `patient_duplicate_flag`, the in-transaction cores, `POST /offline/commands`; the part-2 handlers `register_patient`, `add_walk_in`, the arrival remaps and the bounded device time are in the same commit, their tests follow). Next: the part-2 tests (`offline-registration`, `offline-arrival`, `offline-day`, `offline-scenarios`), checkpoint 2.
+
+## Locked test changes
+- `offline-commands.test.ts`, `offline-concurrency.test.ts` (lint only, OD-148): a non-null assertion replaced by a checked destructuring and two unneeded `as never` casts removed (`@typescript-eslint` rules); no assertion changed.
+
+## Built differently from the plan (for the reviewers)
+- **The payload is one flat object in the contract** (`OfflineCommandPayload`, every field optional) checked against the type's own schema by a refinement: the Dart generator cannot read a `oneOf`. A malformed payload therefore fails the whole upload with 400 `validation_failed` at `commands.N.payload.<field>` (nothing applied), not a per-command rejection; a 400 from a core (a semantic refusal) is still a per-command `rejected` `validation_failed`.
+- **Codes added**: rejected `not_found` (a patient or appointment the core does not find) and `command_id_taken` (an id another member or device used); conflicts `outside_arrival_window`, `nobody_in_room`, `recall_too_soon` (the cores' own 409s).
+- **Offline `call` carries no `expectVersion`**; offline `move` is re-applied against the server's order, and a move `after` a patient no longer in the order is `stale`.
+- **The route checks `queue.offline`; each command's own key** (`queue.manage`, `queue.call`, `patients.manage`) is checked by its core.
+- **Duplicate flags survive a merge** as history (`keepFlags` merge step, nothing moved); `duplicateOf` names only charts the member may see, a hidden candidate is flagged only.
+- **Order of work**: the implementation of part 1 was written in the same session before its tests were run green; the tests were locked before the checkpoint.
 
 ## Evidence
 - `verify` (full): —

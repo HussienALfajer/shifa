@@ -1505,6 +1505,7 @@ export type ErrorsKey =
   | 'appointment_id_taken'
   | 'appointment_past'
   | 'bad_request'
+  | 'batch_too_large'
   | 'branch_archived'
   | 'branch_not_archived'
   | 'branch_not_held'

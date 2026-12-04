@@ -839,6 +839,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/offline/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload the changes a reception device made offline, in order; each one’s result */
+        post: operations["offlineCommands"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/offline/snapshot": {
         parameters: {
             query?: never;
@@ -3658,7 +3675,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -4057,6 +4074,73 @@ export interface components {
             /** Format: date-time */
             now: string;
         };
+        OfflineCommand: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            deviceTime: string;
+            payload: components["schemas"]["OfflineCommandPayload"];
+            type: components["schemas"]["OfflineCommandType"];
+        };
+        OfflineCommandPayload: {
+            /** Format: uuid */
+            afterAppointmentId?: string;
+            appointmentId?: string | null;
+            /** Format: uuid */
+            branchId?: string;
+            /** Format: uuid */
+            doctorMemberId?: string;
+            doneAppointmentId?: string | null;
+            minutes?: number;
+            patient?: components["schemas"]["CreatePatientRequest"];
+            /** Format: uuid */
+            patientRef?: string;
+            provisionalFileNumber?: number;
+            provisionalTicketNumber?: number;
+            provisionalToken?: string;
+            /** Format: uuid */
+            queueId?: string;
+            reason?: string;
+            roomId?: string | null;
+            /** @constant */
+            started?: true;
+            to?: components["schemas"]["QueueMoveTo"];
+            /** Format: uuid */
+            typeId?: string;
+        };
+        OfflineCommandResult: {
+            /** Format: uuid */
+            commandId: string;
+            conflict: components["schemas"]["OfflineConflict"] | null;
+            duplicateOf: string[];
+            notice: components["schemas"]["OfflineNotice"] | null;
+            outcome: components["schemas"]["OfflineOutcome"];
+            rejected: components["schemas"]["OfflineRejected"] | null;
+            remaps: components["schemas"]["OfflineRemaps"];
+        };
+        /** @enum {string} */
+        OfflineCommandType: "register_patient" | "add_walk_in" | "arrive" | "no_show" | "undo_no_show" | "next" | "recall" | "call" | "back_to_waiting" | "reopen" | "emergency" | "move" | "delay" | "clear_delay" | "room";
+        OfflineCommandsRequest: {
+            commands: components["schemas"]["OfflineCommand"][];
+            /** Format: uuid */
+            deviceId: string;
+        };
+        OfflineCommandsResult: {
+            results: components["schemas"]["OfflineCommandResult"][];
+            /** Format: date-time */
+            serverTime: string;
+        };
+        OfflineConflict: {
+            code: components["schemas"]["OfflineConflictCode"];
+            detail: components["schemas"]["OfflineConflictDetail"];
+        };
+        /** @enum {string} */
+        OfflineConflictCode: "cancelled_online" | "not_today" | "outside_arrival_window" | "invalid_transition" | "already_called" | "nobody_waiting" | "nobody_in_room" | "recall_too_soon" | "occurrence_not_live" | "stale" | "no_shift_now";
+        OfflineConflictDetail: {
+            at: string | null;
+            byName: string | null;
+            deviceLabel: string | null;
+        };
         OfflineCounter: {
             /** Format: uuid */
             memberId: string;
@@ -4076,6 +4160,13 @@ export interface components {
             n: number;
             walkInRule: components["schemas"]["QueueWalkInRule"];
         };
+        OfflineNotice: {
+            code: components["schemas"]["OfflineNoticeCode"];
+        };
+        /** @enum {string} */
+        OfflineNoticeCode: "auto_no_show_undone";
+        /** @enum {string} */
+        OfflineOutcome: "applied" | "replayed" | "conflict" | "rejected";
         OfflinePatient: {
             ageYears: number;
             contactPhone: string;
@@ -4085,6 +4176,24 @@ export interface components {
             id: string;
             noShowCount: number;
             sex: components["schemas"]["Sex"];
+        };
+        OfflineRejected: {
+            code: components["schemas"]["OfflineRejectedCode"];
+        };
+        /** @enum {string} */
+        OfflineRejectedCode: "validation_failed" | "forbidden" | "not_found" | "command_id_taken" | "depends_on_failed" | "too_old";
+        OfflineRemapNumber: {
+            from: number;
+            to: number;
+        };
+        OfflineRemapToken: {
+            from: string;
+            to: string;
+        };
+        OfflineRemaps: {
+            fileNumber?: components["schemas"]["OfflineRemapNumber"];
+            publicToken?: components["schemas"]["OfflineRemapToken"];
+            ticketNumber?: components["schemas"]["OfflineRemapNumber"];
         };
         OfflineRoom: {
             /** Format: uuid */
@@ -8300,6 +8409,66 @@ export interface operations {
             };
             /** @description Response */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    offlineCommands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfflineCommandsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfflineCommandsResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Payload too large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

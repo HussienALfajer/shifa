@@ -94,11 +94,35 @@ export class QueueMovesService {
     body: QueueCommandRequest,
     requestId: string,
   ): Promise<QueueArriveResult> {
-    return this.#move(who, id, 'arrive', body, requestId) as Promise<QueueArriveResult>;
+    return this.tenants.run(who.scope, (tx) => this.arriveIn(tx, who, id, body, requestId));
   }
 
   noShow(who: Who, id: string, body: QueueCommandRequest, requestId: string) {
-    return this.#move(who, id, 'no_show', body, requestId);
+    return this.tenants.run(who.scope, (tx) => this.noShowIn(tx, who, id, body, requestId));
+  }
+
+  /** «حضر» (or the undo of a no-show) in the caller's transaction (A-05-09: offline too). */
+  arriveIn(
+    tx: Tx,
+    who: Who,
+    id: string,
+    body: QueueCommandRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueArriveResult> {
+    return this.#move(tx, who, id, 'arrive', body, requestId, dayAt) as Promise<QueueArriveResult>;
+  }
+
+  /** «لم يحضر» in the caller's transaction (A-05-09: offline too). */
+  noShowIn(
+    tx: Tx,
+    who: Who,
+    id: string,
+    body: QueueCommandRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueMoveResult> {
+    return this.#move(tx, who, id, 'no_show', body, requestId, dayAt);
   }
 
   /** The automatic no-show of the branch's due bookings (criterion 4); not in a support read. */
@@ -129,51 +153,61 @@ export class QueueMovesService {
   }
 
   async #move(
+    tx: Tx,
     who: Who,
     id: string,
     move: Move,
     body: QueueCommandRequest,
     requestId: string,
+    dayAt?: Date,
   ): Promise<QueueMoveResult | QueueArriveResult> {
-    return this.tenants.run(who.scope, async (tx) => {
-      const opened = await openCommand(tx, who, this.clock, id, body, move, requestId);
-      const { row, actor, occurrence } = opened;
-      if (opened.claim === 'new') {
-        if (queueRefusal(row.status, move) !== null) throw ApiError.invalidTransition(row.status);
-        const refusal = dayRefusal({
-          status: row.status,
-          action: move,
-          occurrenceDate: occurrence.date,
-          today: opened.today,
-          end: occurrence.end,
-          now: actor.at,
-        });
-        if (refusal) throw new ApiError(409, refusal);
-        await this.#write(tx, actor, row, move, occurrence);
-      }
-      const now = this.clock.now();
-      const answer = await answerOf(tx, who.scope.tenantId, opened.reach, row, occurrence, now);
-      if (move !== 'arrive') return answer;
-      // A-05-07: the ticket to print; a replay answers the same link (the token is derived).
-      const token = await mintTicket(
-        tx,
-        this.links,
-        who.scope.tenantId,
-        row.id,
-        occurrence,
-        opened.zone,
-        now,
-      );
-      const ticket = await buildTicket(tx, this.links, {
-        tenantId: who.scope.tenantId,
-        branchId: row.branchId,
-        token,
-        ...answer,
-        now,
-        copy: false,
+    const opened = await openCommand(
+      tx,
+      who,
+      this.clock,
+      id,
+      body,
+      move,
+      requestId,
+      'queue.manage',
+      dayAt,
+    );
+    const { row, actor, occurrence } = opened;
+    if (opened.claim === 'new') {
+      if (queueRefusal(row.status, move) !== null) throw ApiError.invalidTransition(row.status);
+      const refusal = dayRefusal({
+        status: row.status,
+        action: move,
+        occurrenceDate: occurrence.date,
+        today: opened.today,
+        end: occurrence.end,
+        now: opened.dayNow,
       });
-      return { ...answer, ticket };
+      if (refusal) throw new ApiError(409, refusal);
+      await this.#write(tx, actor, row, move, occurrence);
+    }
+    const now = this.clock.now();
+    const answer = await answerOf(tx, who.scope.tenantId, opened.reach, row, occurrence, now);
+    if (move !== 'arrive') return answer;
+    // A-05-07: the ticket to print; a replay answers the same link (the token is derived).
+    const token = await mintTicket(
+      tx,
+      this.links,
+      who.scope.tenantId,
+      row.id,
+      occurrence,
+      opened.zone,
+      now,
+    );
+    const ticket = await buildTicket(tx, this.links, {
+      tenantId: who.scope.tenantId,
+      branchId: row.branchId,
+      token,
+      ...answer,
+      now,
+      copy: false,
     });
+    return { ...answer, ticket };
   }
 
   /** The move written: version, entry, status, history and audit. */

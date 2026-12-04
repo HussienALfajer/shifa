@@ -98,6 +98,10 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     // A-05-08: the change counter (moved, never deleted) and its changes (never updated)
     offline_counter: ['SELECT', 'INSERT', 'UPDATE'],
     offline_change: ['SELECT', 'INSERT', 'DELETE'],
+    // A-05-09: uploaded commands' results (deleted after 7 days, never updated) and the duplicate
+    // flags found at sync (append-only)
+    offline_command: ['SELECT', 'INSERT', 'DELETE'],
+    patient_duplicate_flag: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

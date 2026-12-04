@@ -48,57 +48,99 @@ export class QueueOrderService {
     body: QueueEmergencyRequest,
     requestId: string,
   ): Promise<QueueMoveResult> {
-    return this.tenants.run(who.scope, async (tx) => {
-      const opened = await openCommand(tx, who, this.clock, id, body, 'emergency', requestId);
-      if (opened.claim === 'new') {
-        this.#assertWaiting(opened);
-        await bumpOccurrence(tx, opened.actor.tenantId, opened.occurrence);
-        await writeEmergency(
-          tx,
-          opened.actor,
-          opened.row.id,
-          opened.occurrence.queueId,
-          body.reason,
-        );
-        await writeQueueNote(tx, opened.actor, opened.row.id, {
-          kind: 'emergency',
-          event: 'queue.emergency',
-          data: { reason: body.reason },
-        });
-      }
-      return this.#answer(tx, who, opened);
-    });
+    return this.tenants.run(who.scope, (tx) => this.emergencyIn(tx, who, id, body, requestId));
+  }
+
+  async emergencyIn(
+    tx: Tx,
+    who: Who,
+    id: string,
+    body: QueueEmergencyRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueMoveResult> {
+    const opened = await openCommand(
+      tx,
+      who,
+      this.clock,
+      id,
+      body,
+      'emergency',
+      requestId,
+      'queue.manage',
+      dayAt,
+    );
+    if (opened.claim === 'new') {
+      this.#assertWaiting(opened);
+      await bumpOccurrence(tx, opened.actor.tenantId, opened.occurrence);
+      await writeEmergency(tx, opened.actor, opened.row.id, opened.occurrence.queueId, body.reason);
+      await writeQueueNote(tx, opened.actor, opened.row.id, {
+        kind: 'emergency',
+        event: 'queue.emergency',
+        data: { reason: body.reason },
+      });
+    }
+    return this.#answer(tx, who, opened);
   }
 
   move(who: Who, id: string, body: QueueMoveRequest, requestId: string): Promise<QueueMoveResult> {
-    return this.tenants.run(who.scope, async (tx) => {
-      const opened = await openCommand(tx, who, this.clock, id, body, 'move', requestId);
-      if (opened.claim === 'new') {
-        this.#assertWaiting(opened);
-        const { occurrence: o } = opened;
-        // Another write of the occurrence waits until this one ends (version and order hold).
-        await lockOccurrence(tx, o.queueId);
-        const facts = (await occurrenceRules(tx, o.branchId, [o])).get(o.queueId);
-        if ((facts?.version ?? 0) !== body.expectVersion) {
-          throw ApiError.staleCard((await this.#answer(tx, who, opened)).card);
-        }
-        const items = (await occurrenceItems(tx, [o.queueId])).get(o.queueId) ?? [];
-        const order = orderQueue(
-          items.map((i) => i.item),
-          facts?.rule ?? DEFAULT_RULE,
-        ).map((e) => e.id);
-        const anchor = anchorOf(order, opened.row.id, body);
-        if (anchor === null) return this.#answer(tx, who, opened);
-        await bumpOccurrence(tx, opened.actor.tenantId, o);
-        await writeManualPlace(tx, opened.actor, opened.row.id, o.queueId, anchor);
-        await writeQueueNote(tx, opened.actor, opened.row.id, {
-          kind: 'moved_in_queue',
-          event: 'queue.moved',
-          data: { to: body.to, after: anchor },
-        });
+    return this.tenants.run(who.scope, (tx) => this.moveIn(tx, who, id, body, requestId));
+  }
+
+  /**
+   * A move by hand. Offline (A-05-09: no `expectVersion`) it is re-applied against the server's
+   * order now; `after` a patient no longer waiting is 409 `stale` with the card.
+   */
+  async moveIn(
+    tx: Tx,
+    who: Who,
+    id: string,
+    body: Omit<QueueMoveRequest, 'expectVersion'> & { expectVersion?: number },
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueMoveResult> {
+    const opened = await openCommand(
+      tx,
+      who,
+      this.clock,
+      id,
+      body,
+      'move',
+      requestId,
+      'queue.manage',
+      dayAt,
+    );
+    if (opened.claim === 'new') {
+      this.#assertWaiting(opened);
+      const { occurrence: o } = opened;
+      // Another write of the occurrence waits until this one ends (version and order hold).
+      await lockOccurrence(tx, o.queueId);
+      const facts = (await occurrenceRules(tx, o.branchId, [o])).get(o.queueId);
+      if (body.expectVersion !== undefined && (facts?.version ?? 0) !== body.expectVersion) {
+        throw ApiError.staleCard((await this.#answer(tx, who, opened)).card);
       }
-      return this.#answer(tx, who, opened);
-    });
+      const items = (await occurrenceItems(tx, [o.queueId])).get(o.queueId) ?? [];
+      const order = orderQueue(
+        items.map((i) => i.item),
+        facts?.rule ?? DEFAULT_RULE,
+      ).map((e) => e.id);
+      const gone =
+        body.expectVersion === undefined &&
+        body.to === 'after' &&
+        body.appointmentId !== undefined &&
+        !order.includes(body.appointmentId);
+      if (gone) throw ApiError.staleCard((await this.#answer(tx, who, opened)).card);
+      const anchor = anchorOf(order, opened.row.id, body);
+      if (anchor === null) return this.#answer(tx, who, opened);
+      await bumpOccurrence(tx, opened.actor.tenantId, o);
+      await writeManualPlace(tx, opened.actor, opened.row.id, o.queueId, anchor);
+      await writeQueueNote(tx, opened.actor, opened.row.id, {
+        kind: 'moved_in_queue',
+        event: 'queue.moved',
+        data: { to: body.to, after: anchor },
+      });
+    }
+    return this.#answer(tx, who, opened);
   }
 
   #assertWaiting({ row, occurrence, today }: Opened): void {
@@ -124,7 +166,11 @@ export class QueueOrderService {
  * waiting patient (400 `move_target` when it is not one, or is the patient itself). Null when the
  * move has nowhere to go (`up` on the first, `down` or `skip` on the last): nothing is written.
  */
-function anchorOf(order: readonly string[], id: string, body: QueueMoveRequest): string | null {
+function anchorOf(
+  order: readonly string[],
+  id: string,
+  body: Pick<QueueMoveRequest, 'to' | 'appointmentId'>,
+): string | null {
   const i = order.indexOf(id);
   if (body.to === 'after') {
     const target = body.appointmentId;

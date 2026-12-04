@@ -159,6 +159,9 @@ export const ErrorCode = z
     // offline reception's pull (A-05-08): a cursor of another day, branch or clinic, or older
     // than the changes kept; the device takes a fresh snapshot
     'cursor_too_old',
+    // offline reception's upload (A-05-09): more commands than one request takes; the client
+    // sends them in chunks
+    'batch_too_large',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -466,6 +469,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   expired: 'This link has expired',
   not_synced: 'This ticket has not reached the clinic yet',
   cursor_too_old: 'These changes are no longer kept; take a fresh snapshot',
+  batch_too_large: 'Too many commands in one request; send them in chunks',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

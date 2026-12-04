@@ -282,6 +282,7 @@ describe('OpenAPI document', () => {
       '/me/clinics',
       '/me/switch',
       '/offline/changes',
+      '/offline/commands',
       '/offline/snapshot',
       '/patients',
       '/patients/count',

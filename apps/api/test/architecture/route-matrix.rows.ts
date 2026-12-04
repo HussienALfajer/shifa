@@ -182,6 +182,9 @@ export const CLINIC_ROWS: Matrix = {
   // cursor the server never gave answers 410 once access passed.
   'GET /offline/snapshot': { ...ownerOnly, receptionist: 200, assistant: 200 },
   'GET /offline/changes': { ...ownerOnly, owner: 410, receptionist: 410, assistant: 410 },
+  // A-05-09: the upload (queue.offline); the matrix sends 201 commands: 413 `batch_too_large`
+  // once access passed (the applied paths: test/offline/offline-commands.test.ts).
+  'POST /offline/commands': { ...ownerOnly, owner: 413, receptionist: 413, assistant: 413 },
   // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
   // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
   'GET /queue/walk-in-options': patientManagers,

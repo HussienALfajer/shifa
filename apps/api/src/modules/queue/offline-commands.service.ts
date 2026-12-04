@@ -1,0 +1,212 @@
+// Offline reception's upload (spec A-05 criteria 22–25, 27, 30; slice A-05-09; contract rows
+// "Sync" and the offline command table). `queue.offline`, never in a support session (the
+// controller). More than `maxBatch` commands: 413 `batch_too_large`. The body's device must be the
+// session's (403 `device_mismatch`, nothing applied). Then each command, in upload order, in its
+// own transaction:
+// 1. the device's row locked (two uploads of one device run one after the other);
+// 2. a result stored for its id answers again (`applied` → `replayed`; a conflict stays one);
+// 3. a device time older than 36 h is `rejected` `too_old`; a later one counts as the server's;
+// 4. a savepoint, its online twin's core with the command's id and device time; the result row in
+//    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
+//    the conflict with who made the change that won (ids, named when answered); 400/403/404
+//    store `rejected`; anything else stops the upload with 500 (the client retries the rest with
+//    the same ids: nothing applied twice).
+// An id an online write kept first (its answer lost, then queued offline) answers `replayed`.
+// One audit row per upload: `queue.offline_synced` with the device and counts only.
+import { HttpException, Inject, Injectable } from '@nestjs/common';
+import {
+  OFFLINE_COMMAND_RULES,
+  type OfflineCommand,
+  type OfflineCommandsRequest,
+  type OfflineCommandsResult,
+  OfflineConflictCode,
+  type OfflineOutcome,
+  type OfflineRejectedCode,
+} from '@shifa/contracts';
+import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
+import { TenantDb } from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { isIdTaken, lastEventOf } from '../appointments/index.ts';
+import { isChartIdTaken } from '../patients/index.ts';
+import type { Who } from './access.ts';
+import { callById, lastCalls } from './call-store.ts';
+import { boundedDeviceTime, OfflineApply, targetOf } from './offline-apply.ts';
+import { DependsOnFailed } from './offline-registration.ts';
+import {
+  answerResults,
+  EMPTY_RESULT,
+  keptOnline,
+  lockDevice,
+  pruneResults,
+  type StoredRow,
+  storedResult,
+  storeResult,
+} from './offline-result-store.ts';
+import { sessionDevice } from './queue-store.ts';
+
+type Failure =
+  | { kind: 'conflict'; code: OfflineConflictCode; error: unknown }
+  | { kind: 'rejected'; code: OfflineRejectedCode };
+
+const CONFLICTS: ReadonlySet<string> = new Set(OfflineConflictCode.options);
+
+/** What a core's error means for the command; null: not a command's failure (500). */
+export function failureOf(err: unknown): Failure | null {
+  if (err instanceof DependsOnFailed) return { kind: 'rejected', code: 'depends_on_failed' };
+  if (isIdTaken(err) || isChartIdTaken(err)) return { kind: 'rejected', code: 'command_id_taken' };
+  if (err instanceof ApiError) {
+    const code =
+      err.code === 'invalid_transition' && err.appointmentStatus === 'cancelled'
+        ? 'cancelled_online'
+        : err.code;
+    if (CONFLICTS.has(code)) {
+      return { kind: 'conflict', code: code as OfflineConflictCode, error: err };
+    }
+    if (code === 'command_id_taken' || code === 'patient_id_taken') {
+      return { kind: 'rejected', code: 'command_id_taken' };
+    }
+  }
+  if (err instanceof HttpException) {
+    const status = err.getStatus();
+    if (status === 400) return { kind: 'rejected', code: 'validation_failed' };
+    if (status === 403) return { kind: 'rejected', code: 'forbidden' };
+    if (status === 404) return { kind: 'rejected', code: 'not_found' };
+  }
+  return null;
+}
+
+@Injectable()
+export class OfflineCommandsService {
+  constructor(
+    @Inject(TenantDb) private readonly tenants: TenantDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OfflineApply) private readonly apply: OfflineApply,
+  ) {}
+
+  async upload(
+    who: Who,
+    body: OfflineCommandsRequest,
+    requestId: string,
+  ): Promise<OfflineCommandsResult> {
+    if (body.commands.length > OFFLINE_COMMAND_RULES.maxBatch) {
+      throw new ApiError(413, 'batch_too_large');
+    }
+    await this.tenants.run(who.scope, async (tx) => {
+      const device = await sessionDevice(tx, who.principal.sessionId);
+      if (device?.id !== body.deviceId) throw new ApiError(403, 'device_mismatch');
+      await pruneResults(tx, this.clock.now());
+    });
+    const answered: { row: StoredRow; again: boolean }[] = [];
+    for (const command of body.commands) {
+      answered.push(
+        await this.tenants.run(who.scope, (tx) =>
+          this.#one(tx, who, body.deviceId, command, requestId),
+        ),
+      );
+    }
+    return this.tenants.run(who.scope, async (tx) => {
+      const count = (o: OfflineOutcome) =>
+        answered.filter(({ row, again }) => (again && o === 'replayed') || row.outcome === o)
+          .length;
+      await tx.insert(auditEvent).values({
+        tenantId: who.scope.tenantId,
+        actorId: who.scope.userId,
+        targetId: body.deviceId,
+        event: 'queue.offline_synced',
+        requestId,
+        data: {
+          commands: answered.length,
+          applied: answered.filter(({ row, again }) => !again && row.outcome === 'applied').length,
+          replayed: count('replayed'),
+          conflicts: count('conflict'),
+          rejected: count('rejected'),
+          remaps: answered.filter(({ row }) => Object.keys(row.result.remaps).length > 0).length,
+        },
+      });
+      return {
+        serverTime: this.clock.now().toISOString(),
+        results: await answerResults(tx, answered),
+      };
+    });
+  }
+
+  /** One command in its own transaction (the caller's), under its device's lock. */
+  async #one(
+    tx: Tx,
+    who: Who,
+    deviceId: string,
+    command: OfflineCommand,
+    requestId: string,
+  ): Promise<{ row: StoredRow; again: boolean }> {
+    if (!(await lockDevice(tx, deviceId))) throw new ApiError(403, 'device_mismatch');
+    const userId = who.scope.userId;
+    const stored = await storedResult(tx, command.commandId);
+    if (stored) {
+      // Another member's or device's id is never answered with its result.
+      if (stored.userId !== userId || stored.deviceId !== deviceId) {
+        const rejected = { ...EMPTY_RESULT, rejected: { code: 'command_id_taken' } };
+        return { row: { ...stored, outcome: 'rejected', result: rejected }, again: false };
+      }
+      return { row: stored, again: true };
+    }
+    const store = (outcome: OfflineOutcome, result: OfflineStoredResult) =>
+      storeResult(tx, {
+        tenantId: who.scope.tenantId,
+        deviceId,
+        userId,
+        command,
+        outcome,
+        result,
+      }).then((row) => ({ row, again: false }));
+    const now = this.clock.now();
+    const dayAt = boundedDeviceTime(command.deviceTime, now);
+    if (dayAt === 'too_old') {
+      return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'too_old' } });
+    }
+    const online = await keptOnline(tx, command.commandId);
+    try {
+      const applied = await tx.transaction((sp) =>
+        this.apply.apply({ tx: sp as unknown as Tx, who, requestId, dayAt, now }, command),
+      );
+      const result = { ...applied, conflict: null, rejected: null };
+      return await store(online ? 'replayed' : 'applied', result);
+    } catch (err) {
+      const failure = failureOf(err);
+      if (!failure) throw err;
+      if (failure.kind === 'rejected') {
+        return store('rejected', { ...EMPTY_RESULT, rejected: { code: failure.code } });
+      }
+      const detail = await conflictDetail(tx, command, failure.error);
+      return store('conflict', { ...EMPTY_RESULT, conflict: { code: failure.code, ...detail } });
+    }
+  }
+}
+
+/**
+ * Who made the change a command met, when, from which device (ids): the call that won for
+ * `already_called`; else the appointment's latest history row; else the occurrence's last call.
+ */
+async function conflictDetail(
+  tx: Tx,
+  command: OfflineCommand,
+  error: unknown,
+): Promise<{ byUserId: string | null; at: string | null; deviceId: string | null }> {
+  const none = { byUserId: null, at: null, deviceId: null };
+  if (error instanceof ApiError && error.call) {
+    const call = await callById(tx, error.call.callId);
+    if (call) return { byUserId: call.calledBy, at: iso(call.at), deviceId: call.deviceId };
+  }
+  const target = targetOf(command);
+  if (target.appointmentId) {
+    const last = await lastEventOf(tx, target.appointmentId);
+    return last ? { byUserId: last.by, at: iso(last.at), deviceId: last.deviceId } : none;
+  }
+  if (target.queueId) {
+    const call = (await lastCalls(tx, [target.queueId])).get(target.queueId);
+    return call ? { byUserId: call.calledBy, at: iso(call.at), deviceId: call.deviceId } : none;
+  }
+  return none;
+}
+
+const iso = (at: Date | string) => new Date(at).toISOString();

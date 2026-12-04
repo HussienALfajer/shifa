@@ -32,8 +32,10 @@ export interface Opened {
   reach: Reach;
   actor: QueueActor;
   zone: string;
-  /** Today in the branch's zone. */
+  /** Today in the branch's zone (at `dayNow`). */
   today: string;
+  /** The instant that decides the day: now, or an offline command's device time (A-05-09). */
+  dayNow: Date;
   occurrence: DayOccurrence;
   /** `new`: the move is to be made; `replay`: answer the state only. */
   claim: Exclude<Claim, 'taken'>;
@@ -48,6 +50,8 @@ export async function openCommand(
   kind: CommandKind,
   requestId: string,
   key: QueueWriteKey = 'queue.manage',
+  /** An offline command's bounded device time: decides today (A-05-09); else now. */
+  dayAt?: Date,
 ): Promise<Opened> {
   // The occurrence's row first, then the appointment's (A-05-04): «التالي» locks the occurrence
   // before the appointments it moves, so every queue write takes them in that order.
@@ -80,7 +84,17 @@ export async function openCommand(
   if (occurrence.queueId !== peeked) await lockOccurrence(tx, occurrence.queueId);
   const claim = await claimCommand(tx, actor, body.commandId, kind, row.id);
   if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
-  return { row, reach, actor, zone, today: todayIn(zone, clock), occurrence, claim };
+  const dayNow = dayAt ?? actor.at;
+  return {
+    row,
+    reach,
+    actor,
+    zone,
+    today: todayIn(zone, { now: () => dayNow }),
+    dayNow,
+    occurrence,
+    claim,
+  };
 }
 
 /**

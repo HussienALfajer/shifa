@@ -301,6 +301,10 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   // written by the commit-time triggers of the day's tables, as the writing member.
   offline_counter: { kind: 'tenant' },
   offline_change: { kind: 'tenant' },
+  // A-05-09: each uploaded offline command and its result (ids, numbers and keys; never updated,
+  // deleted after 7 days) and the probable duplicates found at sync (ids only; append-only).
+  offline_command: { kind: 'tenant' },
+  patient_duplicate_flag: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

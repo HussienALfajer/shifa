@@ -40,8 +40,20 @@ export class QueueDayService {
   ) {}
 
   setDelay(who: Who, queueId: string, body: QueueDelayRequest, requestId: string) {
+    return this.tenants.run(who.scope, (tx) => this.setDelayIn(tx, who, queueId, body, requestId));
+  }
+
+  setDelayIn(
+    tx: Tx,
+    who: Who,
+    queueId: string,
+    body: QueueDelayRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueDelayResult> {
     const started = body.started === true;
     return this.#delay(
+      tx,
       who,
       queueId,
       body,
@@ -53,11 +65,26 @@ export class QueueDayService {
       'queue.delay',
       { minutes: body.minutes ?? null, reason: body.reason ?? null, started },
       requestId,
+      dayAt,
     );
   }
 
   clearDelay(who: Who, queueId: string, body: QueueCommandRequest, requestId: string) {
+    return this.tenants.run(who.scope, (tx) =>
+      this.clearDelayIn(tx, who, queueId, body, requestId),
+    );
+  }
+
+  clearDelayIn(
+    tx: Tx,
+    who: Who,
+    queueId: string,
+    body: QueueCommandRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueDelayResult> {
     return this.#delay(
+      tx,
       who,
       queueId,
       body,
@@ -65,40 +92,52 @@ export class QueueDayService {
       'queue.delay_cleared',
       {},
       requestId,
+      dayAt,
     );
   }
 
   setRoom(who: Who, queueId: string, body: QueueRoomRequest, requestId: string) {
-    return this.tenants.run(who.scope, async (tx): Promise<QueueCardResult> => {
-      const opened = await openQueue(
-        tx,
-        who,
-        this.clock,
-        queueId,
-        body,
-        'room',
-        'queue.manage',
-        requestId,
-      );
-      const o = opened.occurrence;
-      if (opened.claim === 'new') {
-        if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
-        if (body.roomId !== null) {
-          const rooms = await activeRooms(tx, o.branchId);
-          if (!rooms.some((r) => r.id === body.roomId)) throw new NotFoundException();
-        }
-        await bumpOccurrence(tx, opened.actor.tenantId, o);
-        await setDayRoom(
-          tx,
-          opened.actor,
-          { memberId: o.memberId, branchId: o.branchId, date: o.date },
-          body.roomId,
-        );
-        await this.#audit(tx, who, opened, 'queue.room_set', { roomId: body.roomId });
+    return this.tenants.run(who.scope, (tx) => this.setRoomIn(tx, who, queueId, body, requestId));
+  }
+
+  async setRoomIn(
+    tx: Tx,
+    who: Who,
+    queueId: string,
+    body: QueueRoomRequest,
+    requestId: string,
+    dayAt?: Date,
+  ): Promise<QueueCardResult> {
+    const opened = await openQueue(
+      tx,
+      who,
+      this.clock,
+      queueId,
+      body,
+      'room',
+      'queue.manage',
+      requestId,
+      queueId,
+      dayAt,
+    );
+    const o = opened.occurrence;
+    if (opened.claim === 'new') {
+      if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
+      if (body.roomId !== null) {
+        const rooms = await activeRooms(tx, o.branchId);
+        if (!rooms.some((r) => r.id === body.roomId)) throw new NotFoundException();
       }
-      const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
-      return { card };
-    });
+      await bumpOccurrence(tx, opened.actor.tenantId, o);
+      await setDayRoom(
+        tx,
+        opened.actor,
+        { memberId: o.memberId, branchId: o.branchId, date: o.date },
+        body.roomId,
+      );
+      await this.#audit(tx, who, opened, 'queue.room_set', { roomId: body.roomId });
+    }
+    const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
+    return { card };
   }
 
   mine(who: Who, branchId: string | undefined): Promise<QueueMine> {
@@ -150,7 +189,8 @@ export class QueueDayService {
     });
   }
 
-  #delay(
+  async #delay(
+    tx: Tx,
     who: Who,
     queueId: string,
     body: QueueCommandRequest,
@@ -158,28 +198,29 @@ export class QueueDayService {
     event: AuditEventName,
     data: Data,
     requestId: string,
-  ) {
-    return this.tenants.run(who.scope, async (tx): Promise<QueueDelayResult> => {
-      const opened = await openQueue(
-        tx,
-        who,
-        this.clock,
-        queueId,
-        body,
-        'delay',
-        'queue.manage',
-        requestId,
-      );
-      const o = opened.occurrence;
-      if (opened.claim === 'new') {
-        if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
-        await bumpOccurrence(tx, opened.actor.tenantId, o);
-        await insertDelay(tx, opened.actor, { queueId, ...delay });
-        await this.#audit(tx, who, opened, event, data);
-      }
-      const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
-      return { card, affectedCount: card.waiting.length };
-    });
+    dayAt?: Date,
+  ): Promise<QueueDelayResult> {
+    const opened = await openQueue(
+      tx,
+      who,
+      this.clock,
+      queueId,
+      body,
+      'delay',
+      'queue.manage',
+      requestId,
+      queueId,
+      dayAt,
+    );
+    const o = opened.occurrence;
+    if (opened.claim === 'new') {
+      if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
+      await bumpOccurrence(tx, opened.actor.tenantId, o);
+      await insertDelay(tx, opened.actor, { queueId, ...delay });
+      await this.#audit(tx, who, opened, event, data);
+    }
+    const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
+    return { card, affectedCount: card.waiting.length };
   }
 
   async #audit(

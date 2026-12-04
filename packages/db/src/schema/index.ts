@@ -42,7 +42,16 @@ export {
   user,
   verification,
 } from './identity.ts';
-export { OFFLINE_CHANGE_ENTITIES, offlineChange, offlineCounter } from './offline.ts';
+export {
+  OFFLINE_CHANGE_ENTITIES,
+  OFFLINE_COMMAND_TYPES,
+  OFFLINE_OUTCOMES,
+  type OfflineStoredResult,
+  offlineChange,
+  offlineCommand,
+  offlineCounter,
+  patientDuplicateFlag,
+} from './offline.ts';
 export {
   PATIENT_FIELD_ROLES,
   PATIENT_FIELD_STATES,

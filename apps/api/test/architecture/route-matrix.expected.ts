@@ -23,7 +23,7 @@ export type Caller = 'anonymous' | Role;
  * 410: access passed and the request reached its own rule (A-05-08: a cursor the server never gave).
  * 503: access passed and the service is not configured here (A-05-05: no Centrifugo).
  */
-export type Expected = 200 | 401 | 403 | 404 | 409 | 410 | 500 | 503;
+export type Expected = 200 | 401 | 403 | 404 | 409 | 410 | 413 | 500 | 503;
 export type MatrixRow = Readonly<Record<Caller, Expected>>;
 export type Matrix = Readonly<Record<string, MatrixRow>>;
 

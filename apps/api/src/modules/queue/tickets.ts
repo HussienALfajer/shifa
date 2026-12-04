@@ -112,8 +112,8 @@ export async function mintTicket(
  * Records a ticket printed offline (A-05-13), for the sync of A-05-09: its token (`p`, the
  * branch's local date `YYYYMMDD`, 22 characters) as a `provisional` row of the appointment,
  * expiring at the end of that day as the server's. A repeat for the same appointment is ON
- * CONFLICT DO NOTHING; a token already held by another appointment or clinic throws
- * (security review L2: a link seen in a waiting room is never taken over silently).
+ * CONFLICT DO NOTHING; a token already held by another appointment or clinic is never taken
+ * over (security review L2): false then (A-05-09: the device reprints with the server's token).
  */
 export async function registerProvisionalToken(
   tx: Tx,
@@ -126,7 +126,7 @@ export async function registerProvisionalToken(
     zone: string;
     token: string;
   },
-): Promise<void> {
+): Promise<boolean> {
   const match = PROVISIONAL_TICKET_TOKEN.exec(input.token);
   if (match?.[1] !== input.date.replaceAll('-', '')) {
     throw new Error('not an offline ticket token of the occurrence’s day');
@@ -146,15 +146,13 @@ export async function registerProvisionalToken(
     })
     .onConflictDoNothing({ target: queueTicketToken.id })
     .returning({ id: queueTicketToken.id });
-  if (added.length > 0) return;
+  if (added.length > 0) return true;
   // Held already: only this clinic's row of this appointment is a repeat (RLS hides another's).
   const [held] = await tx
     .select({ appointmentId: queueTicketToken.appointmentId })
     .from(queueTicketToken)
     .where(and(eq(queueTicketToken.id, id), eq(queueTicketToken.tenantId, input.tenantId)));
-  if (held?.appointmentId !== input.appointmentId) {
-    throw new Error('the offline ticket token is held by another ticket');
-  }
+  return held?.appointmentId === input.appointmentId;
 }
 
 /** The ticket of `entry` as its card shows it now. */

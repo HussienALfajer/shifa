@@ -32,7 +32,7 @@ import {
   violates,
 } from './charts.ts';
 import { registeringDoctor, setTreatingDoctors } from './doctors.ts';
-import { acknowledgedCandidates, duplicateQuery } from './duplicates.ts';
+import { acknowledgedCandidates, duplicateQuery, findCandidates } from './duplicates.ts';
 import { relationOn } from './family.ts';
 import { loadFields, purgeExpired } from './fields/field-store.ts';
 import { planFieldValues, writeFieldValues } from './fields/field-values.ts';
@@ -78,6 +78,8 @@ export interface Registered {
   reader: ChartReader;
   /** False when the id held this member's same registration already (a replay). */
   created: boolean;
+  /** The probable duplicates registered anyway (every candidate, hidden ones too). */
+  candidates: string[];
 }
 
 /** Registers the chart in `tx` (or finds the same registration made before). */
@@ -90,6 +92,12 @@ export async function registerChart(
   requestId: string,
   /** The chart replay hash's key (identity's ChartHashKey; A-05-08). */
   hashKey: Buffer,
+  /**
+   * `refuse`: candidates not acknowledged answer 409 `possible_duplicate` (criteria 7, 11);
+   * `flag`: a registration made offline is never refused (the patient is in the clinic now): its
+   * candidates are returned for the owner's flags (A-05-09, OD-179).
+   */
+  duplicates: 'refuse' | 'flag' = 'refuse',
 ): Promise<Registered> {
   const contactPhone = phoneAt(input.contactPhone, 'body.contactPhone');
   const secondPhone = optionalPhone(input.secondPhone, 'body.secondPhone') ?? null;
@@ -101,7 +109,7 @@ export async function registerChart(
   const existing = await findChart(tx, input.id, SEES_ALL);
   if (existing) {
     assertReplay(existing, scope, hash);
-    return { row: existing, reader, created: false };
+    return { row: existing, reader, created: false, candidates: [] };
   }
   const identity = {
     id: input.id,
@@ -118,12 +126,15 @@ export async function registerChart(
     requested: input.relation,
     samePhone: false,
   });
-  const anyway = await acknowledgedCandidates(
-    tx,
-    savedQuery(identity),
-    input.acknowledgedCandidateIds,
-    reader.viewer,
-  );
+  const anyway =
+    duplicates === 'flag'
+      ? (await findCandidates(tx, savedQuery(identity))).map((c) => c.row.id)
+      : await acknowledgedCandidates(
+          tx,
+          savedQuery(identity),
+          input.acknowledgedCandidateIds,
+          reader.viewer,
+        );
   const fileNumber = await takeFileNumber(tx, scope.tenantId);
   const at = nextStamp(now);
   const [row] = await tx
@@ -156,12 +167,12 @@ export async function registerChart(
     ...(doctor ? [doctor] : []),
   ]);
   await audit(tx, scope, 'patient.created', row.id, requestId, fieldData(written));
-  if (anyway.length > 0) {
+  if (anyway.length > 0 && duplicates === 'refuse') {
     await audit(tx, scope, 'patient.duplicate_registered', row.id, requestId, {
       candidateIds: anyway,
     });
   }
-  return { row, reader, created: true };
+  return { row, reader, created: true, candidates: anyway };
 }
 
 /** The chart's id and file number, as the walk-in's answer names it (A-05-03). */
