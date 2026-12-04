@@ -17,7 +17,7 @@ import {
   queueCommand,
   type Tx,
 } from '@shifa/db';
-import { and, eq, inArray, isNull, lt } from 'drizzle-orm';
+import { and, eq, isNull, lt } from 'drizzle-orm';
 import { deviceLabels, namesByUser } from '../appointments/index.ts';
 
 export type StoredRow = typeof offlineCommand.$inferSelect;
@@ -47,19 +47,6 @@ export async function lockDevice(tx: Tx, deviceId: string): Promise<boolean> {
 export async function storedResult(tx: Tx, commandId: string): Promise<StoredRow | undefined> {
   const [row] = await tx.select().from(offlineCommand).where(eq(offlineCommand.id, commandId));
   return row;
-}
-
-/** Stored results of these command ids (a walk-in's `patientRef`). */
-export async function storedResults(
-  tx: Tx,
-  commandIds: readonly string[],
-): Promise<Map<string, StoredRow>> {
-  if (commandIds.length === 0) return new Map();
-  const rows = await tx
-    .select()
-    .from(offlineCommand)
-    .where(inArray(offlineCommand.id, [...new Set(commandIds)]));
-  return new Map(rows.map((r) => [r.id, r]));
 }
 
 /** Whether an online queue write kept this command id (sent online first, its answer lost). */

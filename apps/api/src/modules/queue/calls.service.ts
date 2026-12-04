@@ -31,18 +31,17 @@ import { ApiError } from '../../platform/errors.ts';
 import {
   dayRefusal,
   entriesByAppointment,
-  findAppointment,
   type QueueAction,
   queueRefusal,
   writeQueueNote,
 } from '../appointments/index.ts';
 import type { Who } from './access.ts';
 import { callOf } from './call-facts.ts';
+import { checkNamedNext, type NamedNext } from './call-named.ts';
 import { type CallState, callState } from './call-state.ts';
 import {
   callById,
   insertCall,
-  lastCallOf,
   lastCalls,
   markUndone,
   writeInRoom,
@@ -83,7 +82,7 @@ export class QueueCallsService {
     queueId: string,
     body: QueueNextRequest,
     requestId: string,
-    offline?: { named: string | null; dayAt: Date },
+    offline?: { named: string | null; done: string | null; dayAt: Date },
   ): Promise<QueueCallResult> {
     const opened = await openQueue(
       tx,
@@ -101,7 +100,7 @@ export class QueueCallsService {
     const o = opened.occurrence;
     if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
     const state = await callState(tx, o);
-    if (offline) return this.#nextNamed(tx, who, opened, state, offline.named, body.commandId);
+    if (offline) return this.#nextNamed(tx, who, opened, state, offline, body.commandId);
     if (body.expectVersion !== undefined && body.expectVersion !== state.version) {
       const last = (await lastCalls(tx, [o.queueId], 'call')).get(o.queueId);
       if (last && last.versionAfter > body.expectVersion) {
@@ -382,27 +381,17 @@ export class QueueCallsService {
     who: Who,
     opened: QueueOpened,
     state: CallState,
-    named: string | null,
+    device: NamedNext,
     commandId: string,
   ): Promise<QueueCallResult> {
-    if (named === null) {
-      if (!state.inRoom) throw new ApiError(409, 'nobody_waiting');
-      return this.#callInto(tx, who, opened, state, null, commandId);
-    }
-    if (state.waiting.some((w) => w.id === named)) {
-      return this.#callInto(tx, who, opened, state, named, commandId);
-    }
-    // Only a patient of this occurrence is answered for (never another queue's status).
-    const row = await findAppointment(tx, named);
-    const entry = (await entriesByAppointment(tx, [named])).get(named);
-    if (!row || entry?.queueId !== opened.occurrence.queueId) throw new NotFoundException();
-    const won = await lastCallOf(tx, named);
-    if (won && (row.status === 'in_room' || row.status === 'done')) {
-      const o = opened.occurrence;
-      const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
-      throw ApiError.alreadyCalled(card, await callOf(tx, won, card.doctor.name));
-    }
-    throw ApiError.invalidTransition(row.status);
+    const queueId = opened.occurrence.queueId;
+    await checkNamedNext(tx, queueId, state, device, () => this.#cardOf(tx, who, opened));
+    return this.#callInto(tx, who, opened, state, device.named, commandId);
+  }
+
+  async #cardOf(tx: Tx, who: Who, opened: QueueOpened) {
+    const o = opened.occurrence;
+    return (await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now())).card;
   }
 
   /** Finishes the patient in the room and calls `calledId` (null: nobody), in one write. */

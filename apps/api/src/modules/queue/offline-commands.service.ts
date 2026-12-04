@@ -106,9 +106,11 @@ export class OfflineCommandsService {
       );
     }
     return this.tenants.run(who.scope, async (tx) => {
+      // Each command counted once: a repeat as `replayed`, whatever its first outcome.
       const count = (o: OfflineOutcome) =>
-        answered.filter(({ row, again }) => (again && o === 'replayed') || row.outcome === o)
-          .length;
+        answered.filter(({ row, again }) =>
+          o === 'replayed' ? again : !again && row.outcome === o,
+        ).length;
       await tx.insert(auditEvent).values({
         tenantId: who.scope.tenantId,
         actorId: who.scope.userId,
@@ -117,7 +119,7 @@ export class OfflineCommandsService {
         requestId,
         data: {
           commands: answered.length,
-          applied: answered.filter(({ row, again }) => !again && row.outcome === 'applied').length,
+          applied: count('applied'),
           replayed: count('replayed'),
           conflicts: count('conflict'),
           rejected: count('rejected'),
@@ -198,7 +200,9 @@ async function conflictDetail(
     if (call) return { byUserId: call.calledBy, at: iso(call.at), deviceId: call.deviceId };
   }
   const target = targetOf(command);
-  if (target.appointmentId) {
+  // A `next`'s named patient is not checked against the member's reach before its conflict:
+  // only the queue's own last call is answered for it.
+  if (target.appointmentId && command.type !== 'next') {
     const last = await lastEventOf(tx, target.appointmentId);
     return last ? { byUserId: last.by, at: iso(last.at), deviceId: last.deviceId } : none;
   }

@@ -1,7 +1,7 @@
 // Helpers for the A-05-09 upload tests: the route, a command of a type with its payload and the
 // device's time, a reception device bound to a member's session, the answer checked against its
 // contract, the clinic's stored results and upload audit rows read as the superuser.
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   type OfflineCommandResult,
   OfflineCommandsResult,
@@ -27,6 +27,10 @@ export const cmd = (
   payload: Record<string, unknown>,
   deviceTime = w.clock.now().toISOString(),
 ): Cmd => ({ commandId: randomUUID(), type, payload, deviceTime });
+
+/** A token the device prints offline for `date`: `p`, the date, then 22 random characters. */
+export const provisionalToken = (date: string) =>
+  `p${date.replaceAll('-', '')}${randomBytes(16).toString('base64url')}`;
 
 export const uploadOf = (w: DayWorld, cookie: string, deviceId: string, commands: readonly Cmd[]) =>
   post(w.world.app, '/offline/commands', { deviceId, commands }, cookie);

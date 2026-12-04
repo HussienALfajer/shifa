@@ -26,6 +26,7 @@ import { branchZone } from './day.ts';
 import { QueueDayService } from './day-queue.service.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { OfflineRegistration } from './offline-registration.ts';
+import { keptOnline } from './offline-result-store.ts';
 import { QueueOrderService } from './order.service.ts';
 import { findOccurrence } from './queue-command.ts';
 import { ticketToken } from './ticket-token.ts';
@@ -105,6 +106,7 @@ export class OfflineApply {
       case 'next':
         await this.calls.nextIn(tx, who, c.payload.queueId, body, requestId, {
           named: c.payload.appointmentId,
+          done: c.payload.doneAppointmentId,
           dayAt,
         });
         return plain();
@@ -188,11 +190,13 @@ export class OfflineApply {
     // The member's reach first: a status is never answered to someone who may not act on it.
     await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
     let notice: Applied['notice'] = null;
-    if (row.status === 'no_show' && type === 'arrive') {
+    // A command an online write kept first is the core's replay: the status has moved since.
+    const fresh = !(await keptOnline(tx, body.commandId));
+    if (fresh && row.status === 'no_show' && type === 'arrive') {
       const by = (await entriesByAppointment(tx, [id])).get(id)?.noShowBy;
       if (by !== 'system') throw ApiError.invalidTransition(row.status);
       notice = { code: 'auto_no_show_undone' };
-    } else if (type === 'undo_no_show' && row.status !== 'no_show') {
+    } else if (fresh && type === 'undo_no_show' && row.status !== 'no_show') {
       throw ApiError.invalidTransition(row.status);
     }
     const answer = await this.moves.arriveIn(tx, who, id, body, requestId, dayAt);
