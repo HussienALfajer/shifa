@@ -51,5 +51,6 @@ Built, reviewed and fixed; PR next.
 
 ## Evidence
 - Page tests: `packages/web-shell` 1012+ tests pass (`vitest run`), the A-05-14 files 36 tests; API `arrival-reads.test.ts` and the calendar tests pass (Testcontainers).
-- `verify` (fast, with the e2e journeys on the real backend): see the PR's last run below.
+- `pnpm verify` on the final tree: format, instructions, lint-root, scripts-test, file-length, pub-get, drift and typecheck+lint+test PASS; e2e 54 passed, 1 failed: A-04 settings journey (2), axe `color-contrast` on the primary button of `a04-leave-own` (a screen this slice does not touch; it passed in the two runs before).
+- `pnpm --filter @shifa/e2e e2e` rerun on the same build: 58 passed (5.2 m), with A-05 journeys (1)–(6).
 - Screenshots: journeys (4)–(6) call `look()` (axe clean in light and dark) on `a05-walk-in-quick`, `a05-walk-in-saved`, `a05-arrival-list`, `a05-arrival-detail`, `a05-arrival-no-show-ask`; compared with the drawings by the owner at acceptance (no `E2E_SHOTS` folder in the cloud session).
