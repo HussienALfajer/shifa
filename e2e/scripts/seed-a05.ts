@@ -51,6 +51,40 @@ export const command = () => ({
   deviceTime: new Date().toISOString(),
 });
 
+/** A-05-14: a new synthetic chart's names and phone, for the walk-in's quick registration. */
+export function newPerson() {
+  const who = person('male');
+  return { given: who.given, family: who.family, phone: generatePhone(random, 'SY') };
+}
+
+/** A-05-14: a new chart booked for today's queue shift, not yet arrived. */
+export async function bookToday(page: Page, world: A05World): Promise<AppointmentCard> {
+  const who = newPerson();
+  const chart = await expectCall<PatientChart>(page, 201, 'POST', '/patients', {
+    id: crypto.randomUUID(),
+    givenName: who.given,
+    fatherName: null,
+    familyName: who.family,
+    contactPhone: who.phone,
+    sex: 'male',
+    age: { value: 44, unit: 'years' },
+    acknowledgedCandidateIds: [],
+  });
+  return expectCall<AppointmentCard>(page, 201, 'POST', '/appointments', {
+    id: crypto.randomUUID(),
+    patientId: chart.id,
+    branchId: world.branchId,
+    doctorId: world.doctor.id,
+    typeId: world.type.id,
+    start: null,
+    queue: { date: damascusDate(), shiftId: '00:00' },
+    roomId: null,
+    note: null,
+    source: 'phone',
+    overbook: false,
+  });
+}
+
 /** Builds the world from the page of the ninth clinic's signed-in, enrolled owner. */
 export async function seedA05World(
   page: Page,

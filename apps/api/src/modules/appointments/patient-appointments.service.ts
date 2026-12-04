@@ -89,6 +89,8 @@ export class PatientAppointmentsService {
       }
       return {
         upcoming: upcoming.slice(0, PATIENT_APPOINTMENTS_RULES.upcomingMax).map(view),
+        // A-05-14: the chart's no-shows in the clinic (criterion 13), as `noShowCounts` counts.
+        noShowCount: rows.filter((r) => r.status === 'no_show').length,
         pastCount: past.length,
         cancelledCount: rows.length - active.length,
         lastPast: last ? { start: view(last).start, doctorName: view(last).doctorName } : null,

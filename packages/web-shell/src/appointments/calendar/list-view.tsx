@@ -1,36 +1,106 @@
 // «قائمة»: the branch's day as a list (slice A-04-07 part 4; improvement 6; reception's default):
 // the slot bookings by time, then each queue shift with its numbers in order and their expected
 // times; a summary line (bookings, doctors, confirmed, «إضافي», each queue's fill). A row opens the
-// detail. A-05 adds arrival here.
+// detail. A-05-14 (`A05Arrival`): the arrival column (arrived at and expected, «لم يحضر بعد»), the
+// status with the ticket number, «حضر» on today's rows for `queue.manage`, the ticket's reprint;
+// a row with controls opens its detail from «تفاصيل موعد …» (a row with controls is no link).
 import type { Schemas } from '@shifa/api-client-ts';
-import type { BookingHue, RecordListItem } from '@shifa/ui';
+import type { BookingHue, RecordListItem, RecordListTool } from '@shifa/ui';
 import { cn, RecordList } from '@shifa/ui';
+import type { Arrival } from '../../queue/use-arrival.tsx';
 import type { CalendarCard } from '../data.ts';
 import { hueOf, statusLook } from '../status.ts';
-import { joined, SOURCE_WORD, useAppointmentText } from '../text.ts';
+import { type AppointmentText, joined, SOURCE_WORD, useAppointmentText } from '../text.ts';
 import { wallClock } from '../time.ts';
+
+type Status = CalendarCard['status'];
+const ARRIVED: ReadonlySet<Status> = new Set(['waiting', 'in_room', 'done']);
+const NOT_ARRIVED: ReadonlySet<Status> = new Set(['booked', 'confirmed']);
+
+/** The arrival cell: when they came (and the expected time while waiting), or not yet. */
+function arrivalCell(
+  text: AppointmentText,
+  status: Status,
+  arrivedAt: string | null,
+  expectedAt: string | null,
+  zone: string,
+): string {
+  if (status === 'no_show') return text('statusNoShow');
+  if (NOT_ARRIVED.has(status)) return text('listNotArrived');
+  if (!ARRIVED.has(status) || arrivedAt === null) return '—';
+  const time = wallClock(arrivedAt, zone);
+  return status === 'waiting' && expectedAt !== null
+    ? text('listArrived', { time, eta: wallClock(expectedAt, zone) })
+    : text('listArrivedNoEta', { time });
+}
+
+/** The status badge, with the ticket number once arrived («في الانتظار · 14»). */
+function statusWord(text: AppointmentText, status: Status, number: number | null): string {
+  const word = text(statusLook(status).word);
+  return ARRIVED.has(status) && number !== null ? joined(word, String(number)) : word;
+}
 
 export function ListView({
   day,
   onOpen,
+  arrival,
 }: {
   day: Schemas['CalendarDay'];
   onOpen: (id: string) => void;
+  /** `queue.manage`: «حضر» and the reprint; null without it. */
+  arrival: Arrival | null;
 }) {
   const text = useAppointmentText();
   const zone = day.timeZone;
   const cards = day.doctors
     .flatMap((d) => d.appointments)
     .sort((a, b) => a.start.localeCompare(b.start));
+
+  /** «حضر», the reprint and the way to the detail of a row, by its status today. */
+  const controls = (id: string, name: string, status: Status) => {
+    const action =
+      arrival && day.today && NOT_ARRIVED.has(status)
+        ? {
+            label: text('arrive'),
+            variant: 'secondary' as const,
+            onClick: () => {
+              arrival.arrive(id, name);
+            },
+          }
+        : undefined;
+    const tools: RecordListTool[] =
+      arrival && status === 'waiting'
+        ? [
+            {
+              icon: 'printer',
+              label: text('reprintFor', { name }),
+              onClick: () => {
+                arrival.reprint(id);
+              },
+            },
+          ]
+        : [];
+    if (!action && tools.length === 0) return { href: `#${id}` };
+    tools.push({
+      icon: 'file-text',
+      label: text('detailsFor', { name }),
+      onClick: () => {
+        onOpen(id);
+      },
+    });
+    return { ...(action ? { action } : {}), tools };
+  };
+
   const item = (c: CalendarCard): RecordListItem => {
     const look = statusLook(c.status);
+    const name = c.patient.displayName;
     return {
       id: c.id,
-      title: c.patient.displayName,
-      avatarName: c.patient.displayName,
-      href: `#${c.id}`,
+      title: name,
+      avatarName: name,
+      ...controls(c.id, name, c.status),
       details: [
-        { badge: text(look.word), tone: look.tone },
+        { badge: statusWord(text, c.status, c.queue?.number ?? null), tone: look.tone },
         ...(c.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : []),
         { text: text('fileNumber', { number: c.patient.fileNumber }) },
         { text: text(SOURCE_WORD[c.source]) },
@@ -39,6 +109,15 @@ export function ListView({
         { text: wallClock(c.start, zone), kind: 'number' },
         { text: c.doctor.name },
         { text: c.type.name },
+        {
+          text: arrivalCell(
+            text,
+            c.status,
+            c.queue?.arrivedAt ?? null,
+            c.queue?.expectedAt ?? null,
+            zone,
+          ),
+        },
       ],
     };
   };
@@ -46,6 +125,7 @@ export function ListView({
     { header: text('colTime'), weight: 0.9 },
     { header: text('colDoctor'), weight: 1 },
     { header: text('colType'), weight: 1 },
+    { header: text('colArrival'), weight: 1.1 },
   ];
   const confirmed = cards.filter((c) => c.status === 'confirmed').length;
   const extra = cards.filter((c) => c.overbooked).length;
@@ -92,8 +172,12 @@ export function ListView({
               id: n.appointmentId,
               title: n.patientName,
               avatarName: n.patientName,
-              href: `#${n.appointmentId}`,
-              details: n.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : [],
+              ...controls(n.appointmentId, n.patientName, n.status),
+              details: [
+                { badge: statusWord(text, n.status, n.number), tone: statusLook(n.status).tone },
+                ...(n.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : []),
+                ...(n.source === 'walk_in' ? [{ text: text(SOURCE_WORD[n.source]) }] : []),
+              ],
               cells: [
                 {
                   text: text('queueTime', {
@@ -103,6 +187,7 @@ export function ListView({
                 },
                 { text: doctor.name },
                 { text: text('queueLabel') },
+                { text: arrivalCell(text, n.status, n.arrivedAt, n.expectedAt, zone) },
               ],
             }))}
             onOpen={open}

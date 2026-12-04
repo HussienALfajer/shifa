@@ -46,6 +46,9 @@ export function ChosenPatient({
         </span>
       </span>
       {next !== null && <Badge tone="info">{next}</Badge>}
+      {patient.noShowCount !== undefined && patient.noShowCount > 0 && (
+        <Badge tone="warning">{text('noShowTimes', { count: patient.noShowCount })}</Badge>
+      )}
       {onChange && (
         <Button variant="ghost" size="sm" onClick={onChange}>
           {text('change')}
@@ -66,7 +69,8 @@ export function PatientSearch({
   onQuick,
 }: {
   onChoose: (patient: BookPatient) => void;
-  onQuick: () => void;
+  /** «تسجيل سريع», or null without the right to register charts. */
+  onQuick: (() => void) | null;
 }) {
   const text = useAppointmentText();
   const [term, setTerm] = useState('');
@@ -102,18 +106,25 @@ export function PatientSearch({
               label: text('choose'),
               variant: 'secondary',
               onClick: () => {
-                onChoose({ id: r.id, displayName: r.displayName, fileNumber: r.fileNumber });
+                onChoose({
+                  id: r.id,
+                  displayName: r.displayName,
+                  fileNumber: r.fileNumber,
+                  noShowCount: r.noShowCount,
+                });
               },
             },
           }))}
         />
       )}
-      <div className="flex items-center gap-2">
-        <span className="text-caption text-text-muted">{text('notFoundAsk')}</span>
-        <Button variant="secondary" size="sm" startIcon="plus" onClick={onQuick}>
-          {text('quickRegister')}
-        </Button>
-      </div>
+      {onQuick && (
+        <div className="flex items-center gap-2">
+          <span className="text-caption text-text-muted">{text('notFoundAsk')}</span>
+          <Button variant="secondary" size="sm" startIcon="plus" onClick={onQuick}>
+            {text('quickRegister')}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

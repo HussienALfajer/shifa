@@ -132,6 +132,7 @@ export interface PatientRowBody {
 
 export interface ChartCardBody {
   upcoming: PatientRowBody[];
+  noShowCount: number;
   pastCount: number;
   cancelledCount: number;
   lastPast: { start: string; doctorName: string } | null;

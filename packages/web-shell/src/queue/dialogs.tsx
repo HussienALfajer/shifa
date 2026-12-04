@@ -16,10 +16,8 @@ import {
   NumberInput,
   Radio,
   RadioGroup,
-  Ticket,
 } from '@shifa/ui';
 import { useState } from 'react';
-import { wallClock } from '../appointments/time.ts';
 import {
   type DelayReason,
   type EmergencyReason,
@@ -28,6 +26,7 @@ import {
   type QueueTicket,
 } from './data.ts';
 import { DELAY_REASON_WORD, EMERGENCY_WORD, useQueueText } from './text.ts';
+import { TicketView } from './ticket-view.tsx';
 
 const EMERGENCY_REASONS: readonly EmergencyReason[] = ['pain', 'trauma', 'bleeding', 'other'];
 const DELAY_REASONS: readonly DelayReason[] = [
@@ -284,7 +283,8 @@ function AskOnce({
   );
 }
 
-function TicketDialog({
+/** The ticket after «حضر» (also from A-04's list and detail, A-05-14). */
+export function TicketDialog({
   name,
   ticket,
   timeZone,
@@ -298,7 +298,6 @@ function TicketDialog({
   onClose: () => void;
 }) {
   const text = useQueueText();
-  const printed = wallClock(ticket.printedAt, timeZone);
   return (
     <Dialog open onOpenChange={close(onClose)}>
       <DialogContent
@@ -306,18 +305,7 @@ function TicketDialog({
         description={text('ticketDescription')}
       >
         <div data-testid="queue-ticket" className="flex justify-center">
-          <Ticket
-            width={Number(ticket.width) === 58 ? 58 : 80}
-            variant={ticket.provisional ? 'provisional' : ticket.copy ? 'copy' : 'normal'}
-            clinic={ticket.clinicName}
-            branch={ticket.branchName}
-            number={ticket.ticketNumber}
-            label={ticket.label}
-            ahead={ticket.ahead ?? 0}
-            eta={ticket.expectedAt ? wallClock(ticket.expectedAt, timeZone) : '—'}
-            url={ticket.url}
-            printedAt={printed}
-          />
+          <TicketView ticket={ticket} timeZone={timeZone} />
         </div>
         <DialogActions>
           <DialogClose>{text('ticketSkip')}</DialogClose>

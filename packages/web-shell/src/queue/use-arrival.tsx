@@ -1,0 +1,94 @@
+// Arrival outside the board (slice A-05-14; drawing `A05Arrival`; contract section arrival): A-04's
+// list and detail send «حضر», «لم يحضر», its undo, «تراجع: أعِده إلى الغرفة» and the reprint
+// through the queue's writes (a fresh command id each), show the ticket after «حضر» with
+// «طباعة», print the copy, and say a refusal in a toast. `onDone` reads what the screen shows again.
+import { useToast } from '@shifa/ui';
+import { type ReactNode, useState } from 'react';
+import { useShell } from '../providers.tsx';
+import { type QueueResult, type QueueTicket, queueWrites } from './data.ts';
+import { TicketDialog } from './dialogs.tsx';
+import { type Printing, PrintSheet } from './print-sheet.tsx';
+import { type QueueText, useQueueText } from './text.ts';
+
+function refusalWords(text: QueueText, result: QueueResult<unknown>): string {
+  if (result.kind === 'noAnswer') return text('noAnswer');
+  if (result.kind === 'ok') return '';
+  switch (result.code) {
+    case 'not_today':
+      return text('notToday');
+    case 'outside_arrival_window':
+      return text('outsideWindow');
+    case 'invalid_transition':
+      return text('changed', { status: result.entryStatus ?? 'other' });
+    default:
+      return text('refused');
+  }
+}
+
+export interface Arrival {
+  arrive: (appointmentId: string, name: string) => void;
+  noShow: (appointmentId: string) => Promise<boolean>;
+  reopen: (appointmentId: string) => void;
+  reprint: (appointmentId: string) => void;
+  busy: string | null;
+  /** The ticket dialog and the print sheet, drawn by the screen. */
+  view: ReactNode;
+}
+
+export function useArrival(timeZone: string, onDone: () => void): Arrival {
+  const text = useQueueText();
+  const toast = useToast();
+  const { shell } = useShell();
+  const writes = queueWrites(shell.api);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [ticket, setTicket] = useState<{ name: string; ticket: QueueTicket } | null>(null);
+  const [printing, setPrinting] = useState<Printing | null>(null);
+
+  async function send<T>(id: string, write: () => Promise<QueueResult<T>>): Promise<T | null> {
+    setBusy(id);
+    const result = await write();
+    setBusy(null);
+    if (result.kind !== 'noAnswer') onDone();
+    if (result.kind === 'ok') return result.value;
+    toast.show({ title: refusalWords(text, result), type: 'error' });
+    return null;
+  }
+
+  return {
+    busy,
+    arrive: (id, name) => {
+      void send(id, () => writes.arrive(id)).then((answer) => {
+        if (answer) setTicket({ name, ticket: answer.ticket });
+      });
+    },
+    noShow: async (id) => (await send(id, () => writes.noShow(id))) !== null,
+    reopen: (id) => {
+      void send(id, () => writes.reopen(id));
+    },
+    reprint: (id) => {
+      void writes.ticket(id).then((result) => {
+        if (result.kind === 'ok') setPrinting({ kind: 'ticket', ticket: result.value, timeZone });
+        else toast.show({ title: refusalWords(text, result), type: 'error' });
+      });
+    },
+    view: (
+      <>
+        {ticket && (
+          <TicketDialog
+            name={ticket.name}
+            ticket={ticket.ticket}
+            timeZone={timeZone}
+            onPrint={() => {
+              setPrinting({ kind: 'ticket', ticket: ticket.ticket, timeZone });
+              setTicket(null);
+            }}
+            onClose={() => {
+              setTicket(null);
+            }}
+          />
+        )}
+        {printing && <PrintSheet printing={printing} />}
+      </>
+    ),
+  };
+}

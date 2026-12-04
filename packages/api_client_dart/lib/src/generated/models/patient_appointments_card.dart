@@ -18,6 +18,7 @@ class PatientAppointmentsCard {
     required this.cancelledCount,
     required this.lastPast,
     required this.lastTypeIdByDoctor,
+    required this.noShowCount,
     required this.pastCount,
     required this.upcoming,
   });
@@ -30,6 +31,7 @@ class PatientAppointmentsCard {
   @JsonKey(includeIfNull: true)
   final PatientLastPast? lastPast;
   final LastTypeIdByDoctor lastTypeIdByDoctor;
+  final int noShowCount;
   final int pastCount;
   final List<PatientAppointmentRow> upcoming;
 
