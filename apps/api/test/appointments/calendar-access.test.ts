@@ -134,6 +134,7 @@ describe('the chart card', () => {
     const empty = okJson<ChartCardBody>(await cardOf(world.app, owner, patientId));
     expect(empty).toEqual({
       upcoming: [],
+      noShowCount: 0,
       pastCount: 0,
       cancelledCount: 0,
       lastPast: null,

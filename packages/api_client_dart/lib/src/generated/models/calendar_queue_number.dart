@@ -4,26 +4,36 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'appointment_source.dart';
+import 'appointment_status.dart';
+
 part 'calendar_queue_number.g.dart';
 
 @JsonSerializable()
 class CalendarQueueNumber {
   const CalendarQueueNumber({
     required this.appointmentId,
+    required this.arrivedAt,
     required this.expectedAt,
     required this.number,
     required this.overbooked,
     required this.patientName,
+    required this.source,
+    required this.status,
   });
 
   factory CalendarQueueNumber.fromJson(Map<String, Object?> json) =>
       _$CalendarQueueNumberFromJson(json);
 
   final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final DateTime? arrivedAt;
   final DateTime expectedAt;
   final int number;
   final bool overbooked;
   final String patientName;
+  final AppointmentSource source;
+  final AppointmentStatus status;
 
   Map<String, Object?> toJson() => _$CalendarQueueNumberToJson(this);
 }

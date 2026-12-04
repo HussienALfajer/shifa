@@ -15,6 +15,7 @@ import {
   SegmentedControl,
   Select,
 } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
@@ -22,8 +23,10 @@ import { useSignedIn } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
+import { useArrival } from '../../queue/use-arrival.tsx';
 import { BookAppointment, type BookDefaults } from '../book/book-appointment.tsx';
 import { useWorkingBranch } from '../branch.ts';
+import { calendarKey } from '../data.ts';
 import { AppointmentDrawer } from '../detail/detail-drawer.tsx';
 import { reasonWord } from '../needs-moving/words.ts';
 import { longDay, useAppointmentText, zoneWord } from '../text.ts';
@@ -76,6 +79,12 @@ export function CalendarPage() {
   );
   const answer = day.data;
   const zone = answer?.timeZone ?? 'Asia/Damascus';
+  const queryClient = useQueryClient();
+  // A-05-14: «حضر» and the reprint in the list (`queue.manage`), the day read again after each.
+  const arrival = useArrival(zone, () => {
+    void queryClient.invalidateQueries({ queryKey: calendarKey(tenantId) });
+  });
+  const arrives = holds(session, 'queue.manage') && !isSupport(session);
   const shown = date ?? answer?.date ?? todayIn(zone);
   const doctors = answer?.doctors ?? [];
   const weekDoctor = doctorId ?? doctors[0]?.memberId ?? null;
@@ -158,7 +167,10 @@ export function CalendarPage() {
     );
   } else if (view === 'list') {
     body = answer ? (
-      <ListView day={answer} onOpen={setOpened} />
+      <>
+        <ListView day={answer} onOpen={setOpened} arrival={arrives ? arrival : null} />
+        {arrival.view}
+      </>
     ) : (
       <CalendarGrid aria-label={text('calTitle')} loading />
     );

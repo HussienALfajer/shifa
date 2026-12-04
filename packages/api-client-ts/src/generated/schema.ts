@@ -3295,11 +3295,14 @@ export interface components {
         CalendarQueueNumber: {
             /** Format: uuid */
             appointmentId: string;
+            arrivedAt: string | null;
             /** Format: date-time */
             expectedAt: string;
             number: number;
             overbooked: boolean;
             patientName: string;
+            source: components["schemas"]["AppointmentSource"];
+            status: components["schemas"]["AppointmentStatus"];
         };
         CalendarRoom: {
             appointments: components["schemas"]["CalendarCard"][];
@@ -4299,6 +4302,7 @@ export interface components {
             cancelledCount: number;
             lastPast: components["schemas"]["PatientLastPast"] | null;
             lastTypeIdByDoctor: components["schemas"]["LastTypeIdByDoctor"];
+            noShowCount: number;
             pastCount: number;
             upcoming: components["schemas"]["PatientAppointmentRow"][];
         };

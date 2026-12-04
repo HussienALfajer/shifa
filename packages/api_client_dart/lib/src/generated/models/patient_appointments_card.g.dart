@@ -19,6 +19,7 @@ PatientAppointmentsCard _$PatientAppointmentsCardFromJson(
   lastTypeIdByDoctor: Map<String, String>.from(
     json['lastTypeIdByDoctor'] as Map,
   ),
+  noShowCount: (json['noShowCount'] as num).toInt(),
   pastCount: (json['pastCount'] as num).toInt(),
   upcoming: (json['upcoming'] as List<dynamic>)
       .map((e) => PatientAppointmentRow.fromJson(e as Map<String, dynamic>))
@@ -32,6 +33,7 @@ Map<String, dynamic> _$PatientAppointmentsCardToJson(
   'cancelledCount': instance.cancelledCount,
   'lastPast': instance.lastPast,
   'lastTypeIdByDoctor': instance.lastTypeIdByDoctor,
+  'noShowCount': instance.noShowCount,
   'pastCount': instance.pastCount,
   'upcoming': instance.upcoming,
 };

@@ -4,6 +4,10 @@
   "@appointmentsAckSimilar": {
     "description": "appointments.ackSimilar"
   },
+  "appointmentsActorSystem": "النظام",
+  "@appointmentsActorSystem": {
+    "description": "appointments.actorSystem"
+  },
   "appointmentsActorUnknown": "غير معروف",
   "@appointmentsActorUnknown": {
     "description": "appointments.actorUnknown"
@@ -20,6 +24,18 @@
   "@appointmentsAgeYears": {
     "description": "appointments.ageYears"
   },
+  "appointmentsAheadExpected": "قبله {ahead} · متوقَّع نحو {time}",
+  "@appointmentsAheadExpected": {
+    "description": "appointments.aheadExpected",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsAllDoctors": "كل أطباء الفرع ({count})",
   "@appointmentsAllDoctors": {
     "description": "appointments.allDoctors",
@@ -32,6 +48,10 @@
   "appointmentsAnotherForPatient": "موعد آخر للمريض نفسه",
   "@appointmentsAnotherForPatient": {
     "description": "appointments.anotherForPatient"
+  },
+  "appointmentsArrive": "حضر",
+  "@appointmentsArrive": {
+    "description": "appointments.arrive"
   },
   "appointmentsBackToCalendar": "رجوع",
   "@appointmentsBackToCalendar": {
@@ -349,6 +369,10 @@
       }
     }
   },
+  "appointmentsColArrival": "الحضور",
+  "@appointmentsColArrival": {
+    "description": "appointments.colArrival"
+  },
   "appointmentsColDoctor": "الطبيب",
   "@appointmentsColDoctor": {
     "description": "appointments.colDoctor"
@@ -412,6 +436,24 @@
   "appointmentsDetailTitle": "تفاصيل الموعد",
   "@appointmentsDetailTitle": {
     "description": "appointments.detailTitle"
+  },
+  "appointmentsDetailsFor": "تفاصيل موعد {name}",
+  "@appointmentsDetailsFor": {
+    "description": "appointments.detailsFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsDeviceTime": "وقت الجهاز {time}",
+  "@appointmentsDeviceTime": {
+    "description": "appointments.deviceTime",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "appointmentsDoctor": "الطبيب",
   "@appointmentsDoctor": {
@@ -551,6 +593,48 @@
       }
     }
   },
+  "appointmentsHArrivedNumber": "حضر · {actor} · الرقم {number}",
+  "@appointmentsHArrivedNumber": {
+    "description": "appointments.hArrivedNumber",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHBackToWaiting": "أُعيد إلى الانتظار · {actor}",
+  "@appointmentsHBackToWaiting": {
+    "description": "appointments.hBackToWaiting",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHCalled": "دخل الغرفة · {actor}",
+  "@appointmentsHCalled": {
+    "description": "appointments.hCalled",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHCalledNumber": "دخل الغرفة · {actor} · الرقم {number}",
+  "@appointmentsHCalledNumber": {
+    "description": "appointments.hCalledNumber",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsHCancelled": "أُلغي · {reason} · {actor}",
   "@appointmentsHCancelled": {
     "description": "appointments.hCancelled",
@@ -584,9 +668,45 @@
       }
     }
   },
+  "appointmentsHDone": "انتهت الزيارة · {actor}",
+  "@appointmentsHDone": {
+    "description": "appointments.hDone",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHDoneUndone": "أُعيد إلى الغرفة · {actor}",
+  "@appointmentsHDoneUndone": {
+    "description": "appointments.hDoneUndone",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHEmergency": "طارئ: إلى أول الدور · {actor}",
+  "@appointmentsHEmergency": {
+    "description": "appointments.hEmergency",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsHMovedChart": "نُقل إلى ملف آخر بالدمج · {actor}",
   "@appointmentsHMovedChart": {
     "description": "appointments.hMovedChart",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHMovedInQueue": "تغيّر ترتيبه في الدور · {actor}",
+  "@appointmentsHMovedInQueue": {
+    "description": "appointments.hMovedInQueue",
     "placeholders": {
       "actor": {
         "type": "String"
@@ -635,6 +755,15 @@
         "type": "String"
       },
       "to": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsHRecalled": "أُعيد النداء · {actor}",
+  "@appointmentsHRecalled": {
+    "description": "appointments.hRecalled",
+    "placeholders": {
+      "actor": {
         "type": "String"
       }
     }
@@ -733,6 +862,30 @@
   "@appointmentsLabelType": {
     "description": "appointments.labelType"
   },
+  "appointmentsLateText": "موعده {start} وحضر {arrived}، فدخل الدور حسب وصوله لا حسب موعده (أكثر من {limit} د تأخير).",
+  "@appointmentsLateText": {
+    "description": "appointments.lateText",
+    "placeholders": {
+      "arrived": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsLateTitle": "حضر بعد موعده بـ {minutes} دقيقة",
+  "@appointmentsLateTitle": {
+    "description": "appointments.lateTitle",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsLeaveOf": "إجازة {name}",
   "@appointmentsLeaveOf": {
     "description": "appointments.leaveOf",
@@ -757,6 +910,27 @@
   "appointmentsLegendLabel": "أنواع المواعيد",
   "@appointmentsLegendLabel": {
     "description": "appointments.legendLabel"
+  },
+  "appointmentsListArrived": "حضر {time} · ~{eta}",
+  "@appointmentsListArrived": {
+    "description": "appointments.listArrived",
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsListArrivedNoEta": "حضر {time}",
+  "@appointmentsListArrivedNoEta": {
+    "description": "appointments.listArrivedNoEta",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "appointmentsListConfirmed": "مؤكدة: {count}",
   "@appointmentsListConfirmed": {
@@ -793,6 +967,10 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsListNotArrived": "لم يحضر بعد",
+  "@appointmentsListNotArrived": {
+    "description": "appointments.listNotArrived"
   },
   "appointmentsListQueue": "دور {start}: {taken} من {capacity}",
   "@appointmentsListQueue": {
@@ -1152,6 +1330,32 @@
   "@appointmentsNoHoursTitle": {
     "description": "appointments.noHoursTitle"
   },
+  "appointmentsNoShowAsk": "تسجيل {name} «لم يحضر»؟",
+  "@appointmentsNoShowAsk": {
+    "description": "appointments.noShowAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsNoShowBody": "يُحسب في مرات الغياب، ويمكن التراجع عنه اليوم.",
+  "@appointmentsNoShowBody": {
+    "description": "appointments.noShowBody"
+  },
+  "appointmentsNoShowConfirm": "تأكيد: لم يحضر",
+  "@appointmentsNoShowConfirm": {
+    "description": "appointments.noShowConfirm"
+  },
+  "appointmentsNoShowTimes": "{count, plural, zero {لم يغب أي مرة} one {لم يحضر مرة واحدة} two {لم يحضر مرتين} few {لم يحضر {count} مرات} many {لم يحضر {count} مرة} other {لم يحضر {count} مرة}}",
+  "@appointmentsNoShowTimes": {
+    "description": "appointments.noShowTimes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "appointmentsNoSlotNone": "ولا وقت متاحًا في الأيام التالية.",
   "@appointmentsNoSlotNone": {
     "description": "appointments.noSlotNone"
@@ -1177,6 +1381,19 @@
   "appointmentsNotFoundAsk": "لم تجده؟",
   "@appointmentsNotFoundAsk": {
     "description": "appointments.notFoundAsk"
+  },
+  "appointmentsNotTodayText": "«حضر» يُسجَّل في يوم الموعد فقط. إن جاء المريض اليوم بدل يوم موعده، انقل الموعد إلى اليوم أو أضفه «مراجع بدون موعد».",
+  "@appointmentsNotTodayText": {
+    "description": "appointments.notTodayText"
+  },
+  "appointmentsNotTodayTitle": "الموعد يوم {day}",
+  "@appointmentsNotTodayTitle": {
+    "description": "appointments.notTodayTitle",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "appointmentsNote": "ملاحظة",
   "@appointmentsNote": {
@@ -1222,6 +1439,14 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsOutsideWindowText": "الحضور يُسجَّل في وقت فترة الطبيب فقط.",
+  "@appointmentsOutsideWindowText": {
+    "description": "appointments.outsideWindowText"
+  },
+  "appointmentsOutsideWindowTitle": "لا يُسجَّل الحضور الآن",
+  "@appointmentsOutsideWindowTitle": {
+    "description": "appointments.outsideWindowTitle"
   },
   "appointmentsOverbookAskText": "{time} محجوز لمريض آخر مع {doctor}. يُحفظ موعد {patient} فوقه، معلَّمًا «إضافي»، ويُسجَّل في سجل العيادة باسمك.",
   "@appointmentsOverbookAskText": {
@@ -1507,6 +1732,23 @@
   "@appointmentsReasonPatientRequest": {
     "description": "appointments.reasonPatientRequest"
   },
+  "appointmentsReopen": "تراجع: أعِده إلى الغرفة",
+  "@appointmentsReopen": {
+    "description": "appointments.reopen"
+  },
+  "appointmentsReprintFor": "إعادة طباعة تذكرة {name}",
+  "@appointmentsReprintFor": {
+    "description": "appointments.reprintFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsReprintTicket": "إعادة طباعة التذكرة",
+  "@appointmentsReprintTicket": {
+    "description": "appointments.reprintTicket"
+  },
   "appointmentsRequired": "مطلوب",
   "@appointmentsRequired": {
     "description": "appointments.required"
@@ -1742,6 +1984,18 @@
   "@appointmentsStatusNoShow": {
     "description": "appointments.statusNoShow"
   },
+  "appointmentsStatusNumber": "{status} · الرقم {number}",
+  "@appointmentsStatusNumber": {
+    "description": "appointments.statusNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsStatusWaiting": "في الانتظار",
   "@appointmentsStatusWaiting": {
     "description": "appointments.statusWaiting"
@@ -1790,6 +2044,10 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsUndoNoShow": "حضر الآن (تراجع عن «لم يحضر»)",
+  "@appointmentsUndoNoShow": {
+    "description": "appointments.undoNoShow"
   },
   "appointmentsViewDay": "يوم",
   "@appointmentsViewDay": {
@@ -11447,6 +11705,309 @@
   "queueWaitingEmpty": "لا أحد في الانتظار الآن.",
   "@queueWaitingEmpty": {
     "description": "queue.waitingEmpty"
+  },
+  "queueWalkIn": "مراجع بدون موعد",
+  "@queueWalkIn": {
+    "description": "queue.walkIn"
+  },
+  "queueWalkInAckSimilar": "ليس أيًّا منها: سجّل ملفًا جديدًا",
+  "@queueWalkInAckSimilar": {
+    "description": "queue.walkInAckSimilar"
+  },
+  "queueWalkInAdd": "إضافة دون طباعة",
+  "@queueWalkInAdd": {
+    "description": "queue.walkInAdd"
+  },
+  "queueWalkInAddPrint": "إضافة وطباعة التذكرة",
+  "@queueWalkInAddPrint": {
+    "description": "queue.walkInAddPrint"
+  },
+  "queueWalkInAhead": "قبله {ahead}",
+  "@queueWalkInAhead": {
+    "description": "queue.walkInAhead",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInAnother": "مراجع آخر",
+  "@queueWalkInAnother": {
+    "description": "queue.walkInAnother"
+  },
+  "queueWalkInBeforeShift": "تبدأ الفترة {time}",
+  "@queueWalkInBeforeShift": {
+    "description": "queue.walkInBeforeShift",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInChooseSimilar": "اختيار هذا الملف",
+  "@queueWalkInChooseSimilar": {
+    "description": "queue.walkInChooseSimilar"
+  },
+  "queueWalkInCommandTaken": "ربما حُفظت الإضافة السابقة قبل انقطاع الاتصال. راجع بطاقة الطبيب قبل الإضافة من جديد.",
+  "@queueWalkInCommandTaken": {
+    "description": "queue.walkInCommandTaken"
+  },
+  "queueWalkInCounter": "الرقم {number} من عدّاد الفترة نفسه.",
+  "@queueWalkInCounter": {
+    "description": "queue.walkInCounter",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInDescription": "يدخل دور الطبيب حسب قاعدة العيادة، ويأخذ رقمًا وتذكرة.",
+  "@queueWalkInDescription": {
+    "description": "queue.walkInDescription"
+  },
+  "queueWalkInDoctor": "الطبيب",
+  "@queueWalkInDoctor": {
+    "description": "queue.walkInDoctor"
+  },
+  "queueWalkInDoctorHint": "من في فترة عمل الآن",
+  "@queueWalkInDoctorHint": {
+    "description": "queue.walkInDoctorHint"
+  },
+  "queueWalkInDone": "تم",
+  "@queueWalkInDone": {
+    "description": "queue.walkInDone"
+  },
+  "queueWalkInFileLabel": "رقم الملف",
+  "@queueWalkInFileLabel": {
+    "description": "queue.walkInFileLabel"
+  },
+  "queueWalkInGoneBody": "لا يُضاف مراجع لطبيب ليس في فترة الآن. اختر طبيبًا آخر من القائمة، أو أضف فترة إضافية من «الإجازات والاستثناءات».",
+  "@queueWalkInGoneBody": {
+    "description": "queue.walkInGoneBody"
+  },
+  "queueWalkInGoneTitle": "انتهت فترة {doctor} قبل الحفظ",
+  "@queueWalkInGoneTitle": {
+    "description": "queue.walkInGoneTitle",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInNeedDoctor": "اختر طبيبًا في فترة الآن",
+  "@queueWalkInNeedDoctor": {
+    "description": "queue.walkInNeedDoctor"
+  },
+  "queueWalkInNeedNew": "أكمل الاسم والكنية والهاتف والجنس والعمر",
+  "@queueWalkInNeedNew": {
+    "description": "queue.walkInNeedNew"
+  },
+  "queueWalkInNeedPatient": "اختر المريض أولًا",
+  "@queueWalkInNeedPatient": {
+    "description": "queue.walkInNeedPatient"
+  },
+  "queueWalkInNeedSimilar": "اختر الملف المشابه، أو أكّد أنه ملف جديد",
+  "@queueWalkInNeedSimilar": {
+    "description": "queue.walkInNeedSimilar"
+  },
+  "queueWalkInNewChart": "ملف جديد · يُسجَّل مع الإضافة",
+  "@queueWalkInNewChart": {
+    "description": "queue.walkInNewChart"
+  },
+  "queueWalkInNextShift": "الفترة التالية {time} مع {doctor}.",
+  "@queueWalkInNextShift": {
+    "description": "queue.walkInNextShift",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInNoShiftBody": "لا يُضاف مراجع إلا لطبيب في فترة الآن. أضف فترة إضافية من «الإجازات والاستثناءات».",
+  "@queueWalkInNoShiftBody": {
+    "description": "queue.walkInNoShiftBody"
+  },
+  "queueWalkInNoShiftNow": "لا فترة الآن",
+  "@queueWalkInNoShiftNow": {
+    "description": "queue.walkInNoShiftNow"
+  },
+  "queueWalkInNoShiftTitle": "لا طبيب في فترة عمل الآن",
+  "@queueWalkInNoShiftTitle": {
+    "description": "queue.walkInNoShiftTitle"
+  },
+  "queueWalkInNotPrinted": "لم تُطبع التذكرة. يظهر في البطاقة الآن «بدون موعد».",
+  "@queueWalkInNotPrinted": {
+    "description": "queue.walkInNotPrinted"
+  },
+  "queueWalkInNumber": "الرقم {number}",
+  "@queueWalkInNumber": {
+    "description": "queue.walkInNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInNumberLabel": "رقم الدور",
+  "@queueWalkInNumberLabel": {
+    "description": "queue.walkInNumberLabel"
+  },
+  "queueWalkInOptionsFailed": "تعذّرت قراءة الأطباء في فترة الآن",
+  "@queueWalkInOptionsFailed": {
+    "description": "queue.walkInOptionsFailed"
+  },
+  "queueWalkInOver": "فوق السعة",
+  "@queueWalkInOver": {
+    "description": "queue.walkInOver"
+  },
+  "queueWalkInOverBody": "يُضاف فوق السعة برقم {number}، معلَّمًا «فوق السعة».",
+  "@queueWalkInOverBody": {
+    "description": "queue.walkInOverBody",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInOverTitle": "الدور ممتلئ",
+  "@queueWalkInOverTitle": {
+    "description": "queue.walkInOverTitle"
+  },
+  "queueWalkInOverTitleCount": "الدور ممتلئ ({taken} من {capacity})",
+  "@queueWalkInOverTitleCount": {
+    "description": "queue.walkInOverTitleCount",
+    "placeholders": {
+      "capacity": {
+        "type": "String"
+      },
+      "taken": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInPatient": "المريض",
+  "@queueWalkInPatient": {
+    "description": "queue.walkInPatient"
+  },
+  "queueWalkInPlaceAfter": "يدخل بعد {names}",
+  "@queueWalkInPlaceAfter": {
+    "description": "queue.walkInPlaceAfter",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInPlaceFirst": "يدخل أول المنتظرين",
+  "@queueWalkInPlaceFirst": {
+    "description": "queue.walkInPlaceFirst"
+  },
+  "queueWalkInPrinted": "طُبعت التذكرة. يظهر في البطاقة الآن «بدون موعد».",
+  "@queueWalkInPrinted": {
+    "description": "queue.walkInPrinted"
+  },
+  "queueWalkInReprint": "إعادة طباعة",
+  "@queueWalkInReprint": {
+    "description": "queue.walkInReprint"
+  },
+  "queueWalkInRuleArrival": "(القاعدة: حسب الوصول).",
+  "@queueWalkInRuleArrival": {
+    "description": "queue.walkInRuleArrival"
+  },
+  "queueWalkInRuleEveryN": "(القاعدة: مراجع بعد كل {n} محجوزين).",
+  "@queueWalkInRuleEveryN": {
+    "description": "queue.walkInRuleEveryN",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSaved": "أُضيف {name} إلى دور {doctor}",
+  "@queueWalkInSaved": {
+    "description": "queue.walkInSaved",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSavedLine": "{doctor} · {room} · قبله {ahead} · ~{time}",
+  "@queueWalkInSavedLine": {
+    "description": "queue.walkInSavedLine",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSavedLineNoRoom": "{doctor} · قبله {ahead} · ~{time}",
+  "@queueWalkInSavedLineNoRoom": {
+    "description": "queue.walkInSavedLineNoRoom",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSimilar": "ملف مشابه: {name}",
+  "@queueWalkInSimilar": {
+    "description": "queue.walkInSimilar",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSimilarBody": "ملف {number}. اختره بدل تسجيل ملف جديد لنفس المريض.",
+  "@queueWalkInSimilarBody": {
+    "description": "queue.walkInSimilarBody",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSource": "بدون موعد",
+  "@queueWalkInSource": {
+    "description": "queue.walkInSource"
+  },
+  "queueWalkInSourceLabel": "المصدر",
+  "@queueWalkInSourceLabel": {
+    "description": "queue.walkInSourceLabel"
+  },
+  "queueWalkInType": "نوع الزيارة",
+  "@queueWalkInType": {
+    "description": "queue.walkInType"
+  },
+  "queueWalkInTypeLabel": "النوع",
+  "@queueWalkInTypeLabel": {
+    "description": "queue.walkInTypeLabel"
+  },
+  "queueWalkInTypesNone": "لا نوع زيارة متاح لهذا الطبيب",
+  "@queueWalkInTypesNone": {
+    "description": "queue.walkInTypesNone"
   },
   "schedulingAddAction": "إضافة",
   "@schedulingAddAction": {

@@ -31,6 +31,8 @@ export interface BookPatient {
   id: string;
   displayName: string;
   fileNumber: number;
+  /** The chart's no-shows in the clinic (A-05-14, criterion 13), when the read gave them. */
+  noShowCount?: number | undefined;
 }
 
 export interface BookDefaults {

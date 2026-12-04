@@ -2,7 +2,7 @@
 // first, with who and when in the branch zone; a confirmation with its channel (improvement 16), a
 // cancellation with its reason, a move from its old time or its old queue number (spec gap 12).
 import type { HistoryEntry } from '../data.ts';
-import { type AppointmentText, CHANNEL_WORD, REASON_WORD, shortDay } from '../text.ts';
+import { type AppointmentText, CHANNEL_WORD, joined, REASON_WORD, shortDay } from '../text.ts';
 import { dayIn, fullDate, wallClock } from '../time.ts';
 
 export interface HistoryLine {
@@ -53,9 +53,16 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
       };
     case 'moved_chart':
       return { what: text('hMovedChart', { actor }), when };
-    // A-05-02: arrival and the no-show (by hand, or the system's an hour after the shift).
+    // A-05-02: arrival and the no-show (by hand, or the system's an hour after the shift);
+    // A-05-14: the queue's moves with the ticket number.
     case 'arrived':
-      return { what: text('hArrived', { actor }), when };
+      return {
+        what:
+          h.ticketNumber === null
+            ? text('hArrived', { actor })
+            : text('hArrivedNumber', { actor, number: h.ticketNumber }),
+        when,
+      };
     case 'no_show':
       return {
         what: h.actorKind === 'system' ? text('hNoShowSystem') : text('hNoShow', { actor }),
@@ -63,14 +70,47 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
       };
     case 'no_show_undone':
       return { what: text('hNoShowUndone', { actor }), when };
-    // The queue's later moves get their words with their slices (A-05-03, A-05-04, A-05-14).
     case 'called':
+      return {
+        what:
+          h.ticketNumber === null
+            ? text('hCalled', { actor })
+            : text('hCalledNumber', { actor, number: h.ticketNumber }),
+        when,
+      };
     case 'recalled':
+      return { what: text('hRecalled', { actor }), when };
     case 'done':
+      return { what: text('hDone', { actor }), when };
     case 'done_undone':
+      return { what: text('hDoneUndone', { actor }), when };
     case 'back_to_waiting':
+      return { what: text('hBackToWaiting', { actor }), when };
     case 'emergency':
+      return { what: text('hEmergency', { actor }), when };
     case 'moved_in_queue':
-      return { what: actor, when };
+      return { what: text('hMovedInQueue', { actor }), when };
   }
+}
+
+/**
+ * The line under a change (`A05Arrival`'s «الوقت · من · الجهاز»): when, «النظام» for the
+ * system's own, the device it was pressed on and the device's own clock when the server sends it
+ * (only when it differs from the server's), with its date when that is another day.
+ */
+export function historyWhen(text: AppointmentText, h: HistoryEntry, zone: string): string {
+  let device = '';
+  if (h.deviceTime !== null) {
+    const day = dayIn(h.deviceTime, zone);
+    const time = wallClock(h.deviceTime, zone);
+    device = text('deviceTime', {
+      time: day === dayIn(h.at, zone) ? time : `${fullDate(day)} ${time}`,
+    });
+  }
+  return joined(
+    historyLine(text, h, zone).when,
+    h.actorKind === 'system' ? text('actorSystem') : '',
+    h.deviceLabel ?? '',
+    device,
+  );
 }

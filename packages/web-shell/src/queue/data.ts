@@ -158,6 +158,14 @@ export const queueWrites = (api: Api) => ({
         body: { ...command(), expectVersion },
       }),
     ),
+  /** «تراجع: أعِده إلى الغرفة»: a visit marked done by mistake (A-05-14, `queue.call`). */
+  reopen: (appointmentId: string) =>
+    queueResult(() =>
+      api.POST('/queue/entries/{appointmentId}/reopen', {
+        ...entryPath(appointmentId),
+        body: command(),
+      }),
+    ),
   backToWaiting: (appointmentId: string) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/back-to-waiting', {

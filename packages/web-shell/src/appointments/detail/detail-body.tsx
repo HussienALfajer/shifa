@@ -21,9 +21,12 @@ import { statusLook } from '../status.ts';
 import { joined, longDay, REASON_WORD, SOURCE_WORD, useAppointmentText } from '../text.ts';
 import { dayIn, fullDate, wallClock } from '../time.ts';
 import { DetailActions } from './detail-actions.tsx';
-import { historyLine } from './history.ts';
+import { DetailNotices, DetailQueueActions } from './detail-queue.tsx';
+import { historyLine, historyWhen } from './history.ts';
 
 const RELOAD = new Set(['appointment_cancelled', 'appointment_past', 'conflict', 'not_found']);
+/** Arrived today: the status carries the ticket number («في الانتظار · الرقم 14»). */
+const ARRIVED = new Set<AppointmentDetail['status']>(['waiting', 'in_room', 'done']);
 
 export function DetailBody({
   d,
@@ -87,7 +90,10 @@ export function DetailBody({
     ageText(patientText, d.patient.birthDate, false),
     phone === null ? '' : nationalPhone(phone),
   );
-  const history = d.history.map((h) => historyLine(text, h, zone));
+  const history = d.history.map((h) => ({
+    what: historyLine(text, h, zone).what,
+    when: historyWhen(text, h, zone),
+  }));
 
   return (
     <>
@@ -136,6 +142,7 @@ export function DetailBody({
               })}
         </Callout>
       )}
+      <DetailNotices d={d} zone={zone} />
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
           {text('pastDetailText')}
@@ -161,8 +168,15 @@ export function DetailBody({
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge tone={look.tone} size="md">
-            {text(look.word)}
+            {q && ARRIVED.has(d.status)
+              ? text('statusNumber', { status: text(look.word), number: q.number })
+              : text(look.word)}
           </Badge>
+          {d.patient.noShowCount > 0 && (
+            <Badge tone="warning" size="md">
+              {text('noShowTimes', { count: d.patient.noShowCount })}
+            </Badge>
+          )}
           {d.overbooked && (
             <Badge tone="warning" size="md">
               {text('extraMark')}
@@ -183,7 +197,9 @@ export function DetailBody({
           </b>
           {q && (
             <span className="text-caption text-text-muted">
-              {text('expectedAt', { time: wallClock(q.expectedAt, zone) })}
+              {d.status === 'waiting' && q.ahead !== null
+                ? text('aheadExpected', { ahead: q.ahead, time: wallClock(q.expectedAt, zone) })
+                : text('expectedAt', { time: wallClock(q.expectedAt, zone) })}
             </span>
           )}
         </p>
@@ -206,6 +222,19 @@ export function DetailBody({
           },
         ]}
       />
+      {!cancelled && (
+        <DetailQueueActions
+          d={d}
+          zone={zone}
+          onChanged={() => {
+            onReload();
+            void queryClient.invalidateQueries({
+              queryKey: appointmentsKey(tenantId),
+              predicate: (query) => query.queryKey[3] !== 'detail',
+            });
+          }}
+        />
+      )}
       {!cancelled && !nothing && (
         <DetailActions
           d={d}
@@ -216,7 +245,7 @@ export function DetailBody({
           }}
         />
       )}
-      {nothing && !cancelled && (
+      {nothing && !cancelled && !allowed.arrive && !allowed.noShow && (
         <p className="m-0 text-caption text-text-muted">{text('readOnly')}</p>
       )}
       <div className="flex flex-wrap gap-2">

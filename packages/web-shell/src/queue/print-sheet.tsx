@@ -3,7 +3,7 @@
 // sheet, or a ticket after «حضر» on its roll (`ticketPrintCss`; A-05-12 adds the kiosk print
 // page). The sheet is shown only by `print:`; the app around it is left out while printing.
 import { Ticket, ticketPrintCss } from '@shifa/ui';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { wallClock } from '../appointments/time.ts';
 import type { QueueList, QueueTicket } from './data.ts';
@@ -57,19 +57,35 @@ function ListSheet({ list }: { list: QueueList }) {
   );
 }
 
-/** Prints once each time a new sheet is given; stays (hidden on screen) until the next one. */
+/**
+ * Prints once each time a new sheet is given; stays (hidden on screen) until the next one. Several
+ * sheets can be mounted at once (the board's and the walk-in's, the list's and the detail's): the
+ * body names the one printing now, and every other sheet hides itself on paper (A-05-14 review B1).
+ */
 export function PrintSheet({ printing }: { printing: Printing }) {
+  const id = useId();
   useEffect(() => {
+    document.body.setAttribute('data-printing', id);
     window.print();
-  }, [printing]);
+  }, [printing, id]);
+  useEffect(
+    () => () => {
+      if (document.body.getAttribute('data-printing') === id) {
+        document.body.removeAttribute('data-printing');
+      }
+    },
+    [id],
+  );
   const ticket = printing.kind === 'ticket' ? printing.ticket : null;
   const width = ticket && Number(ticket.width) === 58 ? 58 : 80;
+  const notMine = `@media print { body:not([data-printing="${id}"]) > [data-print-root="${id}"] { display: none !important; } }`;
   return createPortal(
     <div
-      data-print-root=""
+      data-print-root={id}
       data-theme="light"
       className="hidden bg-bg-surface text-text-default print:block"
     >
+      <style>{notMine}</style>
       <style>{PRINT_ONLY}</style>
       {ticket && printing.kind === 'ticket' ? (
         <>

@@ -81,6 +81,10 @@ export function queueDoctor(extra: Partial<Doctor> = {}): Doctor {
             patientName: card.patient.displayName,
             overbooked: false,
             expectedAt: card.queue?.expectedAt ?? card.start,
+            // A-05-14: the arrival column's facts.
+            status: card.status,
+            source: card.source,
+            arrivedAt: card.queue?.arrivedAt ?? null,
           },
         ],
       },
@@ -237,6 +241,7 @@ export function patientCard(
     lastPast: { start: '2026-11-12T08:00:00.000Z', doctorName: SLOT_DOCTOR.name },
     lastTypeIdByDoctor: { [SLOT_DOCTOR.memberId]: BOOKED.type.id },
     allowed: { book: true },
+    noShowCount: 0,
     ...extra,
   };
 }

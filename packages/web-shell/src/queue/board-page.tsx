@@ -6,7 +6,7 @@
 // actions (G11). Every press goes through `useBoard`; dialogs through `BoardDialog`.
 import { Button, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
@@ -36,8 +36,11 @@ import { useQueueText } from './text.ts';
 import { useBoardAnswers } from './use-answers.ts';
 import { type Board, useBoard } from './use-board.ts';
 import { isEnded } from './view.ts';
+import { WalkInDrawer } from './walk-in/walk-in-drawer.tsx';
 
 const KEYS = ['F1', 'F2', 'F3', 'F4'] as const;
+/** `?walkIn=any`: opened from the board, no doctor chosen yet. */
+const ANY_DOCTOR = 'any';
 const TICK_MS = 30_000;
 
 export function QueueBoardPage() {
@@ -59,6 +62,7 @@ export function QueueBoardPage() {
             branchId={branchId}
             manage={session.permissions.includes('queue.manage') && !isSupport(session)}
             call={session.permissions.includes('queue.call') && !isSupport(session)}
+            register={session.permissions.includes('patients.manage') && !isSupport(session)}
             place={place}
           />
         </RealtimeProvider>
@@ -116,17 +120,26 @@ function BoardBody({
   branchId,
   manage,
   call,
+  register,
   place,
 }: {
   tenantId: string;
   branchId: string;
   manage: boolean;
   call: boolean;
+  /** «تسجيل سريع» inside «مراجع بدون موعد» (`patients.manage`). */
+  register: boolean;
   /** The names on the tier-1 window's top line. */
   place: ScreenPlace;
 }) {
   const text = useQueueText();
   const navigate = useNavigate();
+  // «مراجع بدون موعد» is open while the URL says so: `any`, or the card's doctor (an id only).
+  const search: { walkIn?: unknown } = useSearch({ strict: false });
+  const walkIn = typeof search.walkIn === 'string' ? search.walkIn : null;
+  const openWalkIn = (doctor: string) => {
+    void navigate({ to: '.', search: { walkIn: doctor } });
+  };
   const today = useQueueToday(tenantId, branchId);
   const read = today.data;
   const versionOf = useCallback(
@@ -211,9 +224,7 @@ function BoardBody({
     },
     reprint: answers.reprint,
     ask: setAsk,
-    walkIn: (memberId) => {
-      void navigate({ to: '.', search: { walkIn: memberId } });
-    },
+    walkIn: openWalkIn,
     printList: answers.printList,
   };
   const cardOf = (item: QueueSearchItem) =>
@@ -222,7 +233,21 @@ function BoardBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <Summary day={day} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Summary day={day} />
+        {manage && (
+          <Button
+            variant="secondary"
+            startIcon="plus"
+            className="ms-auto"
+            onClick={() => {
+              openWalkIn(ANY_DOCTOR);
+            }}
+          >
+            {text('walkIn')}
+          </Button>
+        )}
+      </div>
       {manage && (
         <QueueSearch
           branchId={branchId}
@@ -277,6 +302,18 @@ function BoardBody({
         }}
       />
       {printing && <PrintSheet printing={printing} />}
+      {manage && walkIn !== null && (
+        <WalkInDrawer
+          tenantId={tenantId}
+          branchId={branchId}
+          timeZone={day.timeZone}
+          doctorId={walkIn === ANY_DOCTOR ? null : walkIn}
+          canRegister={register}
+          onClose={() => {
+            void navigate({ to: '.', search: {} });
+          }}
+        />
+      )}
     </div>
   );
 }

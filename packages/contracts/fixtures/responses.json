@@ -3386,7 +3386,10 @@
                     "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
                     "patientName": "ريم أحمد",
                     "overbooked": false,
-                    "expectedAt": "2026-12-09T14:00:00.000Z"
+                    "expectedAt": "2026-12-09T14:00:00.000Z",
+                    "status": "waiting",
+                    "source": "walk_in",
+                    "arrivedAt": "2026-12-09T13:52:00.000Z"
                   }
                 ]
               }
@@ -3415,6 +3418,7 @@
             "appointment": null
           }
         ],
+        "noShowCount": 2,
         "pastCount": 5,
         "cancelledCount": 2,
         "lastPast": { "start": "2026-11-20T07:00:00.000Z", "doctorName": "د. سامر" },

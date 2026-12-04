@@ -30,6 +30,10 @@ export interface Column {
       patientName: string;
       overbooked: boolean;
       expectedAt: string;
+      /** A-05-14: the arrival column's facts, from the number's card. */
+      status: CalendarCard['status'];
+      source: CalendarCard['source'];
+      arrivedAt: string | null;
     }[];
   }[];
 }
@@ -98,13 +102,19 @@ export function columnOf(
         end: bandTime(s.endMinute),
         capacity: s.capacity ?? 0,
         taken: own.filter((r) => !r.overbooked).length,
-        numbers: own.map((r) => ({
-          number: r.queueNumber ?? 0,
-          appointmentId: r.id,
-          patientName: cards.get(r.id)?.patient.displayName ?? '',
-          overbooked: r.overbooked,
-          expectedAt: (r.queueExpectedAt ?? r.startsAt).toISOString(),
-        })),
+        numbers: own.map((r) => {
+          const card = cards.get(r.id);
+          return {
+            number: r.queueNumber ?? 0,
+            appointmentId: r.id,
+            patientName: card?.patient.displayName ?? '',
+            overbooked: r.overbooked,
+            expectedAt: (r.queueExpectedAt ?? r.startsAt).toISOString(),
+            status: r.status,
+            source: r.source,
+            arrivedAt: card?.queue?.arrivedAt ?? null,
+          };
+        }),
       };
     });
   return { shifts: shifts.map(shiftView), blocked, appointments, queues };

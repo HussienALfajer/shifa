@@ -101,10 +101,17 @@ export async function click(element: Element): Promise<void> {
   await flush(10);
 }
 
+/** A label's text as a screen reader hears it (the hidden required asterisk left out). */
+function heard(label: HTMLLabelElement): string {
+  const copy = label.cloneNode(true) as HTMLLabelElement;
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+  return copy.textContent.trim();
+}
+
 /** The labelled control: the input whose label reads `name`. */
 export function field(container: HTMLElement, name: string): HTMLInputElement {
   for (const label of container.querySelectorAll('label')) {
-    if (label.textContent.trim() !== name) continue;
+    if (heard(label) !== name) continue;
     const id = label.htmlFor;
     const input = id ? container.querySelector<HTMLInputElement>(`[id="${id}"]`) : null;
     if (input) return input;

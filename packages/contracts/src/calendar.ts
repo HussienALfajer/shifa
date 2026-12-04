@@ -4,6 +4,7 @@
 // carries; appointments carry instants. A doctor reads only their own calendar (`scope: "own"`).
 import { z } from 'zod';
 import { CancelReason } from './appointment-lifecycle.ts';
+import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { AppointmentCard, AppointmentPatient } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -83,7 +84,11 @@ export const CalendarCard = AppointmentCard.extend({ patient: CalendarPatient })
 });
 export type CalendarCard = z.infer<typeof CalendarCard>;
 
-/** A number of a queue shift, by number; cancelled numbers left out, never reused. */
+/**
+ * A number of a queue shift, by number; cancelled numbers left out, never reused. A-05-14 (the
+ * list's arrival column, screen contract row "The list view"): its `status`, `source` (`walk_in`
+ * for a walk-in of the shift) and `arrivedAt` once the patient arrived.
+ */
 export const CalendarQueueNumber = z
   .object({
     number: z.int().min(1),
@@ -91,6 +96,9 @@ export const CalendarQueueNumber = z
     patientName: z.string(),
     overbooked: z.boolean(),
     expectedAt: Stamp,
+    status: AppointmentStatus,
+    source: AppointmentSource,
+    arrivedAt: Stamp.nullable(),
   })
   .meta({ id: 'CalendarQueueNumber' });
 
@@ -238,10 +246,12 @@ export const PatientAppointmentsAllowed = z
 /**
  * «المواعيد» on the chart: up to 5 upcoming, nearest first; past ones not cancelled and the
  * cancelled ones counted apart; the patient's last type with each doctor (`{ memberId: typeId }`).
+ * A-05-14: `noShowCount`, the chart's no-shows in this clinic (spec A-05 criterion 13).
  */
 export const PatientAppointmentsCard = z
   .object({
     upcoming: z.array(PatientAppointmentRow),
+    noShowCount: Count,
     pastCount: Count,
     cancelledCount: Count,
     lastPast: PatientLastPast.nullable(),

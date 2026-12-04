@@ -9,18 +9,42 @@ part of 'calendar_queue_number.dart';
 CalendarQueueNumber _$CalendarQueueNumberFromJson(Map<String, dynamic> json) =>
     CalendarQueueNumber(
       appointmentId: json['appointmentId'] as String,
+      arrivedAt: json['arrivedAt'] == null
+          ? null
+          : DateTime.parse(json['arrivedAt'] as String),
       expectedAt: DateTime.parse(json['expectedAt'] as String),
       number: (json['number'] as num).toInt(),
       overbooked: json['overbooked'] as bool,
       patientName: json['patientName'] as String,
+      source: $enumDecode(_$AppointmentSourceEnumMap, json['source']),
+      status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
     );
 
 Map<String, dynamic> _$CalendarQueueNumberToJson(
   CalendarQueueNumber instance,
 ) => <String, dynamic>{
   'appointmentId': instance.appointmentId,
+  'arrivedAt': instance.arrivedAt?.toIso8601String(),
   'expectedAt': instance.expectedAt.toIso8601String(),
   'number': instance.number,
   'overbooked': instance.overbooked,
   'patientName': instance.patientName,
+  'source': instance.source,
+  'status': instance.status,
+};
+
+const _$AppointmentSourceEnumMap = {
+  AppointmentSource.phone: 'phone',
+  AppointmentSource.inPerson: 'in_person',
+  AppointmentSource.walkIn: 'walk_in',
+};
+
+const _$AppointmentStatusEnumMap = {
+  AppointmentStatus.booked: 'booked',
+  AppointmentStatus.confirmed: 'confirmed',
+  AppointmentStatus.waiting: 'waiting',
+  AppointmentStatus.inRoom: 'in_room',
+  AppointmentStatus.done: 'done',
+  AppointmentStatus.noShow: 'no_show',
+  AppointmentStatus.cancelled: 'cancelled',
 };

@@ -3,7 +3,7 @@
 // again for it): up to five upcoming rows that open the detail, the past and cancelled counts with
 // the last one (spec gap 16), none, upcoming only, past only, the error line; «موعد جديد» with the
 // patient kept when `allowed.book`; «كل المواعيد» (improvement 21). 404: the card is not shown.
-import { Button, Card, CardBody, EmptyState, Icon, RecordList } from '@shifa/ui';
+import { Badge, Button, Card, CardBody, EmptyState, Icon, RecordList } from '@shifa/ui';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { holds } from '../../patients/data.ts';
@@ -70,6 +70,9 @@ export function AppointmentsCard({ patient }: { patient: BookPatient }) {
                 {own ? text('ccSubDoctor') : text('ccSub', { count: upcoming.length })}
               </p>
             </div>
+            {data !== undefined && data.noShowCount > 0 && (
+              <Badge tone="warning">{text('noShowTimes', { count: data.noShowCount })}</Badge>
+            )}
             {data?.allowed.book === true && branchId !== '' && (
               <Button
                 variant="secondary"
