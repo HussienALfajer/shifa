@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { QueueCard, QueueDoctor, QueueEntry, QueueOccurrenceInfo } from './queue-card.ts';
+import { QueueTicketLabel } from './queue-settings.ts';
 import { Ticket } from './queue-tickets.ts';
 
 export * from './queue-card.ts';
@@ -83,6 +84,8 @@ export const QueueToday = z
     cards: z.array(QueueCard),
     summary: QueueSummary,
     screens: z.array(QueueScreenStatus),
+    /** The branch's ticket-label setting: the reception's tier-1 window follows it (A-05-16). */
+    ticketLabel: QueueTicketLabel,
   })
   .meta({ id: 'QueueToday' });
 export type QueueToday = z.infer<typeof QueueToday>;

@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'offline_conflict.dart';
+import 'offline_created.dart';
 import 'offline_notice.dart';
 import 'offline_outcome.dart';
 import 'offline_rejected.dart';
@@ -17,6 +18,7 @@ class OfflineCommandResult {
   const OfflineCommandResult({
     required this.commandId,
     required this.conflict,
+    required this.created,
     required this.duplicateOf,
     required this.notice,
     required this.outcome,
@@ -30,6 +32,8 @@ class OfflineCommandResult {
   final String commandId;
   @JsonKey(includeIfNull: true)
   final OfflineConflict? conflict;
+  @JsonKey(includeIfNull: true)
+  final OfflineCreated? created;
   final List<String> duplicateOf;
   @JsonKey(includeIfNull: true)
   final OfflineNotice? notice;

@@ -222,6 +222,7 @@ export function today(extra: Partial<Today> = {}): Today {
         lastCall: null,
       },
     ],
+    ticketLabel: 'doctor_and_room',
     ...extra,
   };
 }

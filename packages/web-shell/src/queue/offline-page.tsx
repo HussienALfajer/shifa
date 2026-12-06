@@ -2,39 +2,34 @@
 // row "What works offline, pending, storage"): what this device can do offline and what needs the
 // network (criterion 22), the changes waiting to be sent in the order made (time, the change in
 // words, the number it acts on; no patient name), and the storage line: persistent or not, with
-// the last snapshot's time. Reads the device's store only. «بعد المزامنة» joins it in A-05-16.
+// the last snapshot's time. Reads the device's store only. A-05-16: «طباعة قائمة اليوم», the
+// changes the server refused with «إعادة المحاولة» and «حذفها من الجهاز» behind a confirmation
+// (OD-183), and «بعد المزامنة» (`after-sync.tsx`).
 
 import type { QueueKey } from '@shifa/i18n';
-import { Button, Callout, EmptyState } from '@shifa/ui';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  Button,
+  Callout,
+  EmptyState,
+} from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { wallClock } from '../appointments/time.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
-import type { OfflineCommand } from '../offline/store.ts';
+import { PrintDayButton } from '../offline/day-print.tsx';
 import { useOffline } from '../offline/use-offline.tsx';
+import { AfterSync, useReviewRows } from './after-sync.tsx';
 import { Loading } from './board-parts.tsx';
 import { Desk } from './desk.tsx';
+import { COMMAND_WORD } from './sync-words.ts';
 import { useQueueText } from './text.ts';
-
-const COMMAND_WORD = {
-  register_patient: 'cmdRegisterPatient',
-  add_walk_in: 'cmdAddWalkIn',
-  arrive: 'cmdArrive',
-  no_show: 'cmdNoShow',
-  undo_no_show: 'cmdUndoNoShow',
-  next: 'cmdNext',
-  recall: 'cmdRecall',
-  call: 'cmdCall',
-  back_to_waiting: 'cmdBackToWaiting',
-  reopen: 'cmdReopen',
-  emergency: 'cmdEmergency',
-  move: 'cmdMove',
-  delay: 'cmdDelay',
-  clear_delay: 'cmdClearDelay',
-  room: 'cmdRoom',
-} as const satisfies Record<OfflineCommand['type'], QueueKey>;
 
 const WORKS: readonly QueueKey[] = [
   'worksRegister',
@@ -72,6 +67,7 @@ function OfflineBody() {
   const text = useQueueText();
   const navigate = useNavigate();
   const offline = useOffline();
+  const rows = useReviewRows();
   const back = (
     <Button
       variant="secondary"
@@ -99,6 +95,10 @@ function OfflineBody() {
   return (
     <div data-testid="queue-offline" className="flex flex-col gap-4">
       <OfflineBanner />
+      <div className="flex justify-end">
+        <PrintDayButton size="md" />
+      </div>
+      {offline.refusedCode !== null && offline.outbox.length > 0 && <Refused />}
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="works" className="flex flex-col gap-2">
           <h2 id="works" className="m-0 text-heading-sm">
@@ -141,6 +141,7 @@ function OfflineBody() {
           </ol>
         )}
       </section>
+      {rows && <AfterSync rows={rows} />}
       <section aria-labelledby="storage" className="flex flex-col gap-2">
         <h2 id="storage" className="m-0 text-heading-sm">
           {text('storageTitle')}
@@ -160,5 +161,55 @@ function OfflineBody() {
       </section>
       <div>{back}</div>
     </div>
+  );
+}
+
+/** The changes the server refused to take: sent once more, or deleted once confirmed (OD-183). */
+function Refused() {
+  const text = useQueueText();
+  const offline = useOffline();
+  const [asking, setAsking] = useState(false);
+  const count = offline.outbox.length;
+  return (
+    <Callout tone="warning" title={text('refusedTitle')} data-testid="refused">
+      <div className="flex flex-col gap-2">
+        <span>{text('refusedBody', { count })}</span>
+        <span className="text-caption">{text('refusedCode', { code: offline.refusedCode })}</span>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" size="sm" onClick={offline.retry}>
+            {text('refusedRetry')}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              setAsking(true);
+            }}
+          >
+            {text('refusedDelete')}
+          </Button>
+        </div>
+      </div>
+      {asking && (
+        <AlertDialog open onOpenChange={setAsking}>
+          <AlertDialogContent
+            tone="danger"
+            title={text('refusedDeleteTitle', { count })}
+            description={text('refusedDeleteBody')}
+          >
+            <AlertDialogCancel>{text('refusedKeep')}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="danger"
+              onAction={async () => {
+                await offline.discardRefused();
+                setAsking(false);
+              }}
+            >
+              {text('refusedDelete')}
+            </AlertDialogAction>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </Callout>
   );
 }

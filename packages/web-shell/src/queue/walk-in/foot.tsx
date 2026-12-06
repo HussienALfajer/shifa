@@ -1,6 +1,6 @@
 // The walk-in drawer's buttons (slice A-05-14; split out in A-05-13): «إضافة وطباعة التذكرة» and
-// «إضافة دون طباعة» online, «حفظ على الجهاز» offline (the ticket «مؤقت» prints in A-05-16), and
-// after saving «مراجع آخر», «إعادة طباعة» (online only) and «تم».
+// «إضافة دون طباعة» online, «حفظ على الجهاز» and «حفظ وطباعة» offline (the ticket «مؤقت»,
+// A-05-16), and after saving «مراجع آخر», «إعادة طباعة» and «تم».
 import { Button } from '@shifa/ui';
 import { useQueueText } from '../text.ts';
 
@@ -31,11 +31,9 @@ export function WalkInFoot({
         <Button variant="secondary" startIcon="plus" onClick={onAnother}>
           {text('walkInAnother')}
         </Button>
-        {state === 'saved' && (
-          <Button variant="secondary" startIcon="printer" onClick={onReprint}>
-            {text('walkInReprint')}
-          </Button>
-        )}
+        <Button variant="secondary" startIcon="printer" onClick={onReprint}>
+          {text('walkInReprint')}
+        </Button>
         <Button variant="primary" onClick={onClose}>
           {text('walkInDone')}
         </Button>
@@ -49,16 +47,29 @@ export function WalkInFoot({
         {text('cancel')}
       </Button>
       {state === 'offline' ? (
-        <Button
-          variant="primary"
-          disabled={!ready}
-          loading={busy}
-          onClick={() => {
-            onAdd(false);
-          }}
-        >
-          {text('walkInSaveOffline')}
-        </Button>
+        <>
+          <Button
+            variant="secondary"
+            disabled={!ready}
+            loading={busy}
+            onClick={() => {
+              onAdd(false);
+            }}
+          >
+            {text('walkInSaveOffline')}
+          </Button>
+          <Button
+            variant="primary"
+            startIcon="printer"
+            disabled={!ready}
+            loading={busy}
+            onClick={() => {
+              onAdd(true);
+            }}
+          >
+            {text('walkInSaveOfflinePrint')}
+          </Button>
+        </>
       ) : (
         <>
           <Button

@@ -29,6 +29,9 @@ export interface LocalDay {
   /** The visit types and each doctor's walk-in rule (the walk-in's offline). */
   types: readonly Schemas['OfflineType'][];
   settings: StoredDay['settings'];
+  /** The branch's doctors of today, and each appointment's doctor (a cancelled one too). */
+  doctors: StoredDay['doctors'];
+  doctorOfAppointment: ReadonlyMap<string, string>;
 }
 
 function stateAt(card: StoredCard, now: number): StoredCard['state'] {
@@ -89,6 +92,7 @@ export function localDay(
       cards,
       summary: summaryOf(cards),
       screens: [],
+      ticketLabel: stored.settings.branch.ticketLabel,
     },
     receivedAt: stored.meta.pulledAt,
     pending: state.pending,
@@ -98,5 +102,7 @@ export function localDay(
     patients: state.patients,
     types: stored.types,
     settings: stored.settings,
+    doctors: stored.doctors,
+    doctorOfAppointment: new Map([...state.appointments.values()].map((a) => [a.id, a.memberId])),
   };
 }

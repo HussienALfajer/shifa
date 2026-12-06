@@ -30,6 +30,7 @@ import { loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
 import { lastCallOf, liveScreens, statusOf } from './screens-store.ts';
+import { ticketSettings } from './tickets.ts';
 
 /** The board's strip (A-05-06): the branch's paired screens, how each is reached, its last call. */
 async function screenStrip(tx: Tx, branchId: string, now: Date): Promise<QueueScreenStatus[]> {
@@ -81,6 +82,7 @@ export class QueueReadsService {
         cards: board.shown,
         summary: board.summary,
         screens: await screenStrip(tx, branchId, now),
+        ticketLabel: (await ticketSettings(tx, who.scope.tenantId, branchId)).label,
       };
     });
   }

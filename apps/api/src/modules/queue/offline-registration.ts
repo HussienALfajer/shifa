@@ -84,7 +84,13 @@ export class OfflineRegistration {
       answer.entry.ticketNumber,
       answer.card.queueId,
     );
-    return { remaps, notice: null, duplicateOf: [] };
+    return {
+      remaps,
+      notice: null,
+      duplicateOf: [],
+      patientId,
+      appointmentId: answer.entry.appointmentId,
+    };
   }
 
   /** A chart id, or the chart a `register_patient` of the outbox made (its stored result). */

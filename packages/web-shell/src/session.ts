@@ -105,12 +105,12 @@ export function cachedSupport(queryClient: QueryClient): boolean {
  * Deletes the signed-in person's offline stores with nothing pending (A-05-13). Loaded on demand:
  * admin web never holds one. Never throws.
  */
-export async function closeOfflineStores(queryClient: QueryClient): Promise<void> {
+export async function closeOfflineStores(queryClient: QueryClient, discard = false): Promise<void> {
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
   if (known?.kind !== 'signed-in') return;
   try {
-    const { closeStoresOf } = await import('./offline/store.ts');
-    await closeStoresOf(known.session.userId);
+    const { closeStoresOf } = await import('./offline/lifetime.ts');
+    await closeStoresOf(known.session.userId, discard ? known.session.tenantId : undefined);
   } catch {
     // Storage blocked or the module unavailable: nothing to delete.
   }
@@ -127,6 +127,8 @@ export async function signOut(
   shell: ShellClient,
   queryClient: QueryClient,
   announce?: SignInReason,
+  /** The person confirmed «الخروج وحذفها»: pending changes go too (A-05-16). */
+  discard = false,
 ): Promise<boolean> {
   signOuts += 1;
   // The person is leaving this computer: the remembered phone goes before the request, whatever
@@ -134,7 +136,8 @@ export async function signOut(
   if (announce === 'signed_out') forgetRememberedPhone();
   // Every way a session ends here (the person, the idle or 12-hour limit, a refused session):
   // the person's offline stores go unless changes wait in them (A-05-13, security review M1).
-  await closeOfflineStores(queryClient);
+  // A sign-out the person chose asks first when changes wait (A-05-16, `sign-out-guard.tsx`).
+  await closeOfflineStores(queryClient, discard);
   // A support session's one write is the end of its own grant: «خروج» ends it (A-02-10).
   const support = cachedSupport(queryClient);
   try {

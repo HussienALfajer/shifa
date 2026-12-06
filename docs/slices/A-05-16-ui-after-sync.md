@@ -1,6 +1,6 @@
 # A-05-16 UI code 3b: tickets «مؤقت», the day list and «بعد المزامنة»
 
-Status: Planned (refined and approved by the owner 2026-12-06) · Tier: T0 (offline sync, patient data on a device, an API contract change) · Branch: `feat/A-05-16-ui-after-sync`
+Status: Built, PR open (refined and approved by the owner 2026-12-06) · Tier: T0 (offline sync, patient data on a device, an API contract change) · Branch: `feat/A-05-16-ui-after-sync`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 15 («مؤقت»), 16 (a provisional token not yet synced), 18 (tier 1 offline), 22 (print tickets and the day list offline), 23 (sign-out warning), 24, 25, 40, 41 (I10's A4 list), 42 · Requirements: SCH-30, SCH-34 · Decisions: ADR-0031, ADR-0047, OD-37, OD-39, OD-170, OD-179, OD-182, OD-183 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows "Sync", "After sync (`results`, `clean`)", "Sign-out with pending changes (`signOut`)", "«مراجع بدون موعد» Offline" (the ticket «مؤقت»), "Print the doctor's list" (the offline A4 list), "Reprint a ticket", "Tier 1"
 
 After [A-05-12](A-05-12-ui-tickets-screens-doctor-settings.md) (merged, #238) and [A-05-13](A-05-13-ui-offline-reception.md) (merged, #247). Last slice of A-05. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01). Refined (2026-12-06) against the code A-05-09, A-05-12 and A-05-13 built: one slice in two parts with **one checkpoint**, at the end (as A-05-13; ~2,750 lines fit the ADR-0032 budget). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the store's deletion at sign-out, the results kept on the device and the contract change with care.
@@ -68,9 +68,29 @@ Estimated hand-written lines: ~2,750 (part 1 ~1,250: `created` with its tests ~1
 The owner's 2-hour manual run on two devices (OD-37 checklist; with the browser restart offline, OD-182) and a real-printer run of both widths (OD-39) before the first pilot.
 
 ## Stopped at
-Plan refined and approved (2026-12-06); not started.
+Done (2026-12-06): both parts at the one checkpoint, the journey `e2e/tests/clinic-web-a05-after-sync.spec.ts` (twelfth seeded clinic), both reviews and their fixes; PR opened. Waiting on the owner for OD-184 («نسخة» on a provisional reprint) and OD-185 (results deleted unseen at sign-out).
+
+## Deviations from the plan (reported to the owner)
+- **`QueueToday.ticketLabel` added (contract change not in the plan).** `GET /queue/today` did not carry the branch's label rule, so the tier-1 window could follow it only offline. Additive field, read with `ticketSettings()` in the same transaction; contract row "Tier 1" updated; test `apps/api/test/queue/today-label.test.ts`.
+- **A second print of a provisional ticket reads «مؤقت», not «نسخة».** `@shifa/ui` Ticket takes one variant; the data carries `copy: true`. Showing both marks needs a drawn and approved sheet change (backlog).
+- **Golden images of «مؤقت» at 58 and 80 mm** stay in the backlog (from A-05-12): the component's variant is unchanged; the journey's screenshots show it with real data.
+- **Test files**: `a05s-print`, `a05s-after-sync`, `a05s-sign-out`, `a05s-refused` and `a05s-mismatch` are `.tsx` (they render the shell); `a05o-offline-board.test.tsx` "says what needs the network" now expects the doctor's list printed from the device (criterion 22 of this slice replaces A-05-13's toast).
+- **«إرسال ثم الخروج»** is offered only while the browser reports a connection; it uploads each of the person's stores with that clinic's kept device and signs out only when nothing is left («لم تُرسل كلها…» otherwise).
+
+## Locked test changes
+- `a05s-ticket.test.ts`: the outbox entry's `view.number` typed as the label `م17` (a string; type check only).
+- `a05s-after-sync.test.tsx`: the router search read as `search['walkIn']` (TS index-signature access; type check only).
+- `a05s-sign-out.test.tsx`: the session put in the store's clinic and branch (`HERE`). The security review (L2) confirmed that the warning must count and send only the session's clinic; the fixture's store sat in another clinic than its session. No assertion changed.
+- `a05s-review-fixes.test.tsx`: the chart's phone taken from the synthetic generator (`NEW_PHONE`) instead of a literal number (`no-real-phones` check). No assertion changed.
 
 ## Evidence
-- `verify` (full): —
-- Scenario suite: —
-- Reviewer and security reviewer findings: —
+- `pnpm verify` (fast, affected) at the checkpoint: all green (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, e2e).
+- `pnpm verify:full` after the review fixes: every step PASS but `instructions` (`e2e/CLAUDE.md` 27 bytes over) and `scripts-test` (a literal phone in `a05s-review-fixes`), both fixed; then `pnpm verify` all green except board journey (2), the known flake under load (backlog A-05-15), which passed on the rerun: e2e 71 passed.
+- API: `offline-created.test.ts` (2), `today-label.test.ts` (1) on Testcontainers PostgreSQL 18.
+- Web (happy-dom): `a05s-ticket` (5), `a05s-print` (3), `a05s-local-screen` (4), `a05s-after-sync` (5), `a05s-sign-out` (5), `a05s-refused` (4), `a05s-mismatch` (1), `a05s-review-fixes` (6); web-shell suite 129 files green.
+- Journey `clinic-web-a05-after-sync.spec.ts` against the built API, a real database and Centrifugo: 4 passed (a walk-in printed «مؤقت» offline on two devices, remap «مؤقت 5 ← 6» listed and reprinted from the server, «تمّت مراجعة الكل» → «لا شيء للمراجعة»; the A4 day list offline; an arrival on an appointment cancelled online → conflict → «مراجع بدون موعد» opens the drawer with the chart; sign-out with a change unsent → «البقاء», then «الخروج وحذفها» → IndexedDB store gone). Axe light and dark through `look()` on `a05-ticket-provisional`, `a05-after-sync-results`, `a05-after-sync-clean`, `a05-sign-out-pending`.
+- The first journey run failed on (3): it found review B1 (the doctor of an appointment cancelled online was not found after the pull); fixed, then 4 passed.
+
+### Review findings
+- **Reviewer**: B1 (blocking, fixed: `LocalDay.doctorOfAppointment` and `doctors`; test `a05s-review-fixes` B1 fails without the fix). B2 («نسخة» on a provisional reprint): OD-184, backlog. B3 (journey and evidence missing): done here; golden images stay in the backlog. N1 (rows stale after a partial upload): fixed, results read again after every upload. N2 (idle countdown behind the warning): the warning closes as «البقاء» when the session ends; pausing the tracker in the backlog. N3: see L2. N4 (`copyAt` not passed): backlog with OD-184.
+- **Security reviewer** (no high or medium): L1 (the warning outliving the session; one bad store stopping deletion): fixed (the warning closes when the session ends; per-store try). L2 (another clinic's stores counted, sent and deleted): fixed (the guard counts, sends and deletes this clinic's stores only; another clinic's kept). L3 (full registration data kept in results): fixed at `settle` (names and id only); pruning results with nothing to review in the backlog. L4 (results deleted unseen at sign-out): OD-185, backlog. L5 (a 4xx page of a proxy taken as a refusal): fixed (only the API's error envelope stops the outbox; 408, 425, 429 retry).

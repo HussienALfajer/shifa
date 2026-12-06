@@ -17,6 +17,7 @@ QueueToday _$QueueTodayFromJson(Map<String, dynamic> json) => QueueToday(
       .map((e) => QueueScreenStatus.fromJson(e as Map<String, dynamic>))
       .toList(),
   summary: QueueSummary.fromJson(json['summary'] as Map<String, dynamic>),
+  ticketLabel: $enumDecode(_$QueueTicketLabelEnumMap, json['ticketLabel']),
   timeZone: json['timeZone'] as String,
 );
 
@@ -28,5 +29,11 @@ Map<String, dynamic> _$QueueTodayToJson(QueueToday instance) =>
       'now': instance.now.toIso8601String(),
       'screens': instance.screens,
       'summary': instance.summary,
+      'ticketLabel': instance.ticketLabel,
       'timeZone': instance.timeZone,
     };
+
+const _$QueueTicketLabelEnumMap = {
+  QueueTicketLabel.doctorAndRoom: 'doctor_and_room',
+  QueueTicketLabel.room: 'room',
+};

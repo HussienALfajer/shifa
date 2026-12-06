@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'queue_card.dart';
 import 'queue_screen_status.dart';
 import 'queue_summary.dart';
+import 'queue_ticket_label.dart';
 
 part 'queue_today.g.dart';
 
@@ -19,6 +20,7 @@ class QueueToday {
     required this.now,
     required this.screens,
     required this.summary,
+    required this.ticketLabel,
     required this.timeZone,
   });
 
@@ -31,6 +33,7 @@ class QueueToday {
   final DateTime now;
   final List<QueueScreenStatus> screens;
   final QueueSummary summary;
+  final QueueTicketLabel ticketLabel;
   final String timeZone;
 
   Map<String, Object?> toJson() => _$QueueTodayToJson(this);

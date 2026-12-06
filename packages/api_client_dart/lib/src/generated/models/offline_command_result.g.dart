@@ -13,6 +13,9 @@ OfflineCommandResult _$OfflineCommandResultFromJson(
   conflict: json['conflict'] == null
       ? null
       : OfflineConflict.fromJson(json['conflict'] as Map<String, dynamic>),
+  created: json['created'] == null
+      ? null
+      : OfflineCreated.fromJson(json['created'] as Map<String, dynamic>),
   duplicateOf: (json['duplicateOf'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
@@ -31,6 +34,7 @@ Map<String, dynamic> _$OfflineCommandResultToJson(
 ) => <String, dynamic>{
   'commandId': instance.commandId,
   'conflict': instance.conflict,
+  'created': instance.created,
   'duplicateOf': instance.duplicateOf,
   'notice': instance.notice,
   'outcome': instance.outcome,

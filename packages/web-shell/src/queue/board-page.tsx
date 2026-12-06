@@ -9,12 +9,15 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
+import type { BookPatient } from '../appointments/book/book-appointment.tsx';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { isSupport } from '../guard.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
 import type { DeviceState } from '../offline/device.ts';
+import type { LocalDay } from '../offline/local-day.ts';
 import { searchLocal } from '../offline/search.ts';
+import { placeHere } from '../offline/ticket.ts';
 import { useOffline } from '../offline/use-offline.tsx';
 import {
   RealtimeProvider,
@@ -105,8 +108,10 @@ function BoardBody({
   const text = useQueueText();
   const navigate = useNavigate();
   // «مراجع بدون موعد» is open while the URL says so: `any`, or the card's doctor (an id only).
-  const search: { walkIn?: unknown } = useSearch({ strict: false });
+  const search: { walkIn?: unknown; patient?: unknown } = useSearch({ strict: false });
   const walkIn = typeof search.walkIn === 'string' ? search.walkIn : null;
+  // «مراجع بدون موعد» from «بعد المزامنة» names the chart (an id only; A-05-16).
+  const presetId = typeof search.patient === 'string' ? search.patient : null;
   const openWalkIn = (doctor: string) => {
     void navigate({ to: '.', search: { walkIn: doctor } });
   };
@@ -141,7 +146,15 @@ function BoardBody({
   const readOnly = !manage && !call;
   const day = read?.day;
   const cardOf = (queueId: string) => day?.cards.find((c) => c.queueId === queueId);
-  const answers = useBoardAnswers(board, ask, setAsk, setPrinting, day?.timeZone ?? 'UTC', cardOf);
+  const answers = useBoardAnswers(
+    board,
+    ask,
+    setAsk,
+    setPrinting,
+    day?.timeZone ?? 'UTC',
+    cardOf,
+    placeHere(place),
+  );
   const marks = local
     ? { pending: local.pending, tickets: local.provisionalTickets, files: local.provisionalFiles }
     : undefined;
@@ -322,6 +335,8 @@ function BoardBody({
           doctorId={walkIn === ANY_DOCTOR ? null : walkIn}
           canRegister={register}
           local={local}
+          place={placeHere(place)}
+          preset={presetId ? presetOf(presetId, offline.local, day) : null}
           onClose={() => {
             void navigate({ to: '.', search: {} });
           }}
@@ -329,6 +344,33 @@ function BoardBody({
       )}
     </div>
   );
+}
+
+/** A chart of today as the walk-in's patient (the device's store, else the day's cards). */
+function presetOf(id: string, local: LocalDay | null, day: TodayRead['day']): BookPatient | null {
+  const kept = local?.patients.get(id);
+  if (kept) {
+    return {
+      id,
+      displayName: kept.displayName,
+      fileNumber: kept.fileNumber,
+      noShowCount: kept.noShowCount,
+    };
+  }
+  for (const card of day.cards) {
+    for (const e of [card.inRoom, ...card.waiting, ...card.notArrived, ...card.exits]) {
+      if (e?.patient.id === id) {
+        const p = e.patient;
+        return {
+          id,
+          displayName: p.displayName,
+          fileNumber: p.fileNumber,
+          noShowCount: p.noShowCount,
+        };
+      }
+    }
+  }
+  return null;
 }
 
 export type { Board };

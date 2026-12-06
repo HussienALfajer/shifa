@@ -152,6 +152,7 @@ export const applied = (commandId: string, extra: Partial<CommandResult> = {}): 
   notice: null,
   duplicateOf: [],
   rejected: null,
+  created: null,
   ...extra,
 });
 

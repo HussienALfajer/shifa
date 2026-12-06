@@ -37,6 +37,7 @@ import {
   signOutCount,
   useSession,
 } from './session.ts';
+import { guardSignOut, SignOutWarning } from './sign-out-guard.tsx';
 import { rememberSupportEnd } from './support/state.ts';
 import { TAB_CHANNEL } from './tabs.ts';
 
@@ -230,16 +231,21 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         setFacts(factsOf(current.tracker, current.now()));
       },
       signOutNow: async () => {
-        live.current?.end();
-        // The dialog closes at once; the timer is stopped, so nothing reopens it.
-        setFacts((f) => ({ ...f, state: { kind: 'active' } }));
         // A support session ends its grant and shows the ended page (A-02-10).
         if (cachedSupport(queryClient)) {
+          live.current?.end();
+          setFacts((f) => ({ ...f, state: { kind: 'active' } }));
           await signOut(shell, queryClient);
           await navigate({ to: '/support/ended', ignoreBlocker: true });
           return;
         }
-        const done = await signOut(shell, queryClient, 'signed_out');
+        // Changes still unsent ask first (A-05-16); «البقاء» keeps the idle dialog open.
+        const choice = await guardSignOut(queryClient);
+        if (choice === 'stay') return;
+        live.current?.end();
+        // The dialog closes at once; the timer is stopped, so nothing reopens it.
+        setFacts((f) => ({ ...f, state: { kind: 'active' } }));
+        const done = await signOut(shell, queryClient, 'signed_out', choice === 'discard');
         await navigate({
           to: '/sign-in',
           search: { reason: done ? 'signed_out' : 'sign_out_failed' },
@@ -271,6 +277,7 @@ export function IdleBoundary({ children }: { children: ReactNode }) {
     <IdleContext value={idle}>
       {children}
       <IdleDialog view={idle} />
+      <SignOutWarning />
     </IdleContext>
   );
 }

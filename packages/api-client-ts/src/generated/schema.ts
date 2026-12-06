@@ -4115,6 +4115,7 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             conflict: components["schemas"]["OfflineConflict"] | null;
+            created: components["schemas"]["OfflineCreated"] | null;
             duplicateOf: string[];
             notice: components["schemas"]["OfflineNotice"] | null;
             outcome: components["schemas"]["OfflineOutcome"];
@@ -4150,6 +4151,12 @@ export interface components {
             nextTicketNumber: number;
             /** Format: uuid */
             queueId: string;
+        };
+        OfflineCreated: {
+            /** Format: uuid */
+            appointmentId?: string;
+            /** Format: uuid */
+            patientId?: string;
         };
         OfflineCursor: string;
         OfflineDoctorDay: {
@@ -5045,6 +5052,7 @@ export interface components {
             now: string;
             screens: components["schemas"]["QueueScreenStatus"][];
             summary: components["schemas"]["QueueSummary"];
+            ticketLabel: components["schemas"]["QueueTicketLabel"];
             timeZone: string;
         };
         QueueWalkInDoctor: {

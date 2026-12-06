@@ -7,7 +7,9 @@
 // every 10 s backing off to 30 s and at the browser's `online` event. The link: offline from the
 // first request with no answer (a 5xx is not offline) or the browser's `offline` event, online
 // once a pull answers; the time offline counts from that first failure. A 401 keeps everything
-// until sign-in (`expired`); 403 `device_mismatch` asks for the device again.
+// until sign-in (`expired`); 403 `device_mismatch` asks for the device again, the store readable
+// and its outbox sent once a device is bound again (A-05-16, N5); another refusal stops the upload
+// (`refused`) until «إعادة المحاولة» or the changes are deleted (A-05-16, OD-183).
 import {
   createContext,
   type ReactNode,
@@ -19,11 +21,12 @@ import {
   useState,
 } from 'react';
 import { useShell } from '../providers.tsx';
+import { dropOtherStores } from './lifetime.ts';
 import { type LocalDay, localDay } from './local-day.ts';
 import { type Queueing, retryDelay, upload } from './outbox.ts';
 import { pull } from './pull.ts';
 import {
-  dropOtherStores,
+  clearOutbox,
   type OfflineDb,
   type OutboxEntry,
   openStore,
@@ -42,13 +45,18 @@ const SYNC_MS = 60_000;
  */
 const browserOffline = () => (globalThis.navigator as Navigator | undefined)?.onLine === false;
 
-const quiet = (work: Promise<unknown>) => {
-  work.catch(() => undefined);
-};
+const quiet = (work: Promise<unknown>) => void work.catch(() => undefined);
 const PROBE_MS = 10_000;
 const PROBE_MAX_MS = 30_000;
 
-export type OfflineStatus = 'online' | 'offline' | 'syncing' | 'synced' | 'expired' | 'mismatch';
+export type OfflineStatus =
+  | 'online'
+  | 'offline'
+  | 'syncing'
+  | 'synced'
+  | 'expired'
+  | 'mismatch'
+  | 'refused';
 
 export interface OfflineValue {
   /** The store is open for this member (`queue.offline`, a device kept here). */
@@ -75,6 +83,14 @@ export interface OfflineValue {
   refresh: () => Promise<void>;
   /** «متصل» seen: the banner goes. */
   dismissSynced: () => void;
+  /** The code the server refused the outbox with (`refused`), or null. */
+  refusedCode: string | null;
+  /** «إعادة المحاولة»: the refused outbox is sent once more. */
+  retry: () => void;
+  /** «حذفها من الجهاز», confirmed: the refused changes are deleted. */
+  discardRefused: () => Promise<void>;
+  /** The server's results kept on the device changed (a review marked): read again. */
+  resultsVersion: number;
 }
 
 const DISABLED: OfflineValue = {
@@ -93,6 +109,10 @@ const DISABLED: OfflineValue = {
   sync: () => undefined,
   refresh: () => Promise.resolve(),
   dismissSynced: () => undefined,
+  refusedCode: null,
+  retry: () => undefined,
+  discardRefused: () => Promise.resolve(),
+  resultsVersion: 0,
 };
 
 const OfflineContext = createContext<OfflineValue>(DISABLED);
@@ -102,7 +122,7 @@ export const useOffline = () => useContext(OfflineContext);
 export interface OfflineProviderProps {
   /** The store's clinic, branch and member; null when offline work is not offered. */
   storeKey: StoreKey | null;
-  /** The device kept here, and whether the server bound it to this session. */
+  /** The device kept here (null while it is asked again), and whether it is bound. */
   deviceId: string | null;
   deviceBound: boolean;
   onDeviceMismatch: () => void;
@@ -110,10 +130,10 @@ export interface OfflineProviderProps {
 }
 
 export function OfflineProvider(props: OfflineProviderProps) {
-  if (props.storeKey === null || props.deviceId === null) {
+  if (props.storeKey === null) {
     return <OfflineContext value={DISABLED}>{props.children}</OfflineContext>;
   }
-  return <Enabled {...props} storeKey={props.storeKey} deviceId={props.deviceId} />;
+  return <Enabled {...props} storeKey={props.storeKey} />;
 }
 
 /** Asks once for storage the browser keeps under pressure; the answer is shown on the page. */
@@ -135,7 +155,7 @@ function Enabled({
   deviceBound,
   onDeviceMismatch,
   children,
-}: OfflineProviderProps & { storeKey: StoreKey; deviceId: string }) {
+}: OfflineProviderProps & { storeKey: StoreKey }) {
   const { shell } = useShell();
   const name = storeName(storeKey);
   const [db, setDb] = useState<OfflineDb | null>(null);
@@ -146,6 +166,8 @@ function Enabled({
   const [status, setStatus] = useState<OfflineStatus>('online');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [refusedCode, setRefusedCode] = useState<string | null>(null);
+  const [resultsVersion, setResultsVersion] = useState(0);
   // What the timers and writes read without waiting for a render.
   const live = useRef({
     online: true,
@@ -155,6 +177,8 @@ function Enabled({
     attempt: 0,
     /** How many times the link was lost (an answer sent before the last loss is stale). */
     losses: 0,
+    /** The server refused the outbox: not sent again until the person asks. */
+    refused: false,
   });
   const mismatch = useRef(onDeviceMismatch);
   mismatch.current = onDeviceMismatch;
@@ -211,7 +235,7 @@ function Enabled({
   const runSync = useCallback(async (): Promise<void> => {
     // Nothing is pulled or sent before this session's device is bound (security review L2): the
     // store already held stays readable (offline after a restart).
-    if (!db || !deviceBound) return;
+    if (!db || !deviceBound || deviceId === null) return;
     if (live.current.running) {
       live.current.again = true;
       return;
@@ -219,7 +243,7 @@ function Enabled({
     live.current.running = true;
     try {
       let sent = false;
-      if ((await pendingCommands(db, 1)).length > 0) {
+      if (!live.current.refused && (await pendingCommands(db, 1)).length > 0) {
         setStatus('syncing');
         const outcome = await upload(shell.api, db, {
           deviceId,
@@ -238,7 +262,13 @@ function Enabled({
           mismatch.current();
           return;
         }
+        if (outcome.kind === 'refused') {
+          live.current.refused = true;
+          setRefusedCode(outcome.code);
+        }
         sent = outcome.kind === 'done' && outcome.sent > 0;
+        // A chunk may have settled before a later one stopped: «بعد المزامنة» reads again.
+        if (outcome.kind !== 'busy') setResultsVersion((v) => v + 1);
       }
       const losses = live.current.losses;
       const answered = await pull(shell.api, db, keyRef.current.branchId);
@@ -249,6 +279,7 @@ function Enabled({
       await refresh();
       const left = live.current.pending;
       if (pulled === 'expired') setStatus('expired');
+      else if (live.current.refused && left > 0) setStatus('refused');
       else if (pulled === 'noAnswer') setStatus('offline');
       else if (left > 0) setStatus('syncing');
       else if (sent) setStatus('synced');
@@ -334,6 +365,21 @@ function Enabled({
       dismissSynced: () => {
         setStatus((s) => (s === 'synced' ? 'online' : s));
       },
+      refusedCode,
+      retry: () => {
+        live.current.refused = false;
+        setRefusedCode(null);
+        quiet(runSync());
+      },
+      discardRefused: async () => {
+        if (!db) return;
+        await clearOutbox(db);
+        live.current.refused = false;
+        setRefusedCode(null);
+        setStatus('online');
+        await refresh();
+      },
+      resultsVersion,
     };
   }, [
     db,
@@ -347,6 +393,8 @@ function Enabled({
     goOffline,
     runSync,
     refresh,
+    refusedCode,
+    resultsVersion,
   ]);
   return <OfflineContext value={value}>{children}</OfflineContext>;
 }
