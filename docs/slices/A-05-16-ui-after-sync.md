@@ -81,10 +81,11 @@ Done (2026-12-06): both parts at the one checkpoint, the journey `e2e/tests/clin
 - `a05s-ticket.test.ts`: the outbox entry's `view.number` typed as the label `م17` (a string; type check only).
 - `a05s-after-sync.test.tsx`: the router search read as `search['walkIn']` (TS index-signature access; type check only).
 - `a05s-sign-out.test.tsx`: the session put in the store's clinic and branch (`HERE`). The security review (L2) confirmed that the warning must count and send only the session's clinic; the fixture's store sat in another clinic than its session. No assertion changed.
+- `a05s-review-fixes.test.tsx`: the chart's phone taken from the synthetic generator (`NEW_PHONE`) instead of a literal number (`no-real-phones` check). No assertion changed.
 
 ## Evidence
 - `pnpm verify` (fast, affected) at the checkpoint: all green (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test, e2e).
-- `pnpm verify:full` after the review fixes: VERIFY_FULL.
+- `pnpm verify:full` after the review fixes: every step PASS but `instructions` (`e2e/CLAUDE.md` 27 bytes over) and `scripts-test` (a literal phone in `a05s-review-fixes`), both fixed; then `pnpm verify` all green except board journey (2), the known flake under load (backlog A-05-15), which passed on the rerun: e2e 71 passed.
 - API: `offline-created.test.ts` (2), `today-label.test.ts` (1) on Testcontainers PostgreSQL 18.
 - Web (happy-dom): `a05s-ticket` (5), `a05s-print` (3), `a05s-local-screen` (4), `a05s-after-sync` (5), `a05s-sign-out` (5), `a05s-refused` (4), `a05s-mismatch` (1), `a05s-review-fixes` (6); web-shell suite 129 files green.
 - Journey `clinic-web-a05-after-sync.spec.ts` against the built API, a real database and Centrifugo: 4 passed (a walk-in printed «مؤقت» offline on two devices, remap «مؤقت 5 ← 6» listed and reprinted from the server, «تمّت مراجعة الكل» → «لا شيء للمراجعة»; the A4 day list offline; an arrival on an appointment cancelled online → conflict → «مراجع بدون موعد» opens the drawer with the chart; sign-out with a change unsent → «البقاء», then «الخروج وحذفها» → IndexedDB store gone). Axe light and dark through `look()` on `a05-ticket-provisional`, `a05-after-sync-results`, `a05-after-sync-clean`, `a05-sign-out-pending`.

@@ -33,6 +33,7 @@ import {
   OTHER_CLINIC,
   snapshot,
 } from './a05o-support.ts';
+import { NEW_PHONE } from './a05w-support.ts';
 import { click, field, flush, renderShell, type } from './render.tsx';
 import { json, SESSION } from './support.ts';
 
@@ -164,7 +165,7 @@ describe('(L3) a result kept on the device', () => {
         givenName: 'سامي',
         fatherName: null,
         familyName: 'العلي',
-        contactPhone: '+963933000111',
+        contactPhone: NEW_PHONE,
         sex: 'male',
         age: { value: 41, unit: 'years' },
         acknowledgedCandidateIds: [],
@@ -185,7 +186,7 @@ describe('(L3) a result kept on the device', () => {
       fatherName: null,
       familyName: 'العلي',
     });
-    expect(JSON.stringify(kept)).not.toContain('+963933000111');
+    expect(JSON.stringify(kept)).not.toContain(NEW_PHONE);
   });
 });
 
