@@ -5425,6 +5425,10 @@
   "@commonNavMyHours": {
     "description": "common.navMyHours"
   },
+  "commonNavMyQueue": "دوري",
+  "@commonNavMyQueue": {
+    "description": "common.navMyQueue"
+  },
   "commonNavNeedsMoving": "تحتاج نقلاً",
   "@commonNavNeedsMoving": {
     "description": "common.navNeedsMoving"
@@ -8525,6 +8529,293 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "myQueueBack": "أعِده للانتظار",
+  "@myQueueBack": {
+    "description": "myQueue.back"
+  },
+  "myQueueDelay": "تأخير",
+  "@myQueueDelay": {
+    "description": "myQueue.delay"
+  },
+  "myQueueDelayBody": "يظهر على الشاشة وصفحة الدور، ويزيد الوقت المتوقع لكل من ينتظر.",
+  "@myQueueDelayBody": {
+    "description": "myQueue.delayBody"
+  },
+  "myQueueDescription": "دورك اليوم: من في الغرفة ومن التالي.",
+  "@myQueueDescription": {
+    "description": "myQueue.description"
+  },
+  "myQueueEmptyBody": "لا أحد ينتظر الآن.",
+  "@myQueueEmptyBody": {
+    "description": "myQueue.emptyBody"
+  },
+  "myQueueEmptyNotArrived": "{count, plural, zero {لا مواعيد أخرى اليوم.} one {موعد واحد لم يحضر صاحبه بعد؛ في {time}.} two {موعدان لم يحضر صاحباهما بعد؛ أقربهما {time}.} few {{count} مواعيد لم يحضر أصحابها بعد؛ أقربها {time}.} many {{count} موعدًا لم يحضر أصحابها بعد؛ أقربها {time}.} other {{count} موعد لم يحضر أصحابها بعد؛ أقربها {time}.}}",
+  "@myQueueEmptyNotArrived": {
+    "description": "myQueue.emptyNotArrived",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueEndedBody": "انتهى {done} · لم يحضر {noShow} (من لم يحضر بعد يُحسب غائبًا تلقائيًا {time}).",
+  "@myQueueEndedBody": {
+    "description": "myQueue.endedBody",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "noShow": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueEndedNext": "فترتك التالية اليوم {time}.",
+  "@myQueueEndedNext": {
+    "description": "myQueue.endedNext",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueEndedTitle": "انتهت فترتك {shift}",
+  "@myQueueEndedTitle": {
+    "description": "myQueue.endedTitle",
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueExpected": "الوقت المتوقع",
+  "@myQueueExpected": {
+    "description": "myQueue.expected"
+  },
+  "myQueueFinish": "إنهاء الحالي",
+  "@myQueueFinish": {
+    "description": "myQueue.finish"
+  },
+  "myQueueInRoom": "في الغرفة",
+  "@myQueueInRoom": {
+    "description": "myQueue.inRoom"
+  },
+  "myQueueLoadFailed": "تعذّر تحميل دورك",
+  "@myQueueLoadFailed": {
+    "description": "myQueue.loadFailed"
+  },
+  "myQueueLoadFailedBody": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@myQueueLoadFailedBody": {
+    "description": "myQueue.loadFailedBody"
+  },
+  "myQueueLoading": "جارٍ تحميل دورك",
+  "@myQueueLoading": {
+    "description": "myQueue.loading"
+  },
+  "myQueueMarkEmergency": "طارئ",
+  "@myQueueMarkEmergency": {
+    "description": "myQueue.markEmergency"
+  },
+  "myQueueMarkEmergencyFor": "طارئ: {reason}",
+  "@myQueueMarkEmergencyFor": {
+    "description": "myQueue.markEmergencyFor",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueMarkLate": "وصل متأخرًا",
+  "@myQueueMarkLate": {
+    "description": "myQueue.markLate"
+  },
+  "myQueueMarkOver": "فوق السعة",
+  "@myQueueMarkOver": {
+    "description": "myQueue.markOver"
+  },
+  "myQueueMarkWalkIn": "بدون موعد",
+  "@myQueueMarkWalkIn": {
+    "description": "myQueue.markWalkIn"
+  },
+  "myQueueNext": "التالي: {number}",
+  "@myQueueNext": {
+    "description": "myQueue.next",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueNextLabel": "التالون",
+  "@myQueueNextLabel": {
+    "description": "myQueue.nextLabel"
+  },
+  "myQueueNextNone": "لا أحد ينتظر",
+  "@myQueueNextNone": {
+    "description": "myQueue.nextNone"
+  },
+  "myQueueNextPlain": "التالي",
+  "@myQueueNextPlain": {
+    "description": "myQueue.nextPlain"
+  },
+  "myQueueNextTitle": "التالون · {count}",
+  "@myQueueNextTitle": {
+    "description": "myQueue.nextTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueNoShiftNext": "{count, plural, zero {فترتك التالية اليوم {start}–{end} · لا مواعيد محجوزة بعد.} one {فترتك التالية اليوم {start}–{end} · موعد محجوز واحد.} two {فترتك التالية اليوم {start}–{end} · موعدان محجوزان.} few {فترتك التالية اليوم {start}–{end} · {count} مواعيد محجوزة.} many {فترتك التالية اليوم {start}–{end} · {count} موعدًا محجوزًا.} other {فترتك التالية اليوم {start}–{end} · {count} موعد محجوز.}}",
+  "@myQueueNoShiftNext": {
+    "description": "myQueue.noShiftNext",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "end": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueNoShiftTitle": "لا فترة لك الآن",
+  "@myQueueNoShiftTitle": {
+    "description": "myQueue.noShiftTitle"
+  },
+  "myQueueNoShiftToday": "لا فترة لك اليوم",
+  "@myQueueNoShiftToday": {
+    "description": "myQueue.noShiftToday"
+  },
+  "myQueueNoShiftTodayBody": "لا فترات عمل لك في هذا الفرع اليوم.",
+  "@myQueueNoShiftTodayBody": {
+    "description": "myQueue.noShiftTodayBody"
+  },
+  "myQueueOfflineBody": "«التالي» يحتاج اتصالًا من هذا الجهاز. ما زال الاستقبال قادرًا على النداء من «الدور اليوم». نعيد المحاولة وحدنا.",
+  "@myQueueOfflineBody": {
+    "description": "myQueue.offlineBody"
+  },
+  "myQueueOfflineTitle": "انقطع الاتصال",
+  "@myQueueOfflineTitle": {
+    "description": "myQueue.offlineTitle"
+  },
+  "myQueueOpenChart": "فتح الملف",
+  "@myQueueOpenChart": {
+    "description": "myQueue.openChart"
+  },
+  "myQueuePatientSub": "{count, plural, zero {أقل من سنة · {type}} one {سنة واحدة · {type}} two {سنتان · {type}} few {{count} سنوات · {type}} many {{count} سنة · {type}} other {{count} سنة · {type}}}",
+  "@myQueuePatientSub": {
+    "description": "myQueue.patientSub",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueQuickBack": "رجوع",
+  "@myQueueQuickBack": {
+    "description": "myQueue.quickBack"
+  },
+  "myQueueQuickBody": "دخل {name} قبل أقل من دقيقة. إن كان الضغط مقصودًا، يُنهي «التالي» زيارته وينادي الرقم {number}.",
+  "@myQueueQuickBody": {
+    "description": "myQueue.quickBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueQuickBodyFinish": "دخل {name} قبل أقل من دقيقة. إن كان الضغط مقصودًا، يُنهي «التالي» زيارته.",
+  "@myQueueQuickBodyFinish": {
+    "description": "myQueue.quickBodyFinish",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueQuickTitle": "إنهاء زيارة الرقم {number} بعد {seconds} ثانية؟",
+  "@myQueueQuickTitle": {
+    "description": "myQueue.quickTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueRecall": "إعادة نداء",
+  "@myQueueRecall": {
+    "description": "myQueue.recall"
+  },
+  "myQueueRoomEmpty": "لا أحد في الغرفة. «التالي» يُدخل أول المنتظرين.",
+  "@myQueueRoomEmpty": {
+    "description": "myQueue.roomEmpty"
+  },
+  "myQueueSince": "منذ {time} ({minutes} د)",
+  "@myQueueSince": {
+    "description": "myQueue.since",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueSub": "اليوم {shift} · {room} · الآن {now}",
+  "@myQueueSub": {
+    "description": "myQueue.sub",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueSubNoRoom": "اليوم {shift} · الآن {now}",
+  "@myQueueSubNoRoom": {
+    "description": "myQueue.subNoRoom",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueTitle": "دوري",
+  "@myQueueTitle": {
+    "description": "myQueue.title"
+  },
+  "myQueueToAppointments": "المواعيد",
+  "@myQueueToAppointments": {
+    "description": "myQueue.toAppointments"
   },
   "patientsAck": "تحققت: المريض ليس أيًّا من هذه الملفات",
   "@patientsAck": {
@@ -12009,6 +12300,654 @@
   "@queueWalkInTypesNone": {
     "description": "queue.walkInTypesNone"
   },
+  "queueSetupActions": "إجراءات {name}",
+  "@queueSetupActions": {
+    "description": "queueSetup.actions",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupAdd": "إضافة شاشة",
+  "@queueSetupAdd": {
+    "description": "queueSetup.add"
+  },
+  "queueSetupAddTitle": "إضافة شاشة",
+  "@queueSetupAddTitle": {
+    "description": "queueSetup.addTitle"
+  },
+  "queueSetupBack": "رجوع",
+  "@queueSetupBack": {
+    "description": "queueSetup.back"
+  },
+  "queueSetupBranchSaved": "حُفظت إعدادات التذكرة",
+  "@queueSetupBranchSaved": {
+    "description": "queueSetup.branchSaved"
+  },
+  "queueSetupBranchTitle": "التذكرة والشاشة في هذا الفرع",
+  "@queueSetupBranchTitle": {
+    "description": "queueSetup.branchTitle"
+  },
+  "queueSetupCancel": "إلغاء",
+  "@queueSetupCancel": {
+    "description": "queueSetup.cancel"
+  },
+  "queueSetupChoose": "ما تعرضه…",
+  "@queueSetupChoose": {
+    "description": "queueSetup.choose"
+  },
+  "queueSetupCodeBody": "اكتب الرمز الظاهر على شاشة التلفاز. صالح عشر دقائق من ظهوره، ولخمس محاولات.",
+  "@queueSetupCodeBody": {
+    "description": "queueSetup.codeBody"
+  },
+  "queueSetupCodeExpiredBody": "مرّت عشر دقائق على ظهوره. على التلفاز اطلب رمزًا جديدًا واكتبه هنا.",
+  "@queueSetupCodeExpiredBody": {
+    "description": "queueSetup.codeExpiredBody"
+  },
+  "queueSetupCodeExpiredTitle": "انتهت صلاحية الرمز",
+  "@queueSetupCodeExpiredTitle": {
+    "description": "queueSetup.codeExpiredTitle"
+  },
+  "queueSetupCodeLabel": "رمز الشاشة",
+  "@queueSetupCodeLabel": {
+    "description": "queueSetup.codeLabel"
+  },
+  "queueSetupCodeLockedBody": "للأمان لا يُقبل بعد الآن. اطلب رمزًا جديدًا من التلفاز.",
+  "@queueSetupCodeLockedBody": {
+    "description": "queueSetup.codeLockedBody"
+  },
+  "queueSetupCodeLockedTitle": "أُغلق هذا الرمز بعد {attempts} محاولات",
+  "@queueSetupCodeLockedTitle": {
+    "description": "queueSetup.codeLockedTitle",
+    "placeholders": {
+      "attempts": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupCodeWrong": "الرمز غير صحيح.",
+  "@queueSetupCodeWrong": {
+    "description": "queueSetup.codeWrong"
+  },
+  "queueSetupCodeWrongLeft": "{count, plural, zero {الرمز غير صحيح. لم تبقَ محاولات.} one {الرمز غير صحيح. بقيت محاولة واحدة.} two {الرمز غير صحيح. بقيت محاولتان.} few {الرمز غير صحيح. بقيت {count} محاولات.} many {الرمز غير صحيح. بقيت {count} محاولة.} other {الرمز غير صحيح. بقيت {count} محاولة.}}",
+  "@queueSetupCodeWrongLeft": {
+    "description": "queueSetup.codeWrongLeft",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "queueSetupDevice": "الجهاز",
+  "@queueSetupDevice": {
+    "description": "queueSetup.device"
+  },
+  "queueSetupDeviceAndroidTv": "علبة Android TV",
+  "@queueSetupDeviceAndroidTv": {
+    "description": "queueSetup.deviceAndroidTv"
+  },
+  "queueSetupDeviceBrowser": "متصفح",
+  "@queueSetupDeviceBrowser": {
+    "description": "queueSetup.deviceBrowser"
+  },
+  "queueSetupDeviceFullyKiosk": "متصفح Fully Kiosk",
+  "@queueSetupDeviceFullyKiosk": {
+    "description": "queueSetup.deviceFullyKiosk"
+  },
+  "queueSetupDeviceOther": "جهاز آخر",
+  "@queueSetupDeviceOther": {
+    "description": "queueSetup.deviceOther"
+  },
+  "queueSetupDeviceValue": "{device} · رُبطت {date}",
+  "@queueSetupDeviceValue": {
+    "description": "queueSetup.deviceValue",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupDoctors": "الأطباء",
+  "@queueSetupDoctors": {
+    "description": "queueSetup.doctors"
+  },
+  "queueSetupDoctorsBody": "أين يدخل المراجع بدون موعد، وغرفة الطبيب حين لا تحدّدها المواعيد.",
+  "@queueSetupDoctorsBody": {
+    "description": "queueSetup.doctorsBody"
+  },
+  "queueSetupDoctorsTitle": "لكل طبيب في هذا الفرع",
+  "@queueSetupDoctorsTitle": {
+    "description": "queueSetup.doctorsTitle"
+  },
+  "queueSetupDone": "تم",
+  "@queueSetupDone": {
+    "description": "queueSetup.done"
+  },
+  "queueSetupEditTitle": "الشاشة «{name}»",
+  "@queueSetupEditTitle": {
+    "description": "queueSetup.editTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupExample": "مثال:",
+  "@queueSetupExample": {
+    "description": "queueSetup.example"
+  },
+  "queueSetupExampleAria": "مثال الترتيب: مراجع بدون موعد بعد كل {n} محجوزين",
+  "@queueSetupExampleAria": {
+    "description": "queueSetup.exampleAria",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupExampleArrival": "حسب الوصول: الجميع بترتيب وصولهم، محجوزين وبدون موعد",
+  "@queueSetupExampleArrival": {
+    "description": "queueSetup.exampleArrival"
+  },
+  "queueSetupExampleBooked": "محجوز",
+  "@queueSetupExampleBooked": {
+    "description": "queueSetup.exampleBooked"
+  },
+  "queueSetupExampleWalkIn": "بدون موعد",
+  "@queueSetupExampleWalkIn": {
+    "description": "queueSetup.exampleWalkIn"
+  },
+  "queueSetupItemsHint": "حتى {page} أعمدة على الشاشة؛ أكثر من ذلك تتناوب كل عشر ثوانٍ. {max} على الأكثر.",
+  "@queueSetupItemsHint": {
+    "description": "queueSetup.itemsHint",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupItemsNeeded": "اختر ما تعرضه الشاشة",
+  "@queueSetupItemsNeeded": {
+    "description": "queueSetup.itemsNeeded"
+  },
+  "queueSetupItemsTooMany": "{max} على الأكثر",
+  "@queueSetupItemsTooMany": {
+    "description": "queueSetup.itemsTooMany",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupKioskNote": "الطباعة الصامتة: شغّل Chrome على جهاز الاستقبال بخيار الطباعة دون نافذة، واجعل مقاس الورق في تعريف الطابعة مطابقًا للّفة. الخطوات في «دليل إعداد الطابعة».",
+  "@queueSetupKioskNote": {
+    "description": "queueSetup.kioskNote"
+  },
+  "queueSetupLabelDoctor": "اسم الطبيب والغرفة",
+  "@queueSetupLabelDoctor": {
+    "description": "queueSetup.labelDoctor"
+  },
+  "queueSetupLabelDoctorHint": "«{example}»",
+  "@queueSetupLabelDoctorHint": {
+    "description": "queueSetup.labelDoctorHint",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupLabelLabel": "ما يُكتب على التذكرة والشاشة",
+  "@queueSetupLabelLabel": {
+    "description": "queueSetup.labelLabel"
+  },
+  "queueSetupLabelRoom": "تسمية الغرفة فقط",
+  "@queueSetupLabelRoom": {
+    "description": "queueSetup.labelRoom"
+  },
+  "queueSetupLabelRoomHint": "«{example}»: أكثر خصوصية، لا يكشف تخصّص الطبيب لمن في الصالة",
+  "@queueSetupLabelRoomHint": {
+    "description": "queueSetup.labelRoomHint",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupLastCall": "آخر نداء",
+  "@queueSetupLastCall": {
+    "description": "queueSetup.lastCall"
+  },
+  "queueSetupLastCallValue": "{number} ← {label} · {time}",
+  "@queueSetupLastCallValue": {
+    "description": "queueSetup.lastCallValue",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupLastSeen": "آخر ظهور",
+  "@queueSetupLastSeen": {
+    "description": "queueSetup.lastSeen"
+  },
+  "queueSetupLater": "لاحقًا",
+  "@queueSetupLater": {
+    "description": "queueSetup.later"
+  },
+  "queueSetupLoadFailed": "تعذّر تحميل الإعدادات",
+  "@queueSetupLoadFailed": {
+    "description": "queueSetup.loadFailed"
+  },
+  "queueSetupLoadFailedBody": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@queueSetupLoadFailedBody": {
+    "description": "queueSetup.loadFailedBody"
+  },
+  "queueSetupLoading": "جارٍ تحميل الإعدادات",
+  "@queueSetupLoading": {
+    "description": "queueSetup.loading"
+  },
+  "queueSetupModeBoth": "بالوقت وبالدور",
+  "@queueSetupModeBoth": {
+    "description": "queueSetup.modeBoth"
+  },
+  "queueSetupModeNone": "لا فترات عمل بعد",
+  "@queueSetupModeNone": {
+    "description": "queueSetup.modeNone"
+  },
+  "queueSetupModeQueue": "بالدور",
+  "@queueSetupModeQueue": {
+    "description": "queueSetup.modeQueue"
+  },
+  "queueSetupModeSlot": "بالوقت",
+  "@queueSetupModeSlot": {
+    "description": "queueSetup.modeSlot"
+  },
+  "queueSetupNLabel": "كل",
+  "@queueSetupNLabel": {
+    "description": "queueSetup.nLabel"
+  },
+  "queueSetupNUnit": "محجوزين",
+  "@queueSetupNUnit": {
+    "description": "queueSetup.nUnit"
+  },
+  "queueSetupNameNeeded": "اكتب اسم الشاشة",
+  "@queueSetupNameNeeded": {
+    "description": "queueSetup.nameNeeded"
+  },
+  "queueSetupNameTaken": "اسم مستخدم لشاشة أخرى في هذا الفرع",
+  "@queueSetupNameTaken": {
+    "description": "queueSetup.nameTaken"
+  },
+  "queueSetupNeverSeen": "لم تظهر بعد",
+  "@queueSetupNeverSeen": {
+    "description": "queueSetup.neverSeen"
+  },
+  "queueSetupNoAnswer": "لم يصل الطلب؛ تحقّق من الاتصال وأعد المحاولة",
+  "@queueSetupNoAnswer": {
+    "description": "queueSetup.noAnswer"
+  },
+  "queueSetupNoDoctorMatch": "لا طبيب بهذا الاسم",
+  "@queueSetupNoDoctorMatch": {
+    "description": "queueSetup.noDoctorMatch"
+  },
+  "queueSetupNoDoctors": "لا أطباء في هذا الفرع بعد",
+  "@queueSetupNoDoctors": {
+    "description": "queueSetup.noDoctors"
+  },
+  "queueSetupNoDoctorsBody": "أضف طبيبًا من «الفريق» واربطه بالفرع، ثم اضبط أوقات عمله.",
+  "@queueSetupNoDoctorsBody": {
+    "description": "queueSetup.noDoctorsBody"
+  },
+  "queueSetupNoRoom": "بلا غرفة",
+  "@queueSetupNoRoom": {
+    "description": "queueSetup.noRoom"
+  },
+  "queueSetupNoRoomMatch": "لا غرفة بهذا الاسم",
+  "@queueSetupNoRoomMatch": {
+    "description": "queueSetup.noRoomMatch"
+  },
+  "queueSetupNone": "لا شاشات مربوطة بعد",
+  "@queueSetupNone": {
+    "description": "queueSetup.none"
+  },
+  "queueSetupNoneBody": "افتح صفحة الربط على جهاز التلفاز فيظهر عليه رمز من ستة أرقام، ثم اضغط «إضافة شاشة» هنا واكتبه.",
+  "@queueSetupNoneBody": {
+    "description": "queueSetup.noneBody"
+  },
+  "queueSetupNotPaired": "لم تُربط بعد",
+  "@queueSetupNotPaired": {
+    "description": "queueSetup.notPaired"
+  },
+  "queueSetupPair": "ربط الشاشة",
+  "@queueSetupPair": {
+    "description": "queueSetup.pair"
+  },
+  "queueSetupPairNow": "ربط بالرمز",
+  "@queueSetupPairNow": {
+    "description": "queueSetup.pairNow"
+  },
+  "queueSetupPairedBody": "تعرض أرقامها خلال ثوانٍ، وحالتها تظهر في «الدور اليوم».",
+  "@queueSetupPairedBody": {
+    "description": "queueSetup.pairedBody"
+  },
+  "queueSetupPairedTitle": "رُبطت «{name}»",
+  "@queueSetupPairedTitle": {
+    "description": "queueSetup.pairedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupPendingArrival": "«حسب الوصول» يسري من دوره التالي ({date})",
+  "@queueSetupPendingArrival": {
+    "description": "queueSetup.pendingArrival",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupPendingEveryN": "«بعد كل {n} محجوزين» يسري من دوره التالي ({date})",
+  "@queueSetupPendingEveryN": {
+    "description": "queueSetup.pendingEveryN",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupRefused": "تعذّر تنفيذ هذا الآن",
+  "@queueSetupRefused": {
+    "description": "queueSetup.refused"
+  },
+  "queueSetupRename": "إعادة التسمية",
+  "@queueSetupRename": {
+    "description": "queueSetup.rename"
+  },
+  "queueSetupRetry": "إعادة المحاولة",
+  "@queueSetupRetry": {
+    "description": "queueSetup.retry"
+  },
+  "queueSetupRevoke": "إلغاء الربط",
+  "@queueSetupRevoke": {
+    "description": "queueSetup.revoke"
+  },
+  "queueSetupRevokeBody": "تتوقف الشاشة عن عرض الأرقام فورًا وتعود إلى رمز الربط. لإعادتها تُربط من جديد برمز جديد.",
+  "@queueSetupRevokeBody": {
+    "description": "queueSetup.revokeBody"
+  },
+  "queueSetupRevokeTitle": "إلغاء ربط «{name}»؟",
+  "@queueSetupRevokeTitle": {
+    "description": "queueSetup.revokeTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupRevoked": "أُلغي ربط «{name}». عادت الشاشة إلى رمز الربط، ولم يعد رمزها القديم يقرأ شيئًا.",
+  "@queueSetupRevoked": {
+    "description": "queueSetup.revoked",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupRoomHint": "إن لم يحدّد الموعد غرفة",
+  "@queueSetupRoomHint": {
+    "description": "queueSetup.roomHint"
+  },
+  "queueSetupRoomLabel": "الغرفة الافتراضية",
+  "@queueSetupRoomLabel": {
+    "description": "queueSetup.roomLabel"
+  },
+  "queueSetupRooms": "الغرف",
+  "@queueSetupRooms": {
+    "description": "queueSetup.rooms"
+  },
+  "queueSetupRuleAria": "قاعدة المراجع بدون موعد عند {name}",
+  "@queueSetupRuleAria": {
+    "description": "queueSetup.ruleAria",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupRuleArrival": "حسب الوصول",
+  "@queueSetupRuleArrival": {
+    "description": "queueSetup.ruleArrival"
+  },
+  "queueSetupRuleEveryN": "بعد كل N محجوزين",
+  "@queueSetupRuleEveryN": {
+    "description": "queueSetup.ruleEveryN"
+  },
+  "queueSetupSampleDoctor": "الطبيب",
+  "@queueSetupSampleDoctor": {
+    "description": "queueSetup.sampleDoctor"
+  },
+  "queueSetupSampleLabel": "تذكرة تجريبية",
+  "@queueSetupSampleLabel": {
+    "description": "queueSetup.sampleLabel"
+  },
+  "queueSetupSave": "حفظ",
+  "@queueSetupSave": {
+    "description": "queueSetup.save"
+  },
+  "queueSetupSaved": "حُفظ: {doctor}. ما تغيّر في القاعدة يسري من دوره التالي ({date})، ودور اليوم يبقى بترتيبه؛ الغرفة من الآن.",
+  "@queueSetupSaved": {
+    "description": "queueSetup.saved",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupScreenName": "اسم الشاشة",
+  "@queueSetupScreenName": {
+    "description": "queueSetup.screenName"
+  },
+  "queueSetupScreenStale": "تغيّرت هذه الشاشة قبل لحظة؛ هذه هي الآن",
+  "@queueSetupScreenStale": {
+    "description": "queueSetup.screenStale"
+  },
+  "queueSetupScreensFailed": "تعذّر تحميل الشاشات",
+  "@queueSetupScreensFailed": {
+    "description": "queueSetup.screensFailed"
+  },
+  "queueSetupScreensLine": "شاشات الانتظار في {branch} · أرقام وتسميات غرف فقط، بلا أسماء",
+  "@queueSetupScreensLine": {
+    "description": "queueSetup.screensLine",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupScreensTitle": "الشاشات",
+  "@queueSetupScreensTitle": {
+    "description": "queueSetup.screensTitle"
+  },
+  "queueSetupSeenRetrying": "{time} · تحاول وحدها كل {seconds} ث",
+  "@queueSetupSeenRetrying": {
+    "description": "queueSetup.seenRetrying",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupSettingsLine": "{branch} · القاعدة تسري من الدور التالي",
+  "@queueSetupSettingsLine": {
+    "description": "queueSetup.settingsLine",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupSettingsTitle": "إعدادات الدور",
+  "@queueSetupSettingsTitle": {
+    "description": "queueSetup.settingsTitle"
+  },
+  "queueSetupShowBy": "تعرض",
+  "@queueSetupShowBy": {
+    "description": "queueSetup.showBy"
+  },
+  "queueSetupShowDoctors": "أطباء",
+  "@queueSetupShowDoctors": {
+    "description": "queueSetup.showDoctors"
+  },
+  "queueSetupShowRooms": "غرف",
+  "@queueSetupShowRooms": {
+    "description": "queueSetup.showRooms"
+  },
+  "queueSetupShows": "تعرض",
+  "@queueSetupShows": {
+    "description": "queueSetup.shows"
+  },
+  "queueSetupShowsRooms": "{names} (تسمية الغرفة)",
+  "@queueSetupShowsRooms": {
+    "description": "queueSetup.showsRooms",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupStale": "غيّر أحدٌ الإعدادات قبل لحظة؛ هذه هي الآن",
+  "@queueSetupStale": {
+    "description": "queueSetup.stale"
+  },
+  "queueSetupStatusOffline": "غير متصلة",
+  "@queueSetupStatusOffline": {
+    "description": "queueSetup.statusOffline"
+  },
+  "queueSetupStatusOnline": "متصلة",
+  "@queueSetupStatusOnline": {
+    "description": "queueSetup.statusOnline"
+  },
+  "queueSetupStatusPolling": "تحديث كل {seconds} ث",
+  "@queueSetupStatusPolling": {
+    "description": "queueSetup.statusPolling",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupStatusUnpaired": "بانتظار الربط",
+  "@queueSetupStatusUnpaired": {
+    "description": "queueSetup.statusUnpaired"
+  },
+  "queueSetupStepCode": "رمز الشاشة",
+  "@queueSetupStepCode": {
+    "description": "queueSetup.stepCode"
+  },
+  "queueSetupStepDone": "تم",
+  "@queueSetupStepDone": {
+    "description": "queueSetup.stepDone"
+  },
+  "queueSetupStepName": "الاسم وما تعرضه",
+  "@queueSetupStepName": {
+    "description": "queueSetup.stepName"
+  },
+  "queueSetupStepOf": "{number} {label}",
+  "@queueSetupStepOf": {
+    "description": "queueSetup.stepOf",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupTest": "اختبار الشاشة",
+  "@queueSetupTest": {
+    "description": "queueSetup.test"
+  },
+  "queueSetupTestOffline": "{name} غير متصلة الآن",
+  "@queueSetupTestOffline": {
+    "description": "queueSetup.testOffline",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupTestSent": "تظهر «اختبار» على {name} لثلاث ثوانٍ",
+  "@queueSetupTestSent": {
+    "description": "queueSetup.testSent",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupTestTicket": "طباعة تذكرة تجريبية",
+  "@queueSetupTestTicket": {
+    "description": "queueSetup.testTicket"
+  },
+  "queueSetupTier1Note": "شاشة على جهاز الاستقبال نفسه (كابل HDMI) لا تحتاج ربطًا: «شاشة الانتظار» في «الدور اليوم» تفتحها نافذةً ثانية، وتعمل دون اتصال. الربط هنا لجهاز مستقل (علبة Android TV أو تلفاز بمتصفح Fully Kiosk).",
+  "@queueSetupTier1Note": {
+    "description": "queueSetup.tier1Note"
+  },
+  "queueSetupToCode": "التالي: الرمز",
+  "@queueSetupToCode": {
+    "description": "queueSetup.toCode"
+  },
+  "queueSetupToTeam": "الفريق",
+  "@queueSetupToTeam": {
+    "description": "queueSetup.toTeam"
+  },
+  "queueSetupWidth": "{width} مم",
+  "@queueSetupWidth": {
+    "description": "queueSetup.width",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupWidthCommon": "{width} مم (الأشيع)",
+  "@queueSetupWidthCommon": {
+    "description": "queueSetup.widthCommon",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupWidthLabel": "عرض لفّة الطابعة",
+  "@queueSetupWidthLabel": {
+    "description": "queueSetup.widthLabel"
+  },
   "schedulingAddAction": "إضافة",
   "@schedulingAddAction": {
     "description": "scheduling.addAction"
@@ -13289,6 +14228,10 @@
       }
     }
   },
+  "schedulingQueueTitle": "إعدادات الدور",
+  "@schedulingQueueTitle": {
+    "description": "scheduling.queueTitle"
+  },
   "schedulingRangeError": "التاريخ أو الوقت خارج المدى: النهاية بعد البداية، ويوم واحد للساعات.",
   "@schedulingRangeError": {
     "description": "scheduling.rangeError"
@@ -13748,6 +14691,10 @@
         "type": "String"
       }
     }
+  },
+  "schedulingScreensTitle": "الشاشات",
+  "@schedulingScreensTitle": {
+    "description": "scheduling.screensTitle"
   },
   "schedulingSectionColour": "اللون",
   "@schedulingSectionColour": {

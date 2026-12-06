@@ -15,11 +15,14 @@ import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { type SchedulingAccess, schedulingAccess } from './data.ts';
 import { useSchedulingText } from './text.ts';
 
-export type SchedulingTab = 'hours' | 'exceptions' | 'types' | 'rooms';
+export type SchedulingTab = 'hours' | 'exceptions' | 'types' | 'rooms' | 'queue' | 'screens';
 
 /** Types and rooms (part 2): `scheduling.setup.manage`, the clinic's setup, not per branch. */
 const SETUP_TABS: readonly SchedulingTab[] = ['types', 'rooms'];
 const isSetup = (tab: SchedulingTab) => SETUP_TABS.includes(tab);
+/** «إعدادات الدور» and «الشاشات» (A-05-15): `queue.setup.manage`, per branch. */
+const QUEUE_TABS: readonly SchedulingTab[] = ['queue', 'screens'];
+const isQueue = (tab: SchedulingTab) => QUEUE_TABS.includes(tab);
 
 export interface SchedulingPlace {
   session: SessionView;
@@ -37,6 +40,8 @@ const PATHS = {
     exceptions: '/settings/scheduling/exceptions',
     types: '/settings/scheduling/types',
     rooms: '/settings/scheduling/rooms',
+    queue: '/settings/queue',
+    screens: '/settings/screens',
   },
   own: { hours: '/account/hours', exceptions: '/account/leave' },
 } as const;
@@ -44,6 +49,15 @@ const PATHS = {
 /** Where a member who may not see `tab` goes instead: a page they may see, else home. */
 function elsewhere(tab: SchedulingTab, own: boolean, access: SchedulingAccess): string {
   if (own) return access.manage ? PATHS.manage[tab === 'exceptions' ? 'exceptions' : 'hours'] : '/';
+  if (isQueue(tab)) {
+    return access.manage
+      ? PATHS.manage.hours
+      : access.setup
+        ? PATHS.manage.types
+        : access.ownOnly
+          ? PATHS.own.hours
+          : '/';
+  }
   if (isSetup(tab)) {
     return access.manage ? PATHS.manage.hours : access.ownOnly ? PATHS.own.hours : '/';
   }
@@ -61,9 +75,11 @@ interface Props {
   title: (place: SchedulingPlace) => string;
   subtitle: (place: SchedulingPlace) => ReactNode;
   children: (place: SchedulingPlace) => ReactNode;
+  /** Beside the title («إضافة شاشة», A-05-15). */
+  actions?: (place: SchedulingPlace) => ReactNode;
 }
 
-export function SchedulingFrame({ tab, own, title, subtitle, children }: Props) {
+export function SchedulingFrame({ tab, own, title, subtitle, children, actions }: Props) {
   const text = useSchedulingText();
   const navigate = useNavigate();
   const session = useSignedIn();
@@ -74,7 +90,13 @@ export function SchedulingFrame({ tab, own, title, subtitle, children }: Props) 
   const access = schedulingAccess(session);
   // The manager's hours and exceptions for `schedules.manage`, types and rooms for
   // `scheduling.setup.manage`; the own pages for `schedules.manage_own` only.
-  const allowed = own ? access.ownOnly : isSetup(tab) ? access.setup : access.manage;
+  const allowed = own
+    ? access.ownOnly
+    : isQueue(tab)
+      ? access.queueSetup
+      : isSetup(tab)
+        ? access.setup
+        : access.manage;
   if (!allowed) return <Navigate to={elsewhere(tab, own, access)} replace />;
   const branches = clinic?.branches ?? [];
   const branchId =
@@ -104,6 +126,12 @@ export function SchedulingFrame({ tab, own, title, subtitle, children }: Props) 
               { value: 'rooms' as const, label: text('roomsTitle') },
             ]
           : []),
+        ...(access.queueSetup
+          ? [
+              { value: 'queue' as const, label: text('queueTitle') },
+              { value: 'screens' as const, label: text('screensTitle') },
+            ]
+          : []),
       ];
   return (
     <AppFrame current={own ? 'myHours' : 'scheduling'} title="" description="">
@@ -118,6 +146,7 @@ export function SchedulingFrame({ tab, own, title, subtitle, children }: Props) 
           <p className="m-0 text-data leading-body text-text-muted">{subtitle(place)}</p>
         </div>
         {access.readOnly && <ReadOnlyNote />}
+        {actions?.(place)}
         {pick && (
           <Select
             className="w-(--shifa-width-60)"

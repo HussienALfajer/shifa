@@ -8,10 +8,14 @@ import type { CommonKey, Namespace } from '../generated/keys.ts';
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
+// A-05-15: «دوري», the doctor's own queue.
+import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
 import patients from './locales/ar/patients.json' with { type: 'json' };
 // A-05-11: the queue screens' words.
 import queue from './locales/ar/queue.json' with { type: 'json' };
+// A-05-15: «إعدادات الدور» and «الشاشات».
+import queueSetup from './locales/ar/queueSetup.json' with { type: 'json' };
 // A-04-08: the scheduling settings' words.
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
@@ -23,7 +27,17 @@ export type { i18n as I18n } from 'i18next';
 export const FORMAT_LOCALE = 'ar-SY-u-nu-latn';
 
 const RESOURCES = {
-  ar: { appointments, common, errors, patients, queue, scheduling, waitingRoom },
+  ar: {
+    appointments,
+    common,
+    errors,
+    myQueue,
+    patients,
+    queue,
+    queueSetup,
+    scheduling,
+    waitingRoom,
+  },
 } satisfies Record<string, Record<Namespace, object>>;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */
@@ -67,7 +81,17 @@ export function createI18n(): i18n {
     lng: 'ar',
     fallbackLng: 'ar',
     supportedLngs: ['ar'],
-    ns: ['appointments', 'common', 'errors', 'patients', 'queue', 'scheduling', 'waitingRoom'],
+    ns: [
+      'appointments',
+      'common',
+      'errors',
+      'myQueue',
+      'patients',
+      'queue',
+      'queueSetup',
+      'scheduling',
+      'waitingRoom',
+    ],
     defaultNS: 'common',
     resources: RESOURCES,
     initAsync: false,

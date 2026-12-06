@@ -5,9 +5,11 @@ export type {
   CommonKey,
   ErrorsKey,
   MessageKeys,
+  MyQueueKey,
   Namespace,
   PatientsKey,
   QueueKey,
+  QueueSetupKey,
   SchedulingKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';

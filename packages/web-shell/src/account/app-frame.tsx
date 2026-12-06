@@ -47,6 +47,7 @@ type Place =
   | 'appointments'
   | 'needsMoving'
   | 'queue'
+  | 'myQueue'
   | 'account'
   | 'settings'
   | 'team'
@@ -65,6 +66,7 @@ const ITEMS: {
     | '/appointments'
     | '/appointments/needs-moving'
     | '/queue'
+    | '/queue/mine'
     | '/account'
     | '/settings'
     | '/team'
@@ -86,6 +88,8 @@ const ITEMS: {
   },
   // A-05-11: «الدور اليوم» with `queue.view`.
   { place: 'queue', to: '/queue', icon: 'bell', key: 'navQueue' },
+  // A-05-15: «دوري», a doctor's own queue (`queue.call` held as a doctor).
+  { place: 'myQueue', to: '/queue/mine', icon: 'users', key: 'navMyQueue' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   // A-04-08: «إعدادات المواعيد» for `schedules.manage`; a doctor's own «أوقات عملي» otherwise.
@@ -94,6 +98,14 @@ const ITEMS: {
   { place: 'settings', to: '/settings', icon: 'gear', key: 'navClinicSettings' },
   { place: 'account', to: '/account', icon: 'user', key: 'navAccount' },
 ];
+
+/** A doctor who calls their own queue («دوري», A-05-15): the doctor role and `queue.call`. */
+function doctorCalls(session: ReturnType<typeof useSignedIn>): boolean {
+  return (
+    session?.permissions.includes('queue.call') === true &&
+    session.roles.some((r) => r.role === 'doctor')
+  );
+}
 
 const NAV_ITEM = cn(
   'flex h-(--shifa-size-control-md) items-center gap-3 rounded-control px-3 font-medium text-text-default no-underline',
@@ -160,8 +172,9 @@ export function AppFrame({
     (place !== 'needsMoving' || manages) &&
     (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
     (place !== 'queue' || session?.permissions.includes('queue.view') === true) &&
+    (place !== 'myQueue' || doctorCalls(session)) &&
     // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
-    (place !== 'scheduling' || schedules.manage || schedules.setup) &&
+    (place !== 'scheduling' || schedules.manage || schedules.setup || schedules.queueSetup) &&
     (place !== 'myHours' || schedules.ownOnly);
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
