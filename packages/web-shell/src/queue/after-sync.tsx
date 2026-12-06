@@ -69,13 +69,17 @@ function nameOf(row: ReviewRow, local: LocalDay | null, text: QueueText): string
   return names.length > 0 ? names.join(' ') : text('afterPatientUnknown');
 }
 
+/** The appointment's doctor: a cancelled one has left the cards, so by its row of the day. */
 function doctorOf(row: ReviewRow, local: LocalDay | null) {
-  const queueId = row.appointmentId ? local?.entries.get(row.appointmentId)?.queueId : null;
-  const card = local?.day.cards.find((c) => c.queueId === queueId);
-  if (card) return card.doctor;
-  const memberId = row.stored.command.payload.doctorMemberId;
-  const other = local?.day.cards.find((c) => c.doctor.memberId === memberId);
-  return other?.doctor ?? null;
+  if (!local) return null;
+  const memberId =
+    (row.appointmentId ? local.doctorOfAppointment.get(row.appointmentId) : undefined) ??
+    row.stored.command.payload.doctorMemberId;
+  return (
+    local.day.cards.find((c) => c.doctor.memberId === memberId)?.doctor ??
+    local.doctors.find((d) => d.memberId === memberId) ??
+    null
+  );
 }
 
 export function AfterSync({ rows }: { rows: ReviewRow[] }) {

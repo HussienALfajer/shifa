@@ -21,6 +21,8 @@ import { applied, commandOf, DEVICE, KEY, snapshot } from './a05o-support.ts';
 import { button, click, flush, renderShell } from './render.tsx';
 import { fakeApi, json, SESSION } from './support.ts';
 
+// The session in the store's clinic and branch (the warning counts this clinic's changes only).
+const HERE = { ...SESSION, tenantId: KEY.tenantId, branchId: KEY.branchId };
 let unmount: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
@@ -45,7 +47,7 @@ async function stored(pending: number) {
   );
 }
 
-async function open(api = fakeApi(SESSION)) {
+async function open(api = fakeApi(HERE)) {
   const shown = await renderShell('clinic', api, '/');
   unmount = shown.unmount;
   await click(button(shown.container, 'تسجيل الخروج'));
@@ -95,7 +97,7 @@ describe('a sign-out the person chooses', () => {
 
   it('«إرسال ثم الخروج» sends the outbox with the kept device, then signs out', async () => {
     await stored(2);
-    const api = fakeApi(SESSION);
+    const api = fakeApi(HERE);
     const sent: unknown[] = [];
     api.answers['/api/offline/commands'] = (body) => {
       sent.push(body);
@@ -112,7 +114,7 @@ describe('a sign-out the person chooses', () => {
 
   it('stays when the send fails, and says so', async () => {
     await stored(1);
-    const api = fakeApi(SESSION);
+    const api = fakeApi(HERE);
     api.answers['/api/offline/commands'] = () =>
       json(503, { error: { code: 'unavailable', message: 'Error' } });
     await open(api);

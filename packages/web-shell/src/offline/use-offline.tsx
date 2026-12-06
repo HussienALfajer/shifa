@@ -267,7 +267,8 @@ function Enabled({
           setRefusedCode(outcome.code);
         }
         sent = outcome.kind === 'done' && outcome.sent > 0;
-        if (sent) setResultsVersion((v) => v + 1);
+        // A chunk may have settled before a later one stopped: «بعد المزامنة» reads again.
+        if (outcome.kind !== 'busy') setResultsVersion((v) => v + 1);
       }
       const losses = live.current.losses;
       const answered = await pull(shell.api, db, keyRef.current.branchId);

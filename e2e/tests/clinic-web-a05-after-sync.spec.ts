@@ -76,7 +76,7 @@ test.beforeAll(async ({ browser }) => {
       await consumeSetupLink(page, new URL(member.link).hash.slice(1), PASSWORD);
       await context.close();
     },
-    2026_12_16,
+    2026_12_17,
   );
   deskContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1280, height: 900 } });
   await countPrints(deskContext);

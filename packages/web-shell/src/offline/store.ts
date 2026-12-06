@@ -296,6 +296,18 @@ export async function pendingCommands(db: OfflineDb, limit?: number): Promise<Ou
 
 export const outboxCount = (db: OfflineDb) => db.count('outbox');
 
+/**
+ * A sent command as kept with its result: a chart's names and id only («بعد المزامنة» names it),
+ * never its phones, birth date, mother's name or old file number (security review L3, A-05-16).
+ */
+function kept(command: OfflineCommand): OfflineCommand {
+  const p = command.payload.patient;
+  if (!p) return command;
+  const { id, givenName, fatherName, familyName } = p;
+  const patient = { id, givenName, fatherName, familyName } as typeof p;
+  return { ...command, payload: { ...command.payload, patient } };
+}
+
 /** Stores the server's results and removes their commands from the outbox, in one transaction. */
 export async function settle(
   db: OfflineDb,
@@ -312,7 +324,7 @@ export async function settle(
     await tx.objectStore('results').put({
       commandId: entry.command.commandId,
       seq: entry.seq,
-      command: entry.command,
+      command: kept(entry.command),
       view: entry.view,
       result,
       at,

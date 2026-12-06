@@ -110,7 +110,7 @@ export async function closeOfflineStores(queryClient: QueryClient, discard = fal
   if (known?.kind !== 'signed-in') return;
   try {
     const { closeStoresOf } = await import('./offline/lifetime.ts');
-    await closeStoresOf(known.session.userId, discard);
+    await closeStoresOf(known.session.userId, discard ? known.session.tenantId : undefined);
   } catch {
     // Storage blocked or the module unavailable: nothing to delete.
   }

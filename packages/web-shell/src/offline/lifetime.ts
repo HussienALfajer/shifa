@@ -28,21 +28,25 @@ export async function closeForSignOut(key: StoreKey, discard = false): Promise<'
   return 'deleted';
 }
 
-/** The person's stores on this browser (any clinic or branch). */
-export async function storesOf(userId: string): Promise<StoreKey[]> {
+/** The person's stores on this browser (any branch; any clinic unless `tenantId` is given). */
+export async function storesOf(userId: string, tenantId?: string | null): Promise<StoreKey[]> {
   if (typeof indexedDB.databases !== 'function') return [];
   return (await indexedDB.databases()).flatMap(({ name }) => {
     if (!name?.startsWith(STORE_PREFIX) || !name.endsWith(`:${userId}`)) return [];
-    const [tenantId = '', branchId = ''] = name.slice(STORE_PREFIX.length).split(':');
-    return [{ tenantId, branchId, userId }];
+    const [tenant = '', branchId = ''] = name.slice(STORE_PREFIX.length).split(':');
+    if (tenantId !== undefined && tenant !== tenantId) return [];
+    return [{ tenantId: tenant, branchId, userId }];
   });
 }
 
-/** How many changes wait in the person's stores on this browser (0 when storage is refused). */
-export async function pendingOf(userId: string): Promise<number> {
+/**
+ * How many changes wait in the person's stores of this clinic (`tenantId`; every clinic when it
+ * is not given) on this browser (0 when storage is refused).
+ */
+export async function pendingOf(userId: string, tenantId?: string | null): Promise<number> {
   try {
     let count = 0;
-    for (const key of await storesOf(userId)) {
+    for (const key of await storesOf(userId, tenantId)) {
       const db = await openStore(key);
       count += await outboxCount(db);
       db.close();
@@ -55,14 +59,23 @@ export async function pendingOf(userId: string): Promise<number> {
 
 /**
  * At sign-out: every store of the person on this browser (any clinic or branch) is deleted unless
- * commands are pending in it, or whatever it holds with `discard`. Never throws (storage blocked:
- * nothing to delete).
+ * commands are pending in it; with `discardIn` (a clinic's id) that clinic's stores are deleted
+ * whatever they hold («الخروج وحذفها»), another clinic's kept as they are. One store that fails
+ * does not stop the others. Never throws (storage blocked: nothing to delete).
  */
-export async function closeStoresOf(userId: string, discard = false): Promise<void> {
+export async function closeStoresOf(userId: string, discardIn?: string | null): Promise<void> {
+  let keys: StoreKey[];
   try {
-    for (const key of await storesOf(userId)) await closeForSignOut(key, discard);
+    keys = await storesOf(userId);
   } catch {
-    // Nothing kept, or the browser refuses storage: nothing to delete.
+    return;
+  }
+  for (const key of keys) {
+    try {
+      await closeForSignOut(key, Boolean(discardIn) && key.tenantId === discardIn);
+    } catch {
+      // This store refused (blocked, or another version): the others still go.
+    }
   }
 }
 

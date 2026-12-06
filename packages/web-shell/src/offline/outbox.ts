@@ -60,6 +60,9 @@ async function exclusive<T>(name: string, run: () => Promise<T>, busy: T): Promi
   }
 }
 
+/** Statuses that say «not now», never «never»: tried again later. */
+const TRANSIENT: ReadonlySet<number> = new Set([408, 425, 429]);
+
 async function send(api: Api, db: OfflineDb, options: UploadOptions): Promise<UploadOutcome> {
   const total = await outboxCount(db);
   let done = 0;
@@ -75,9 +78,12 @@ async function send(api: Api, db: OfflineDb, options: UploadOptions): Promise<Up
     if (answered === null) return { kind: 'retry' };
     const { data, error, response } = answered;
     if (response.status === 401) return { kind: 'expired' };
-    if (response.status >= 500) return { kind: 'retry' };
+    if (response.status >= 500 || TRANSIENT.has(response.status)) return { kind: 'retry' };
     if (!response.ok || !data) {
-      const code = (error as { error?: { code?: string } } | undefined)?.error?.code ?? 'refused';
+      // Only the API's own refusal stops the outbox: a 4xx page of a captive portal, a proxy or
+      // a firewall (no error envelope) is tried again later (security review L5, A-05-16).
+      const code = (error as { error?: { code?: unknown } } | undefined)?.error?.code;
+      if (typeof code !== 'string') return { kind: 'retry' };
       return code === 'device_mismatch' ? { kind: 'deviceMismatch' } : { kind: 'refused', code };
     }
     const settled = await settle(db, chunk, data.results);

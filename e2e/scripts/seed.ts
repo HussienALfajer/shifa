@@ -116,7 +116,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات التاسعة': 'multi_doctor',
       'عيادة الرحلات العاشرة': 'multi_doctor',
       'عيادة الرحلات الحادية عشرة': 'multi_doctor',
-      'عيادة الرحلات الثانية عشرة': 'multi_doctor',
+      'عيادة رحلات ما بعد المزامنة': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -130,7 +130,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات التاسعة',
       'عيادة الرحلات العاشرة',
       'عيادة الرحلات الحادية عشرة',
-      'عيادة الرحلات الثانية عشرة',
+      'عيادة رحلات ما بعد المزامنة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
