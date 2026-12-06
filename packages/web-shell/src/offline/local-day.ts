@@ -26,8 +26,9 @@ export interface LocalDay {
   entries: ReadonlyMap<string, { entry: Entry; queueId: string | null }>;
   /** Today's charts (the search's names, phones and file numbers stay on the device). */
   patients: ReadonlyMap<string, StoredPatient>;
-  /** The visit types (the walk-in's offline). */
+  /** The visit types and each doctor's walk-in rule (the walk-in's offline). */
   types: readonly Schemas['OfflineType'][];
+  settings: StoredDay['settings'];
 }
 
 function stateAt(card: StoredCard, now: number): StoredCard['state'] {
@@ -96,5 +97,6 @@ export function localDay(
     entries,
     patients: state.patients,
     types: stored.types,
+    settings: stored.settings,
   };
 }

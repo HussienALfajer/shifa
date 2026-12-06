@@ -341,6 +341,23 @@ export async function closeForSignOut(key: StoreKey): Promise<'deleted' | 'kept'
 }
 
 /**
+ * At a deliberate sign-out: every store of the person on this browser (any clinic or branch) is
+ * deleted unless commands are pending in it. Never throws (storage blocked: nothing to delete).
+ */
+export async function closeStoresOf(userId: string): Promise<void> {
+  try {
+    if (typeof indexedDB.databases !== 'function') return;
+    for (const { name } of await indexedDB.databases()) {
+      if (!name?.startsWith(PREFIX) || !name.endsWith(`:${userId}`)) continue;
+      const [tenantId = '', branchId = ''] = name.slice(PREFIX.length).split(':');
+      await closeForSignOut({ tenantId, branchId, userId });
+    }
+  } catch {
+    // Nothing kept, or the browser refuses storage: nothing to delete.
+  }
+}
+
+/**
  * The stores of another person, clinic or branch on this browser: deleted when their outbox is
  * empty (one with pending commands waits for its own member to sign in and send them).
  */

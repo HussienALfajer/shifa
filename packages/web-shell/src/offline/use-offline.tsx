@@ -40,6 +40,8 @@ const SYNC_MS = 60_000;
  * A sync in the background: its failure (the store closed under it when the page left, the
  * browser refusing storage) is not the person's to see; the next sync tries again.
  */
+const browserOffline = () => (globalThis.navigator as Navigator | undefined)?.onLine === false;
+
 const quiet = (work: Promise<unknown>) => {
   work.catch(() => undefined);
 };
@@ -145,7 +147,15 @@ function Enabled({
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   // What the timers and writes read without waiting for a render.
-  const live = useRef({ online: true, pending: 0, running: false, again: false, attempt: 0 });
+  const live = useRef({
+    online: true,
+    pending: 0,
+    running: false,
+    again: false,
+    attempt: 0,
+    /** How many times the link was lost (an answer sent before the last loss is stale). */
+    losses: 0,
+  });
   const mismatch = useRef(onDeviceMismatch);
   mismatch.current = onDeviceMismatch;
   // The store of this clinic × branch × member (its name holds all three).
@@ -187,6 +197,7 @@ function Enabled({
 
   const goOffline = useCallback(() => {
     live.current.online = false;
+    live.current.losses += 1;
     setOfflineSince((since) => since ?? Date.now());
     setStatus((s) => (s === 'expired' || s === 'mismatch' ? s : 'offline'));
   }, []);
@@ -227,7 +238,10 @@ function Enabled({
         }
         sent = outcome.kind === 'done' && outcome.sent > 0;
       }
-      const pulled = await pull(shell.api, db, keyRef.current.branchId);
+      const losses = live.current.losses;
+      const answered = await pull(shell.api, db, keyRef.current.branchId);
+      // The link lost meanwhile wins over an answer to a request sent before it was lost.
+      const pulled = live.current.losses !== losses || browserOffline() ? 'noAnswer' : answered;
       if (pulled === 'noAnswer') goOffline();
       else goOnline();
       await refresh();

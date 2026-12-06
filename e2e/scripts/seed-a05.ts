@@ -18,7 +18,12 @@ import { type A04Member, damascusDate } from './seed-a04.ts';
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 // Its own seed: two journeys on one seed get the same phones (one account, a used link).
-const random = createRandom(2026_12_15);
+let random = createRandom(2026_12_15);
+
+/** Another spec's world on its own seed (A-05-13's offline journeys): other phones and names. */
+export function reseedA05(seed: number): void {
+  random = createRandom(seed);
+}
 const person = (sex: 'male' | 'female') =>
   generatePersonName(random, { sex, adult: true, region: 'aleppo' });
 

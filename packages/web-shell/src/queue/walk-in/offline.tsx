@@ -19,6 +19,10 @@ import type { NewPatient, WalkInDoctor } from './data.ts';
 
 /** The doctors of today from the store's cards: available while their shift is live. */
 export function offlineDoctors(local: LocalDay): WalkInDoctor[] {
+  const ruleOf = (memberId: string): WalkInDoctor['rule'] => {
+    const kept = local.settings.doctors.find((d) => d.memberId === memberId);
+    return kept ? { rule: kept.walkInRule, n: kept.n } : { rule: 'every_n', n: 2 };
+  };
   return local.day.cards.map((card) => {
     const live = card.state === 'live';
     const last = card.waiting.at(-1);
@@ -39,7 +43,7 @@ export function offlineDoctors(local: LocalDay): WalkInDoctor[] {
       expectedAt: last?.expectedAt ?? null,
       delayMinutes: card.delay ? (card.delay.minutes ?? 0) : null,
       placeAfter: [],
-      rule: { rule: card.occurrence.mode === 'queue' ? 'arrival' : 'every_n', n: 2 },
+      rule: ruleOf(card.doctor.memberId),
       nextNumber: Math.max(0, ...numbers) + 1,
       overCapacity:
         card.occurrence.mode === 'queue' && capacity !== null && card.occurrence.taken >= capacity,
