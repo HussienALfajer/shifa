@@ -1144,5 +1144,6 @@
   "placeClear": "مسح",
   "navNeedsMoving": "تحتاج نقلاً",
   "navAppointments": "المواعيد",
-  "navQueue": "الدور اليوم"
+  "navQueue": "الدور اليوم",
+  "navMyQueue": "دوري"
 }

@@ -20,7 +20,17 @@ import { type QueueText, useQueueText } from './text.ts';
 /** A sentence shown above a card until the next press on it. */
 export type Notices = Record<string, string>;
 
-export function useBoard(tenantId: string, branchId: string) {
+/**
+ * Where the cards a press answers are held: today's board by default; «دوري» holds the doctor's
+ * own card (A-05-15) and passes its own.
+ */
+export interface CardStore {
+  draw: (card: QueueCard) => void;
+  versionOf: (queueId: string) => number;
+  refetch: () => Promise<void>;
+}
+
+export function useBoard(tenantId: string, branchId: string, store?: CardStore) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -41,7 +51,7 @@ export function useBoard(tenantId: string, branchId: string) {
    * Puts a card the server answered into the day held, at once, with the day's summary moved by
    * the card's change (its signal carries the version now held, so nothing refetches it).
    */
-  const draw = (card: QueueCard) => {
+  const drawToday = (card: QueueCard) => {
     queryClient.setQueryData<TodayRead>(key, (held) => {
       if (!held) return held;
       const old = held.day.cards.find((c) => c.queueId === card.queueId);
@@ -58,12 +68,15 @@ export function useBoard(tenantId: string, branchId: string) {
     });
   };
 
-  const refetch = () => queryClient.invalidateQueries({ queryKey: key });
+  const draw = store?.draw ?? drawToday;
+  const refetch = store?.refetch ?? (() => queryClient.invalidateQueries({ queryKey: key }));
 
   /** The version of the card held now (a move is decided on it; 409 `stale` otherwise). */
-  const versionOf = (queueId: string) =>
-    queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
-      ?.version ?? 0;
+  const versionOf =
+    store?.versionOf ??
+    ((queueId: string) =>
+      queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
+        ?.version ?? 0);
 
   /** The common answer to a refusal; true when it was handled. */
   const refused = <T>(queueId: string, result: QueueResult<T>): boolean => {
