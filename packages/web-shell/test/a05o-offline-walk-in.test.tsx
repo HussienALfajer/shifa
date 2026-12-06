@@ -12,6 +12,7 @@ import { buttonNamed, closeBoard, openBoard, radioWith } from './a05-board-bench
 import { DIMA, LATE_NAME, SAMER } from './a05-board-support.ts';
 import { atFixtureTime, type OfflineBench, offlineApi, until } from './a05o-bench.tsx';
 import { KEY } from './a05o-support.ts';
+import { NEW_PHONE } from './a05w-support.ts';
 import { click, field, flush, type } from './render.tsx';
 
 beforeEach(() => {
@@ -96,7 +97,7 @@ describe('«مراجع بدون موعد» offline', () => {
     await click(buttonNamed(drawer(), 'تسجيل سريع'));
     await type(field(drawer(), 'الاسم الأول'), 'سامي');
     await type(field(drawer(), 'الكنية'), 'العلي');
-    await type(field(drawer(), 'هاتف التواصل'), '0944123456');
+    await type(field(drawer(), 'هاتف التواصل'), NEW_PHONE);
     await type(field(drawer(), 'العمر بالسنوات'), '41');
     await click(radioWith(drawer(), 'ذكر'));
     await flush(400);

@@ -29,6 +29,7 @@ import {
   SAMER,
 } from './a05-board-support.ts';
 import { snapshot } from './a05o-support.ts';
+import { NEW_PHONE } from './a05w-support.ts';
 
 /** 10:50 in Damascus. */
 const NOW = Date.parse(at('10:50'));
@@ -215,7 +216,7 @@ describe('a walk-in offline', () => {
         id: '5c2e8a10-7d1b-4e7a-9a40-1b2c3d4e5499',
         givenName: 'سامي',
         familyName: 'العلي',
-        contactPhone: '+963944000111',
+        contactPhone: NEW_PHONE,
         sex: 'male',
         age: { value: 40, unit: 'years' },
       },

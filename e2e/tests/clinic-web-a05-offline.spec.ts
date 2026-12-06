@@ -23,7 +23,7 @@ import {
   test,
 } from '@playwright/test';
 import type { QueueCard, QueueToday, TotpEnrolStart } from '@shifa/contracts';
-import { type A05World, reseedA05, seedA05World } from '../scripts/seed-a05.ts';
+import { type A05World, newPerson, reseedA05, seedA05World } from '../scripts/seed-a05.ts';
 import { look } from '../support/look.ts';
 import {
   consumeSetupLink,
@@ -203,9 +203,10 @@ test('(1) an arrival and a walk-in with a new chart offline, then sync', async (
   const drawer = desk.getByTestId('queue-walk-in');
   await expect(drawer.getByTestId('walk-in-offline')).toBeVisible();
   await drawer.getByRole('button', { name: 'تسجيل سريع' }).click();
-  await drawer.getByLabel('الاسم الأول').fill('سامي');
-  await drawer.getByLabel('الكنية').fill('العلي');
-  await drawer.getByLabel('هاتف التواصل').fill('0944123987');
+  const who = newPerson();
+  await drawer.getByLabel('الاسم الأول').fill(who.given);
+  await drawer.getByLabel('الكنية').fill(who.family);
+  await drawer.getByLabel('هاتف التواصل').fill(who.phone);
   await drawer.getByLabel('العمر بالسنوات').fill('41');
   await drawer.getByRole('radio', { name: 'ذكر' }).click();
   await drawer.getByRole('button', { name: 'حفظ على الجهاز' }).click();
@@ -225,7 +226,7 @@ test('(1) an arrival and a walk-in with a new chart offline, then sync', async (
   const now = await held();
   expect(now.waiting.map((e) => e.appointmentId)).toContain(first.appointmentId);
   const walkIn = now.waiting.find((e) => e.source === 'walk_in');
-  expect(walkIn?.patient.displayName).toContain('سامي');
+  expect(walkIn?.patient.displayName).toContain(who.given);
   expect(walkIn?.ticketNumber).toBe(5);
   expect((await deviceStore(desk)).outbox).toBe(0);
 });
