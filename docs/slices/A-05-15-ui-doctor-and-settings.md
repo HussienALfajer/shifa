@@ -1,6 +1,6 @@
 # A-05-15 UI code 2b: «دوري», «إعدادات الدور» and «الشاشات»
 
-Status: Planned · Tier: T1 · Branch: `feat/A-05-15-ui-doctor-and-settings`
+Status: In review · Tier: T1 · Branch: `feat/A-05-15-ui-doctor-and-settings`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens «دوري», «إعدادات الدور», «الشاشات»; criteria 10, 29, 43–45 on screen
 
 After A-05-03, A-05-04, A-05-06 and A-05-10; may run beside A-05-12. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).
@@ -18,7 +18,7 @@ Estimated hand-written lines: ~2,800.
 Screens `A05MyQueue` (12 states), `A05QueueSettings` (6), `A05Screens` (10); improvements 17–21; spec criteria 43–45; contract sections «دوري», «إعدادات الدور», «الشاشات».
 
 ## Stopped at
-Web layer built (2026-12-06, cloud session): 43 page tests green, the whole web-shell suite green; end-to-end journeys written. Next: the journeys against the real backend, the reviewer, the PR.
+Built, reviewed and green (2026-12-06, cloud session): web layer, three journeys against the real backend, the reviewer's findings fixed or in the backlog. PR open.
 
 ## Contract check (before coding)
 Every row of `A05MyQueue`, `A05QueueSettings` and `A05Screens` matches the built API (`packages/contracts/src/queue-calls.ts`, `queue-settings.ts`, `queue-screens.ts`); no API or contract change. Small shape differences from the contract text, used as built: the settings rows carry `pending` (a rule waiting for the next occurrence); a screen names its doctors and rooms as `members[]` / `rooms[]` with names; `deviceKind` is a key (`android_tv`, `fully_kiosk`, `browser`, `other`).
@@ -40,6 +40,7 @@ Every row of `A05MyQueue`, `A05QueueSettings` and `A05Screens` matches the built
 - The screens list does not refresh by itself (no realtime there); the board's strip is the live view of screen status.
 
 ## Evidence
-- `verify` (full): —
-- Screenshots: —
-- Reviewer findings: —
+- Page tests: `packages/web-shell` 1059 tests in 111 files pass (before the review fixes); the A-05-15 files `a05d-*` 47 tests (43 locked, 4 review fixes).
+- `pnpm verify` (fast, affected; runs e2e for this change) on 83578f4: format, lint-root, scripts-test (591), file-length, pub-get, drift, typecheck+lint+test, e2e (61 passed, 5.2 m, the three A-05-15 journeys included) PASS; instructions FAIL (`e2e/CLAUDE.md` 4190 bytes, fixed). The first run failed journey (3) on axe `heading-order` (the screen cards' h3, now h2) and the i18n check (three messages without an Arabic letter); both fixed.
+- Screenshots: the journeys call `look()` (axe clean in light and dark) on `a05-my-queue`, `a05-my-queue-called` (Pixel 7), `a05-queue-settings`, `a05-screens-add`, `a05-screens-list` (1440); compared with `A05MyQueue`, `A05QueueSettings` and `A05Screens` by the owner at acceptance (no `E2E_SHOTS` folder in the cloud session). Differences known from the drawings: a «حفظ» per doctor row and on the ticket card, shown once something changed (the drawing has no save; the contract saves per row); the ticket thumbnails sit under the width radios instead of inside them; «لاحقًا» on step 2 leaves the screen unpaired in the list, from where «ربط بالرمز» resumes.
+- Reviewer findings (fresh-context reviewer): B1 (journey 3 red, evidence empty) fixed by the h2 change and the green e2e run. Non-blocking fixed: N1 the under-a-minute question timed at the press; N2 the confirmed press sends the card held now; N3 saving the ticket keeps the doctors' unsaved edits; N4 the lock's wording (locked for this screen for a few minutes); N5 only `screen_offline` reads «غير متصلة»; N6b the add page says when the settings read failed; N6c the add dialog names the branch; N8 `a05d-review-fixes.test.tsx`. To backlog: N6a (the TV's QR on a signed-out phone loses the code), N7 (no `timeZone` in settings and screens), the screens list refresh.

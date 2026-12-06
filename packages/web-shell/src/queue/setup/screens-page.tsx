@@ -41,7 +41,7 @@ import {
   useQueueScreens,
   useQueueSettings,
 } from './setup-data.ts';
-import { DEVICE_WORD, type SetupText, useSetupText } from './text.ts';
+import { DEVICE_WORD, type SetupText, testToast, useSetupText } from './text.ts';
 
 const PAGE = '/settings/screens';
 const ADD = '/settings/screens/add';
@@ -115,11 +115,7 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
 
   const test = async (screen: QueueScreen) => {
     const result = await writes.test(screen.id);
-    toast.show(
-      result.kind === 'ok'
-        ? { title: text('testSent', { name: screen.name }) }
-        : { title: text('testOffline', { name: screen.name }), type: 'warning' },
-    );
+    toast.show(testToast(text, screen.name, result));
   };
   const revoke = async (screen: QueueScreen) => {
     const result = await writes.revoke(screen.id);
@@ -148,7 +144,9 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
         <SkeletonText lines={6} />
       </SkeletonGroup>
     );
-  } else if (!list.data) {
+  } else if (!list.data || !settings.data) {
+    // The doctors and rooms a screen may show come from the settings read: without it no screen
+    // can be added (the QR's add page included) or changed.
     body = (
       <EmptyState
         icon="warning"
@@ -156,7 +154,13 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
         description={text('loadFailedBody')}
         headingLevel={2}
         actions={
-          <Button variant="primary" onClick={reread}>
+          <Button
+            variant="primary"
+            onClick={() => {
+              void list.refetch();
+              void settings.refetch();
+            }}
+          >
             {text('retry')}
           </Button>
         }
@@ -208,6 +212,7 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
       {!readOnly && adding && settings.data && (
         <AddScreenDialog
           branchId={branchId}
+          branchName={place.branchName}
           pick={pick}
           writes={writes}
           code={code}
@@ -219,6 +224,7 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
       {ask?.kind === 'pair' && (
         <AddScreenDialog
           branchId={branchId}
+          branchName={place.branchName}
           pick={pick}
           writes={writes}
           code=""

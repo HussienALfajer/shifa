@@ -72,8 +72,10 @@ function SettingsBody({ place }: { place: SchedulingPlace }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [printing, setPrinting] = useState<Printing | null>(null);
-  // Rows start again from the server's values after a save or a fresh read.
+  // Rows start again from the server's values after a fresh read (`stale`); the ticket card also
+  // after its own save, leaving the doctors' unsaved edits as they are.
   const [round, setRound] = useState(0);
+  const [branchRound, setBranchRound] = useState(0);
   const readOnly = access.readOnly;
   const key = settingsKey(tenantId, branchId);
   // `QueueSettings` carries no zone: the branch's, from GET /branches.
@@ -147,7 +149,7 @@ function SettingsBody({ place }: { place: SchedulingPlace }) {
     queryClient.setQueryData<QueueSettings>(key, (held) =>
       held ? { ...held, branch, updatedAt } : held,
     );
-    setRound((r) => r + 1);
+    setBranchRound((r) => r + 1);
     toast.show({ title: text('branchSaved'), type: 'success' });
   };
 
@@ -206,7 +208,7 @@ function SettingsBody({ place }: { place: SchedulingPlace }) {
         )}
       </section>
       <BranchCard
-        key={`branch-${String(round)}`}
+        key={`branch-${String(round)}-${String(branchRound)}`}
         settings={settings}
         place={sample}
         timeZone={zone}

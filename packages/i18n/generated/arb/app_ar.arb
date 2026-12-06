@@ -12313,6 +12313,15 @@
   "@queueSetupAdd": {
     "description": "queueSetup.add"
   },
+  "queueSetupAddIn": "شاشة انتظار في {branch}",
+  "@queueSetupAddIn": {
+    "description": "queueSetup.addIn",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
   "queueSetupAddTitle": "إضافة شاشة",
   "@queueSetupAddTitle": {
     "description": "queueSetup.addTitle"
@@ -12353,7 +12362,7 @@
   "@queueSetupCodeLabel": {
     "description": "queueSetup.codeLabel"
   },
-  "queueSetupCodeLockedBody": "للأمان لا يُقبل بعد الآن. اطلب رمزًا جديدًا من التلفاز.",
+  "queueSetupCodeLockedBody": "للأمان أُوقف الربط لهذه الشاشة بضع دقائق. انتظر قليلًا، ثم اطلب رمزًا جديدًا من التلفاز وأعد المحاولة.",
   "@queueSetupCodeLockedBody": {
     "description": "queueSetup.codeLockedBody"
   },

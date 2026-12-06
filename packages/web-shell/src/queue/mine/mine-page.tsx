@@ -244,7 +244,9 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   };
   const onNext = () => {
     const since = card.inRoom?.inRoomSince;
-    const elapsed = since ? now - Date.parse(since) : Number.POSITIVE_INFINITY;
+    // The server's clock at the press (the page renders only every 30 s).
+    const pressed = Date.parse(mine.now) + (Date.now() - read.data.receivedAt);
+    const elapsed = since ? pressed - Date.parse(since) : Number.POSITIVE_INFINITY;
     if (elapsed < QUICK_MS) setQuick({ card, seconds: Math.max(0, Math.round(elapsed / 1000)) });
     else callNext(card);
   };
@@ -328,7 +330,8 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
           }}
           onConfirm={() => {
             setQuick(null);
-            callNext(quick.card);
+            // The card held now: a live update while the question was open moved its version.
+            callNext(queryClient.getQueryData<MineRead>(key)?.mine.card ?? quick.card);
           }}
         />
       )}

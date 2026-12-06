@@ -2343,6 +2343,7 @@ export type QueueKey =
 export type QueueSetupKey =
   | 'actions'
   | 'add'
+  | 'addIn'
   | 'addTitle'
   | 'back'
   | 'branchSaved'

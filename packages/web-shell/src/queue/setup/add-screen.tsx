@@ -16,7 +16,7 @@ import {
 import { useState } from 'react';
 import { allOf, choiceProblem, type Pickable, ScreenForm } from './screen-form.tsx';
 import type { QueueScreen, ScreenChoice, SetupWrites } from './setup-data.ts';
-import { type SetupText, useSetupText } from './text.ts';
+import { type SetupText, testToast, useSetupText } from './text.ts';
 
 type Step = 'name' | 'code' | 'done';
 type CodeTrouble =
@@ -32,6 +32,7 @@ function troubleOf(text: SetupText, code: string | undefined): string {
 
 export function AddScreenDialog({
   branchId,
+  branchName,
   pick,
   writes,
   code: filled,
@@ -40,6 +41,8 @@ export function AddScreenDialog({
   onClose,
 }: {
   branchId: string;
+  /** Named in the dialog: a clinic-wide owner adds to the branch the page shows. */
+  branchName: string;
   pick: Pickable;
   writes: SetupWrites;
   /** Six digits from the TV's QR (I19). */
@@ -112,11 +115,7 @@ export function AddScreenDialog({
   const test = async () => {
     if (!screen) return;
     const result = await writes.test(screen.id);
-    toast.show(
-      result.kind === 'ok'
-        ? { title: text('testSent', { name: screen.name }) }
-        : { title: text('testOffline', { name: screen.name }), type: 'warning' },
-    );
+    toast.show(testToast(text, screen.name, result));
   };
 
   const steps: { step: Step; label: string }[] = [
@@ -136,7 +135,7 @@ export function AddScreenDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent title={text('addTitle')}>
+      <DialogContent title={text('addTitle')} description={text('addIn', { branch: branchName })}>
         <ol className="m-0 flex list-none flex-wrap gap-3 p-0 text-caption text-text-muted">
           {steps.map((s, index) => (
             <li
