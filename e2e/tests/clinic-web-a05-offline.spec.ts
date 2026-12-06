@@ -338,8 +338,12 @@ test('(5) each device holds only its own clinic, branch and member', async () =>
 
 test('(6) «تسجيل هذا الجهاز»: first run, a label taken, another member’s device', async () => {
   const mine = await sessionOf(desk);
-  const key = `shifa:device:${mine.tenantId ?? ''}`;
-  const ownersDevice = await owner.evaluate((k) => localStorage.getItem(k), key);
+  const key = `shifa:device:${mine.tenantId ?? ''}:${mine.userId}`;
+  const ownerId = (await sessionOf(owner)).userId;
+  const ownersDevice = await owner.evaluate(
+    (k) => localStorage.getItem(k),
+    `shifa:device:${mine.tenantId ?? ''}:${ownerId}`,
+  );
   // Another member's device kept on this browser: refused, dropped, asked again.
   await desk.evaluate(
     ([k, v]) => {

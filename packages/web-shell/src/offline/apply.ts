@@ -34,6 +34,8 @@ export { entryOf } from './place.ts';
 
 type Payload = OfflineCommand['payload'];
 
+const RECALL_GAP_MS = 10_000;
+
 function arrive(state: DayState, c: OfflineCommand, p: Payload) {
   const id = p.appointmentId;
   const found = id ? take(state, id) : null;
@@ -177,6 +179,8 @@ function call(state: DayState, c: OfflineCommand, p: Payload) {
 function recall(state: DayState, c: OfflineCommand, p: Payload) {
   const card = p.queueId ? state.cards.get(p.queueId) : undefined;
   if (!card?.inRoom) return;
+  // As the server (criterion 35, G24): no recall within 10 s of the last call, by device time.
+  if (card.lastCall && ms(c.deviceTime) - ms(card.lastCall.at) < RECALL_GAP_MS) return;
   card.inRoom = { ...card.inRoom, recallCount: card.inRoom.recallCount + 1 };
   card.lastCall = { number: card.inRoom.ticketNumber ?? 0, at: c.deviceTime, deviceLabel: null };
   touch(state, card.queueId, card.inRoom.appointmentId);

@@ -149,10 +149,10 @@ function OfflineBody() {
           <p className="m-0 text-data text-text-muted">{text('storageNone')}</p>
         ) : (
           <Callout
-            tone={offline.persisted === false ? 'warning' : 'info'}
+            tone={offline.persisted === true ? 'info' : 'warning'}
             data-testid="storage-line"
           >
-            {text(offline.persisted === false ? 'storageNotPersisted' : 'storagePersisted', {
+            {text(offline.persisted === true ? 'storagePersisted' : 'storageNotPersisted', {
               time: wallClock(storedAt, zone),
             })}
           </Callout>

@@ -7,7 +7,7 @@ import { must } from './a03-support.ts';
 import { AID, ROOMS, TENANT } from './a04-support.ts';
 import { type A05Role, a05Session, type Today, today } from './a05-board-support.ts';
 import { click, flush, type Rendered, renderShell } from './render.tsx';
-import { type FakeApi, fakeApi, json } from './support.ts';
+import { type FakeApi, fakeApi, json, SESSION } from './support.ts';
 
 export const PAGE = '/queue';
 export const TODAY = '/api/queue/today';
@@ -29,8 +29,9 @@ export function boardApi(
   const api = fakeApi(a05Session(role));
   // The device kept on this browser (null: a first run), bound to the session at the board's open.
   const device = options.device === undefined ? BENCH_DEVICE : options.device;
-  if (device) localStorage.setItem(`shifa:device:${TENANT}`, JSON.stringify(device));
-  else localStorage.removeItem(`shifa:device:${TENANT}`);
+  const key = `shifa:device:${TENANT}:${SESSION.userId}`;
+  if (device) localStorage.setItem(key, JSON.stringify(device));
+  else localStorage.removeItem(key);
   api.answers['/api/devices'] = (body) => {
     const sent = body as { deviceId?: string; label: string };
     return json(201, { deviceId: sent.deviceId ?? BENCH_DEVICE.deviceId, label: sent.label });

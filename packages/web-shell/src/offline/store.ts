@@ -156,17 +156,33 @@ function nextEnd(snapshot: OfflineSnapshot): string | null {
   return ends[0] ?? null;
 }
 
+/**
+ * Only the phone's last digits are kept (the search's need; security review L1): the device never
+ * holds a full number.
+ */
+const PHONE_TAIL = 6;
+const phoneTail = (p: StoredPatient): StoredPatient => ({
+  ...p,
+  contactPhone: p.contactPhone.slice(-PHONE_TAIL),
+});
+
 /** Replaces the server's rows with a snapshot (the outbox, results and minted numbers stay). */
 export async function putSnapshot(
   db: OfflineDb,
   snapshot: OfflineSnapshot,
   at = Date.now(),
 ): Promise<void> {
-  const tx = db.transaction([...SERVER_ROWS, 'meta'], 'readwrite');
+  const tx = db.transaction([...SERVER_ROWS, 'meta', 'results', 'provisional'], 'readwrite');
   await Promise.all(SERVER_ROWS.map((name) => tx.objectStore(name).clear()));
+  // Another day: nothing of the day before stays (its results and minted numbers included).
+  const held = await tx.objectStore('meta').get('meta');
+  if (held && held.date !== snapshot.date) {
+    await tx.objectStore('results').clear();
+    await tx.objectStore('provisional').clear();
+  }
   for (const card of snapshot.cards) await tx.objectStore('cards').put(card);
   for (const row of snapshot.appointments) await tx.objectStore('appointments').put(row);
-  for (const row of snapshot.patients) await tx.objectStore('patients').put(row);
+  for (const row of snapshot.patients) await tx.objectStore('patients').put(phoneTail(row));
   for (const row of snapshot.doctors) await tx.objectStore('doctors').put(row);
   for (const row of snapshot.rooms) await tx.objectStore('rooms').put(row);
   for (const row of snapshot.types) await tx.objectStore('types').put(row);
@@ -204,7 +220,7 @@ export async function applyChanges(
     } else if (change.entity === 'patient') {
       const rows = tx.objectStore('patients');
       if (change.op === 'delete' || change.data === null) await rows.delete(change.id);
-      else await rows.put(change.data as StoredPatient);
+      else await rows.put(phoneTail(change.data as StoredPatient));
     } else {
       // A doctor's card and counters replace the doctor's (the member's id).
       const cards = tx.objectStore('cards');
@@ -278,23 +294,6 @@ export async function pendingCommands(db: OfflineDb, limit?: number): Promise<Ou
 
 export const outboxCount = (db: OfflineDb) => db.count('outbox');
 
-/**
- * Removes a command still queued (the undo of an unsent «التالي»); false once it was sent (its
- * result stored) or never queued.
- */
-export async function withdraw(db: OfflineDb, commandId: string): Promise<boolean> {
-  const tx = db.transaction('outbox', 'readwrite');
-  for (const row of await tx.store.getAll()) {
-    if (row.command.commandId === commandId && row.seq !== undefined) {
-      await tx.store.delete(row.seq);
-      await tx.done;
-      return true;
-    }
-  }
-  await tx.done;
-  return false;
-}
-
 /** Stores the server's results and removes their commands from the outbox, in one transaction. */
 export async function settle(
   db: OfflineDb,
@@ -330,10 +329,27 @@ export async function resultsOf(db: OfflineDb): Promise<StoredResult[]> {
 // ---------------------------------------------------------------------------------------------
 // Lifetime
 
-/** Deletes the store at sign-out unless commands are pending (A-05-16 warns about those first). */
+/**
+ * Keeps only what a store with pending commands needs until its member signs in again (the
+ * outbox, the numbers minted and the meta): today's rows and the results go (security review
+ * M2); the next sign-in pulls the day again.
+ */
+async function trimToOutbox(db: OfflineDb): Promise<void> {
+  const tx = db.transaction([...SERVER_ROWS, 'results'], 'readwrite');
+  await Promise.all(
+    [...SERVER_ROWS, 'results' as const].map((name) => tx.objectStore(name).clear()),
+  );
+  await tx.done;
+}
+
+/**
+ * At sign-out: the store is deleted unless commands are pending (A-05-16 warns about those
+ * first); a kept one is trimmed to its outbox.
+ */
 export async function closeForSignOut(key: StoreKey): Promise<'deleted' | 'kept'> {
   const db = await openStore(key);
   const pending = await outboxCount(db);
+  if (pending > 0) await trimToOutbox(db);
   db.close();
   if (pending > 0) return 'kept';
   await deleteStore(key);
@@ -359,7 +375,8 @@ export async function closeStoresOf(userId: string): Promise<void> {
 
 /**
  * The stores of another person, clinic or branch on this browser: deleted when their outbox is
- * empty (one with pending commands waits for its own member to sign in and send them).
+ * empty; one with pending commands is trimmed to its outbox and waits for its own member to sign
+ * in and send them.
  */
 export async function dropOtherStores(current: StoreKey): Promise<void> {
   if (typeof indexedDB.databases !== 'function') return;
@@ -368,6 +385,7 @@ export async function dropOtherStores(current: StoreKey): Promise<void> {
     if (!name?.startsWith(PREFIX) || name === mine) continue;
     const db = await openDB<Schema>(name);
     const empty = !db.objectStoreNames.contains('outbox') || (await db.count('outbox')) === 0;
+    if (!empty && db.objectStoreNames.contains('results')) await trimToOutbox(db);
     db.close();
     if (empty) await deleteDB(name);
   }

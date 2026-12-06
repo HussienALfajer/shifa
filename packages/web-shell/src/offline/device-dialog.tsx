@@ -1,6 +1,7 @@
 // «تسجيل هذا الجهاز» (slice A-05-13; OD-181: built without a drawing from @shifa/ui's Dialog,
 // Input and Callout, shown to the owner in the PR's screenshots). States: first run (a label
-// offered: «استقبال-1», or the label kept on this browser), `label_taken` under the field, saving,
+// offered: the label kept on this browser, else the member's first name and a counter, else
+// «استقبال-1»), `label_taken` under the field, saving,
 // a device of another member (`device_mismatch`, «سُجّل هذا الجهاز لعضو آخر»), and a write refused
 // for want of a device. «لاحقًا» closes it; the board stays readable, and writes ask again.
 import {
@@ -14,22 +15,27 @@ import {
   useToast,
 } from '@shifa/ui';
 import { useState } from 'react';
+import { useMyName } from '../auth/me.ts';
 import { useQueueText } from '../queue/text.ts';
-import { type DeviceState, keptDevice } from './device.ts';
+import { type DeviceOwner, type DeviceState, keptDevice } from './device.ts';
 
 const LABEL_MAX = 40;
 
-export function DeviceDialog({ device, tenantId }: { device: DeviceState; tenantId: string }) {
+export function DeviceDialog({ device, owner }: { device: DeviceState; owner: DeviceOwner }) {
   if (device.asking === null) return null;
-  return <Asking device={device} tenantId={tenantId} />;
+  return <Asking device={device} owner={owner} />;
 }
 
-function Asking({ device, tenantId }: { device: DeviceState; tenantId: string }) {
+function Asking({ device, owner }: { device: DeviceState; owner: DeviceOwner }) {
   const text = useQueueText();
   const toast = useToast();
-  const [label, setLabel] = useState(
-    () => keptDevice(tenantId)?.label ?? text('deviceSuggested', { n: 1 }),
-  );
+  const name = useMyName(owner.userId);
+  // Offered: the label kept here, else the member's first name and a counter («سمر-1»).
+  const first = name?.trim().split(/\s+/)[0];
+  const offered =
+    keptDevice(owner)?.label ?? (first ? `${first}-1` : text('deviceSuggested', { n: 1 }));
+  const [typed, setLabel] = useState<string | null>(null);
+  const label = typed ?? offered;
   const [problem, setProblem] = useState<'taken' | 'failed' | 'mismatch' | null>(
     device.asking === 'mismatch' ? 'mismatch' : null,
   );

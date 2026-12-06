@@ -45,6 +45,7 @@ import {
   insertCall,
   lastCalls,
   markUndone,
+  sinceCall,
   writeInRoom,
   writeOutOfRoom,
   writeRecall,
@@ -59,7 +60,7 @@ import {
 } from './call-writes.ts';
 import { answerOf, type Opened, openCommand } from './command.ts';
 import { cardAnswer, openQueue, type QueueOpened } from './queue-command.ts';
-import { bumpOccurrence, commandDeviceTime, versionsOf } from './queue-store.ts';
+import { bumpOccurrence, versionsOf } from './queue-store.ts';
 
 @Injectable()
 export class QueueCallsService {
@@ -188,7 +189,7 @@ export class QueueCallsService {
       if (!state.inRoom) throw new ApiError(409, 'nobody_in_room');
       const last = (await lastCalls(tx, [o.queueId])).get(o.queueId);
       const gap = QUEUE_CALL_RULES.recallGapSeconds * 1000;
-      if (last && (await sinceCall(tx, last, actor.at, dayAt)) < gap) {
+      if (last && (await sinceCall(tx, last, actor, dayAt)) < gap) {
         throw new ApiError(429, 'recall_too_soon');
       }
       const { version } = await bumpOccurrence(tx, actor.tenantId, o);
@@ -431,20 +432,4 @@ export class QueueCallsService {
       done: finished ? (entries.get(finished) ?? null) : null,
     };
   }
-}
-
-/**
- * The time since the occurrence's last call, in ms. Online: by the server's clock. An offline
- * recall (A-05-13, backlog A-05-09 N3): by the device times, the recall's against the call's own
- * command (an outbox `[next, recall]` uploaded at once is a millisecond apart on the server).
- */
-async function sinceCall(
-  tx: Tx,
-  last: { id: string; at: Date | string },
-  now: Date,
-  dayAt: Date | undefined,
-): Promise<number> {
-  if (dayAt === undefined) return now.getTime() - new Date(last.at).getTime();
-  const madeAt = (await commandDeviceTime(tx, last.id)) ?? new Date(last.at);
-  return dayAt.getTime() - madeAt.getTime();
 }

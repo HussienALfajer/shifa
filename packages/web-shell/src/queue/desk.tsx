@@ -35,7 +35,8 @@ export function Desk({
 }) {
   const tenantId = session.tenantId ?? '';
   const desk = isReceptionDesk(session);
-  const device = useDevice(tenantId, session.sessionId, desk, askAtOnce);
+  const owner = { tenantId, userId: session.userId };
+  const device = useDevice(owner, session.sessionId, desk, askAtOnce);
   const offline = desk && session.permissions.includes('queue.offline');
   return (
     <OfflineProvider
@@ -47,7 +48,7 @@ export function Desk({
       }}
     >
       {children(device)}
-      <DeviceDialog device={device} tenantId={tenantId} />
+      <DeviceDialog device={device} owner={owner} />
     </OfflineProvider>
   );
 }

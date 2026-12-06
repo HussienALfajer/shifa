@@ -69,7 +69,7 @@ export async function openCommand(
   if (body.deviceId !== undefined && body.deviceId !== device?.id) {
     throw new ApiError(403, 'device_mismatch');
   }
-  assertDevice(who, row.branchId, key, device);
+  assertDevice(reach, row.memberId, device);
   const actor: QueueActor = {
     tenantId: who.scope.tenantId,
     userId: who.scope.userId,

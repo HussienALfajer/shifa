@@ -21,7 +21,7 @@ import {
 import { Q_SAMER, SAMER } from './a05-board-support.ts';
 import { DEVICE } from './a05o-support.ts';
 import { click, flush, type } from './render.tsx';
-import { errorAnswer, json } from './support.ts';
+import { errorAnswer, json, SESSION } from './support.ts';
 
 const DEVICES = '/api/devices';
 
@@ -44,7 +44,10 @@ function unregistered(): BoardBench {
   return bench;
 }
 
-const kept = () => JSON.parse(localStorage.getItem(deviceKey(TENANT)) ?? 'null') as unknown;
+const kept = () =>
+  JSON.parse(
+    localStorage.getItem(deviceKey({ tenantId: TENANT, userId: SESSION.userId })) ?? 'null',
+  ) as unknown;
 const labelInput = () => {
   const input = dialog().querySelector<HTMLInputElement>('input');
   if (!input) throw new Error('label input');

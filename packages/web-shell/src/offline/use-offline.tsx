@@ -63,7 +63,7 @@ export interface OfflineValue {
   progress: { done: number; total: number } | null;
   /** `navigator.storage.persist()`'s answer, or null before it is known. */
   persisted: boolean | null;
-  /** When the last snapshot was taken (ms), or null. */
+  /** When the device last heard the server's day (the last pull answered, ms), or null. */
   storedAt: number | null;
   /** Offline, or the outbox is not empty: writes go behind the queued ones. */
   queueing: () => boolean;
@@ -191,7 +191,7 @@ function Enabled({
     ]);
     live.current.pending = queued.length;
     setOutbox(queued);
-    setStoredAt(meta?.snapshotAt ?? null);
+    setStoredAt(meta?.pulledAt ?? null);
     setLocal(stored ? localDay(stored, queued) : null);
   }, [db]);
 
@@ -209,7 +209,9 @@ function Enabled({
   }, []);
 
   const runSync = useCallback(async (): Promise<void> => {
-    if (!db) return;
+    // Nothing is pulled or sent before this session's device is bound (security review L2): the
+    // store already held stays readable (offline after a restart).
+    if (!db || !deviceBound) return;
     if (live.current.running) {
       live.current.again = true;
       return;
@@ -217,7 +219,7 @@ function Enabled({
     live.current.running = true;
     try {
       let sent = false;
-      if (deviceBound && (await pendingCommands(db, 1)).length > 0) {
+      if ((await pendingCommands(db, 1)).length > 0) {
         setStatus('syncing');
         const outcome = await upload(shell.api, db, {
           deviceId,

@@ -307,8 +307,11 @@ export function describeError(err: unknown): Record<string, unknown> {
   return { type: typeof err };
 }
 
-/** SQLSTATE classes a retry may clear: connection, rollback (serialization, deadlock), resources, operator, system. */
-const TRANSIENT_SQLSTATE = /^(08|40|53|57|58)/;
+/**
+ * SQLSTATE classes a retry may clear: connection, rollback (serialization, deadlock), resources,
+ * operator intervention, system; not 57014, a statement timeout the same work meets again.
+ */
+const TRANSIENT_SQLSTATE = /^(08|40|53|57(?!014)|58)/;
 /** Node's socket errors (a lost connection to the database). */
 const TRANSIENT_SYSCALL = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE']);
 

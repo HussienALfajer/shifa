@@ -2,8 +2,11 @@
 // list and detail send «حضر», «لم يحضر», its undo, «تراجع: أعِده إلى الغرفة» and the reprint
 // through the queue's writes (a fresh command id each), show the ticket after «حضر» with
 // «طباعة», print the copy, and say a refusal in a toast. `onDone` reads what the screen shows again.
+// A-05-13: a press refused for want of a device binds the device kept here and is sent again.
 import { useToast } from '@shifa/ui';
 import { type ReactNode, useRef, useState } from 'react';
+import { useSignedIn } from '../account/data.ts';
+import { bindKept } from '../offline/device.ts';
 import { useShell } from '../providers.tsx';
 import { type QueueResult, type QueueTicket, queueWrites } from './data.ts';
 import { TicketDialog } from './dialogs.tsx';
@@ -44,6 +47,7 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
   const toast = useToast();
   const { shell } = useShell();
   const writes = queueWrites(shell.api);
+  const session = useSignedIn();
   const [busy, setBusy] = useState<string | null>(null);
   const [ticket, setTicket] = useState<{ name: string; ticket: QueueTicket } | null>(null);
   const [printing, setPrinting] = useState<Printing | null>(null);
@@ -55,7 +59,13 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
     if (pending.current.has(id)) return null;
     pending.current.add(id);
     setBusy(id);
-    const result = await write();
+    let result = await write();
+    // A new session that has not opened «الدور اليوم» yet: the device kept on this browser is
+    // bound to it, then the press is sent once more (a fresh command; review B3).
+    if (result.kind === 'refused' && result.code === 'device_required' && session?.tenantId) {
+      const owner = { tenantId: session.tenantId, userId: session.userId };
+      if ((await bindKept(shell.api, owner)).kind === 'bound') result = await write();
+    }
     pending.current.delete(id);
     setBusy(null);
     if (result.kind !== 'noAnswer') onDone();

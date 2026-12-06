@@ -1,11 +1,14 @@
 // The reception device (slice A-05-13; spec A-05 criterion 27; OD-180; contract row "The reception
 // device (first run)"). The device's id and label (no patient data) are kept in localStorage per
-// clinic (`shifa:device:<tenantId>`); a kept device is bound to each new session silently
-// (`POST /devices` with its id); 403 `device_mismatch` (another member's, or revoked) drops it so
-// the dialog asks again. A member with `queue.manage` or `queue.offline` on «الدور اليوم» without
-// one is asked at once; anywhere, a write refused 403 `device_required` asks too.
+// clinic and member (`shifa:device:<tenantId>:<userId>`: a device belongs to one member, so a
+// shared PC keeps one per member; security review L4); a kept device is bound to each new
+// session silently (`POST /devices` with its id); only 403 `device_mismatch` (revoked, or not
+// this member's) drops it so the dialog asks again. A member with `queue.manage` or
+// `queue.offline` on «الدور اليوم» without one is asked at once; anywhere, a write refused 403
+// `device_required` asks too (A-04's views bind the kept one and try again: `bindKept`).
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import type { ShellClient } from '../client.ts';
 import { useShell } from '../providers.tsx';
 
 export interface KeptDevice {
@@ -13,11 +16,18 @@ export interface KeptDevice {
   label: string;
 }
 
-export const deviceKey = (tenantId: string) => `shifa:device:${tenantId}`;
+/** Whose device: the clinic and the member (the session's user). */
+export interface DeviceOwner {
+  tenantId: string;
+  userId: string;
+}
 
-export function keptDevice(tenantId: string): KeptDevice | null {
+export const deviceKey = ({ tenantId, userId }: DeviceOwner) =>
+  `shifa:device:${tenantId}:${userId}`;
+
+export function keptDevice(owner: DeviceOwner): KeptDevice | null {
   try {
-    const raw = localStorage.getItem(deviceKey(tenantId));
+    const raw = localStorage.getItem(deviceKey(owner));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<KeptDevice>;
     return typeof parsed.deviceId === 'string' && typeof parsed.label === 'string'
@@ -28,12 +38,38 @@ export function keptDevice(tenantId: string): KeptDevice | null {
   }
 }
 
-export function keepDevice(tenantId: string, device: KeptDevice | null): void {
+export function keepDevice(owner: DeviceOwner, device: KeptDevice | null): void {
   try {
-    if (device) localStorage.setItem(deviceKey(tenantId), JSON.stringify(device));
-    else localStorage.removeItem(deviceKey(tenantId));
+    if (device) localStorage.setItem(deviceKey(owner), JSON.stringify(device));
+    else localStorage.removeItem(deviceKey(owner));
   } catch {
     // Storage blocked: the device is asked again next time.
+  }
+}
+
+const codeOf = (error: unknown) =>
+  (error as { error?: { code?: string } } | undefined)?.error?.code;
+
+/**
+ * Binds the device kept here to this session: `bound`, `none` (nothing kept), `mismatch` (the
+ * kept one dropped) or `failed` (no answer, or another refusal: kept for the next try).
+ */
+export async function bindKept(
+  api: ShellClient['api'],
+  owner: DeviceOwner,
+): Promise<{ kind: 'bound'; device: KeptDevice } | { kind: 'none' | 'mismatch' | 'failed' }> {
+  const held = keptDevice(owner);
+  if (!held) return { kind: 'none' };
+  try {
+    const { data, error } = await api.POST('/devices', { body: held });
+    if (data) return { kind: 'bound', device: data };
+    if (codeOf(error) === 'device_mismatch') {
+      keepDevice(owner, null);
+      return { kind: 'mismatch' };
+    }
+    return { kind: 'failed' };
+  } catch {
+    return { kind: 'failed' };
   }
 }
 
@@ -45,8 +81,8 @@ export type Registered =
   | { kind: 'refused'; code: string }
   | { kind: 'noAnswer' };
 
-export const deviceBindKey = (tenantId: string, sessionId: string) =>
-  ['clinic', tenantId, 'device', sessionId] as const;
+export const deviceBindKey = (owner: DeviceOwner, sessionId: string) =>
+  ['clinic', owner.tenantId, 'device', owner.userId, sessionId] as const;
 
 export interface DeviceState {
   /** The device bound to this session, once the server said so. */
@@ -68,7 +104,7 @@ export interface DeviceState {
  * a first run when `askAtOnce` (the board), never for a read-only member (`needed` false).
  */
 export function useDevice(
-  tenantId: string,
+  owner: DeviceOwner,
   sessionId: string,
   needed: boolean,
   askAtOnce: boolean,
@@ -76,30 +112,28 @@ export function useDevice(
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState<DeviceAsk | null>(null);
-  const key = deviceBindKey(tenantId, sessionId);
+  const key = deviceBindKey(owner, sessionId);
+  const { tenantId, userId } = owner;
 
-  const [kept, setKept] = useState<KeptDevice | null>(() => keptDevice(tenantId));
+  const [kept, setKept] = useState<KeptDevice | null>(() => keptDevice({ tenantId, userId }));
   const bound = useQuery({
     queryKey: key,
     queryFn: async (): Promise<KeptDevice | null> => {
-      const held = keptDevice(tenantId);
-      setKept(held);
-      if (!held) {
+      const answer = await bindKept(shell.api, { tenantId, userId });
+      setKept(keptDevice({ tenantId, userId }));
+      if (answer.kind === 'bound') return answer.device;
+      if (answer.kind === 'none') {
         if (askAtOnce) setAsking((a) => a ?? 'first');
         return null;
       }
-      // No answer (offline): thrown, tried again every 15 s until the device is bound.
-      const { data, response } = await shell.api.POST('/devices', { body: held });
-      if (data) return data;
-      if (response.status === 403) {
-        keepDevice(tenantId, null);
-        setKept(null);
+      if (answer.kind === 'mismatch') {
         setAsking('mismatch');
         return null;
       }
+      // No answer (offline): tried again every 15 s until the device is bound.
       throw new Error('device not bound');
     },
-    enabled: needed && tenantId !== '' && sessionId !== '',
+    enabled: needed && tenantId !== '' && userId !== '' && sessionId !== '',
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
     refetchInterval: (query) => (query.state.status === 'error' ? 15_000 : false),
@@ -109,29 +143,30 @@ export function useDevice(
 
   const register = useCallback(
     async (label: string): Promise<Registered> => {
+      const me = { tenantId, userId };
       try {
         // The device kept here under this label is bound again rather than registered twice.
-        const held = keptDevice(tenantId);
+        const held = keptDevice(me);
         const body = held?.label === label ? held : { label };
-        const { data, error, response } = await shell.api.POST('/devices', { body });
+        const { data, error } = await shell.api.POST('/devices', { body });
         if (data) {
-          keepDevice(tenantId, data);
+          keepDevice(me, data);
           setKept(data);
-          queryClient.setQueryData(key, data);
+          queryClient.setQueryData(deviceBindKey(me, sessionId), data);
           setAsking(null);
           return { kind: 'ok', device: data };
         }
-        const code = (error as { error?: { code?: string } } | undefined)?.error?.code;
-        if (response.status === 403 && held) {
-          keepDevice(tenantId, null);
+        const code = codeOf(error) ?? 'refused';
+        if (code === 'device_mismatch' && held) {
+          keepDevice(me, null);
           setKept(null);
         }
-        return { kind: 'refused', code: code ?? 'refused' };
+        return { kind: 'refused', code };
       } catch {
         return { kind: 'noAnswer' };
       }
     },
-    [shell.api, tenantId, queryClient, key],
+    [shell.api, tenantId, userId, sessionId, queryClient],
   );
 
   return {
@@ -140,7 +175,7 @@ export function useDevice(
     asking: needed ? asking : null,
     ask: (why) => {
       if (why === 'mismatch') {
-        keepDevice(tenantId, null);
+        keepDevice({ tenantId, userId }, null);
         setKept(null);
       }
       setAsking(why);

@@ -90,4 +90,21 @@ describe('an offline recall', () => {
     const [again] = await sync(w, w.desk.cookie, device, [later]);
     expect(again?.outcome, JSON.stringify(again)).toBe('applied');
   });
+
+  it('recalls when the device’s clock runs ahead of the server (review B2)', async () => {
+    await moveTo(w, '09:40');
+    // The device is two minutes fast: its «التالي» at +120 s, its recall 30 s later.
+    const ahead = (seconds: number) =>
+      new Date(w.clock.now().getTime() + seconds * 1000).toISOString();
+    const next = cmd(
+      w,
+      'next',
+      { queueId, appointmentId: id(3), doneAppointmentId: id(2) },
+      ahead(120),
+    );
+    const recall = cmd(w, 'recall', { queueId }, ahead(150));
+    const [n, r] = await sync(w, w.desk.cookie, device, [next, recall]);
+    expect(n?.outcome).toBe('applied');
+    expect(r?.outcome, JSON.stringify(r)).toBe('applied');
+  });
 });

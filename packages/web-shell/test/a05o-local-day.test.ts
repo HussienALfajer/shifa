@@ -278,6 +278,18 @@ describe('«التالي» offline', () => {
     );
     expect(card(day).inRoom?.recallCount).toBe(1);
   });
+
+  it('refuses a recall within 10 s of the call, by device time (review N4)', () => {
+    const next = queued('next', {
+      queueId: Q_SAMER,
+      appointmentId: E_FIRST,
+      doneAppointmentId: E_IN_ROOM,
+    });
+    const soon = queued('recall', { queueId: Q_SAMER });
+    soon.command.deviceTime = new Date(Date.parse(next.command.deviceTime) + 5_000).toISOString();
+    const day = localDay(stored(), [next, soon], NOW);
+    expect(card(day).inRoom?.recallCount).toBe(0);
+  });
 });
 
 describe('the other moves offline', () => {

@@ -29,7 +29,7 @@ import {
 import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { ApiError, describeError, isTransientError } from '../../platform/errors.ts';
+import { ApiError, describeError, errorClass, isTransientError } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
@@ -206,8 +206,9 @@ export class OfflineCommandsService {
       if (!failure) {
         if (isTransientError(err)) throw err;
         // Would fail again on every retry: stored, so the outbox moves past it.
+        // The class and SQLSTATE only: a query error's message can echo a chart's values.
         this.#log.error(
-          { err: describeError(err), commandId: command.commandId, type: command.type },
+          { err: errorClass(err), commandId: command.commandId, type: command.type },
           'offline command failed',
         );
         return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'server_error' } });

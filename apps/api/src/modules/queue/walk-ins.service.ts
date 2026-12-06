@@ -155,7 +155,7 @@ export class WalkInsService {
     if (body.deviceId !== undefined && body.deviceId !== device?.id) {
       throw new ApiError(403, 'device_mismatch');
     }
-    assertDevice(who, body.branchId, 'queue.manage', device);
+    assertDevice(reach, body.doctorMemberId, device);
     const now = this.clock.now();
     const actor: QueueActor = {
       tenantId: who.scope.tenantId,

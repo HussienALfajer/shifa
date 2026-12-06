@@ -69,7 +69,7 @@ export async function registerDevice(page: Page, label: string): Promise<void> {
     ([key, value]) => {
       localStorage.setItem(key, value);
     },
-    [`shifa:device:${session.tenantId ?? ''}`, JSON.stringify(device)] as const,
+    [`shifa:device:${session.tenantId ?? ''}:${session.userId}`, JSON.stringify(device)] as const,
   );
 }
 

@@ -9,7 +9,7 @@
 // online write got no answer is queued with the same command id.
 import { Button, Callout, Select } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { typesOf } from '../../appointments/book/model.ts';
 import { ChosenPatient, PatientSearch } from '../../appointments/book/patient-step.tsx';
@@ -19,7 +19,7 @@ import { useAppointmentText } from '../../appointments/text.ts';
 import type { LocalDay } from '../../offline/local-day.ts';
 import { useOffline } from '../../offline/use-offline.tsx';
 import { useShell } from '../../providers.tsx';
-import { command, queueWrites, todayKey } from '../data.ts';
+import { command, type Envelope, queueWrites, todayKey } from '../data.ts';
 import { type Printing, PrintSheet } from '../print-sheet.tsx';
 import { useQueueText } from '../text.ts';
 import { useWalkInOptions, useWalkInWrites, type WalkInResult } from './data.ts';
@@ -79,6 +79,16 @@ export function WalkInDrawer({
   const [picked, setPicked] = useState<string | null>(doctorId);
   const [typeId, setTypeId] = useState<string | null>(null);
   const [commandOf, setCommand] = useState(command);
+  // The command's device time is the first press's (the drawer may stay open a while: review N7);
+  // a retry of the same command keeps it.
+  const stamped = useRef<string | null>(null);
+  const pressed = (): Envelope => {
+    if (stamped.current === commandOf.commandId) return commandOf;
+    const env = { ...commandOf, deviceTime: new Date().toISOString() };
+    stamped.current = env.commandId;
+    setCommand(env);
+    return env;
+  };
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saved, setSaved] = useState<{
@@ -124,14 +134,14 @@ export function WalkInDrawer({
   }
 
   /** Offline: the chart (when new) and the walk-in queued on the device. */
-  async function addOffline() {
+  async function addOffline(env: Envelope) {
     const day = offline.local;
     if (!offline.db || !day || !doctor || !type) return;
     const fresh = draft ?? emptyDraft();
     const result = await queueWalkIn(
       offline.db,
       day,
-      commandOf,
+      env,
       { branchId, doctor, typeId: type.id },
       patient
         ? { chosen: patient }
@@ -149,13 +159,14 @@ export function WalkInDrawer({
     if (!doctor || !type || caption !== null) return;
     setBusy(true);
     setProblem(null);
+    const env = pressed();
     if (queued) {
-      await addOffline();
+      await addOffline(env);
       setBusy(false);
       return;
     }
     const answer = await writes.add({
-      ...commandOf,
+      ...env,
       branchId,
       doctorMemberId: doctor.memberId,
       typeId: type.id,
@@ -167,7 +178,7 @@ export function WalkInDrawer({
     if (answer.kind === 'noAnswer' && answer.network && offline.local) {
       // No answer at all: kept on the device with the same id (A-05-09 replays it if it landed).
       offline.queue?.lost();
-      await addOffline();
+      await addOffline(env);
       return;
     }
     if (answer.kind === 'noAnswer') {

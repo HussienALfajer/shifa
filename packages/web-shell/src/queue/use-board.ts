@@ -175,7 +175,10 @@ export function useBoard(tenantId: string, branchId: string, hooks: BoardHooks =
     if (!offline.queue || twin === null) return run(queueId, () => online(command()));
     hold(queueId, true);
     notice(queueId, null);
-    const result = await sendOrQueue(offline.queue, online, twin, { number: null });
+    const result = await sendOrQueue(offline.queue, online, twin, { number: null }).catch(
+      // The store refused (closed by a sign-out in another tab, storage blocked): not kept.
+      () => ({ kind: 'noAnswer', network: false }) as const,
+    );
     hold(queueId, false);
     if (result.kind === 'queued') {
       await offline.refresh();

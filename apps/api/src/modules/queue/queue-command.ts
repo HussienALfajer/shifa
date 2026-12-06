@@ -115,7 +115,7 @@ export async function openQueue(
   if (body.deviceId !== undefined && body.deviceId !== device?.id) {
     throw new ApiError(403, 'device_mismatch');
   }
-  assertDevice(who, occurrence.branchId, key, device);
+  assertDevice(reach, occurrence.memberId, device);
   await lockOccurrence(tx, queueId);
   const actor: QueueActor = {
     tenantId: who.scope.tenantId,
