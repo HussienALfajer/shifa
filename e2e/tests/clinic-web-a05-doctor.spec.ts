@@ -55,10 +55,14 @@ test.beforeAll(async ({ browser }) => {
   doctorContext = await browser.newContext(PHONE);
   doctor = await doctorContext.newPage();
   // The doctor's phone uses their one-time link as the world is built (the seed needs them active).
-  world = await seedA05World(owner, async (member) => {
-    await doctor.goto(`${urls().clinic}/sign-in`);
-    await consumeSetupLink(doctor, new URL(member.link).hash.slice(1), PASSWORD);
-  });
+  world = await seedA05World(
+    owner,
+    async (member) => {
+      await doctor.goto(`${urls().clinic}/sign-in`);
+      await consumeSetupLink(doctor, new URL(member.link).hash.slice(1), PASSWORD);
+    },
+    2026_12_16,
+  );
   await enrol(doctor);
 });
 
