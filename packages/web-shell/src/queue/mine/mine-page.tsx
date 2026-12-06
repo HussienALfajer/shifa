@@ -119,7 +119,14 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   const [ask, setAsk] = useState<Ask | null>(null);
   const [quick, setQuick] = useState<Quick | null>(null);
   const zone = read.data?.mine.timeZone ?? 'UTC';
-  const answers = useBoardAnswers(board, ask, setAsk, () => undefined, zone);
+  const answers = useBoardAnswers(
+    board,
+    ask,
+    setAsk,
+    () => undefined,
+    zone,
+    (queueId) => (card?.queueId === queueId ? card : undefined),
+  );
 
   const head = (sub: string, delay?: ReactNode) => (
     <div className="flex flex-wrap items-start gap-3">

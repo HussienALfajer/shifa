@@ -5,7 +5,7 @@ import { Callout, QueueCard, type QueueCardAction, type QueueRowAction } from '@
 import type { QueueCard as Card } from './data.ts';
 import type { Ask } from './dialogs.tsx';
 import type { Board } from './use-board.ts';
-import { cardView, isEnded, type ViewClock } from './view.ts';
+import { cardView, isEnded, type OfflineMarks, type ViewClock } from './view.ts';
 
 export interface CardActions {
   /** «التالي» of this card (also F1–F4). */
@@ -26,17 +26,20 @@ export function BoardCard({
   readOnly,
   rooms,
   actions,
+  marks,
 }: {
   card: Card;
   index: number;
   clock: ViewClock;
   board: Board;
+  /** Offline: the rows waiting to sync and the numbers minted on this device (A-05-13). */
+  marks?: OfflineMarks | undefined;
   readOnly: boolean;
   rooms: readonly { value: string; label: string }[];
   actions: CardActions;
 }) {
-  const { text, writes, run, announce, toast } = board;
-  const view = cardView(card, clock, text);
+  const { text, writes, write, twins, announce, toast } = board;
+  const view = cardView(card, clock, text, marks);
   const entryName = (id: string) =>
     [...card.waiting, card.inRoom, ...card.notArrived, ...card.exits].find(
       (e) => e?.appointmentId === id,
@@ -48,7 +51,14 @@ export function BoardCard({
     const queueId = card.queueId;
     switch (action) {
       case 'call':
-        void run(queueId, () => writes.callEntry(id, card.version)).then((answer) => {
+        void write(
+          queueId,
+          (env) => writes.callEntry(id, card.version, env),
+          twins?.call(card, id) ?? null,
+          (v) => {
+            toast.show({ title: text('calledOffline', { number: v.number ?? '' }) });
+          },
+        ).then((answer) => {
           if (answer?.call) announce(queueId, answer.call);
         });
         return;
@@ -59,7 +69,11 @@ export function BoardCard({
         actions.ask({ kind: 'move', queueId, id, name });
         return;
       case 'skip':
-        void run(queueId, () => writes.move(id, 'skip', card.version));
+        void write(
+          queueId,
+          (env) => writes.move(id, 'skip', card.version, env),
+          twins?.move(card, id, 'skip') ?? null,
+        );
         return;
       case 'no-show':
         actions.ask({ kind: 'noShow', queueId, id, name });
@@ -114,18 +128,31 @@ export function BoardCard({
         shortcut={index < 4 && !readOnly && !isEnded(card) ? `F${String(index + 1)}` : undefined}
         rooms={rooms}
         onRoomChange={(roomId) => {
-          void run(card.queueId, () => writes.setRoom(card.queueId, roomId)).then((answer) => {
-            const room = rooms.find((r) => r.value === roomId)?.label;
-            if (answer && room) {
-              toast.show({ title: text('roomSet', { doctor: card.doctor.name, room }) });
-            }
+          const room = rooms.find((r) => r.value === roomId)?.label;
+          const said = () => {
+            if (room) toast.show({ title: text('roomSet', { doctor: card.doctor.name, room }) });
+          };
+          void write(
+            card.queueId,
+            (env) => writes.setRoom(card.queueId, roomId, env),
+            twins?.room(card, roomId) ?? null,
+            said,
+          ).then((answer) => {
+            if (answer) said();
           });
         }}
         onNext={() => {
           actions.next(card);
         }}
         onRecall={() => {
-          void run(card.queueId, () => writes.recall(card.queueId)).then((answer) => {
+          void write(
+            card.queueId,
+            (env) => writes.recall(card.queueId, env),
+            twins?.recall(card) ?? null,
+            (v) => {
+              toast.show({ title: text('recalledToast', { number: v.number ?? '' }) });
+            },
+          ).then((answer) => {
             if (answer)
               toast.show({ title: text('recalledToast', { number: answer.call.ticketNumber }) });
           });

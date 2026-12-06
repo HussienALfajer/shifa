@@ -4042,6 +4042,7 @@
           "not_today",
           "outside_arrival_window",
           "device_mismatch",
+          "device_required",
           "label_taken",
           "command_id_taken",
           "no_shift_now",
@@ -6381,7 +6382,8 @@
           "not_found",
           "command_id_taken",
           "depends_on_failed",
-          "too_old"
+          "too_old",
+          "server_error"
         ],
         "type": "string"
       },

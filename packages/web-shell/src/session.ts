@@ -102,6 +102,21 @@ export function cachedSupport(queryClient: QueryClient): boolean {
 }
 
 /**
+ * Deletes the signed-in person's offline stores with nothing pending (A-05-13). Loaded on demand:
+ * admin web never holds one. Never throws.
+ */
+export async function closeOfflineStores(queryClient: QueryClient): Promise<void> {
+  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+  if (known?.kind !== 'signed-in') return;
+  try {
+    const { closeStoresOf } = await import('./offline/store.ts');
+    await closeStoresOf(known.session.userId);
+  } catch {
+    // Storage blocked or the module unavailable: nothing to delete.
+  }
+}
+
+/**
  * Ends the session on the server and forgets everything cached for it. Never throws: true when
  * the server answered 204 or 401 (already ended), false when the request failed (network, 5xx,
  * another refusal), so the caller can say
@@ -117,6 +132,9 @@ export async function signOut(
   // The person is leaving this computer: the remembered phone goes before the request, whatever
   // the answer (checkpoint 5 security review L2).
   if (announce === 'signed_out') forgetRememberedPhone();
+  // Every way a session ends here (the person, the idle or 12-hour limit, a refused session):
+  // the person's offline stores go unless changes wait in them (A-05-13, security review M1).
+  await closeOfflineStores(queryClient);
   // A support session's one write is the end of its own grant: «خروج» ends it (A-02-10).
   const support = cachedSupport(queryClient);
   try {

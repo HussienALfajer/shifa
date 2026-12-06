@@ -8150,6 +8150,10 @@
   "@errorsDeviceMismatch": {
     "description": "errors.device_mismatch"
   },
+  "errorsDeviceRequired": "سجّل هذا الجهاز قبل تغيير الدور.",
+  "@errorsDeviceRequired": {
+    "description": "errors.device_required"
+  },
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
@@ -11261,6 +11265,18 @@
       }
     }
   },
+  "queueArrivedOffline": "حضر {name} · الرقم {number} (مؤقت)",
+  "@queueArrivedOffline": {
+    "description": "queue.arrivedOffline",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "queueBackBody": "يعود أول المنتظرين، ويُنادى عند «التالي».",
   "@queueBackBody": {
     "description": "queue.backBody"
@@ -11311,6 +11327,24 @@
       }
     }
   },
+  "queueCalledOffline": "نُودي الرقم {number}",
+  "@queueCalledOffline": {
+    "description": "queue.calledOffline",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCalledOfflineNoRoom": "نُودي الرقم {number} · يُرسل عند عودة الاتصال",
+  "@queueCalledOfflineNoRoom": {
+    "description": "queue.calledOfflineNoRoom",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "queueCancel": "إلغاء",
   "@queueCancel": {
     "description": "queue.cancel"
@@ -11323,6 +11357,66 @@
         "type": "String"
       }
     }
+  },
+  "queueCmdAddWalkIn": "مراجع بدون موعد",
+  "@queueCmdAddWalkIn": {
+    "description": "queue.cmdAddWalkIn"
+  },
+  "queueCmdArrive": "حضر",
+  "@queueCmdArrive": {
+    "description": "queue.cmdArrive"
+  },
+  "queueCmdBackToWaiting": "أعِده للانتظار",
+  "@queueCmdBackToWaiting": {
+    "description": "queue.cmdBackToWaiting"
+  },
+  "queueCmdCall": "نداء",
+  "@queueCmdCall": {
+    "description": "queue.cmdCall"
+  },
+  "queueCmdClearDelay": "إلغاء التأخير",
+  "@queueCmdClearDelay": {
+    "description": "queue.cmdClearDelay"
+  },
+  "queueCmdDelay": "تأخير",
+  "@queueCmdDelay": {
+    "description": "queue.cmdDelay"
+  },
+  "queueCmdEmergency": "طارئ",
+  "@queueCmdEmergency": {
+    "description": "queue.cmdEmergency"
+  },
+  "queueCmdMove": "تحريك",
+  "@queueCmdMove": {
+    "description": "queue.cmdMove"
+  },
+  "queueCmdNext": "التالي",
+  "@queueCmdNext": {
+    "description": "queue.cmdNext"
+  },
+  "queueCmdNoShow": "لم يحضر",
+  "@queueCmdNoShow": {
+    "description": "queue.cmdNoShow"
+  },
+  "queueCmdRecall": "إعادة نداء",
+  "@queueCmdRecall": {
+    "description": "queue.cmdRecall"
+  },
+  "queueCmdRegisterPatient": "تسجيل ملف",
+  "@queueCmdRegisterPatient": {
+    "description": "queue.cmdRegisterPatient"
+  },
+  "queueCmdReopen": "أعِده إلى الغرفة",
+  "@queueCmdReopen": {
+    "description": "queue.cmdReopen"
+  },
+  "queueCmdRoom": "الغرفة اليوم",
+  "@queueCmdRoom": {
+    "description": "queue.cmdRoom"
+  },
+  "queueCmdUndoNoShow": "تراجع: حضر",
+  "@queueCmdUndoNoShow": {
+    "description": "queue.cmdUndoNoShow"
   },
   "queueDelayAffected": "{count, plural, zero {لم يتغيّر وقت أحد} one {تغيّر الوقت المتوقع لمريض واحد} two {تغيّر الوقت المتوقع لمريضين} few {تغيّر الوقت المتوقع لـ {count} مرضى} many {تغيّر الوقت المتوقع لـ {count} مريضًا} other {تغيّر الوقت المتوقع لـ {count} مريض}}",
   "@queueDelayAffected": {
@@ -11432,6 +11526,64 @@
       }
     }
   },
+  "queueDeviceBody": "سجّل هذا الجهاز مرة واحدة: يُعرف به كل تغيير في الدور، ويعمل عليه الاستقبال إن انقطع الاتصال.",
+  "@queueDeviceBody": {
+    "description": "queue.deviceBody"
+  },
+  "queueDeviceFailed": "تعذّر تسجيل الجهاز. تحقّق من الاتصال وأعد المحاولة.",
+  "@queueDeviceFailed": {
+    "description": "queue.deviceFailed"
+  },
+  "queueDeviceLabel": "اسم الجهاز",
+  "@queueDeviceLabel": {
+    "description": "queue.deviceLabel"
+  },
+  "queueDeviceLabelHint": "يظهر في سجل كل موعد وفي «آخر نداء»، مثل «استقبال-1».",
+  "@queueDeviceLabelHint": {
+    "description": "queue.deviceLabelHint"
+  },
+  "queueDeviceLabelTaken": "يحمل جهاز آخر في العيادة هذا الاسم. اختر اسمًا آخر.",
+  "@queueDeviceLabelTaken": {
+    "description": "queue.deviceLabelTaken"
+  },
+  "queueDeviceLater": "لاحقًا",
+  "@queueDeviceLater": {
+    "description": "queue.deviceLater"
+  },
+  "queueDeviceMismatch": "سُجّل هذا الجهاز لعضو آخر. سجّله من جديد باسمك.",
+  "@queueDeviceMismatch": {
+    "description": "queue.deviceMismatch"
+  },
+  "queueDeviceRequired": "لا تُسجَّل تغييرات الدور إلا من جهاز مسجّل.",
+  "@queueDeviceRequired": {
+    "description": "queue.deviceRequired"
+  },
+  "queueDeviceSave": "تسجيل الجهاز",
+  "@queueDeviceSave": {
+    "description": "queue.deviceSave"
+  },
+  "queueDeviceSaved": "سُجّل الجهاز «{label}»",
+  "@queueDeviceSaved": {
+    "description": "queue.deviceSaved",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "queueDeviceSuggested": "استقبال-{n}",
+  "@queueDeviceSuggested": {
+    "description": "queue.deviceSuggested",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "queueDeviceTitle": "تسجيل هذا الجهاز",
+  "@queueDeviceTitle": {
+    "description": "queue.deviceTitle"
+  },
   "queueEmergencyBody": "يُسجَّل الطارئ وسببه في السجل.",
   "@queueEmergencyBody": {
     "description": "queue.emergencyBody"
@@ -11452,6 +11604,19 @@
         "type": "String"
       }
     }
+  },
+  "queueExpiredBody": "سجّل الدخول لإرسال {count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {{count} تغييرات} many {{count} تغييرًا} other {{count} تغيير}} محفوظة على هذا الجهاز.",
+  "@queueExpiredBody": {
+    "description": "queue.expiredBody",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "queueExpiredTitle": "انتهت الجلسة",
+  "@queueExpiredTitle": {
+    "description": "queue.expiredTitle"
   },
   "queueFileNumber": "ملف {number}",
   "@queueFileNumber": {
@@ -11548,6 +11713,19 @@
   "@queueManualOrder": {
     "description": "queue.manualOrder"
   },
+  "queueMismatchBody": "سجّل الجهاز من جديد لإرسال {count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {{count} تغييرات} many {{count} تغييرًا} other {{count} تغيير}} محفوظة عليه.",
+  "@queueMismatchBody": {
+    "description": "queue.mismatchBody",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "queueMismatchTitle": "الجهاز غير مسجّل",
+  "@queueMismatchTitle": {
+    "description": "queue.mismatchTitle"
+  },
   "queueModeQueue": "بالدور",
   "@queueModeQueue": {
     "description": "queue.modeQueue"
@@ -11580,6 +11758,26 @@
   "queueMoveUp": "تقديم مكانًا",
   "@queueMoveUp": {
     "description": "queue.moveUp"
+  },
+  "queueNeedsBooking": "الحجز وتغيير المواعيد",
+  "@queueNeedsBooking": {
+    "description": "queue.needsBooking"
+  },
+  "queueNeedsNetwork": "يحتاج اتصالًا بالإنترنت",
+  "@queueNeedsNetwork": {
+    "description": "queue.needsNetwork"
+  },
+  "queueNeedsReprint": "إعادة طباعة تذكرة صدرت متصلًا، وقائمة الطبيب للطباعة",
+  "@queueNeedsReprint": {
+    "description": "queue.needsReprint"
+  },
+  "queueNeedsSettings": "الإعدادات و«الشاشات»",
+  "@queueNeedsSettings": {
+    "description": "queue.needsSettings"
+  },
+  "queueNeedsTitle": "يحتاج الاتصال",
+  "@queueNeedsTitle": {
+    "description": "queue.needsTitle"
   },
   "queueNoAnswer": "لم يصل الطلب؛ تحقّق من الاتصال وأعد المحاولة",
   "@queueNoAnswer": {
@@ -11626,6 +11824,10 @@
   "@queueNobodyWaiting": {
     "description": "queue.nobodyWaiting"
   },
+  "queueNobodyWaitingOffline": "لا أحد في الانتظار",
+  "@queueNobodyWaitingOffline": {
+    "description": "queue.nobodyWaitingOffline"
+  },
   "queueNotLive": "انتهى يوم هذه الفترة؛ لا نداء بعد الآن",
   "@queueNotLive": {
     "description": "queue.notLive"
@@ -11655,6 +11857,30 @@
       }
     }
   },
+  "queueOfflineBanner": "منذ {minutes} د · {count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {{count} تغييرات} many {{count} تغييرًا} other {{count} تغيير}} بانتظار المزامنة",
+  "@queueOfflineBanner": {
+    "description": "queue.offlineBanner",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "queueOfflineDetails": "التفاصيل",
+  "@queueOfflineDetails": {
+    "description": "queue.offlineDetails"
+  },
+  "queueOfflineNotOffered": "العمل دون اتصال غير متاح لدورك في العيادة.",
+  "@queueOfflineNotOffered": {
+    "description": "queue.offlineNotOffered"
+  },
+  "queueOfflineTitle": "دون اتصال",
+  "@queueOfflineTitle": {
+    "description": "queue.offlineTitle"
+  },
   "queueOutsideWindow": "لا يُسجَّل الحضور الآن: خارج وقت الفترة",
   "@queueOutsideWindow": {
     "description": "queue.outsideWindow"
@@ -11662,6 +11888,28 @@
   "queuePassedNumber": "بعد التالي: فات رقمه",
   "@queuePassedNumber": {
     "description": "queue.passedNumber"
+  },
+  "queuePendingNone": "لا تغييرات بانتظار المزامنة.",
+  "@queuePendingNone": {
+    "description": "queue.pendingNone"
+  },
+  "queuePendingNumber": "الرقم {number}",
+  "@queuePendingNumber": {
+    "description": "queue.pendingNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queuePendingTitle": "بانتظار المزامنة · {count}",
+  "@queuePendingTitle": {
+    "description": "queue.pendingTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "queuePrintFailed": "تعذّرت قراءة القائمة للطباعة",
   "@queuePrintFailed": {
@@ -11703,6 +11951,14 @@
         "type": "String"
       }
     }
+  },
+  "queueProvisionalNumber": "رقم مؤقت",
+  "@queueProvisionalNumber": {
+    "description": "queue.provisionalNumber"
+  },
+  "queueQueuedOffline": "حُفظ على هذا الجهاز ويُرسل عند عودة الاتصال",
+  "@queueQueuedOffline": {
+    "description": "queue.queuedOffline"
   },
   "queueRaced": "نُودي الرقم {number} من جهاز آخر ({device}) قبل لحظة",
   "@queueRaced": {
@@ -11847,6 +12103,10 @@
       }
     }
   },
+  "queueScreensOffline": "غير معروف دون اتصال",
+  "@queueScreensOffline": {
+    "description": "queue.screensOffline"
+  },
   "queueScreensTitle": "شاشات الانتظار",
   "@queueScreensTitle": {
     "description": "queue.screensTitle"
@@ -11922,6 +12182,32 @@
   "@queueStatusWaiting": {
     "description": "queue.statusWaiting"
   },
+  "queueStorageNone": "لم يُحفظ دور اليوم على هذا الجهاز بعد.",
+  "@queueStorageNone": {
+    "description": "queue.storageNone"
+  },
+  "queueStorageNotPersisted": "التخزين الدائم غير مفعّل: قد يحذف المتصفح البيانات · آخر تحديث {time}",
+  "@queueStorageNotPersisted": {
+    "description": "queue.storageNotPersisted",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueStoragePersisted": "التخزين الدائم مفعّل · آخر تحديث {time}",
+  "@queueStoragePersisted": {
+    "description": "queue.storagePersisted",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueStorageTitle": "التخزين على هذا الجهاز",
+  "@queueStorageTitle": {
+    "description": "queue.storageTitle"
+  },
   "queueSummaryAvg": "متوسط الانتظار اليوم {minutes} د",
   "@queueSummaryAvg": {
     "description": "queue.summaryAvg",
@@ -11952,6 +12238,50 @@
         "type": "String"
       }
     }
+  },
+  "queueSyncBack": "العودة إلى الدور",
+  "@queueSyncBack": {
+    "description": "queue.syncBack"
+  },
+  "queueSyncOpen": "العمل دون اتصال",
+  "@queueSyncOpen": {
+    "description": "queue.syncOpen"
+  },
+  "queueSyncPageDescription": "ما يحفظه هذا الجهاز من دور اليوم، وما ينتظر الإرسال.",
+  "@queueSyncPageDescription": {
+    "description": "queue.syncPageDescription"
+  },
+  "queueSyncPageTitle": "العمل دون اتصال",
+  "@queueSyncPageTitle": {
+    "description": "queue.syncPageTitle"
+  },
+  "queueSyncedBody": "أُرسلت تغييرات هذا الجهاز كلها.",
+  "@queueSyncedBody": {
+    "description": "queue.syncedBody"
+  },
+  "queueSyncedClose": "إخفاء",
+  "@queueSyncedClose": {
+    "description": "queue.syncedClose"
+  },
+  "queueSyncedTitle": "متصل",
+  "@queueSyncedTitle": {
+    "description": "queue.syncedTitle"
+  },
+  "queueSyncingBody": "{done} من {total}",
+  "@queueSyncingBody": {
+    "description": "queue.syncingBody",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSyncingTitle": "جارٍ إرسال التغييرات",
+  "@queueSyncingTitle": {
+    "description": "queue.syncingTitle"
   },
   "queueTicketDescription": "اطبع التذكرة للمريض، أو أغلق دون طباعة.",
   "@queueTicketDescription": {
@@ -12146,6 +12476,10 @@
   "@queueWalkInNumberLabel": {
     "description": "queue.walkInNumberLabel"
   },
+  "queueWalkInOfflineNote": "دون اتصال: يُحفظ المراجع على هذا الجهاز برقم مؤقت، ويُرسل عند عودة الاتصال.",
+  "@queueWalkInOfflineNote": {
+    "description": "queue.walkInOfflineNote"
+  },
   "queueWalkInOptionsFailed": "تعذّرت قراءة الأطباء في فترة الآن",
   "@queueWalkInOptionsFailed": {
     "description": "queue.walkInOptionsFailed"
@@ -12196,6 +12530,10 @@
   "@queueWalkInPlaceFirst": {
     "description": "queue.walkInPlaceFirst"
   },
+  "queueWalkInPrintLater": "تُطبع التذكرة «مؤقت» بعد عودة الاتصال أو من قائمة اليوم.",
+  "@queueWalkInPrintLater": {
+    "description": "queue.walkInPrintLater"
+  },
   "queueWalkInPrinted": "طُبعت التذكرة. يظهر في البطاقة الآن «بدون موعد».",
   "@queueWalkInPrinted": {
     "description": "queue.walkInPrinted"
@@ -12216,6 +12554,10 @@
         "type": "String"
       }
     }
+  },
+  "queueWalkInSaveOffline": "حفظ على الجهاز",
+  "@queueWalkInSaveOffline": {
+    "description": "queue.walkInSaveOffline"
   },
   "queueWalkInSaved": "أُضيف {name} إلى دور {doctor}",
   "@queueWalkInSaved": {
@@ -12262,6 +12604,22 @@
       }
     }
   },
+  "queueWalkInSavedOffline": "حُفظ {name} في دور {doctor} على هذا الجهاز",
+  "@queueWalkInSavedOffline": {
+    "description": "queue.walkInSavedOffline",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueWalkInSavedOfflineBody": "يُرسل عند عودة الاتصال، وقد يتغيّر الرقم بعد المزامنة.",
+  "@queueWalkInSavedOfflineBody": {
+    "description": "queue.walkInSavedOfflineBody"
+  },
   "queueWalkInSimilar": "ملف مشابه: {name}",
   "@queueWalkInSimilar": {
     "description": "queue.walkInSimilar",
@@ -12299,6 +12657,38 @@
   "queueWalkInTypesNone": "لا نوع زيارة متاح لهذا الطبيب",
   "@queueWalkInTypesNone": {
     "description": "queue.walkInTypesNone"
+  },
+  "queueWorksArrival": "«حضر»، و«لم يحضر» والتراجع عنه",
+  "@queueWorksArrival": {
+    "description": "queue.worksArrival"
+  },
+  "queueWorksDelay": "التأخير وغرفة اليوم",
+  "@queueWorksDelay": {
+    "description": "queue.worksDelay"
+  },
+  "queueWorksNext": "«التالي» و«إعادة نداء» ونداء مريض بعينه",
+  "@queueWorksNext": {
+    "description": "queue.worksNext"
+  },
+  "queueWorksOrder": "«طارئ» والتحريك والتخطي و«أعِده للانتظار»",
+  "@queueWorksOrder": {
+    "description": "queue.worksOrder"
+  },
+  "queueWorksRegister": "تسجيل ملف جديد برقم ملف مؤقت",
+  "@queueWorksRegister": {
+    "description": "queue.worksRegister"
+  },
+  "queueWorksScreen": "شاشة الانتظار على هذا الحاسوب",
+  "@queueWorksScreen": {
+    "description": "queue.worksScreen"
+  },
+  "queueWorksTitle": "ما يعمل دون اتصال على هذا الجهاز",
+  "@queueWorksTitle": {
+    "description": "queue.worksTitle"
+  },
+  "queueWorksWalkIn": "إضافة مراجع بدون موعد برقم دور مؤقت",
+  "@queueWorksWalkIn": {
+    "description": "queue.worksWalkIn"
   },
   "queueSetupActions": "إجراءات {name}",
   "@queueSetupActions": {

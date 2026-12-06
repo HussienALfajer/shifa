@@ -1,6 +1,7 @@
 // A deliberate sign-out from any page (slice A-01-07 checkpoint 4): ends the session, forgets the
 // cache, tells the other tabs and goes to sign-in with «خرجت من حسابك», or with the notice that
-// the server did not answer (the session may still be open there).
+// the server did not answer (the session may still be open there). A-05-13: `signOut()` deletes
+// the person's offline stores on this browser, unless changes are pending in them.
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';

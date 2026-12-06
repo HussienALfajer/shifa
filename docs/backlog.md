@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Living · Last updated: 2026-12-03 · Owner: product owner
+Status: Living · Last updated: 2026-12-06 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
 
@@ -299,7 +299,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A flaky toast wait in team-branches (3)** (A-04-07 verify): «أنت الآن في …» once came after the 5 s wait under the full journeys' load and passed alone and on every later run; give that expect a longer timeout if it repeats.
 - **`queue_entry.manual_position` unused** (A-05-03 plan): manual places are stored as anchors (`manual_after`), so the column A-05-02 reserved stays empty; drop it in a contract migration.
 - **The doctor's list reads the session's branch** (A-05-02 review N4): `GET /queue/:queueId/list` finds an occurrence nobody wrote in only in the session's branch; a member printing another branch's card gets 404. Add `branchId` to its query (contract change, owner).
-- **Moves without a registered device** (A-05-02 review N5): criterion 2 says each move records the device; a member with no device registered moves with `deviceLabel` null in history. Decided (OD-180): refused with 403 `device_required` (a doctor's own queue exempt), built in A-05-13.
 - **Shifts ending within an hour of midnight** (A-05-02 review N6): at 00:15 «حضر» for a shift that ended 23:30 answers `not_today` and the board shows yesterday nothing, though criterion 3 keeps arrival open to the end + 1 h. Read the previous day's occurrences while their end + 1 h has not passed.
 - **Unbounded device registration and label squatting** (A-05-02 security review L5): any member with `queue.manage` can register any number of devices and take labels others want (409 `label_taken`); no revoke route yet. Cap active devices per member or make labels unique per branch, and make sure the revoke route lands with A-05-08/A-05-09.
 - **Queue reads that write** (A-05-02 security review, informational): `GET /queue/today` and the list write the automatic no-shows for any reader with `queue.view`, a cross-site GET included (the result is fixed by the clock; not exploitable). Mind link prefetchers and A-05-08's change counter. A process-wide sweep needs an owner decision (a system scope).
@@ -335,7 +334,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-05-07 (tickets and the public QR read)
 - **The public read behind the reverse proxy is a release blocker** (security review M1): with `trustProxy` off every visitor shares the proxy's address, so the 120 reads a minute and 20 misses per 10 minutes become platform-wide. Fix with the "Client IP and request ids behind the proxy" item before `/release`; the production note also requires the proxy's and static host's access logs to redact `/q/<token>` and `/api/public/queue/<token>`.
 - **The QR page stops polling on 404 and 410** (security review M1, review 4): A-05-12 must not keep reading a dead link every 20 s (each answer is a miss for the address).
-- **Offline tokens need integrity** (security review L2): before A-05-09 wires `registerProvisionalToken`, A-05-13 mints the 22 characters from a cryptographic RNG (128 bits), and a MAC under a per-device key issued at pairing would let the server refuse a token no device of the clinic made; `not_synced` probes are capped only by the read limit.
+- **Offline tokens need integrity** (security review L2): A-05-13 mints the 22 characters from `crypto.getRandomValues` (128 bits); a MAC under a per-device key issued at pairing would still let the server refuse a token no device of the clinic made; `not_synced` probes are capped only by the read limit.
 - **Reprint is a GET that writes an audit row** (security review L3): a cross-site top-level navigation from a signed-in receptionist could add `queue.ticket_reprinted` noise (the appointment's UUID is needed). Require `Sec-Fetch-Site: same-origin`/`none` on this route, or move reprint to a POST in a contract change.
 - **Each public read builds the branch's board** (security review L4): about ten queries per read. A 5–10 s cache keyed by `(tenantId, queueId)` would cap the load one valid token can cause; the reverse proxy's limit stands in front meanwhile.
 - **Leak test gaps** (review 3): the public leak test checks names and ids but not file numbers or phones as values (small file numbers collide with ticket numbers); a reprint of another day's waiting entry (404) and the 409-before-404 order on a past `done` entry have no test.
@@ -344,7 +343,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-05-11 («الدور اليوم»)
 - **«لم يحضر» on a waiting row** (owner decision): `QueueCard` offers it in every waiting row's menu, but the move table has no `waiting → no_show` (the API answers 409 `invalid_transition` and the board says «تغيّر هذا الموعد»), and booked rows have no manual «لم يحضر». Decide which is meant (spec G10), then either drop the item from waiting rows in `QueueCard` and add it to booked rows, or add the move in the API.
 - **Marks for «رقم فائت» and «ترتيب يدوي»**: shown as words in the arrival line; `QueueCard` has no mark kinds for them.
-- **The device is not sent** (`deviceId`): device registration on clinic web comes with A-05-13; until then a raced call names no device («من جهاز آخر»).
 - **The ticket's printed length** is fixed at 150 mm on the board (the sheet is hidden on screen, so it cannot be measured); A-05-12's print page measures it with `ticketHeightMm`.
 - **«مراجع بدون موعد»** from the card menu opens `?walkIn=<doctor>` only; A-05-14 builds the drawer.
 - **Search for read-only roles** (review 7): the contract opens «Search today's patients» at `queue.view`, but the board shows the search to `queue.manage` only (locked page test). Show it read-only to the accountant (status badges, no «حضر») and check whether a support session may POST it.
@@ -361,7 +359,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-05-08 (change counter and offline pull)
 - **Doctors, rooms, types and settings as changes**: today they reach a device only through a fresh snapshot (at start and on 410). Add change rows for them if reception must see a new room or type without a restart.
-- **A card's next shift** (review 4): the shown card switches occurrence (morning to evening) with no change row and the evening card is not in the store; A-05-13 takes a fresh snapshot at a card's `occurrence.end`, or a later slice adds the switch as a change.
 - **Reach shrinking** (security review N3): a chart leaving a member's reach (treating doctors, «مرضاي فقط», roles) writes no change; the device keeps it until its next snapshot. Put a digest of the reach in the cursor and answer 410 when it changes.
 - **Snapshot is a GET with an audit row** (security review N6): a cross-site link could add a `queue.offline_snapshot` row in a receptionist's name (the response is unreadable). Require `Sec-Fetch-Site: same-origin`/`none`, as for reprint.
 - **Owner data migrations and the change triggers** (review 8, security review N7): the deferred triggers need the tenant context at COMMIT; an owner migration touching `appointment`, `patient` or `queue_*` must disable user triggers (and then has no change rows: devices resnapshot) — add a line to `packages/db/CLAUDE.md` and `/db-migration`.
@@ -373,12 +370,17 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-05-09 review (offline commands)
 - **An offline arrival reads the status before the lock** (review N2): `#arrive` reads the appointment's no-show kind before `openCommand` locks the occurrence; a manual no-show committed in between is undone without a conflict. Pass the expected `noShowBy` into the core and check it under the lock.
-- **Offline «إعادة النداء» uploaded with its call** (review N3): the 10 s gap compares server times, so an outbox `[next, recall]` made 30 s apart on the device answers `recall_too_soon`. Compare device times for offline recalls, or skip the gap (A-05-13 decides what the outbox keeps).
-- **An upload that fails part-way writes no summary audit row** (review N5, security review N4): the commands applied before a 500 (or a device revoked mid-upload, 403) are committed and audited one by one, but no `queue.offline_synced` row is written; and a non-transient error is never stored, so a device's outbox retries it for ever. Store `rejected` with a new code for non-transient failures and write the summary row in a `finally`.
 - **The scenario test's calls come from one device** (review N6): add interleaved «التالي» from both devices with conflicts expected and listed, and assert who each applied «التالي» finished.
 - **Offline `call` on a patient called elsewhere answers `invalid_transition`** (review N7): the contract table lists `already_called`; map it with the call that won.
 - **Device time reaches yesterday's queue** (security review N2): within the approved 36 h, any member with `queue.offline` can arrive yesterday's bookings or undo yesterday's system no-shows. Bound the device time from below by the device's last online contact (record it on `member_device` at each snapshot or changes pull), or flag such commands in the audit row.
 - **Live ticket tokens in stored results** (security review N3): `offline_command.result` keeps the provisional and server tokens of a remap for 7 days, where A-05-07 stores only hashes; store a marker and recompute `to` with `ticketToken()` on answer.
+
+## From A-05-13 review (offline reception)
+- **A refused upload blocks the outbox silently** (review N1, security review M2): a 4xx other than 401 and `device_mismatch` (a 400 on a chunk, 403 `forbidden` once `queue.offline` is gone) is retried every ≤ 60 s for ever, and every later write queues behind it. Show a `refused` state in the banner and on «العمل دون اتصال», stop retrying, and let A-05-16 offer what to do.
+- **An online write in flight can land behind a later queued one** (review N2): a write with no answer is queued when it fails, after a press queued meanwhile; two lost writes queue in the order they failed. Write ahead (queue the twin before sending online, removed on an answer) or treat a write in flight as `queueing()`. `pending` is per tab: another tab learns of queued commands at its next read.
+- **A device asked again hides the offline day** (review N5): `device_mismatch` drops the kept id, so the provider stops and its outbox is sent under the new device, where a command whose answer was lost answers `command_id_taken`. Keep the store readable and send the old outbox once the new device is bound, or say so on «بعد المزامنة».
+- **The pull needs no bound device on the server** (security review L2): `GET /offline/snapshot` and `/offline/changes` answer `queue.offline` without a device (the client pulls only once bound). Answer 403 `device_required` there too (contract change; route matrix).
+- **`server_error` is not reported to the error tracker** (security review, informational): an unexpected apply failure is logged and stored but never reaches GlitchTip; call `reportError()` there (a module may not import `telemetry/` today).
 
 ## From A-05-14 review (walk-ins and arrival in A-04's views)
 - **Inputs stay editable after a lost walk-in answer** (review N1): the command id is kept, but a changed doctor, type or patient makes the retry `command_id_taken`; the drawer now says the earlier add may have been saved and re-reads the board. Lock the inputs while a command is outstanding, or offer «إضافة جديدة» explicitly.

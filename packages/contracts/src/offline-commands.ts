@@ -10,7 +10,8 @@
 // * `conflict` (`code` and `detail`: who made the change that won, when, from which device): the
 //   command is kept on the device for «بعد المزامنة», never applied later;
 // * `rejected` (`code`): the command can never apply (its payload, the member's permission, a
-//   registration it depended on, a device time too old).
+//   registration it depended on, a device time too old, or an unexpected failure of its apply,
+//   `server_error`: stored like the others, so one bad command never blocks the outbox).
 // A result is stored with the command, so a replay always answers the same result (a conflict
 // stays a conflict). The body's `deviceId` must be the session's device (403 `device_mismatch`,
 // nothing applied). Keys only, never Arabic text: labels come from i18n on the client.
@@ -265,6 +266,8 @@ export const OfflineRejectedCode = z
     'command_id_taken',
     'depends_on_failed',
     'too_old',
+    // the command's apply failed unexpectedly (A-05-13): stored, so the outbox moves on
+    'server_error',
   ])
   .meta({ id: 'OfflineRejectedCode' });
 export type OfflineRejectedCode = z.infer<typeof OfflineRejectedCode>;

@@ -17,7 +17,7 @@ import {
 import type { QueueCard, QueueToday, TotpEnrolStart } from '@shifa/contracts';
 import { type A05World, command, seedA05World } from '../scripts/seed-a05.ts';
 import { look } from '../support/look.ts';
-import { consumeSetupLink, expectCall } from '../support/page.ts';
+import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -52,6 +52,8 @@ test.beforeAll(async ({ browser }) => {
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
+  // OD-180 (A-05-13): the owner's reception writes come from a registered device.
+  await registerDevice(owner, 'مكتب المالك');
   doctorContext = await browser.newContext(PHONE);
   doctor = await doctorContext.newPage();
   // The doctor's phone uses their one-time link as the world is built (the seed needs them active).

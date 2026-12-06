@@ -130,6 +130,8 @@ export const ErrorCode = z
     'not_today',
     'outside_arrival_window',
     'device_mismatch',
+    // a reception write from a session with no registered device (A-05-13, OD-180)
+    'device_required',
     'label_taken',
     'command_id_taken',
     // walk-ins (A-05-03): the doctor's shift is not live now (or ended before saving)
@@ -450,6 +452,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_today: 'This appointment is not today',
   outside_arrival_window: 'The arrival window of this shift has closed',
   device_mismatch: 'This device is not the one bound to the session',
+  device_required: 'Register this device before making reception changes',
   label_taken: 'Another device of the clinic has this name',
   command_id_taken: 'This command id holds another change',
   no_shift_now: 'The doctor has no shift in progress now',

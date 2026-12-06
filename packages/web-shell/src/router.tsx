@@ -17,6 +17,7 @@ import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
+  closeOfflineStores,
   fetchSession,
   type SessionState,
   sessionQuery,
@@ -273,6 +274,8 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
   const offEnded = shell.onSessionEnded((code, reason) => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in') return;
+    // The session ended mid-way (A-05-13): its empty offline stores go; pending changes stay.
+    void closeOfflineStores(queryClient);
     queryClient.clear();
     // A support grant that ended: the page that says how, never sign-in (A-02-10).
     if (reason === 'support_ended' && app === 'clinic') {

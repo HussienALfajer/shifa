@@ -20,7 +20,7 @@ import {
 import type { QueueCard, QueueToday, TotpEnrolStart } from '@shifa/contracts';
 import { type A05World, bookToday, command, newPerson, seedA05World } from '../scripts/seed-a05.ts';
 import { look } from '../support/look.ts';
-import { consumeSetupLink, expectCall } from '../support/page.ts';
+import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -53,6 +53,7 @@ test.beforeAll(async ({ browser }) => {
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
+  await registerDevice(owner, 'مكتب المالك');
   world = await seedA05World(owner, async (member) => {
     const context = await browser.newContext(DESKTOP);
     const page = await context.newPage();
@@ -65,6 +66,7 @@ test.beforeAll(async ({ browser }) => {
   await desk.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(desk, new URL(world.receptionist.link).hash.slice(1), PASSWORD);
   await enrol(desk);
+  await registerDevice(desk, 'استقبال-1');
 });
 
 test.afterAll(async () => {

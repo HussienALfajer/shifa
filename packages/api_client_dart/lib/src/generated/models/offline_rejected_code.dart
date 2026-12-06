@@ -17,7 +17,9 @@ enum OfflineRejectedCode {
   @JsonValue('depends_on_failed')
   dependsOnFailed('depends_on_failed'),
   @JsonValue('too_old')
-  tooOld('too_old');
+  tooOld('too_old'),
+  @JsonValue('server_error')
+  serverError('server_error');
 
   const OfflineRejectedCode(this.json);
 

@@ -51,6 +51,28 @@ export async function expectCall<T>(
   return answer.body as T;
 }
 
+/**
+ * Registers this browser as a reception device (A-05-13, OD-180: reception writes need one): the
+ * device bound to the session and kept in the page's storage, so «الدور اليوم» binds it again and
+ * never asks. Call it once the session is signed in and has passed its second factor.
+ */
+export async function registerDevice(page: Page, label: string): Promise<void> {
+  const session = await expectCall<SessionView>(page, 200, 'GET', '/auth/session');
+  const device = await expectCall<{ deviceId: string; label: string }>(
+    page,
+    201,
+    'POST',
+    '/devices',
+    { label },
+  );
+  await page.evaluate(
+    ([key, value]) => {
+      localStorage.setItem(key, value);
+    },
+    [`shifa:device:${session.tenantId ?? ''}:${session.userId}`, JSON.stringify(device)] as const,
+  );
+}
+
 const postInPage = (page: Page, path: string, body: unknown) =>
   callInPage(page, 'POST', path, body);
 

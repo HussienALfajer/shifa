@@ -16,6 +16,7 @@ import {
   activeMember,
   arrived,
   at,
+  bareMember,
   command,
   DAY,
   type DayWorld,
@@ -43,6 +44,7 @@ let elsewhere = '';
 const ids = { a: '', b: '', c: '', q: '', tomorrow: '', away: '', cancelled: '' };
 const patients = { a: '' };
 const roles = new Map<string, Member>();
+let bare: Member;
 
 beforeAll(async () => {
   w = await dayWorld(2026_12_81);
@@ -60,6 +62,8 @@ beforeAll(async () => {
   for (const role of ['doctor', 'accountant', 'assistant'] as const) {
     roles.set(role, await w.member(role));
   }
+  // A-05-13: a receptionist whose session has no device yet (the world binds one to the desk's).
+  bare = await bareMember(w, 'receptionist');
   const a = await slotAt(w, samer.membershipId, '09:00');
   ids.a = a.id;
   patients.a = a.patient.id;
@@ -139,9 +143,9 @@ describe('GET /offline/snapshot', () => {
   });
 
   it('names the device bound to the session', async () => {
-    expect((await snapshot(w)).deviceId).toBeNull();
-    const device = await registered(w.world.app, w.desk.cookie, 'استقبال-8');
-    expect((await snapshot(w)).deviceId).toBe(device.deviceId);
+    expect((await snapshot(w, bare.cookie)).deviceId).toBeNull();
+    const device = await registered(w.world.app, bare.cookie, 'استقبال-8');
+    expect((await snapshot(w, bare.cookie)).deviceId).toBe(device.deviceId);
   });
 
   it('holds nothing of tomorrow or another branch', async () => {

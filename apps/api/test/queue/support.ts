@@ -150,9 +150,12 @@ export async function dayWorld(
   if (zone.statusCode !== 200) throw new Error(`zone: ${String(zone.statusCode)} ${zone.body}`);
   await openPractitionerLimit(base, clinic.clinicId);
   const cookies = new Set<string>([owner]);
+  await withDevice(base.app, owner);
   const create = async (role: Role) => {
     const m = await activeMember(base, clinic, [{ role, branchId: null }]);
     cookies.add(m.cookie);
+    // OD-180: a reception session writes from a registered device; a doctor's own queue needs none.
+    if (role === 'receptionist' || role === 'assistant') await withDevice(base.app, m.cookie);
     return m;
   };
   const spares: { role: Role; member: Member }[] = [];
@@ -161,6 +164,7 @@ export async function dayWorld(
   for (let i = 0; i < SPARE_CLINICS; i += 1) {
     const c = await base.clinic();
     cookies.add(c.owner.cookie);
+    await withDevice(base.app, c.owner.cookie);
     spareClinics.push(c);
   }
   const member = async (role: Role) => {
@@ -189,6 +193,21 @@ export async function dayWorld(
       return d;
     },
   };
+}
+
+/** Binds a fresh reception device to the session (OD-180: reception writes need one). */
+async function withDevice(app: TestApp, cookie: string): Promise<void> {
+  await registered(app, cookie, `test-${randomUUID().slice(0, 8)}`);
+}
+
+/**
+ * A member with the role and no device bound to their session (OD-180's refusals), kept alive.
+ * Made before the clock moves far (setup links: see `dayWorld`).
+ */
+export async function bareMember(w: DayWorld, role: Role): Promise<Member> {
+  const m = await activeMember(w.world, w.clinic, [{ role, branchId: null }]);
+  w.cookies.add(m.cookie);
+  return m;
 }
 
 /** Books a slot of `doctorId` at `time` of `date` (DAY) for a new chart; its id. */

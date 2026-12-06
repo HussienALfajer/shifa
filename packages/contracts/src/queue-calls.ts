@@ -116,7 +116,8 @@ export type QueueMine = z.infer<typeof QueueMine>;
 // ---------------------------------------------------------------------------------------------
 // Routes. Calls: `queue.call` (a doctor their own queue; another doctor's answers 404, OD-155).
 // The delay and the room: `queue.manage` (a doctor their own). A role held in another branch only
-// answers 403 `branch_not_held`. Every write: 409 `command_id_taken`, 403 `device_mismatch`.
+// answers 403 `branch_not_held`. Every write: 409 `command_id_taken`, 403 `device_mismatch`,
+// `device_required` (no device bound; a doctor's own queue is exempt, OD-180).
 
 export const queueNext = defineContract({
   operationId: 'queueNext',

@@ -9,11 +9,14 @@
 // 4. a savepoint, its online twin's core with the command's id and device time; the result row in
 //    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
 //    the conflict with who made the change that won (ids, named when answered); 400/403/404
-//    store `rejected`; anything else stops the upload with 500 (the client retries the rest with
-//    the same ids: nothing applied twice).
+//    store `rejected`; a transient failure (serialization, deadlock, lost connection) stops the
+//    upload with 500 (the client retries the rest with the same ids: nothing applied twice); any
+//    other failure is stored `rejected` `server_error` and logged, and the upload goes on (A-05-13,
+//    backlog A-05-09 N5: one bad command never blocks the device's outbox).
 // An id an online write kept first (its answer lost, then queued offline) answers `replayed`.
-// One audit row per upload: `queue.offline_synced` with the device and counts only.
-import { HttpException, Inject, Injectable } from '@nestjs/common';
+// One audit row per upload: `queue.offline_synced` with the device and counts only, written even
+// when the upload stops (for the commands it applied).
+import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   OFFLINE_COMMAND_RULES,
   type OfflineCommand,
@@ -26,7 +29,7 @@ import {
 import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { ApiError } from '../../platform/errors.ts';
+import { ApiError, describeError, errorClass, isTransientError } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
@@ -78,6 +81,8 @@ export function failureOf(err: unknown): Failure | null {
 
 @Injectable()
 export class OfflineCommandsService {
+  readonly #log = new Logger('OfflineCommands');
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -98,38 +103,61 @@ export class OfflineCommandsService {
       await pruneResults(tx, this.clock.now());
     });
     const answered: { row: StoredRow; again: boolean }[] = [];
-    for (const command of body.commands) {
-      answered.push(
-        await this.tenants.run(who.scope, (tx) =>
-          this.#one(tx, who, body.deviceId, command, requestId),
-        ),
-      );
+    let stopped = true;
+    try {
+      for (const command of body.commands) {
+        answered.push(
+          await this.tenants.run(who.scope, (tx) =>
+            this.#one(tx, who, body.deviceId, command, requestId),
+          ),
+        );
+      }
+      stopped = false;
+    } finally {
+      // Stopped by a transient failure: the commands applied before it are still audited.
+      if (stopped && answered.length > 0) {
+        await this.tenants
+          .run(who.scope, (tx) => this.#audit(tx, who, body.deviceId, answered, requestId))
+          .catch((err: unknown) => {
+            this.#log.warn({ err: describeError(err) }, 'offline upload audit not written');
+          });
+      }
     }
     return this.tenants.run(who.scope, async (tx) => {
-      // Each command counted once: a repeat as `replayed`, whatever its first outcome.
-      const count = (o: OfflineOutcome) =>
-        answered.filter(({ row, again }) =>
-          o === 'replayed' ? again : !again && row.outcome === o,
-        ).length;
-      await tx.insert(auditEvent).values({
-        tenantId: who.scope.tenantId,
-        actorId: who.scope.userId,
-        targetId: body.deviceId,
-        event: 'queue.offline_synced',
-        requestId,
-        data: {
-          commands: answered.length,
-          applied: count('applied'),
-          replayed: count('replayed'),
-          conflicts: count('conflict'),
-          rejected: count('rejected'),
-          remaps: answered.filter(({ row }) => Object.keys(row.result.remaps).length > 0).length,
-        },
-      });
+      await this.#audit(tx, who, body.deviceId, answered, requestId);
       return {
         serverTime: this.clock.now().toISOString(),
         results: await answerResults(tx, answered),
       };
+    });
+  }
+
+  /** The upload's one audit row: the device and counts only. */
+  async #audit(
+    tx: Tx,
+    who: Who,
+    deviceId: string,
+    answered: readonly { row: StoredRow; again: boolean }[],
+    requestId: string,
+  ): Promise<void> {
+    // Each command counted once: a repeat as `replayed`, whatever its first outcome.
+    const count = (o: OfflineOutcome) =>
+      answered.filter(({ row, again }) => (o === 'replayed' ? again : !again && row.outcome === o))
+        .length;
+    await tx.insert(auditEvent).values({
+      tenantId: who.scope.tenantId,
+      actorId: who.scope.userId,
+      targetId: deviceId,
+      event: 'queue.offline_synced',
+      requestId,
+      data: {
+        commands: answered.length,
+        applied: count('applied'),
+        replayed: count('replayed'),
+        conflicts: count('conflict'),
+        rejected: count('rejected'),
+        remaps: answered.filter(({ row }) => Object.keys(row.result.remaps).length > 0).length,
+      },
     });
   }
 
@@ -175,7 +203,16 @@ export class OfflineCommandsService {
       return await store(online ? 'replayed' : 'applied', result);
     } catch (err) {
       const failure = failureOf(err);
-      if (!failure) throw err;
+      if (!failure) {
+        if (isTransientError(err)) throw err;
+        // Would fail again on every retry: stored, so the outbox moves past it.
+        // The class and SQLSTATE only: a query error's message can echo a chart's values.
+        this.#log.error(
+          { err: errorClass(err), commandId: command.commandId, type: command.type },
+          'offline command failed',
+        );
+        return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'server_error' } });
+      }
       if (failure.kind === 'rejected') {
         return store('rejected', { ...EMPTY_RESULT, rejected: { code: failure.code } });
       }
