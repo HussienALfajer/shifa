@@ -29,6 +29,12 @@ export interface ClinicPages {
   needsMoving?: ComponentType;
   /** «الدور اليوم» (A-05-11, `queue.view`). */
   queueBoard?: ComponentType;
+  /** «دوري» (A-05-15, a doctor with `queue.call`). */
+  myQueue?: ComponentType;
+  /** «إعدادات الدور» and «الشاشات» (A-05-15, `queue.setup.manage`); the add page from a TV's QR. */
+  queueSettings?: ComponentType;
+  queueScreens?: ComponentType;
+  queueScreenAdd?: ComponentType;
   /** «العمل دون اتصال»: what works offline, the pending changes, the storage (A-05-13). */
   queueOffline?: ComponentType;
 }
@@ -52,6 +58,10 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/appointments', 'appointments'],
   ['/appointments/needs-moving', 'needsMoving'],
   ['/queue', 'queueBoard'],
+  ['/queue/mine', 'myQueue'],
+  ['/settings/queue', 'queueSettings'],
+  ['/settings/screens', 'queueScreens'],
+  ['/settings/screens/add', 'queueScreenAdd'],
   ['/queue/offline', 'queueOffline'],
 ];
 

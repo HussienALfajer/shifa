@@ -129,7 +129,7 @@ function BoardBody({
   useQueueSignals(() => {
     offline.sync();
   });
-  const board = useBoard(tenantId, branchId, {
+  const board = useBoard(tenantId, branchId, undefined, {
     deviceRequired: () => {
       device.ask('required');
     },

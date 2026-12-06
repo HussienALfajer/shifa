@@ -1,5 +1,5 @@
 // Slice A-05-13: offline reception against the built API, a real database and Centrifugo (spec A-05
-// criteria 21–27, 41; the S1 scenarios on the real module). The tenth seeded clinic's owner builds
+// criteria 21–27, 41; the S1 scenarios on the real module). The eleventh seeded clinic's owner builds
 // the A-05 world (scripts/seed-a05.ts, on its own seed) and, with the branch's receptionist, keeps
 // the board on two reception devices (two browsers, each a registered device). The network is cut
 // with `context.setOffline`. (1) an arrival and a walk-in with a chart registered offline, then
@@ -23,7 +23,7 @@ import {
   test,
 } from '@playwright/test';
 import type { QueueCard, QueueToday, TotpEnrolStart } from '@shifa/contracts';
-import { type A05World, newPerson, reseedA05, seedA05World } from '../scripts/seed-a05.ts';
+import { type A05World, newPerson, seedA05World } from '../scripts/seed-a05.ts';
 import { look } from '../support/look.ts';
 import {
   consumeSetupLink,
@@ -59,22 +59,25 @@ async function enrol(page: Page): Promise<string> {
 }
 
 test.beforeAll(async ({ browser }) => {
-  reseedA05(2026_12_13);
   ownerContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
   owner = await ownerContext.newPage();
-  const clinic = seeded().clinics[9]?.owner;
-  if (!clinic) throw new Error('the tenth seeded clinic is missing');
+  const clinic = seeded().clinics[10]?.owner;
+  if (!clinic) throw new Error('the eleventh seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
   await registerDevice(owner, 'مكتب المالك');
-  world = await seedA05World(owner, async (member) => {
-    const context = await browser.newContext(DESKTOP);
-    const page = await context.newPage();
-    await page.goto(`${urls().clinic}/sign-in`);
-    await consumeSetupLink(page, new URL(member.link).hash.slice(1), PASSWORD);
-    await context.close();
-  });
+  world = await seedA05World(
+    owner,
+    async (member) => {
+      const context = await browser.newContext(DESKTOP);
+      const page = await context.newPage();
+      await page.goto(`${urls().clinic}/sign-in`);
+      await consumeSetupLink(page, new URL(member.link).hash.slice(1), PASSWORD);
+      await context.close();
+    },
+    2026_12_13,
+  );
   deskContext = await browser.newContext({ ...DESKTOP, viewport: { width: 1280, height: 900 } });
   desk = await deskContext.newPage();
   await desk.goto(`${urls().clinic}/sign-in`);
