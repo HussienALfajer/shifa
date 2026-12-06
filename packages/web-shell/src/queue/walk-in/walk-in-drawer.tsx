@@ -17,6 +17,7 @@ import { appointmentsKey, useTypes } from '../../appointments/data.ts';
 import { SideFrame } from '../../appointments/frame.tsx';
 import { useAppointmentText } from '../../appointments/text.ts';
 import type { LocalDay } from '../../offline/local-day.ts';
+import { storedTicket, type TicketPlace } from '../../offline/ticket.ts';
 import { useOffline } from '../../offline/use-offline.tsx';
 import { useShell } from '../../providers.tsx';
 import { command, type Envelope, queueWrites, todayKey } from '../data.ts';
@@ -54,8 +55,14 @@ export function WalkInDrawer({
   doctorId,
   canRegister,
   local,
+  place,
+  preset = null,
   onClose,
 }: {
+  /** The chart chosen before opening («مراجع بدون موعد» from «بعد المزامنة», A-05-16). */
+  preset?: BookPatient | null;
+  /** The names and origin a ticket «مؤقت» prints (A-05-16). */
+  place: TicketPlace;
   tenantId: string;
   branchId: string;
   timeZone: string;
@@ -74,7 +81,7 @@ export function WalkInDrawer({
   const options = useWalkInOptions(tenantId, branchId);
   const types = useTypes(tenantId, true);
   const writes = useWalkInWrites();
-  const [patient, setPatient] = useState<BookPatient | null>(null);
+  const [patient, setPatient] = useState<BookPatient | null>(preset);
   const [draft, setDraft] = useState<QuickDraft | null>(null);
   const [picked, setPicked] = useState<string | null>(doctorId);
   const [typeId, setTypeId] = useState<string | null>(null);
@@ -133,8 +140,15 @@ export function WalkInDrawer({
     void options.refetch();
   }
 
+  /** The walk-in's ticket «مؤقت» from the store (its appointment is the command's id). */
+  async function printOffline(appointmentId: string, copy: boolean) {
+    const ticket = offline.db ? await storedTicket(offline.db, appointmentId, place) : null;
+    if (ticket) setPrinting({ kind: 'ticket', ticket: { ...ticket, copy }, timeZone });
+    else setProblem({ kind: 'refused' });
+  }
+
   /** Offline: the chart (when new) and the walk-in queued on the device. */
-  async function addOffline(env: Envelope) {
+  async function addOffline(env: Envelope, print: boolean) {
     const day = offline.local;
     if (!offline.db || !day || !doctor || !type) return;
     const fresh = draft ?? emptyDraft();
@@ -152,7 +166,8 @@ export function WalkInDrawer({
     );
     setCommand(command());
     await offline.refresh();
-    setSavedOffline(result);
+    setSavedOffline({ ...result, printed: print });
+    if (print) await printOffline(result.appointmentId, false);
   }
 
   async function add(print: boolean) {
@@ -161,7 +176,7 @@ export function WalkInDrawer({
     setProblem(null);
     const env = pressed();
     if (queued) {
-      await addOffline(env);
+      await addOffline(env, print);
       setBusy(false);
       return;
     }
@@ -178,7 +193,7 @@ export function WalkInDrawer({
     if (answer.kind === 'noAnswer' && answer.network && offline.local) {
       // No answer at all: kept on the device with the same id (A-05-09 replays it if it landed).
       offline.queue?.lost();
-      await addOffline(env);
+      await addOffline(env, print);
       return;
     }
     if (answer.kind === 'noAnswer') {
@@ -229,6 +244,7 @@ export function WalkInDrawer({
       onAnother={restart}
       onReprint={() => {
         if (saved) reprint(saved.result.entry.appointmentId);
+        else if (savedOffline) void printOffline(savedOffline.appointmentId, true);
       }}
       onClose={onClose}
     />

@@ -1,7 +1,7 @@
 // Tier 1 of the waiting-room screen (spec A-05 criterion 18; contract row "Tier 1"; slice
 // A-05-12): the reception opens `/tv?local=<branch>` as a second window on its own PC. The
 // reception builds the screen from its own day (`GET /queue/today`, or offline the device store,
-// A-05-16) with numbers and labels only, and posts it on the branch's BroadcastChannel; the window
+// A-05-16) with numbers and labels only (the doctor's name by the branch's label setting), and posts it on the branch's BroadcastChannel; the window
 // says hello on opening and every 10 s, draws what it receives, and needs no network, so it keeps
 // working offline. The reception counts the window open while its hellos keep coming (the screens
 // strip's «مغلقة», G12) and can send «اختبار» (I9).
@@ -48,10 +48,15 @@ export interface ScreenPlace {
 
 const labelOf = (card: QueueCard) => card.room?.name ?? card.doctor.name;
 
-function columnOf(card: QueueCard): ScreenColumn {
+/**
+ * A column as the paired screens draw it (A-05-06): the room, else the doctor; the doctor's name
+ * under the room only when the branch's label is `doctor_and_room` (A-05-16; the setting's
+ * default when an older answer lacks it).
+ */
+function columnOf(card: QueueCard, named: boolean): ScreenColumn {
   return {
     label: labelOf(card),
-    doctorName: card.room ? card.doctor.name : null,
+    doctorName: named && card.room ? card.doctor.name : null,
     state: card.state,
     startsAt: card.state === 'before' ? card.occurrence.start : null,
     nowNumber: card.inRoom?.ticketNumber ?? null,
@@ -76,7 +81,8 @@ export function screenFromToday(
   place: ScreenPlace,
   receivedAt: number = Date.now(),
 ): ScreenState {
-  const columns = today.cards.map(columnOf);
+  const named = (today.ticketLabel as QueueToday['ticketLabel'] | undefined) !== 'room';
+  const columns = today.cards.map((card) => columnOf(card, named));
   const lastCalls: ScreenCall[] = today.cards
     .flatMap((card) =>
       card.lastCall

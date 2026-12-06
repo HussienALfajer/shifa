@@ -6029,6 +6029,16 @@
               }
             ]
           },
+          "created": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineCreated"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "duplicateOf": {
             "items": {
               "format": "uuid",
@@ -6071,7 +6081,8 @@
           "conflict",
           "notice",
           "duplicateOf",
-          "rejected"
+          "rejected",
+          "created"
         ],
         "type": "object"
       },
@@ -6226,6 +6237,21 @@
           "memberId",
           "nextTicketNumber"
         ],
+        "type": "object"
+      },
+      "OfflineCreated": {
+        "properties": {
+          "appointmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "OfflineCursor": {
@@ -10735,6 +10761,9 @@
           "summary": {
             "$ref": "#/components/schemas/QueueSummary"
           },
+          "ticketLabel": {
+            "$ref": "#/components/schemas/QueueTicketLabel"
+          },
           "timeZone": {
             "type": "string"
           }
@@ -10746,7 +10775,8 @@
           "hasShiftsToday",
           "cards",
           "summary",
-          "screens"
+          "screens",
+          "ticketLabel"
         ],
         "type": "object"
       },

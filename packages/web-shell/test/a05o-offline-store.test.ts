@@ -7,11 +7,10 @@
 // commands and on 401; another clinic's store is never opened.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { closeForSignOut, dropOtherStores } from '../src/offline/lifetime.ts';
 import { pull } from '../src/offline/pull.ts';
 import {
-  closeForSignOut,
   deleteStore,
-  dropOtherStores,
   enqueue,
   type OfflineDb,
   openStore,

@@ -3,7 +3,8 @@
 // device. A press that gets no answer is kept with the same command id and the board turns to the
 // day the device holds: the banner «دون اتصال · منذ … · تغيير واحد بانتظار المزامنة», the card
 // redrawn locally, a provisional «م15» with «رقم مؤقت», rows marked «بانتظار المزامنة»; what needs
-// the network says so (the doctor's list, a reprint, the screens strip «غير معروف دون اتصال»);
+// the network says so (the screens strip «غير معروف دون اتصال»; A-05-16 prints the doctor's list
+// from the device);
 // the search reads the device's store. When the link returns the outbox is sent in order, with the
 // device named, and the banner says «متصل».
 import 'fake-indexeddb/auto';
@@ -35,6 +36,7 @@ afterEach(async () => {
   await deleteStore(KEY);
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 async function openStored(): Promise<OfflineBench> {
@@ -77,14 +79,23 @@ describe('the internet drops', () => {
     expect(must(banner(), 'banner').textContent).toContain('تغييران بانتظار المزامنة');
   });
 
-  it('says what needs the network: the doctor’s list and the screens', async () => {
+  it('says what needs the network (the screens); the doctor’s list prints from the device', async () => {
     const bench = await openStored();
     await nextOffline(bench);
     expect(document.querySelector('[data-testid="screens-offline"]')?.textContent).toContain(
       'غير معروف دون اتصال',
     );
+    // A-05-16 (criterion 22): the list prints from the device, marked as printed offline.
+    vi.stubGlobal('print', vi.fn());
     await choose(cardOf(SAMER.name), `إجراءات دور ${SAMER.name}`, 'طباعة');
-    expect(toasts()).toContain('يحتاج اتصالًا بالإنترنت');
+    await until(
+      () => document.querySelector('[data-testid="print-offline-line"]') !== null,
+      'the offline list',
+    );
+    expect(document.querySelector('[data-testid="print-offline-line"]')?.textContent).toContain(
+      'طُبعت دون اتصال',
+    );
+    expect(toasts()).not.toContain('يحتاج اتصالًا بالإنترنت');
   });
 
   it('searches today’s patients on the device: the text never leaves it', async () => {

@@ -3,8 +3,8 @@
 // the device's store (the text never leaves it), the doctors in a shift now from the store's cards,
 // a chart registered as `register_patient` with a file number minted here («م-0012»), and the
 // walk-in as `add_walk_in` (`patientRef` the chart's id or that command's id) with «م17» and its
-// token. Saved offline shows the number large with «رقم مؤقت». The ticket «مؤقت» prints in
-// A-05-16.
+// token. Saved offline shows the number large with «رقم مؤقت»; the ticket «مؤقت» prints from
+// «حفظ وطباعة» and «إعادة طباعة» (A-05-16).
 import { Button, Callout, DescriptionList, Input, RecordList } from '@shifa/ui';
 import { useState } from 'react';
 import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
@@ -56,6 +56,10 @@ export interface SavedOffline {
   doctor: string;
   number: string;
   file: string | null;
+  /** The walk-in's id on the device (its command's): the ticket «مؤقت» is built from it. */
+  appointmentId: string;
+  /** «حفظ وطباعة» pressed (A-05-16). */
+  printed?: boolean;
 }
 
 /** Queues the chart (when new) and the walk-in; what the saved state shows. */
@@ -106,7 +110,13 @@ export async function queueWalkIn(
     },
     { number: ticketLabel(ticket) },
   );
-  return { name, doctor: walkIn.doctor.name, number: ticketLabel(ticket), file };
+  return {
+    name,
+    doctor: walkIn.doctor.name,
+    number: ticketLabel(ticket),
+    file,
+    appointmentId: env.commandId,
+  };
 }
 
 /** The patient search on the device's store (today's charts only). */
@@ -207,7 +217,9 @@ export function WalkInSavedOffline({ saved }: { saved: SavedOffline }) {
           },
         ]}
       />
-      <p className="m-0 text-caption text-text-muted">{text('walkInPrintLater')}</p>
+      <p className="m-0 text-caption text-text-muted">
+        {text(saved.printed ? 'walkInPrintedOffline' : 'walkInPrintLater')}
+      </p>
     </div>
   );
 }

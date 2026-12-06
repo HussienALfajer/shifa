@@ -8,8 +8,8 @@
 // «بعد المزامنة», A-05-16) and the `provisional` numbers minted here. The server's rows are never
 // edited locally: the offline day is them with the outbox applied on top (`local-day.ts`), so a
 // pull never loses a pending command. Lifetime: today and this branch only; deleted at sign-out
-// and when the person, clinic or branch changes, unless commands are still pending (A-05-16 warns
-// first); a 401 keeps it.
+// and when the person, clinic or branch changes, unless commands are still pending (a sign-out the
+// person chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
 
@@ -23,7 +23,7 @@ export type StoredPatient = Schemas['OfflinePatient'];
 export type StoredCounter = Schemas['OfflineCounter'];
 export type StoredSettings = Schemas['OfflineSettings'];
 
-const PREFIX = 'shifa-offline:';
+export const STORE_PREFIX = 'shifa-offline:';
 const VERSION = 1;
 
 export interface StoreKey {
@@ -33,7 +33,7 @@ export interface StoreKey {
 }
 
 export const storeName = (key: StoreKey) =>
-  `${PREFIX}${key.tenantId}:${key.branchId}:${key.userId}`;
+  `${STORE_PREFIX}${key.tenantId}:${key.branchId}:${key.userId}`;
 
 export interface StoreMeta {
   cursor: string;
@@ -75,6 +75,8 @@ export interface StoredResult {
   result: OfflineCommandResult;
   /** When the server's answer landed (ms). */
   at: number;
+  /** The rows of «بعد المزامنة» marked «تمّت المراجعة» (A-05-16): kept until the next day. */
+  reviewed?: string[];
 }
 
 interface Schema extends DBSchema {
@@ -326,6 +328,30 @@ export async function resultsOf(db: OfflineDb): Promise<StoredResult[]> {
   return (await db.getAll('results')).sort((a, b) => a.at - b.at || a.seq - b.seq);
 }
 
+/** Marks rows of «بعد المزامنة» reviewed: `commandId` → the row kinds (A-05-16). */
+export async function markReviewed(
+  db: OfflineDb,
+  rows: readonly { commandId: string; kind: string }[],
+): Promise<void> {
+  const tx = db.transaction('results', 'readwrite');
+  for (const { commandId, kind } of rows) {
+    const held = await tx.store.get(commandId);
+    if (!held) continue;
+    const reviewed = new Set(held.reviewed ?? []);
+    reviewed.add(kind);
+    await tx.store.put({ ...held, reviewed: [...reviewed] });
+  }
+  await tx.done;
+}
+
+/**
+ * Deletes the changes the server refused to take (A-05-16, OD-183: the person confirmed «حذفها من
+ * الجهاز»); the numbers minted for them stay used.
+ */
+export async function clearOutbox(db: OfflineDb): Promise<void> {
+  await db.clear('outbox');
+}
+
 // ---------------------------------------------------------------------------------------------
 // Lifetime
 
@@ -334,7 +360,7 @@ export async function resultsOf(db: OfflineDb): Promise<StoredResult[]> {
  * outbox, the numbers minted and the meta): today's rows and the results go (security review
  * M2); the next sign-in pulls the day again.
  */
-async function trimToOutbox(db: OfflineDb): Promise<void> {
+export async function trimToOutbox(db: OfflineDb): Promise<void> {
   const tx = db.transaction([...SERVER_ROWS, 'results'], 'readwrite');
   await Promise.all(
     [...SERVER_ROWS, 'results' as const].map((name) => tx.objectStore(name).clear()),
@@ -342,51 +368,4 @@ async function trimToOutbox(db: OfflineDb): Promise<void> {
   await tx.done;
 }
 
-/**
- * At sign-out: the store is deleted unless commands are pending (A-05-16 warns about those
- * first); a kept one is trimmed to its outbox.
- */
-export async function closeForSignOut(key: StoreKey): Promise<'deleted' | 'kept'> {
-  const db = await openStore(key);
-  const pending = await outboxCount(db);
-  if (pending > 0) await trimToOutbox(db);
-  db.close();
-  if (pending > 0) return 'kept';
-  await deleteStore(key);
-  return 'deleted';
-}
-
-/**
- * At a deliberate sign-out: every store of the person on this browser (any clinic or branch) is
- * deleted unless commands are pending in it. Never throws (storage blocked: nothing to delete).
- */
-export async function closeStoresOf(userId: string): Promise<void> {
-  try {
-    if (typeof indexedDB.databases !== 'function') return;
-    for (const { name } of await indexedDB.databases()) {
-      if (!name?.startsWith(PREFIX) || !name.endsWith(`:${userId}`)) continue;
-      const [tenantId = '', branchId = ''] = name.slice(PREFIX.length).split(':');
-      await closeForSignOut({ tenantId, branchId, userId });
-    }
-  } catch {
-    // Nothing kept, or the browser refuses storage: nothing to delete.
-  }
-}
-
-/**
- * The stores of another person, clinic or branch on this browser: deleted when their outbox is
- * empty; one with pending commands is trimmed to its outbox and waits for its own member to sign
- * in and send them.
- */
-export async function dropOtherStores(current: StoreKey): Promise<void> {
-  if (typeof indexedDB.databases !== 'function') return;
-  const mine = storeName(current);
-  for (const { name } of await indexedDB.databases()) {
-    if (!name?.startsWith(PREFIX) || name === mine) continue;
-    const db = await openDB<Schema>(name);
-    const empty = !db.objectStoreNames.contains('outbox') || (await db.count('outbox')) === 0;
-    if (!empty && db.objectStoreNames.contains('results')) await trimToOutbox(db);
-    db.close();
-    if (empty) await deleteDB(name);
-  }
-}
+// `closeForSignOut`, `closeStoresOf`, `pendingOf` and `dropOtherStores`: `lifetime.ts`.

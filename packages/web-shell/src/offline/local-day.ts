@@ -89,6 +89,7 @@ export function localDay(
       cards,
       summary: summaryOf(cards),
       screens: [],
+      ticketLabel: stored.settings.branch.ticketLabel,
     },
     receivedAt: stored.meta.pulledAt,
     pending: state.pending,

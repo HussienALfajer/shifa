@@ -311,6 +311,15 @@ export const OfflineRejected = z
 
 export const OfflineNotice = z.object({ code: OfflineNoticeCode }).meta({ id: 'OfflineNotice' });
 
+/**
+ * What an applied or replayed command created (A-05-16): the chart of `register_patient`, the
+ * appointment and chart of `add_walk_in`; the reprint after sync and «فتح الملف» need them.
+ */
+export const OfflineCreated = z
+  .object({ appointmentId: z.uuid().optional(), patientId: z.uuid().optional() })
+  .meta({ id: 'OfflineCreated' });
+export type OfflineCreated = z.infer<typeof OfflineCreated>;
+
 export const OfflineCommandResult = z
   .object({
     commandId: z.uuid(),
@@ -321,6 +330,8 @@ export const OfflineCommandResult = z
     /** Probable duplicates of a chart registered offline (criterion 25; flagged for the owner). */
     duplicateOf: z.array(z.uuid()),
     rejected: OfflineRejected.nullable(),
+    /** Null for every type but `register_patient` and `add_walk_in`, and unless applied. */
+    created: OfflineCreated.nullable(),
   })
   .meta({ id: 'OfflineCommandResult' });
 export type OfflineCommandResult = z.infer<typeof OfflineCommandResult>;

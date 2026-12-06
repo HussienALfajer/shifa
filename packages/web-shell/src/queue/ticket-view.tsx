@@ -2,9 +2,9 @@
 // dialog after «حضر» and in the walk-in's saved state (slice A-05-14); times in the branch's zone.
 import { Ticket } from '@shifa/ui';
 import { wallClock } from '../appointments/time.ts';
-import type { QueueTicket } from './data.ts';
+import type { PrintTicket } from '../offline/ticket.ts';
 
-export function TicketView({ ticket, timeZone }: { ticket: QueueTicket; timeZone: string }) {
+export function TicketView({ ticket, timeZone }: { ticket: PrintTicket; timeZone: string }) {
   return (
     <Ticket
       width={Number(ticket.width) === 58 ? 58 : 80}

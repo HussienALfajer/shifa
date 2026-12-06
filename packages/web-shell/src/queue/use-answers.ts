@@ -2,9 +2,11 @@
 // `useBoard` (the card drawn at once, a refusal said), then closes the dialog; «حضر» opens the
 // ticket dialog with the arrival's ticket (A-05-07); the reprint opens the copy; the doctor's list
 // is read and printed. The open dialog's target comes from `ask`. A-05-13: each write of
-// criterion 22 carries its offline twin (queued offline or behind the outbox); the reprint and the
-// doctor's list need the network and say so offline.
+// criterion 22 carries its offline twin (queued offline or behind the outbox). A-05-16: an arrival
+// queued offline opens its ticket «مؤقت», a number minted here reprints from the store, and the
+// doctor's list prints from the offline day; a ticket printed online needs the network to reprint.
 import type { Dispatch, SetStateAction } from 'react';
+import { localList, offlineMarkOf, storedTicket, type TicketPlace } from '../offline/ticket.ts';
 import type { QueueCard } from './data.ts';
 import type { Ask, AskAnswers } from './dialogs.tsx';
 import type { Printing } from './print-sheet.tsx';
@@ -24,6 +26,8 @@ export function useBoardAnswers(
   timeZone: string,
   /** The card the board shows now (the twins are built from it). */
   cardOf: (queueId: string) => QueueCard | undefined,
+  /** The names and origin a ticket «مؤقت» prints (A-05-16); none on the doctor's own queue. */
+  place?: TicketPlace,
 ): BoardAnswers {
   const { writes, write, twins, text, toast } = board;
   const offline = !board.offline.online;
@@ -34,6 +38,14 @@ export function useBoardAnswers(
   const shown = () => (target ? cardOf(target.queueId) : undefined);
   const needsNetwork = () => {
     toast.show({ title: text('needsNetwork'), type: 'warning' });
+  };
+  const { db, local } = board.offline;
+  const sendReprint = (appointmentId: string) => {
+    void writes.ticket(appointmentId).then((result) => {
+      if (result.kind === 'ok') {
+        setPrinting({ kind: 'ticket', ticket: result.value, timeZone });
+      } else board.refused('', result);
+    });
   };
 
   return {
@@ -48,25 +60,38 @@ export function useBoardAnswers(
             title: text('arrivedOffline', { name, number: view.number ?? '—' }),
             type: 'success',
           });
+          // The ticket «مؤقت» of the number just minted (A-05-16).
+          if (!db || !place) return;
+          void storedTicket(db, appointmentId, place).then((ticket) => {
+            if (ticket) setAsk({ kind: 'ticket', name, ticket, timeZone });
+          });
         },
       ).then((answer) => {
         if (answer) setAsk({ kind: 'ticket', name, ticket: answer.ticket, timeZone });
       });
     },
     reprint: (appointmentId) => {
-      if (offline) {
-        needsNetwork();
+      // Offline, a number minted here prints again «مؤقت» from the store (A-05-16).
+      if (offline || local?.provisionalTickets.has(appointmentId)) {
+        if (!db || !place) {
+          needsNetwork();
+          return;
+        }
+        void storedTicket(db, appointmentId, place).then((ticket) => {
+          if (ticket) setPrinting({ kind: 'ticket', ticket: { ...ticket, copy: true }, timeZone });
+          else if (offline) needsNetwork();
+          else sendReprint(appointmentId);
+        });
         return;
       }
-      void writes.ticket(appointmentId).then((result) => {
-        if (result.kind === 'ok') {
-          setPrinting({ kind: 'ticket', ticket: result.value, timeZone });
-        } else board.refused('', result);
-      });
+      sendReprint(appointmentId);
     },
     printList: ({ queueId }) => {
       if (offline) {
-        needsNetwork();
+        // The doctor's list from the offline day (A-05-16).
+        const list = local ? localList(local, queueId) : null;
+        if (local && list) setPrinting({ kind: 'list', list, offline: offlineMarkOf(local) });
+        else needsNetwork();
         return;
       }
       void writes.list(queueId).then((result) => {

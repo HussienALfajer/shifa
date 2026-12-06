@@ -18,13 +18,8 @@ import {
   RadioGroup,
 } from '@shifa/ui';
 import { useState } from 'react';
-import {
-  type DelayReason,
-  type EmergencyReason,
-  type MoveTo,
-  QUEUE_LIMITS,
-  type QueueTicket,
-} from './data.ts';
+import type { PrintTicket } from '../offline/ticket.ts';
+import { type DelayReason, type EmergencyReason, type MoveTo, QUEUE_LIMITS } from './data.ts';
 import { DELAY_REASON_WORD, EMERGENCY_WORD, useQueueText } from './text.ts';
 import { TicketView } from './ticket-view.tsx';
 
@@ -42,7 +37,7 @@ export type Ask =
   | { kind: 'noShow'; queueId: string; id: string; name: string }
   | { kind: 'back'; queueId: string; id: string; name: string }
   | { kind: 'delay'; queueId: string; doctor: string; hasDelay: boolean }
-  | { kind: 'ticket'; name: string; ticket: QueueTicket; timeZone: string };
+  | { kind: 'ticket'; name: string; ticket: PrintTicket; timeZone: string };
 
 export interface AskAnswers {
   emergency: (reason: EmergencyReason) => Promise<void>;
@@ -292,7 +287,7 @@ export function TicketDialog({
   onClose,
 }: {
   name: string;
-  ticket: QueueTicket;
+  ticket: PrintTicket;
   timeZone: string;
   onPrint: () => void;
   onClose: () => void;
