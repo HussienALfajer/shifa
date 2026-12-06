@@ -68,7 +68,18 @@ Estimated hand-written lines: ~2,750 (part 1 ~1,250: `created` with its tests ~1
 The owner's 2-hour manual run on two devices (OD-37 checklist; with the browser restart offline, OD-182) and a real-printer run of both widths (OD-39) before the first pilot.
 
 ## Stopped at
-Plan refined and approved (2026-12-06); not started.
+Built (2026-12-06): both parts at the one checkpoint (commit `feat(A-05-16)`), `pnpm verify` green; the e2e journey `e2e/tests/clinic-web-a05-after-sync.spec.ts` (twelfth seeded clinic), the reviewers and `verify:full` follow before the PR.
+
+## Deviations from the plan (reported to the owner)
+- **`QueueToday.ticketLabel` added (contract change not in the plan).** `GET /queue/today` did not carry the branch's label rule, so the tier-1 window could follow it only offline. Additive field, read with `ticketSettings()` in the same transaction; contract row "Tier 1" updated; test `apps/api/test/queue/today-label.test.ts`.
+- **A second print of a provisional ticket reads «مؤقت», not «نسخة».** `@shifa/ui` Ticket takes one variant; the data carries `copy: true`. Showing both marks needs a drawn and approved sheet change (backlog).
+- **Golden images of «مؤقت» at 58 and 80 mm** stay in the backlog (from A-05-12): the component's variant is unchanged; the journey's screenshots show it with real data.
+- **Test files**: `a05s-print`, `a05s-after-sync`, `a05s-sign-out`, `a05s-refused` and `a05s-mismatch` are `.tsx` (they render the shell); `a05o-offline-board.test.tsx` "says what needs the network" now expects the doctor's list printed from the device (criterion 22 of this slice replaces A-05-13's toast).
+- **«إرسال ثم الخروج»** is offered only while the browser reports a connection; it uploads each of the person's stores with that clinic's kept device and signs out only when nothing is left («لم تُرسل كلها…» otherwise).
+
+## Locked test changes
+- `a05s-ticket.test.ts`: the outbox entry's `view.number` typed as the label `م17` (a string; type check only).
+- `a05s-after-sync.test.tsx`: the router search read as `search['walkIn']` (TS index-signature access; type check only).
 
 ## Evidence
 - `verify` (full): —
