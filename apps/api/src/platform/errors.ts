@@ -307,6 +307,24 @@ export function describeError(err: unknown): Record<string, unknown> {
   return { type: typeof err };
 }
 
+/** SQLSTATE classes a retry may clear: connection, rollback (serialization, deadlock), resources, operator, system. */
+const TRANSIENT_SQLSTATE = /^(08|40|53|57|58)/;
+/** Node's socket errors (a lost connection to the database). */
+const TRANSIENT_SYSCALL = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE']);
+
+/**
+ * Whether an error may pass if the same work is tried again (a serialization failure, a deadlock,
+ * a lost connection), as opposed to one that would fail again on the same input.
+ */
+export function isTransientError(err: unknown, depth = 0): boolean {
+  const db = findDatabaseError(err);
+  if (db) return TRANSIENT_SQLSTATE.test(db.code);
+  if (depth > 5 || typeof err !== 'object' || err === null) return false;
+  const { code, cause } = err as { code?: unknown; cause?: unknown };
+  if (typeof code === 'string' && TRANSIENT_SYSCALL.has(code)) return true;
+  return isTransientError(cause, depth + 1);
+}
+
 /** The error class and SQLSTATE: all that the error tracker is told about an error. */
 export function errorClass(err: unknown): { type: string; code?: string } {
   const { type, sqlstate } = describeError(err);

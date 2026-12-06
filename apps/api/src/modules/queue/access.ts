@@ -80,6 +80,23 @@ export async function assertManage(
   return reach;
 }
 
+/**
+ * OD-180 (A-05-13): a reception write needs a registered device bound to the session (403
+ * `device_required`), so every move names the desk that made it. A doctor acting on their own
+ * queue («دوري» on a phone; their only role in the branch) is exempt.
+ */
+export function assertDevice(
+  who: Who,
+  branchId: string,
+  key: QueueWriteKey,
+  device: { id: string } | null | undefined,
+): void {
+  if (device) return;
+  const { here } = who.permissions.rolesGranting(who.principal, key, branchId);
+  if (here.length > 0 && here.every((role) => role === 'doctor')) return;
+  throw new ApiError(403, 'device_required');
+}
+
 /** The permissions a queue write carries. */
 export type QueueWriteKey = 'queue.manage' | 'queue.call';
 

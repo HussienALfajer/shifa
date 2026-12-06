@@ -2644,6 +2644,16 @@
       }
     },
     {
+      "name": "error device_required",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "device_required",
+          "message": "Register this device before making reception changes"
+        }
+      }
+    },
+    {
       "name": "error label_taken",
       "schema": "ErrorEnvelope",
       "body": {

@@ -2,7 +2,8 @@
 // slice A-05-04: «التالي», recall, the undo, the delay, the room for the day): find the occurrence
 // (its row once written in, else the session's branch's day; 404 otherwise), check the member's
 // reach (403 without the permission in its branch, `branch_not_held` when held in another; a
-// doctor's another doctor's queue 404, OD-155) and the session's device (403 `device_mismatch`),
+// doctor's another doctor's queue 404, OD-155) and the session's device (403 `device_mismatch`;
+// none bound: 403 `device_required`, OD-180),
 // lock the occurrence's row, and keep the command id (a repeat answers the state now; another
 // move under it 409 `command_id_taken`). The answer: the occurrence's card as the member reads it.
 import { NotFoundException } from '@nestjs/common';
@@ -12,7 +13,7 @@ import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, type QueueActor } from '../appointments/index.ts';
 import { branchDoctors, scheduleBranchesOf, todayIn } from '../scheduling/index.ts';
-import { assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
+import { assertDevice, assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { branchZone, type DayOccurrence, loadDay, occurrencesOn } from './day.ts';
 import {
@@ -114,6 +115,7 @@ export async function openQueue(
   if (body.deviceId !== undefined && body.deviceId !== device?.id) {
     throw new ApiError(403, 'device_mismatch');
   }
+  assertDevice(who, occurrence.branchId, key, device);
   await lockOccurrence(tx, queueId);
   const actor: QueueActor = {
     tenantId: who.scope.tenantId,

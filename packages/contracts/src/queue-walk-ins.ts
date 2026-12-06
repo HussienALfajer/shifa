@@ -102,7 +102,7 @@ export const queueWalkIn = defineContract({
   path: '/queue/walk-ins',
   summary: 'Add a walk-in (with a new chart, in one transaction) to a doctor’s shift now',
   // 409 `no_shift_now`, `command_id_taken`, `patient_id_taken`; 400 `validation_failed`; 403
-  // `device_mismatch`, `forbidden` (a new chart without `patients.create`).
+  // `device_mismatch`, `device_required`, `forbidden` (a new chart without `patients.create`).
   request: { body: AddWalkInRequest },
   responses: { 201: AddWalkInResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

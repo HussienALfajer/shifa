@@ -8,7 +8,8 @@
 //   409 `nobody_waiting`; on another day 409 `occurrence_not_live`. A press decided on an older
 //   card (`expectVersion`) after another call answers 409 `already_called` with that call.
 // * Call a chosen waiting patient (409 `stale` on an older card), the same way.
-// * Recall: the patient in the room again, at most every 10 s (429 `recall_too_soon`).
+// * Recall: the patient in the room again, at most every 10 s (429 `recall_too_soon`; offline, by
+//   the device times, A-05-13).
 // * Undo of «التالي» within 8 s while the occurrence's version is the call's: the called patient
 //   back to waiting (their place unchanged: first), the one done back in the room.
 // * Back to waiting: first among the waiting (a place by hand at the top, G14).
@@ -58,7 +59,7 @@ import {
 } from './call-writes.ts';
 import { answerOf, type Opened, openCommand } from './command.ts';
 import { cardAnswer, openQueue, type QueueOpened } from './queue-command.ts';
-import { bumpOccurrence, versionsOf } from './queue-store.ts';
+import { bumpOccurrence, commandDeviceTime, versionsOf } from './queue-store.ts';
 
 @Injectable()
 export class QueueCallsService {
@@ -187,7 +188,7 @@ export class QueueCallsService {
       if (!state.inRoom) throw new ApiError(409, 'nobody_in_room');
       const last = (await lastCalls(tx, [o.queueId])).get(o.queueId);
       const gap = QUEUE_CALL_RULES.recallGapSeconds * 1000;
-      if (last && actor.at.getTime() - new Date(last.at).getTime() < gap) {
+      if (last && (await sinceCall(tx, last, actor.at, dayAt)) < gap) {
         throw new ApiError(429, 'recall_too_soon');
       }
       const { version } = await bumpOccurrence(tx, actor.tenantId, o);
@@ -430,4 +431,20 @@ export class QueueCallsService {
       done: finished ? (entries.get(finished) ?? null) : null,
     };
   }
+}
+
+/**
+ * The time since the occurrence's last call, in ms. Online: by the server's clock. An offline
+ * recall (A-05-13, backlog A-05-09 N3): by the device times, the recall's against the call's own
+ * command (an outbox `[next, recall]` uploaded at once is a millisecond apart on the server).
+ */
+async function sinceCall(
+  tx: Tx,
+  last: { id: string; at: Date | string },
+  now: Date,
+  dayAt: Date | undefined,
+): Promise<number> {
+  if (dayAt === undefined) return now.getTime() - new Date(last.at).getTime();
+  const madeAt = (await commandDeviceTime(tx, last.id)) ?? new Date(last.at);
+  return dayAt.getTime() - madeAt.getTime();
 }

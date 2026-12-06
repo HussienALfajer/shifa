@@ -20,7 +20,12 @@ import { type QueueText, useQueueText } from './text.ts';
 /** A sentence shown above a card until the next press on it. */
 export type Notices = Record<string, string>;
 
-export function useBoard(tenantId: string, branchId: string) {
+export interface BoardHooks {
+  /** A write refused 403 `device_required` (OD-180): ask for the device. */
+  deviceRequired?: () => void;
+}
+
+export function useBoard(tenantId: string, branchId: string, hooks: BoardHooks = {}) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -107,6 +112,11 @@ export function useBoard(tenantId: string, branchId: string) {
         break;
       case 'undo_expired':
         toast.show({ title: text('undoExpired'), type: 'warning' });
+        break;
+      case 'device_required':
+      case 'device_mismatch':
+        if (hooks.deviceRequired) hooks.deviceRequired();
+        else toast.show({ title: text('deviceRequired'), type: 'warning' });
         break;
       default:
         toast.show({ title: text('refused'), type: 'error' });

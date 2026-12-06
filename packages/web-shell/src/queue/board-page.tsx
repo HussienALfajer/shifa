@@ -13,12 +13,15 @@ import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { isSupport } from '../guard.ts';
+import { useDevice } from '../offline/device.ts';
+import { DeviceDialog } from '../offline/device-dialog.tsx';
 import {
   RealtimeProvider,
   useQueueSignals,
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../realtime/index.ts';
+import type { SessionView } from '../session.ts';
 import { LocalScreenHost, type ScreenPlace, screenFromToday } from '../waiting/local-screen.tsx';
 import { BoardCard, type CardActions } from './board-card.tsx';
 import {
@@ -63,6 +66,8 @@ export function QueueBoardPage() {
             manage={session.permissions.includes('queue.manage') && !isSupport(session)}
             call={session.permissions.includes('queue.call') && !isSupport(session)}
             register={session.permissions.includes('patients.manage') && !isSupport(session)}
+            desk={isReceptionDesk(session)}
+            sessionId={session.sessionId}
             place={place}
           />
         </RealtimeProvider>
@@ -115,12 +120,26 @@ function useScreensSignal(tenantId: string, branchId: string) {
   });
 }
 
+/**
+ * A reception desk writes from a registered device (OD-180): a member with `queue.manage` or
+ * `queue.offline`, not a doctor on their own queue (their only role), never a support session.
+ */
+function isReceptionDesk(session: SessionView): boolean {
+  if (isSupport(session)) return false;
+  const keys = session.permissions;
+  if (!keys.includes('queue.manage') && !keys.includes('queue.offline')) return false;
+  const roles = session.roles.filter((r) => r.tenantId === session.tenantId);
+  return !roles.every((r) => r.role === 'doctor');
+}
+
 function BoardBody({
   tenantId,
   branchId,
   manage,
   call,
   register,
+  desk,
+  sessionId,
   place,
 }: {
   tenantId: string;
@@ -129,6 +148,9 @@ function BoardBody({
   call: boolean;
   /** «تسجيل سريع» inside «مراجع بدون موعد» (`patients.manage`). */
   register: boolean;
+  /** A reception desk: its writes need a registered device (OD-180). */
+  desk: boolean;
+  sessionId: string;
   /** The names on the tier-1 window's top line. */
   place: ScreenPlace;
 }) {
@@ -148,7 +170,12 @@ function BoardBody({
   );
   useRefetchOnSignal(todayKey(tenantId, branchId), { versionOf });
   useScreensSignal(tenantId, branchId);
-  const board = useBoard(tenantId, branchId);
+  const device = useDevice(tenantId, sessionId, desk, true);
+  const board = useBoard(tenantId, branchId, {
+    deviceRequired: () => {
+      device.ask('required');
+    },
+  });
   const rooms = useRooms(tenantId, branchId, manage);
   const now = useClock(read);
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -302,6 +329,7 @@ function BoardBody({
         }}
       />
       {printing && <PrintSheet printing={printing} />}
+      <DeviceDialog device={device} tenantId={tenantId} />
       {manage && walkIn !== null && (
         <WalkInDrawer
           tenantId={tenantId}

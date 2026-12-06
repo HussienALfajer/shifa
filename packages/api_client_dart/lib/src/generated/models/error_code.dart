@@ -203,6 +203,8 @@ enum ErrorCode {
   outsideArrivalWindow('outside_arrival_window'),
   @JsonValue('device_mismatch')
   deviceMismatch('device_mismatch'),
+  @JsonValue('device_required')
+  deviceRequired('device_required'),
   @JsonValue('label_taken')
   labelTaken('label_taken'),
   @JsonValue('command_id_taken')
