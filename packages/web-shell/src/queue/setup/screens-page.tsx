@@ -291,7 +291,7 @@ function ScreenCard({
     >
       <div className="flex items-center gap-2">
         <Icon name="share" />
-        <h3 className="m-0 min-w-0 flex-1 truncate text-heading-sm font-semibold">{screen.name}</h3>
+        <h2 className="m-0 min-w-0 flex-1 truncate text-heading-sm font-semibold">{screen.name}</h2>
         <Badge tone={status.tone}>{text(status.key, { seconds: 15 })}</Badge>
         {!readOnly && (
           <Menu

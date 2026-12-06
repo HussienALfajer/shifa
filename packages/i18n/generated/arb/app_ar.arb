@@ -12494,7 +12494,7 @@
   "@queueSetupLabelDoctor": {
     "description": "queueSetup.labelDoctor"
   },
-  "queueSetupLabelDoctorHint": "«{example}»",
+  "queueSetupLabelDoctorHint": "مثلًا «{example}»",
   "@queueSetupLabelDoctorHint": {
     "description": "queueSetup.labelDoctorHint",
     "placeholders": {
@@ -12524,7 +12524,7 @@
   "@queueSetupLastCall": {
     "description": "queueSetup.lastCall"
   },
-  "queueSetupLastCallValue": "{number} ← {label} · {time}",
+  "queueSetupLastCallValue": "الرقم {number} ← {label} · الساعة {time}",
   "@queueSetupLastCallValue": {
     "description": "queueSetup.lastCallValue",
     "placeholders": {
@@ -12876,7 +12876,7 @@
   "@queueSetupStepName": {
     "description": "queueSetup.stepName"
   },
-  "queueSetupStepOf": "{number} {label}",
+  "queueSetupStepOf": "الخطوة {number}: {label}",
   "@queueSetupStepOf": {
     "description": "queueSetup.stepOf",
     "placeholders": {
