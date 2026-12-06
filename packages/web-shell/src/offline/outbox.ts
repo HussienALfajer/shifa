@@ -102,7 +102,12 @@ export interface Envelope {
 export interface Twin {
   type: OfflineCommand['type'];
   payload: OfflineCommand['payload'];
+  /** What the outbox shows of it (its number); else the caller's `view`. */
+  view?: CommandView;
 }
+
+/** A twin, or how to build it when the write is queued (minting a number only then). */
+export type TwinSource = Twin | (() => Promise<Twin>);
 
 export interface Queueing {
   db: OfflineDb;
@@ -112,7 +117,9 @@ export interface Queueing {
   lost: () => void;
 }
 
-export type SendResult<T> = QueueResult<T> | { kind: 'queued'; commandId: string };
+export type SendResult<T> =
+  | QueueResult<T>
+  | { kind: 'queued'; commandId: string; view: CommandView };
 
 export const envelope = (): Envelope => ({
   commandId: crypto.randomUUID(),
@@ -126,14 +133,16 @@ export const envelope = (): Envelope => ({
 export async function sendOrQueue<T>(
   q: Queueing | null,
   online: (env: Envelope) => Promise<QueueResult<T>>,
-  twin: Twin | null,
+  twin: TwinSource | null,
   view: CommandView,
 ): Promise<SendResult<T>> {
   const env = envelope();
   const queue = async (): Promise<SendResult<T>> => {
     if (!q || !twin) throw new Error('nothing to queue');
-    await enqueue(q.db, { ...env, ...twin }, view);
-    return { kind: 'queued', commandId: env.commandId };
+    const built = typeof twin === 'function' ? await twin() : twin;
+    const shown = built.view ?? view;
+    await enqueue(q.db, { ...env, type: built.type, payload: built.payload }, shown);
+    return { kind: 'queued', commandId: env.commandId, view: shown };
   };
   if (q && twin && q.queueing()) return queue();
   const result = await online(env);

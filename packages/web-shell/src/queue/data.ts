@@ -127,8 +127,14 @@ export async function queueResult<T>(send: () => Promise<Answer<T>>): Promise<Qu
 
 export type Api = ReturnType<typeof useShell>['shell']['api'];
 
-/** The envelope of every queue write: a fresh command id and the device's clock. */
-export const command = () => ({
+/** The envelope of every queue write: its command id and the device's clock. */
+export interface Envelope {
+  commandId: string;
+  deviceTime: string;
+}
+
+/** A fresh envelope (a write's own; a write queued offline keeps it: A-05-13). */
+export const command = (): Envelope => ({
   commandId: crypto.randomUUID(),
   deviceTime: new Date().toISOString(),
 });
@@ -138,85 +144,82 @@ const entryPath = (appointmentId: string) => ({ params: { path: { appointmentId 
 const appointmentPath = (id: string) => ({ params: { path: { id } } });
 
 export const queueWrites = (api: Api) => ({
-  next: (queueId: string, expectVersion: number) =>
+  next: (queueId: string, expectVersion: number, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/{queueId}/next', {
         ...queuePath(queueId),
-        body: { ...command(), expectVersion },
+        body: { ...env, expectVersion },
       }),
     ),
   undo: (callId: string) =>
     queueResult(() =>
       api.POST('/queue/calls/{callId}/undo', { params: { path: { callId } }, body: command() }),
     ),
-  recall: (queueId: string) =>
-    queueResult(() =>
-      api.POST('/queue/{queueId}/recall', { ...queuePath(queueId), body: command() }),
-    ),
-  callEntry: (appointmentId: string, expectVersion: number) =>
+  recall: (queueId: string, env: Envelope = command()) =>
+    queueResult(() => api.POST('/queue/{queueId}/recall', { ...queuePath(queueId), body: env })),
+  callEntry: (appointmentId: string, expectVersion: number, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/call', {
         ...entryPath(appointmentId),
-        body: { ...command(), expectVersion },
+        body: { ...env, expectVersion },
       }),
     ),
   /** «تراجع: أعِده إلى الغرفة»: a visit marked done by mistake (A-05-14, `queue.call`). */
-  reopen: (appointmentId: string) =>
+  reopen: (appointmentId: string, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/reopen', {
         ...entryPath(appointmentId),
-        body: command(),
+        body: env,
       }),
     ),
-  backToWaiting: (appointmentId: string) =>
+  backToWaiting: (appointmentId: string, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/back-to-waiting', {
         ...entryPath(appointmentId),
-        body: command(),
+        body: env,
       }),
     ),
-  emergency: (appointmentId: string, reason: EmergencyReason) =>
+  emergency: (appointmentId: string, reason: EmergencyReason, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/emergency', {
         ...entryPath(appointmentId),
-        body: { ...command(), reason },
+        body: { ...env, reason },
       }),
     ),
-  move: (appointmentId: string, to: MoveTo, expectVersion: number) =>
+  move: (appointmentId: string, to: MoveTo, expectVersion: number, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/queue/entries/{appointmentId}/move', {
         ...entryPath(appointmentId),
-        body: { ...command(), to, expectVersion },
+        body: { ...env, to, expectVersion },
       }),
     ),
-  arrive: (appointmentId: string) =>
+  arrive: (appointmentId: string, env: Envelope = command()) =>
     queueResult(() =>
-      api.POST('/appointments/{id}/arrive', { ...appointmentPath(appointmentId), body: command() }),
+      api.POST('/appointments/{id}/arrive', { ...appointmentPath(appointmentId), body: env }),
     ),
-  noShow: (appointmentId: string) =>
+  noShow: (appointmentId: string, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/appointments/{id}/no-show', {
         ...appointmentPath(appointmentId),
-        body: command(),
+        body: env,
       }),
     ),
   setDelay: (
     queueId: string,
     delay: { minutes: number; reason: DelayReason } | { started: true; reason?: DelayReason },
+    env: Envelope = command(),
   ) =>
     queueResult(() =>
       api.PUT('/queue/{queueId}/delay', {
         ...queuePath(queueId),
-        body: { ...command(), ...delay },
+        body: { ...env, ...delay },
       }),
     ),
-  clearDelay: (queueId: string) =>
+  clearDelay: (queueId: string, env: Envelope = command()) =>
+    queueResult(() => api.DELETE('/queue/{queueId}/delay', { ...queuePath(queueId), body: env })),
+  setRoom: (queueId: string, roomId: string | null, env: Envelope = command()) =>
     queueResult(() =>
-      api.DELETE('/queue/{queueId}/delay', { ...queuePath(queueId), body: command() }),
-    ),
-  setRoom: (queueId: string, roomId: string | null) =>
-    queueResult(() =>
-      api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...command(), roomId } }),
+      api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...env, roomId } }),
     ),
   testScreen: (id: string) =>
     queueResult(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } } })),

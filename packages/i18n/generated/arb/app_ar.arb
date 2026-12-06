@@ -11968,6 +11968,10 @@
   "@queueSyncedBody": {
     "description": "queue.syncedBody"
   },
+  "queueSyncedClose": "إخفاء",
+  "@queueSyncedClose": {
+    "description": "queue.syncedClose"
+  },
   "queueSyncedTitle": "متصل",
   "@queueSyncedTitle": {
     "description": "queue.syncedTitle"

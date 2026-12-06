@@ -4,8 +4,7 @@
 // the A-05-05 client (a signal refetches; polling every 15 s while the socket is down), and the
 // keys F1–F4 for each card's «التالي» (I7). The accountant and a support session read it without
 // actions (G11). Every press goes through `useBoard`; dialogs through `BoardDialog`.
-import { Button, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { Button, EmptyState } from '@shifa/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
@@ -13,17 +12,19 @@ import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { isSupport } from '../guard.ts';
-import { useDevice } from '../offline/device.ts';
-import { DeviceDialog } from '../offline/device-dialog.tsx';
+import { OfflineBanner } from '../offline/banner.tsx';
+import type { DeviceState } from '../offline/device.ts';
+import { searchLocal } from '../offline/search.ts';
+import { useOffline } from '../offline/use-offline.tsx';
 import {
   RealtimeProvider,
   useQueueSignals,
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../realtime/index.ts';
-import type { SessionView } from '../session.ts';
 import { LocalScreenHost, type ScreenPlace, screenFromToday } from '../waiting/local-screen.tsx';
 import { BoardCard, type CardActions } from './board-card.tsx';
+import { Loading, nameIn, Summary, useClock, useScreensSignal } from './board-parts.tsx';
 import {
   type QueueCard,
   type QueueSearchItem,
@@ -31,6 +32,7 @@ import {
   todayKey,
   useQueueToday,
 } from './data.ts';
+import { Desk } from './desk.tsx';
 import { type Ask, BoardDialog } from './dialogs.tsx';
 import { type Printing, PrintSheet } from './print-sheet.tsx';
 import { ScreensStrip } from './screens-strip.tsx';
@@ -44,7 +46,6 @@ import { WalkInDrawer } from './walk-in/walk-in-drawer.tsx';
 const KEYS = ['F1', 'F2', 'F3', 'F4'] as const;
 /** `?walkIn=any`: opened from the board, no doctor chosen yet. */
 const ANY_DOCTOR = 'any';
-const TICK_MS = 30_000;
 
 export function QueueBoardPage() {
   const text = useQueueText();
@@ -60,16 +61,19 @@ export function QueueBoardPage() {
     <AppFrame current="queue" title={text('boardTitle')} description={text('boardDescription')}>
       {session && branchId !== null ? (
         <RealtimeProvider key={branchId} fetchToken={fetchToken}>
-          <BoardBody
-            tenantId={session.tenantId ?? ''}
-            branchId={branchId}
-            manage={session.permissions.includes('queue.manage') && !isSupport(session)}
-            call={session.permissions.includes('queue.call') && !isSupport(session)}
-            register={session.permissions.includes('patients.manage') && !isSupport(session)}
-            desk={isReceptionDesk(session)}
-            sessionId={session.sessionId}
-            place={place}
-          />
+          <Desk session={session} branchId={branchId} askAtOnce>
+            {(device) => (
+              <BoardBody
+                tenantId={session.tenantId ?? ''}
+                branchId={branchId}
+                manage={session.permissions.includes('queue.manage') && !isSupport(session)}
+                call={session.permissions.includes('queue.call') && !isSupport(session)}
+                register={session.permissions.includes('patients.manage') && !isSupport(session)}
+                device={device}
+                place={place}
+              />
+            )}
+          </Desk>
         </RealtimeProvider>
       ) : (
         <Loading />
@@ -78,68 +82,13 @@ export function QueueBoardPage() {
   );
 }
 
-function Loading() {
-  const text = useQueueText();
-  return (
-    <div data-testid="queue-loading" className="grid gap-4 md:grid-cols-2">
-      {[0, 1].map((card) => (
-        <SkeletonGroup
-          key={card}
-          label={text('loading')}
-          className="rounded-surface border border-border-default bg-bg-surface p-4"
-        >
-          <Skeleton shape="circle" className="size-10" />
-          <SkeletonText lines={8} />
-        </SkeletonGroup>
-      ))}
-    </div>
-  );
-}
-
-/** The server's clock moved on by the time since the answer, ticking every 30 s. */
-function useClock(read: TodayRead | undefined): number {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTick((t) => t + 1);
-    }, TICK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return read ? Date.parse(read.day.now) + (Date.now() - read.receivedAt) : Date.now();
-}
-
-/** The strip's screens change without a queue signal (added, paired, renamed, revoked). */
-function useScreensSignal(tenantId: string, branchId: string) {
-  const queryClient = useQueryClient();
-  useQueueSignals((signal) => {
-    if (signal.kind === 'screens') {
-      void queryClient.invalidateQueries({ queryKey: todayKey(tenantId, branchId) });
-    }
-  });
-}
-
-/**
- * A reception desk writes from a registered device (OD-180): a member with `queue.manage` or
- * `queue.offline`, not a doctor on their own queue (their only role), never a support session.
- */
-function isReceptionDesk(session: SessionView): boolean {
-  if (isSupport(session)) return false;
-  const keys = session.permissions;
-  if (!keys.includes('queue.manage') && !keys.includes('queue.offline')) return false;
-  const roles = session.roles.filter((r) => r.tenantId === session.tenantId);
-  return !roles.every((r) => r.role === 'doctor');
-}
-
 function BoardBody({
   tenantId,
   branchId,
   manage,
   call,
   register,
-  desk,
-  sessionId,
+  device,
   place,
 }: {
   tenantId: string;
@@ -148,9 +97,8 @@ function BoardBody({
   call: boolean;
   /** «تسجيل سريع» inside «مراجع بدون موعد» (`patients.manage`). */
   register: boolean;
-  /** A reception desk: its writes need a registered device (OD-180). */
-  desk: boolean;
-  sessionId: string;
+  /** This browser's reception device (OD-180): asked for when a write needs it. */
+  device: DeviceState;
   /** The names on the tier-1 window's top line. */
   place: ScreenPlace;
 }) {
@@ -163,14 +111,24 @@ function BoardBody({
     void navigate({ to: '.', search: { walkIn: doctor } });
   };
   const today = useQueueToday(tenantId, branchId);
-  const read = today.data;
+  // Offline, behind a pending outbox, or with no answer: the day the device holds (A-05-13).
+  const offline = useOffline();
+  const local =
+    offline.local && (!offline.online || offline.outbox.length > 0 || today.isError)
+      ? offline.local
+      : null;
+  const read: TodayRead | undefined = local
+    ? { day: local.day, receivedAt: local.receivedAt }
+    : today.data;
   const versionOf = useCallback(
     (queueId: string) => read?.day.cards.find((c) => c.queueId === queueId)?.version,
     [read],
   );
   useRefetchOnSignal(todayKey(tenantId, branchId), { versionOf });
   useScreensSignal(tenantId, branchId);
-  const device = useDevice(tenantId, sessionId, desk, true);
+  useQueueSignals(() => {
+    offline.sync();
+  });
   const board = useBoard(tenantId, branchId, {
     deviceRequired: () => {
       device.ask('required');
@@ -182,7 +140,11 @@ function BoardBody({
   const [printing, setPrinting] = useState<Printing | null>(null);
   const readOnly = !manage && !call;
   const day = read?.day;
-  const answers = useBoardAnswers(board, ask, setAsk, setPrinting, day?.timeZone ?? 'UTC');
+  const cardOf = (queueId: string) => day?.cards.find((c) => c.queueId === queueId);
+  const answers = useBoardAnswers(board, ask, setAsk, setPrinting, day?.timeZone ?? 'UTC', cardOf);
+  const marks = local
+    ? { pending: local.pending, tickets: local.provisionalTickets, files: local.provisionalFiles }
+    : undefined;
   // The tier-1 window on this PC draws the day the board holds (numbers and labels only).
   const { clinicName, branchName } = place;
   const screen = useMemo(
@@ -193,7 +155,18 @@ function BoardBody({
   const next = useCallback(
     (card: QueueCard) => {
       void board
-        .run(card.queueId, () => board.writes.next(card.queueId, card.version))
+        .write(
+          card.queueId,
+          (env) => board.writes.next(card.queueId, card.version, env),
+          board.twins?.next(card) ?? null,
+          (view) => {
+            board.toast.show({
+              title: view.number
+                ? text('calledOffline', { number: view.number })
+                : text('nobodyWaitingOffline'),
+            });
+          },
+        )
         .then((answer) => {
           if (!answer) return;
           if (answer.call) board.announce(card.queueId, answer.call);
@@ -226,7 +199,7 @@ function BoardBody({
     };
   }, [readOnly, day, ask, board.busy, next]);
 
-  if (today.isPending) return <Loading />;
+  if (today.isPending && !local) return <Loading />;
   if (!day) {
     return (
       <EmptyState
@@ -254,12 +227,17 @@ function BoardBody({
     walkIn: openWalkIn,
     printList: answers.printList,
   };
-  const cardOf = (item: QueueSearchItem) =>
+  const cardOfItem = (item: QueueSearchItem) =>
     day.cards.find((c) => c.doctor.memberId === item.doctor.memberId);
+  // Offline the search reads the device's store; the text never leaves it.
+  const searcher = local
+    ? { search: (_branch: string, words: string) => Promise.resolve(searchLocal(local, words)) }
+    : board.writes;
   const roomOptions = (rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }));
 
   return (
     <div className="flex flex-col gap-4">
+      <OfflineBanner />
       <div className="flex flex-wrap items-center gap-3">
         <Summary day={day} />
         {manage && (
@@ -278,15 +256,15 @@ function BoardBody({
       {manage && (
         <QueueSearch
           branchId={branchId}
-          writes={board.writes}
+          writes={searcher}
           onArrive={(item: QueueSearchItem) => {
             answers.arrive(
-              cardOf(item)?.queueId ?? '',
+              cardOfItem(item)?.queueId ?? '',
               item.appointmentId,
               item.patient.displayName,
             );
           }}
-          isBusy={(item) => board.busy.has(cardOf(item)?.queueId ?? '')}
+          isBusy={(item) => board.busy.has(cardOfItem(item)?.queueId ?? '')}
         />
       )}
       {day.cards.length === 0 ? (
@@ -309,18 +287,25 @@ function BoardBody({
               readOnly={readOnly}
               rooms={roomOptions}
               actions={actions}
+              marks={marks}
             />
           ))}
         </div>
       )}
       {!readOnly && <LocalScreenHost branchId={branchId} screen={screen} />}
-      <ScreensStrip
-        screens={day.screens}
-        timeZone={day.timeZone}
-        branchId={branchId}
-        board={board}
-        readOnly={!manage}
-      />
+      {offline.online ? (
+        <ScreensStrip
+          screens={day.screens}
+          timeZone={day.timeZone}
+          branchId={branchId}
+          board={board}
+          readOnly={!manage}
+        />
+      ) : (
+        <p data-testid="screens-offline" className="m-0 text-data text-text-muted">
+          {text('screensTitle')} · {text('screensOffline')}
+        </p>
+      )}
       <BoardDialog
         ask={ask}
         answers={answers}
@@ -329,7 +314,6 @@ function BoardBody({
         }}
       />
       {printing && <PrintSheet printing={printing} />}
-      <DeviceDialog device={device} tenantId={tenantId} />
       {manage && walkIn !== null && (
         <WalkInDrawer
           tenantId={tenantId}
@@ -337,42 +321,13 @@ function BoardBody({
           timeZone={day.timeZone}
           doctorId={walkIn === ANY_DOCTOR ? null : walkIn}
           canRegister={register}
+          local={local}
           onClose={() => {
             void navigate({ to: '.', search: {} });
           }}
         />
       )}
     </div>
-  );
-}
-
-function nameIn(card: QueueCard, id: string): string {
-  return (
-    [...card.notArrived, ...card.exits, ...card.waiting].find((e) => e.appointmentId === id)
-      ?.patient.displayName ?? ''
-  );
-}
-
-function Summary({ day }: { day: TodayRead['day'] }) {
-  const text = useQueueText();
-  const s = day.summary;
-  return (
-    <p data-testid="queue-summary" className="m-0 flex flex-wrap gap-x-3 text-data text-text-muted">
-      <span>
-        {text('summaryCounts', {
-          waiting: s.waiting,
-          inRoom: s.inRoom,
-          done: s.done,
-          noShow: s.noShow,
-        })}
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>
-        {s.avgWaitMinutes === null
-          ? text('summaryAvgNone')
-          : text('summaryAvg', { minutes: s.avgWaitMinutes })}
-      </span>
-    </p>
   );
 }
 

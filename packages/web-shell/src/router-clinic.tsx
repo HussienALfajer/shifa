@@ -29,6 +29,8 @@ export interface ClinicPages {
   needsMoving?: ComponentType;
   /** «الدور اليوم» (A-05-11, `queue.view`). */
   queueBoard?: ComponentType;
+  /** «العمل دون اتصال»: what works offline, the pending changes, the storage (A-05-13). */
+  queueOffline?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -50,6 +52,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/appointments', 'appointments'],
   ['/appointments/needs-moving', 'needsMoving'],
   ['/queue', 'queueBoard'],
+  ['/queue/offline', 'queueOffline'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

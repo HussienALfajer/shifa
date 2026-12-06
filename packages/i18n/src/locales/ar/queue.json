@@ -196,6 +196,7 @@
   "syncingBody": "{done} من {total}",
   "syncedTitle": "متصل",
   "syncedBody": "أُرسلت تغييرات هذا الجهاز كلها.",
+  "syncedClose": "إخفاء",
   "expiredTitle": "انتهت الجلسة",
   "expiredBody": "سجّل الدخول لإرسال {count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {{count} تغييرات} many {{count} تغييرًا} other {{count} تغيير}} محفوظة على هذا الجهاز.",
   "mismatchTitle": "الجهاز غير مسجّل",

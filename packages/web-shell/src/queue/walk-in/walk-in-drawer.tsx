@@ -4,7 +4,9 @@
 // quick registration sent with the walk-in itself), then the doctor in a shift now with the place
 // the walk-in would take, the visit type, and «إضافة وطباعة التذكرة» / «إضافة دون طباعة». The
 // write keeps its command id until it is answered; a shift that ended before saving is said and
-// the doctors read again; saved shows the number, the chart and the ticket.
+// the doctors read again; saved shows the number, the chart and the ticket. A-05-13: offline (or
+// behind a pending outbox) it works from the device's store (`offline.tsx`), and a walk-in whose
+// online write got no answer is queued with the same command id.
 import { Button, Callout, Select } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,12 +16,15 @@ import { ChosenPatient, PatientSearch } from '../../appointments/book/patient-st
 import { appointmentsKey, useTypes } from '../../appointments/data.ts';
 import { SideFrame } from '../../appointments/frame.tsx';
 import { useAppointmentText } from '../../appointments/text.ts';
+import type { LocalDay } from '../../offline/local-day.ts';
+import { useOffline } from '../../offline/use-offline.tsx';
 import { useShell } from '../../providers.tsx';
 import { command, queueWrites, todayKey } from '../data.ts';
 import { type Printing, PrintSheet } from '../print-sheet.tsx';
 import { useQueueText } from '../text.ts';
 import { useWalkInOptions, useWalkInWrites, type WalkInResult } from './data.ts';
 import { DoctorChoice, NoShiftNow, PlaceLine } from './doctors.tsx';
+import { WalkInFoot } from './foot.tsx';
 import {
   draftProblem,
   emptyDraft,
@@ -27,6 +32,13 @@ import {
   type QuickDraft,
   QuickWalkInPatient,
 } from './new-patient.tsx';
+import {
+  OfflinePatientSearch,
+  offlineDoctors,
+  queueWalkIn,
+  type SavedOffline,
+  WalkInSavedOffline,
+} from './offline.tsx';
 import { WalkInSaved } from './saved.tsx';
 
 type Problem =
@@ -41,6 +53,7 @@ export function WalkInDrawer({
   timeZone,
   doctorId,
   canRegister,
+  local,
   onClose,
 }: {
   tenantId: string;
@@ -50,6 +63,8 @@ export function WalkInDrawer({
   doctorId: string | null;
   /** `patients.manage`: «تسجيل سريع» inside the walk-in. */
   canRegister: boolean;
+  /** Offline, or behind a pending outbox: the day the device holds (A-05-13). */
+  local: LocalDay | null;
   onClose: () => void;
 }) {
   const text = useQueueText();
@@ -73,13 +88,18 @@ export function WalkInDrawer({
     room: string | null;
   } | null>(null);
   const [printing, setPrinting] = useState<Printing | null>(null);
+  const [savedOffline, setSavedOffline] = useState<SavedOffline | null>(null);
+  const offline = useOffline();
+  const queued = local !== null;
 
-  const doctors = options.data ?? [];
+  const doctors = local ? offlineDoctors(local) : (options.data ?? []);
   const available = doctors.filter((d) => d.available);
   const doctor =
     available.find((d) => d.memberId === picked) ??
     (picked === null || !doctors.some((d) => d.memberId === picked) ? available[0] : undefined);
-  const offered = typesOf(types.data ?? [], doctor?.memberId ?? null);
+  const offered = local
+    ? local.types.map((t) => ({ id: t.id, name: t.name }))
+    : typesOf(types.data ?? [], doctor?.memberId ?? null);
   const type = offered.find((t) => t.id === typeId) ?? offered[0];
 
   const blocked = patient
@@ -97,15 +117,43 @@ export function WalkInDrawer({
     setPatient(null);
     setDraft(null);
     setSaved(null);
+    setSavedOffline(null);
     setProblem(null);
     setCommand(command());
     void options.refetch();
+  }
+
+  /** Offline: the chart (when new) and the walk-in queued on the device. */
+  async function addOffline() {
+    const day = offline.local;
+    if (!offline.db || !day || !doctor || !type) return;
+    const fresh = draft ?? emptyDraft();
+    const result = await queueWalkIn(
+      offline.db,
+      day,
+      commandOf,
+      { branchId, doctor, typeId: type.id },
+      patient
+        ? { chosen: patient }
+        : {
+            draft: newPatientOf(fresh),
+            name: [fresh.given, fresh.father, fresh.family].filter((n) => n.trim()).join(' '),
+          },
+    );
+    setCommand(command());
+    await offline.refresh();
+    setSavedOffline(result);
   }
 
   async function add(print: boolean) {
     if (!doctor || !type || caption !== null) return;
     setBusy(true);
     setProblem(null);
+    if (queued) {
+      await addOffline();
+      setBusy(false);
+      return;
+    }
     const answer = await writes.add({
       ...commandOf,
       branchId,
@@ -116,6 +164,12 @@ export function WalkInDrawer({
         : { newPatient: newPatientOf(draft ?? emptyDraft()) },
     });
     setBusy(false);
+    if (answer.kind === 'noAnswer' && answer.network && offline.local) {
+      // No answer at all: kept on the device with the same id (A-05-09 replays it if it landed).
+      offline.queue?.lost();
+      await addOffline();
+      return;
+    }
     if (answer.kind === 'noAnswer') {
       setProblem({ kind: 'noAnswer' });
       return;
@@ -154,48 +208,19 @@ export function WalkInDrawer({
       });
   }
 
-  const foot = saved ? (
-    <div className="flex flex-wrap justify-end gap-2">
-      <Button variant="secondary" startIcon="plus" onClick={restart}>
-        {text('walkInAnother')}
-      </Button>
-      <Button
-        variant="secondary"
-        startIcon="printer"
-        onClick={() => {
-          reprint(saved.result.entry.appointmentId);
-        }}
-      >
-        {text('walkInReprint')}
-      </Button>
-      <Button variant="primary" onClick={onClose}>
-        {text('walkInDone')}
-      </Button>
-    </div>
-  ) : (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      {caption !== null && <span className="me-auto text-caption text-text-muted">{caption}</span>}
-      <Button variant="ghost" onClick={onClose}>
-        {text('cancel')}
-      </Button>
-      <Button
-        variant="secondary"
-        disabled={caption !== null || !type}
-        loading={busy}
-        onClick={() => void add(false)}
-      >
-        {text('walkInAdd')}
-      </Button>
-      <Button
-        variant="primary"
-        startIcon="printer"
-        disabled={caption !== null || !type}
-        loading={busy}
-        onClick={() => void add(true)}
-      >
-        {text('walkInAddPrint')}
-      </Button>
-    </div>
+  const foot = (
+    <WalkInFoot
+      state={savedOffline ? 'savedOffline' : saved ? 'saved' : queued ? 'offline' : 'online'}
+      caption={caption}
+      busy={busy}
+      ready={caption === null && type !== undefined}
+      onAdd={(print) => void add(print)}
+      onAnother={restart}
+      onReprint={() => {
+        if (saved) reprint(saved.result.entry.appointmentId);
+      }}
+      onClose={onClose}
+    />
   );
 
   return (
@@ -205,7 +230,9 @@ export function WalkInDrawer({
       description={text('walkInDescription')}
       onClose={onClose}
     >
-      {saved ? (
+      {savedOffline ? (
+        <WalkInSavedOffline saved={savedOffline} />
+      ) : saved ? (
         <WalkInSaved
           result={saved.result}
           doctor={saved.doctor}
@@ -215,6 +242,11 @@ export function WalkInDrawer({
         />
       ) : (
         <>
+          {queued && (
+            <Callout tone="warning" data-testid="walk-in-offline">
+              {text('walkInOfflineNote')}
+            </Callout>
+          )}
           {problem?.kind === 'gone' && (
             <Callout tone="danger" title={text('walkInGoneTitle', { doctor: problem.doctor })}>
               {text('walkInGoneBody')}
@@ -260,6 +292,18 @@ export function WalkInDrawer({
                   </Button>
                 </div>
               </>
+            ) : local ? (
+              <OfflinePatientSearch
+                local={local}
+                onChoose={setPatient}
+                onQuick={
+                  canRegister
+                    ? () => {
+                        setDraft(emptyDraft());
+                      }
+                    : null
+                }
+              />
             ) : (
               <PatientSearch
                 onChoose={setPatient}
@@ -274,9 +318,9 @@ export function WalkInDrawer({
             )}
           </section>
           <section aria-label={text('walkInDoctor')} className="flex flex-col gap-3">
-            {options.isError ? (
+            {options.isError && !queued ? (
               <Callout tone="danger">{text('walkInOptionsFailed')}</Callout>
-            ) : options.data && available.length === 0 ? (
+            ) : (queued || options.data) && available.length === 0 ? (
               <NoShiftNow doctors={doctors} timeZone={timeZone} />
             ) : (
               <>

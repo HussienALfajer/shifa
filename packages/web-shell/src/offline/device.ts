@@ -51,6 +51,11 @@ export const deviceBindKey = (tenantId: string, sessionId: string) =>
 export interface DeviceState {
   /** The device bound to this session, once the server said so. */
   device: KeptDevice | null;
+  /**
+   * The device kept on this browser, bound or not yet (offline after a restart: the store and
+   * outbox stay usable; the outbox is sent once the device is bound again).
+   */
+  kept: KeptDevice | null;
   /** Why the dialog is open, or null. */
   asking: DeviceAsk | null;
   ask: (why: DeviceAsk) => void;
@@ -73,18 +78,22 @@ export function useDevice(
   const [asking, setAsking] = useState<DeviceAsk | null>(null);
   const key = deviceBindKey(tenantId, sessionId);
 
+  const [kept, setKept] = useState<KeptDevice | null>(() => keptDevice(tenantId));
   const bound = useQuery({
     queryKey: key,
     queryFn: async (): Promise<KeptDevice | null> => {
-      const kept = keptDevice(tenantId);
-      if (!kept) {
+      const held = keptDevice(tenantId);
+      setKept(held);
+      if (!held) {
         if (askAtOnce) setAsking((a) => a ?? 'first');
         return null;
       }
-      const { data, response } = await shell.api.POST('/devices', { body: kept });
+      // No answer (offline): thrown, tried again every 15 s until the device is bound.
+      const { data, response } = await shell.api.POST('/devices', { body: held });
       if (data) return data;
       if (response.status === 403) {
         keepDevice(tenantId, null);
+        setKept(null);
         setAsking('mismatch');
         return null;
       }
@@ -93,6 +102,7 @@ export function useDevice(
     enabled: needed && tenantId !== '' && sessionId !== '',
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
+    refetchInterval: (query) => (query.state.status === 'error' ? 15_000 : false),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
@@ -101,17 +111,21 @@ export function useDevice(
     async (label: string): Promise<Registered> => {
       try {
         // The device kept here under this label is bound again rather than registered twice.
-        const kept = keptDevice(tenantId);
-        const body = kept?.label === label ? kept : { label };
+        const held = keptDevice(tenantId);
+        const body = held?.label === label ? held : { label };
         const { data, error, response } = await shell.api.POST('/devices', { body });
         if (data) {
           keepDevice(tenantId, data);
+          setKept(data);
           queryClient.setQueryData(key, data);
           setAsking(null);
           return { kind: 'ok', device: data };
         }
         const code = (error as { error?: { code?: string } } | undefined)?.error?.code;
-        if (response.status === 403 && kept) keepDevice(tenantId, null);
+        if (response.status === 403 && held) {
+          keepDevice(tenantId, null);
+          setKept(null);
+        }
         return { kind: 'refused', code: code ?? 'refused' };
       } catch {
         return { kind: 'noAnswer' };
@@ -122,9 +136,13 @@ export function useDevice(
 
   return {
     device: bound.data ?? null,
+    kept: needed ? kept : null,
     asking: needed ? asking : null,
     ask: (why) => {
-      if (why === 'mismatch') keepDevice(tenantId, null);
+      if (why === 'mismatch') {
+        keepDevice(tenantId, null);
+        setKept(null);
+      }
       setAsking(why);
     },
     close: () => {

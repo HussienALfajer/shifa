@@ -18,7 +18,8 @@ export function QueueSearch({
   isBusy,
 }: {
   branchId: string;
-  writes: QueueWrites;
+  /** `POST /queue/search`, or offline the device's store (A-05-13). */
+  writes: Pick<QueueWrites, 'search'>;
   onArrive: (item: QueueSearchItem) => void;
   /** A press in flight on the item's card: its «حضر» waits (a double press arrives twice). */
   isBusy: (item: QueueSearchItem) => boolean;

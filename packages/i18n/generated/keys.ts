@@ -2294,6 +2294,7 @@ export type QueueKey =
   | 'syncPageDescription'
   | 'syncPageTitle'
   | 'syncedBody'
+  | 'syncedClose'
   | 'syncedTitle'
   | 'syncingBody'
   | 'syncingTitle'

@@ -1,0 +1,127 @@
+// Slice A-05-13 part 2 (spec A-05 criteria 22, 23, 26, 41; drawing `A05Board` `offline`,
+// `syncing`, `synced`; I10, I11): when the internet drops, «الدور اليوم» keeps working on the
+// device. A press that gets no answer is kept with the same command id and the board turns to the
+// day the device holds: the banner «دون اتصال · منذ … · تغيير واحد بانتظار المزامنة», the card
+// redrawn locally, a provisional «م15» with «رقم مؤقت», rows marked «بانتظار المزامنة»; what needs
+// the network says so (the doctor's list, a reprint, the screens strip «غير معروف دون اتصال»);
+// the search reads the device's store. When the link returns the outbox is sent in order, with the
+// device named, and the banner says «متصل».
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deleteStore } from '../src/offline/store.ts';
+import { must } from './a03-support.ts';
+import {
+  BENCH_DEVICE,
+  buttonNamed,
+  cardOf,
+  choose,
+  closeBoard,
+  openBoard,
+  toasts,
+} from './a05-board-bench.tsx';
+import { BOOKED_NAME, E_BOOKED, LATE_NAME, Q_SAMER, SAMER } from './a05-board-support.ts';
+import { atFixtureTime, banner, type OfflineBench, offlineApi, until } from './a05o-bench.tsx';
+import { KEY } from './a05o-support.ts';
+import { click, field, flush, type } from './render.tsx';
+
+const COMMANDS = '/api/offline/commands';
+
+beforeEach(() => {
+  atFixtureTime();
+});
+
+afterEach(async () => {
+  await closeBoard();
+  await deleteStore(KEY);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+async function openStored(): Promise<OfflineBench> {
+  const bench = offlineApi();
+  await openBoard(bench);
+  await until(() => bench.api.calls.includes('GET /api/offline/snapshot'), 'the snapshot');
+  await flush(150);
+  return bench;
+}
+
+/** «التالي» pressed with the network cut: kept on the device. */
+async function nextOffline(bench: OfflineBench) {
+  bench.net.cut = true;
+  await click(buttonNamed(cardOf(SAMER.name), 'التالي: 13'));
+  await until(() => banner() !== null, 'the offline banner');
+  await flush(100);
+}
+
+describe('the internet drops', () => {
+  it('keeps «التالي» on the device and draws the day the device holds', async () => {
+    const bench = await openStored();
+    await nextOffline(bench);
+    const shown = must(banner(), 'banner');
+    expect(shown.dataset['state']).toBe('offline');
+    expect(shown.textContent).toContain('دون اتصال');
+    expect(shown.textContent).toContain('تغيير واحد بانتظار المزامنة');
+    // 13 is in the room now; «التالي» names 14.
+    expect(cardOf(SAMER.name).textContent).toContain('التالي: 14');
+    expect(toasts()).toContain('نُودي الرقم 13');
+  });
+
+  it('marks an arrival made offline with «م15», «رقم مؤقت» and «بانتظار المزامنة»', async () => {
+    const bench = await openStored();
+    await nextOffline(bench);
+    await click(buttonNamed(cardOf(SAMER.name), `حضر: ${BOOKED_NAME}`));
+    await until(() => cardOf(SAMER.name).textContent.includes('م15'), 'the provisional number');
+    const text = cardOf(SAMER.name).textContent;
+    expect(text).toContain('رقم مؤقت');
+    expect(text).toContain('بانتظار المزامنة');
+    expect(must(banner(), 'banner').textContent).toContain('تغييران بانتظار المزامنة');
+  });
+
+  it('says what needs the network: the doctor’s list and the screens', async () => {
+    const bench = await openStored();
+    await nextOffline(bench);
+    expect(document.querySelector('[data-testid="screens-offline"]')?.textContent).toContain(
+      'غير معروف دون اتصال',
+    );
+    await choose(cardOf(SAMER.name), `إجراءات دور ${SAMER.name}`, 'طباعة');
+    expect(toasts()).toContain('يحتاج اتصالًا بالإنترنت');
+  });
+
+  it('searches today’s patients on the device: the text never leaves it', async () => {
+    const bench = await openStored();
+    await nextOffline(bench);
+    const before = Object.keys(bench.lost).length;
+    await type(field(document.body, 'ابحث في مرضى اليوم'), LATE_NAME.split(' ')[0] ?? '');
+    await flush(500);
+    const results = must(document.querySelector('[data-testid="queue-search"]'), 'search');
+    expect(results.textContent).toContain(LATE_NAME);
+    expect(Object.keys(bench.lost)).toHaveLength(before);
+    expect(bench.lost['/api/queue/search']).toBeUndefined();
+  });
+});
+
+describe('the link returns', () => {
+  it('sends the outbox in order with the device and the press’s own id, then «متصل»', async () => {
+    const bench = await openStored();
+    await nextOffline(bench);
+    await click(buttonNamed(cardOf(SAMER.name), `حضر: ${BOOKED_NAME}`));
+    await until(() => cardOf(SAMER.name).textContent.includes('م15'), 'the arrival');
+    const pressed = bench.lost[`/api/queue/${Q_SAMER}/next`]?.[0] as { commandId: string };
+    bench.net.cut = false;
+    window.dispatchEvent(new Event('online'));
+    await until(() => (bench.api.bodies[COMMANDS] ?? []).length > 0, 'the upload');
+    await until(() => banner()?.dataset['state'] === 'synced', '«متصل»');
+    const sent = bench.api.bodies[COMMANDS]?.[0] as {
+      deviceId: string;
+      commands: { commandId: string; type: string; payload: Record<string, unknown> }[];
+    };
+    expect(sent.deviceId).toBe(BENCH_DEVICE.deviceId);
+    expect(sent.commands.map((c) => c.type)).toEqual(['next', 'arrive']);
+    expect(sent.commands[0]?.commandId).toBe(pressed.commandId);
+    expect(sent.commands[1]?.payload).toMatchObject({
+      appointmentId: E_BOOKED,
+      provisionalTicketNumber: 15,
+    });
+    expect(must(banner(), 'banner').textContent).toContain('متصل');
+  });
+});

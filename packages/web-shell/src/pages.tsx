@@ -31,6 +31,7 @@ import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
 import { QueueBoardPage } from './queue/board-page.tsx';
+import { QueueOfflinePage } from './queue/offline-page.tsx';
 import type { ShellPages } from './router.tsx';
 import { ExceptionsPage, MyLeavePage } from './scheduling/exceptions/exceptions-page.tsx';
 import { HoursPage, MyHoursPage } from './scheduling/hours/hours-page.tsx';
@@ -207,6 +208,7 @@ export const shellPages: ShellPages = {
   appointments: CalendarPage,
   needsMoving: NeedsMovingPage,
   queueBoard: QueueBoardPage,
+  queueOffline: QueueOfflinePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

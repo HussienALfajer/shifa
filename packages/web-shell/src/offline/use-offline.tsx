@@ -1,0 +1,336 @@
+// The reception device offline (slice A-05-13; spec A-05 criteria 21–23, 26): the provider «الدور
+// اليوم» and «العمل دون اتصال» sit in (admin web never mounts it). For a member with
+// `queue.offline` and a device kept here it opens the store of this clinic × branch × member
+// (others' with an empty outbox deleted), asks once for persistent storage, and runs the sync:
+// the outbox first (once the device is bound to this session), then the pull: at once, on each
+// realtime signal of the branch (the board calls `sync`), every 60 s, and, offline, as the probe
+// every 10 s backing off to 30 s and at the browser's `online` event. The link: offline from the
+// first request with no answer (a 5xx is not offline) or the browser's `offline` event, online
+// once a pull answers; the time offline counts from that first failure. A 401 keeps everything
+// until sign-in (`expired`); 403 `device_mismatch` asks for the device again.
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useShell } from '../providers.tsx';
+import { type LocalDay, localDay } from './local-day.ts';
+import { type Queueing, retryDelay, upload } from './outbox.ts';
+import { pull } from './pull.ts';
+import {
+  dropOtherStores,
+  type OfflineDb,
+  type OutboxEntry,
+  openStore,
+  pendingCommands,
+  readMeta,
+  readStored,
+  type StoreKey,
+  storeName,
+} from './store.ts';
+
+const SYNC_MS = 60_000;
+
+/**
+ * A sync in the background: its failure (the store closed under it when the page left, the
+ * browser refusing storage) is not the person's to see; the next sync tries again.
+ */
+const quiet = (work: Promise<unknown>) => {
+  work.catch(() => undefined);
+};
+const PROBE_MS = 10_000;
+const PROBE_MAX_MS = 30_000;
+
+export type OfflineStatus = 'online' | 'offline' | 'syncing' | 'synced' | 'expired' | 'mismatch';
+
+export interface OfflineValue {
+  /** The store is open for this member (`queue.offline`, a device kept here). */
+  enabled: boolean;
+  db: OfflineDb | null;
+  /** The day the store holds with the outbox on top; null before the first snapshot. */
+  local: LocalDay | null;
+  online: boolean;
+  offlineSince: number | null;
+  outbox: readonly OutboxEntry[];
+  status: OfflineStatus;
+  progress: { done: number; total: number } | null;
+  /** `navigator.storage.persist()`'s answer, or null before it is known. */
+  persisted: boolean | null;
+  /** When the last snapshot was taken (ms), or null. */
+  storedAt: number | null;
+  /** Offline, or the outbox is not empty: writes go behind the queued ones. */
+  queueing: () => boolean;
+  /** The writes' access to the outbox (null when offline work is not enabled). */
+  queue: Queueing | null;
+  /** Sends and pulls now. */
+  sync: () => void;
+  /** Reads the store again (after a command was queued), then sends when online. */
+  refresh: () => Promise<void>;
+  /** «متصل» seen: the banner goes. */
+  dismissSynced: () => void;
+}
+
+const DISABLED: OfflineValue = {
+  enabled: false,
+  db: null,
+  local: null,
+  online: true,
+  offlineSince: null,
+  outbox: [],
+  status: 'online',
+  progress: null,
+  persisted: null,
+  storedAt: null,
+  queueing: () => false,
+  queue: null,
+  sync: () => undefined,
+  refresh: () => Promise.resolve(),
+  dismissSynced: () => undefined,
+};
+
+const OfflineContext = createContext<OfflineValue>(DISABLED);
+
+export const useOffline = () => useContext(OfflineContext);
+
+export interface OfflineProviderProps {
+  /** The store's clinic, branch and member; null when offline work is not offered. */
+  storeKey: StoreKey | null;
+  /** The device kept here, and whether the server bound it to this session. */
+  deviceId: string | null;
+  deviceBound: boolean;
+  onDeviceMismatch: () => void;
+  children: ReactNode;
+}
+
+export function OfflineProvider(props: OfflineProviderProps) {
+  if (props.storeKey === null || props.deviceId === null) {
+    return <OfflineContext value={DISABLED}>{props.children}</OfflineContext>;
+  }
+  return <Enabled {...props} storeKey={props.storeKey} deviceId={props.deviceId} />;
+}
+
+/** Asks once for storage the browser keeps under pressure; the answer is shown on the page. */
+async function persistence(): Promise<boolean | null> {
+  const storage: StorageManager | undefined = (globalThis.navigator as Navigator | undefined)
+    ?.storage;
+  if (typeof storage?.persisted !== 'function') return null;
+  try {
+    if (await storage.persisted()) return true;
+    return typeof storage.persist === 'function' ? await storage.persist() : false;
+  } catch {
+    return null;
+  }
+}
+
+function Enabled({
+  storeKey,
+  deviceId,
+  deviceBound,
+  onDeviceMismatch,
+  children,
+}: OfflineProviderProps & { storeKey: StoreKey; deviceId: string }) {
+  const { shell } = useShell();
+  const name = storeName(storeKey);
+  const [db, setDb] = useState<OfflineDb | null>(null);
+  const [local, setLocal] = useState<LocalDay | null>(null);
+  const [outbox, setOutbox] = useState<readonly OutboxEntry[]>([]);
+  const [storedAt, setStoredAt] = useState<number | null>(null);
+  const [offlineSince, setOfflineSince] = useState<number | null>(null);
+  const [status, setStatus] = useState<OfflineStatus>('online');
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  // What the timers and writes read without waiting for a render.
+  const live = useRef({ online: true, pending: 0, running: false, again: false, attempt: 0 });
+  const mismatch = useRef(onDeviceMismatch);
+  mismatch.current = onDeviceMismatch;
+  // The store of this clinic × branch × member (its name holds all three).
+  const keyRef = useRef(storeKey);
+  keyRef.current = storeKey;
+
+  useEffect(() => {
+    let open: OfflineDb | null = null;
+    // Closed before the store opened (another branch chosen): the late store is closed at once.
+    const mounted = { now: true };
+    void (async () => {
+      const current = keyRef.current;
+      await dropOtherStores(current).catch(() => undefined);
+      open = await openStore(current);
+      if (!mounted.now) open.close();
+      else setDb(open);
+      const kept = await persistence();
+      if (mounted.now) setPersisted(kept);
+    })();
+    return () => {
+      mounted.now = false;
+      open?.close();
+      setDb(null);
+    };
+  }, [name]);
+
+  const refresh = useCallback(async () => {
+    if (!db) return;
+    const [stored, queued, meta] = await Promise.all([
+      readStored(db),
+      pendingCommands(db),
+      readMeta(db),
+    ]);
+    live.current.pending = queued.length;
+    setOutbox(queued);
+    setStoredAt(meta?.snapshotAt ?? null);
+    setLocal(stored ? localDay(stored, queued) : null);
+  }, [db]);
+
+  const goOffline = useCallback(() => {
+    live.current.online = false;
+    setOfflineSince((since) => since ?? Date.now());
+    setStatus((s) => (s === 'expired' || s === 'mismatch' ? s : 'offline'));
+  }, []);
+
+  const goOnline = useCallback(() => {
+    live.current.online = true;
+    live.current.attempt = 0;
+    setOfflineSince(null);
+  }, []);
+
+  const runSync = useCallback(async (): Promise<void> => {
+    if (!db) return;
+    if (live.current.running) {
+      live.current.again = true;
+      return;
+    }
+    live.current.running = true;
+    try {
+      let sent = false;
+      if (deviceBound && (await pendingCommands(db, 1)).length > 0) {
+        setStatus('syncing');
+        const outcome = await upload(shell.api, db, {
+          deviceId,
+          lockName: `shifa-outbox:${name}`,
+          onProgress: (done, total) => {
+            setProgress({ done, total });
+          },
+        });
+        setProgress(null);
+        if (outcome.kind === 'expired') {
+          setStatus('expired');
+          return;
+        }
+        if (outcome.kind === 'deviceMismatch') {
+          setStatus('mismatch');
+          mismatch.current();
+          return;
+        }
+        sent = outcome.kind === 'done' && outcome.sent > 0;
+      }
+      const pulled = await pull(shell.api, db, keyRef.current.branchId);
+      if (pulled === 'noAnswer') goOffline();
+      else goOnline();
+      await refresh();
+      const left = live.current.pending;
+      if (pulled === 'expired') setStatus('expired');
+      else if (pulled === 'noAnswer') setStatus('offline');
+      else if (left > 0) setStatus('syncing');
+      else if (sent) setStatus('synced');
+      else
+        setStatus((s) =>
+          s === 'syncing' || s === 'offline' || s === 'synced' ? 'synced' : 'online',
+        );
+    } finally {
+      live.current.running = false;
+      if (live.current.again) {
+        live.current.again = false;
+        quiet(runSync());
+      }
+    }
+  }, [db, deviceId, deviceBound, shell.api, name, refresh, goOffline, goOnline]);
+
+  // The first read and sync; then every 60 s online, or the probe offline (10 s → 30 s).
+  useEffect(() => {
+    if (!db) return;
+    quiet(refresh().then(runSync));
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const wait = live.current.online
+        ? SYNC_MS
+        : Math.min(PROBE_MAX_MS, PROBE_MS * (live.current.attempt + 1));
+      timer = setTimeout(() => {
+        if (!live.current.online) live.current.attempt += 1;
+        quiet(runSync().finally(tick));
+      }, wait);
+    };
+    tick();
+    const onOffline = () => {
+      goOffline();
+    };
+    const onOnline = () => {
+      quiet(runSync());
+    };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [db, refresh, runSync, goOffline]);
+
+  // An outbox the server did not take (a 5xx, a cut answer) is tried again: 2 s → 60 s.
+  useEffect(() => {
+    if (status !== 'syncing' || progress !== null || offlineSince !== null) return;
+    const timer = setTimeout(
+      () => {
+        quiet(runSync());
+      },
+      retryDelay(live.current.attempt++),
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [status, progress, offlineSince, runSync]);
+
+  const value = useMemo<OfflineValue>(() => {
+    const queueing = () => !live.current.online || live.current.pending > 0;
+    return {
+      enabled: true,
+      db,
+      local,
+      online: offlineSince === null,
+      offlineSince,
+      outbox,
+      status,
+      progress,
+      persisted,
+      storedAt,
+      queueing,
+      queue: db ? { db, queueing, lost: goOffline } : null,
+      sync: () => {
+        quiet(runSync());
+      },
+      refresh: async () => {
+        await refresh();
+        if (live.current.online) quiet(runSync());
+      },
+      dismissSynced: () => {
+        setStatus((s) => (s === 'synced' ? 'online' : s));
+      },
+    };
+  }, [
+    db,
+    local,
+    offlineSince,
+    outbox,
+    status,
+    progress,
+    persisted,
+    storedAt,
+    goOffline,
+    runSync,
+    refresh,
+  ]);
+  return <OfflineContext value={value}>{children}</OfflineContext>;
+}
