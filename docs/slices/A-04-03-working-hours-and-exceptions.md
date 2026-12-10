@@ -1,6 +1,6 @@
 # A-04-03 Working hours and exceptions: the week, leave, extra shifts, closures and the day resolver
 
-Status: In review · Tier: T0 · Branch: `feat/A-04-03-working-hours-and-exceptions`
+Status: Merged ([#216](https://github.com/HussienALfajer/shifa/pull/216), 2026-11-30) · Tier: T0 · Branch: `feat/A-04-03-working-hours-and-exceptions`
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 4, 5 (the effective date; the listing is A-04-05), 6, 7, 20 (schedule changed, exception created and removed); edge cases on DST and midnight · Requirements: SCH-01, SCH-02, SCH-09 · Decisions: OD-151, OD-152, OD-153, OD-154
 
 After [A-04-02](A-04-02-zone-rooms-types.md) (serialised schema). Two planned slices merged by the owner (2026-11-30), above the ~4,000-line budget by the owner's choice (ADR-0032: CI warns, never fails); each part ends at a checkpoint with its tests green.

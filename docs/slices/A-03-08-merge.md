@@ -1,6 +1,6 @@
 # A-03-08 Merge of two charts and the chart foreign-key registry
 
-Status: Built · Tier: T0 · Branch: `claude/build-slice-a-03-08-xefwvm` (cloud session branch; planned as `feat/A-03-08-merge`)
+Status: Merged ([#207](https://github.com/HussienALfajer/shifa/pull/207), 2026-11-29) · Tier: T0 · Branch: `claude/build-slice-a-03-08-xefwvm` (cloud session branch; planned as `feat/A-03-08-merge`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 8, 4 (merged number leads to the kept chart), 20 (merged); from A-03-01: criteria 34, 35 · Requirements: CLN-41 (merge part) · Decisions: OD-139
 
 Last API slice of A-03, after A-03-07: it needs every table that refers to a chart.

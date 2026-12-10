@@ -1,6 +1,6 @@
 # A-04-04 Booking: slots without double booking, queue numbers and overbooking
 
-Status: In review · Tier: T0 · Branch: `claude/dazzling-meitner-etw9a1` (the cloud session's branch; the plan named `feat/A-04-04-booking`)
+Status: Merged ([#218](https://github.com/HussienALfajer/shifa/pull/218), 2026-11-30) · Tier: T0 · Branch: `claude/dazzling-meitner-etw9a1` (the cloud session's branch; the plan named `feat/A-04-04-booking`)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 8–14, 20 (appointment created, overbooked flag) · Requirements: SCH-03, SCH-06, SCH-13 to SCH-16, SCH-18 (booked), A-03 criterion 10 · Decisions: ADR-0004, ADR-0031, OD-151 to OD-154
 
 After [A-04-03](A-04-03-working-hours-and-exceptions.md) (serialised schema). Two planned slices merged by the owner (2026-11-30), above the ~4,000-line budget by the owner's choice (ADR-0032); the most sensitive A-04 slice (concurrency), so each part ends at a checkpoint with its concurrency tests green, and the reviewer may be run per part.
