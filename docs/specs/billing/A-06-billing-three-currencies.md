@@ -1,6 +1,6 @@
 # Spec A-06: billing in three currencies — rates, prices, invoices, mixed payments, cash sessions, daily close
 
-Status: Draft, awaiting the owner's approval · Date: 2026-12-10 · Risk tier: T0 (money, tenancy/RLS, permissions, audit, migrations, offline sync) · Owner: product owner
+Status: Approved by the owner 2026-12-10 · Date: 2026-12-10 · Risk tier: T0 (money, tenancy/RLS, permissions, audit, migrations, offline sync) · Owner: product owner
 Builds on [A-03](../patients/A-03-patients.md), [A-04](../scheduling/A-04-appointments.md) and [A-05](../scheduling/A-05-queue-and-reception-day.md) (order: OD-75). Decisions: ADR-0018 (TRY rounding default replaced by OD-09), ADR-0031, ADR-0047, ADR-0053; OD-08, OD-09, OD-29, OD-170, OD-186 to OD-190. One spec by the owner's choice (OD-186), above the usual size. Domain: [billing-multicurrency](../../domain/billing-multicurrency.md). Screens: inventory below; drawn in the design slice before the API (ADR-0047).
 
 ## Goal
