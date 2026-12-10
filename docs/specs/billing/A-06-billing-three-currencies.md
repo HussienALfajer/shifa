@@ -1,7 +1,7 @@
 # Spec A-06: billing in three currencies — rates, prices, invoices, mixed payments, cash sessions, daily close
 
 Status: Draft, awaiting the owner's approval · Date: 2026-12-10 · Risk tier: T0 (money, tenancy/RLS, permissions, audit, migrations, offline sync) · Owner: product owner
-Builds on [A-03](../patients/A-03-patients.md), [A-04](../scheduling/A-04-appointments.md) and [A-05](../scheduling/A-05-queue-and-reception-day.md) (order: OD-75). Decisions: ADR-0018 (TRY rounding default replaced by OD-09), ADR-0031, ADR-0047, ADR-0053; OD-08, OD-09, OD-29, OD-170. Domain: [billing-multicurrency](../../domain/billing-multicurrency.md). Screens: inventory below; drawn in the design slice before the API (ADR-0047).
+Builds on [A-03](../patients/A-03-patients.md), [A-04](../scheduling/A-04-appointments.md) and [A-05](../scheduling/A-05-queue-and-reception-day.md) (order: OD-75). Decisions: ADR-0018 (TRY rounding default replaced by OD-09), ADR-0031, ADR-0047, ADR-0053; OD-08, OD-09, OD-29, OD-170, OD-186 to OD-190. One spec by the owner's choice (OD-186), above the usual size. Domain: [billing-multicurrency](../../domain/billing-multicurrency.md). Screens: inventory below; drawn in the design slice before the API (ADR-0047).
 
 ## Goal
 Reception charges a patient for today's visit from the clinic's price list, in the currency each service is priced in, and takes cash in any mix of new Syrian pounds, Turkish lira and US dollars on one receipt, with change in the currency the drawer has and one honest rounding line. Rates are the clinic's own, entered by hand several times a day, kept with their history and guarded against old-pound mistakes. Each cashier runs their own drawer per currency and closes it blind at the end of the day; the owner sees the difference per currency, never netted. Balances, deposits and installments stay in the invoice currency, so a falling pound never erodes what a patient owes. Offline, reception keeps selling and refunding at the last synced rate (OD-29). Commission statements and finance reports are A-12; this spec stores what they need.
@@ -121,9 +121,4 @@ Owner and accountant (desktop): **«الصناديق»** (sessions per branch, a
 Commission statements and payout, revenue, receivables, aging, rounding and expense reports, Excel and PDF export (A-12); treatment-plan quotes and «rate guaranteed until» (BIL-16, dental phase); a double-entry ledger (BIL-39); card and wallet integrations; market-rate scraping (BIL-11); a currency-exchange desk (BIL-40); patient-app payments (A-11).
 
 ## Open questions
-Asked of the owner on 2026-12-10 with a recommendation each (OD-186 to OD-190); this section empties when answered.
-1. One spec or two (A-06a rates, prices, invoices, payments; A-06b sessions, close, offline cash)? Recommended: one spec, split into slices by the plan, as A-05 (OD-163).
-2. Who opens an invoice and when? Recommended: reception, any time today, from the queue card, the appointment or the chart, with the type's service added; the doctor picks services in A-07.
-3. Price list scope? Recommended: one clinic list with an optional price per branch.
-4. Commission statement here or in A-12? Recommended: rules and allocation here, the statement in A-12.
-5. Default limits? Recommended (guesses): discount above 10% needs the permission; a close difference above two cash units needs approval; override within ±3%.
+None. OD-186 to OD-190 were answered by the owner on 2026-12-10 (every recommendation): one spec, split into slices by the plan; reception opens invoices (criterion 11); one clinic price list with branch prices (criterion 10); the commission statement in A-12 (criterion 29); the limits of criteria 8, 12 and 24.
