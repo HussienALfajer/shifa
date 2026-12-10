@@ -1,6 +1,6 @@
 # A-02-07 Announcements and daily usage
 
-Status: Built, reviewed, PR open · Tier: T0 · Branch: `feat/A-02-07-announcements-and-usage`
+Status: Merged ([#189](https://github.com/HussienALfajer/shifa/pull/189), 2026-11-27) · Tier: T0 · Branch: `feat/A-02-07-announcements-and-usage`
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) criteria 16–18 · Requirements: PLT-16, PLT-18, PLT-47 · Decisions: OD-115, OD-116; OD-133 (open), OD-134 · From A-02-01: criteria 16 (amended), 19, 22
 
 After [A-02-06](A-02-06-cities-areas-branch-place.md) (merged). Last API slice of A-02.

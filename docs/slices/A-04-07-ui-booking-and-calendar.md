@@ -1,6 +1,6 @@
 # A-04-07 UI code 1, reception: booking, appointment detail, the calendar, «مواعيد تحتاج نقلاً» and the chart card
 
-Status: Built (PR open) · Tier: T1 · Branch: `feat/A-04-07-ui-booking-and-calendar`
+Status: Merged ([#226](https://github.com/HussienALfajer/shifa/pull/226), 2026-12-01) · Tier: T1 · Branch: `feat/A-04-07-ui-booking-and-calendar`
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) screens «المواعيد», «موعد جديد» / «نقل», appointment detail, «مواعيد تحتاج نقلاً» and the chart card; criteria 1, 8–19 and 31–38 as seen on screen · Requirements: SCH-03, SCH-04, SCH-13 to SCH-16, SCH-18 · Decisions: ADR-0032, ADR-0040, ADR-0046, ADR-0047, OD-155, OD-158, OD-161 · Contract: [screen contract](../specs/scheduling/A-04-screen-contract.md) rows `A04Book`, `A04Detail`, `A04NeedsMoving`, `A04ChartCard`, `A04Calendar`
 
 First UI code slice of A-04. Every API slice (A-04-02 to A-04-05) and the component slice A-04-06 are merged, so every route it reads exists. Two planned slices merged by the owner (2026-11-30, OD-157), above the ~4,000-line budget by the owner's choice (ADR-0032). Refined (2026-12-01) against the code built in A-04-02 to A-04-06: one slice in **four parts, each ending at a green, committed checkpoint** so a session can stop and resume cleanly. It changes no schema; a contract mismatch is fixed in the API on its own commit in this branch (T0 code inside a T1 slice: that commit gets the `security-reviewer` too). A-04-08 (settings) may run beside it in its own worktree.

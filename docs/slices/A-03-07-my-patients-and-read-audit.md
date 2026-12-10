@@ -1,6 +1,6 @@
 # A-03-07 "My patients only" and the chart-read audit
 
-Status: Built · Tier: T0 · Branch: `claude/youthful-heisenberg-3hrmz2` (cloud session branch, from `claude/exciting-albattani-a3bb50`; planned as `feat/A-03-07-my-patients-and-read-audit`)
+Status: Merged ([#206](https://github.com/HussienALfajer/shifa/pull/206), 2026-11-29) · Tier: T0 · Branch: `claude/youthful-heisenberg-3hrmz2` (cloud session branch, from `claude/exciting-albattani-a3bb50`; planned as `feat/A-03-07-my-patients-and-read-audit`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 11, 18, 19; from A-03-01: criteria 23, 25, 33, 36, 41 · Requirements: CLN-27, CLN-45, PLT-44, PLT-47 · Decisions: OD-140, OD-141, ADR-0050
 
 Sixth API slice of A-03, after A-03-06 (the read row records whether sensitive fields were included).

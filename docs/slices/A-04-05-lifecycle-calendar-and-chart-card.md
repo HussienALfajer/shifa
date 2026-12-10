@@ -1,6 +1,6 @@
 # A-04-05 Appointment lifecycle, «مواعيد تحتاج نقلاً», calendar reads and the chart card
 
-Status: In review · Tier: T0 · Branch: `claude/compassionate-sagan-tjid6v` (the cloud session's branch; the plan named `feat/A-04-05-lifecycle-calendar-and-chart-card`)
+Status: Merged ([#220](https://github.com/HussienALfajer/shifa/pull/220), 2026-12-01) · Tier: T0 · Branch: `claude/compassionate-sagan-tjid6v` (the cloud session's branch; the plan named `feat/A-04-05-lifecycle-calendar-and-chart-card`)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 1 (times in the branch zone), 2 (archived room's appointments), 5 (the listing), 15–19, 20 (rescheduled, confirmed, cancelled) · Requirements: SCH-04, SCH-14, SCH-18 · Decisions: OD-152, OD-155
 
 After [A-04-04](A-04-04-booking.md) (serialised schema). Two planned slices merged by the owner (2026-11-30), above the ~4,000-line budget by the owner's choice (ADR-0032); planned in three parts, each ending at a checkpoint (refined 2026-11-30). After this slice every A-04 route exists.
