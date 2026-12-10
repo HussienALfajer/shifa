@@ -1,6 +1,6 @@
 # A-03-10 UI code 2, owner tools: merge, read log, patient fields and «مرضاي فقط»
 
-Status: In review · Tier: T1 · Branch: `feat/A-03-10-ui-owner-tools` (built in a cloud session on `claude/determined-mendel-xs91io`)
+Status: Merged ([#212](https://github.com/HussienALfajer/shifa/pull/212), 2026-11-30) · Tier: T1 · Branch: `feat/A-03-10-ui-owner-tools` (built in a cloud session on `claude/determined-mendel-xs91io`)
 Spec: [A-03](../specs/patients/A-03-patients.md) screens merge, «من فتح هذا الملف», «حقول ملف المريض» and «مرضاي فقط»; criteria 8, 11, 14, 15, 17, 19 and 34–41 as seen on screen · Requirements: CLN-41, CLN-45, PLT-13, PLT-30 to PLT-36, PLT-44 · Decisions: ADR-0008, ADR-0040, ADR-0046, ADR-0047
 
 Second and last UI code slice of A-03, after A-03-09 (the merge opens from the chart and the fields appear in its form). Re-planned at A-03-01 checkpoint 3 (owner, 2026-11-27): it takes the former A-03-11; above the ~4,000-line budget by the owner's choice (ADR-0032).
