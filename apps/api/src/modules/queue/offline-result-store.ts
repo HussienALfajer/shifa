@@ -129,6 +129,21 @@ export async function answerResults(
       notice: r.notice as OfflineCommandResult['notice'],
       duplicateOf: r.duplicateOf,
       rejected: r.rejected as OfflineCommandResult['rejected'],
+      created: createdOf(row),
     };
   });
+}
+
+/**
+ * What an applied registration or walk-in made (A-05-16): the chart, and the walk-in's
+ * appointment; null for every other type, a conflict and a rejection.
+ */
+function createdOf(row: StoredRow): OfflineCommandResult['created'] {
+  if (row.outcome !== 'applied' && row.outcome !== 'replayed') return null;
+  const { patientId, appointmentId } = row.result;
+  if (row.type === 'register_patient' && patientId) return { patientId };
+  if (row.type === 'add_walk_in' && patientId && appointmentId) {
+    return { appointmentId, patientId };
+  }
+  return null;
 }

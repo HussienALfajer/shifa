@@ -306,6 +306,18 @@ export async function claimCommand(
   return same ? 'replay' : 'taken';
 }
 
+/** The device and device time a kept command was made at (a call's id is its command's). */
+export async function commandMadeAt(
+  tx: Tx,
+  commandId: string,
+): Promise<{ deviceId: string | null; deviceTime: Date } | null> {
+  const [row] = await tx
+    .select({ deviceId: queueCommand.deviceId, deviceTime: queueCommand.deviceTime })
+    .from(queueCommand)
+    .where(eq(queueCommand.id, commandId));
+  return row ? { deviceId: row.deviceId, deviceTime: new Date(row.deviceTime) } : null;
+}
+
 export type DeviceRow = typeof memberDevice.$inferSelect;
 
 /** The active device bound to the session, if any. */

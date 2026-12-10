@@ -1,8 +1,13 @@
 // The board's answers to its dialogs and to «حضر» (slice A-05-11): each sends its write through
 // `useBoard` (the card drawn at once, a refusal said), then closes the dialog; «حضر» opens the
 // ticket dialog with the arrival's ticket (A-05-07); the reprint opens the copy; the doctor's list
-// is read and printed. The open dialog's target comes from `ask`.
+// is read and printed. The open dialog's target comes from `ask`. A-05-13: each write of
+// criterion 22 carries its offline twin (queued offline or behind the outbox). A-05-16: an arrival
+// queued offline opens its ticket «مؤقت», a number minted here reprints from the store, and the
+// doctor's list prints from the offline day; a ticket printed online needs the network to reprint.
 import type { Dispatch, SetStateAction } from 'react';
+import { localList, offlineMarkOf, storedTicket, type TicketPlace } from '../offline/ticket.ts';
+import type { QueueCard } from './data.ts';
 import type { Ask, AskAnswers } from './dialogs.tsx';
 import type { Printing } from './print-sheet.tsx';
 import type { Board } from './use-board.ts';
@@ -19,32 +24,76 @@ export function useBoardAnswers(
   setAsk: Dispatch<SetStateAction<Ask | null>>,
   setPrinting: Dispatch<SetStateAction<Printing | null>>,
   timeZone: string,
+  /** The card the board shows now (the twins are built from it). */
+  cardOf: (queueId: string) => QueueCard | undefined,
+  /** The names and origin a ticket «مؤقت» prints (A-05-16); none on the doctor's own queue. */
+  place?: TicketPlace,
 ): BoardAnswers {
-  const { writes, run, text, toast } = board;
+  const { writes, write, twins, text, toast } = board;
+  const offline = !board.offline.online;
   const done = () => {
     setAsk(null);
   };
   const target = ask !== null && 'id' in ask ? ask : null;
-  const onEntry = async (send: (id: string) => Promise<unknown>) => {
-    if (!target) return;
-    await send(target.id);
-    done();
+  const shown = () => (target ? cardOf(target.queueId) : undefined);
+  const needsNetwork = () => {
+    toast.show({ title: text('needsNetwork'), type: 'warning' });
+  };
+  const { db, local } = board.offline;
+  const sendReprint = (appointmentId: string) => {
+    void writes.ticket(appointmentId).then((result) => {
+      if (result.kind === 'ok') {
+        setPrinting({ kind: 'ticket', ticket: result.value, timeZone });
+      } else board.refused('', result);
+    });
   };
 
   return {
     arrive: (queueId, appointmentId, name) => {
-      void run(queueId, () => writes.arrive(appointmentId)).then((answer) => {
+      const card = cardOf(queueId);
+      void write(
+        queueId,
+        (env) => writes.arrive(appointmentId, env),
+        card && twins ? twins.arrive(card, appointmentId) : null,
+        (view) => {
+          toast.show({
+            title: text('arrivedOffline', { name, number: view.number ?? '—' }),
+            type: 'success',
+          });
+          // The ticket «مؤقت» of the number just minted (A-05-16).
+          if (!db || !place) return;
+          void storedTicket(db, appointmentId, place).then((ticket) => {
+            if (ticket) setAsk({ kind: 'ticket', name, ticket, timeZone });
+          });
+        },
+      ).then((answer) => {
         if (answer) setAsk({ kind: 'ticket', name, ticket: answer.ticket, timeZone });
       });
     },
     reprint: (appointmentId) => {
-      void writes.ticket(appointmentId).then((result) => {
-        if (result.kind === 'ok') {
-          setPrinting({ kind: 'ticket', ticket: result.value, timeZone });
-        } else board.refused('', result);
-      });
+      // Offline, a number minted here prints again «مؤقت» from the store (A-05-16).
+      if (offline || local?.provisionalTickets.has(appointmentId)) {
+        if (!db || !place) {
+          needsNetwork();
+          return;
+        }
+        void storedTicket(db, appointmentId, place).then((ticket) => {
+          if (ticket) setPrinting({ kind: 'ticket', ticket: { ...ticket, copy: true }, timeZone });
+          else if (offline) needsNetwork();
+          else sendReprint(appointmentId);
+        });
+        return;
+      }
+      sendReprint(appointmentId);
     },
     printList: ({ queueId }) => {
+      if (offline) {
+        // The doctor's list from the offline day (A-05-16).
+        const list = local ? localList(local, queueId) : null;
+        if (local && list) setPrinting({ kind: 'list', list, offline: offlineMarkOf(local) });
+        else needsNetwork();
+        return;
+      }
       void writes.list(queueId).then((result) => {
         if (result.kind === 'ok') setPrinting({ kind: 'list', list: result.value });
         else toast.show({ title: text('printFailed'), type: 'error' });
@@ -56,25 +105,65 @@ export function useBoardAnswers(
       }
       done();
     },
-    emergency: (reason) =>
-      onEntry((id) => run(target?.queueId ?? '', () => writes.emergency(id, reason))),
-    move: (to) =>
-      onEntry((id) =>
-        run(target?.queueId ?? '', () =>
-          writes.move(id, to, board.versionOf(target?.queueId ?? '')),
-        ),
-      ),
-    noShow: () => onEntry((id) => run(target?.queueId ?? '', () => writes.noShow(id))),
-    back: () => onEntry((id) => run(target?.queueId ?? '', () => writes.backToWaiting(id))),
+    emergency: async (reason) => {
+      const card = shown();
+      if (!target) return;
+      await write(
+        target.queueId,
+        (env) => writes.emergency(target.id, reason, env),
+        card && twins ? twins.emergency(card, target.id, reason) : null,
+      );
+      done();
+    },
+    move: async (to) => {
+      const card = shown();
+      if (!target) return;
+      await write(
+        target.queueId,
+        (env) => writes.move(target.id, to, board.versionOf(target.queueId), env),
+        card && twins ? twins.move(card, target.id, to) : null,
+      );
+      done();
+    },
+    noShow: async () => {
+      const card = shown();
+      if (!target) return;
+      await write(
+        target.queueId,
+        (env) => writes.noShow(target.id, env),
+        card && twins ? twins.noShow(card, target.id) : null,
+      );
+      done();
+    },
+    back: async () => {
+      const card = shown();
+      if (!target) return;
+      await write(
+        target.queueId,
+        (env) => writes.backToWaiting(target.id, env),
+        card && twins ? twins.back(card, target.id) : null,
+      );
+      done();
+    },
     delay: async (delay) => {
       if (ask?.kind !== 'delay') return;
-      const answer = await run(ask.queueId, () => writes.setDelay(ask.queueId, delay));
+      const card = cardOf(ask.queueId);
+      const answer = await write(
+        ask.queueId,
+        (env) => writes.setDelay(ask.queueId, delay, env),
+        card && twins ? twins.delay(card, delay) : null,
+      );
       if (answer) toast.show({ title: text('delayAffected', { count: answer.affectedCount }) });
       done();
     },
     clearDelay: async () => {
       if (ask?.kind !== 'delay') return;
-      const answer = await run(ask.queueId, () => writes.clearDelay(ask.queueId));
+      const card = cardOf(ask.queueId);
+      const answer = await write(
+        ask.queueId,
+        (env) => writes.clearDelay(ask.queueId, env),
+        card && twins ? twins.clearDelay(card) : null,
+      );
       if (answer) toast.show({ title: text('delayCleared') });
       done();
     },

@@ -199,6 +199,7 @@ export 'models/offline_conflict.dart';
 export 'models/offline_conflict_code.dart';
 export 'models/offline_conflict_detail.dart';
 export 'models/offline_counter.dart';
+export 'models/offline_created.dart';
 export 'models/offline_cursor.dart';
 export 'models/offline_doctor_day.dart';
 export 'models/offline_doctor_setting.dart';

@@ -34,6 +34,8 @@ export interface SchedulingAccess {
   manage: boolean;
   /** `schedules.manage_own` without `manage`: «أوقات عملي» and «إجازاتي». */
   ownOnly: boolean;
+  /** `queue.setup.manage`: «إعدادات الدور» and «الشاشات» (A-05-15). */
+  queueSetup: boolean;
   /** `scheduling.setup.manage`: types and rooms (part 2). */
   setup: boolean;
   /** A support session reads and never writes (A-02). */
@@ -47,6 +49,7 @@ export function schedulingAccess(session: SessionView | undefined): SchedulingAc
     manage,
     ownOnly: !manage && held.has('schedules.manage_own'),
     setup: held.has('scheduling.setup.manage'),
+    queueSetup: held.has('queue.setup.manage'),
     readOnly: isSupport(session),
   };
 }

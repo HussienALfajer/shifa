@@ -10,7 +10,8 @@
 // * `conflict` (`code` and `detail`: who made the change that won, when, from which device): the
 //   command is kept on the device for «بعد المزامنة», never applied later;
 // * `rejected` (`code`): the command can never apply (its payload, the member's permission, a
-//   registration it depended on, a device time too old).
+//   registration it depended on, a device time too old, or an unexpected failure of its apply,
+//   `server_error`: stored like the others, so one bad command never blocks the outbox).
 // A result is stored with the command, so a replay always answers the same result (a conflict
 // stays a conflict). The body's `deviceId` must be the session's device (403 `device_mismatch`,
 // nothing applied). Keys only, never Arabic text: labels come from i18n on the client.
@@ -265,6 +266,8 @@ export const OfflineRejectedCode = z
     'command_id_taken',
     'depends_on_failed',
     'too_old',
+    // the command's apply failed unexpectedly (A-05-13): stored, so the outbox moves on
+    'server_error',
   ])
   .meta({ id: 'OfflineRejectedCode' });
 export type OfflineRejectedCode = z.infer<typeof OfflineRejectedCode>;
@@ -308,6 +311,15 @@ export const OfflineRejected = z
 
 export const OfflineNotice = z.object({ code: OfflineNoticeCode }).meta({ id: 'OfflineNotice' });
 
+/**
+ * What an applied or replayed command created (A-05-16): the chart of `register_patient`, the
+ * appointment and chart of `add_walk_in`; the reprint after sync and «فتح الملف» need them.
+ */
+export const OfflineCreated = z
+  .object({ appointmentId: z.uuid().optional(), patientId: z.uuid().optional() })
+  .meta({ id: 'OfflineCreated' });
+export type OfflineCreated = z.infer<typeof OfflineCreated>;
+
 export const OfflineCommandResult = z
   .object({
     commandId: z.uuid(),
@@ -318,6 +330,8 @@ export const OfflineCommandResult = z
     /** Probable duplicates of a chart registered offline (criterion 25; flagged for the owner). */
     duplicateOf: z.array(z.uuid()),
     rejected: OfflineRejected.nullable(),
+    /** Null for every type but `register_patient` and `add_walk_in`, and unless applied. */
+    created: OfflineCreated.nullable(),
   })
   .meta({ id: 'OfflineCommandResult' });
 export type OfflineCommandResult = z.infer<typeof OfflineCommandResult>;

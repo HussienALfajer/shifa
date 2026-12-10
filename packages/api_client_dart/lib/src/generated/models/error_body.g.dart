@@ -163,6 +163,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notToday: 'not_today',
   ErrorCode.outsideArrivalWindow: 'outside_arrival_window',
   ErrorCode.deviceMismatch: 'device_mismatch',
+  ErrorCode.deviceRequired: 'device_required',
   ErrorCode.labelTaken: 'label_taken',
   ErrorCode.commandIdTaken: 'command_id_taken',
   ErrorCode.noShiftNow: 'no_shift_now',

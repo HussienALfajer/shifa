@@ -4,10 +4,10 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
 import { must } from './a03-support.ts';
-import { ROOMS } from './a04-support.ts';
+import { AID, ROOMS, TENANT } from './a04-support.ts';
 import { type A05Role, a05Session, type Today, today } from './a05-board-support.ts';
 import { click, flush, type Rendered, renderShell } from './render.tsx';
-import { type FakeApi, fakeApi, json } from './support.ts';
+import { type FakeApi, fakeApi, json, SESSION } from './support.ts';
 
 export const PAGE = '/queue';
 export const TODAY = '/api/queue/today';
@@ -18,8 +18,24 @@ export interface BoardBench {
   day: { answer: () => Response | Promise<Response> };
 }
 
-export function boardApi(role: A05Role = 'reception', shown: Today = today()): BoardBench {
+/** The reception device kept on the bench's browser (A-05-13, OD-180: writes need one). */
+export const BENCH_DEVICE = { deviceId: AID(200), label: 'استقبال-1' };
+
+export function boardApi(
+  role: A05Role = 'reception',
+  shown: Today = today(),
+  options: { device?: { deviceId: string; label: string } | null } = {},
+): BoardBench {
   const api = fakeApi(a05Session(role));
+  // The device kept on this browser (null: a first run), bound to the session at the board's open.
+  const device = options.device === undefined ? BENCH_DEVICE : options.device;
+  const key = `shifa:device:${TENANT}:${SESSION.userId}`;
+  if (device) localStorage.setItem(key, JSON.stringify(device));
+  else localStorage.removeItem(key);
+  api.answers['/api/devices'] = (body) => {
+    const sent = body as { deviceId?: string; label: string };
+    return json(201, { deviceId: sent.deviceId ?? BENCH_DEVICE.deviceId, label: sent.label });
+  };
   const bench: BoardBench = { api, day: { answer: () => json(200, shown) } };
   api.answers[TODAY] = () => bench.day.answer();
   api.answers['/api/scheduling/rooms'] = () => json(200, ROOMS);

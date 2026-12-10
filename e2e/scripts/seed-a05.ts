@@ -18,7 +18,9 @@ import { type A04Member, damascusDate } from './seed-a04.ts';
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 // Its own seed: two journeys on one seed get the same phones (one account, a used link).
-const random = createRandom(2026_12_15);
+// Each spec runs in its own worker, where this module starts again: a second world (A-05-15's)
+// passes its own seed, or its members would get the first world's phones (an account in use).
+let random = createRandom(2026_12_15);
 const person = (sex: 'male' | 'female') =>
   generatePersonName(random, { sex, adult: true, region: 'aleppo' });
 
@@ -85,11 +87,13 @@ export async function bookToday(page: Page, world: A05World): Promise<Appointmen
   });
 }
 
-/** Builds the world from the page of the ninth clinic's signed-in, enrolled owner. */
+/** Builds the world from the page of the ninth (or, with A-05-15's seed, tenth) clinic's owner. */
 export async function seedA05World(
   page: Page,
   activate: (member: A04Member) => Promise<void>,
+  seed?: number,
 ): Promise<A05World> {
+  if (seed !== undefined) random = createRandom(seed);
   const branches = await expectCall<BranchList>(page, 200, 'GET', '/branches');
   const main = branches.active[0];
   if (!main) throw new Error('the clinic has no branch');

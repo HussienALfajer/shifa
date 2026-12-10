@@ -1,0 +1,275 @@
+// Slice A-05-13 part 1 (spec A-05 criterion 21; contract rows "Keep today on the device" and
+// "Changes since"): the device keeps its branch's today in IndexedDB, one database per clinic ×
+// branch × member. A snapshot loads every store; changes replace whole rows in commit order
+// (deletes too) and are asked again while `more`; a 410 takes a fresh snapshot; another branch day
+// replaces the store only once the outbox is empty; a pull never loses a pending command (the
+// local day re-applies it on top); the store is deleted at sign-out when empty, kept with pending
+// commands and on 401; another clinic's store is never opened.
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { closeForSignOut, dropOtherStores } from '../src/offline/lifetime.ts';
+import { pull } from '../src/offline/pull.ts';
+import {
+  deleteStore,
+  enqueue,
+  type OfflineDb,
+  openStore,
+  outboxCount,
+  readMeta,
+  readStored,
+} from '../src/offline/store.ts';
+import { BRANCH } from './a04-support.ts';
+import { DIMA, E_BOOKED, E_FIRST, Q_SAMER, SAMER, samerCard } from './a05-board-support.ts';
+import {
+  appointmentOf,
+  CURSOR,
+  changes,
+  clientOn,
+  commandOf,
+  type FetchBench,
+  fetchBench,
+  KEY,
+  OTHER_CLINIC,
+  ok,
+  refusal,
+  snapshot,
+} from './a05o-support.ts';
+
+const SNAPSHOT = '/api/offline/snapshot';
+const CHANGES = '/api/offline/changes';
+/** 10:50 in Damascus on the snapshot's day. */
+const NOW = Date.parse('2026-12-03T07:50:00.000Z');
+const NEXT_DAY = Date.parse('2026-12-04T06:00:00.000Z');
+
+let db: OfflineDb;
+let bench: FetchBench;
+
+beforeEach(async () => {
+  db = await openStore(KEY);
+  bench = fetchBench();
+  bench.answers[SNAPSHOT] = () => ok(snapshot());
+});
+
+afterEach(async () => {
+  db.close();
+  await deleteStore(KEY);
+  await deleteStore(OTHER_CLINIC);
+});
+
+const api = () => clientOn(bench);
+const paths = () => bench.requests.map((r) => r.path);
+
+describe('the snapshot', () => {
+  it('is taken when the store is empty and loads every store', async () => {
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('snapshot');
+    expect(bench.requests[0]?.url.searchParams.get('branchId')).toBe(BRANCH);
+    const stored = await readStored(db);
+    const shot = snapshot();
+    expect(stored?.cards.map((c) => c.queueId).sort()).toEqual(
+      shot.cards.map((c) => c.queueId).sort(),
+    );
+    expect(stored?.appointments).toHaveLength(shot.appointments.length);
+    expect(stored?.patients).toHaveLength(shot.patients.length);
+    expect(stored?.doctors).toHaveLength(2);
+    expect(stored?.rooms).toHaveLength(2);
+    expect(stored?.types).toHaveLength(1);
+    expect(stored?.settings.doctors).toHaveLength(2);
+    expect(stored?.counters.find((c) => c.queueId === Q_SAMER)?.nextTicketNumber).toBe(15);
+    const meta = await readMeta(db);
+    expect(meta).toMatchObject({ cursor: CURSOR, date: '2026-12-03', timeZone: 'Asia/Damascus' });
+    expect(meta?.deviceId).toBe(snapshot().deviceId);
+  });
+
+  it('is not offered to a role without queue.offline (403)', async () => {
+    bench.answers[SNAPSHOT] = () => refusal(403, 'forbidden');
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('forbidden');
+    expect(await readStored(db)).toBeNull();
+  });
+
+  it('says no answer when the network fails, and keeps what it holds', async () => {
+    await pull(api(), db, BRANCH, NOW);
+    bench.answers[CHANGES] = () => Promise.reject(new TypeError('Failed to fetch'));
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('noAnswer');
+    expect((await readStored(db))?.cards).toHaveLength(2);
+  });
+});
+
+describe('the changes', () => {
+  beforeEach(async () => {
+    await pull(api(), db, BRANCH, NOW);
+    bench.requests.length = 0;
+  });
+
+  it('are read from the cursor and replace whole rows in commit order', async () => {
+    const moved = samerCard({ version: 9, waiting: [] });
+    const booked = appointmentOf(samerCard(), samerCard().notArrived[0] ?? never());
+    bench.answers[CHANGES] = () =>
+      ok(
+        changes([
+          {
+            entity: 'appointment',
+            id: E_BOOKED,
+            op: 'upsert',
+            data: { ...booked, status: 'cancelled' },
+          },
+          {
+            entity: 'appointment',
+            id: E_BOOKED,
+            op: 'upsert',
+            data: { ...booked, status: 'confirmed' },
+          },
+          {
+            entity: 'doctor',
+            id: SAMER.memberId,
+            op: 'upsert',
+            data: {
+              card: moved,
+              counters: [{ queueId: Q_SAMER, memberId: SAMER.memberId, nextTicketNumber: 16 }],
+            },
+          },
+        ]),
+      );
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('changes');
+    expect(bench.requests[0]?.url.searchParams.get('since')).toBe(CURSOR);
+    const stored = await readStored(db);
+    expect(stored?.appointments.find((a) => a.id === E_BOOKED)?.status).toBe('confirmed');
+    expect(stored?.cards.find((c) => c.queueId === Q_SAMER)?.version).toBe(9);
+    expect(stored?.counters.find((c) => c.queueId === Q_SAMER)?.nextTicketNumber).toBe(16);
+    expect((await readMeta(db))?.cursor).toBe('2026-12-03.b.11');
+  });
+
+  it('deletes rows, a doctor’s card included', async () => {
+    bench.answers[CHANGES] = () =>
+      ok(
+        changes([
+          { entity: 'appointment', id: E_FIRST, op: 'delete', data: null },
+          { entity: 'doctor', id: DIMA.memberId, op: 'delete', data: null },
+        ]),
+      );
+    await pull(api(), db, BRANCH, NOW);
+    const stored = await readStored(db);
+    expect(stored?.appointments.some((a) => a.id === E_FIRST)).toBe(false);
+    expect(stored?.cards.map((c) => c.doctor.memberId)).toEqual([SAMER.memberId]);
+  });
+
+  it('asks again at once while more changes wait', async () => {
+    let asked = 0;
+    bench.answers[CHANGES] = () => {
+      asked += 1;
+      return ok(changes([], { cursor: `2026-12-03.b.${String(20 + asked)}`, more: asked < 3 }));
+    };
+    await pull(api(), db, BRANCH, NOW);
+    expect(asked).toBe(3);
+    expect(bench.requests.map((r) => r.url.searchParams.get('since'))).toEqual([
+      CURSOR,
+      '2026-12-03.b.21',
+      '2026-12-03.b.22',
+    ]);
+    expect((await readMeta(db))?.cursor).toBe('2026-12-03.b.23');
+  });
+
+  it('take a fresh snapshot after 410 cursor_too_old', async () => {
+    bench.answers[CHANGES] = () => refusal(410, 'cursor_too_old');
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('snapshot');
+    expect(paths()).toEqual([CHANGES, SNAPSHOT]);
+  });
+
+  it('take a fresh snapshot once a card’s occurrence has ended', async () => {
+    // Dima's occurrence ends at 15:00 in Damascus.
+    expect(await pull(api(), db, BRANCH, Date.parse('2026-12-03T12:01:00.000Z'))).toBe('snapshot');
+  });
+
+  it('never lose a pending command: the pull keeps the outbox whole', async () => {
+    await enqueue(db, commandOf('arrive', { appointmentId: E_BOOKED }), { number: null });
+    bench.answers[CHANGES] = () =>
+      ok(
+        changes([
+          {
+            entity: 'doctor',
+            id: SAMER.memberId,
+            op: 'upsert',
+            data: { card: samerCard({ version: 12 }), counters: [] },
+          },
+        ]),
+      );
+    await pull(api(), db, BRANCH, NOW);
+    expect(await outboxCount(db)).toBe(1);
+  });
+});
+
+describe('another branch day', () => {
+  beforeEach(async () => {
+    await pull(api(), db, BRANCH, NOW);
+    bench.requests.length = 0;
+  });
+
+  it('is not replaced while the outbox holds yesterday’s commands', async () => {
+    await enqueue(db, commandOf('arrive', { appointmentId: E_BOOKED }), { number: null });
+    expect(await pull(api(), db, BRANCH, NEXT_DAY)).toBe('kept');
+    expect(bench.requests).toHaveLength(0);
+    expect((await readMeta(db))?.date).toBe('2026-12-03');
+  });
+
+  it('is replaced by a fresh snapshot once the outbox is empty', async () => {
+    bench.answers[SNAPSHOT] = () => ok(snapshot({ date: '2026-12-04', cards: [] }));
+    expect(await pull(api(), db, BRANCH, NEXT_DAY)).toBe('snapshot');
+    expect((await readMeta(db))?.date).toBe('2026-12-04');
+    expect((await readStored(db))?.cards).toEqual([]);
+  });
+});
+
+describe('the store’s lifetime', () => {
+  beforeEach(async () => {
+    await pull(api(), db, BRANCH, NOW);
+  });
+
+  it('is deleted at sign-out when nothing is pending', async () => {
+    db.close();
+    expect(await closeForSignOut(KEY)).toBe('deleted');
+    const again = await openStore(KEY);
+    expect(await readStored(again)).toBeNull();
+    again.close();
+  });
+
+  it('is kept at sign-out with pending commands (A-05-16 warns first)', async () => {
+    await enqueue(db, commandOf('arrive', { appointmentId: E_BOOKED }), { number: null });
+    db.close();
+    expect(await closeForSignOut(KEY)).toBe('kept');
+    db = await openStore(KEY);
+    expect(await outboxCount(db)).toBe(1);
+  });
+
+  it('of another person, clinic or branch is deleted when its outbox is empty', async () => {
+    const empty = await openStore(OTHER_CLINIC);
+    await pull(api(), empty, BRANCH, NOW);
+    empty.close();
+    const busyKey = { ...KEY, branchId: DIMA.memberId };
+    const busy = await openStore(busyKey);
+    await enqueue(busy, commandOf('arrive', { appointmentId: E_BOOKED }), { number: null });
+    busy.close();
+    await dropOtherStores(KEY);
+    const names = (await indexedDB.databases()).map((d) => d.name);
+    expect(names).toContain(db.name);
+    expect(names).not.toContain(`shifa-offline:${OTHER_CLINIC.tenantId}:${BRANCH}:${KEY.userId}`);
+    expect(names).toContain(`shifa-offline:${KEY.tenantId}:${DIMA.memberId}:${KEY.userId}`);
+    await deleteStore(busyKey);
+  });
+
+  it('is kept when the session expires (401 on a pull)', async () => {
+    bench.answers[CHANGES] = () => refusal(401, 'session_expired');
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('expired');
+    expect((await readStored(db))?.cards).toHaveLength(2);
+  });
+
+  it('is one database per clinic × branch × member: another clinic’s store is never opened', async () => {
+    const other = await openStore(OTHER_CLINIC);
+    expect(await readStored(other)).toBeNull();
+    other.close();
+    expect(other.name).not.toBe(db.name);
+    expect(db.name).toBe(`shifa-offline:${KEY.tenantId}:${KEY.branchId}:${KEY.userId}`);
+  });
+});
+
+function never(): never {
+  throw new Error('fixture');
+}

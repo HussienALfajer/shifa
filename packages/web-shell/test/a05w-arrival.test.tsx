@@ -181,6 +181,34 @@ describe('the list’s arrival column', () => {
     expect(bench.api.requested.filter((r) => r.startsWith(DAY)).length).toBeGreaterThan(1);
   });
 
+  it('binds the device kept here and sends again when refused for want of one (A-05-13)', async () => {
+    const { bench } = await openList();
+    const session = must(bench.api.session, 'session');
+    const device = { deviceId: '5c2e8a10-7d1b-4e7a-9a40-1b2c3d4e5200', label: 'استقبال-1' };
+    localStorage.setItem(
+      `shifa:device:${session.tenantId ?? ''}:${session.userId}`,
+      JSON.stringify(device),
+    );
+    let tries = 0;
+    bench.api.answers[`/api/appointments/${BOOKED.id}/arrive`] = () => {
+      tries += 1;
+      return tries === 1
+        ? errorAnswer(403, 'device_required')
+        : json(200, { entry: {}, card: {}, ticket: ticket(18) });
+    };
+    bench.api.answers['/api/devices'] = (body) => json(201, body);
+    await click(buttonIn(rowOf(BOOKED.id), 'حضر'));
+    await flush(150);
+    localStorage.clear();
+    expect(bench.api.bodies['/api/devices']).toEqual([device]);
+    expect(tries).toBe(2);
+    const sent = bench.api.bodies[`/api/appointments/${BOOKED.id}/arrive`] as {
+      commandId: string;
+    }[];
+    expect(sent[1]?.commandId).not.toBe(sent[0]?.commandId);
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('الرقم 18');
+  });
+
   it('says why an arrival is refused', async () => {
     const { bench } = await openList();
     bench.api.answers[`/api/appointments/${BOOKED.id}/arrive`] = () =>

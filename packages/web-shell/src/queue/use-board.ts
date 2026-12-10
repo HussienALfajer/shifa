@@ -2,12 +2,20 @@
 // sends the write, draws the card it answers at once (the realtime signal refetches the rest),
 // and says what happened: «نُودي الرقم 13 إلى العيادة 3» with «تراجع» for 8 s (I8), the other
 // device's call when two pressed at once (G5), the fresh card on `stale`, a refused arrival in
-// words beside its card, the day read again when an appointment moved meanwhile.
+// words beside its card, the day read again when an appointment moved meanwhile. A-05-13: a write
+// of criterion 22 goes through `write`: queued as its offline twin when the device is offline or
+// its outbox is not empty, or when the online write got no answer (the same command id).
 import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { sendOrQueue, type TwinSource } from '../offline/outbox.ts';
+import type { CommandView } from '../offline/store.ts';
+import { makeTwins } from '../offline/twins.ts';
+import { useOffline } from '../offline/use-offline.tsx';
 import { useShell } from '../providers.tsx';
 import {
+  command,
+  type Envelope,
   type QueueCall,
   type QueueCard,
   type QueueResult,
@@ -20,7 +28,27 @@ import { type QueueText, useQueueText } from './text.ts';
 /** A sentence shown above a card until the next press on it. */
 export type Notices = Record<string, string>;
 
-export function useBoard(tenantId: string, branchId: string) {
+export interface BoardHooks {
+  /** A write refused 403 `device_required` (OD-180): ask for the device. */
+  deviceRequired?: () => void;
+}
+
+/**
+ * Where the cards a press answers are held: today's board by default; «دوري» holds the doctor's
+ * own card (A-05-15) and passes its own.
+ */
+export interface CardStore {
+  draw: (card: QueueCard) => void;
+  versionOf: (queueId: string) => number;
+  refetch: () => Promise<void>;
+}
+
+export function useBoard(
+  tenantId: string,
+  branchId: string,
+  store?: CardStore,
+  hooks: BoardHooks = {},
+) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -29,6 +57,12 @@ export function useBoard(tenantId: string, branchId: string) {
   const key = todayKey(tenantId, branchId);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [notices, setNotices] = useState<Notices>({});
+  const offline = useOffline();
+  // The offline twins exist once the store holds today (else every write is online only).
+  const twins = useMemo(
+    () => (offline.db && offline.local ? makeTwins(offline.db, offline.local) : null),
+    [offline.db, offline.local],
+  );
 
   const notice = (queueId: string, words: string | null) => {
     setNotices((all) => {
@@ -41,7 +75,7 @@ export function useBoard(tenantId: string, branchId: string) {
    * Puts a card the server answered into the day held, at once, with the day's summary moved by
    * the card's change (its signal carries the version now held, so nothing refetches it).
    */
-  const draw = (card: QueueCard) => {
+  const drawToday = (card: QueueCard) => {
     queryClient.setQueryData<TodayRead>(key, (held) => {
       if (!held) return held;
       const old = held.day.cards.find((c) => c.queueId === card.queueId);
@@ -58,12 +92,15 @@ export function useBoard(tenantId: string, branchId: string) {
     });
   };
 
-  const refetch = () => queryClient.invalidateQueries({ queryKey: key });
+  const draw = store?.draw ?? drawToday;
+  const refetch = store?.refetch ?? (() => queryClient.invalidateQueries({ queryKey: key }));
 
   /** The version of the card held now (a move is decided on it; 409 `stale` otherwise). */
-  const versionOf = (queueId: string) =>
-    queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
-      ?.version ?? 0;
+  const versionOf =
+    store?.versionOf ??
+    ((queueId: string) =>
+      queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
+        ?.version ?? 0);
 
   /** The common answer to a refusal; true when it was handled. */
   const refused = <T>(queueId: string, result: QueueResult<T>): boolean => {
@@ -108,10 +145,24 @@ export function useBoard(tenantId: string, branchId: string) {
       case 'undo_expired':
         toast.show({ title: text('undoExpired'), type: 'warning' });
         break;
+      case 'device_required':
+      case 'device_mismatch':
+        if (hooks.deviceRequired) hooks.deviceRequired();
+        else toast.show({ title: text('deviceRequired'), type: 'warning' });
+        break;
       default:
         toast.show({ title: text('refused'), type: 'error' });
     }
     return true;
+  };
+
+  const hold = (queueId: string, on: boolean) => {
+    setBusy((s) => {
+      const next = new Set(s);
+      if (on) next.add(queueId);
+      else next.delete(queueId);
+      return next;
+    });
   };
 
   /** Runs a write of one card with the card busy, then draws what it answers. */
@@ -119,14 +170,40 @@ export function useBoard(tenantId: string, branchId: string) {
     queueId: string,
     send: () => Promise<QueueResult<T>>,
   ): Promise<T | null> {
-    setBusy((s) => new Set(s).add(queueId));
+    hold(queueId, true);
     notice(queueId, null);
     const result = await send();
-    setBusy((s) => {
-      const next = new Set(s);
-      next.delete(queueId);
-      return next;
-    });
+    hold(queueId, false);
+    if (refused(queueId, result) || result.kind !== 'ok') return null;
+    draw(result.value.card);
+    return result.value;
+  }
+
+  /**
+   * A write of criterion 22: online, or queued as its twin (offline, behind a pending outbox, or
+   * when the online write got no answer, with the same id). Queued, the offline day is read again
+   * and `onQueued` says so (by default «حُفظ على هذا الجهاز…»); the answer is then null.
+   */
+  async function write<T extends { card: QueueCard }>(
+    queueId: string,
+    online: (env: Envelope) => Promise<QueueResult<T>>,
+    twin: TwinSource | null,
+    onQueued?: (view: CommandView) => void,
+  ): Promise<T | null> {
+    if (!offline.queue || twin === null) return run(queueId, () => online(command()));
+    hold(queueId, true);
+    notice(queueId, null);
+    const result = await sendOrQueue(offline.queue, online, twin, { number: null }).catch(
+      // The store refused (closed by a sign-out in another tab, storage blocked): not kept.
+      () => ({ kind: 'noAnswer', network: false }) as const,
+    );
+    hold(queueId, false);
+    if (result.kind === 'queued') {
+      await offline.refresh();
+      if (onQueued) onQueued(result.view);
+      else toast.show({ title: text('queuedOffline') });
+      return null;
+    }
     if (refused(queueId, result) || result.kind !== 'ok') return null;
     draw(result.value.card);
     return result.value;
@@ -151,10 +228,13 @@ export function useBoard(tenantId: string, branchId: string) {
 
   return {
     writes,
+    twins,
+    offline,
     busy,
     notices,
     notice,
     run,
+    write,
     refused,
     draw,
     refetch,

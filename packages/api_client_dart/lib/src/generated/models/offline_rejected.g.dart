@@ -21,4 +21,5 @@ const _$OfflineRejectedCodeEnumMap = {
   OfflineRejectedCode.commandIdTaken: 'command_id_taken',
   OfflineRejectedCode.dependsOnFailed: 'depends_on_failed',
   OfflineRejectedCode.tooOld: 'too_old',
+  OfflineRejectedCode.serverError: 'server_error',
 };

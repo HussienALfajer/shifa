@@ -4,10 +4,23 @@
 // server's clock moved on by the time since the answer (a wrong device clock never shows).
 import type { QueueBookedEntry, QueueCardProps, QueueMark, QueueWaitingEntry } from '@shifa/ui';
 import { wallClock } from '../appointments/time.ts';
+import { fileLabel, ticketLabel } from '../offline/mint.ts';
 import type { QueueCard, QueueEntry } from './data.ts';
 import { DELAY_REASON_WORD, EMERGENCY_WORD, type QueueText } from './text.ts';
 
 const MINUTE = 60_000;
+
+/**
+ * Offline (A-05-13; criterion 41, I11): the rows a pending command touched («بانتظار المزامنة»),
+ * and the ticket and file numbers minted on this device («م17» with «رقم مؤقت», «م-0012»).
+ */
+export interface OfflineMarks {
+  pending: ReadonlySet<string>;
+  tickets: ReadonlyMap<string, number>;
+  files: ReadonlyMap<string, number>;
+}
+
+const NO_MARKS: OfflineMarks = { pending: new Set(), tickets: new Map(), files: new Map() };
 
 export interface ViewClock {
   timeZone: string;
@@ -40,8 +53,9 @@ export type CardView = Pick<
   | 'roomValue'
 >;
 
-function marksOf(entry: QueueEntry, text: QueueText): QueueMark[] {
+function marksOf(entry: QueueEntry, text: QueueText, offline: OfflineMarks): QueueMark[] {
   const marks: QueueMark[] = [];
+  if (offline.pending.has(entry.appointmentId)) marks.push({ kind: 'pending-sync' });
   for (const mark of entry.marks) {
     if (mark === 'emergency') {
       const reason = entry.emergencyReason;
@@ -57,8 +71,14 @@ function marksOf(entry: QueueEntry, text: QueueText): QueueMark[] {
 }
 
 /** «حضر 10:12 · موعده 10:00», with «ترتيب يدوي» and «بعد التالي: فات رقمه» in words. */
-function arrivalOf(entry: QueueEntry, clock: ViewClock, text: QueueText): string {
+function arrivalOf(
+  entry: QueueEntry,
+  clock: ViewClock,
+  text: QueueText,
+  offline: OfflineMarks,
+): string {
   const bits: string[] = [];
+  if (offline.tickets.has(entry.appointmentId)) bits.push(text('provisionalNumber'));
   if (entry.arrivedAt)
     bits.push(text('arrivedAt', { time: wallClock(entry.arrivedAt, clock.timeZone) }));
   if (entry.slotStart)
@@ -68,28 +88,52 @@ function arrivalOf(entry: QueueEntry, clock: ViewClock, text: QueueText): string
   return bits.join(' · ');
 }
 
-function waitingOf(entry: QueueEntry, clock: ViewClock, text: QueueText): QueueWaitingEntry {
+/** «م17» for a number minted here, else the server's. */
+function numberOf(entry: QueueEntry, offline: OfflineMarks): string | number | null {
+  const minted = offline.tickets.get(entry.appointmentId);
+  return minted === undefined ? entry.ticketNumber : ticketLabel(minted);
+}
+
+/** «ملف م-0012» for a chart registered here, else «ملف 1042». */
+function fileOf(entry: QueueEntry, text: QueueText, offline: OfflineMarks): string {
+  const minted = offline.files.get(entry.patient.id);
+  return text('fileNumber', {
+    number: minted === undefined ? entry.patient.fileNumber : fileLabel(minted),
+  });
+}
+
+function waitingOf(
+  entry: QueueEntry,
+  clock: ViewClock,
+  text: QueueText,
+  offline: OfflineMarks,
+): QueueWaitingEntry {
   return {
     id: entry.appointmentId,
-    number: entry.ticketNumber ?? '—',
+    number: numberOf(entry, offline) ?? '—',
     name: entry.patient.displayName,
-    file: text('fileNumber', { number: entry.patient.fileNumber }),
+    file: fileOf(entry, text, offline),
     type: entry.type.name,
-    arrival: arrivalOf(entry, clock, text),
+    arrival: arrivalOf(entry, clock, text, offline),
     eta: entry.expectedAt ? wallClock(entry.expectedAt, clock.timeZone) : undefined,
     waitedMinutes: entry.arrivedAt ? minutesSince(entry.arrivedAt, clock.now) : undefined,
-    marks: marksOf(entry, text),
+    marks: marksOf(entry, text, offline),
   };
 }
 
-function bookedOf(entry: QueueEntry, clock: ViewClock, text: QueueText): QueueBookedEntry {
+function bookedOf(
+  entry: QueueEntry,
+  clock: ViewClock,
+  text: QueueText,
+  offline: OfflineMarks,
+): QueueBookedEntry {
   const noShow = entry.status === 'no_show';
   return {
     id: entry.appointmentId,
     time: entry.slotStart ? wallClock(entry.slotStart, clock.timeZone) : '—',
-    number: entry.slotStart ? undefined : (entry.ticketNumber ?? undefined),
+    number: entry.slotStart ? undefined : (numberOf(entry, offline) ?? undefined),
     name: entry.patient.displayName,
-    file: text('fileNumber', { number: entry.patient.fileNumber }),
+    file: fileOf(entry, text, offline),
     type: entry.type.name,
     noShow: noShow
       ? {
@@ -99,7 +143,9 @@ function bookedOf(entry: QueueEntry, clock: ViewClock, text: QueueText): QueueBo
               : undefined,
         }
       : undefined,
-    marks: noShow ? [] : marksOf(entry, text).filter((m) => m.kind === 'no-shows'),
+    marks: marksOf(entry, text, offline).filter(
+      (m) => m.kind === 'pending-sync' || (!noShow && m.kind === 'no-shows'),
+    ),
   };
 }
 
@@ -134,7 +180,12 @@ const endClock = (end: string, zone: string) => {
   return clock === '00:00' ? '24:00' : clock;
 };
 
-export function cardView(card: QueueCard, clock: ViewClock, text: QueueText): CardView {
+export function cardView(
+  card: QueueCard,
+  clock: ViewClock,
+  text: QueueText,
+  offline: OfflineMarks = NO_MARKS,
+): CardView {
   const zone = clock.timeZone;
   const occurrence = card.occurrence;
   const shown = card.notArrived.length;
@@ -156,7 +207,7 @@ export function cardView(card: QueueCard, clock: ViewClock, text: QueueText): Ca
     delay: delayOf(card, clock, text),
     inRoom: inRoom
       ? {
-          number: inRoom.ticketNumber ?? '—',
+          number: numberOf(inRoom, offline) ?? '—',
           name: inRoom.patient.displayName,
           detail: inRoom.inRoomSince
             ? `${inRoom.type.name} · ${text('inRoomSince', {
@@ -168,9 +219,9 @@ export function cardView(card: QueueCard, clock: ViewClock, text: QueueText): Ca
         }
       : undefined,
     roomEmpty: text('roomEmpty'),
-    waiting: card.waiting.map((e) => waitingOf(e, clock, text)),
+    waiting: card.waiting.map((e) => waitingOf(e, clock, text, offline)),
     waitingEmpty: text('waitingEmpty'),
-    booked: [...card.notArrived, ...card.exits].map((e) => bookedOf(e, clock, text)),
+    booked: [...card.notArrived, ...card.exits].map((e) => bookedOf(e, clock, text, offline)),
     bookedTitle:
       card.notArrivedCount > shown
         ? text('notYetMore', { count: card.notArrivedCount, shown })

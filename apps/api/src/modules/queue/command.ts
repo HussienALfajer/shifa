@@ -1,6 +1,6 @@
 // The steps every queue write on an appointment shares (spec A-05 criteria 2, 23, 27; slices
 // A-05-02 and A-05-03): lock the appointment, check the member's reach (403/404) and the session's
-// device (403 `device_mismatch`), find the occurrence it acts in (the one its entry holds once it
+// device (403 `device_mismatch`; none bound: 403 `device_required`, OD-180), find the occurrence it acts in (the one its entry holds once it
 // arrived: A-05-02 review N2), keep the command id (a repeat of the same move answers the state
 // now; another move under it 409 `command_id_taken`); and the answer, the entry and its card as
 // the member reads them now.
@@ -16,7 +16,7 @@ import {
   type QueueActor,
 } from '../appointments/index.ts';
 import { todayIn } from '../scheduling/index.ts';
-import { assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
+import { assertDevice, assertManage, type QueueWriteKey, type Reach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
 import { branchZone, type DayOccurrence, loadDay, occurrenceOfRow } from './day.ts';
 import {
@@ -69,6 +69,7 @@ export async function openCommand(
   if (body.deviceId !== undefined && body.deviceId !== device?.id) {
     throw new ApiError(403, 'device_mismatch');
   }
+  assertDevice(reach, row.memberId, device);
   const actor: QueueActor = {
     tenantId: who.scope.tenantId,
     userId: who.scope.userId,

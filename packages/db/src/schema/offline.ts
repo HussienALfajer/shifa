@@ -146,6 +146,8 @@ export interface OfflineStoredResult {
   rejected: { code: string } | null;
   /** A chart this command made (register_patient), for a later walk-in's `patientRef`. */
   patientId?: string;
+  /** The appointment this command made (add_walk_in), for the reprint after sync (A-05-16). */
+  appointmentId?: string;
 }
 
 const at = (name: string) => timestamp(name, { withTimezone: true });

@@ -42,7 +42,7 @@ import {
   walkInChart,
 } from '../patients/index.ts';
 import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
-import { assertManage, type Reach, viewReach, type Who } from './access.ts';
+import { assertDevice, assertManage, type Reach, viewReach, type Who } from './access.ts';
 import { walkInTiming } from './call-facts.ts';
 import { answerOf } from './command.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
@@ -155,6 +155,7 @@ export class WalkInsService {
     if (body.deviceId !== undefined && body.deviceId !== device?.id) {
       throw new ApiError(403, 'device_mismatch');
     }
+    assertDevice(reach, body.doctorMemberId, device);
     const now = this.clock.now();
     const actor: QueueActor = {
       tenantId: who.scope.tenantId,

@@ -41,7 +41,7 @@ export const queueEmergency = defineContract({
   path: '/queue/entries/:appointmentId/emergency',
   summary: 'Put a waiting patient at the top of the queue as an emergency («طارئ»)',
   // 409 `invalid_transition` (not waiting; with `status`), `not_today`, `command_id_taken`;
-  // 403 `device_mismatch`.
+  // 403 `device_mismatch`, `device_required`.
   request: { params: QueueEntryParams, body: QueueEmergencyRequest },
   responses: { 200: QueueMoveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -53,7 +53,7 @@ export const queueMove = defineContract({
   summary: 'Move a waiting patient up, down, after the next one or after a chosen patient',
   // 409 `stale` (with the fresh `card`), `invalid_transition` (not waiting; with `status`),
   // `not_today`, `command_id_taken`; 400 `validation_failed` (`move_target`); 403
-  // `device_mismatch`.
+  // `device_mismatch`, `device_required`.
   request: { params: QueueEntryParams, body: QueueMoveRequest },
   responses: { 200: QueueMoveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

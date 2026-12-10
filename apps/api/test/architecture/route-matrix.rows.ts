@@ -32,6 +32,14 @@ const scheduleManagers: MatrixRow = { ...ownerOnly, receptionist: 200 };
 /** A doctor's week: as `scheduleManagers`; a doctor caller reaches another doctor's: 404. */
 const scheduleWeek: MatrixRow = { ...scheduleManagers, doctor: 404 };
 
+/** A reception write on an appointment: past the permission, 403 `device_required` (OD-180). */
+const deskWrite: MatrixRow = {
+  ...patientManagers,
+  owner: 403,
+  receptionist: 403,
+  assistant: 403,
+  doctor: 404,
+};
 export const CLINIC_ROWS: Matrix = {
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
@@ -123,6 +131,11 @@ export const CLINIC_ROWS: Matrix = {
   'POST /appointments/:id/confirm': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/cancel': { ...patientManagers, doctor: 404 },
   'POST /appointments/:id/reschedule': { ...patientManagers, doctor: 404 },
+  // A-05-13 (OD-180): a reception write needs a registered device bound to the session; the
+  // matrix's callers have none, so the owner, receptionist and assistant get 403
+  // `device_required` once access passed (a doctor caller still reaches another doctor's: 404).
+  // The paths past the device are proven in test/queue/* (the world binds one) and the refusals
+  // in test/queue/device-required.test.ts.
   // A-05-02: today's queues and the search (queue.view: every clinic role, a doctor their own
   // card), the doctor's list (the matrix's doctor has no occurrence today: 404 for every clinic
   // role; its access is proven in test/queue/today.test.ts), arrival and the no-show (queue.manage:
@@ -138,37 +151,13 @@ export const CLINIC_ROWS: Matrix = {
     assistant: 404,
     accountant: 404,
   },
-  'POST /appointments/:id/arrive': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
-  'POST /appointments/:id/no-show': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
+  'POST /appointments/:id/arrive': deskWrite,
+  'POST /appointments/:id/no-show': deskWrite,
   // A-05-03: «طارئ» and a move (queue.manage, as arrival: the matrix's appointment is booked, not
   // waiting: 409 `invalid_transition` once access passed); the queue settings (queue.setup.manage:
   // the owner; a doctor's save names no doctor of the branch: 404; the branch's saves once: 200).
-  'POST /queue/entries/:appointmentId/emergency': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
-  'POST /queue/entries/:appointmentId/move': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
+  'POST /queue/entries/:appointmentId/emergency': deskWrite,
+  'POST /queue/entries/:appointmentId/move': deskWrite,
   // A-05-07: reprint a ticket (queue.manage, as arrival: the matrix's appointment is booked, not
   // waiting: 409 `not_waiting` once access passed; a doctor caller reaches another doctor's: 404).
   'GET /queue/entries/:appointmentId/ticket': {
@@ -188,13 +177,7 @@ export const CLINIC_ROWS: Matrix = {
   // Walk-ins (queue.manage): the options of the booking branch; a walk-in for the booking doctor,
   // who has no shift now (409 `no_shift_now`); a doctor caller reaches only their own (404).
   'GET /queue/walk-in-options': patientManagers,
-  'POST /queue/walk-ins': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
+  'POST /queue/walk-ins': deskWrite,
   // A-05-04: the calls (queue.call) and the delay and room (queue.manage): not the accountant. The
   // matrix's queue id names no occurrence (404 once access passed; the 200 paths are proven in
   // test/queue/calls.test.ts and delay-room.test.ts); the entry routes act on the booked
@@ -242,27 +225,9 @@ export const CLINIC_ROWS: Matrix = {
     receptionist: 404,
     assistant: 404,
   },
-  'POST /queue/entries/:appointmentId/call': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
-  'POST /queue/entries/:appointmentId/back-to-waiting': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
-  'POST /queue/entries/:appointmentId/reopen': {
-    ...patientManagers,
-    owner: 409,
-    receptionist: 409,
-    assistant: 409,
-    doctor: 404,
-  },
+  'POST /queue/entries/:appointmentId/call': deskWrite,
+  'POST /queue/entries/:appointmentId/back-to-waiting': deskWrite,
+  'POST /queue/entries/:appointmentId/reopen': deskWrite,
   'GET /queue/mine': patientManagers,
   'GET /queue/settings': ownerOnly,
   'PATCH /queue/settings/doctors/:memberId': { ...ownerOnly, owner: 404 },

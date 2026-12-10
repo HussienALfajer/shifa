@@ -5,7 +5,9 @@
 // (also the undo of a no-show), the manual no-show, and the reception device's registration.
 // Every queue write takes a `commandId` (client UUID, the idempotency key: a repeat answers the
 // state now) and the device's own time; the device comes from the session (`POST /devices`), and a
-// body naming another device is refused 403 `device_mismatch`. Later slices add their fields
+// body naming another device is refused 403 `device_mismatch`. A-05-13 (OD-180): a session with no
+// device bound is refused 403 `device_required` on every queue write, except a doctor's own queue
+// («دوري»). Later slices add their fields
 // (order and marks A-05-03; calls, room, delay, expected times A-05-04; screens A-05-06; tickets
 // A-05-07): fields they own are null or empty here. Keys only, never Arabic text: labels come
 // from i18n on the client.
@@ -13,6 +15,7 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { QueueCard, QueueDoctor, QueueEntry, QueueOccurrenceInfo } from './queue-card.ts';
+import { QueueTicketLabel } from './queue-settings.ts';
 import { Ticket } from './queue-tickets.ts';
 
 export * from './queue-card.ts';
@@ -81,6 +84,8 @@ export const QueueToday = z
     cards: z.array(QueueCard),
     summary: QueueSummary,
     screens: z.array(QueueScreenStatus),
+    /** The branch's ticket-label setting: the reception's tier-1 window follows it (A-05-16). */
+    ticketLabel: QueueTicketLabel,
   })
   .meta({ id: 'QueueToday' });
 export type QueueToday = z.infer<typeof QueueToday>;
@@ -222,7 +227,7 @@ export const queueArrive = defineContract({
   path: '/appointments/:id/arrive',
   summary: 'Record the patient’s arrival («حضر»), or undo a no-show the same day',
   // 409 `invalid_transition` (with `status`), `not_today`, `outside_arrival_window`,
-  // `command_id_taken`; 403 `device_mismatch`.
+  // `command_id_taken`; 403 `device_mismatch`, `device_required`.
   request: { params: QueueAppointmentParams, body: QueueCommandRequest },
   responses: { 200: QueueArriveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -232,7 +237,7 @@ export const queueNoShow = defineContract({
   method: 'POST',
   path: '/appointments/:id/no-show',
   summary: 'Mark a booked or confirmed appointment of today as a no-show',
-  // 409 `invalid_transition`, `not_today`, `command_id_taken`; 403 `device_mismatch`.
+  // 409 `invalid_transition`, `not_today`, `command_id_taken`; 403 `device_mismatch`, `device_required`.
   request: { params: QueueAppointmentParams, body: QueueCommandRequest },
   responses: { 200: QueueMoveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

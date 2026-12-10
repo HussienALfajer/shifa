@@ -15,7 +15,7 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { QueueActor } from '../appointments/index.ts';
-import { occurrenceBranch } from './queue-store.ts';
+import { commandMadeAt, occurrenceBranch } from './queue-store.ts';
 import { signalBranchCall } from './screens-store.ts';
 
 export type CallRow = typeof queueCall.$inferSelect;
@@ -244,4 +244,27 @@ export async function defaultRooms(tx: Tx, branchId: string): Promise<Map<string
     .where(eq(queueSetting.branchId, branchId))
     .orderBy(queueSetting.memberId, desc(queueSetting.setAt));
   return new Map(rows.flatMap((r) => (r.roomId ? [[r.memberId, r.roomId] as const] : [])));
+}
+
+/**
+ * The time since the occurrence's last call, in ms. Online: by the server's clock. An offline
+ * recall (A-05-13, backlog A-05-09 N3): after a call of the same device, by that device's own
+ * times (an outbox `[next, recall]` uploaded at once is a millisecond apart on the server); after
+ * another device's call, the recall's bounded device time against the call's server time.
+ */
+export async function sinceCall(
+  tx: Tx,
+  last: { id: string; at: Date | string },
+  actor: { at: Date; deviceId: string | null; deviceTime: Date | null },
+  dayAt: Date | undefined,
+): Promise<number> {
+  const calledAt = new Date(last.at).getTime();
+  if (dayAt === undefined) return actor.at.getTime() - calledAt;
+  const made = await commandMadeAt(tx, last.id);
+  // The same device's clock on both sides (ahead or behind, it cancels out: review B2).
+  if (made && made.deviceId !== null && made.deviceId === actor.deviceId && actor.deviceTime) {
+    return actor.deviceTime.getTime() - made.deviceTime.getTime();
+  }
+  // Another device's call: the recall's bounded device time against the call's server time.
+  return dayAt.getTime() - calledAt;
 }
