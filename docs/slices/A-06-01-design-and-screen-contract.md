@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» drawn and published, waiting for the owner's review. Next: `A06Receipt` (receipt and Z report previews).
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» drawn and published, waiting for the owner's review. Next: offline and after sync (screen 8).
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -215,6 +215,27 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 |---|---|---|---|---|---|
 | 16 | Count by notes for any currency (quantity per note, the sum filled in), optional | [web research §2] (Lightspeed cash counter, count largest to smallest), [web research §3] (notes in circulation) | note lists per currency (improvement 9) | ~50 | A-06-06, A-06-10 |
 | 17 | The float pre-filled from the last close (gap 33) | [web research §2] | last close per member and branch | ~15 | A-06-06, A-06-10 |
+
+### Owner review, «صندوقي» (2026-12-11)
+- Kept as drawn: gaps 30–33 and improvements 16–17. Approved.
+
+### What is drawn: «الإيصال والفاتورة وتقرير Z» (screen 7 of 8)
+- Sheet `A06SheetReceipt` with the proposed component `A06Receipt` (source board): every printout at its printed width on a05's ticket paper (58 mm → 48 mm, 80 mm → 72 mm, A5, A4), ink on white in both themes.
+- Printouts: receipt at 80 and 58 mm; reprint «نسخة»; offline with a provisional number and «دون اتصال · سعر آخر مزامنة 09:05»; part payment (what is left, its equivalents, the next installment); refund at 80 and 58 mm (reason, each currency returned); invoice at A5 with the installment plan; Z report at 80 mm and A4 (per-currency table, approver, rounding total, transfer outside cash).
+- Every line follows the number-order rule; the footer prints the rates in effect and their time (criterion 31).
+
+### Spec gaps, «الإيصال والفاتورة وتقرير Z»
+34. **Arabic on thermal printers.** Criterion 31 says «same print path as A-05 tickets»; drawn and recommended as a raster image of the receipt, since text mode needs code pages and printer-side shaping that often break Arabic [web research §5]. To be confirmed against A-05's print path at checkpoint 3.
+35. **What a part-payment receipt prints.** Criterion 31 says «the balance or credit»; drawn as what is left on the invoice in its currency, today's equivalents and the next installment date.
+36. **Which documents at which size.** Drawn: receipt and refund at 58 or 80 mm (the branch's printer setting); the full invoice and the installment schedule at A5; the Z report at 80 mm and A4 (criterion 25).
+
+### Improvements, «الإيصال والفاتورة وتقرير Z»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 18 | Receipt count on the Z report («عدد الإيصالات») | [web research §2] | one count in the close | ~5 | A-06-06, A-06-07 |
+
+### Missing components, «الإيصال والفاتورة وتقرير Z»
+3. **Receipt** «الإيصال»: one print template for receipt, part payment, refund, invoice and Z report at 58 mm, 80 mm, A5 and A4, with copy and offline banners. Sheet `A06SheetReceipt`, source `A06Receipt`. ~220 lines in A-06-07.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
