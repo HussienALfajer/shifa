@@ -243,6 +243,21 @@ export {
   type RadioProps,
 } from './radio/radio.tsx';
 export {
+  RateCard,
+  type RateCardProps,
+  type RateCardRate,
+  type RateCardState,
+  type RateConvert,
+  type RateConvertResult,
+} from './rate-card/rate-card.tsx';
+export {
+  Receipt,
+  type ReceiptLine,
+  type ReceiptProps,
+  type ReceiptWidth,
+  receiptPrintCss,
+} from './receipt/receipt.tsx';
+export {
   RecordHeader,
   type RecordHeaderBadge,
   type RecordHeaderFact,
@@ -299,6 +314,13 @@ export {
   Tabs,
   type TabsProps,
 } from './tabs/tabs.tsx';
+export {
+  type TenderOverride,
+  type TenderOverrideReason,
+  type TenderReference,
+  TenderRow,
+  type TenderRowProps,
+} from './tender-row/tender-row.tsx';
 export { Textarea, type TextareaProps } from './textarea/textarea.tsx';
 export {
   Ticket,

@@ -1,0 +1,27 @@
+<!-- @dsCard group="Billing" height=760 subtitle="Empty, filled, blocked, another rate, transfer · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 760px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div><div class="c"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="d"></div><div class="e"></div></section>
+</div>
+<script>
+  var usd = { name: 'دولار أمريكي', symbol: 'دولار', rateText: 'نقبض 145.25 ل.س لكل دولار', notes: [1, 5, 10, 20, 50, 100], full: 16 };
+  window.Shifa.mount(document.querySelector('.a'), 'TenderRow', usd);
+  window.Shifa.mount(document.querySelector('.b'), 'TenderRow', Object.assign({}, usd, { defaultValue: 10, equivalent: 'يعادل 1,452.50 ل.س' }));
+  window.Shifa.mount(document.querySelector('.c'), 'TenderRow', Object.assign({}, usd, { name: 'ليرة تركية', blocked: 'موقوف: لا سعر لليوم.' }));
+  window.Shifa.mount(document.querySelector('.d'), 'TenderRow', Object.assign({}, usd, { defaultValue: 10, equivalent: 'يعادل 1,465.00 ل.س', override: { unit: 'ل.س لكل دولار', defaultRate: 146.5, defaultReason: 'market_moved', hint: 'أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.' } }));
+  window.Shifa.mount(document.querySelector('.e'), 'TenderRow', { name: 'تحويل / محفظة', symbol: 'ل.س', rateText: 'بالليرة السورية، دون تقريب', step: 0.25, defaultValue: 2226.25, equivalent: 'المبلغ كما هو', reference: { defaultValue: 'محفظة · 4471' } });
+</script>
+</body>
+</html>

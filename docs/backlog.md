@@ -411,3 +411,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **The float-money lint rule** (reviews): it does not catch `Number(...)`, unary `+`, `parseInt` or `/` on numbers in money code. No such use exists; widen the rule when A-06-04 adds invoice arithmetic.
 - **Base currency off in a branch** (review N7): the base may be a currency a branch has turned off. The spec neither allows nor forbids it; check before A-06-03's rate rules rely on it.
 - **`billing.view` is clinic-wide for doctors** (security review N6): the spec limits a doctor to their own patients' bills. Every billing read from A-06-04 on must apply that limit (as `context.service.ts` checks the branch with `rolesGranting`).
+
+## From A-06-09 (billing components)
+- **RateCard's state is one value for the card** (review N4): `RatesNow.state` is per currency, so a mixed day (SYP stale, TRY fresh; offline with no rate today) is said only in `notice`, and the clinic's rate beside «سعر الفرع» (gap 7) only fits in `since`. Before A-06-10 codes the card, decide whether to add a per-tile `state` and a `clinicRate` field (a component change: sheet first, ADR-0040).
+- **Tests-first not shown for A-06-09** (review N7): the component tests were written beside the code in one commit, with no red run and no locked-test list.

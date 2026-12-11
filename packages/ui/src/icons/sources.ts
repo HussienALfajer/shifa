@@ -19,6 +19,8 @@ export const SOLAR_UI = {
   archive: { solar: 'archive' },
   'arrow-back': { solar: 'arrow-left' },
   'arrow-forward': { solar: 'arrow-right' },
+  // A-06-09: cash tenders and the drawer.
+  banknote: { solar: 'banknote' },
   bell: { solar: 'bell' },
   // A-01-08: branches (the switcher's branch rows, the branches page).
   buildings: { solar: 'buildings' },
@@ -53,6 +55,8 @@ export const SOLAR_UI = {
   trash: { solar: 'trash-bin-minimalistic' },
   user: { solar: 'user-rounded' },
   users: { solar: 'users-group-rounded' },
+  // A-06-09: «الحسابات» in the navigation.
+  'wallet-money': { solar: 'wallet-money' },
   warning: { solar: 'danger-triangle' },
   // The owner's sheet showed "offline" as a cloud with a cross.
   'wifi-slash': { solar: 'cloud-cross' },
