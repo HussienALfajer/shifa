@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» drawn and published, waiting for the owner's review. Next: `A06Pay`.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» drawn and published, waiting for the owner's review. Next: `A06Installments`, refund and void.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -99,6 +99,9 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 - **Number order fixed** (the owner found «1 $ = 145.25» reading backwards in the strip). Every mixed run of digits, symbols and Arabic was checked and rewritten so no symbol or digit sits beside Arabic in an ambiguous place: the strip now reads «أسعار اليوم · لكل دولار: 145.25 ل.س · 41.80 ل.ت»; the cross rate «الليرة التركية عبر الدولار ≈ 3.47 ل.س» (only the number is a left-to-right run); «$» replaced by «دولار» in amounts (due list, equivalents); the rate history as «نقبض 145.25، نعطي 144.50» instead of «145.25 / 144.50»; times followed by a colon reworded («من الساعة 12:30»). Rule for every later A-06 board: only the number (and its grouping) is a left-to-right run; currency names and symbols are Arabic words beside it, never «$» or «=».
 - Second pass (2026-12-11): everything else kept as drawn: gaps 1–7, improvements 1–4 and RateCard (with the Icon change). «أسعار اليوم» approved.
 
+### Owner review, «الفاتورة» (2026-12-11)
+- Kept as drawn: gaps 8–13 and improvements 5–7. «الفاتورة» approved.
+
 ### Missing components (proposed; sheet `A06SheetRateCard`, source `A06RateCard`)
 1. **RateCard** «بطاقة أسعار اليوم»: the card (head with branch, base and age; a tile per currency with receive and give, time and author, the next rate, branch rate; a message for old, none and offline; the cross rate and «تحويل سريع») and the strip. States: fresh, next, old, none, offline, branch rate, convert; light and dark; Arabic and English; comfortable and compact; 358 px. Estimate ~450 lines (component, stories, tests, screenshots) in A-06-09.
 
@@ -125,6 +128,30 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 | 5 | Equivalents under every total («يعادل الآن 15.33 دولار · 640.67 ل.ت · بأسعار الساعة 09:05») and the time of the rates used | criterion 14; [RN-09 §1] | none (computed on the screen from the rates already loaded) | ~20 | A-06-10 |
 | 6 | The doctor's four most frequent services as one-tap chips under «أضف خدمة» | own; [RN-09 §6] (reception speed at peak) | one query (last 30 days, per doctor) · chips in the drawer | ~60 | A-06-04, A-06-10 |
 | 7 | «تغيّرت على جهاز آخر»: a draft edited or issued on another device is not overwritten; the drawer offers the current version | own (two reception desks per branch) | a version column and a 409 on save · one state | ~40 | A-06-04, A-06-10 |
+
+### What is drawn: «الدفع» (screen 3 of 8)
+- Boards `A06Pay` (desktop 1440 with the state panel) and `A06PayTablet` (1024); proposed component `A06TenderRow` with sheet `A06SheetTenderRow`. A wide dialog over «الدور اليوم», opened from «إصدار ودفع» or «دفع» on the invoice. Worked example: invoice 2,226.25 SYP; USD received at 145.25 and given at 144.50; TRY 41.80 per USD; cash units SYP 10, USD 1, TRY 5.
+- Left: one TenderRow per enabled currency (name and receive rate, amount, note buttons and «كاملًا», equivalent in the invoice currency); «تحويل / محفظة». Right: due and received, what remains in all three currencies, the change box (currency choice, each change line with how it was worked out, drawer warning), the residue choice. Footer: «قبض وطباعة الإيصال».
+- States (16): empty; exact with a rounding residue; 10 USD and 800 SYP with change in SYP; 20 USD with change in USD and the remainder in SYP; not enough USD in the drawer; part payment; patient credit; deposit on a draft; transfer or wallet; no rate today; another rate for this payment (accounts); stale rate; a new rate while the dialog is open; offline; save failed; saved (change to hand back, shown large). Light and dark, desktop and tablet.
+
+### Spec gaps, «الدفع»
+14. **No rate today blocks which tenders?** Criterion 7 says «foreign-currency tenders»; drawn as: the invoice's own currency is taken, the others are blocked until a rate exists or accounts use another rate (criterion 8).
+15. **How change is worked out.** Criterion 16 converts change «at give rates»; drawn as: the surplus is counted in the invoice currency; change in that currency needs no rate; change in another currency converts at its give rate; «دولار والكسر بالليرة» gives whole dollars and the rest in SYP. Each change line says how it was reached.
+16. **Rounding or credit.** Criterion 16 lets the patient choose; drawn as a two-option choice under the change, default «فرق تقريب للعيادة».
+17. **Credit in another currency.** Criterion 18 holds credit in the base currency «without re-conversion»; on an SYP invoice it must still be converted, so it is drawn at today's receive rate, with the date it was taken.
+18. **Transfer or wallet (criterion 21).** Drawn as its own row in SYP with a reference, no cash rounding; it is not cash, so it does not count in the drawer's expected cash (screen 6 shows it apart).
+19. **A new rate while the dialog is open.** Screen 1 promised «asks once»; drawn as a recalculation at the new rate with a message, and the save button names it («قبض بالسعر الجديد»).
+20. **Save failed.** Nothing is recorded; the message says not to hand back change yet; retry, or save on this device offline (criterion 27).
+
+### Improvements, «الدفع»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 8 | What remains shown live in all three currencies, not only after an under-payment | criterion 16; [web research §1] (no mainstream POS shows it, a design opportunity) | none (computed on the screen) | ~30 | A-06-10 |
+| 9 | Note buttons per currency and «كاملًا» (the due amount rounded up to the cash unit) | [web research §1] (Dynamics 365 quick cash), [web research §3] (notes in circulation) | note lists per currency in the cash-unit settings · TenderRow | ~40 | A-06-03, A-06-10 |
+| 10 | After saving, the change to hand back shown large («أعطِ المريضة الآن 30 ل.س») with the receipt number | own (cashier error at peak) | none | ~20 | A-06-10 |
+
+### Missing components, «الدفع»
+2. **TenderRow** «سطر القبض»: name and receive rate, amount (NumberInput with the currency's step), note buttons and «كاملًا», equivalent in the invoice currency; states empty, filled, blocked (no rate), another rate (accounts: rate and reason), transfer with reference; light and dark, 358 px. Sheet `A06SheetTenderRow`, source `A06TenderRow`. ~180 lines in A-06-09.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
