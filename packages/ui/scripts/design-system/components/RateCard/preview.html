@@ -1,0 +1,27 @@
+<!-- @dsCard group="Billing" height=820 subtitle="Fresh with the strip; no rate today · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 760px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="c"></div></section>
+</div>
+<script>
+  var syp = { currency: 'SYP', name: 'ليرة سورية جديدة', symbol: 'ل.س', receive: '145.25', give: '144.50', since: 'من 09:05 اليوم · غادة السيد' };
+  var tl = { currency: 'TRY', name: 'ليرة تركية', symbol: 'ل.ت', receive: '41.80', give: '41.80', since: 'من 09:05 اليوم · غادة السيد' };
+  var base = { branch: 'فرع الشهباء', base: 'دولار أمريكي', baseUnit: 'دولار', asOf: 'الآن 10:40', rates: [syp, tl], cross: 'الليرة التركية عبر الدولار ≈ 3.47 ل.س', footnote: 'تُدخلها المحاسبة يدويًا، عدة مرات في اليوم إن لزم.', stripMeta: 'من 09:05 · غادة السيد' };
+  window.Shifa.mount(document.querySelector('.a'), 'RateCard', base);
+  window.Shifa.mount(document.querySelector('.b'), 'RateCard', Object.assign({}, base, { variant: 'strip' }));
+  window.Shifa.mount(document.querySelector('.c'), 'RateCard', Object.assign({}, base, { state: 'none', asOf: 'الآن 08:40', notice: { title: 'لا سعر لليوم بعد:', text: 'القبض بالليرة موقوف حتى يُدخَل سعر اليوم؛ القبض بالدولار يعمل.' }, rates: [Object.assign({}, syp, { unusable: true, since: 'آخر سعر: أمس 17:40' }), Object.assign({}, tl, { unusable: true, since: 'آخر سعر: أمس 17:40' })] }));
+</script>
+</body>
+</html>

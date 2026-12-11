@@ -1,0 +1,55 @@
+<!-- @dsCard group="Billing" height=900 subtitle="Receipt 80 mm; offline 58 mm; Z report 80 mm · on light and dark pages" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="c"></div></section>
+</div>
+<script>
+  var rates = { kind: 'note', text: 'أسعار الساعة 09:05: الدولار، نقبض 145.25 ل.س ونعطي 144.50؛ التركية 41.80 لكل دولار.' };
+  var lines = [
+    { kind: 'row', label: 'الفاتورة', value: '2026-000184' },
+    { kind: 'row', label: 'التاريخ', value: '2 كانون الأول 2026 · 10:52' },
+    { kind: 'rule' },
+    { kind: 'row', label: 'معاينة', value: '1,500.00 ل.س' },
+    { kind: 'row', label: 'صورة شعاعية ذروية', value: '726.25 ل.س' },
+    { kind: 'row', label: 'المجموع', value: '2,226.25 ل.س', strong: true },
+    { kind: 'rule' },
+    { kind: 'section', text: 'المقبوض' },
+    { kind: 'row', label: 'دولار أمريكي', value: '10 دولار' },
+    { kind: 'detail', text: 'بسعر 145.25، يعادل 1,452.50 ل.س' },
+    { kind: 'row', label: 'ليرة سورية', value: '800 ل.س' },
+    { kind: 'row', label: 'الباقي المُعطى', value: '30 ل.س' },
+    { kind: 'row', label: 'فرق تقريب', value: '3.75 ل.س' },
+    { kind: 'row', label: 'المتبقي على الفاتورة', value: 'لا شيء', strong: true },
+    { kind: 'rule' },
+    rates,
+    { kind: 'note', text: 'شكرًا لزيارتكم.' }
+  ];
+  var base = { clinic: 'مجمع النجار الطبي', branch: 'فرع الشهباء · حلب', title: 'إيصال 2026-000185', lines: lines };
+  window.Shifa.mount(document.querySelector('.a'), 'Receipt', base);
+  window.Shifa.mount(document.querySelector('.b'), 'Receipt', Object.assign({}, base, { width: 58, title: 'إيصال مؤقت 7', offlineRatesAt: '09:05' }));
+  window.Shifa.mount(document.querySelector('.c'), 'Receipt', Object.assign({}, base, { title: 'تقرير Z · صندوق سمر قدور', lines: [
+    { kind: 'row', label: 'المدة', value: '08:32 حتى 17:52' },
+    { kind: 'table', caption: 'الصندوق لكل عملة', head: ['', 'ل.س', 'دولار', 'ل.ت'], rows: [
+      { cells: ['المتوقع', '6,990.00', '70.00', '2,200.00'] },
+      { cells: ['المعدود', '6,980.00', '70.00', '2,180.00'] },
+      { cells: ['الفرق', 'ناقص 10.00', '0.00', 'ناقص 20.00'], strong: true }
+    ] },
+    { kind: 'row', label: 'عدد الإيصالات', value: '23' },
+    { kind: 'rule' },
+    rates
+  ] }));
+</script>
+</body>
+</html>
