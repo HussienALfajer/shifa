@@ -24,7 +24,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
   - With no rate set today, foreign-currency payments are blocked unless a permitted user overrides.
   - A change larger than ±10% needs confirmation.
 - BIL-09 A rate override on a single transaction needs the `rate.override` permission, a reason and a maximum allowed deviation, and is audited.
-- BIL-10 The Central Bank of Syria reference rate is shown for comparison only. It is shown only when a reliable feed exists, which is not yet confirmed [RN-09 §9].
+- BIL-10 The Central Bank of Syria reference rate is shown for comparison only. It is shown only when a reliable feed exists, which is not yet confirmed [RN-09 §9]. Deferred: the owner removed it from Release 1 on 2026-12-11 (A-06-01).
 - BIL-11 Automatic scraping of market rates (Later).
 
 ## 3. Prices and invoices
