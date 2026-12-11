@@ -1,6 +1,6 @@
 # Billing and Multi-Currency Cash
 
-Status: Draft · Last updated: 2026-11-08 · Owner: product owner
+Status: Draft · Last updated: 2026-12-10 · Owner: product owner
 Sources: RN-09, RN-07, RN-11, RN-16
 
 Purpose: defines how clinics price services, invoice, take cash in three currencies at once, manage exchange rates, run cash drawers, pay doctors their share and report finances. The market is cash-first. Aleppo uses the new Syrian pound and Azaz mostly uses the Turkish lira, with US dollars common in both [RN-09 §1]. No Arabic clinic product documents mixed-currency cash handling, so this is a differentiator [RN-07 §3]. Built in **Phase A**. Dental treatment-plan installments reuse this model. Plan structure itself is in the dental domain doc.
@@ -12,7 +12,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
 - BIL-01 Money is stored as `{amount_minor: BIGINT, currency: ISO 4217}`. Floats are not allowed anywhere. Rate maths uses decimals with at least 10 decimal places [RN-09 §3, §9] [RN-16 §15].
 - BIL-02 Release 1 supports three currencies: SYP (the new pound, with the "ليرة سورية جديدة" label), TRY and USD. Each branch enables the currencies it uses.
 - BIL-03 Each tenant has a base currency, USD by default, used for consolidated reporting. It is locked after the first financial posting.
-- BIL-04 Each currency has a cash unit and a rounding mode. Defaults: SYP 10.00, because the smallest new note is 10 [RN-09 §1]; TRY 1.00; USD 1.00. Rounding goes to the nearest unit, with ties resolved in the patient's favour.
+- BIL-04 Each currency has a cash unit and a rounding mode. Defaults: SYP 10.00, because the smallest new note is 10 [RN-09 §1]; TRY 5.00, because the smallest note is 5 TL (OD-09); USD 1.00. A clinic can change each. Rounding goes to the nearest unit, with ties resolved in the patient's favour.
 - BIL-05 An import or rate entry that looks like old-pound scale (a ×100 pattern) is rejected with a hint, because the redenomination was 100:1 [RN-09 §1].
 
 ## 2. Exchange rates
@@ -72,7 +72,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
 - BIL-32 Each practitioner has a commission rule: a percentage of collections. Collections-based rules are the Release 1 default, and other bases are Later. The rule optionally deducts lab costs, fully or by percentage, and has an effective-from date [RN-07 §9].
 - BIL-33 Payments are allocated to charges, and the allocation drives collections-based commission.
 - BIL-34 A monthly commission statement per doctor is computed on base-currency equivalents at tender rates. It is paid in a chosen currency at the payout give rate, and the statement is locked after approval.
-- BIL-35 Local commission and installment norms must be validated in the field before defaults are fixed (OD-08).
+- BIL-35 Local commission and installment defaults (OD-08, closed 2026-12-10): no preset commission percentage, lab-cost deduction off, deposits on any invoice, installments without interest; reviewed after the pilot.
 
 ## 8. Reports
 
