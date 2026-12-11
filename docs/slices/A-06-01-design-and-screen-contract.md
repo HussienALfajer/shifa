@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» drawn and published, waiting for the owner's review. Next: `A06RateAdmin` «أسعار الصرف».
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» drawn and published, waiting for the owner's review. Next: `A06PriceList` «الأسعار والخدمات».
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -262,6 +262,24 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 40. **The day's close per currency, with sessions still open.** Criterion 26 asks for «the day's close per currency»; drawn as closed sessions' expected, counted and difference, plus what open sessions hold now and the safe deposits, per currency, never netted; the badge says how many sessions are closed.
 41. **A session left open past the day.** Criterion 26 marks it «لم يُغلق»; drawn: it takes no payments the next day (the cashier opens a new one only after closing it) and accounts can send a reminder. Who may force-close it is not in the spec; not drawn (proposed: nobody; the cashier counts).
 42. **The approver is not the cashier.** Drawn: an accountant cannot approve the difference of their own session; the owner does.
+
+### Owner review, «الصناديق» (2026-12-11)
+- Kept as drawn: gaps 40–42 (no forced close). Approved.
+
+### What is drawn: «أسعار الصرف» (screen 2 of 5)
+- Boards `A06RateAdmin` (desktop 1440 with the state panel) and `A06RateAdminTablet` (1024): «الحسابات / أسعار الصرف» with a currency switch (SYP, TRY; USD is the base) and a scope (the clinic or a branch). Main column: the history (from, receive, give, change from the previous rate, where, by, note), append-only. Side column: «سعر جديد» (one field «نقبض», «سعر بيع مختلف» for «نعطي», «يبدأ» now or later today, note) and the guards read from «إعدادات الفوترة».
+- States (14): history and entry; split give rate; starting later today; over 10% (confirmation with a reason); about ×100 (refused, «هل أدخلت السعر بالليرة القديمة؟»); give above receive (refused); Turkish lira; a branch rate for فرع اعزاز; the first rate ever; offline (entry needs the connection); support read-only; reception without the permission; loading; error. No bulletin rate (owner's decision on screen 1).
+
+### Spec gaps, «أسعار الصرف»
+43. **A reason for a large change.** Criterion 7 asks for confirmation over ±10%; drawn: the confirmation also asks for a short reason, saved on the rate row (criterion 5's optional reason becomes required here).
+44. **The first rate.** No previous rate means no ±10% or ×100 check; drawn with a message, and until it exists only the invoice currency is taken (gap 14).
+45. **Ending a branch rate.** Criterion 5 allows a branch override but not how it ends; drawn as «العودة إلى سعر العيادة», an appended row, nothing deleted.
+46. **Rate entry is online only.** Criterion 27 says so; drawn as read-only with the reason.
+
+### Improvements, «أسعار الصرف»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 19 | The change from the previous rate on every history row («ارتفع 0.52 بالمئة») and the note shown | [web research §4] (rate boards) | computed in the list endpoint | ~25 | A-06-02, A-06-11 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
