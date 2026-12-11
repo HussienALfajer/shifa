@@ -16,7 +16,7 @@ True scale: printable 72 mm on an 80 mm roll, 48 mm on 58 mm; A5 148 mm and A4 2
 Always Arabic and right to left. One document named by its title; nothing inside takes focus. Tables carry a caption and row headers for screen readers. In code, `receiptPrintCss(width, ticketHeightMm(receipt))` gives the print page's `@page` rule: the roll's width and the receipt's length, or A5 and A4 by name.
 
 ## What you provide (design system)
-`width` (80, 58, `a5`, `a4`), `clinic`, `branch`, `title`, `copyAt`, `offlineRatesAt`, `lines` (`row`, `detail`, `section`, `rule`, `note`, `table`).
+`width` (80, 58, `a5`, `a4`), `clinic`, `branch`, `title`, `number`, `copyAt`, `offlineRatesAt`, `lines` (`row`, `detail`, `section`, `rule`, `note`, `table`).
 
 ## Tokens
 `shifa-color-scan-bg`, `shifa-color-scan-fg`, `shifa-color-border-strong`, `shifa-text-family-print`, `shifa-text-size-caption`, `shifa-text-size-data`.

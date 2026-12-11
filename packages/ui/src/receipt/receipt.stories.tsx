@@ -49,7 +49,8 @@ const PAID: ReceiptLine[] = [
 const BASE: ReceiptProps = {
   clinic: 'مجمع النجار الطبي',
   branch: 'فرع الشهباء · حلب',
-  title: 'إيصال 2026-000185',
+  title: 'إيصال',
+  number: '2026-000185',
   lines: PAID,
 };
 const PARTIAL: ReceiptLine[] = [
@@ -141,7 +142,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The printed receipt «الإيصال» (A-06, criteria 25 and 31) at true scale: `width` 80 (72 mm printable, default), 58 (48 mm), `a5` or `a4`. `clinic`, `branch`, «نسخة · طُبعت `copyAt`» and «دون اتصال · سعر آخر مزامنة `offlineRatesAt`» reverse-boxed, the `title` with the number, then `lines` top to bottom: `row` (label and value, `strong` for totals), `detail`, `section`, `rule`, `note` (the rates and their time at the foot) and `table` (the invoice’s services, the Z report per currency). One component for the receipt, part payment, refund, deposit, invoice and Z report: the screen builds the lines from the print route. Always Arabic, ink on white, in the print family; a roll ends with the 10 mm tear-off block. `receiptPrintCss(width, ticketHeightMm(el))` is the print page’s `@page` rule.\n\n**Accessibility.** A `role="document"` named by its `title`; no keyboard interaction, nothing inside takes focus. A table has a caption, column headers and row headers for screen readers. A screen shows it as a preview beside the print button, which is the control.',
+          'The printed receipt «الإيصال» (A-06, criteria 25 and 31) at true scale: `width` 80 (72 mm printable, default), 58 (48 mm), `a5` or `a4`. `clinic`, `branch`, «نسخة · طُبعت `copyAt`» and «دون اتصال · سعر آخر مزامنة `offlineRatesAt`» reverse-boxed, the `title` with its `number` (kept left to right), then `lines` top to bottom: `row` (label and value, `strong` for totals), `detail`, `section`, `rule`, `note` (the rates and their time at the foot) and `table` (the invoice’s services, the Z report per currency). One component for the receipt, part payment, refund, deposit, invoice and Z report: the screen builds the lines from the print route. Always Arabic, ink on white, in the print family; a roll ends with the 10 mm tear-off block. `receiptPrintCss(width, ticketHeightMm(el))` is the print page’s `@page` rule.\n\n**Accessibility.** A `role="document"` named by its `title`; no keyboard interaction, nothing inside takes focus. A table has a caption, column headers and row headers for screen readers. A screen shows it as a preview beside the print button, which is the control.',
       },
     },
   },
@@ -161,20 +162,22 @@ export const Copy: Story = { args: { ...BASE, copyAt: '11:20' } };
 
 /** Made offline, with a provisional number. */
 export const Offline: Story = {
-  args: { ...BASE, title: 'إيصال مؤقت 7', offlineRatesAt: '09:05' },
+  args: { ...BASE, title: 'إيصال مؤقت', number: '7', offlineRatesAt: '09:05' },
 };
 
 /** A part payment with what remains and the next installment. */
-export const Partial: Story = { args: { ...BASE, title: 'إيصال 2026-000186', lines: PARTIAL } };
+export const Partial: Story = {
+  args: { ...BASE, title: 'إيصال', number: '2026-000186', lines: PARTIAL },
+};
 
 /** A refund, 80 mm. */
 export const Refund: Story = {
-  args: { ...BASE, title: 'إيصال استرداد 2026-000188', lines: REFUND },
+  args: { ...BASE, title: 'إيصال استرداد', number: '2026-000188', lines: REFUND },
 };
 
 /** The invoice with its plan, A5. */
 export const Invoice: Story = {
-  args: { ...BASE, width: 'a5', title: 'فاتورة 2026-000171', lines: INVOICE },
+  args: { ...BASE, width: 'a5', title: 'فاتورة', number: '2026-000171', lines: INVOICE },
 };
 
 /** The Z report, 80 mm. */

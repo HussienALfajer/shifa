@@ -44,8 +44,10 @@ export interface ReceiptProps {
   clinic: string;
   /** «فرع الشهباء · حلب». */
   branch: string;
-  /** «إيصال 2026-000185», «إيصال مؤقت 7», «تقرير Z · صندوق …». */
+  /** «إيصال», «إيصال مؤقت», «إيصال استرداد», «فاتورة», «تقرير Z · صندوق …». */
   title: string;
+  /** The number after the title («2026-000185», «7»), kept left to right inside the Arabic line. */
+  number?: string | undefined;
   /** A reprint: the time it was printed again («11:20»). */
   copyAt?: string | undefined;
   /** Made offline: the time of the rates used («09:05»). */
@@ -91,6 +93,7 @@ export function Receipt({
   clinic,
   branch,
   title,
+  number,
   copyAt,
   offlineRatesAt,
   lines,
@@ -106,7 +109,7 @@ export function Receipt({
       dir="rtl"
       lang="ar"
       role="document"
-      aria-label={title}
+      aria-label={number === undefined ? title : `${title} ${number}`}
       style={{ width: paper.width }}
       className={cn(
         'flex flex-col items-stretch border border-dashed border-border-strong bg-scan-bg text-start font-print text-scan-fg shadow-card',
@@ -129,7 +132,17 @@ export function Receipt({
           دون اتصال · سعر آخر مزامنة {offlineRatesAt}
         </div>
       )}
-      <div className="text-center text-data font-bold">{title}</div>
+      <div className="text-center text-data font-bold">
+        {title}
+        {number !== undefined && (
+          <>
+            {' '}
+            <bdi dir="ltr" className="tabular-nums">
+              {number}
+            </bdi>
+          </>
+        )}
+      </div>
       {lines.map((line, i) => (
         // The lines are a fixed document: their order is their identity.
         <Line key={i} line={line} text={text} />

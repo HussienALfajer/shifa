@@ -97,8 +97,10 @@ export interface ReceiptProps {
   width?: 80 | 58 | 'a5' | 'a4';
   clinic: string;
   branch: string;
-  /** «إيصال 2026-000185». */
+  /** «إيصال», «فاتورة», «تقرير Z · صندوق …». */
   title: string;
+  /** «2026-000185», kept left to right. */
+  number?: string;
   /** A reprint: «نسخة · طُبعت 11:20». */
   copyAt?: string;
   /** Made offline: «دون اتصال · سعر آخر مزامنة 09:05». */

@@ -28,7 +28,8 @@ const LINES: ReceiptLine[] = [
 const BASE: ReceiptProps = {
   clinic: 'مجمع النجار الطبي',
   branch: 'فرع الشهباء · حلب',
-  title: 'إيصال 2026-000185',
+  title: 'إيصال',
+  number: '2026-000185',
   lines: LINES,
 };
 const Z: ReceiptLine = {
@@ -47,6 +48,10 @@ describe.each(DIRS)('Receipt in a %s page', (dir) => {
     await expect.element(screen.getByRole('document', { name: 'إيصال 2026-000185' })).toBeVisible();
     const root = one('[data-slot="receipt"]');
     expect(root.dir).toBe('rtl');
+    // The number stays left to right inside the Arabic title.
+    const num = one('bdi', root);
+    expect(num.dir).toBe('ltr');
+    expect(num.textContent).toBe('2026-000185');
     expect(root.lang).toBe('ar');
     for (const part of [
       'مجمع النجار الطبي',
@@ -82,7 +87,7 @@ describe.each(DIRS)('Receipt in a %s page', (dir) => {
 
   it('a reprint and an offline receipt carry reverse-boxed banners', async () => {
     const screen = await renderDir(
-      <Receipt {...BASE} title="إيصال مؤقت 7" copyAt="11:20" offlineRatesAt="09:05" />,
+      <Receipt {...BASE} title="إيصال مؤقت" number="7" copyAt="11:20" offlineRatesAt="09:05" />,
       { dir },
     );
     const copy = one('[data-slot="receipt-copy"]');

@@ -36,9 +36,9 @@
     rates,
     { kind: 'note', text: 'شكرًا لزيارتكم.' }
   ];
-  var base = { clinic: 'مجمع النجار الطبي', branch: 'فرع الشهباء · حلب', title: 'إيصال 2026-000185', lines: lines };
+  var base = { clinic: 'مجمع النجار الطبي', branch: 'فرع الشهباء · حلب', title: 'إيصال', number: '2026-000185', lines: lines };
   window.Shifa.mount(document.querySelector('.a'), 'Receipt', base);
-  window.Shifa.mount(document.querySelector('.b'), 'Receipt', Object.assign({}, base, { width: 58, title: 'إيصال مؤقت 7', offlineRatesAt: '09:05' }));
+  window.Shifa.mount(document.querySelector('.b'), 'Receipt', Object.assign({}, base, { width: 58, title: 'إيصال مؤقت', number: '7', offlineRatesAt: '09:05' }));
   window.Shifa.mount(document.querySelector('.c'), 'Receipt', Object.assign({}, base, { title: 'تقرير Z · صندوق سمر قدور', lines: [
     { kind: 'row', label: 'المدة', value: '08:32 حتى 17:52' },
     { kind: 'table', caption: 'الصندوق لكل عملة', head: ['', 'ل.س', 'دولار', 'ل.ت'], rows: [
