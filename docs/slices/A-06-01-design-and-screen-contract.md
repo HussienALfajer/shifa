@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» drawn and published, waiting for the owner's review. Next: `A06PriceList` «الأسعار والخدمات».
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» drawn and published, waiting for the owner's review. Next: `A06Settings` «إعدادات الفوترة».
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -279,7 +279,28 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «أسعار الصرف»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 19 | The change from the previous rate on every history row («ارتفع 0.52 بالمئة») and the note shown | [web research §4] (rate boards) | computed in the list endpoint | ~25 | A-06-02, A-06-11 |
+| 19 | The change from the previous rate on every history row («ارتفع 0.52 بالمئة») and the note shown | [web research §4] (rate boards) | computed in the list endpoint | ~25 | A-06-03, A-06-10 |
+
+### Owner review, «أسعار الصرف» (2026-12-11)
+- Kept as drawn: gaps 43–46, improvement 19. Approved.
+
+### What is drawn: «الأسعار والخدمات» (screen 3 of 5)
+- Boards `A06PriceList` (desktop 1440 with the state panel) and `A06PriceListTablet` (1024): «الحسابات / الأسعار والخدمات» with search (name or code), a filter (all, active, inactive) and «خدمة جديدة». Main column: the services (name, code, currency, price, branch price, appointment types, state). Side column: the service form (name, optional code, currency, price, a price per branch in the service's currency, the appointment types that start with it, active) and its price changes.
+- States (14): list with a service open; a branch price for فرع اعزاز; a price change; a currency change; a new service; a duplicate name; deactivating a used service; search with no result; no services yet; offline (editing needs the connection); support read-only; accountant without the permission (`billing.setup.manage` is the owner's); loading; error.
+- The appointment-type link (SCH-05) is edited here from the service side, with the multi-select `MultiCombobox` from `@shifa/ui`.
+
+### Spec gaps, «الأسعار والخدمات»
+47. **A price change and open invoices.** Criterion 10 is silent; drawn: a new price applies to new invoices; issued invoices keep their price, and today's drafts keep theirs until a line is edited (the form says how many).
+48. **A used service is never deleted.** Drawn: only deactivated; it leaves new invoices and stays on old ones.
+49. **The branch price's currency.** Drawn: always the service's own currency, so a service has one pricing currency (a branch wanting another currency needs its own service).
+50. **A currency change is not converted.** Drawn: changing a service's currency empties the price and asks for a new one; branch prices are cleared with it.
+51. **Unique names.** Drawn: a duplicate active name is refused, pointing at the existing service; codes are optional and unique when given.
+52. **One service per appointment type.** SCH-05 names «a default service»; drawn as several types per service, one service per type (choosing a type already linked moves it, with a note in the contract).
+
+### Improvements, «الأسعار والخدمات»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 20 | A service's price changes listed under its form (date, who, from and to) | the append-only rate history (criterion 5), applied to prices | a price-history read on the service | ~40 | A-06-04, A-06-10 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
