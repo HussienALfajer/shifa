@@ -42,7 +42,63 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Slice list approved by the owner 2026-12-11 (thirteen slices; T0 critique waived). Next: research, then checkpoint 1.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» drawn and published; waiting for the owner's review of it. Next: the owner's decisions on gaps 1–7, improvements 1–4 and RateCard, then `A06Invoice`.
+
+## Research (before drawing, ADR-0053)
+Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
+- **Clinic rates, not the bulletin.** The Central Bank's official rate (122) sits far below the street (~145 in early November); a clinic converting at the bulletin loses the gap on every pound payment, so the clinic's own rate is applied and the bulletin is shown for comparison only [RN-09 §1, §4].
+- **Rates move within the day.** Merchants re-price morning and evening; bulletins take effect at 12:30 and skip days. Several rates a day, each with its time, and a visible age [RN-09 §1, §4].
+- **The old-pound trap.** Popular rate sites still publish old-scale figures (14,525; 290), so a ×100 entry is the likeliest mistake [RN-09 §1, §4].
+- **Notes.** New SYP: 10, 25, 50, 100, 200, 500, no coins, small notes scarce; TRY: 5 to 200 [RN-09 §1]. Hence the cash units SYP 10, TRY 5 (OD-09).
+- **Receipt.** Every tender and change line with its rate, the rounding line, the balance or credit, a footer with the rates and their time; Lebanon required the rate on receipts [RN-09 §5, §8].
+- **Drawer per currency**, never netted [RN-09 §6].
+
+Own research (2026-12-11, web only), file by file as each screen is drawn:
+- Rates late 2026: street 149.50/150 on 15 November against the bulletin's 121.50/122.50, +4% in two weeks [Enab Baladi, Nov 2026](https://english.enabbaladi.net/archives/2026/11/dollar-tops-150-syrian-pounds-expert-explains-why/); the bulletin is indicative, not binding on exchange companies [Shafaq](https://shafaq.com/en/Economy/Syria-s-Central-Bank-unifies-exchange-rate-bulletins); USD/TRY ~50.9 on 3 December [moneyexchangerate.org](https://moneyexchangerate.org/currencyexchange/usd/try). The slice's synthetic rates (145.25 and 41.80) are kept as the approved scenario; they are not market data.
+- Rate boards show buy and sell together, prominently [UK BIS guidance](https://assets.publishing.service.gov.uk/media/5a74a63ded915d0e8bf1a048/12-1129-bis-guidance-for-foreign-exchange-providers.pdf); effective-dated rates valid until superseded [OPERA Cloud](https://docs.oracle.com/en/industries/hospitality/opera-cloud/24.2/ocsuh/t_admin_financial_cashiering_creating_currency_exchange_rates.htm); entry tolerance against the previous rate, confirm above one threshold and block above another [JD Edwards](https://docs.oracle.com/en/applications/jd-edwards/financials/9.2/eoamp/tolerance.html).
+- TRY notes: new 5 and 50 TL notes issued 11 September 2026, 5 TL still the smallest [TCMB](https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB%20EN/Main%20Menu/Banknotes/Banknotes%20in%20Circulation%20and%20Their%20Security%20Features); small new SYP notes scarce and small change waived informally [Enab Baladi, Jul 2026](https://english.enabbaladi.net/archives/2026/07/merchants-reject-old-syrian-pound-as-central-bank-remains-silent/); Aleppo prices quoted in old SYP, new SYP, USD and TRY side by side [MEF field report](https://www.meforum.org/mef-online/the-new-syrian-currency-observations-on-the-ground).
+- Tender screens: no mainstream POS shows the remainder in three currencies at once; split foreign tender is add-on territory (Odoo apps) [Odoo app](https://apps.odoo.com/apps/modules/19.0/pos_nm_multicurrencies); change in the home currency with a toggle to another [Oracle MICROS](https://docs.oracle.com/cd/E67482_01/oscar/pdf/45/OnlineHelp_45/helpOnForeignCurEx.html); note buttons at or above the amount due, or all notes to add up, the same list feeding the count [Dynamics 365 Commerce](https://learn.microsoft.com/en-us/dynamics365/commerce/cash-denominations). Used for `A06Pay`.
+- Blind close: expected hidden by permission [Square](https://squareup.com/help/us/en/article/8358-view-cash-drawer-reports), [Simphony](https://docs.oracle.com/en/industries/food-beverage/simphony/simcg/t_ecm_allow_view_blind_totals.htm); tolerance per tender (per currency for us) and manager approval after the allowed recounts [NCR Aloha](https://docs.ncrvoyix.com/restaurant/aloha-pos/implementing/drawer_reconciliation/implementing_drawer_reconciliation); a reason and comment on a mismatch [Xstore](https://docs.oracle.com/en/industries/retail/retail-xstore-point-of-service/21.0/rpxmg/close-cash-drawer.htm). Used for `A06Drawer`.
+- Receipts: 80 mm prints 48 columns (42 on 512-dot heads), 58 mm 30–32 [Epson TM-T20II](https://www.manualslib.com/manual/896584/Epson-Tm-T20ii.html?page=22); Arabic in printer text mode breaks letter joining, so the page is printed as an image, as A-05's tickets [Code page 864](https://en.wikipedia.org/wiki/Code_page_864). Used for `A06Receipt`.
+- Installments: down payment and charge count recalculated both ways, past-due plans highlighted and filtered, «Due today» and «Total balance» boxes [Dentrix Ascend](https://learn.dentrixascend.com/future-due-payment-plans/); «Accumulated due» and «Due now» [Open Dental](https://opendental.com/manual/paymentplandynamic.html). Used for `A06Installments` and `A06Balance`.
+- Offline: pending marks, a per-sale cap and close-of-day blocked offline [Square](https://squareup.com/help/us/en/article/7775-process-offline-payments-faq); an open session keeps selling, a new one cannot open offline, duplicate uploads seen on reconnect [Odoo forum](https://www.odoo.com/forum/help-1/order-made-to-db-stacks-when-system-is-offline-and-reupload-duplicate-orders-to-db-206699). Matches criterion 27 and A-05's idempotent outbox.
+- Thin, decided by drawing: how Syrian clinics set rates today (fixed per week or live); exchange-shop spreads in Azaz; no vendor documents a separate offline receipt series.
+
+## Checkpoint 1 (reception and cashier)
+### What is drawn: «أسعار اليوم» (screen 1 of 8)
+"Shifa Screens · Clinic web", page "Proposals", below the A-05 rows (from y 93500): `A06Rates` (desktop 1440 with its state panel; place, person and state chosen there), `A06RatesTablet` (1024), the proposed component's source `A06RateCard` and its sheet `A06SheetRateCard`. Layout from tokens in `a06/a06.css` on top of `a02`–`a05`. Data: «مجمع النجار الطبي», فرع الشهباء (SYP, TRY, USD) and فرع اعزاز (TRY, USD), base USD; 1 USD = 145.25 SYP receive / 144.50 give, 41.80 TRY; the bulletin 122.00; people سمر قدور (reception, no rate key), غادة السيد (accountant, `billing.rates.manage`), دعم شفاء (support).
+- Two places. On «الدور اليوم» a one-line strip above the doctors' cards (each enabled currency against the dollar, its time and author, «التفاصيل»); amber when old, brick when there is no rate today. On the new «الحسابات» home the full card: a tile per non-base enabled currency (the rate large, «نقبض بـ» and «نعطي الباقي بـ» when split, time and author, a rate starting later today, «سعر الفرع», the bulletin for comparison), the cross rate, «تحويل سريع», and for the accountant «تعديل الأسعار» (checkpoint 2's `A06RateAdmin`). Beside it «صندوقي» (state, receipts today, last receipt; no amounts) and «بانتظار الدفع اليوم» (today's issued invoices not fully paid, amount in the invoice currency and today's equivalents, «دفع»).
+- States (13): fresh 10:40; a rate starting 12:30 entered in advance (with today's rates in order for the accountant); a new rate now 12:31 (toast); old 17:20; no rate today 08:40 (yesterday's rate struck through, foreign tenders blocked, the dollar still works; reception told to ask accounts, the accountant offered «أدخل سعر اليوم»); no rate for 3 days; offline (last synced rate used, its time printed on receipts, entry needs the connection); offline with no rate today; no bulletin reference; فرع اعزاز with its own TRY rate; quick convert 1,500 ل.س; loading; error. Each for reception, accountant and support, light and dark, desktop and tablet.
+
+### Design system check
+- Shifa Design System found by name, README read; the canvas copy is current (`1796125039-967c`), no refresh needed.
+- Real components: Button, IconButton, Menu, Avatar, Badge, Callout, PageBanner (offline, support), EmptyState, Skeleton, Toast, NumberInput, Select, RecordList, Icon; A-05's QueueCard (its source) on the board.
+- Static check of every A-06 file and `a06/a06.css`: 0 literal colours, 0 unknown `--shifa-` names, no literal lengths except the 358 px sheet specimen; tags balanced and every template value defined. Rendering in the browser pane was stopped by the site's bot check; the owner's review in Play is the render check for this screen.
+
+### Spec gaps (drawn; answers go into the spec after approval)
+1. **The billing home** (the spec names "the billing home" without content): a nav item «الحسابات» (`billing.view`) with today's rates, «صندوقي» and «بانتظار الدفع اليوم».
+2. **Where reception sees rates:** a one-line strip on «الدور اليوم», not the full card, so the board keeps its space; «التفاصيل» opens «الحسابات».
+3. **«لا سعر اليوم» and «قديم» are two states** (criterion 7): with the default 24 h a rate is old only when it is also from before today, so the drawing separates them: no rate since the branch day began blocks foreign tenders and shows the last rate struck through; old (past the clinic's hours, still today) warns and lets payment go on. The base currency always works. Reception is told to ask accounts; the rate key holder gets «أدخل سعر اليوم».
+4. **Offline with no rate today:** foreign tenders stay blocked offline (an override needs the connection, criterion 27); with a rate today the last synced one is used and its time shown.
+5. **The base currency has no tile:** the card names it («العملة الأساسية: دولار أمريكي»).
+6. **A rate later today** (criterion 6, edge case) shows on its tile as «يبدأ 12:30» and is not used before then.
+7. **A branch override** is marked «سعر الفرع» with the clinic's rate beside it; a branch shows only its enabled currencies (Azaz: TRY).
+
+### Improvements (each kept, dropped or changed by the owner; estimates are hand-written lines)
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 1 | Cross rate «1 ل.ت ≈ 3.47 ل.س» through the dollar on the card | [RN-09 §1] (prices quoted in several currencies), [MEF field report] | none (client, `@shifa/money`) · RateCard · «الحسابات» | ~20 | A-06-09 |
+| 2 | «تحويل سريع»: one amount shown in every enabled currency at receive rates, for information | [RN-09 §1] («in which currency?» before «how much?») | none (client) · RateCard · «الحسابات» | ~140 | A-06-09, A-06-10 |
+| 3 | «سعر جديد» toast on every reception screen when a rate is entered, through A-05's realtime channel | own; [RN-09 §1] (intraday moves) | signal `billing.rates.changed` · none · board, «الحسابات» | ~120 | A-06-03, A-06-10 |
+| 4 | Stale default 8 hours (one working shift) instead of 24, so «قديم» can show on the same day | [RN-09 §1, §4] (re-pricing morning and evening) | settings default · none · none | ~5 | A-06-02 |
+
+Considered and not recommended (not drawn): the bulletin's gap as a percentage on the tile (invites applying it); a market feed (BIL-11, later); a rate per doctor or service (no source asks for it).
+
+### Missing components (proposed; sheet `A06SheetRateCard`, source `A06RateCard`)
+1. **RateCard** «بطاقة أسعار اليوم»: the card (head with branch, base and age; a tile per currency with receive and give, time and author, the next rate, branch rate, the bulletin; a message for old, none and offline; the cross rate and «تحويل سريع») and the strip. States: fresh, next, old, none, offline, branch rate, convert; light and dark; Arabic and English; comfortable and compact; 358 px. Estimate ~450 lines (component, stories, tests, screenshots) in A-06-09.
+
+### Component changes (proposed)
+1. **Icon:** the set has no money glyph, so «الحسابات» borrows `archive`; add Solar Broken `wallet-money` (nav) and `banknote` (tenders, drawer) to the curated set. ~20 lines in A-06-09.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
