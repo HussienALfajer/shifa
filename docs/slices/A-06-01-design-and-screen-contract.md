@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Planned 2026-12-11; waiting for the owner's approval of the A-06 slice list.
+Slice list approved by the owner 2026-12-11 (thirteen slices; T0 critique waived). Next: research, then checkpoint 1.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
