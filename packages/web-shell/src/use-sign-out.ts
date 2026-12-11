@@ -2,7 +2,8 @@
 // cache, tells the other tabs and goes to sign-in with «خرجت من حسابك», or with the notice that
 // the server did not answer (the session may still be open there). A-05-13: `signOut()` deletes
 // the person's offline stores on this browser, unless changes are pending in them. A-05-16: with
-// changes pending it asks first (`sign-out-guard.tsx`): send, stay, or delete them.
+// changes pending it asks first (`sign-out-guard.tsx`): send, stay, or delete them. OD-185: a
+// conflict or a refusal to review opens «بعد المزامنة» instead of signing out.
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
@@ -23,6 +24,10 @@ export function useSignOut(): () => Promise<void> {
     }
     const choice = await guardSignOut(queryClient);
     if (choice === 'stay') return;
+    if (choice === 'review') {
+      await navigate({ to: '/queue/offline' });
+      return;
+    }
     const ended = await signOut(shell, queryClient, 'signed_out', choice === 'discard');
     await navigate({
       to: '/sign-in',
