@@ -181,11 +181,17 @@ function moduleBoundaries(tsconfigRootDir, options) {
 }
 
 /**
- * @param {{ tsconfigRootDir: string, allowRawDb?: string[], moduleBoundaries?: { root: string } }} options
+ * @param {{ tsconfigRootDir: string, allowRawDb?: string[], moduleBoundaries?: { root: string }, money?: string[] }} options
  *   allowRawDb: only @shifa/db passes this (its src/ and test-harness/).
  *   moduleBoundaries: only @shifa/api passes this (`{ root: 'src' }`).
+ *   money: the package's money code (slice A-06-02), where `shifa/no-float-money` refuses floats.
  */
-export function createConfig({ tsconfigRootDir, allowRawDb = [], moduleBoundaries: boundaries }) {
+export function createConfig({
+  tsconfigRootDir,
+  allowRawDb = [],
+  moduleBoundaries: boundaries,
+  money = [],
+}) {
   return defineConfig(
     {
       ignores: [
@@ -224,6 +230,17 @@ export function createConfig({ tsconfigRootDir, allowRawDb = [], moduleBoundarie
       plugins: { shifa: shifaPlugin },
       rules: uiRules(),
     },
+    // Slice A-06-02 (BIL-01): money code never computes with floats; tests may (a seeded draw).
+    ...(money.length > 0
+      ? [
+          {
+            files: money,
+            ignores: TEST_FILES,
+            plugins: { shifa: shifaPlugin },
+            rules: { 'shifa/no-float-money': 'error' },
+          },
+        ]
+      : []),
     // Test fixtures draw geometry on purpose (a popup on the physical left, a 256 px column);
     // the import rules still apply to tests.
     {
