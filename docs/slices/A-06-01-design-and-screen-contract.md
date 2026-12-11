@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» drawn and published, waiting for the owner's review. Next: `A06Settings` «إعدادات الفوترة».
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» approved (2026-12-11); screen 4 «إعدادات الفوترة» drawn and published, waiting for the owner's review. Next: `A06Commission` «عمولة الأطباء».
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -301,6 +301,22 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
 | 20 | A service's price changes listed under its form (date, who, from and to) | the append-only rate history (criterion 5), applied to prices | a price-history read on the service | ~40 | A-06-04, A-06-10 |
+
+### Owner review, «الأسعار والخدمات» (2026-12-11)
+- Kept as drawn: gaps 47–52, improvement 20. Approved.
+
+### What is drawn: «إعدادات الفوترة» (screen 4 of 5)
+- Boards `A06Settings` (desktop 1440 with the state panel) and `A06SettingsTablet` (1024): «الحسابات / إعدادات الفوترة», one page saved at once. Main column: currencies per branch (switches), cash unit per currency (rounding: nearest, ties in the patient's favour), expense categories (`EditableList`, archived not deleted). Side column: base currency with its lock and reason, «عرض بالليرة السورية», limits (stale hours 24, rate-change confirmation 10%, override maximum 3%, discount limit 10%, close threshold two cash units per currency, shown in each currency).
+- States (13): settings with the base locked; a new clinic (base changeable); changing the base (confirmation with a reason); unsaved changes; turning off a branch's last currency (refused); turning off a currency held in open sessions (refused); a cash unit change; an override maximum out of bound; offline; support read-only; accountant without the permission; loading; error.
+- «أسعار الصرف»'s guard card now reads 24 hours, the spec's default (it read 8).
+
+### Spec gaps, «إعدادات الفوترة»
+53. **The ±10% confirmation is a setting.** Criterion 7 fixes it at 10%; drawn as a clinic limit with 10% as the default, so «أسعار الصرف» reads its guards from one place.
+54. **A bound on the override maximum.** Criterion 8 has a default of 3% and no ceiling; drawn: at most 10%, beyond that a new rate is entered.
+55. **Turning off a currency in use.** Criterion 1 is silent; drawn: refused while an open session holds that currency in the branch; open invoices in it stay and are paid in another currency.
+56. **A cash unit change.** Criterion 2 is silent on its reach; drawn: applies to receipts from the save; past receipts and closes keep their unit, and the close threshold in each currency follows it.
+57. **Changing the base before the first posting.** Criterion 3 allows it; drawn with a confirmation and a reason; rates entered against the old base are not converted and are entered again.
+58. **Expense categories are archived, not deleted** (EditableList), so past expenses keep their category.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
