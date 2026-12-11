@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» drawn and published, waiting for the owner's review. Next: `A06Drawer` «صندوقي».
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» drawn and published, waiting for the owner's review. Next: `A06Receipt` (receipt and Z report previews).
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -195,6 +195,26 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 |---|---|---|---|---|---|
 | 14 | «الكل الآن نحو 205.16 دولار»: one approximate total in the base currency at today's rates, marked «للاطلاع» | criterion 14; [RN-09 §1] | none (computed from balances and rates) | ~15 | A-06-10 |
 | 15 | «الحركات»: invoices, receipts, deposits, refunds and voids of the patient in one list, newest first | own; [web research §6] (patient ledger in dental systems) | one list endpoint (paged) | ~80 | A-06-05, A-06-10 |
+
+### Owner review, «حساب المريض» (2026-12-11)
+- Kept as drawn: gaps 27–29 and improvements 14–15. Approved.
+
+### What is drawn: «صندوقي» (screen 6 of 8)
+- Boards `A06Drawer` (desktop 1440 with the state panel) and `A06DrawerTablet` (1024): the cashier's own session page in «الحسابات», with a card per currency, the transfer and rounding totals apart, the movements table, and dialogs for opening, expense, safe deposit, the count, the result and the approval.
+- Worked example: float 5,000 SYP, 50 USD, 500 TRY; SYP expected 6,990, counted 6,980 (−10, within 20); USD 70 and 70; TRY expected 2,200, counted 2,180 (−20, above 10) → approval.
+- States (12): none open; opening with the float; open; expense; safe deposit; offline; counting (blind, SYP by notes); result with a difference above the limit; awaiting approval; the accountant's approval; closed with Z report print; a doctor without the cash key. Light and dark, desktop and tablet.
+
+### Spec gaps, «صندوقي»
+30. **Blind during the shift too.** Criterion 24 makes the close blind; if the cashier saw the expected balance all day the count would not be blind. Drawn: the cashier's cards show received, refunded, spent and deposited per currency, never «المتوقع»; accounts and the owner see it («الصناديق», checkpoint 2). The change warning (criterion 17) still uses it without showing the number.
+31. **After the count.** Drawn: the count is saved before the expected and the difference appear and cannot then be edited; a difference above the limit sends the session to «بانتظار الموافقة», where it takes no payments; the approver may approve with a note or send it back for a recount.
+32. **Transfer, wallet and rounding apart.** Non-cash tenders (gap 18) and the day's rounding total are shown under the cards and on the Z report, outside the cash count.
+33. **Opening float.** Criterion 22 asks for a float per currency; drawn pre-filled from the last close's count in this branch, editable, with that source shown.
+
+### Improvements, «صندوقي»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 16 | Count by notes for any currency (quantity per note, the sum filled in), optional | [web research §2] (Lightspeed cash counter, count largest to smallest), [web research §3] (notes in circulation) | note lists per currency (improvement 9) | ~50 | A-06-06, A-06-10 |
+| 17 | The float pre-filled from the last close (gap 33) | [web research §2] | last close per member and branch | ~15 | A-06-06, A-06-10 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
