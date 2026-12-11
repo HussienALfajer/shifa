@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» drawn and published, waiting for the owner's review. Next: offline and after sync (screen 8).
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» drawn and published, waiting for the owner's review. Next: checkpoint 2 (owner and accountant screens).
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -234,8 +234,21 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 |---|---|---|---|---|---|
 | 18 | Receipt count on the Z report («عدد الإيصالات») | [web research §2] | one count in the close | ~5 | A-06-06, A-06-07 |
 
+### Owner review, «الإيصال والفاتورة وتقرير Z» (2026-12-11)
+- Kept as drawn: gaps 34–36, improvement 18 and Receipt. Approved.
+
 ### Missing components, «الإيصال والفاتورة وتقرير Z»
 3. **Receipt** «الإيصال»: one print template for receipt, part payment, refund, invoice and Z report at 58 mm, 80 mm, A5 and A4, with copy and offline banners. Sheet `A06SheetReceipt`, source `A06Receipt`. ~220 lines in A-06-07.
+
+### What is drawn: «الفوترة دون اتصال وبعد المزامنة» (screen 8 of 8)
+- Boards `A06Sync` (desktop 1440 with the state panel) and `A06SyncTablet` (1024): A-05's «دون اتصال» and «بعد المزامنة» page extended with billing. Offline states of each billing screen are on their own boards (invoice, payment, drawer, receipt).
+- States (4): offline (what billing does and does not do on this device, five changes waiting); syncing; after sync (numbers made final with reprint, an invoice paid from two devices, conflicts, a rate entered during the outage); after sync with nothing to review.
+- Numbers read «الفاتورة المؤقتة 12 صارت 2026-000192», with no arrow, by the number-order rule.
+
+### Spec gaps, «الفوترة دون اتصال وبعد المزامنة»
+37. **Paid from two devices.** The edge case keeps both and turns the excess into credit; drawn as its own section with «استرداد الزيادة» and «تمّت المراجعة».
+38. **Conflicts the spec does not name.** Drawn: an offline refund rejected because the receipt was already refunded on the server (the cash left the drawer twice, so the row points to «صندوقي»); a payment saved after the plan was changed online (allocated to the oldest installment). Both stay until reviewed.
+39. **A rate entered during the outage.** Criterion 28 keeps the stored rate; drawn as an information row saying the receipts keep the rate they were printed with.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
