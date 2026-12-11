@@ -1,6 +1,6 @@
 # A-04-08 UI code 3, settings: hours, exceptions, types, rooms and the branch time zone
 
-Status: Built, in review (part 1 approved at checkpoint 1, 2026-12-01; part 2 built 2026-12-01) · Tier: T1 · Branch: `ccr-fe66ccbc-k8h923` (cloud session; planned as `feat/A-04-08-ui-scheduling-settings`)
+Status: Merged ([#225](https://github.com/HussienALfajer/shifa/pull/225), 2026-12-01) · Tier: T1 · Branch: `ccr-fe66ccbc-k8h923` (cloud session; planned as `feat/A-04-08-ui-scheduling-settings`)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) screens «أوقات العمل» / «أوقات عملي», «الإجازات والاستثناءات» / «إجازاتي», «أنواع المواعيد», «الغرف والكراسي» and the branch form's zone; criteria 1–7 and 21–30 as seen on screen · Requirements: SCH-01, SCH-02, SCH-05, SCH-06, SCH-09, PLT-04 · Decisions: ADR-0032, ADR-0040, ADR-0046, ADR-0047, OD-151, OD-153, OD-154, OD-157
 
 After every API slice (A-04-02 to A-04-05, merged) and A-04-06 (merged). It touches settings pages only, so it may run beside A-04-07 in its own worktree: no schema or API contract change; a contract mismatch found here is fixed in the API on its own commit (its own PR if A-04-07 is open on the same file), never worked around in the client. One slice in two parts, above the ~4,000-line budget by the owner's choice (eight A-04 slices kept, OD-157); part 1 ends at a checkpoint the owner checks before part 2 starts.

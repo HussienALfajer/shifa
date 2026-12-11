@@ -1,6 +1,6 @@
 # A-03-06 Custom field values on charts
 
-Status: Built, in review · Tier: T0 · Branch: `claude/tender-cori-m6r1rd` (the cloud session's branch; the plan named `feat/A-03-06-custom-field-values`)
+Status: Merged ([#205](https://github.com/HussienALfajer/shifa/pull/205), 2026-11-28) · Tier: T0 · Branch: `claude/tender-cori-m6r1rd` (the cloud session's branch; the plan named `feat/A-03-06-custom-field-values`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 4 (searchable values), 16, 17 (archived field not required, archived option kept, values purged), 40 (from A-03-01) · Requirements: PLT-30 to PLT-36 (values) · Decisions: ADR-0008, ADR-0047, OD-144
 
 Fifth API slice of A-03, after A-03-05 (merged, #203). One slice, one PR: the work fits the ~4,000-line budget (ADR-0032), so it is not split.

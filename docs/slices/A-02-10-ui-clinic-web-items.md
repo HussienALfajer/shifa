@@ -1,6 +1,6 @@
 # A-02-10 UI code 3: clinic web support frame, banners, subscription, limits and places
 
-Status: In review · Tier: T1 · Branch: `feat/A-02-10-ui-clinic-web-items`
+Status: Merged ([#195](https://github.com/HussienALfajer/shifa/pull/195), 2026-11-27) · Tier: T1 · Branch: `feat/A-02-10-ui-clinic-web-items`
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) clinic web screens; criteria 4–6, 9, 10, 11–13, 15, 16 as seen in the clinic; the three Playwright journeys of the verification contract · Requirements: PLT-14, PLT-18, PLT-20, PLT-24 · Decisions: ADR-0040, ADR-0046, ADR-0047, OD-110, OD-111 · From A-02-01: criteria 25, 26
 
 Last slice of A-02, after A-02-08 and A-02-09 (merged), because its journeys start in admin web. Drawings, contract rows and missing components were approved in [A-02-01](A-02-01-design-and-screen-contract.md) checkpoint 2.

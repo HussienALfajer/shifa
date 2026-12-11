@@ -1,6 +1,6 @@
 # A-02-09 UI code 2: admin web flags, announcements, cities and areas
 
-Status: Planned · Tier: T1 · Branch: `feat/A-02-09-ui-admin-flags-announcements-cities`
+Status: Merged ([#194](https://github.com/HussienALfajer/shifa/pull/194), 2026-11-27) · Tier: T1 · Branch: `feat/A-02-09-ui-admin-flags-announcements-cities`
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) screens "Flags", "Announcements", "Cities and areas"; criteria 7, 15, 16 as seen by the super admin · Requirements: PLT-15, PLT-18, PLT-25 · Decisions: ADR-0040, ADR-0046, ADR-0047, OD-113 to OD-115 · From A-02-01: criteria 22–24
 
 After A-02-02 to A-02-07 (merged). It may run beside A-02-08 in its own worktree, since neither changes schema or contracts; an API fix found by either is serialised. Drawings, contract rows and missing components were approved in [A-02-01](A-02-01-design-and-screen-contract.md) checkpoint 1.
