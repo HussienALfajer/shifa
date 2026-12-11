@@ -205,6 +205,16 @@ export class ApiError extends HttpException {
     return error;
   }
 
+  /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
+  firstPostingAt?: Date;
+
+  /** 409 `base_locked`: the base currency is fixed since the first posting (spec A-06 c. 3). */
+  static baseLocked(firstPostingAt: Date): ApiError {
+    const error = new ApiError(409, 'base_locked');
+    error.firstPostingAt = firstPostingAt;
+    return error;
+  }
+
   /** 409 `possible_duplicate` with the candidates (A-03 criterion 7); nothing was saved. */
   static possibleDuplicate(candidates: readonly DuplicateCandidate[]): ApiError {
     const none = undefined;
@@ -246,6 +256,9 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.card ? { card: exception.card } : {}),
         ...(exception.call ? { call: exception.call } : {}),
         ...(exception.attemptsLeft === undefined ? {} : { attemptsLeft: exception.attemptsLeft }),
+        ...(exception.firstPostingAt
+          ? { firstPostingAt: exception.firstPostingAt.toISOString() }
+          : {}),
       },
     };
   }

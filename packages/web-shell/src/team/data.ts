@@ -58,6 +58,14 @@ export const STATUS_TONE = {
 /** The sensitive keys' words; a key without one shows as itself (a key added later). */
 export const PERMISSION_WORD: Record<string, CommonKey> = {
   'clinical.notes.view': 'permClinicalNotesView',
+  // A-06-02: the billing toggles (spec A-06 Permissions)
+  'billing.charge': 'permBillingCharge',
+  'billing.cash.session': 'permBillingCashSession',
+  'billing.rates.manage': 'permBillingRatesManage',
+  'billing.rates.override': 'permBillingRatesOverride',
+  'billing.discount.above_limit': 'permBillingDiscountAboveLimit',
+  'billing.refund': 'permBillingRefund',
+  'billing.void': 'permBillingVoid',
 };
 
 export const NAME_MAX = 200;

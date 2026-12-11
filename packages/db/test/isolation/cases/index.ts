@@ -8,6 +8,12 @@ import {
   appointmentQueueCounterCase,
 } from './appointments.ts';
 import { auditEventCase } from './audit-event.ts';
+import {
+  billingBaseChangeCase,
+  billingSetupCase,
+  currencySettingCase,
+  expenseCategoryCase,
+} from './billing.ts';
 import { branchCase } from './branch.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
@@ -103,4 +109,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   offlineChangeCase,
   offlineCommandCase,
   patientDuplicateFlagCase,
+  billingSetupCase,
+  currencySettingCase,
+  expenseCategoryCase,
+  billingBaseChangeCase,
 ];

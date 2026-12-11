@@ -305,6 +305,13 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   // deleted after 7 days) and the probable duplicates found at sync (ids only; append-only).
   offline_command: { kind: 'tenant' },
   patient_duplicate_flag: { kind: 'tenant', access: 'append-only' },
+  // A-06-02: billing setup — one row per clinic (version, first posting; never deleted), a branch's
+  // currency switches (updated in place), expense categories (archived, never deleted) and the
+  // base-currency changes with their reason (append-only).
+  billing_setup: { kind: 'tenant' },
+  currency_setting: { kind: 'tenant' },
+  expense_category: { kind: 'tenant' },
+  billing_base_change: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

@@ -33,7 +33,17 @@ enum ValidationIssueReason {
   @JsonValue('move_target')
   moveTarget('move_target'),
   @JsonValue('show_by')
-  showBy('show_by');
+  showBy('show_by'),
+  @JsonValue('last_currency')
+  lastCurrency('last_currency'),
+  @JsonValue('override_max_bound')
+  overrideMaxBound('override_max_bound'),
+  @JsonValue('max_categories')
+  maxCategories('max_categories'),
+  @JsonValue('cash_unit')
+  cashUnit('cash_unit'),
+  @JsonValue('percent')
+  percent('percent');
 
   const ValidationIssueReason(this.json);
 

@@ -173,6 +173,8 @@ beforeAll(async () => {
   samples.set('GET /queue/settings', `/queue/settings?branchId=${branchId}`);
   // A-05-06: a support session reads «الشاشات» (contract: "support: read")
   samples.set('GET /queue/screens', `/queue/screens?branchId=${branchId}`);
+  // A-06-02: the branch's billing context (the owner's read)
+  samples.set('GET /billing/context', `/billing/context?branchId=${branchId}`);
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

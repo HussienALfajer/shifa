@@ -43,6 +43,23 @@ function shape(body: Record<string, unknown>): unknown {
   ) as unknown;
 }
 
+// A-06-02: the sensitive billing keys follow, in catalogue order; `held` lists the role's defaults.
+const BILLING_SENSITIVE = [
+  'billing.charge',
+  'billing.cash.session',
+  'billing.rates.manage',
+  'billing.rates.override',
+  'billing.discount.above_limit',
+  'billing.refund',
+  'billing.void',
+];
+const billingToggles = (held: readonly string[]) =>
+  BILLING_SENSITIVE.map((key) => ({
+    key,
+    roleDefault: held.includes(key),
+    granted: held.includes(key),
+    overridden: false,
+  }));
 describe('adding a member', () => {
   it('gives a setup link and a pending member', async () => {
     const phone = world.phone();
@@ -166,6 +183,7 @@ describe('team list and member detail', () => {
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         // A-04-04: «حجز إضافي», the owner's by default
         { key: 'appointments.overbook', roleDefault: true, granted: true, overridden: false },
+        ...billingToggles(BILLING_SENSITIVE),
       ],
     });
   });
@@ -190,6 +208,7 @@ describe('editing roles and toggles', () => {
       permissions: [
         { key: 'clinical.notes.view', roleDefault: true, granted: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false },
+        ...billingToggles([]),
       ],
     });
 
@@ -204,6 +223,7 @@ describe('editing roles and toggles', () => {
       permissions: [
         { key: 'clinical.notes.view', roleDefault: true, granted: false, overridden: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
+        ...billingToggles([]),
       ],
     });
 
@@ -221,6 +241,7 @@ describe('editing roles and toggles', () => {
       permissions: [
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
+        ...billingToggles(['billing.charge', 'billing.cash.session']),
       ],
     });
   });

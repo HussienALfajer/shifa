@@ -6,6 +6,7 @@ import { ClinicSettings, ErrorEnvelope, SettingView } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  BILLING_KEYS,
   heldLock,
   resolveWithLocks,
   type SettingDefinition,
@@ -85,6 +86,8 @@ describe('a lock whose value went invalid (N4)', () => {
         // A-05-03: the branch's ticket width and label, untouched.
         { key: 'queue.ticket_width', locked: false },
         { key: 'queue.ticket_label', locked: false },
+        // A-06-02: the billing values, untouched.
+        ...Object.values(BILLING_KEYS).map((key) => ({ key, locked: false })),
       ],
     });
     // The super admin can still unlock it.

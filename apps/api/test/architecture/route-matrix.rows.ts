@@ -1,6 +1,7 @@
 // Rows of the route matrix for the clinic's patient and scheduling routes (A-03, A-04), kept beside
 // route-matrix.expected.ts, which spreads them into EXPECTED_MATRIX (one file stays under 400
 // lines). The same review surface: a route's row is what reviewers read.
+import { BILLING_ROWS } from './route-matrix.billing.ts';
 import type { Matrix, MatrixRow } from './route-matrix.expected.ts';
 
 /** An owner key (`patients.archive`, `patients.fields.manage`, `scheduling.setup.manage`, …). */
@@ -41,6 +42,8 @@ const deskWrite: MatrixRow = {
   doctor: 404,
 };
 export const CLINIC_ROWS: Matrix = {
+  // A-06: billing (route-matrix.billing.ts)
+  ...BILLING_ROWS,
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
   'GET /patients/count': clinicMember,

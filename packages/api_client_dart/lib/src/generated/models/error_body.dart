@@ -31,6 +31,7 @@ class ErrorBody {
     this.details,
     this.existingName,
     this.fieldKeys,
+    this.firstPostingAt,
     this.limitReached,
     this.place,
     this.reason,
@@ -59,6 +60,8 @@ class ErrorBody {
   final String? existingName;
   @JsonKey(includeIfNull: false)
   final List<String>? fieldKeys;
+  @JsonKey(includeIfNull: false)
+  final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
   final LimitReached? limitReached;
   final String message;

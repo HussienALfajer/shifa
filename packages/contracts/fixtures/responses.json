@@ -1331,6 +1331,73 @@
       }
     },
     {
+      "name": "error base_locked with its first posting",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "base_locked",
+          "message": "The base currency is locked since the clinic’s first financial posting",
+          "firstPostingAt": "2026-12-01T09:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "billing settings",
+      "schema": "BillingSettings",
+      "body": {
+        "branches": [
+          {
+            "branchId": "0b1d6a2e-5c3f-4d8e-9a7b-1c2d3e4f5a6b",
+            "enabled": ["SYP", "USD"],
+            "lockedOn": []
+          }
+        ],
+        "cashUnits": [
+          { "currency": "SYP", "unit": "10", "notes": ["10", "25", "50", "100", "200", "500"] },
+          { "currency": "USD", "unit": "1", "notes": ["1", "5", "10", "20", "50", "100"] }
+        ],
+        "rounding": "nearest_patient_favour",
+        "base": { "currency": "USD", "locked": false, "firstPostingAt": null },
+        "sypDisplay": true,
+        "staleHours": 12,
+        "confirmChangePct": "5",
+        "overrideMaxPct": "3",
+        "discountLimitPct": "10",
+        "closeThresholdUnits": 5,
+        "expenseCategories": [
+          {
+            "id": "7e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b",
+            "label": "Supplies",
+            "archived": false,
+            "useCount": 0
+          }
+        ],
+        "updatedAt": null,
+        "updatedByName": null,
+        "version": 0
+      }
+    },
+    {
+      "name": "billing context",
+      "schema": "BillingContext",
+      "body": {
+        "branchId": "0b1d6a2e-5c3f-4d8e-9a7b-1c2d3e4f5a6b",
+        "timeZone": "Asia/Damascus",
+        "enabled": ["SYP", "USD"],
+        "base": "USD",
+        "cashUnits": [{ "currency": "SYP", "unit": "10", "notes": ["10", "25", "50"] }],
+        "rounding": "nearest_patient_favour",
+        "sypDisplay": true,
+        "staleHours": 12,
+        "confirmChangePct": "5",
+        "overrideMaxPct": "3",
+        "discountLimitPct": "10",
+        "closeThresholdUnits": 5,
+        "receiptWidth": "80",
+        "session": null
+      }
+    },
+    {
       "name": "error setting_not_lockable",
       "schema": "ErrorEnvelope",
       "body": {

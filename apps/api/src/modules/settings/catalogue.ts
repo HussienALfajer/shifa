@@ -55,6 +55,94 @@ export const QUEUE_TICKET_WIDTH_KEY = 'queue.ticket_width';
 /** What a branch's tickets and screens name: the doctor and the room, or the room only. */
 export const QUEUE_TICKET_LABEL_KEY = 'queue.ticket_label';
 
+/**
+ * Billing (spec A-06 criteria 2–4, 7, 8, 12, 24, 52; slice A-06-02), each the clinic's
+ * (organization): the base currency (changed only through `POST /billing/settings/base`, before
+ * the first posting), «عرض بالليرة السورية», the stale-rate hours, the rate-change confirmation
+ * limit, the override maximum (at most 10%), the discount limit, the close threshold in cash units,
+ * and the cash unit of each currency (a decimal string in major units).
+ */
+export const BILLING_KEYS = {
+  base: 'billing.base_currency',
+  sypDisplay: 'billing.syp_display',
+  staleHours: 'billing.stale_hours',
+  confirmChangePct: 'billing.confirm_change_pct',
+  overrideMaxPct: 'billing.override_max_pct',
+  discountLimitPct: 'billing.discount_limit_pct',
+  closeThresholdUnits: 'billing.close_threshold_units',
+  cashUnitSyp: 'billing.cash_unit.syp',
+  cashUnitTry: 'billing.cash_unit.try',
+  cashUnitUsd: 'billing.cash_unit.usd',
+} as const;
+
+const PERCENT = z.string().regex(/^(0|[1-9]\d{0,2})(\.\d{1,2})?$/);
+const CASH_UNIT = z.string().regex(/^(0|[1-9]\d{0,3})(\.\d{1,2})?$/);
+
+function billingSetting(
+  key: string,
+  description: string,
+  schema: z.ZodType<SettingValue>,
+  defaultValue: SettingValue,
+): SettingDefinition {
+  return {
+    key,
+    description,
+    schema,
+    defaultValue,
+    overridableBy: ['organization'],
+    lockable: false,
+    sensitivity: 'normal',
+  };
+}
+
+const BILLING_SETTINGS: readonly SettingDefinition[] = [
+  billingSetting(
+    BILLING_KEYS.base,
+    'the clinic’s base currency',
+    z.enum(['SYP', 'TRY', 'USD']),
+    'USD',
+  ),
+  billingSetting(
+    BILLING_KEYS.sypDisplay,
+    'show prices and receipts in SYP first',
+    z.boolean(),
+    false,
+  ),
+  billingSetting(
+    BILLING_KEYS.staleHours,
+    'a rate older than this many hours is stale',
+    z.int().min(1).max(24),
+    8,
+  ),
+  billingSetting(
+    BILLING_KEYS.confirmChangePct,
+    'a rate change above this percent asks for a reason',
+    PERCENT,
+    '10',
+  ),
+  billingSetting(
+    BILLING_KEYS.overrideMaxPct,
+    'the most a payment’s rate may differ, percent (≤ 10)',
+    PERCENT,
+    '3',
+  ),
+  billingSetting(
+    BILLING_KEYS.discountLimitPct,
+    'a discount above this percent needs the permission',
+    PERCENT,
+    '10',
+  ),
+  billingSetting(
+    BILLING_KEYS.closeThresholdUnits,
+    'a close difference above this many cash units needs approval',
+    z.int().min(0).max(100),
+    2,
+  ),
+  billingSetting(BILLING_KEYS.cashUnitSyp, 'the SYP cash unit in pounds', CASH_UNIT, '10'),
+  billingSetting(BILLING_KEYS.cashUnitTry, 'the TRY cash unit in lira', CASH_UNIT, '5'),
+  billingSetting(BILLING_KEYS.cashUnitUsd, 'the USD cash unit in dollars', CASH_UNIT, '1'),
+];
+
 export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
   {
     key: IDLE_MINUTES_KEY,
@@ -92,6 +180,7 @@ export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
     lockable: false,
     sensitivity: 'normal',
   },
+  ...BILLING_SETTINGS,
 ];
 
 /** Injection token of the SettingCatalogue. */

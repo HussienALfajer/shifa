@@ -199,6 +199,11 @@ export const TENANT_EVENTS = [
   // chart registered offline flagged as a probable duplicate of another (the two charts' ids)
   'queue.offline_synced',
   'patient.duplicate_flagged',
+  // A-06-02 (spec A-06 criterion 33): the billing settings saved (the changed keys and short
+  // values: currencies, units, limits; never a category label) and the base currency changed (the
+  // two codes; the reason stays on billing_base_change)
+  'billing.settings_changed',
+  'billing.base_changed',
 ] as const;
 
 export type AuditEventName =

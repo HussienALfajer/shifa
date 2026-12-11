@@ -26,6 +26,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  firstPostingAt: json['firstPostingAt'] == null
+      ? null
+      : DateTime.parse(json['firstPostingAt'] as String),
   limitReached: json['limitReached'] == null
       ? null
       : LimitReached.fromJson(json['limitReached'] as Map<String, dynamic>),
@@ -53,6 +56,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'details': ?instance.details,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
+  'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
   'limitReached': ?instance.limitReached,
   'message': instance.message,
   'place': ?instance.place,
@@ -184,6 +188,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notSynced: 'not_synced',
   ErrorCode.cursorTooOld: 'cursor_too_old',
   ErrorCode.batchTooLarge: 'batch_too_large',
+  ErrorCode.baseLocked: 'base_locked',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

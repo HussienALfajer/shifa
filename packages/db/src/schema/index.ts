@@ -1,5 +1,6 @@
 // Drizzle schema (tables defined with drizzle-orm/pg-core); every tenant table follows
 // .claude/rules/db.md. Policies, grants and triggers live in the custom migrations.
+
 export {
   ANNOUNCEMENT_LEVELS,
   ANNOUNCEMENT_TARGETS,
@@ -17,6 +18,14 @@ export {
   memberDevice,
 } from './appointments.ts';
 export { auditEvent } from './audit.ts';
+export {
+  BILLING_CURRENCIES,
+  type BillingCurrency,
+  billingBaseChange,
+  billingSetup,
+  currencySetting,
+  expenseCategory,
+} from './billing.ts';
 export {
   ADDON_MODES,
   type AddonMode,
