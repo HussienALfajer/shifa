@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» drawn and published; waiting for the owner's review of it. Next: the owner's decisions on gaps 1–7, improvements 1–4 and RateCard, then `A06Invoice`.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» drawn and published, waiting for the owner's review. Next: `A06Pay`.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -97,13 +97,34 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Owner review, «أسعار اليوم» (2026-12-11, first pass)
 - **The Central Bank rate is removed** from every screen (owner's decision): no bulletin line on the tiles, no «بلا مرجع المركزي» state. This drops criterion 9 (BIL-10) from Release 1 screens; the spec and the domain doc are amended at checkpoint 3, and the contract carries no reference-rate field.
 - **Number order fixed** (the owner found «1 $ = 145.25» reading backwards in the strip). Every mixed run of digits, symbols and Arabic was checked and rewritten so no symbol or digit sits beside Arabic in an ambiguous place: the strip now reads «أسعار اليوم · لكل دولار: 145.25 ل.س · 41.80 ل.ت»; the cross rate «الليرة التركية عبر الدولار ≈ 3.47 ل.س» (only the number is a left-to-right run); «$» replaced by «دولار» in amounts (due list, equivalents); the rate history as «نقبض 145.25، نعطي 144.50» instead of «145.25 / 144.50»; times followed by a colon reworded («من الساعة 12:30»). Rule for every later A-06 board: only the number (and its grouping) is a left-to-right run; currency names and symbols are Arabic words beside it, never «$» or «=».
-- Gaps 1–7, improvements 1–4 and RateCard: awaiting the owner's decision.
+- Second pass (2026-12-11): everything else kept as drawn: gaps 1–7, improvements 1–4 and RateCard (with the Icon change). «أسعار اليوم» approved.
 
 ### Missing components (proposed; sheet `A06SheetRateCard`, source `A06RateCard`)
 1. **RateCard** «بطاقة أسعار اليوم»: the card (head with branch, base and age; a tile per currency with receive and give, time and author, the next rate, branch rate; a message for old, none and offline; the cross rate and «تحويل سريع») and the strip. States: fresh, next, old, none, offline, branch rate, convert; light and dark; Arabic and English; comfortable and compact; 358 px. Estimate ~450 lines (component, stories, tests, screenshots) in A-06-09.
 
 ### Component changes (proposed)
 1. **Icon:** the set has no money glyph, so «الحسابات» borrows `archive`; add Solar Broken `wallet-money` (nav) and `banknote` (tenders, drawer) to the curated set. ~20 lines in A-06-09.
+
+### What is drawn: «الفاتورة» (screen 2 of 8)
+- Boards `A06Invoice` (desktop 1440 with the state panel) and `A06InvoiceTablet` (1024) on page "Proposals". The drawer (a03's wide form drawer, widened) opens over the screen it came from: the queue card (A-05), the appointment detail (A-04) or the chart (A-03); the panel switches the origin.
+- Body: lines (name, pricing source, conversion line for a line priced in another currency, a line menu for line discount or removal); «أضف خدمة» (Combobox over the price list) and the doctor's frequent services; invoice currency with «تغيير العملة»; invoice discount (amount or percentage, reason above the limit); totals with today's equivalents; payments and planned installments after issue. Footer: «حفظ مسودة», «إصدار دون دفع», «إصدار ودفع» (primary); after issue «دفع» and «المزيد» (print A5, void).
+- States (19): opened with the appointment type's service; two lines with a USD-priced line in an SYP invoice; a service with no branch price; discount within the limit; above the limit as reception (blocked) and as the accountant (reason); currency changed to USD; currency locked by a deposit; patient credit; earlier open balance; issued; partly paid with a planned installment (USD debt); paid (with change and a rounding difference); voided; offline with a provisional number; no open cash session; doctor read-only; changed on another device; loading. Light and dark, desktop and tablet.
+- Every amount follows the number-order rule above: only the number is a left-to-right run, currency names are Arabic words, rates read «سعر القبض 145.25 ل.س لكل دولار».
+
+### Spec gaps, «الفاتورة» (drawn; answers go into the spec after approval)
+8. **The linked service is removable.** Criterion 11 adds the appointment type's service first; drawn as an ordinary line («من نوع الموعد») the user may remove or discount.
+9. **No branch price.** Criterion 10 allows a branch price but says nothing when a service has none: drawn as the clinic price with a «لا سعر خاص بالفرع» badge.
+10. **Discount above the limit without the permission.** Criterion 12 needs `billing.discount.above_limit`; drawn for reception as an inline error, the issue buttons disabled and a message to ask accounts or the owner. With the permission a reason is required from a short list (حالة إنسانية، قريب أو موظف، تصحيح سعر، سبب آخر), so the audit row (criterion 33) carries a code, not free text.
+11. **Earlier open balance.** Allocation is criterion 18 (BIL-32/33) but the invoice says nothing: drawn as a warning with the old invoice, and «إصدار ودفع» offers both amounts, oldest first.
+12. **Changing the invoice currency.** Criterion 11 allows it while no payment exists; drawn as «تغيير العملة» converting every line at the current receive rate, with a message; a deposit counts as a payment and locks it, with the reason shown.
+13. **Provisional numbers read «فاتورة مؤقتة 12», not «م-12».** In right-to-left text «م-12» shows as «12-م»; criterion 27's prefix becomes a word. Printed receipts follow the same wording (screen 7).
+
+### Improvements, «الفاتورة»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 5 | Equivalents under every total («يعادل الآن 15.33 دولار · 640.67 ل.ت · بأسعار الساعة 09:05») and the time of the rates used | criterion 14; [RN-09 §1] | none (computed on the screen from the rates already loaded) | ~20 | A-06-10 |
+| 6 | The doctor's four most frequent services as one-tap chips under «أضف خدمة» | own; [RN-09 §6] (reception speed at peak) | one query (last 30 days, per doctor) · chips in the drawer | ~60 | A-06-04, A-06-10 |
+| 7 | «تغيّرت على جهاز آخر»: a draft edited or issued on another device is not overwritten; the drawer offers the current version | own (two reception desks per branch) | a version column and a 409 on save · one state | ~40 | A-06-04, A-06-10 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
