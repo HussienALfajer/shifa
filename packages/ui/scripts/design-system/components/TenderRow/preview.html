@@ -20,7 +20,7 @@
   window.Shifa.mount(document.querySelector('.a'), 'TenderRow', usd);
   window.Shifa.mount(document.querySelector('.b'), 'TenderRow', Object.assign({}, usd, { defaultValue: 10, equivalent: 'يعادل 1,452.50 ل.س' }));
   window.Shifa.mount(document.querySelector('.c'), 'TenderRow', Object.assign({}, usd, { name: 'ليرة تركية', blocked: 'موقوف: لا سعر لليوم.' }));
-  window.Shifa.mount(document.querySelector('.d'), 'TenderRow', Object.assign({}, usd, { defaultValue: 10, equivalent: 'يعادل 1,465.00 ل.س', override: { unit: 'ل.س لكل دولار', defaultRate: 146.5, defaultReason: 'market', hint: 'أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.' } }));
+  window.Shifa.mount(document.querySelector('.d'), 'TenderRow', Object.assign({}, usd, { defaultValue: 10, equivalent: 'يعادل 1,465.00 ل.س', override: { unit: 'ل.س لكل دولار', defaultRate: 146.5, defaultReason: 'market_moved', hint: 'أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.' } }));
   window.Shifa.mount(document.querySelector('.e'), 'TenderRow', { name: 'تحويل / محفظة', symbol: 'ل.س', rateText: 'بالليرة السورية، دون تقريب', step: 0.25, defaultValue: 2226.25, equivalent: 'المبلغ كما هو', reference: { defaultValue: 'محفظة · 4471' } });
 </script>
 </body>

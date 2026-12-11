@@ -158,6 +158,32 @@ describe.each(DIRS)('TenderRow in a %s page', (dir) => {
     await screen.unmount();
   });
 
+  it('blocked with another rate (accounts): the reason stays, the row stays open', async () => {
+    const screen = await renderDir(
+      <TenderRow
+        {...USD}
+        blocked="موقوف: لا سعر لليوم."
+        override={{ unit: 'ل.س لكل دولار', reasonError: 'اختر السبب.' }}
+      />,
+      { dir },
+    );
+    const row = one('[data-slot="tender-row"]');
+    expect(row.dataset['state']).toBe('override');
+    expect(row.textContent).toContain('موقوف: لا سعر لليوم.');
+    await expect.element(screen.getByRole('spinbutton', { name: /دولار/ }).first()).toBeVisible();
+    expect(row.textContent).toContain('اختر السبب.');
+    await screen.unmount();
+  });
+
+  it('is tighter in the compact density', async () => {
+    const comfy = await renderDir(<TenderRow {...USD} />, { dir });
+    const tall = one('[data-slot="tender-row"]').getBoundingClientRect().height;
+    await comfy.unmount();
+    const compact = await renderDir(<TenderRow {...USD} />, { dir, density: 'compact' });
+    expect(one('[data-slot="tender-row"]').getBoundingClientRect().height).toBeLessThan(tall);
+    await compact.unmount();
+  });
+
   it.each(['light', 'dark'] as const)('is axe-clean in %s', async (theme) => {
     const screen = await renderDir(
       <div className="flex flex-col gap-2">
@@ -165,6 +191,13 @@ describe.each(DIRS)('TenderRow in a %s page', (dir) => {
         <TenderRow {...USD} name="ليرة سورية" defaultValue={800} equivalent="يعادل 800.00 ل.س" />
         <TenderRow {...USD} name="ليرة تركية" blocked="موقوف: لا سعر لليوم." />
         <TenderRow {...USD} name="يورو" override={{ unit: 'ل.س لكل دولار', defaultRate: 146.5 }} />
+        <TenderRow
+          name="تحويل / محفظة"
+          symbol="ل.س"
+          rateText="بالليرة السورية، دون تقريب"
+          defaultValue={2226.25}
+          reference={{ defaultValue: 'محفظة · 4471' }}
+        />
       </div>,
       { dir, theme },
     );

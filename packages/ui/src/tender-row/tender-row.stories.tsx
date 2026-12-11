@@ -20,7 +20,7 @@ const OVERRIDE: TenderRowProps = {
   override: {
     unit: 'ل.س لكل دولار',
     defaultRate: 146.5,
-    defaultReason: 'market',
+    defaultReason: 'market_moved',
     hint: 'أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.',
   },
 };

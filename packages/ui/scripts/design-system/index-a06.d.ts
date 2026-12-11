@@ -68,9 +68,10 @@ export interface TenderRowProps {
   override?: {
     unit: string;
     defaultRate?: number | null;
-    defaultReason?: 'market' | 'agreed' | 'other' | null;
+    defaultReason?: 'market_moved' | 'agreed' | 'other' | null;
     hint?: string;
     error?: string;
+    reasonError?: string;
   };
   /** A transfer or wallet: the reference kept with the receipt. */
   reference?: { defaultValue?: string };

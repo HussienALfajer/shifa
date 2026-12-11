@@ -6,6 +6,9 @@
 // why), another rate for this payment (accounts: the rate and a required reason; its limit in the
 // hint) and transfer or wallet (a reference kept with the receipt, no cash rounding).
 //
+// Amounts are decimal major units for display; the screen converts them to minor units through
+// `@shifa/money` before the preview or the save.
+//
 // Controlled or not (`value` with `onValueChange`, or `defaultValue`). The row computes nothing
 // but the sum of the notes pressed: the dialog asks the server's preview for equivalents.
 import { useState } from 'react';
@@ -17,7 +20,7 @@ import { useDirection } from '../providers/direction-provider.tsx';
 import { Select } from '../select/select.tsx';
 
 /** Why this payment uses another rate (criterion 15). */
-export type TenderOverrideReason = 'market' | 'agreed' | 'other';
+export type TenderOverrideReason = 'market_moved' | 'agreed' | 'other';
 
 export interface TenderOverride {
   rate?: number | null | undefined;
@@ -28,6 +31,8 @@ export interface TenderOverride {
   /** How far from today's rate and the limit («أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.»). */
   hint?: string | undefined;
   error?: string | undefined;
+  /** The reason is required: say so here when it is missing. */
+  reasonError?: string | undefined;
   reason?: TenderOverrideReason | null | undefined;
   defaultReason?: TenderOverrideReason | null | undefined;
   onReasonChange?: ((reason: TenderOverrideReason | null) => void) | undefined;
@@ -57,7 +62,7 @@ export interface TenderRowProps {
   full?: number | undefined;
   /** The amount in the invoice currency, from the server's preview («يعادل 1,452.50 ل.س»). */
   equivalent?: string | undefined;
-  /** Cash in this currency stops, with the reason («موقوف: لا سعر لليوم.»). */
+  /** Cash in this currency stops, with the reason («موقوف: لا سعر لليوم.»); with `override` (accounts) the row stays open under the reason (criterion 7). */
   blocked?: string | undefined;
   /** Another rate for this payment (accounts only). */
   override?: TenderOverride | undefined;
@@ -77,7 +82,11 @@ const WORDS = {
     refHint: 'يُحفظ مع الإيصال، دون ربط بالمحفظة.',
     rate: 'سعر هذه الدفعة',
     reason: 'سبب السعر الآخر',
-    reasons: { market: 'سعر السوق تغيّر', agreed: 'سعر متفق عليه مع المريض', other: 'سبب آخر' },
+    reasons: {
+      market_moved: 'سعر السوق تغيّر',
+      agreed: 'سعر متفق عليه مع المريض',
+      other: 'سبب آخر',
+    },
     locale: 'ar-SY-u-nu-latn',
   },
   ltr: {
@@ -90,7 +99,7 @@ const WORDS = {
     rate: 'Rate for this payment',
     reason: 'Reason for another rate',
     reasons: {
-      market: 'Market rate changed',
+      market_moved: 'Market rate changed',
       agreed: 'Rate agreed with the patient',
       other: 'Other reason',
     },
@@ -127,9 +136,10 @@ export function TenderRow({
     onValueChange?.(next);
   };
   const fmt = (n: number) => toWesternDigits(n.toLocaleString(words.locale));
-  const isBlocked = blocked !== undefined;
+  // A blocked currency still takes another rate (criterion 7, gap 14): the row stays open.
+  const isBlocked = blocked !== undefined && override === undefined;
   const filled = !isBlocked && amount !== null && amount > 0;
-  const reasons = (['market', 'agreed', 'other'] as const).map((r) => ({
+  const reasons = (['market_moved', 'agreed', 'other'] as const).map((r) => ({
     value: r,
     label: words.reasons[r],
   }));
@@ -159,9 +169,10 @@ export function TenderRow({
           </span>
         )}
       </div>
-      {isBlocked ? (
+      {blocked !== undefined && (
         <span className="text-caption text-status-danger-fg">{blocked}</span>
-      ) : (
+      )}
+      {!isBlocked && (
         <>
           <div className="flex flex-wrap items-end gap-3">
             <NumberInput
@@ -171,6 +182,7 @@ export function TenderRow({
               onValueChange={set}
               min={0}
               step={step}
+              steppers={false}
               error={error}
               className="max-w-(--shifa-width-60) min-w-0 flex-1 basis-(--shifa-width-37-5)"
             />
@@ -223,6 +235,7 @@ export function TenderRow({
                 unit={override.unit}
                 min={0}
                 step={0.01}
+                steppers={false}
                 hint={override.hint}
                 error={override.error}
                 {...(override.rate === undefined ? {} : { value: override.rate })}
@@ -234,6 +247,7 @@ export function TenderRow({
               <Select
                 label={words.reason}
                 required
+                error={override.reasonError}
                 items={reasons}
                 {...(override.reason === undefined ? {} : { value: override.reason })}
                 {...(override.defaultReason === undefined

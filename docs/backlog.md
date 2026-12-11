@@ -402,3 +402,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Board journey (2) under load** (seen twice while building A-05-15): the walk-in added through the API did not reach the owner's card within the journey's 2 s when another e2e run shared the machine; it passed on clean runs. Watch it in CI; if it recurs alone, measure the signal-to-refetch time before loosening anything.
 - **Tests that could be stronger** (review N8): the locked support-session test of «إعدادات الدور» only checks that «حفظ» is absent; a05d-review-fixes.test.tsx now checks the controls are disabled. «دوري» has no test of 409 `stale` (the board's own code, tested there).
 - **A flaky contrast check on `a04-leave-own`** (seen once while building A-05-14): axe read `color-contrast` on the primary button's label in light, then passed on the rerun; likely read mid-transition. Wait for the button's colours to settle in `look()` before axe.
+
+## From A-06-09 (billing components)
+- **RateCard's state is one value for the card** (review N4): `RatesNow.state` is per currency, so a mixed day (SYP stale, TRY fresh; offline with no rate today) is said only in `notice`, and the clinic's rate beside «سعر الفرع» (gap 7) only fits in `since`. Before A-06-10 codes the card, decide whether to add a per-tile `state` and a `clinicRate` field (a component change: sheet first, ADR-0040).
+- **Tests-first not shown for A-06-09** (review N7): the component tests were written beside the code in one commit, with no red run and no locked-test list.

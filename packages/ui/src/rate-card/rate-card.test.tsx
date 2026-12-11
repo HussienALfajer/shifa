@@ -191,6 +191,16 @@ describe.each(DIRS)('RateCard in a %s page', (dir) => {
     await screen.unmount();
   });
 
+  it('no rate today: no converter, even asked to open at mount', async () => {
+    const screen = await renderDir(
+      <RateCard {...NONE} convert={{ ...CONVERT, defaultOpen: true }} />,
+      { dir },
+    );
+    expect(document.querySelector('[data-slot="rate-convert"]')).toBeNull();
+    expect(screen.getByRole('button', { name: /تحويل سريع|Quick convert/ }).query()).toBeNull();
+    await screen.unmount();
+  });
+
   it('the strip: one line, struck-through when unusable, «التفاصيل» reports', async () => {
     const onDetails = vi.fn();
     const screen = await renderDir(<RateCard {...FRESH} variant="strip" onDetails={onDetails} />, {

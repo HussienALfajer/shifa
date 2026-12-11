@@ -143,7 +143,8 @@ function RateCardFull({
   const [open, setOpen] = useState(convert?.defaultOpen === true);
   const panel = useId();
   const pad = 'px-5 in-data-[density=compact]:px-4';
-  const showConvert = convert !== undefined && open;
+  // No rate today: no converter (its toggle is hidden too).
+  const showConvert = convert !== undefined && open && state !== 'none';
   return (
     <section
       data-slot="rate-card"

@@ -69,10 +69,13 @@ const TEAR: CSSProperties = { height: '10mm' };
  * The print page's stylesheet: a roll as wide as the paper and as long as the receipt
  * (`ticketHeightMm`); A5 and A4 by name. No margin; the screen frame dropped on paper.
  */
-export function receiptPrintCss(width: ReceiptWidth, heightMm = 0): string {
+export function receiptPrintCss(width: 80 | 58, heightMm: number): string;
+export function receiptPrintCss(width: 'a5' | 'a4'): string;
+export function receiptPrintCss(width: ReceiptWidth, heightMm?: number): string {
+  // A roll needs both lengths: `80mm auto` or `80mm 0mm` is dropped and prints on Letter.
   const size =
     typeof width === 'number'
-      ? `${String(width)}mm ${String(Math.ceil(heightMm))}mm`
+      ? `${String(width)}mm ${String(Math.max(1, Math.ceil(heightMm ?? 1)))}mm`
       : width.toUpperCase();
   return [
     `@page { size: ${size}; margin: 0; }`,
@@ -153,10 +156,10 @@ function Line({ line, text }: { line: ReceiptLine; text: string }) {
             line.strong === true ? 'text-data' : text,
           )}
         >
-          <span>{line.label}</span>
+          <span className="shrink-0">{line.label}</span>
           <b
             className={cn(
-              'whitespace-nowrap tabular-nums',
+              'min-w-0 text-end tabular-nums',
               line.strong === true ? 'font-bold' : 'font-semibold',
             )}
           >
