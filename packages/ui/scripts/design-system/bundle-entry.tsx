@@ -27,10 +27,13 @@ import {
   PasswordInput,
   QrCode,
   QueueCard,
+  RateCard,
+  Receipt,
   SegmentedControl,
   Select,
   Spinner,
   Switch,
+  TenderRow,
   Textarea,
   Ticket,
   TimeInput,
@@ -117,6 +120,9 @@ const COMPONENTS = {
   TvColumn,
   CallFlash,
   PairingCode,
+  RateCard,
+  TenderRow,
+  Receipt,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;
