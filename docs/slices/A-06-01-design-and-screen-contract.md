@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» drawn and published, waiting for the owner's review. Next: `A06Balance`.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» drawn and published, waiting for the owner's review. Next: `A06Drawer` «صندوقي».
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -176,6 +176,25 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 | 11 | «توزيع الباقي بالتساوي شهريًا»: fills the rows from the down payment, then edited by hand | [web research §6] (dental payment plans) | none (on the screen) | ~30 | A-06-10 |
 | 12 | After a void, «فتح فاتورة جديدة بنفس البنود» (checked by default) | own (most voids are a wrong line or doctor) | copy of lines on the void call | ~25 | A-06-04, A-06-10 |
 | 13 | The plan view with each installment's state (مقبوضة، متأخر، قادم) and «طباعة الجدول» for the patient | [web research §6] | print template A5 | ~60 | A-06-07, A-06-10 |
+
+### Owner review, «التقسيط والاسترداد والإلغاء» (2026-12-11)
+- Kept as drawn: gaps 21–26 and improvements 11–13. Approved.
+
+### What is drawn: «حساب المريض» (screen 5 of 8)
+- Boards `A06Balance` (desktop 1440 with the state panel) and `A06BalanceTablet` (1024): the patient's chart (A-03 record header) with the balance card in the side column, the open invoices (RecordList) and the movements (DataTable) in the main column.
+- The card: what the patient owes per currency (each with today's equivalents), credit, the installment plan's next or overdue installment, «دفع الكل، الأقدم أولًا», «عربون أو رصيد».
+- States (10): owes in USD and SYP; an overdue installment; credit only; owes and has credit; nothing owed; no invoices ever; doctor (own patients, read only); offline (last sync); loading; error. Light and dark, desktop and tablet.
+
+### Spec gaps, «حساب المريض»
+27. **Deposit with no invoice, from where?** Criterion 18 allows it; drawn as «عربون أو رصيد» on the balance card, opening the payment dialog in deposit mode with no invoice.
+28. **Paying several invoices at once.** The spec pays one invoice at a time; drawn as «دفع الكل، الأقدم أولًا», one receipt allocated oldest first (BIL-32/33 allocation), each invoice in its own currency.
+29. **Who sees the card.** The permission table gives the doctor «own patients»; drawn read-only with no actions; support read-only in a support session.
+
+### Improvements, «حساب المريض»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 14 | «الكل الآن نحو 205.16 دولار»: one approximate total in the base currency at today's rates, marked «للاطلاع» | criterion 14; [RN-09 §1] | none (computed from balances and rates) | ~15 | A-06-10 |
+| 15 | «الحركات»: invoices, receipts, deposits, refunds and voids of the patient in one list, newest first | own; [web research §6] (patient ledger in dental systems) | one list endpoint (paged) | ~80 | A-06-05, A-06-10 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
