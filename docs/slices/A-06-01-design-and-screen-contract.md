@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» drawn and published, waiting for the owner's review. Next: `A06Installments`, refund and void.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» drawn and published, waiting for the owner's review. Next: `A06Balance`.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -150,8 +150,32 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 | 9 | Note buttons per currency and «كاملًا» (the due amount rounded up to the cash unit) | [web research §1] (Dynamics 365 quick cash), [web research §3] (notes in circulation) | note lists per currency in the cash-unit settings · TenderRow | ~40 | A-06-03, A-06-10 |
 | 10 | After saving, the change to hand back shown large («أعطِ المريضة الآن 30 ل.س») with the receipt number | own (cashier error at peak) | none | ~20 | A-06-10 |
 
+### Owner review, «الدفع» (2026-12-11)
+- Kept as drawn: gaps 14–20, improvements 8–10 and TenderRow. «الدفع» approved.
+
 ### Missing components, «الدفع»
 2. **TenderRow** «سطر القبض»: name and receive rate, amount (NumberInput with the currency's step), note buttons and «كاملًا», equivalent in the invoice currency; states empty, filled, blocked (no rate), another rate (accounts: rate and reason), transfer with reference; light and dark, 358 px. Sheet `A06SheetTenderRow`, source `A06TenderRow`. ~180 lines in A-06-09.
+
+### What is drawn: «التقسيط والاسترداد والإلغاء» (screen 4 of 8)
+- Boards `A06Plan` (desktop 1440 with the state panel) and `A06PlanTablet` (1024): three dialogs opened from the invoice drawer's footer and «المزيد».
+- **Installment plan** (criterion 19): a down payment and dated installments in the invoice currency, written by hand (DatePicker and NumberInput per row), a live check that they add up to what is left. States: new plan for a 400 USD implant; the rows short of the total; a plan with an overdue installment («متأخر 9 أيام», no penalty); editing after a payment (paid rows locked).
+- **Refund** (criterion 20): reason, cash now or patient credit, one line per original tender currency with what was received and given back. States: full refund (10 USD and 770 SYP); one line refunded (730 SYP); kept as credit; not enough USD in the drawer; reception without `billing.refund`.
+- **Void** (criterion 13): reason from a short list, an optional note that warns against names and numbers, «فتح فاتورة جديدة بنفس البنود». States: issued and unpaid; with payments (refund or keep as credit first); offline (refused); reception without `billing.void`.
+
+### Spec gaps, «التقسيط والاسترداد والإلغاء»
+21. **A plan must add up.** Criterion 19 does not say; drawn as: the down payment and installments must equal what is left, or saving is refused with the difference shown. «حفظ وقبض الدفعة الأولى» opens the payment dialog for the down payment. Editing changes only unpaid rows and is audited.
+22. **Refund cap and currencies.** Criterion 20 caps by «what was paid in base terms»; drawn as what the patient actually paid net of change (10 USD and 770 SYP, 15.30 USD), so the clinic's rounding residue is not refunded twice. Lines default to the original currencies and may be changed.
+23. **Refund as credit.** Criterion 20 says nothing about it; drawn as a choice «نقدًا الآن» or «رصيد دائن للمريضة» (criterion 18 credit, base currency).
+24. **Refund the drawer cannot cover.** As criterion 17 for change: a warning, and the dollars offered in SYP at the give rate, rounded.
+25. **Void with payments, one flow.** Criterion 13 and the edge case require refund or credit first; drawn as two buttons that run that step and then the void.
+26. **Void reasons as codes.** The reason is a short list (خدمة خاطئة، مريض خاطئ، طبيب خاطئ، فاتورة مكررة، سبب آخر); the note is optional and warns against personal data, so the audit row (criterion 33) holds no names or amounts.
+
+### Improvements, «التقسيط والاسترداد والإلغاء»
+| # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
+|---|---|---|---|---|---|
+| 11 | «توزيع الباقي بالتساوي شهريًا»: fills the rows from the down payment, then edited by hand | [web research §6] (dental payment plans) | none (on the screen) | ~30 | A-06-10 |
+| 12 | After a void, «فتح فاتورة جديدة بنفس البنود» (checked by default) | own (most voids are a wrong line or doctor) | copy of lines on the void call | ~25 | A-06-04, A-06-10 |
+| 13 | The plan view with each installment's state (مقبوضة، متأخر، قادم) and «طباعة الجدول» for the patient | [web research §6] | print template A5 | ~60 | A-06-07, A-06-10 |
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
