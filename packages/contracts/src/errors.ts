@@ -164,6 +164,7 @@ export const ErrorCode = z
     // offline reception's upload (A-05-09): more commands than one request takes; the client
     // sends them in chunks
     'batch_too_large',
+    'base_locked',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -214,6 +215,11 @@ export const ValidationIssueReason = z
     'move_target',
     // a screen's `memberIds` or `roomIds` missing for its `showBy`, or given for the other (A-05-06)
     'show_by',
+    'last_currency',
+    'override_max_bound',
+    'max_categories',
+    'cash_unit',
+    'percent',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -343,6 +349,8 @@ export const ErrorBody = z
     call: QueueCall.optional(),
     /** Wrong codes the screen may still take: only with `code_invalid` (A-05-06, G19). */
     attemptsLeft: z.int().min(0).optional(),
+    /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
+    firstPostingAt: z.iso.datetime().optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -473,6 +481,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_synced: 'This ticket has not reached the clinic yet',
   cursor_too_old: 'These changes are no longer kept; take a fresh snapshot',
   batch_too_large: 'Too many commands in one request; send them in chunks',
+  base_locked: 'The base currency is locked since the clinic’s first financial posting',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

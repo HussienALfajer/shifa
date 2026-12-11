@@ -19,6 +19,8 @@ import '../models/appointment_type_list.dart';
 import '../models/appointment_type_preview.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
+import '../models/billing_context.dart';
+import '../models/billing_settings.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
@@ -28,6 +30,7 @@ import '../models/calendar_month.dart';
 import '../models/calendar_week.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
+import '../models/change_billing_base_request.dart';
 import '../models/change_password_request.dart';
 import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
@@ -192,6 +195,7 @@ import '../models/type_preview.dart';
 import '../models/type_preview_request.dart';
 import '../models/update_announcement_request.dart';
 import '../models/update_appointment_type_request.dart';
+import '../models/update_billing_settings_request.dart';
 import '../models/update_branch_request.dart';
 import '../models/update_clinic_request.dart';
 import '../models/update_clinic_settings_request.dart';
@@ -343,6 +347,28 @@ abstract class CoreClient {
   @POST('/auth/support/session')
   Future<SessionView> authSupportSession({
     @Body() required SupportHandoffRequest body,
+  });
+
+  /// What a billing screen of the branch needs: currencies, units, limits, own session
+  @GET('/billing/context')
+  Future<BillingContext> billingContext({
+    @Query('branchId') required String branchId,
+  });
+
+  /// The clinic’s billing settings: currencies per branch, units, base, limits, categories
+  @GET('/billing/settings')
+  Future<BillingSettings> billingSettings();
+
+  /// Save billing settings (what is absent is kept)
+  @PUT('/billing/settings')
+  Future<BillingSettings> billingSettingsUpdate({
+    @Body() required UpdateBillingSettingsRequest body,
+  });
+
+  /// Change the base currency before the first financial posting, with a reason
+  @POST('/billing/settings/base')
+  Future<BillingSettings> billingBaseChange({
+    @Body() required ChangeBillingBaseRequest body,
   });
 
   /// The clinic’s active and archived branches

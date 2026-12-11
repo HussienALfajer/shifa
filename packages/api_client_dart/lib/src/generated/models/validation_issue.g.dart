@@ -53,4 +53,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.tooShort: 'too_short',
   ValidationIssueReason.moveTarget: 'move_target',
   ValidationIssueReason.showBy: 'show_by',
+  ValidationIssueReason.lastCurrency: 'last_currency',
+  ValidationIssueReason.overrideMaxBound: 'override_max_bound',
+  ValidationIssueReason.maxCategories: 'max_categories',
+  ValidationIssueReason.cashUnit: 'cash_unit',
+  ValidationIssueReason.percent: 'percent',
 };

@@ -9,6 +9,7 @@
 
 import type { Role } from '../../src/access/roles.ts';
 import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
+import { BILLING_ROWS, BILLING_SAMPLES } from './route-matrix.billing.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
   A02_CONSOLE_SAMPLES,
@@ -259,6 +260,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   ...A04_SCHEDULING_SAMPLES,
   ...A04_SCHEDULE_SAMPLES,
   ...A04_BOOKING_SAMPLES,
+  ...BILLING_SAMPLES,
   'PUT /platform/flags/:key': () => ({
     url: '/platform/flags/test.flag_on',
     body: { mode: 'on', reason: 'سبب تجريبي للمصفوفة' },
@@ -471,6 +473,7 @@ export const EXPECTED_MATRIX: Matrix = {
   'POST /branches/:id/restore': ownerOnly,
   // A-03 charts and A-04 scheduling (route-matrix.rows.ts)
   ...CLINIC_ROWS,
+  ...BILLING_ROWS,
   // invitations (A-01-04): the token is the credential to view; answering needs a session
   'POST /invitations/view': everyone,
   'POST /invitations/accept': signedIn,

@@ -1286,6 +1286,381 @@
         ],
         "type": "object"
       },
+      "BillingBase": {
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "firstPostingAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "currency",
+          "locked",
+          "firstPostingAt"
+        ],
+        "type": "object"
+      },
+      "BillingBranchCurrencies": {
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "lockedOn": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "branchId",
+          "enabled",
+          "lockedOn"
+        ],
+        "type": "object"
+      },
+      "BillingBranchCurrenciesInput": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "maxItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "branchId",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "BillingCashUnit": {
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "unit",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "BillingCashUnitInput": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "BillingContext": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "cashUnits": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCashUnit"
+            },
+            "type": "array"
+          },
+          "closeThresholdUnits": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "confirmChangePct": {
+            "type": "string"
+          },
+          "discountLimitPct": {
+            "type": "string"
+          },
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "overrideMaxPct": {
+            "type": "string"
+          },
+          "receiptWidth": {
+            "$ref": "#/components/schemas/QueueTicketWidth"
+          },
+          "rounding": {
+            "$ref": "#/components/schemas/BillingRounding"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingOwnSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staleHours": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "sypDisplay": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "timeZone",
+          "enabled",
+          "base",
+          "cashUnits",
+          "rounding",
+          "sypDisplay",
+          "staleHours",
+          "confirmChangePct",
+          "overrideMaxPct",
+          "discountLimitPct",
+          "closeThresholdUnits",
+          "receiptWidth",
+          "session"
+        ],
+        "type": "object"
+      },
+      "BillingCurrency": {
+        "enum": [
+          "SYP",
+          "TRY",
+          "USD"
+        ],
+        "type": "string"
+      },
+      "BillingExpenseCategory": {
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "useCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "archived",
+          "useCount"
+        ],
+        "type": "object"
+      },
+      "BillingExpenseCategoryInput": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "archived"
+        ],
+        "type": "object"
+      },
+      "BillingOwnSession": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BillingOwnSessionState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "BillingOwnSessionState": {
+        "enum": [
+          "open",
+          "awaiting_approval"
+        ],
+        "type": "string"
+      },
+      "BillingRounding": {
+        "enum": [
+          "nearest_patient_favour"
+        ],
+        "type": "string"
+      },
+      "BillingSettings": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/BillingBase"
+          },
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BillingBranchCurrencies"
+            },
+            "type": "array"
+          },
+          "cashUnits": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCashUnit"
+            },
+            "type": "array"
+          },
+          "closeThresholdUnits": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "confirmChangePct": {
+            "type": "string"
+          },
+          "discountLimitPct": {
+            "type": "string"
+          },
+          "expenseCategories": {
+            "items": {
+              "$ref": "#/components/schemas/BillingExpenseCategory"
+            },
+            "type": "array"
+          },
+          "overrideMaxPct": {
+            "type": "string"
+          },
+          "rounding": {
+            "$ref": "#/components/schemas/BillingRounding"
+          },
+          "staleHours": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "sypDisplay": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branches",
+          "cashUnits",
+          "rounding",
+          "base",
+          "sypDisplay",
+          "staleHours",
+          "confirmChangePct",
+          "overrideMaxPct",
+          "discountLimitPct",
+          "closeThresholdUnits",
+          "expenseCategories",
+          "updatedAt",
+          "updatedByName",
+          "version"
+        ],
+        "type": "object"
+      },
       "BookingColour": {
         "enum": [
           "teal",
@@ -2205,6 +2580,30 @@
           "entitlements",
           "limits",
           "flags"
+        ],
+        "type": "object"
+      },
+      "ChangeBillingBaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "expectVersion",
+          "reason"
         ],
         "type": "object"
       },
@@ -3905,6 +4304,11 @@
             },
             "type": "array"
           },
+          "firstPostingAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
           "limitReached": {
             "$ref": "#/components/schemas/LimitReached"
           },
@@ -4062,7 +4466,8 @@
           "expired",
           "not_synced",
           "cursor_too_old",
-          "batch_too_large"
+          "batch_too_large",
+          "base_locked"
         ],
         "type": "string"
       },
@@ -8608,6 +9013,10 @@
           "expectedUpdatedAt"
         ],
         "type": "object"
+      },
+      "PercentText": {
+        "pattern": "^(0|[1-9]\\d{0,2})(\\.\\d{1,2})?$",
+        "type": "string"
       },
       "PermissionDefault": {
         "properties": {
@@ -13474,6 +13883,63 @@
         ],
         "type": "object"
       },
+      "UpdateBillingSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BillingBranchCurrenciesInput"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "cashUnits": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCashUnitInput"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "closeThresholdUnits": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "confirmChangePct": {
+            "$ref": "#/components/schemas/PercentText"
+          },
+          "discountLimitPct": {
+            "$ref": "#/components/schemas/PercentText"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expenseCategories": {
+            "items": {
+              "$ref": "#/components/schemas/BillingExpenseCategoryInput"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "overrideMaxPct": {
+            "$ref": "#/components/schemas/PercentText"
+          },
+          "staleHours": {
+            "maximum": 24,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sypDisplay": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "UpdateBranchRequest": {
         "properties": {
           "address": {
@@ -14193,7 +14659,12 @@
           "room_not_of_type",
           "too_short",
           "move_target",
-          "show_by"
+          "show_by",
+          "last_currency",
+          "override_max_bound",
+          "max_categories",
+          "cash_unit",
+          "percent"
         ],
         "type": "string"
       },
@@ -15848,6 +16319,262 @@
         },
         "summary": "Exchange a support hand-off for a support session; sets the support cookie",
         "x-public": true
+      }
+    },
+    "/billing/context": {
+      "get": {
+        "operationId": "billingContext",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingContext"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "What a billing screen of the branch needs: currencies, units, limits, own session",
+        "x-permission": "billing.view"
+      }
+    },
+    "/billing/settings": {
+      "get": {
+        "operationId": "billingSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The clinic’s billing settings: currencies per branch, units, base, limits, categories",
+        "x-permission": "billing.setup.manage"
+      },
+      "put": {
+        "operationId": "billingSettingsUpdate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBillingSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save billing settings (what is absent is kept)",
+        "x-permission": "billing.setup.manage"
+      }
+    },
+    "/billing/settings/base": {
+      "post": {
+        "operationId": "billingBaseChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBillingBaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Change the base currency before the first financial posting, with a reason",
+        "x-permission": "billing.setup.manage"
       }
     },
     "/branches": {

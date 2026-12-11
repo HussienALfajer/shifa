@@ -109,6 +109,15 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
+  // A-06-02: the billing setup row, currency switches, expense categories and base changes
+  // (audited per save)
+  billing: [
+    'billingSetup',
+    'currencySetting',
+    'expenseCategory',
+    'billingBaseChange',
+    'auditEvent',
+  ],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -193,6 +202,11 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     room: 'read: a screen’s rooms are named in «الشاشات», its calls and its columns (A-05-06)',
     tenant: 'read: the waiting-room screen shows the clinic’s name (A-05 criterion 17; A-05-06)',
     branch: 'read: the waiting-room screen shows its branch’s name (A-05 criterion 17; A-05-06)',
+  },
+  billing: {
+    branch:
+      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1)',
+    membership: 'read: the settings name who saved last (contract row Read, `updatedByName`)',
   },
   places: {
     branch:

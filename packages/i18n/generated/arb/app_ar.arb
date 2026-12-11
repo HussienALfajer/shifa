@@ -6008,6 +6008,34 @@
       }
     }
   },
+  "commonPermBillingCashSession": "فتح صندوق خاص به",
+  "@commonPermBillingCashSession": {
+    "description": "common.permBillingCashSession"
+  },
+  "commonPermBillingCharge": "الفواتير وقبض المدفوعات",
+  "@commonPermBillingCharge": {
+    "description": "common.permBillingCharge"
+  },
+  "commonPermBillingDiscountAboveLimit": "خصم فوق الحد",
+  "@commonPermBillingDiscountAboveLimit": {
+    "description": "common.permBillingDiscountAboveLimit"
+  },
+  "commonPermBillingRatesManage": "إدخال أسعار الصرف",
+  "@commonPermBillingRatesManage": {
+    "description": "common.permBillingRatesManage"
+  },
+  "commonPermBillingRatesOverride": "سعر صرف مختلف لدفعة واحدة",
+  "@commonPermBillingRatesOverride": {
+    "description": "common.permBillingRatesOverride"
+  },
+  "commonPermBillingRefund": "استرداد مبلغ",
+  "@commonPermBillingRefund": {
+    "description": "common.permBillingRefund"
+  },
+  "commonPermBillingVoid": "إلغاء فاتورة صادرة",
+  "@commonPermBillingVoid": {
+    "description": "common.permBillingVoid"
+  },
   "commonPermClinicalNotesView": "رؤية الملاحظات السريرية",
   "@commonPermClinicalNotesView": {
     "description": "common.permClinicalNotesView"
@@ -8093,6 +8121,10 @@
   "errorsBadRequest": "تعذّر تنفيذ الطلب. تحقّق من البيانات وحاول مرة أخرى.",
   "@errorsBadRequest": {
     "description": "errors.bad_request"
+  },
+  "errorsBaseLocked": "لا يمكن تغيير العملة الأساسية بعد أول عملية مالية في العيادة.",
+  "@errorsBaseLocked": {
+    "description": "errors.base_locked"
   },
   "errorsBatchTooLarge": "دفعة كبيرة جدًا؛ تُرسَل الأوامر على دفعات.",
   "@errorsBatchTooLarge": {

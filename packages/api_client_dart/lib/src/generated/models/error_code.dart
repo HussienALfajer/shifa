@@ -244,7 +244,9 @@ enum ErrorCode {
   @JsonValue('cursor_too_old')
   cursorTooOld('cursor_too_old'),
   @JsonValue('batch_too_large')
-  batchTooLarge('batch_too_large');
+  batchTooLarge('batch_too_large'),
+  @JsonValue('base_locked')
+  baseLocked('base_locked');
 
   const ErrorCode(this.json);
 

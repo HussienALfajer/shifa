@@ -58,6 +58,24 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'queue.call', sensitive: false },
   { key: 'queue.setup.manage', sensitive: false },
   { key: 'queue.offline', sensitive: false },
+  // A-06-02 (spec A-06 Permissions; PLT-46): billing. `billing.view` every role but the assistant
+  // (a doctor their own patients only, decided in the handlers; a support session reads);
+  // `billing.charge` (invoices and payments) and `billing.cash.session` (one's own drawer) are
+  // sensitive: the receptionist and accountant hold both, the doctor `billing.charge` (switchable)
+  // and not the drawer (a toggle, off). Rates, the rate override, a discount above the limit,
+  // refunds and voids are sensitive: the owner and the accountant by default, the receptionist
+  // only when switched on. Approving close differences: the owner and the accountant. Billing
+  // settings, prices and commission rules: the owner.
+  { key: 'billing.view', sensitive: false },
+  { key: 'billing.charge', sensitive: true },
+  { key: 'billing.cash.session', sensitive: true },
+  { key: 'billing.rates.manage', sensitive: true },
+  { key: 'billing.rates.override', sensitive: true },
+  { key: 'billing.discount.above_limit', sensitive: true },
+  { key: 'billing.refund', sensitive: true },
+  { key: 'billing.void', sensitive: true },
+  { key: 'billing.cash.approve', sensitive: false },
+  { key: 'billing.setup.manage', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

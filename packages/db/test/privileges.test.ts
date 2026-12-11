@@ -102,6 +102,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     // flags found at sync (append-only)
     offline_command: ['SELECT', 'INSERT', 'DELETE'],
     patient_duplicate_flag: ['SELECT', 'INSERT'],
+    // A-06-02: billing setup and currency switches updated in place, categories archived (never
+    // deleted), base changes append-only
+    billing_setup: ['SELECT', 'INSERT', 'UPDATE'],
+    currency_setting: ['SELECT', 'INSERT', 'UPDATE'],
+    expense_category: ['SELECT', 'INSERT', 'UPDATE'],
+    billing_base_change: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

@@ -3,6 +3,7 @@
 export { branchValues, writeBranchValue } from './branch-values.ts';
 export {
   assertSettingKeysKnown,
+  BILLING_KEYS,
   IDLE_MINUTES_KEY,
   InvalidSettingError,
   MY_PATIENTS_ONLY_KEY,
@@ -15,6 +16,7 @@ export {
   type SettingDefinition,
   type SettingScope,
 } from './catalogue.ts';
+export { clinicValues, writeClinicValue } from './clinic-values.ts';
 export { idleMinutesInClinic, idleMinutesOfOwnClinics, idleSettingInClinic } from './idle.ts';
 export { myPatientsOnlyInClinic } from './my-patients.ts';
 export {
