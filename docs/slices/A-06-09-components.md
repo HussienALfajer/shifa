@@ -75,10 +75,9 @@ Built and verified; PR open. Left after the merge: the design-system sync (the o
 5. **Tests were written beside the code, not before it** (this session built without the red phase); every state of each sheet has a test, and they are not in `.claude/state/locked-tests.txt`.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
-
-## Notes for the next session
-<only what is needed to resume>
+- Component tests (Chromium, both directions): `pnpm --filter @shifa/ui exec vitest run --project browser src/rate-card src/tender-row src/receipt`: 65 passed; with the story tests (axe, eight combinations each) 102 passed.
+- `pnpm --filter @shifa/ui test` (node): 361 passed (bundle, public API, stories docs, icon drift).
+- `pnpm verify` (cloud session, Docker available, 2026-12-11): all green (format, lint, scripts-test, drift, typecheck+lint+test, e2e).
+- Screenshots: `pnpm ui:screenshots --update` in the pinned image, 490 passed; 37 new baselines (`components-{ratecard,tenderrow,receipt}--*.png`), each looked at against `A06SheetRateCard`, `A06SheetTenderRow` and `A06SheetReceipt`: same structure, tokens and states, RTL and LTR, light and dark, both densities; differences 1–6 above. `--update` also rewrote existing baselines with no visible change; they were restored.
+- Screenshots looked at led to two fixes: TenderRow's fields drop the − and + steppers (amounts are typed, NumberInput's rule), and the receipt's number moved to its own `number` prop, set left to right (it read «000185-2026» inside the Arabic title).
+- Reviewer (2026-12-11): B1 baselines and B2 slice evidence done; B3 the override reason codes now the contract's `market_moved`, `agreed`, `other`. N1 `receiptPrintCss` needs the height for a roll (`80mm 0mm` printed on Letter), N2 a blocked currency with `override` stays open, N3 `reasonError`, N5 no converter without a rate, N6 compact and transfer tests, N8 the minor-units note: fixed. N4 (per-currency state, the clinic's rate beside «سعر الفرع») and N7 (tests not written first) to `docs/backlog.md`.
