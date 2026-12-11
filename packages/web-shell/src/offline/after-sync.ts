@@ -47,6 +47,12 @@ export type ReviewRow =
   | (Base & { kind: 'duplicate'; duplicateOf: string[] })
   | (Base & { kind: 'notice'; code: NonNullable<Result['notice']>['code'] });
 
+/**
+ * Said when rows are marked or results land outside the provider (the sign-out warning's send),
+ * so the page and the banner read them again.
+ */
+export const REVIEWED = 'shifa-offline-reviewed';
+
 const ARRIVALS: ReadonlySet<OfflineCommand['type']> = new Set(['arrive', 'undo_no_show']);
 
 /** The server's appointment a command acted on or made. */

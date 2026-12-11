@@ -318,5 +318,9 @@
   "signOutSend": "إرسال ثم الخروج",
   "signOutStay": "البقاء",
   "signOutDiscard": "الخروج وحذفها",
-  "signOutSendFailed": "لم تُرسل كلها. ابقَ حتى يعود الاتصال، أو اخرج وتُحذف."
+  "signOutSendFailed": "لم تُرسل كلها. ابقَ حتى يعود الاتصال، أو اخرج وتُحذف.",
+  "signOutUnreviewedTitle": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجةً} other {{count} نتيجة}} لم تُراجع بعد",
+  "signOutUnreviewedBody": "نتائج المزامنة في «بعد المزامنة» تُحذف من هذا الجهاز إن خرجت الآن، ومنها ما قد يحتاج إجراءً لمريض ينتظر.",
+  "signOutUnreviewedCount": "{count, plural, zero {ولا نتائج للمراجعة.} one {وفي «بعد المزامنة» نتيجة واحدة لم تُراجع.} two {وفي «بعد المزامنة» نتيجتان لم تُراجعا.} few {وفي «بعد المزامنة» {count} نتائج لم تُراجع.} many {وفي «بعد المزامنة» {count} نتيجةً لم تُراجع.} other {وفي «بعد المزامنة» {count} نتيجة لم تُراجع.}}",
+  "signOutReview": "عرض النتائج"
 }
