@@ -14,10 +14,15 @@ Reception takes a deposit with or without an invoice, applies credit later, sets
 5. Flutter — none.
 6. End-to-end — none.
 
-Contract rows and components are added in a "From A-06-01" section at A-06-01 checkpoint 3, when this plan is re-estimated.
+The "From A-06-01" section below lists the contract rows, criteria and components.
 
 Tests written first: API tests of deposit, credit applied, installments and «متأخر», refund cap and permission, void with payments, commission rule effective dates; isolation cases; audit rows.
-Estimated hand-written lines: ~3,500 (budget ~4,000; re-estimated at A-06-01 checkpoint 3).
+Estimated hand-written lines: ~4,100 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+
+## From A-06-01 (checkpoint 3, 2026-12-11)
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): deposits with and without an invoice, credit; installment plans (`PUT /billing/invoices/:id/plan`, `plan_sum_mismatch`, `paid_installment_locked`, the schedule print); refunds (`POST /billing/refunds/preview` and `/refunds`, the cap net of change, to cash or credit); void with payments (refund or credit, then A-06-04b's void); «حساب المريض» (`GET /billing/patients/:id/balance`, `…/movements`); «عمولة الأطباء» (`GET/POST /billing/commission-rules`, `collectedSinceJoinMinor`, `before_month_start`).
+- Spec criteria added: 43 (gap 21), 44 (gaps 22–25), 45 (gaps 27–29), 53 (gaps 59–62; the lab cost per line comes from A-06-04b); improvements 13, 14, 15.
+- Components: none.
 
 ## Stopped at
 Planned 2026-12-11; waits for A-06-01.

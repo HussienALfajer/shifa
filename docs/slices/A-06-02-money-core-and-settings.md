@@ -14,10 +14,16 @@ The owner sets which currencies each branch takes, each cash unit, the base curr
 5. Flutter — none.
 6. End-to-end — none.
 
-Contract rows and components are added in a "From A-06-01" section at A-06-01 checkpoint 3, when this plan is re-estimated.
+The "From A-06-01" section below lists the contract rows, criteria and components.
 
 Tests written first: unit and property tests of `@shifa/money` (conversion, cross rates, rounding ties, the domain golden example of 1,000,000 SYP paid with 50 USD and 200 TRY, lines + rounding = amount applied); API tests of toggles, units, base lock, SYP display flag; route matrix rows; isolation cases; audit rows.
-Estimated hand-written lines: ~3,600 (budget ~4,000; re-estimated at A-06-01 checkpoint 3).
+Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+
+## From A-06-01 (checkpoint 3, 2026-12-11)
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): «إعدادات الفوترة» (every row: `GET/PUT /billing/settings`, `POST /billing/settings/base`, expense categories), `GET /billing/context` (used by «الدفع» and «أسعار الصرف»'s guards card), «صندوقي»'s doctor-without-key row; the ten `billing.*` keys in `GET /auth/session` and A-01b's sensitive toggles (analysis 2, items 2 and 4).
+- Spec criteria added: 52 (gaps 53–58); improvement 4 (stale hours default 8, criterion 7); improvement 9's note lists per currency in the cash-unit settings.
+- `@shifa/money` used by both the server and the payment dialog (analysis 4; the server authoritative) is the recommendation awaiting the owner's confirmation; record the answer in this file before the slice starts.
+- Components: none.
 
 ## Stopped at
 Planned 2026-12-11; waits for A-06-01.

@@ -1,7 +1,7 @@
 # A-06-10 UI code 1: rates and the owner's billing setup
 
 Status: Planned · Tier: T1 · Branch: `feat/A-06-10-ui-rates-and-setup`
-Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–10, 29, 32 on screen · Requirements: BIL-02 to BIL-10, BIL-31, BIL-32
+Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–8, 10, 29, 32, 34, 50–53 on screen · Requirements: BIL-02 to BIL-09, BIL-31, BIL-32
 
 ## Goal
 The owner and accountant use «أسعار اليوم», «أسعار الصرف», «إعدادات الفوترة», «الأسعار والخدمات» and «عمولة الأطباء» against the real API.
@@ -14,10 +14,16 @@ The owner and accountant use «أسعار اليوم», «أسعار الصرف�
 5. Flutter — none.
 6. End-to-end — journeys: enter and split a rate (×100 refused), set currencies and units, price a service per branch.
 
-Contract rows and components are added in a "From A-06-01" section at A-06-01 checkpoint 3, when this plan is re-estimated.
+The "From A-06-01" section below lists the contract rows, criteria and components.
 
 Tests written first: page tests per state; screenshots against the real backend compared with the drawings; journeys.
-Estimated hand-written lines: ~3,500 (budget ~4,000; re-estimated at A-06-01 checkpoint 3).
+Estimated hand-written lines: ~4,000 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+
+## From A-06-01 (checkpoint 3, 2026-12-11)
+- Drawings: `A06Rates` (the strip on A-05's board and the card on «الحسابات»), `A06RateAdmin`, `A06Settings`, `A06PriceList`, `A06Commission` (each with `…Tablet`); the «الحسابات» home and its nav item.
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): every row of those screens; the worked commission example and the cross rate and quick conversion on the client.
+- Spec criteria on screen: 1–8, 10, 29, 32, 34, 50–53; improvements 1, 2, 3 (toast), 19, 20.
+- Components: RateCard and Icon (A-06-09).
 
 ## Stopped at
 Planned 2026-12-11; waits for A-06-01.
