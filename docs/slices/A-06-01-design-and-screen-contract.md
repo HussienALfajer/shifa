@@ -1,6 +1,6 @@
 # A-06-01 Design slice: every A-06 screen and the screen-to-API contract
 
-Status: Planned · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-06-01-design-and-screen-contract`
+Status: In review · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-06-01-design-and-screen-contract`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), section "Screens" (all of it), criteria 1–33 as seen on screen · Requirements: BIL-01 to BIL-33, BIL-35, BIL-36 (daily close), SCH-05, SCH-31, PLT-03 · Decisions: ADR-0018, ADR-0031, ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-08, OD-09, OD-29, OD-80, OD-170, OD-186 to OD-190
 
 First slice of A-06 (ADR-0047, ADR-0053): nothing of A-06 is built before its drawings, contract and kept improvements are approved. No product code.
@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» approved (2026-12-11); screen 4 «إعدادات الفوترة» approved (2026-12-11); screen 5 «عمولة الأطباء» approved (2026-12-11): checkpoint 2 complete. Next: the screen-to-API contract.
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» approved (2026-12-11); screen 4 «إعدادات الفوترة» approved (2026-12-11); screen 5 «عمولة الأطباء» approved (2026-12-11): checkpoint 2 complete. Contract written (`docs/specs/billing/A-06-screen-contract.md`), spec amended (criteria 7, 9, 27 changed; 34–53 added; BIL-10 deferred in the domain doc), checkpoint 3 re-plan approved by the owner (2026-12-11): fifteen slices (A-06-04 → 04a and 04b, A-06-11 → 11a and 11b). Next: the PR.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -125,9 +125,9 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «الفاتورة»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 5 | Equivalents under every total («يعادل الآن 15.33 دولار · 640.67 ل.ت · بأسعار الساعة 09:05») and the time of the rates used | criterion 14; [RN-09 §1] | none (computed on the screen from the rates already loaded) | ~20 | A-06-11 |
-| 6 | The doctor's four most frequent services as one-tap chips under «أضف خدمة» | own; [RN-09 §6] (reception speed at peak) | one query (last 30 days, per doctor) · chips in the drawer | ~60 | A-06-04, A-06-11 |
-| 7 | «تغيّرت على جهاز آخر»: a draft edited or issued on another device is not overwritten; the drawer offers the current version | own (two reception desks per branch) | a version column and a 409 on save · one state | ~40 | A-06-04, A-06-11 |
+| 5 | Equivalents under every total («يعادل الآن 15.33 دولار · 640.67 ل.ت · بأسعار الساعة 09:05») and the time of the rates used | criterion 14; [RN-09 §1] | none (computed on the screen from the rates already loaded) | ~20 | A-06-11a |
+| 6 | The doctor's four most frequent services as one-tap chips under «أضف خدمة» | own; [RN-09 §6] (reception speed at peak) | one query (last 30 days, per doctor) · chips in the drawer | ~60 | A-06-04a, A-06-11a |
+| 7 | «تغيّرت على جهاز آخر»: a draft edited or issued on another device is not overwritten; the drawer offers the current version | own (two reception desks per branch) | a version column and a 409 on save · one state | ~40 | A-06-04b, A-06-11a |
 
 ### What is drawn: «الدفع» (screen 3 of 8)
 - Boards `A06Pay` (desktop 1440 with the state panel) and `A06PayTablet` (1024); proposed component `A06TenderRow` with sheet `A06SheetTenderRow`. A wide dialog over «الدور اليوم», opened from «إصدار ودفع» or «دفع» on the invoice. Worked example: invoice 2,226.25 SYP; USD received at 145.25 and given at 144.50; TRY 41.80 per USD; cash units SYP 10, USD 1, TRY 5.
@@ -146,9 +146,9 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «الدفع»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 8 | What remains shown live in all three currencies, not only after an under-payment | criterion 16; [web research §1] (no mainstream POS shows it, a design opportunity) | none (computed on the screen) | ~30 | A-06-11 |
-| 9 | Note buttons per currency and «كاملًا» (the due amount rounded up to the cash unit) | [web research §1] (Dynamics 365 quick cash), [web research §3] (notes in circulation) | note lists per currency in the cash-unit settings · TenderRow | ~40 | A-06-02, A-06-11 |
-| 10 | After saving, the change to hand back shown large («أعطِ المريضة الآن 30 ل.س») with the receipt number | own (cashier error at peak) | none | ~20 | A-06-11 |
+| 8 | What remains shown live in all three currencies, not only after an under-payment | criterion 16; [web research §1] (no mainstream POS shows it, a design opportunity) | none (computed on the screen) | ~30 | A-06-11a |
+| 9 | Note buttons per currency and «كاملًا» (the due amount rounded up to the cash unit) | [web research §1] (Dynamics 365 quick cash), [web research §3] (notes in circulation) | note lists per currency in the cash-unit settings · TenderRow | ~40 | A-06-02, A-06-11a |
+| 10 | After saving, the change to hand back shown large («أعطِ المريضة الآن 30 ل.س») with the receipt number | own (cashier error at peak) | none | ~20 | A-06-11a |
 
 ### Owner review, «الدفع» (2026-12-11)
 - Kept as drawn: gaps 14–20, improvements 8–10 and TenderRow. «الدفع» approved.
@@ -173,9 +173,9 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «التقسيط والاسترداد والإلغاء»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 11 | «توزيع الباقي بالتساوي شهريًا»: fills the rows from the down payment, then edited by hand | [web research §6] (dental payment plans) | none (on the screen) | ~30 | A-06-11 |
-| 12 | After a void, «فتح فاتورة جديدة بنفس البنود» (checked by default) | own (most voids are a wrong line or doctor) | copy of lines on the void call | ~25 | A-06-04, A-06-11 |
-| 13 | The plan view with each installment's state (مقبوضة، متأخر، قادم) and «طباعة الجدول» for the patient | [web research §6] | print template A5 | ~60 | A-06-07, A-06-11 |
+| 11 | «توزيع الباقي بالتساوي شهريًا»: fills the rows from the down payment, then edited by hand | [web research §6] (dental payment plans) | none (on the screen) | ~30 | A-06-11b |
+| 12 | After a void, «فتح فاتورة جديدة بنفس البنود» (checked by default) | own (most voids are a wrong line or doctor) | copy of lines on the void call | ~25 | A-06-04b, A-06-11b |
+| 13 | The plan view with each installment's state (مقبوضة، متأخر، قادم) and «طباعة الجدول» for the patient | [web research §6] | print template A5 | ~60 | A-06-07, A-06-11b |
 
 ### Owner review, «التقسيط والاسترداد والإلغاء» (2026-12-11)
 - Kept as drawn: gaps 21–26 and improvements 11–13. Approved.
@@ -193,8 +193,8 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «حساب المريض»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 14 | «الكل الآن نحو 205.16 دولار»: one approximate total in the base currency at today's rates, marked «للاطلاع» | criterion 14; [RN-09 §1] | none (computed from balances and rates) | ~15 | A-06-11 |
-| 15 | «الحركات»: invoices, receipts, deposits, refunds and voids of the patient in one list, newest first | own; [web research §6] (patient ledger in dental systems) | one list endpoint (paged) | ~80 | A-06-07, A-06-11 |
+| 14 | «الكل الآن نحو 205.16 دولار»: one approximate total in the base currency at today's rates, marked «للاطلاع» | criterion 14; [RN-09 §1] | none (computed from balances and rates) | ~15 | A-06-11b |
+| 15 | «الحركات»: invoices, receipts, deposits, refunds and voids of the patient in one list, newest first | own; [web research §6] (patient ledger in dental systems) | one list endpoint (paged) | ~80 | A-06-07, A-06-11b |
 
 ### Owner review, «حساب المريض» (2026-12-11)
 - Kept as drawn: gaps 27–29 and improvements 14–15. Approved.
@@ -300,7 +300,7 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Improvements, «الأسعار والخدمات»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
 |---|---|---|---|---|---|
-| 20 | A service's price changes listed under its form (date, who, from and to) | the append-only rate history (criterion 5), applied to prices | a price-history read on the service | ~40 | A-06-04, A-06-10 |
+| 20 | A service's price changes listed under its form (date, who, from and to) | the append-only rate history (criterion 5), applied to prices | a price-history read on the service | ~40 | A-06-04a, A-06-10 |
 
 ### Owner review, «الأسعار والخدمات» (2026-12-11)
 - Kept as drawn: gaps 47–52, improvement 20. Approved.
@@ -328,15 +328,23 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 ### Spec gaps, «عمولة الأطباء»
 59. **A doctor with no rule.** Criterion 29 gives no preset value; drawn: collections on their services are counted from the day they joined and their share is zero until a rule exists; the list and a callout flag it.
 60. **How far back a rule may start.** Drawn: from the first day of the current month or later (an earlier month may already be in a statement, A-12); a new doctor's first rule may start on the day they joined.
-61. **Where the lab cost comes from.** Criterion 29 names the deduction but not the source; drawn as a cost per invoice line (proposed: entered with the line by reception or the accountant, A-06-04 and A-06-07), deducted from collections before the percentage.
+61. **Where the lab cost comes from.** Criterion 29 names the deduction but not the source; drawn as a cost per invoice line (proposed: entered with the line by reception or the accountant, A-06-04b and A-06-07), deducted from collections before the percentage.
 62. **What «collections» means.** Drawn: money actually received on the doctor's services after refunds, through criterion 30's allocation, never invoiced amounts.
 
 ### Owner review, «عمولة الأطباء» (2026-12-11)
 - Kept as drawn: gaps 59–62, including the lab cost per invoice line (gap 61). Approved. Checkpoint 2 complete: all five owner and accountant screens approved.
 
+## Checkpoint 3 (re-plan, approved 2026-12-11)
+- Every API and UI slice file gained a "From A-06-01" section (contract rows, criteria, components) and a new estimate. A-06-03 drops the reference rate (criterion 9 removed).
+- Two slices went over the ~4,000-line budget with the contract and kept improvements: A-06-04 (~5,000) and A-06-11 (~5,100). The owner chose to split both (2026-12-11): A-06-04a price list (~1,900) and A-06-04b invoices (~3,100); A-06-11a invoice and payment UI (~3,300) and A-06-11b installments, refunds and balance UI (~1,800). Fifteen slices, ~47,800 lines (roadmap).
+- Components cut from the candidate list: money amount with equivalents, blind count grid and cash movement row were drawn with existing components, so A-06-09 builds RateCard, TenderRow, Receipt and two icons (~1,300).
+- Analysis 4 (the money core on the client): the contract records the recommendation, one `@shifa/money` package used by the server and the payment dialog with the server authoritative, for the owner to confirm (asked in the report closing this slice).
+- Not drawn, added in the contract with a drawn row's shape: the offline conflict `invoice_voided_online` (a payment kept as credit); told to the owner.
+- A slip found while writing the contract: «إعدادات الفوترة» and «أسعار الصرف» showed stale hours 24 after improvement 4 (8 hours) was approved; both boards corrected and republished (2026-12-11), owner told.
+
 ## Evidence
-- `verify` (full): docs only, CI runs `verify docs`
-- Screenshots / recordings: the Play boards (links added at each checkpoint)
+- `verify` (full): docs only, CI runs `verify docs`; the local `pnpm verify` summary is in the PR
+- Screenshots / recordings: the Play boards on "Shifa Screens · Clinic web", page "Proposals" (https://claude.ai/artifact/6ZNnydkGdhKNhnEs7TeCmv); rendering in the browser pane was stopped by the site's bot check, so the owner's review in Play was the render check for every screen
 - Reviewer findings fixed: <list>; deferred to backlog: <list>
 
 ## Notes for the next session

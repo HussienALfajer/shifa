@@ -14,10 +14,16 @@ On an offline reception device a cashier invoices, takes payments and refunds at
 5. Flutter — none.
 6. End-to-end — the S1 offline suite on the real module: offline sale and refund, sync, remaps, a double payment.
 
-Contract rows and components are added in a "From A-06-01" section at A-06-01 checkpoint 3, when this plan is re-estimated.
+The "From A-06-01" section below lists the contract rows, criteria and components.
 
 Tests written first: page tests of offline states; the S1 suite extended; journey of an offline sale.
-Estimated hand-written lines: ~2,800 (budget ~4,000; re-estimated at A-06-01 checkpoint 3).
+Estimated hand-written lines: ~2,900 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+
+## From A-06-01 (checkpoint 3, 2026-12-11)
+- Drawings: `A06Sync` (and `A06SyncTablet`) on A-05's page, and the offline states of `A06Rates`, `A06Invoice`, `A06Pay`, `A06Balance`, `A06Drawer` and the offline receipt on `A06SheetReceipt`.
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): the offline rows of every screen, the snapshot's `billing` block and the after-sync lists (numbers made final with reprint, paid twice, conflicts, information); a failed save offered as «حفظ على هذا الجهاز» (gap 20).
+- Spec criteria on screen: 27, 28, 48.
+- Components: Receipt, TenderRow (A-06-09).
 
 ## Stopped at
 Planned 2026-12-11; waits for A-06-01.

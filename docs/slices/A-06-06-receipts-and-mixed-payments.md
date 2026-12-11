@@ -14,10 +14,15 @@ Reception takes cash in any mix of SYP, TRY and USD on one receipt with change i
 5. Flutter — none.
 6. End-to-end — none.
 
-Contract rows and components are added in a "From A-06-01" section at A-06-01 checkpoint 3, when this plan is re-estimated.
+The "From A-06-01" section below lists the contract rows, criteria and components.
 
 Tests written first: golden test of the domain example and the spec's 400 USD story; property test (lines + rounding = amount applied, no drift) through the API; drawer-short warning; allocation unit tests and a hand-computed month per doctor and service; concurrency of two payments on one invoice; isolation cases.
-Estimated hand-written lines: ~4,000 (budget ~4,000; re-estimated at A-06-01 checkpoint 3).
+Estimated hand-written lines: ~4,300 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+
+## From A-06-01 (checkpoint 3, 2026-12-11)
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): «الدفع» (`POST /billing/payments/preview` with `drawerShort`, `POST /billing/payments` with several invoices oldest first, `ratesSeen` and 409 `rates_changed`, residue to rounding or credit, transfer with reference, override applied), the receipt print data (`GET /billing/receipts/:id/print`), «دفع الكل، الأقدم أولًا».
+- Spec criteria added: 39 (gaps 14–17), 40 (gap 18), 41 (gaps 19, 20), 47 (receipt print; gaps 34–36); improvements 8 and 10 are on screen (A-06-11a) over this slice's answers.
+- Components: none.
 
 ## Stopped at
 Planned 2026-12-11; waits for A-06-01.
