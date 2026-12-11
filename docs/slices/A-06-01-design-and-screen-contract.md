@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» drawn and published, waiting for the owner's review. Next: checkpoint 2 (owner and accountant screens).
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» drawn and published, waiting for the owner's review. Next: `A06RateAdmin` «أسعار الصرف».
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -249,6 +249,19 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 37. **Paid from two devices.** The edge case keeps both and turns the excess into credit; drawn as its own section with «استرداد الزيادة» and «تمّت المراجعة».
 38. **Conflicts the spec does not name.** Drawn: an offline refund rejected because the receipt was already refunded on the server (the cash left the drawer twice, so the row points to «صندوقي»); a payment saved after the plan was changed online (allocated to the oldest installment). Both stay until reviewed.
 39. **A rate entered during the outage.** Criterion 28 keeps the stored rate; drawn as an information row saying the receipts keep the rate they were printed with.
+
+### Owner review, «الفوترة دون اتصال وبعد المزامنة» (2026-12-11)
+- Kept as drawn: gaps 37–39. Approved. Checkpoint 1 complete: all eight reception and cashier screens approved.
+
+## Checkpoint 2 (owner and accountant)
+### What is drawn: «الصناديق» (screen 1 of 5)
+- Boards `A06Sessions` (desktop 1440 with the state panel) and `A06SessionsTablet` (1024): «الحسابات / الصناديق» with a branch switch and a day picker; the day's close per currency (closed sessions' expected and counted, what open sessions hold now, safe deposits), the rounding and non-cash totals, and the day's sessions (cashier, hours, state, per-currency result or expected, receipt count) with approval, details or Z report.
+- States (10): today with open, awaiting approval and closed sessions; approving a difference (the same approval as screen 6, from here); a session left open from yesterday («لم يُغلق»); a day all closed; فرع اعزاز (TRY and USD only); no sessions; support session read-only; reception without the permission; loading; error. Light and dark, desktop and tablet.
+
+### Spec gaps, «الصناديق»
+40. **The day's close per currency, with sessions still open.** Criterion 26 asks for «the day's close per currency»; drawn as closed sessions' expected, counted and difference, plus what open sessions hold now and the safe deposits, per currency, never netted; the badge says how many sessions are closed.
+41. **A session left open past the day.** Criterion 26 marks it «لم يُغلق»; drawn: it takes no payments the next day (the cashier opens a new one only after closing it) and accounts can send a reminder. Who may force-close it is not in the spec; not drawn (proposed: nobody; the cashier counts).
+42. **The approver is not the cashier.** Drawn: an accountant cannot approve the difference of their own session; the owner does.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
