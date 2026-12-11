@@ -14,6 +14,7 @@ import {
   changedTickets,
   fileRemapText,
   groupsOf,
+  REVIEWED,
   type ReviewRow,
   reviewRows,
 } from '../offline/after-sync.ts';
@@ -25,9 +26,6 @@ import { type QueueTicket, queueWrites } from './data.ts';
 import { type Printing, PrintSheet } from './print-sheet.tsx';
 import { COMMAND_WORD, CONFLICT_WORD, REJECTED_WORD } from './sync-words.ts';
 import { type QueueText, useQueueText } from './text.ts';
-
-/** Said when rows are marked, so the banner's count follows. */
-const REVIEWED = 'shifa-offline-reviewed';
 
 /** The rows of «بعد المزامنة» kept on this device, read again when results land or are marked. */
 export function useReviewRows(): ReviewRow[] | null {

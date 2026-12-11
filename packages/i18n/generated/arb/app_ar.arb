@@ -12537,6 +12537,10 @@
       }
     }
   },
+  "queueSignOutReview": "عرض النتائج",
+  "@queueSignOutReview": {
+    "description": "queue.signOutReview"
+  },
   "queueSignOutSend": "إرسال ثم الخروج",
   "@queueSignOutSend": {
     "description": "queue.signOutSend"
@@ -12548,6 +12552,28 @@
   "queueSignOutStay": "البقاء",
   "@queueSignOutStay": {
     "description": "queue.signOutStay"
+  },
+  "queueSignOutUnreviewedBody": "نتائج المزامنة في «بعد المزامنة» تُحذف من هذا الجهاز إن خرجت الآن، ومنها ما قد يحتاج إجراءً لمريض ينتظر.",
+  "@queueSignOutUnreviewedBody": {
+    "description": "queue.signOutUnreviewedBody"
+  },
+  "queueSignOutUnreviewedCount": "{count, plural, zero {ولا نتائج للمراجعة.} one {وفي «بعد المزامنة» نتيجة واحدة لم تُراجع.} two {وفي «بعد المزامنة» نتيجتان لم تُراجعا.} few {وفي «بعد المزامنة» {count} نتائج لم تُراجع.} many {وفي «بعد المزامنة» {count} نتيجةً لم تُراجع.} other {وفي «بعد المزامنة» {count} نتيجة لم تُراجع.}}",
+  "@queueSignOutUnreviewedCount": {
+    "description": "queue.signOutUnreviewedCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "queueSignOutUnreviewedTitle": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{count} نتائج} many {{count} نتيجةً} other {{count} نتيجة}} لم تُراجع بعد",
+  "@queueSignOutUnreviewedTitle": {
+    "description": "queue.signOutUnreviewedTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "queueSlotAt": "موعده {time}",
   "@queueSlotAt": {

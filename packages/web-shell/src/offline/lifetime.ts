@@ -1,13 +1,15 @@
 // The lifetime of the device's stores (slice A-05-13; split from `store.ts` in A-05-16; spec A-05
 // "Data and privacy": today and this branch only, deleted at sign-out). A store with pending
 // commands is kept, trimmed to its outbox, until its member signs in again and sends them; a
-// sign-out the person confirmed with «الخروج وحذفها» deletes it whatever it holds (A-05-16).
+// sign-out the person confirmed with «الخروج وحذفها» deletes it whatever it holds (A-05-16). The
+// sign-out warning counts the rows of «بعد المزامنة» not yet reviewed (OD-185).
 import { deleteDB, openDB } from 'idb';
 import {
   deleteStore,
   type OfflineDb,
   openStore,
   outboxCount,
+  resultsOf,
   STORE_PREFIX,
   type StoreKey,
   storeName,
@@ -28,25 +30,38 @@ export async function closeForSignOut(key: StoreKey, discard = false): Promise<'
   return 'deleted';
 }
 
-/** The person's stores on this browser (any branch; any clinic unless `tenantId` is given). */
-export async function storesOf(userId: string, tenantId?: string | null): Promise<StoreKey[]> {
+/**
+ * The person's stores on this browser (any clinic unless `tenantId` is given; any branch unless
+ * `branchId` is given).
+ */
+export async function storesOf(
+  userId: string,
+  tenantId?: string | null,
+  branchId?: string | null,
+): Promise<StoreKey[]> {
   if (typeof indexedDB.databases !== 'function') return [];
   return (await indexedDB.databases()).flatMap(({ name }) => {
     if (!name?.startsWith(STORE_PREFIX) || !name.endsWith(`:${userId}`)) return [];
-    const [tenant = '', branchId = ''] = name.slice(STORE_PREFIX.length).split(':');
+    const [tenant = '', branch = ''] = name.slice(STORE_PREFIX.length).split(':');
     if (tenantId !== undefined && tenant !== tenantId) return [];
-    return [{ tenantId: tenant, branchId, userId }];
+    if (branchId && branch !== branchId) return [];
+    return [{ tenantId: tenant, branchId: branch, userId }];
   });
 }
 
 /**
  * How many changes wait in the person's stores of this clinic (`tenantId`; every clinic when it
- * is not given) on this browser (0 when storage is refused).
+ * is not given) and branch (`branchId`; every branch when it is not given) on this browser (0
+ * when storage is refused).
  */
-export async function pendingOf(userId: string, tenantId?: string | null): Promise<number> {
+export async function pendingOf(
+  userId: string,
+  tenantId?: string | null,
+  branchId?: string | null,
+): Promise<number> {
   try {
     let count = 0;
-    for (const key of await storesOf(userId, tenantId)) {
+    for (const key of await storesOf(userId, tenantId, branchId)) {
       const db = await openStore(key);
       count += await outboxCount(db);
       db.close();
@@ -57,13 +72,47 @@ export async function pendingOf(userId: string, tenantId?: string | null): Promi
   }
 }
 
+/** The rows of «بعد المزامنة» not yet reviewed in the person's stores of a clinic (OD-185). */
+export interface Unreviewed {
+  /** Every row not yet reviewed (the warning counts them). */
+  rows: number;
+  /** Of them, conflicts and refusals: a send that leaves one opens «بعد المزامنة», not sign-in. */
+  blocking: number;
+}
+
+/**
+ * Counts them in the working branch's store (every branch's when `branchId` is null): «بعد
+ * المزامنة» shows that store only, and the page drops another branch's store. Throws when
+ * storage refuses: the caller decides what a failed read means.
+ */
+export async function unreviewedOf(
+  userId: string,
+  tenantId: string,
+  branchId: string | null,
+): Promise<Unreviewed> {
+  const { reviewRows } = await import('./after-sync.ts');
+  const found: Unreviewed = { rows: 0, blocking: 0 };
+  for (const key of await storesOf(userId, tenantId, branchId)) {
+    const db = await openStore(key);
+    const rows = reviewRows(await resultsOf(db));
+    db.close();
+    found.rows += rows.length;
+    found.blocking += rows.filter((r) => r.kind === 'conflict' || r.kind === 'rejected').length;
+  }
+  return found;
+}
+
 /**
  * At sign-out: every store of the person on this browser (any clinic or branch) is deleted unless
- * commands are pending in it; with `discardIn` (a clinic's id) that clinic's stores are deleted
- * whatever they hold («الخروج وحذفها»), another clinic's kept as they are. One store that fails
- * does not stop the others. Never throws (storage blocked: nothing to delete).
+ * commands are pending in it; with `discardIn` (a clinic, and its working branch when known) those
+ * stores are deleted whatever they hold («الخروج وحذفها»), the others kept as they are (OD-185:
+ * the warning names the working branch's changes only). One store that fails does not stop the
+ * others. Never throws (storage blocked: nothing to delete).
  */
-export async function closeStoresOf(userId: string, discardIn?: string | null): Promise<void> {
+export async function closeStoresOf(
+  userId: string,
+  discardIn?: { tenantId: string; branchId: string | null } | null,
+): Promise<void> {
   let keys: StoreKey[];
   try {
     keys = await storesOf(userId);
@@ -72,7 +121,11 @@ export async function closeStoresOf(userId: string, discardIn?: string | null): 
   }
   for (const key of keys) {
     try {
-      await closeForSignOut(key, Boolean(discardIn) && key.tenantId === discardIn);
+      const discard =
+        !!discardIn &&
+        key.tenantId === discardIn.tenantId &&
+        (!discardIn.branchId || key.branchId === discardIn.branchId);
+      await closeForSignOut(key, discard);
     } catch {
       // This store refused (blocked, or another version): the others still go.
     }
