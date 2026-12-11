@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,600 in the repository (contract ~1,100 with the offline command table and print fields, spec amendments ~250, slice and roadmap updates ~250).
 
 ## Stopped at
-Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» approved (2026-12-11); screen 4 «إعدادات الفوترة» drawn and published, waiting for the owner's review. Next: `A06Commission` «عمولة الأطباء».
+Research done (2026-12-11). Checkpoint 1, screen 1 «أسعار اليوم» approved (2026-12-11; the bulletin rate dropped); screen 2 «الفاتورة» approved (2026-12-11); screen 3 «الدفع» approved (2026-12-11); screen 4 «التقسيط والاسترداد والإلغاء» approved (2026-12-11); screen 5 «حساب المريض» approved (2026-12-11); screen 6 «صندوقي» approved (2026-12-11); screen 7 «الإيصال والفاتورة وتقرير Z» approved (2026-12-11); screen 8 «الفوترة دون اتصال وبعد المزامنة» approved (2026-12-11): checkpoint 1 complete. Checkpoint 2, screen 1 «الصناديق» approved (2026-12-11); screen 2 «أسعار الصرف» approved (2026-12-11); screen 3 «الأسعار والخدمات» approved (2026-12-11); screen 4 «إعدادات الفوترة» approved (2026-12-11); screen 5 «عمولة الأطباء» drawn and published, waiting for the owner's review. Next: the screen-to-API contract.
 
 ## Research (before drawing, ADR-0053)
 Repository: [RN-09 §1, §4, §5, §6, §8], `docs/domain/billing-multicurrency.md` (BIL-01 to BIL-36), the spec and OD-08, OD-09, OD-29. What it gives the drawings:
@@ -317,6 +317,19 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 56. **A cash unit change.** Criterion 2 is silent on its reach; drawn: applies to receipts from the save; past receipts and closes keep their unit, and the close threshold in each currency follows it.
 57. **Changing the base before the first posting.** Criterion 3 allows it; drawn with a confirmation and a reason; rates entered against the old base are not converted and are entered again.
 58. **Expense categories are archived, not deleted** (EditableList), so past expenses keep their category.
+
+### Owner review, «إعدادات الفوترة» (2026-12-11)
+- Kept as drawn: gaps 53–58. Approved.
+
+### What is drawn: «عمولة الأطباء» (screen 5 of 5)
+- Boards `A06Commission` (desktop 1440 with the state panel) and `A06CommissionTablet` (1024): «الحسابات / عمولة الأطباء». Main column: the doctors with their current rule (percentage, effective from, lab-cost deduction) and «بلا قاعدة». Side column: a new rule (percentage of collections, effective from, lab cost: not deducted, deducted in full, or a part), a worked example on 1,000.00 USD collected, and the earlier rules (never deleted; a newer date replaces them).
+- States (13): list with a rule open; a doctor with no rule; full lab-cost deduction; partial deduction; a rule starting next month; a date before this month (refused); a percentage over 100 (refused); no doctors; offline; support read-only; accountant without the permission; loading; error. The statement and payout are A-12.
+
+### Spec gaps, «عمولة الأطباء»
+59. **A doctor with no rule.** Criterion 29 gives no preset value; drawn: collections on their services are counted from the day they joined and their share is zero until a rule exists; the list and a callout flag it.
+60. **How far back a rule may start.** Drawn: from the first day of the current month or later (an earlier month may already be in a statement, A-12); a new doctor's first rule may start on the day they joined.
+61. **Where the lab cost comes from.** Criterion 29 names the deduction but not the source; drawn as a cost per invoice line (proposed: entered with the line by reception or the accountant, A-06-04 and A-06-07), deducted from collections before the percentage.
+62. **What «collections» means.** Drawn: money actually received on the doctor's services after refunds, through criterion 30's allocation, never invoiced amounts.
 
 ## Evidence
 - `verify` (full): docs only, CI runs `verify docs`
