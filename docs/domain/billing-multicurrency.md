@@ -20,7 +20,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
 - BIL-06 Exchange rates are managed by the clinic, per tenant with an optional branch override. Each rate has a **receive rate** (used when the clinic takes a foreign currency), a **give rate** (used when it gives change or refunds), the time it takes effect, its source (manual / override), the author and a reason. Rates are stored append-only with full history [RN-09 §4].
 - BIL-07 Clinics can set rates several times a day. The current rate is the latest one whose effective time is not in the future.
 - BIL-08 Rate guards:
-  - A rate older than the staleness limit (default 24 h) shows a warning.
+  - A rate older than the staleness limit (default 8 h; A-06-01, 2026-12-11) shows a warning.
   - With no rate set today, foreign-currency payments are blocked unless a permitted user overrides.
   - A change larger than ±10% needs confirmation.
 - BIL-09 A rate override on a single transaction needs the `rate.override` permission, a reason and a maximum allowed deviation, and is audited.
@@ -93,7 +93,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
 
 - `currency_setting`: enabled currencies, cash unit and rounding per tenant/branch.
 - `exchange_rate`: append-only receive/give rates with effective time and source.
-- `reference_rate`: platform-wide Central Bank / market reference, display only.
+- `reference_rate`: deferred with BIL-10 (removed from Release 1 by the owner, 2026-12-11).
 - `price_list`, `price_list_item`: per-currency service prices.
 - `invoice`, `invoice_line`: single-currency invoice with a rate snapshot and base total.
 - `receipt`, `receipt_line`: mixed tender and change lines with the rates used.

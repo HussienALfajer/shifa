@@ -1,7 +1,7 @@
 # A-06-09 Components approved at A-06-01
 
 Status: Planned · Tier: T1 · Branch: `feat/A-06-09-components`
-Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), the components approved at A-06-01 (candidates: money amount with equivalents, tender row with note buttons, rate tile, blind count grid, receipt and Z report layouts on the A-05 print frame, cash movement row) · Requirements: —
+Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), the components approved at A-06-01 (RateCard, TenderRow, Receipt, two icons) · Requirements: —
 
 ## Goal
 The approved billing components exist in `packages/ui` from their sheets and are synced to the design system; beside the API slices once A-06-01 is merged (ADR-0040).

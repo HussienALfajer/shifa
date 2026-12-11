@@ -9,7 +9,7 @@ An accountant enters today's rates several times a day with history and old-poun
 ## Plan
 1. Contracts — rate entry, current rates, history.
 2. Database — append-only `exchange_rate` (receive, give ≤ receive, effective time, author, source, reason; no UPDATE/DELETE grants), branch override.
-3. API — current-rate choice (latest not in the future, branch over clinic), stale flag, none-since-branch-day-began flag, ±10% confirmation token, ×100/÷100 refusal, override validation (`billing.rates.override`, reason, deviation within the maximum) as a function A-06-06 calls.
+3. API — current-rate choice (latest not in the future, branch over clinic), stale flag, none-since-branch-day-began flag, confirmation over the clinic's limit (default 10%) with a required reason, ×100/÷100 refusal, override validation (`billing.rates.override`, reason, deviation within the maximum) as a function A-06-06 calls.
 4. Web — none.
 5. Flutter — none.
 6. End-to-end — none.

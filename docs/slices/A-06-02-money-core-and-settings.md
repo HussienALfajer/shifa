@@ -22,7 +22,7 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 ## From A-06-01 (checkpoint 3, 2026-12-11)
 - Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): «إعدادات الفوترة» (every row: `GET/PUT /billing/settings`, `POST /billing/settings/base`, expense categories), `GET /billing/context` (used by «الدفع» and «أسعار الصرف»'s guards card), «صندوقي»'s doctor-without-key row; the ten `billing.*` keys in `GET /auth/session` and A-01b's sensitive toggles (analysis 2, items 2 and 4).
 - Spec criteria added: 52 (gaps 53–58); improvement 4 (stale hours default 8, criterion 7); improvement 9's note lists per currency in the cash-unit settings.
-- `@shifa/money` is used by the server and the payment dialog (analysis 4; the server authoritative), so its API is part of this slice's contract tests.
+- `@shifa/money` used by both the server and the payment dialog (analysis 4; the server authoritative) is the recommendation awaiting the owner's confirmation; record the answer in this file before the slice starts.
 - Components: none.
 
 ## Stopped at

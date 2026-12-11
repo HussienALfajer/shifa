@@ -16,7 +16,7 @@ Every board as in A-05-01: Shifa Design System found by name, README read first;
 Synthetic scenario for every board: the A-05 clinic «مجمع النجار الطبي», فرع الشهباء (SYP, TRY, USD on) and فرع اعزاز (TRY and USD), base USD, rates 1 USD = 145.25 SYP receive / 144.50 give and 1 USD = 41.80 TRY; the spec's stories (ريم أحمد's «معاينة» 1,500 ل.س; the 400 USD implant paid 200 USD + 4,000 TRY + 18,000 SYP; half paid with an installment next month; a −20 TRY close).
 
 ### Checkpoint 1 — reception and cashier (owner approval, one screen at a time)
-- `A06Rates` «أسعار اليوم» card on the reception board (A-05's `A05Board`) and the billing home: fresh, stale «السعر قديم», none today (foreign tenders blocked), offline (last synced), CBS reference shown / absent.
+- `A06Rates` «أسعار اليوم» card on the reception board (A-05's `A05Board`) and the billing home: fresh, stale «السعر قديم», none today (foreign tenders blocked), offline (last synced); the CBS reference was later removed by the owner.
 - `A06Invoice` drawer from the queue card, the appointment and the chart: the type's service first, lines from the price list (branch price), a line in another currency with its converted amount and rate, discounts per line and per invoice (above the limit: permission and reason), totals with equivalents, deposit; states draft, issued, partly paid, paid, voided, offline provisional «م-», currency changed before a payment, a service with no branch price, read-only (`billing.view` only).
 - `A06Pay` payment dialog: tender per currency with quick note buttons, live remainder in every enabled currency, change currency choice (one or several), rounding line or credit, «لا يكفي في الصندوق», rate override (permission, reason, bound); states exact, over, under, no rate, stale, rate changed while open (asks once), override refused out of bound, no open session, offline.
 - `A06Installments`, `A06Refund`, `A06Void` dialogs (void with payments: refund or move to credit first), deposit with no invoice.
@@ -89,7 +89,7 @@ Own research (2026-12-11, web only), file by file as each screen is drawn:
 |---|---|---|---|---|---|
 | 1 | Cross rate «1 ل.ت ≈ 3.47 ل.س» through the dollar on the card | [RN-09 §1] (prices quoted in several currencies), [MEF field report] | none (client, `@shifa/money`) · RateCard · «الحسابات» | ~20 | A-06-09 |
 | 2 | «تحويل سريع»: one amount shown in every enabled currency at receive rates, for information | [RN-09 §1] («in which currency?» before «how much?») | none (client) · RateCard · «الحسابات» | ~140 | A-06-09, A-06-10 |
-| 3 | «سعر جديد» toast on every reception screen when a rate is entered, through A-05's realtime channel | own; [RN-09 §1] (intraday moves) | signal `billing.rates.changed` · none · board, «الحسابات» | ~120 | A-06-03, A-06-10 |
+| 3 | «سعر جديد» toast on every reception screen when a rate is entered, through A-05's realtime channel | own; [RN-09 §1] (intraday moves) | signal `billing.rates` · none · board, «الحسابات» | ~120 | A-06-03, A-06-10 |
 | 4 | Stale default 8 hours (one working shift) instead of 24, so «قديم» can show on the same day | [RN-09 §1, §4] (re-pricing morning and evening) | settings default · none · none | ~5 | A-06-02 |
 
 Considered and not recommended (not drawn): a market feed (BIL-11, later); a rate per doctor or service (no source asks for it).
@@ -208,7 +208,7 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 30. **Blind during the shift too.** Criterion 24 makes the close blind; if the cashier saw the expected balance all day the count would not be blind. Drawn: the cashier's cards show received, refunded, spent and deposited per currency, never «المتوقع»; accounts and the owner see it («الصناديق», checkpoint 2). The change warning (criterion 17) still uses it without showing the number.
 31. **After the count.** Drawn: the count is saved before the expected and the difference appear and cannot then be edited; a difference above the limit sends the session to «بانتظار الموافقة», where it takes no payments; the approver may approve with a note or send it back for a recount.
 32. **Transfer, wallet and rounding apart.** Non-cash tenders (gap 18) and the day's rounding total are shown under the cards and on the Z report, outside the cash count.
-33. **Opening float.** Criterion 22 asks for a float per currency; drawn pre-filled from the last close's count in this branch, editable, with that source shown.
+33. **Opening float.** Criterion 22 asks for a float per currency; drawn pre-filled from this cashier's last close in this branch (never another cashier's count), editable, with that source shown.
 
 ### Improvements, «صندوقي»
 | # | Improvement | Source | Adds (API · component · screens) | Lines | Slices |
@@ -340,6 +340,8 @@ Considered and not recommended (not drawn): a market feed (BIL-11, later); a rat
 - Components cut from the candidate list: money amount with equivalents, blind count grid and cash movement row were drawn with existing components, so A-06-09 builds RateCard, TenderRow, Receipt and two icons (~1,300).
 - Analysis 4 (the money core on the client): the contract records the recommendation, one `@shifa/money` package used by the server and the payment dialog with the server authoritative, for the owner to confirm (asked in the report closing this slice).
 - Not drawn, added in the contract with a drawn row's shape: the offline conflict `invoice_voided_online` (a payment kept as credit); told to the owner.
+- Gap 34 (raster print) is confirmed against A-05's ticket print path in A-06-12 before coding, not at this checkpoint; criterion 47 is changed there if the ticket path differs.
+- Reviewer (2026-12-11): three blocking findings fixed (the spec's blind-close sentence, `session_past_day` for a session open past its day, money fields with a currency) and the non-blocking ones fixed in the contract, spec, domain doc, OD-09 and slice files, except the blind-close amounts before the count, left to A-06-05's security review with the owner.
 - A slip found while writing the contract: «إعدادات الفوترة» and «أسعار الصرف» showed stale hours 24 after improvement 4 (8 hours) was approved; both boards corrected and republished (2026-12-11), owner told.
 
 ## Evidence

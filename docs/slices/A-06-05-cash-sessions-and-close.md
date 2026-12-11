@@ -22,6 +22,7 @@ Estimated hand-written lines: ~4,200 (budget ~4,000; re-estimated at A-06-01 che
 ## From A-06-01 (checkpoint 3, 2026-12-11)
 - Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): «صندوقي» (every row: `GET /billing/sessions/mine` without `expected` before the count, open with `previous_not_closed`, expenses with A-03's upload, safe deposits, float adjustments, the count by amount or notes, approve and recount with `own_session`), «الصناديق» (`GET /billing/sessions` with the day per currency, remind), the Z report data, the `billing.session` signal, `session` in `GET /billing/context`.
 - Spec criteria added: 46 (gaps 30, 31, 33), 49 (gaps 40–42); improvements 16 (count by notes), 17 (float from the last close), 18 (receipt count).
+- For the security review (A-06-01 reviewer): before the count, the cashier's per-currency sales, refunds, expenses and deposits (drawn on «صندوقي», gap 30) let them add up the expected balance; confirm with the owner whether the cards keep amounts or show counts only. The offline `drawerCash` sits in the device store (A-06-08).
 - Components: none (the Receipt component prints the Z report; A-06-09).
 
 ## Stopped at

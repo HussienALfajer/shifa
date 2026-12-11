@@ -7,9 +7,9 @@ Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28
 On a reception device offline, a member with an open session issues invoices and takes receipts and refunds at the last synced rate; at sync numbers become final and remaps are listed.
 
 ## Plan
-1. Contracts — snapshot additions (today's branch prices, rates with their time, own session's expected balance), offline billing commands and results.
+1. Contracts — snapshot additions (today's branch prices, rates with their time, own session without its expected balance), offline billing commands and results.
 2. Database — provisional numbers and remaps on invoices and receipts; command results stored as in A-05-09.
-3. API — A-05's snapshot and changes feed extended; offline commands (invoice, line, issue, receipt, refund) on the A-05-09 cores with replay, savepoints and the device as lock; the stored rate kept; final numbers; a double payment turned to credit and listed; online-only actions refused with their code.
+3. API — A-05's snapshot and changes feed extended; offline commands (`issue_invoice`, `pay`, `deposit`, `refund`) on the A-05-09 cores with replay, savepoints and the device as lock; the stored rate kept; final numbers; a double payment turned to credit and listed; online-only actions refused with their code.
 4. Web — none (A-06-13).
 5. Flutter — none.
 6. End-to-end — the S1 offline suite extended server-side with sale, refund, double payment and remaps.
