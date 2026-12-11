@@ -22,6 +22,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -59,6 +60,7 @@ export const currencySetting = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenant.id),
+    id: uuid('id').notNull().defaultRandom(),
     branchId: uuid('branch_id').notNull(),
     currency: text('currency').$type<BillingCurrency>().notNull(),
     enabled: boolean('enabled').notNull(),
@@ -66,7 +68,8 @@ export const currencySetting = pgTable(
     setAt: timestamp('set_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    primaryKey({ name: 'currency_setting_pkey', columns: [t.tenantId, t.branchId, t.currency] }),
+    primaryKey({ name: 'currency_setting_pkey', columns: [t.tenantId, t.id] }),
+    unique('currency_setting_branch_currency_key').on(t.tenantId, t.branchId, t.currency),
     foreignKey({
       name: 'currency_setting_branch_fk',
       columns: [t.tenantId, t.branchId],

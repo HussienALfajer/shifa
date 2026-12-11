@@ -34,6 +34,17 @@ describe('setting catalogue', () => {
       // A-05-03 (spec A-05 criterion 29): the branch's ticket width and label, not lockable.
       'queue.ticket_width',
       'queue.ticket_label',
+      // A-06-02 (spec A-06 criteria 2–4, 32, 52): the clinic's billing values, not lockable.
+      'billing.base_currency',
+      'billing.syp_display',
+      'billing.stale_hours',
+      'billing.confirm_change_pct',
+      'billing.override_max_pct',
+      'billing.discount_limit_pct',
+      'billing.close_threshold_units',
+      'billing.cash_unit.syp',
+      'billing.cash_unit.try',
+      'billing.cash_unit.usd',
     ]);
     expect(catalogue.get('queue.ticket_width')).toMatchObject({
       defaultValue: '80',

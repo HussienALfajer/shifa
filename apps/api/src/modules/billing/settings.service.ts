@@ -180,6 +180,9 @@ export class BillingSettingsService {
       const want = new Set<Currency>(b.enabled);
       const had = new Set(now.get(b.branchId) ?? []);
       const flips = CURRENCIES.filter((c) => want.has(c) !== had.has(c));
+      // A branch sent twice: the later entry is compared with what the earlier one left, so
+      // the last entry wins and the branch keeps at least one currency.
+      now.set(b.branchId, [...want]);
       // A-06-05: a currency held by an open session in the branch is refused here (gap 55).
       for (const currency of flips) {
         const enabled = want.has(currency);
@@ -199,12 +202,14 @@ export class BillingSettingsService {
           });
       }
       if (flips.length > 0) {
-        touched.push(
-          `${b.branchId.slice(0, 8)}:${CURRENCIES.filter((c) => want.has(c)).join('+')}`,
-        );
+        touched.push(`${b.branchId}:${CURRENCIES.filter((c) => want.has(c)).join('+')}`);
       }
     }
-    if (touched.length > 0) changed['currencies'] = touched.slice(0, 10);
+    // The audit row is at most 1 KB: the first five branches in full, and how many in all.
+    if (touched.length > 0) {
+      changed['currencies'] = touched.slice(0, 5);
+      changed['currencyBranches'] = touched.length;
+    }
   }
 
   async #values(
@@ -267,6 +272,15 @@ export class BillingSettingsService {
     }
     let edits = 0;
     const now = this.clock.now();
+    // A renamed row first takes its own id as a label, so a swap of labels, or a new row taking a
+    // label another row gives up, never meets the unique index half way through the save.
+    for (const c of wanted) {
+      if (c.id === undefined || byId.get(c.id)?.label === c.label) continue;
+      await tx
+        .update(expenseCategory)
+        .set({ label: c.id })
+        .where(and(eq(expenseCategory.tenantId, tenantId), eq(expenseCategory.id, c.id)));
+    }
     // Archive first, so a label freed by an archive may be taken by another row of the save.
     const ordered = [...wanted.entries()].sort(
       ([, a], [, b]) => Number(b.archived) - Number(a.archived),

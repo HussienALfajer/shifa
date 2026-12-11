@@ -110,6 +110,9 @@ final _decoders = <String, Object Function(_Json)>{
       QueueDoctorSettingResult.fromJson(json).toJson(),
   'QueueBranchSettingsResult': (json) =>
       QueueBranchSettingsResult.fromJson(json).toJson(),
+  // A-06-02: the billing settings and the billing context.
+  'BillingSettings': (json) => BillingSettings.fromJson(json).toJson(),
+  'BillingContext': (json) => BillingContext.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
   'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),

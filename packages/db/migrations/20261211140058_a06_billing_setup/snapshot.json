@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "0c3bba8d-dca2-4678-bc0a-8e380888f0f4",
+  "id": "b4703c1d-bbb3-4478-bf9e-c6b1e3a1f07e",
   "prevIds": [
     "d5739116-85e6-4a1f-bca9-c1f30228c528"
   ],
@@ -58,7 +58,8 @@
         "e|tbl|public.currency_setting",
         "n|rel|public.currency_setting",
         "n|type|public.currency_setting",
-        "n|rel|public.currency_setting_pkey"
+        "n|rel|public.currency_setting_pkey",
+        "n|rel|public.currency_setting_branch_currency_key"
       ],
       "reads": [
         "n|sch|public"
@@ -529,6 +530,22 @@
       "row": {
         "schema": "public",
         "table": "currency_setting",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "currency_setting",
         "name": "branch_id",
         "type": "uuid",
         "typeSchema": null,
@@ -917,8 +934,7 @@
         "name": "currency_setting_pkey",
         "columns": [
           "tenant_id",
-          "branch_id",
-          "currency"
+          "id"
         ],
         "nameExplicit": true,
         "entityType": "pks"
@@ -949,6 +965,22 @@
         ],
         "nameExplicit": false,
         "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "currency_setting",
+        "name": "currency_setting_branch_currency_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id",
+          "currency"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
       }
     },
     {

@@ -68,6 +68,17 @@ describe('the A-01 catalogue and grants', () => {
       ['queue.call', false],
       ['queue.setup.manage', false],
       ['queue.offline', false],
+      // A-06-02: billing (spec A-06 Permissions)
+      ['billing.view', false],
+      ['billing.charge', true],
+      ['billing.cash.session', true],
+      ['billing.rates.manage', true],
+      ['billing.rates.override', true],
+      ['billing.discount.above_limit', true],
+      ['billing.refund', true],
+      ['billing.void', true],
+      ['billing.cash.approve', false],
+      ['billing.setup.manage', false],
     ]);
   });
 
@@ -76,6 +87,16 @@ describe('the A-01 catalogue and grants', () => {
       'appointments.manage',
       'appointments.overbook',
       'appointments.view',
+      'billing.cash.approve',
+      'billing.cash.session',
+      'billing.charge',
+      'billing.discount.above_limit',
+      'billing.rates.manage',
+      'billing.rates.override',
+      'billing.refund',
+      'billing.setup.manage',
+      'billing.view',
+      'billing.void',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
@@ -113,6 +134,8 @@ describe('the A-01 catalogue and grants', () => {
       'appointments.overbook',
       'schedules.manage_own',
       ...queue,
+      'billing.view',
+      'billing.charge',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       ...clinical,
@@ -127,12 +150,25 @@ describe('the A-01 catalogue and grants', () => {
       'schedules.manage',
       ...queue,
       'queue.offline',
+      'billing.view',
+      'billing.charge',
+      'billing.cash.session',
     ]);
+    // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([
       'clinic.capabilities.view',
       'patients.view',
       'appointments.view',
       'queue.view',
+      'billing.view',
+      'billing.charge',
+      'billing.cash.session',
+      'billing.rates.manage',
+      'billing.rates.override',
+      'billing.discount.above_limit',
+      'billing.refund',
+      'billing.void',
+      'billing.cash.approve',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

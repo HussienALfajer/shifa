@@ -23,12 +23,14 @@ CREATE TABLE "billing_setup" (
 --> statement-breakpoint
 CREATE TABLE "currency_setting" (
 	"tenant_id" uuid,
-	"branch_id" uuid,
-	"currency" text,
+	"id" uuid DEFAULT gen_random_uuid(),
+	"branch_id" uuid NOT NULL,
+	"currency" text NOT NULL,
 	"enabled" boolean NOT NULL,
 	"set_by" uuid NOT NULL,
 	"set_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "currency_setting_pkey" PRIMARY KEY("tenant_id","branch_id","currency"),
+	CONSTRAINT "currency_setting_pkey" PRIMARY KEY("tenant_id","id"),
+	CONSTRAINT "currency_setting_branch_currency_key" UNIQUE("tenant_id","branch_id","currency"),
 	CONSTRAINT "currency_setting_currency_check" CHECK ("currency" in ('SYP', 'TRY', 'USD'))
 );
 --> statement-breakpoint

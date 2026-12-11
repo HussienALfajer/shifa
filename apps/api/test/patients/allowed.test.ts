@@ -45,6 +45,16 @@ describe('`permissions[]` in the session', () => {
     expect((await sessionOf(accountant.cookie)).permissions).toEqual([
       // A-04-05: the accountant reads appointments.
       'appointments.view',
+      // A-06-02: the accountant's billing keys (spec A-06 Permissions).
+      'billing.cash.approve',
+      'billing.cash.session',
+      'billing.charge',
+      'billing.discount.above_limit',
+      'billing.rates.manage',
+      'billing.rates.override',
+      'billing.refund',
+      'billing.view',
+      'billing.void',
       'clinic.capabilities.view',
       'patients.view',
       // A-05-02: the accountant reads the day's queues.

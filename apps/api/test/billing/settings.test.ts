@@ -1,9 +1,9 @@
 // Spec A-06 criteria 1–4, 32, 33, 52 (slice A-06-02; contract rows «إعدادات الفوترة», Guards card,
 // Open the dialog, «صندوقي» noKey): the billing settings (currencies per branch, cash units and
 // notes, base currency and its lock, SYP display, limits, expense categories) and the branch's
-// billing context; the ten `billing.*` keys in the session with the spec's role defaults and
-// toggles; 409 `stale`, `base_locked`, `name_taken`; 400 reasons `last_currency`,
-// `override_max_bound`, `cash_unit`, `percent`, `max_categories`; audit rows with codes only.
+// billing context (the keys and their defaults: permissions.test.ts); 409 `stale`, `base_locked`,
+// `name_taken`; 400 reasons `last_currency`, `override_max_bound`, `cash_unit`, `percent`,
+// `max_categories`; audit rows with codes only.
 import { BillingContext, BillingSettings } from '@shifa/contracts';
 import { billingBaseChange, billingSetup } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
@@ -12,7 +12,7 @@ import { eq } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { supportTabOn } from '../patients/reads-support.ts';
-import { get, patch, post, put } from '../scheduling/support.ts';
+import { get, post, put } from '../scheduling/support.ts';
 import {
   activeMember,
   addBranch,
@@ -26,8 +26,8 @@ let world: TeamWorld;
 let clinic: Clinic;
 let owner: string;
 let second: string;
-let desk: { cookie: string; membershipId: string };
-let doctor: { cookie: string; membershipId: string };
+let desk: { cookie: string };
+let doctor: { cookie: string };
 let assistant: { cookie: string };
 let accountant: { cookie: string };
 let deskOfSecond: { cookie: string };
@@ -74,66 +74,6 @@ async function save(body: Record<string, unknown>, cookie = owner) {
 
 const contextOf = (branchId: string, cookie = owner) =>
   get(world.app, `/billing/context?branchId=${branchId}`, cookie);
-
-const keysOf = async (cookie: string) =>
-  (await get(world.app, '/auth/session', cookie))
-    .json<{ permissions: string[] }>()
-    .permissions.filter((k) => k.startsWith('billing.'));
-
-describe('the billing permission keys (spec A-06 Permissions)', () => {
-  it('gives each role its defaults', async () => {
-    expect(await keysOf(owner)).toEqual([
-      'billing.cash.approve',
-      'billing.cash.session',
-      'billing.charge',
-      'billing.discount.above_limit',
-      'billing.rates.manage',
-      'billing.rates.override',
-      'billing.refund',
-      'billing.setup.manage',
-      'billing.view',
-      'billing.void',
-    ]);
-    expect(await keysOf(desk.cookie)).toEqual([
-      'billing.cash.session',
-      'billing.charge',
-      'billing.view',
-    ]);
-    // The doctor charges (a toggle) and has no drawer by default («صندوقي» noKey).
-    expect(await keysOf(doctor.cookie)).toEqual(['billing.charge', 'billing.view']);
-    expect(await keysOf(assistant.cookie)).toEqual([]);
-    expect(await keysOf(accountant.cookie)).toEqual([
-      'billing.cash.approve',
-      'billing.cash.session',
-      'billing.charge',
-      'billing.discount.above_limit',
-      'billing.rates.manage',
-      'billing.rates.override',
-      'billing.refund',
-      'billing.view',
-      'billing.void',
-    ]);
-  });
-
-  it('switches the sensitive keys per member', async () => {
-    const res = await patch(
-      world.app,
-      `/team/members/${doctor.membershipId}`,
-      { permissions: [{ key: 'billing.cash.session', granted: true }] },
-      owner,
-    );
-    expect(res.statusCode).toBe(200);
-    expect(await keysOf(doctor.cookie)).toContain('billing.cash.session');
-    const rates = await patch(
-      world.app,
-      `/team/members/${desk.membershipId}`,
-      { permissions: [{ key: 'billing.rates.manage', granted: true }] },
-      owner,
-    );
-    expect(rates.statusCode).toBe(200);
-    expect(await keysOf(desk.cookie)).toContain('billing.rates.manage');
-  });
-});
 
 describe('GET /billing/settings', () => {
   it('starts from the defaults of OD-09 and the spec', async () => {
@@ -192,6 +132,17 @@ describe('PUT /billing/settings', () => {
     const foreign = await world.clinic();
     const other = await save({ branches: [{ branchId: foreign.branchId, enabled: ['USD'] }] });
     expect(other.statusCode).toBe(404);
+    // A branch sent twice: the last entry wins and the branch never ends with none.
+    const twice = await save({
+      branches: [
+        { branchId: second, enabled: ['SYP'] },
+        { branchId: second, enabled: ['USD'] },
+      ],
+    });
+    expect(twice.statusCode).toBe(200);
+    const after = BillingSettings.parse(twice.json());
+    expect(after.branches.find((b) => b.branchId === second)?.enabled).toEqual(['USD']);
+    await save({ branches: [{ branchId: second, enabled: ['USD', 'SYP'] }] });
   });
 
   it('changes a cash unit and the limits, and refuses values out of bounds', async () => {
@@ -280,10 +231,28 @@ describe('PUT /billing/settings', () => {
       ],
     });
     expect(again.statusCode).toBe(200);
+    const c = BillingSettings.parse(again.json()).expenseCategories[2];
+    if (!c) throw new Error('category not saved');
+    // Two active rows swap their labels in one save.
+    const swap = await save({
+      expenseCategories: [
+        { id: b.id, label: 'قرطاسية', archived: false },
+        { id: a.id, label: 'قرطاسية', archived: true },
+        { id: c.id, label: 'تنظيف وتعقيم', archived: false },
+      ],
+    });
+    expect(swap.statusCode).toBe(200);
+    expect(
+      BillingSettings.parse(swap.json()).expenseCategories.map((x) => [x.id, x.label]),
+    ).toEqual([
+      [b.id, 'قرطاسية'],
+      [a.id, 'قرطاسية'],
+      [c.id, 'تنظيف وتعقيم'],
+    ]);
     const twice = await save({
       expenseCategories: [
         { id: a.id, label: 'قرطاسية', archived: false },
-        { id: b.id, label: 'تنظيف وتعقيم', archived: false },
+        { id: b.id, label: 'قرطاسية', archived: false },
       ],
     });
     expect(twice.statusCode).toBe(409);
@@ -361,6 +330,17 @@ describe('POST /billing/settings/base', () => {
       firstPostingAt: posted.toISOString(),
     });
     expect((await settings()).base.currency).toBe('TRY');
+    // The database keeps the lock: the first posting is never cleared, the version never goes back.
+    const clear = superuserDb(workerDatabaseName())
+      .update(billingSetup)
+      .set({ firstPostingAt: null })
+      .where(eq(billingSetup.tenantId, clinic.clinicId));
+    await expect(clear).rejects.toThrow();
+    const back = superuserDb(workerDatabaseName())
+      .update(billingSetup)
+      .set({ version: 0 })
+      .where(eq(billingSetup.tenantId, clinic.clinicId));
+    await expect(back).rejects.toThrow();
   });
 
   it('is the owner’s', async () => {

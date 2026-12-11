@@ -9,7 +9,7 @@
 
 import type { Role } from '../../src/access/roles.ts';
 import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
-import { BILLING_ROWS, BILLING_SAMPLES } from './route-matrix.billing.ts';
+import { BILLING_SAMPLES } from './route-matrix.billing.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
   A02_CONSOLE_SAMPLES,
@@ -471,9 +471,8 @@ export const EXPECTED_MATRIX: Matrix = {
   'POST /branches/:id/archive': ownerOnly,
   // A-01-12: branches.manage (OD-105)
   'POST /branches/:id/restore': ownerOnly,
-  // A-03 charts and A-04 scheduling (route-matrix.rows.ts)
+  // A-03 charts, A-04 scheduling and A-06 billing (route-matrix.rows.ts)
   ...CLINIC_ROWS,
-  ...BILLING_ROWS,
   // invitations (A-01-04): the token is the credential to view; answering needs a session
   'POST /invitations/view': everyone,
   'POST /invitations/accept': signedIn,

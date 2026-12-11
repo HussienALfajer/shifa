@@ -108,6 +108,29 @@ describe('GET /platform/clinics/:id/settings (rows `set`, `setClinic`)', () => {
           lockable: false,
           choices: ['doctor_and_room', 'room'],
         },
+        // A-06-02: the clinic's billing values, not lockable.
+        ...(
+          [
+            ['billing.base_currency', 'USD', ['SYP', 'TRY', 'USD']],
+            ['billing.syp_display', false, null],
+            ['billing.stale_hours', 8, null],
+            ['billing.confirm_change_pct', '10', null],
+            ['billing.override_max_pct', '3', null],
+            ['billing.discount_limit_pct', '10', null],
+            ['billing.close_threshold_units', 2, null],
+            ['billing.cash_unit.syp', '10', null],
+            ['billing.cash_unit.try', '5', null],
+            ['billing.cash_unit.usd', '1', null],
+          ] as const
+        ).map(([key, value, choices]) => ({
+          key,
+          value,
+          source: 'default',
+          locked: false,
+          lockedBy: null,
+          lockable: false,
+          choices,
+        })),
         {
           key: NOT_LOCKABLE,
           value: 'quiet',
