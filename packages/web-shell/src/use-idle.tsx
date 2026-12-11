@@ -242,6 +242,16 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         // Changes still unsent ask first (A-05-16); «البقاء» keeps the idle dialog open.
         const choice = await guardSignOut(queryClient);
         if (choice === 'stay') return;
+        if (choice === 'review') {
+          // Results to review (OD-185): the session goes on, the idle dialog closes.
+          const current = live.current;
+          if (current) {
+            await current.tracker.extend();
+            setFacts(factsOf(current.tracker, current.now()));
+          }
+          await navigate({ to: '/queue/offline' });
+          return;
+        }
         live.current?.end();
         // The dialog closes at once; the timer is stopped, so nothing reopens it.
         setFacts((f) => ({ ...f, state: { kind: 'active' } }));
