@@ -2,7 +2,7 @@
 // caller's clinic transaction. Only rates against the base in force are read (gap 57). The rate in
 // force needs today's rows of a branch and its clinic, and the latest row of each scope before the
 // branch day (a rate kept beside «لا سعر اليوم»), so a long history is never read whole. Rows come
-// in entry order (`seq`). No rate value, note or reason leaves through a log or an error.
+// in entry order (`id`, a uuidv7). No rate value, note or reason leaves through a log or an error.
 import type { BillingRate, RatesNow } from '@shifa/contracts';
 import { exchangeRate, membership, type Tx } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
@@ -92,9 +92,9 @@ export async function rowsForBranch(
       exchangeRate.currency,
       exchangeRate.branchId,
       desc(exchangeRate.effectiveAt),
-      desc(exchangeRate.seq),
+      desc(exchangeRate.id),
     );
-  return [...before, ...today].sort((a, b) => a.seq - b.seq).map(toRow);
+  return [...before, ...today].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(toRow);
 }
 
 /** The latest row of one scope and currency by effective time and entry; `rates` only skips ends. */
@@ -117,7 +117,7 @@ export async function latestInScope(
         rates ? eq(exchangeRate.endsBranchOverride, false) : undefined,
       ),
     )
-    .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.seq))
+    .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.id))
     .limit(1);
   return row ? toRow(row) : null;
 }
@@ -139,7 +139,7 @@ export async function historyPage(
     .select()
     .from(exchangeRate)
     .where(filter)
-    .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.seq))
+    .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.id))
     .offset(page.offset)
     .limit(page.limit);
   const [total] = await tx.select({ n: count() }).from(exchangeRate).where(filter);
@@ -178,18 +178,25 @@ export async function ratesNow(tx: Tx, input: NowInput): Promise<RatesNow> {
   const used = chosen.flatMap((c) =>
     [c.current, c.clinicRate, c.lastRateBeforeToday].filter((r) => r !== null),
   );
+  // A currency whose branch rate is in force takes no later clinic rate in this branch.
+  const ownRate = new Set(
+    chosen
+      .filter((c) =>
+        [c.current, c.lastRateBeforeToday].some((r) => r !== null && r.branchId !== null),
+      )
+      .map((c) => c.currency),
+  );
   const next = rows
     .filter(
       (r) =>
         currencies.includes(r.currency) &&
+        !(r.branchId === null && ownRate.has(r.currency)) &&
         !r.endsBranchOverride &&
         r.effectiveAt > now &&
         r.effectiveAt < input.day.end &&
         (r.branchId === null || r.branchId === input.branchId),
     )
-    .sort(
-      (a, b) => a.effectiveAt.getTime() - b.effectiveAt.getTime() || a.record.seq - b.record.seq,
-    );
+    .sort((a, b) => a.effectiveAt.getTime() - b.effectiveAt.getTime() || (a.id < b.id ? -1 : 1));
   const wire = new Map((await toWire(tx, [...used, ...next])).map((r) => [r.id, r]));
   const of = (row: StoredRate | null) => (row === null ? null : (wire.get(row.id) ?? null));
   return {

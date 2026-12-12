@@ -6,10 +6,10 @@
 // `ends_branch_override` ends the branch's rate and carries no values (gap 45). `change_pct` is
 // the change from the scope's previous rate when entered (null for the first; improvement 19);
 // `reason` is why a change over the confirmation limit was entered (gap 43), `note` the author's;
-// neither ever reaches audit data. `seq` orders rows entered at the same instant.
+// neither ever reaches audit data. `id` is a PostgreSQL 18 `uuidv7()`: it orders rows entered at
+// the same instant (no sequence, A-01a criterion 1).
 import { sql } from 'drizzle-orm';
 import {
-  bigint,
   boolean,
   check,
   foreignKey,
@@ -34,8 +34,7 @@ export const exchangeRate = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenant.id),
-    id: uuid('id').notNull().defaultRandom(),
-    seq: bigint('seq', { mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     branchId: uuid('branch_id'),
     currency: text('currency').$type<BillingCurrency>().notNull(),
     baseCurrency: text('base_currency').$type<BillingCurrency>().notNull(),

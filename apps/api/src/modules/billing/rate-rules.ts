@@ -83,8 +83,9 @@ export function chooseRate<T extends RateRow>(rows: readonly T[], input: ChooseI
   const clinicNow = latestAt(clinic, input.now);
   const branchInForce = ownRate !== null && !ownRate.endsBranchOverride;
   const inForce = branchInForce ? ownRate : clinicNow;
+  // While the branch's own rate is in force, a later clinic rate does not apply there.
   const next =
-    [...clinic, ...branch]
+    [...(branchInForce ? [] : clinic), ...branch]
       .filter((r) => !r.endsBranchOverride && r.effectiveAt.getTime() > input.now.getTime())
       .sort((a, b) => (after(a, b) ? 1 : -1))[0] ?? null;
   const base = { clinicRate: branchInForce ? clinicNow : null, next };
@@ -132,7 +133,21 @@ export function changePctOf(from: string, value: string): string {
     .toFixed(2);
 }
 
-/** The entry guards of criterion 7 and gap 44. */
+/**
+ * Either side moved more than the confirmation limit from the previous rate (a give side cut far
+ * below receive would pay patients' change short, so it is confirmed too).
+ */
+export function overLimit(
+  previous: { receive: string; give: string },
+  pair: { receive: string; give: string },
+  confirmPct: string,
+): boolean {
+  const moved = (from: string, to: string) =>
+    dec(to).dividedBy(dec(from)).minus(1).times(100).abs().greaterThan(dec(confirmPct));
+  return moved(previous.receive, pair.receive) || moved(previous.give, pair.give);
+}
+
+/** The entry guards of criterion 7 and gap 44; `changePct` is the receive side's. */
 export function checkEntry(input: EntryInput): EntryVerdict {
   const { previous } = input;
   if (previous === null) return { verdict: 'ok', changePct: null };
@@ -140,8 +155,7 @@ export function checkEntry(input: EntryInput): EntryVerdict {
   const giveRatio = dec(input.give).dividedBy(dec(previous.give));
   const changePct = changePctOf(previous.receive, input.receive);
   if (oldPound(receiveRatio) || oldPound(giveRatio)) return { verdict: 'old_pound', changePct };
-  const exact = receiveRatio.minus(1).times(100).abs();
-  if (exact.greaterThan(dec(input.confirmPct)) && !input.confirmed) {
+  if (overLimit(previous, input, input.confirmPct) && !input.confirmed) {
     return { verdict: 'large_change', changePct };
   }
   return { verdict: 'ok', changePct };

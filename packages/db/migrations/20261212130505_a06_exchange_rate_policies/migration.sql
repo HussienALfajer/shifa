@@ -1,8 +1,8 @@
--- A-06-03 (expand): row security and grants of exchange_rate (20261212120912_a06_exchange_rate).
+-- A-06-03 (expand): row security and grants of exchange_rate (20261212130502_a06_exchange_rate).
 -- Runs as shifa_owner, which is NOBYPASSRLS.
 -- * exchange_rate (tenant, append-only; spec A-06 criterion 5): shifa_app reads and adds its own
 --   clinic's rates; a rate is never changed or deleted (a branch rate is ended by an appended row).
---   The identity column's sequence needs no grant: PostgreSQL advances it for the inserting role.
+--   Keys are uuidv7() (time-ordered), so the table has no sequence.
 -- Rollback: drop the policy, disable RLS, revoke the grants; the table goes with a contract
 -- migration (nothing reads it outside the billing module).
 ALTER TABLE "exchange_rate" ENABLE ROW LEVEL SECURITY;

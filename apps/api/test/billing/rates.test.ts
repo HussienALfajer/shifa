@@ -260,6 +260,23 @@ describe('branch override and its end', () => {
     expect(reasonOf(res)).toBe('old_pound');
   });
 
+  it('refuses a branch rate to a member without billing.rates.manage in that branch', async () => {
+    // The accountant holds the key in the main branch only (review A-06-03, finding 2).
+    const res = await enter(
+      { currency: 'TRY', receive: '41.3', scope: 'branch', branchId: second },
+      accountant.cookie,
+    );
+    expect(res.statusCode).toBe(403);
+    expect(errorOf(res).code).toBe('branch_not_held');
+    const history = await get(
+      world.app,
+      `/billing/rates?currency=TRY&scope=branch&branchId=${second}`,
+      accountant.cookie,
+    );
+    expect(history.statusCode).toBe(403);
+    expect(errorOf(history).code).toBe('branch_not_held');
+  });
+
   it('refuses a currency the branch has turned off', async () => {
     const settings = await get(world.app, '/billing/settings', owner);
     const version = settings.json<{ version: number }>().version;

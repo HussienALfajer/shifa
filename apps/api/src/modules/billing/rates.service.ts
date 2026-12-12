@@ -22,7 +22,8 @@ import type {
   ValidationIssueReason,
 } from '@shifa/contracts';
 import { auditEvent, exchangeRate, type Tx } from '@shifa/db';
-import { type Currency, dec } from '@shifa/money';
+import { type Currency, dec, isRateText } from '@shifa/money';
+import { count } from 'drizzle-orm';
 import {
   type PermissionCheck,
   type Principal,
@@ -33,7 +34,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { type ErrorFigures, RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { signal } from '../realtime/index.ts';
-import { checkEntry, chooseRate, overrideVerdict } from './rate-rules.ts';
+import { checkEntry, chooseRate, overLimit, overrideVerdict } from './rate-rules.ts';
 import {
   branchDay,
   historyPage,
@@ -49,6 +50,21 @@ export interface Who {
   scope: RequestScope;
   permissions: PermissionCheck;
   principal: Principal;
+}
+
+interface Scope {
+  base: Currency;
+  currency: Currency;
+  branchId: string | null;
+}
+
+interface NewRow {
+  receive: string | null;
+  give: string | null;
+  changePct: string | null;
+  reason: string | null;
+  endsBranchOverride: boolean;
+  largeChange: boolean;
 }
 
 /** A device's clock this far behind the server still means "now". */
@@ -79,7 +95,7 @@ export class BillingRatesService {
   }
 
   history(
-    scope: RequestScope,
+    who: Who,
     query: {
       currency: Currency;
       scope: 'clinic' | 'branch';
@@ -88,9 +104,13 @@ export class BillingRatesService {
       limit: number;
     },
   ): Promise<RateHistory> {
+    const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
       const branchId = query.branchId ?? null;
-      if (branchId !== null) await this.#branch(tx, branchId);
+      if (branchId !== null) {
+        await this.#branch(tx, branchId);
+        this.#holdsHere(who, branchId);
+      }
       const { base } = await billingValues(tx, scope.tenantId);
       const where = { base, currency: query.currency, branchId };
       const offset = Number.parseInt(query.cursor ?? '0', 10);
@@ -111,13 +131,14 @@ export class BillingRatesService {
   enter(who: Who, body: EnterRateRequest, requestId: string): Promise<EnterRateResult> {
     return this.tenants.run(who.scope, async (tx) => {
       const { scope } = who;
+      // One entry at a time in the clinic, and no base change in between (it takes the same
+      // lock): the settings and the previous rate read below are the ones this row follows.
+      await lockSetup(tx, scope.tenantId);
       const values = await billingValues(tx, scope.tenantId);
       const branches = await activeBranches(tx);
       const branchId = body.branchId ?? null;
       const target = branchId === null ? null : await this.#branch(tx, branchId);
-      if (target && !who.permissions.holdsIn(who.principal, 'billing.rates.manage', target.id)) {
-        throw new ApiError(403, 'forbidden');
-      }
+      if (target) this.#holdsHere(who, target.id);
       if (body.currency === values.base) throw invalid('body.currency', 'base_currency');
       if (target) {
         const enabled = (await enabledByBranch(tx, [target.id])).get(target.id) ?? [];
@@ -127,12 +148,10 @@ export class BillingRatesService {
       const now = this.clock.now();
       const day = branchDay(zoneOf?.timeZone ?? 'Asia/Damascus', this.clock);
       const effectiveAt = this.#effectiveAt(body.effectiveAt, now, day.end);
-      // One entry at a time in the clinic: the previous rate below is the one this row follows.
-      await lockSetup(tx, scope.tenantId);
       const where = { base: values.base, currency: body.currency, branchId };
       const row = body.endsBranchOverride
-        ? await this.#endRow(tx, where)
-        : await this.#rateRow(tx, body, where, values.confirmChangePct, now);
+        ? await this.#endRow(tx, { ...where, at: now })
+        : await this.#rateRow(tx, body, { ...where, at: effectiveAt }, values.confirmChangePct);
       const [inserted] = await tx
         .insert(exchangeRate)
         .values({
@@ -144,7 +163,11 @@ export class BillingRatesService {
           note: body.note ?? null,
           createdBy: scope.userId,
           createdAt: now,
-          ...row,
+          receive: row.receive,
+          give: row.give,
+          changePct: row.changePct,
+          reason: row.reason,
+          endsBranchOverride: row.endsBranchOverride,
         })
         .returning();
       if (!inserted) throw new Error('rate not written');
@@ -159,17 +182,18 @@ export class BillingRatesService {
           scope: body.scope,
           ...(branchId ? { branchId } : {}),
           split: row.receive !== null && row.receive !== row.give,
-          largeChange: row.reason !== null,
+          largeChange: row.largeChange,
           endsBranchOverride: row.endsBranchOverride,
         },
       });
+      // The clinic's own count of rates (never the identity shared by every clinic).
+      const [counted] = await tx.select({ n: count() }).from(exchangeRate);
+      const version = counted?.n ?? 0;
       const reached = target ? [target] : branches;
       for (const b of reached) {
-        await signal(tx, scope.tenantId, b.id, { kind: 'billing.rates', version: inserted.seq });
+        await signal(tx, scope.tenantId, b.id, { kind: 'billing.rates', version });
       }
-      const [rate] = await toWire(tx, [
-        { ...this.#asRow(inserted), record: inserted } as StoredRate,
-      ]);
+      const [rate] = await toWire(tx, [{ ...this.#asRow(inserted), record: inserted }]);
       if (!rate) throw new Error('rate not read back');
       const shown = target ?? branches.find((b) => b.id === scope.branchId) ?? null;
       return {
@@ -189,6 +213,7 @@ export class BillingRatesService {
     tx: Tx,
     input: { tenantId: string; branchId: string; currency: Currency; rate: string },
   ): Promise<{ reference: string; maxPct: string }> {
+    if (!isRateText(input.rate)) throw invalid('body.tenders.override.rate', 'rate');
     const branch = await this.#branch(tx, input.branchId);
     const values = await billingValues(tx, input.tenantId);
     const day = branchDay(branch.timeZone, this.clock);
@@ -226,6 +251,13 @@ export class BillingRatesService {
     });
   }
 
+  /** 403 `branch_not_held` unless the member holds `billing.rates.manage` in `branchId`. */
+  #holdsHere(who: Who, branchId: string): void {
+    if (!who.permissions.holdsIn(who.principal, 'billing.rates.manage', branchId)) {
+      throw new ApiError(403, 'branch_not_held');
+    }
+  }
+
   async #branch(tx: Tx, branchId: string): Promise<{ id: string; timeZone: string }> {
     const branch = (await activeBranches(tx)).find((b) => b.id === branchId);
     if (!branch) throw new NotFoundException();
@@ -242,9 +274,10 @@ export class BillingRatesService {
     return at.getTime() < now.getTime() ? now : at;
   }
 
-  async #endRow(tx: Tx, where: { base: Currency; currency: Currency; branchId: string | null }) {
-    const latest = await latestInScope(tx, where);
-    if (latest === null || latest.endsBranchOverride) {
+  /** The end of the branch's rate in force now (409 `no_branch_override` when none is). */
+  async #endRow(tx: Tx, where: Scope & { at: Date }): Promise<NewRow> {
+    const inForce = await latestInScope(tx, where);
+    if (inForce === null || inForce.endsBranchOverride) {
       throw new ApiError(409, 'no_branch_override');
     }
     return {
@@ -253,31 +286,37 @@ export class BillingRatesService {
       changePct: null,
       reason: null,
       endsBranchOverride: true,
+      largeChange: false,
     };
   }
 
+  /**
+   * A new rate measured against the rate it follows: the scope's rate in force at its effective
+   * time (never one scheduled later). A branch with no rate of its own then (none yet, or ended)
+   * is measured against the clinic's, with no change of its own (`changePct` null).
+   */
   async #rateRow(
     tx: Tx,
     body: EnterRateRequest,
-    where: { base: Currency; currency: Currency; branchId: string | null },
+    where: Scope & { at: Date },
     confirmPct: string,
-    now: Date,
-  ) {
+  ): Promise<NewRow> {
     const receive = dec(body.receive ?? '0').toString();
     const give = dec(body.give ?? receive).toString();
     if (dec(give).greaterThan(dec(receive))) throw invalid('body.give', 'give_above_receive');
-    const own = await latestInScope(tx, where, true);
-    // A branch's first rate is measured against the clinic's rate in force (never ×100 of it).
+    const inScope = await latestInScope(tx, where);
+    const own = inScope !== null && !inScope.endsBranchOverride ? inScope : null;
     const previous =
       own ??
       (where.branchId === null
         ? null
-        : await latestInScope(tx, { ...where, branchId: null, at: now }, true));
+        : await latestInScope(tx, { ...where, branchId: null }, true));
+    const pair =
+      previous?.receive && previous.give
+        ? { receive: previous.receive, give: previous.give }
+        : null;
     const verdict = checkEntry({
-      previous:
-        previous?.receive && previous.give
-          ? { receive: previous.receive, give: previous.give }
-          : null,
+      previous: pair,
       receive,
       give,
       confirmPct,
@@ -291,13 +330,15 @@ export class BillingRatesService {
       error.figures = { changePct: verdict.changePct ?? '0.00', confirmPct };
       throw error;
     }
+    // Only a change over the limit keeps its reason and is audited as large.
+    const largeChange = pair !== null && overLimit(pair, { receive, give }, confirmPct);
     return {
       receive,
       give,
-      // The change is from the scope's own previous rate; a branch's first has none.
       changePct: own === null ? null : verdict.changePct,
-      reason: body.confirmLargeChange === true ? (body.reason ?? null) : null,
+      reason: largeChange ? (body.reason ?? null) : null,
       endsBranchOverride: false,
+      largeChange,
     };
   }
 

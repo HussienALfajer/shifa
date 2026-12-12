@@ -102,8 +102,9 @@ export class BillingController {
   rateHistory(
     @Query() query: RequestQuery<typeof billingRateHistory>,
     @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
   ): Promise<RateHistory> {
-    return this.rates.history(scope, query);
+    return this.rates.history({ scope, permissions: this.permissions, principal }, query);
   }
 
   @RequirePermission('billing.rates.manage')

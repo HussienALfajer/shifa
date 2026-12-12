@@ -1,7 +1,6 @@
 CREATE TABLE "exchange_rate" (
 	"tenant_id" uuid,
-	"id" uuid DEFAULT gen_random_uuid(),
-	"seq" bigint GENERATED ALWAYS AS IDENTITY (sequence name "exchange_rate_seq_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
+	"id" uuid DEFAULT uuidv7(),
 	"branch_id" uuid,
 	"currency" text NOT NULL,
 	"base_currency" text NOT NULL,

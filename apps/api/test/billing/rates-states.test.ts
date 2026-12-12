@@ -122,6 +122,70 @@ describe('override bound (called by A-06-06)', () => {
   });
 });
 
+describe('the rate a new one follows (review A-06-03)', () => {
+  const enter = (body: Record<string, unknown>) =>
+    post(w.world.app, '/billing/rates', { scope: 'clinic', ...body }, w.clinic.owner.cookie);
+  const later = () => new Date(w.start.getTime() + 2 * HOUR).toISOString();
+
+  it('measures from the rate in force, never from one scheduled later today', async () => {
+    expect((await enter({ currency: 'TRY', receive: '100' })).statusCode).toBe(201);
+    const scheduled = await enter({
+      currency: 'TRY',
+      receive: '120',
+      effectiveAt: later(),
+      confirmLargeChange: true,
+      reason: 'موعد السوق',
+    });
+    expect(scheduled.statusCode).toBe(201);
+    const jump = await enter({ currency: 'TRY', receive: '119' });
+    expect(jump.statusCode).toBe(409);
+    expect(jump.json<{ error: { changePct: string } }>().error.changePct).toBe('19.00');
+    const small = await enter({ currency: 'TRY', receive: '101' });
+    expect(small.json<{ rate: { changePct: string } }>().rate.changePct).toBe('1.00');
+  });
+
+  it('keeps a reason only for a change over the limit, and confirms a give side cut far', async () => {
+    const small = await enter({
+      currency: 'TRY',
+      receive: '101.5',
+      confirmLargeChange: true,
+      reason: 'لا داعي',
+    });
+    expect(small.json<{ rate: { reason: string | null } }>().rate.reason).toBeNull();
+    const giveCut = await enter({ currency: 'TRY', receive: '101.5', give: '80' });
+    expect(giveCut.statusCode).toBe(409);
+  });
+
+  it('ends only a branch rate in force now, not one scheduled later', async () => {
+    const branchRate = await post(
+      w.world.app,
+      '/billing/rates',
+      {
+        scope: 'branch',
+        branchId: w.second,
+        currency: 'SYP',
+        receive: '167',
+        effectiveAt: later(),
+      },
+      w.clinic.owner.cookie,
+    );
+    expect(branchRate.statusCode).toBe(201);
+    const end = await post(
+      w.world.app,
+      '/billing/rates',
+      { scope: 'branch', branchId: w.second, currency: 'SYP', endsBranchOverride: true },
+      w.clinic.owner.cookie,
+    );
+    expect(end.statusCode).toBe(409);
+  });
+
+  it('refuses an override rate that is not a rate', async () => {
+    await expect(check(w.clinic, 'SYP', '1e3')).rejects.toMatchObject({
+      issues: [{ reason: 'rate' }],
+    });
+  });
+});
+
 describe('append-only', () => {
   it('gives the application role no UPDATE or DELETE on rates', async () => {
     const rows = await superuserDb(workerDatabaseName()).execute<{ privilege_type: string }>(

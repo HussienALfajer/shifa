@@ -34,7 +34,7 @@ export const exchangeRateCase = defineIsolationCase({
         .select()
         .from(exchangeRate)
         .where(and(eq(exchangeRate.currency, 'SYP'), eq(exchangeRate.baseCurrency, 'USD')))
-        .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.seq)),
+        .orderBy(desc(exchangeRate.effectiveAt), desc(exchangeRate.id)),
     'a rate by id': (tx) => tx.select().from(exchangeRate).where(eq(exchangeRate.id, RATE)),
   },
 });

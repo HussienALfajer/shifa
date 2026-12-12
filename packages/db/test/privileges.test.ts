@@ -102,14 +102,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     // flags found at sync (append-only)
     offline_command: ['SELECT', 'INSERT', 'DELETE'],
     patient_duplicate_flag: ['SELECT', 'INSERT'],
-    // A-06-02: billing setup and currency switches updated in place, categories archived (never
-    // deleted), base changes append-only
+    // A-06-02: setup and switches updated, categories archived, base changes append-only
     billing_setup: ['SELECT', 'INSERT', 'UPDATE'],
     currency_setting: ['SELECT', 'INSERT', 'UPDATE'],
     expense_category: ['SELECT', 'INSERT', 'UPDATE'],
     billing_base_change: ['SELECT', 'INSERT'],
-    // A-06-03: exchange rates, append-only
-    exchange_rate: ['SELECT', 'INSERT'],
+    exchange_rate: ['SELECT', 'INSERT'], // A-06-03: append-only
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {
@@ -356,6 +354,15 @@ async function tablePrivileges(role: string, table: string): Promise<Priv[]> {
   return held;
 }
 
+// Whether PUBLIC may execute a function in public (fn: its signature, e.g. `f(uuid)`).
+async function publicMayRun(fn: string) {
+  const { rows } = await ownerDb().execute<{ ok: boolean }>(sql`
+    select exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl,
+                     acldefault('f', p.proowner))) x
+                    where p.oid = ${`public.${fn}`}::regprocedure and x.grantee = 0) as ok`);
+  return rows[0]?.ok;
+}
+
 async function columnPrivilege(role: string, table: string, column: string, priv: Priv) {
   const { rows } = await ownerDb().execute<{ ok: boolean }>(
     sql`select has_column_privilege(${role}, ${`public.${table}`}::regclass, ${column}, ${priv}) as ok`,
@@ -431,11 +438,7 @@ describe('application role privileges', () => {
         rows.every((r) => r.ok),
         fn,
       ).toBe(true);
-      const { rows: pub } = await ownerDb().execute<{ ok: boolean }>(sql`
-        select exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl,
-                         acldefault('f', p.proowner))) x
-                        where p.oid = ${`public.${fn}`}::regprocedure and x.grantee = 0) as ok`);
-      expect(pub[0]?.ok, `${fn} granted to PUBLIC`).toBe(false);
+      expect(await publicMayRun(fn), `${fn} granted to PUBLIC`).toBe(false);
     }
   });
 
@@ -473,11 +476,7 @@ describe('application role privileges', () => {
       expect(row.config, row.fn).toEqual(['search_path=pg_catalog, public']);
       expect(row.results.length, row.fn).toBeGreaterThan(0);
       expect(new Set(row.results), row.fn).toEqual(new Set(['integer']));
-      const { rows: pub } = await ownerDb().execute<{ ok: boolean }>(sql`
-        select exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl,
-                         acldefault('f', p.proowner))) x
-                        where p.oid = ${`public.${row.fn}`}::regprocedure and x.grantee = 0) as ok`);
-      expect(pub[0]?.ok, `${row.fn} granted to PUBLIC`).toBe(false);
+      expect(await publicMayRun(row.fn), `${row.fn} granted to PUBLIC`).toBe(false);
     }
   });
 });

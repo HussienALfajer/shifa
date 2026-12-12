@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "a339e241-54c9-459d-807f-da554d0ed436",
+  "id": "04a4d751-0381-48e7-b04a-66316a6e4777",
   "prevIds": [
     "1403639d-360f-405d-b336-24ab11b2fe06"
   ],
@@ -134,34 +134,9 @@
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
-        "default": "gen_random_uuid()",
+        "default": "uuidv7()",
         "generated": null,
         "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "exchange_rate",
-        "name": "seq",
-        "type": "bigint",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": {
-          "type": "always",
-          "name": "exchange_rate_seq_seq",
-          "increment": "1",
-          "startWith": "1",
-          "minValue": "1",
-          "maxValue": "9223372036854775807",
-          "cache": 1,
-          "cycle": false
-        },
         "entityType": "columns"
       }
     },
