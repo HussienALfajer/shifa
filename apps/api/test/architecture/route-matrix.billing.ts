@@ -31,6 +31,12 @@ const billingViewers: MatrixRow = {
 /** `billing.rates.manage`: the owner and the accountant. */
 const rateManagers: MatrixRow = { ...ownerOnly, accountant: 200 };
 
+/** `row` with 404 wherever it answers 200: the sample names nothing of the clinic. */
+const notFoundFor = (row: MatrixRow): MatrixRow =>
+  Object.fromEntries(
+    Object.entries(row).map(([role, status]) => [role, status === 200 ? 404 : status]),
+  ) as MatrixRow;
+
 export const BILLING_ROWS: Matrix = {
   // A-06-02: billing settings (owner) and the branch's billing context (billing.view)
   'GET /billing/settings': ownerOnly,
@@ -49,6 +55,19 @@ export const BILLING_ROWS: Matrix = {
   'GET /billing/services/:id': ownerOnly,
   'POST /billing/services': ownerOnly,
   'PUT /billing/services/:id': ownerOnly,
+  // A-06-04b: a doctor's frequent services (billing.charge) and invoices. The samples name no
+  // invoice, chart or line of the clinic: whoever passes the guard reaches 404 and changes nothing.
+  'GET /billing/services/frequent': billingViewers,
+  'POST /billing/invoices': notFoundFor(billingViewers),
+  'GET /billing/invoices': billingViewers,
+  'GET /billing/invoices/:id': notFoundFor(billingViewers),
+  'PUT /billing/invoices/:id': notFoundFor(billingViewers),
+  'POST /billing/invoices/:id/currency': notFoundFor(billingViewers),
+  'POST /billing/invoices/:id/issue': notFoundFor(billingViewers),
+  // billing.void: the owner and the accountant
+  'POST /billing/invoices/:id/void': notFoundFor(rateManagers),
+  'PUT /billing/invoices/:id/lines/:lineId/lab-cost': notFoundFor(billingViewers),
+  'GET /billing/invoices/:id/print': notFoundFor(billingViewers),
 };
 
 /** A fresh active service of the callers' clinic, written as the superuser. */
@@ -109,4 +128,41 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
     const s = await serviceOf();
     return { url: `/billing/services/${s.id}`, body: { expectVersion: s.version } };
   },
+  'GET /billing/services/frequent': async (ctx) => ({
+    url: `/billing/services/frequent?doctorMemberId=${randomUUID()}&branchId=${await branchOf(ctx)}`,
+  }),
+  'POST /billing/invoices': async (ctx) => ({
+    body: {
+      commandId: randomUUID(),
+      deviceTime: '2099-01-05T07:00:00.000Z',
+      patientId: randomUUID(),
+      branchId: await branchOf(ctx),
+      doctorMemberId: randomUUID(),
+    },
+  }),
+  'GET /billing/invoices': async (ctx) => ({
+    url: `/billing/invoices?branchId=${await branchOf(ctx)}&state=unpaid_today`,
+  }),
+  'GET /billing/invoices/:id': () => ({ url: `/billing/invoices/${randomUUID()}` }),
+  'PUT /billing/invoices/:id': () => ({
+    url: `/billing/invoices/${randomUUID()}`,
+    body: { expectVersion: 0, lines: [] },
+  }),
+  'POST /billing/invoices/:id/currency': () => ({
+    url: `/billing/invoices/${randomUUID()}/currency`,
+    body: { expectVersion: 0, currency: 'USD' },
+  }),
+  'POST /billing/invoices/:id/issue': () => ({
+    url: `/billing/invoices/${randomUUID()}/issue`,
+    body: { commandId: randomUUID(), deviceTime: '2099-01-05T07:00:00.000Z', expectVersion: 0 },
+  }),
+  'POST /billing/invoices/:id/void': () => ({
+    url: `/billing/invoices/${randomUUID()}/void`,
+    body: { expectVersion: 0, reasonCode: 'duplicate' },
+  }),
+  'PUT /billing/invoices/:id/lines/:lineId/lab-cost': () => ({
+    url: `/billing/invoices/${randomUUID()}/lines/${randomUUID()}/lab-cost`,
+    body: { expectVersion: 0, amount: null },
+  }),
+  'GET /billing/invoices/:id/print': () => ({ url: `/billing/invoices/${randomUUID()}/print` }),
 };

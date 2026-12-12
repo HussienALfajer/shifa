@@ -1,0 +1,72 @@
+// Shapes the error envelope carries beside its code (A-01 to A-04), apart from errors.ts to keep
+// that file within the length limit. errors.ts re-exports them.
+import { z } from 'zod';
+
+/**
+ * `idle` and `absolute`: a limit ran out. `ended`: the cookie is genuine but its session is gone
+ * (ended on another device, by the owner, by the super admin or by a change of password); a
+ * session deleted after its limit by an earlier request reads `ended` too. `support_ended`: the
+ * support grant behind a support session ended (A-02-05; `supportEnded` says how).
+ */
+export const SessionEndReason = z
+  .enum(['idle', 'absolute', 'ended', 'support_ended'])
+  .meta({ id: 'SessionEndReason' });
+export type SessionEndReason = z.infer<typeof SessionEndReason>;
+
+/** Who ended a support grant: the super admin, an owner of the clinic, or its expiry. */
+export const SupportEndedBy = z.enum(['admin', 'owner', 'expiry']).meta({ id: 'SupportEndedBy' });
+export type SupportEndedBy = z.infer<typeof SupportEndedBy>;
+
+/** How a support session's grant ended (A-02 criterion 12): the full page «انتهى دخول الدعم». */
+export const SupportEnded = z
+  .object({
+    endedBy: SupportEndedBy,
+    endedAt: z.iso.datetime(),
+    /** The owner who ended it («أنهاه المالك: …»); null unless `endedBy` is `owner`. */
+    ownerName: z.string().nullable(),
+  })
+  .meta({ id: 'SupportEnded' });
+export type SupportEnded = z.infer<typeof SupportEnded>;
+
+/** Which limit refused an add, its value and the use it was compared with (A-02 criterion 4). */
+export const LimitReached = z
+  .object({
+    /** The limit's catalogue key, e.g. `limits.practitioners`. */
+    key: z.string(),
+    limit: z.number().int(),
+    used: z.number().int(),
+  })
+  .meta({ id: 'LimitReached' });
+export type LimitReached = z.infer<typeof LimitReached>;
+
+/** Which place of a branch save was archived (with 409 `place_archived`; A-02-06). */
+export const PlaceKind = z.enum(['city', 'area']).meta({ id: 'PlaceKind' });
+export type PlaceKind = z.infer<typeof PlaceKind>;
+
+/** Who saved a record last and when: with 409 `stale` (A-03 criterion 28). */
+export const StaleChange = z
+  .object({
+    updatedAt: z.iso.datetime(),
+    /** The member's name as the clinic typed it; null when not a member (support, removed). */
+    updatedByName: z.string().nullable(),
+  })
+  .meta({ id: 'StaleChange' });
+export type StaleChange = z.infer<typeof StaleChange>;
+
+/**
+ * The doctor's shift in another branch that a saved shift overlaps on the same weekday: with 409
+ * `shift_overlap` (A-04 criteria 4, 28). Times are wall-clock `HH:mm`; the branch name is the one
+ * the clinic typed.
+ */
+export const ShiftOverlap = z
+  .object({
+    weekday: z.int().min(0).max(6),
+    start: z.string(),
+    end: z.string(),
+    otherBranchId: z.uuid(),
+    otherBranchName: z.string(),
+    otherStart: z.string(),
+    otherEnd: z.string(),
+  })
+  .meta({ id: 'ShiftOverlap' });
+export type ShiftOverlap = z.infer<typeof ShiftOverlap>;

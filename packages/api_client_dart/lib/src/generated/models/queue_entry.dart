@@ -8,6 +8,7 @@ import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'emergency_reason.dart';
 import 'no_show_by.dart';
+import 'queue_entry_invoice.dart';
 import 'queue_entry_patient.dart';
 import 'queue_entry_type.dart';
 import 'queue_mark.dart';
@@ -34,6 +35,7 @@ class QueueEntry {
     required this.status,
     required this.ticketNumber,
     required this.type,
+    this.invoice,
   });
 
   factory QueueEntry.fromJson(Map<String, Object?> json) =>
@@ -52,6 +54,8 @@ class QueueEntry {
   final DateTime? expectedAt;
   @JsonKey(includeIfNull: true)
   final DateTime? inRoomSince;
+  @JsonKey(includeIfNull: false)
+  final QueueEntryInvoice? invoice;
   final List<QueueMark> marks;
   @JsonKey(includeIfNull: true)
   final DateTime? noShowAt;

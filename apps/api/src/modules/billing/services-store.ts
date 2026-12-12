@@ -14,6 +14,7 @@ import { membership, service, serviceBranchPrice, servicePriceEvent, type Tx } f
 import type { Currency } from '@shifa/money';
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { typesOfServices } from '../scheduling/index.ts';
+import { usedCounts } from './service-use.ts';
 import { activeBranches } from './settings-store.ts';
 
 export type ServiceRow = typeof service.$inferSelect;
@@ -71,6 +72,7 @@ export async function serviceViews(tx: Tx, rows: readonly ServiceRow[]): Promise
   );
   // An archived branch's price stays stored but is not shown: the form lists active branches.
   const open = new Set((await activeBranches(tx)).map((b) => b.id));
+  const used = await usedCounts(tx, ids);
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
@@ -82,8 +84,7 @@ export async function serviceViews(tx: Tx, rows: readonly ServiceRow[]): Promise
       .map((p) => ({ branchId: p.branchId, price: money(p.currency, p.priceMinor) })),
     appointmentTypeIds: types.get(r.id) ?? [],
     active: r.active,
-    // Invoice lines arrive with A-06-04b, which counts them (OD-194).
-    usedCount: 0,
+    usedCount: used.get(r.id) ?? 0,
     updatedAt: r.updatedAt.toISOString(),
     updatedByName: names.get(r.updatedBy) ?? null,
     version: r.version,

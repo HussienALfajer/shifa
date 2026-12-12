@@ -137,6 +137,12 @@ final _decoders = <String, Object Function(_Json)>{
   'CalendarDay': (json) => CalendarDay.fromJson(json).toJson(),
   'PatientAppointmentsCard': (json) =>
       PatientAppointmentsCard.fromJson(json).toJson(),
+  // A-06-04b: an invoice, a void with its replacement, today's unpaid list,
+  // the A5 print data.
+  'Invoice': (json) => Invoice.fromJson(json).toJson(),
+  'InvoiceVoidResult': (json) => InvoiceVoidResult.fromJson(json).toJson(),
+  'UnpaidInvoiceList': (json) => UnpaidInvoiceList.fromJson(json).toJson(),
+  'InvoicePrint': (json) => InvoicePrint.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

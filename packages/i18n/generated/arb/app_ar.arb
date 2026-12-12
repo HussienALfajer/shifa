@@ -8178,6 +8178,10 @@
   "@errorsConflict": {
     "description": "errors.conflict"
   },
+  "errorsCurrencyLocked": "ثُبّتت عملة الفاتورة بدفعة أو عربون.",
+  "@errorsCurrencyLocked": {
+    "description": "errors.currency_locked"
+  },
   "errorsCursorTooOld": "تُحمَّل بيانات اليوم من جديد.",
   "@errorsCursorTooOld": {
     "description": "errors.cursor_too_old"
@@ -8190,9 +8194,17 @@
   "@errorsDeviceRequired": {
     "description": "errors.device_required"
   },
+  "errorsDiscountAboveLimit": "الخصم أعلى من حد العيادة. يحتاج صلاحية الخصم الأعلى.",
+  "@errorsDiscountAboveLimit": {
+    "description": "errors.discount_above_limit"
+  },
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
+  },
+  "errorsEmptyInvoice": "أضف بندًا واحدًا على الأقل قبل إصدار الفاتورة.",
+  "@errorsEmptyInvoice": {
+    "description": "errors.empty_invoice"
   },
   "errorsExceptionOverlap": "توجد إجازة أو فترة إضافية للطبيب في هذا الوقت.",
   "@errorsExceptionOverlap": {
@@ -8217,6 +8229,10 @@
   "errorsForbidden": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
   "@errorsForbidden": {
     "description": "errors.forbidden"
+  },
+  "errorsHasPayments": "على الفاتورة دفعات. استردّها أو حوّلها رصيدًا قبل الإلغاء.",
+  "@errorsHasPayments": {
+    "description": "errors.has_payments"
   },
   "errorsInternalError": "حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.",
   "@errorsInternalError": {
@@ -8322,6 +8338,10 @@
   "@errorsNoClinic": {
     "description": "errors.no_clinic"
   },
+  "errorsNoRateToday": "لم يُدخل سعر صرف اليوم لهذه العملة.",
+  "@errorsNoRateToday": {
+    "description": "errors.no_rate_today"
+  },
   "errorsNoShiftNow": "لا فترة عمل للطبيب الآن. اختر طبيبًا في فترة عمله.",
   "@errorsNoShiftNow": {
     "description": "errors.no_shift_now"
@@ -8341,6 +8361,10 @@
   "errorsNotArchived": "ليس مؤرشفًا. أعد تحميل القائمة.",
   "@errorsNotArchived": {
     "description": "errors.not_archived"
+  },
+  "errorsNotDraft": "صدرت هذه الفاتورة، ولا تتغير إلا بإلغائها.",
+  "@errorsNotDraft": {
+    "description": "errors.not_draft"
   },
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
@@ -8377,6 +8401,10 @@
   "errorsOverbookLimit": "بلغ الطبيب الحد الأقصى للحجز الإضافي في هذه الفترة.",
   "@errorsOverbookLimit": {
     "description": "errors.overbook_limit"
+  },
+  "errorsOwnLine": "لا يحدد الطبيب تكلفة المخبر لبنده.",
+  "@errorsOwnLine": {
+    "description": "errors.own_line"
   },
   "errorsOwnerAccountExists": "أنشأ مالك العيادة حسابه، فلا يُعدَّل رقمه من هنا.",
   "@errorsOwnerAccountExists": {
@@ -8577,6 +8605,10 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "errorsVoided": "هذه الفاتورة ملغاة.",
+  "@errorsVoided": {
+    "description": "errors.voided"
   },
   "myQueueBack": "أعِده للانتظار",
   "@myQueueBack": {

@@ -109,8 +109,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
-  // A-06-02: the billing setup row, currency switches, expense categories and base changes
-  // (audited per save)
+  // A-06-02: billing setup, currency switches, expense categories, base changes (audited)
   billing: [
     'billingSetup',
     'currencySetting',
@@ -122,6 +121,10 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'service',
     'serviceBranchPrice',
     'servicePriceEvent',
+    'invoice', // A-06-04b: invoices, lines, yearly numbers, kept command ids
+    'invoiceLine',
+    'invoiceCounter',
+    'billingCommand',
     'auditEvent',
   ],
 };
@@ -187,6 +190,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'a merge moves the other chart’s appointments to the kept chart (A-03 criterion 8, A-04-04); a search result counts the chart’s no-shows (A-05 criterion 13)',
     appointmentEvent:
       'a merge writes a `moved_chart` line in each moved appointment’s history (A-04-05)',
+    invoice: 'a merge moves the other chart’s invoices to the kept chart (A-03 criterion 8)',
   },
   appointments: {
     membership:
@@ -211,7 +215,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   billing: {
     branch:
-      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1)',
+      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print names its branch (A-06-04b)',
+    tenant: 'read: the invoice print shows the clinic’s name (A-06 criterion 31; A-06-04b)',
     membership:
       'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a)',
   },
@@ -237,8 +242,8 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   patients: {
     appointment:
       'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',
-    appointmentEvent:
-      'the merge step writes a `moved_chart` history line on each moved appointment (A-04-05)',
+    appointmentEvent: 'the merge step writes a `moved_chart` line per moved appointment (A-04-05)',
+    invoice: 'the merge step of `invoice_patient_fk` moves them to the kept chart (A-03-08)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',
@@ -300,10 +305,8 @@ function dbWrites(source: ts.SourceFile): string[] {
   for (const node of source.statements) {
     if (!fromDb(node) || !ts.isImportDeclaration(node)) continue;
     const bindings = node.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings)) {
-      for (const el of bindings.elements)
-        local.set(el.name.text, (el.propertyName ?? el.name).text);
-    }
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    for (const el of bindings.elements) local.set(el.name.text, (el.propertyName ?? el.name).text);
   }
   const writes: string[] = [];
   const visit = (node: ts.Node): void => {

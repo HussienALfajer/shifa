@@ -1,0 +1,127 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ee1571c3-769f-404e-8804-069c58227cbe",
+  "prevIds": [
+    "a8bd4000-cf9f-47c8-b620-10c8fb0a6ce9"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "billing_setup",
+        "locked_base"
+      ],
+      "writes": [
+        "s|col|public.billing_setup.locked_base",
+        "n|col|public.billing_setup.locked_base",
+        "e|col|public.billing_setup.locked_base"
+      ],
+      "reads": [
+        "n|tbl|public.billing_setup",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_setup"
+      ],
+      "writes": [
+        "s|ck|public.billing_setup.billing_setup_locked_base_check",
+        "n|ck|public.billing_setup.billing_setup_locked_base_check",
+        "e|ck|public.billing_setup.billing_setup_locked_base_check",
+        "n|con|public.billing_setup.billing_setup_locked_base_check"
+      ],
+      "reads": [
+        "n|tbl|public.billing_setup",
+        "n|sch|public",
+        "n|col|public.billing_setup.locked_base",
+        "n|col|public.billing_setup.first_posting_at"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "service"
+      ],
+      "writes": [
+        "s|ck|public.service.service_price_check"
+      ],
+      "reads": [
+        "n|tbl|public.service",
+        "n|sch|public",
+        "n|col|public.service.price_minor",
+        "e|col|public.service.price_minor"
+      ],
+      "sqlHash": "ef12fc776e6a12dd"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_branch_price"
+      ],
+      "writes": [
+        "s|ck|public.service_branch_price.service_branch_price_price_check"
+      ],
+      "reads": [
+        "n|tbl|public.service_branch_price",
+        "n|sch|public",
+        "n|col|public.service_branch_price.price_minor",
+        "e|col|public.service_branch_price.price_minor"
+      ],
+      "sqlHash": "1ccb0afd75376fad"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_setup",
+        "name": "locked_base",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_setup",
+        "name": "billing_setup_locked_base_check",
+        "value": "(\"locked_base\" is null) = (\"first_posting_at\" is null) and (\"locked_base\" is null or \"locked_base\" in ('SYP', 'TRY', 'USD'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"service\",\"service_price_check\"]",
+      "set": {
+        "value": "\"price_minor\" between 0 and 999999999999999"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"service_branch_price\",\"service_branch_price_price_check\"]",
+      "set": {
+        "value": "\"price_minor\" between 0 and 999999999999999"
+      }
+    }
+  ]
+}

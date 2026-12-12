@@ -8,7 +8,7 @@
 //   subscription: a client cannot ask for another). A branch switch fetches a new token.
 // * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
 //   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
-//   A-06-03). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   A-06-03), `billing.invoice` (an invoice changed; A-06-04b). `screen`, `call` and `test` go to a screen's own channel and are published by
 //   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -37,6 +37,17 @@ export const BillingRatesSignal = z
   .object({ kind: z.literal('billing.rates'), version })
   .strict()
   .meta({ id: 'BillingRatesSignal' });
+/** An invoice changed (A-06-04b): an open drawer refetches `GET /billing/invoices/:id`. */
+export const BillingInvoiceSignal = z
+  .object({
+    kind: z.literal('billing.invoice'),
+    invoiceId: z.uuid(),
+    version,
+    /** The invoice's appointment, or null: the queue board refetches the card holding it. */
+    appointmentId: z.uuid().nullable(),
+  })
+  .strict()
+  .meta({ id: 'BillingInvoiceSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -48,6 +59,7 @@ export const RealtimeSignal = z
     QueueSignal,
     ScreensSignal,
     BillingRatesSignal,
+    BillingInvoiceSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -57,7 +69,12 @@ export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
 
 /** Signals of a staff channel `queue:<tenant>:<branch>`. */
 export const StaffSignal = z
-  .discriminatedUnion('kind', [QueueSignal, ScreensSignal, BillingRatesSignal])
+  .discriminatedUnion('kind', [
+    QueueSignal,
+    ScreensSignal,
+    BillingRatesSignal,
+    BillingInvoiceSignal,
+  ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
 

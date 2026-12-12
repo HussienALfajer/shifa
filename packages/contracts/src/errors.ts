@@ -2,6 +2,16 @@
 // the web apps and the patient app. Codes are stable: clients translate them, never `message`.
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
+import { CurrencyLockReason, Invoice } from './billing-invoices.ts';
+import {
+  LimitReached,
+  PlaceKind,
+  SessionEndReason,
+  ShiftOverlap,
+  StaleChange,
+  SupportEnded,
+} from './error-shapes.ts';
+import { Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
 
@@ -171,6 +181,18 @@ export const ErrorCode = z
     'no_branch_override',
     // the price list (A-06-04a): a code another service of the clinic has
     'code_taken',
+    // invoices (A-06-04b): a write only a draft takes; the currency fixed by a payment or a
+    // deposit; no rate in force today to convert with; a discount above the clinic's limit without
+    // `billing.discount.above_limit`; an issue with no line; a void before the payments are
+    // refunded or credited; a doctor's lab cost on their own line; a write to a voided invoice
+    'not_draft',
+    'currency_locked',
+    'no_rate_today',
+    'discount_above_limit',
+    'empty_invoice',
+    'has_payments',
+    'own_line',
+    'voided',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -247,6 +269,9 @@ export const ValidationIssueReason = z
     'price_required',
     'branch',
     'appointment_type',
+    // invoices (A-06-04b): a discount that is not a number of minor units or a percentage, or
+    // takes off more than the line or the invoice holds
+    'discount_value',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -263,74 +288,15 @@ export const ValidationIssue = z
   .meta({ id: 'ValidationIssue' });
 export type ValidationIssue = z.infer<typeof ValidationIssue>;
 
-/**
- * `idle` and `absolute`: a limit ran out. `ended`: the cookie is genuine but its session is gone
- * (ended on another device, by the owner, by the super admin or by a change of password); a
- * session deleted after its limit by an earlier request reads `ended` too. `support_ended`: the
- * support grant behind a support session ended (A-02-05; `supportEnded` says how).
- */
-export const SessionEndReason = z
-  .enum(['idle', 'absolute', 'ended', 'support_ended'])
-  .meta({ id: 'SessionEndReason' });
-export type SessionEndReason = z.infer<typeof SessionEndReason>;
-
-/** Who ended a support grant: the super admin, an owner of the clinic, or its expiry. */
-export const SupportEndedBy = z.enum(['admin', 'owner', 'expiry']).meta({ id: 'SupportEndedBy' });
-export type SupportEndedBy = z.infer<typeof SupportEndedBy>;
-
-/** How a support session's grant ended (A-02 criterion 12): the full page «انتهى دخول الدعم». */
-export const SupportEnded = z
-  .object({
-    endedBy: SupportEndedBy,
-    endedAt: z.iso.datetime(),
-    /** The owner who ended it («أنهاه المالك: …»); null unless `endedBy` is `owner`. */
-    ownerName: z.string().nullable(),
-  })
-  .meta({ id: 'SupportEnded' });
-export type SupportEnded = z.infer<typeof SupportEnded>;
-
-/** Which limit refused an add, its value and the use it was compared with (A-02 criterion 4). */
-export const LimitReached = z
-  .object({
-    /** The limit's catalogue key, e.g. `limits.practitioners`. */
-    key: z.string(),
-    limit: z.number().int(),
-    used: z.number().int(),
-  })
-  .meta({ id: 'LimitReached' });
-export type LimitReached = z.infer<typeof LimitReached>;
-
-/** Which place of a branch save was archived (with 409 `place_archived`; A-02-06). */
-export const PlaceKind = z.enum(['city', 'area']).meta({ id: 'PlaceKind' });
-export type PlaceKind = z.infer<typeof PlaceKind>;
-
-/** Who saved a record last and when: with 409 `stale` (A-03 criterion 28). */
-export const StaleChange = z
-  .object({
-    updatedAt: z.iso.datetime(),
-    /** The member's name as the clinic typed it; null when not a member (support, removed). */
-    updatedByName: z.string().nullable(),
-  })
-  .meta({ id: 'StaleChange' });
-export type StaleChange = z.infer<typeof StaleChange>;
-
-/**
- * The doctor's shift in another branch that a saved shift overlaps on the same weekday: with 409
- * `shift_overlap` (A-04 criteria 4, 28). Times are wall-clock `HH:mm`; the branch name is the one
- * the clinic typed.
- */
-export const ShiftOverlap = z
-  .object({
-    weekday: z.int().min(0).max(6),
-    start: z.string(),
-    end: z.string(),
-    otherBranchId: z.uuid(),
-    otherBranchName: z.string(),
-    otherStart: z.string(),
-    otherEnd: z.string(),
-  })
-  .meta({ id: 'ShiftOverlap' });
-export type ShiftOverlap = z.infer<typeof ShiftOverlap>;
+export {
+  LimitReached,
+  PlaceKind,
+  SessionEndReason,
+  ShiftOverlap,
+  StaleChange,
+  SupportEnded,
+  SupportEndedBy,
+} from './error-shapes.ts';
 
 export const ErrorBody = z
   .object({
@@ -390,6 +356,14 @@ export const ErrorBody = z
     serviceId: z.uuid().optional(),
     /** That service's code, or null: only with `name_taken`, `code_taken` (A-06-04a). */
     serviceCode: z.string().nullable().optional(),
+    /** The clinic's discount limit: only with `discount_above_limit` (A-06-04b). */
+    limitPct: z.string().optional(),
+    /** Why the currency is fixed: only with `currency_locked` (A-06-04b). */
+    lockReason: CurrencyLockReason.optional(),
+    /** What was paid on the invoice: only with `has_payments` (A-06-04b, gap 25). */
+    paid: Money.optional(),
+    /** The invoice now: only with `stale` on an invoice write (A-06-04b, improvement 7). */
+    invoice: Invoice.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -524,6 +498,14 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   large_change: 'The rate changed more than the confirmation limit; confirm it with a reason',
   no_branch_override: 'This branch has no rate of its own to end',
   code_taken: 'Another service of the clinic has this code',
+  not_draft: 'This invoice is issued; only a void changes it',
+  currency_locked: 'A payment or a deposit fixed this invoice’s currency',
+  no_rate_today: 'No exchange rate was entered today for this currency',
+  discount_above_limit: 'This discount is above the clinic’s limit',
+  empty_invoice: 'An invoice needs at least one line to be issued',
+  has_payments: 'Refund or credit this invoice’s payments before voiding it',
+  own_line: 'A doctor does not set the lab cost of their own line',
+  voided: 'This invoice is voided',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

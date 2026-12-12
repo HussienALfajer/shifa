@@ -26,6 +26,7 @@ import { dayRefusal, queueRefusal } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { managesIn, viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
+import { attachInvoices } from './card-invoices.ts';
 import { loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
@@ -74,6 +75,7 @@ export class QueueReadsService {
       const now = this.clock.now();
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, now);
       const board = await buildBoard(tx, day);
+      await attachInvoices(tx, who, branchId, board.entries);
       return {
         timeZone: day.zone,
         date: day.today,

@@ -44,8 +44,13 @@ export interface BillingValues {
 export async function billingValues(tx: Tx, tenantId: string): Promise<BillingValues> {
   const v = await clinicValues(tx, tenantId, ALL_KEYS);
   const text = (key: string) => String(v.get(key));
+  // Once the first posting locked it, the base is the one stored then, whatever the cascade says.
+  const [setup] = await tx
+    .select({ lockedBase: billingSetup.lockedBase })
+    .from(billingSetup)
+    .where(eq(billingSetup.tenantId, tenantId));
   return {
-    base: text(BILLING_KEYS.base) as Currency,
+    base: setup?.lockedBase ?? (text(BILLING_KEYS.base) as Currency),
     sypDisplay: v.get(BILLING_KEYS.sypDisplay) === true,
     staleHours: v.get(BILLING_KEYS.staleHours) as number,
     confirmChangePct: text(BILLING_KEYS.confirmChangePct),

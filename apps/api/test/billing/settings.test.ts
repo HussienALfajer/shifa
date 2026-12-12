@@ -310,7 +310,8 @@ describe('POST /billing/settings/base', () => {
     const posted = new Date('2026-12-11T08:00:00Z');
     await superuserDb(workerDatabaseName())
       .update(billingSetup)
-      .set({ firstPostingAt: posted })
+      // The first posting stores the base it locked (A-06-04b).
+      .set({ firstPostingAt: posted, lockedBase: 'TRY' })
       .where(eq(billingSetup.tenantId, clinic.clinicId));
     const before = await settings();
     expect(before.base).toEqual({
@@ -336,6 +337,11 @@ describe('POST /billing/settings/base', () => {
       .set({ firstPostingAt: null })
       .where(eq(billingSetup.tenantId, clinic.clinicId));
     await expect(clear).rejects.toThrow();
+    const moved = superuserDb(workerDatabaseName())
+      .update(billingSetup)
+      .set({ lockedBase: 'USD' })
+      .where(eq(billingSetup.tenantId, clinic.clinicId));
+    await expect(moved).rejects.toThrow();
     const back = superuserDb(workerDatabaseName())
       .update(billingSetup)
       .set({ version: 0 })

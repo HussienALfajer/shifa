@@ -34,7 +34,16 @@ import { declaredPath } from './schema-walk.ts';
  */
 export type ErrorFigures = Pick<
   ErrorBody,
-  'previous' | 'changePct' | 'confirmPct' | 'maxPct' | 'serviceId' | 'serviceCode'
+  | 'previous'
+  | 'changePct'
+  | 'confirmPct'
+  | 'maxPct'
+  | 'serviceId'
+  | 'serviceCode'
+  | 'limitPct'
+  | 'lockReason'
+  | 'paid'
+  | 'invoice'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

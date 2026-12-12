@@ -19,6 +19,7 @@ import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
+import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
@@ -119,4 +120,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   serviceCase,
   serviceBranchPriceCase,
   servicePriceEventCase,
+  invoiceCase,
+  invoiceLineCase,
+  invoiceCounterCase,
+  billingCommandCase,
 ];

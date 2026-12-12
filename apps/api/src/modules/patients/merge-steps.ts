@@ -10,6 +10,7 @@ import type { ChartForeignKey } from '@shifa/db';
 import {
   appointment,
   appointmentEvent,
+  invoice,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
@@ -97,6 +98,26 @@ async function moveAppointments(
 }
 
 /**
+ * Invoices (A-06-04b): the other chart's invoices, every state, belong to the kept chart; their
+ * numbers, lines and totals stay. The version moves, so a drawer opened before the merge answers
+ * 409 `stale`.
+ */
+async function moveInvoices(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId }: MergeContext,
+): Promise<void> {
+  await tx
+    .update(invoice)
+    .set({
+      patientId: keepId,
+      version: sql`${invoice.version} + 1`,
+      updatedAt: sql`greatest(now(), ${invoice.updatedAt} + interval '1 millisecond')`,
+      updatedBy: actorId,
+    })
+    .where(and(eq(invoice.tenantId, tenantId), eq(invoice.patientId, otherId)));
+}
+
+/**
  * Duplicate flags of a chart registered offline (A-05-09, OD-179): kept as they are, both sides
  * (append-only history of what sync found; a flag whose chart was merged reads as resolved in the
  * owner's list, A-03's merge work).
@@ -108,6 +129,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
   { constraint: 'patient_field_value_patient_fk', run: mergeFieldValues },
   { constraint: 'appointment_patient_fk', run: moveAppointments },
+  { constraint: 'invoice_patient_fk', run: moveInvoices },
   { constraint: 'patient_duplicate_flag_patient_fk', run: keepFlags },
   { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
 ];

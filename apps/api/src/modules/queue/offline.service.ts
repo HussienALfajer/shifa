@@ -32,6 +32,7 @@ import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import { type Reach, viewReach, type Who } from './access.ts';
+import { attachInvoices } from './card-invoices.ts';
 import { branchZone } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { type OfflineDay, offlineDay } from './offline-day.ts';
@@ -105,6 +106,7 @@ export class OfflineService {
       const now = this.clock.now();
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       const { day } = built;
+      await attachInvoices(tx, who, branchId, built.entries);
       const tickets = await branchValues(tx, who.scope.tenantId, branchId, [
         QUEUE_TICKET_WIDTH_KEY,
         QUEUE_TICKET_LABEL_KEY,
@@ -180,6 +182,7 @@ export class OfflineService {
         return { cursor: next, now: now.toISOString(), changes: [], more: read.more };
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
+      await attachInvoices(tx, who, branchId, built.entries);
       const changes = await changeSet(tx, read.rows, built, reach);
       // Charts sent to a device are audited as the snapshot is (counts only, never a name).
       const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;

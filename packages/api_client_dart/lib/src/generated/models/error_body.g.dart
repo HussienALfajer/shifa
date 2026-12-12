@@ -31,10 +31,21 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   firstPostingAt: json['firstPostingAt'] == null
       ? null
       : DateTime.parse(json['firstPostingAt'] as String),
+  invoice: json['invoice'] == null
+      ? null
+      : Invoice.fromJson(json['invoice'] as Map<String, dynamic>),
+  limitPct: json['limitPct'] as String?,
   limitReached: json['limitReached'] == null
       ? null
       : LimitReached.fromJson(json['limitReached'] as Map<String, dynamic>),
+  lockReason: $enumDecodeNullable(
+    _$CurrencyLockReasonEnumMap,
+    json['lockReason'],
+  ),
   maxPct: json['maxPct'] as String?,
+  paid: json['paid'] == null
+      ? null
+      : Money.fromJson(json['paid'] as Map<String, dynamic>),
   place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   previous: json['previous'] as String?,
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
@@ -65,9 +76,13 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
+  'invoice': ?instance.invoice,
+  'limitPct': ?instance.limitPct,
   'limitReached': ?instance.limitReached,
+  'lockReason': ?instance.lockReason,
   'maxPct': ?instance.maxPct,
   'message': instance.message,
+  'paid': ?instance.paid,
   'place': ?instance.place,
   'previous': ?instance.previous,
   'reason': ?instance.reason,
@@ -204,6 +219,19 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.largeChange: 'large_change',
   ErrorCode.noBranchOverride: 'no_branch_override',
   ErrorCode.codeTaken: 'code_taken',
+  ErrorCode.notDraft: 'not_draft',
+  ErrorCode.currencyLocked: 'currency_locked',
+  ErrorCode.noRateToday: 'no_rate_today',
+  ErrorCode.discountAboveLimit: 'discount_above_limit',
+  ErrorCode.emptyInvoice: 'empty_invoice',
+  ErrorCode.hasPayments: 'has_payments',
+  ErrorCode.ownLine: 'own_line',
+  ErrorCode.voided: 'voided',
+};
+
+const _$CurrencyLockReasonEnumMap = {
+  CurrencyLockReason.payment: 'payment',
+  CurrencyLockReason.deposit: 'deposit',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

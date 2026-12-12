@@ -1,0 +1,148 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "291133ca-4b43-4b3d-ba0d-f77eb4f8cd31",
+  "prevIds": [
+    "b396894e-6b65-4b1e-a838-e9350f83e3e0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice",
+        "discount_pct"
+      ],
+      "writes": [
+        "s|col|public.invoice.discount_pct",
+        "n|col|public.invoice.discount_pct",
+        "e|col|public.invoice.discount_pct"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_counter",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.invoice_counter.id",
+        "n|col|public.invoice_counter.id",
+        "e|col|public.invoice_counter.id"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_counter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_counter"
+      ],
+      "writes": [
+        "s|pk|public.invoice_counter"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_counter",
+        "n|sch|public",
+        "n|col|public.invoice_counter.tenant_id",
+        "n|col|public.invoice_counter.id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.invoice_counter.tenant_id.year"
+      ],
+      "sqlHash": "75b53f9cb50c6a46"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_counter"
+      ],
+      "writes": [
+        "s|uq|public.invoice_counter.invoice_counter_tenant_id_year_key",
+        "n|uq|public.invoice_counter.invoice_counter_tenant_id_year_key",
+        "e|uq|public.invoice_counter.invoice_counter_tenant_id_year_key",
+        "n|con|public.invoice_counter.invoice_counter_tenant_id_year_key",
+        "n|rel|public.invoice_counter_tenant_id_year_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_counter",
+        "n|sch|public",
+        "n|col|public.invoice_counter.tenant_id",
+        "n|col|public.invoice_counter.year"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_pct",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "invoice_counter_tenant_id_year_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "year"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"invoice_counter\",\"invoice_counter_pkey\"]",
+      "set": {
+        "columns": [
+          "tenant_id",
+          "id"
+        ]
+      }
+    }
+  ]
+}

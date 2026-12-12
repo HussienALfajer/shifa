@@ -212,6 +212,14 @@ export const TENANT_EVENTS = [
   // code or amount
   'billing.service_created',
   'billing.service_changed',
+  // A-06-04b (criterion 33): an invoice issued (its currency, line count, whether discounted and
+  // the discount reason code), voided (the reason code, whether a replacement was opened), a
+  // discount above the limit given (the reason code, the scope) and a line's lab cost set or
+  // cleared (the currency, set or cleared); never a name, line text, note or amount
+  'billing.invoice_issued',
+  'billing.invoice_voided',
+  'billing.discount_above_limit',
+  'billing.lab_cost_set',
 ] as const;
 
 export type AuditEventName =

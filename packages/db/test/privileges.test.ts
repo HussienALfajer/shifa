@@ -112,6 +112,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     service: ['SELECT', 'INSERT', 'UPDATE'],
     service_branch_price: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
     service_price_event: ['SELECT', 'INSERT'],
+    // A-06-04b: invoices voided (never deleted), a draft's lines replaced, the yearly counter
+    // raised in place, billing command ids append-only
+    invoice: ['SELECT', 'INSERT', 'UPDATE'],
+    invoice_line: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
+    invoice_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    billing_command: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

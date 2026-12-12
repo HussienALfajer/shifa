@@ -1,0 +1,4 @@
+ALTER TABLE "billing_setup" ADD COLUMN "locked_base" text;--> statement-breakpoint
+ALTER TABLE "billing_setup" ADD CONSTRAINT "billing_setup_locked_base_check" CHECK (("locked_base" is null) = ("first_posting_at" is null) and ("locked_base" is null or "locked_base" in ('SYP', 'TRY', 'USD')));--> statement-breakpoint
+ALTER TABLE "service" DROP CONSTRAINT "service_price_check", ADD CONSTRAINT "service_price_check" CHECK ("price_minor" between 0 and 999999999999999);--> statement-breakpoint
+ALTER TABLE "service_branch_price" DROP CONSTRAINT "service_branch_price_price_check", ADD CONSTRAINT "service_branch_price_price_check" CHECK ("price_minor" between 0 and 999999999999999);

@@ -181,3 +181,15 @@ export async function joinTreatingDoctor(
     removed: [],
   });
 }
+
+/**
+ * The charts among `ids` whose treating doctors list `memberId`: a doctor's "own patients" for
+ * billing (spec A-06 Permissions, A-06-04b), whatever "my patients only" is set to.
+ */
+export async function chartsTreatedBy(
+  tx: Tx,
+  memberId: string | null,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  return visibleIds(tx, { limited: true, memberId }, ids);
+}
