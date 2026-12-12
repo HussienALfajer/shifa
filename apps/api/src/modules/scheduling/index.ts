@@ -44,6 +44,12 @@ export {
 export { archiveLeftSchedules, memberOfUser, scheduleBranchesOf } from './schedule-store.ts';
 export { SchedulingModule } from './scheduling.module.ts';
 export {
+  activeTypeLinks,
+  linkServiceTypes,
+  type TypeMoved,
+  typesOfServices,
+} from './service-links.ts';
+export {
   addDays,
   DEFAULT_TIME_ZONE,
   dayBounds,

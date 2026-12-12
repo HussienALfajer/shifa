@@ -1,0 +1,22 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'billing_currency.dart';
+import 'minor_units.dart';
+
+part 'money.g.dart';
+
+@JsonSerializable()
+class Money {
+  const Money({required this.currency, required this.minor});
+
+  factory Money.fromJson(Map<String, Object?> json) => _$MoneyFromJson(json);
+
+  final BillingCurrency currency;
+  final MinorUnits minor;
+
+  Map<String, Object?> toJson() => _$MoneyToJson(this);
+}

@@ -67,4 +67,8 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.reasonRequired: 'reason_required',
   ValidationIssueReason.rate: 'rate',
   ValidationIssueReason.overrideOutOfBound: 'override_out_of_bound',
+  ValidationIssueReason.branchPriceCurrency: 'branch_price_currency',
+  ValidationIssueReason.priceRequired: 'price_required',
+  ValidationIssueReason.branch: 'branch',
+  ValidationIssueReason.appointmentType: 'appointment_type',
 };

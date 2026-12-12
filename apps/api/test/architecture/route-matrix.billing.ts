@@ -1,7 +1,12 @@
 // Rows and samples of the route matrix for the billing routes (spec A-06; slice A-06-02 first),
 // kept beside route-matrix.expected.ts, which spreads them in. The samples change nothing, so each
 // caller sees access only: a save of no field and a base change to the base in force keep the
-// settings at version 0; a rate entry appends the same rate each time (no guard trips).
+// settings at version 0; a rate entry appends the same rate each time (no guard trips); each price
+// list sample works on a fresh service of its own (A-06-04a).
+import { randomUUID } from 'node:crypto';
+import { service } from '@shifa/db';
+import { fixtureId, superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { TENANT_A } from '../access/probe.ts';
 import type { Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
 /** `billing.setup.manage`: the owner (a support session reads). */
@@ -37,7 +42,34 @@ export const BILLING_ROWS: Matrix = {
   'GET /billing/rates/now': billingViewers,
   'GET /billing/rates': rateManagers,
   'POST /billing/rates': rateManagers,
+  // A-06-04a: the price list (the owner; a support session reads) and a branch's services for
+  // whoever charges there (billing.charge: every clinic role but the assistant)
+  'POST /billing/services/search': ownerOnly,
+  'GET /billing/services': billingViewers,
+  'GET /billing/services/:id': ownerOnly,
+  'POST /billing/services': ownerOnly,
+  'PUT /billing/services/:id': ownerOnly,
 };
+
+/** A fresh active service of the callers' clinic, written as the superuser. */
+async function serviceOf(): Promise<{ id: string; version: number }> {
+  const actor = fixtureId('matrix service owner');
+  const name = `خدمة ${randomUUID().slice(0, 8)}`;
+  const [row] = await superuserDb(workerDatabaseName())
+    .insert(service)
+    .values({
+      tenantId: TENANT_A,
+      name,
+      nameKey: name,
+      currency: 'SYP',
+      priceMinor: 150000n,
+      createdBy: actor,
+      updatedBy: actor,
+    })
+    .returning({ id: service.id, version: service.version });
+  if (!row) throw new Error('service not written');
+  return row;
+}
 
 let branch: Promise<string> | undefined;
 const branchOf = (ctx: Parameters<Sample>[0]) => {
@@ -63,4 +95,18 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: '/billing/rates',
     body: { scope: 'clinic', currency: 'SYP', receive: '145.25' },
   }),
+  'POST /billing/services/search': () => ({ body: { text: 'كشف' } }),
+  'GET /billing/services': async (ctx) => ({
+    url: `/billing/services?branchId=${await branchOf(ctx)}`,
+  }),
+  'GET /billing/services/:id': async () => ({ url: `/billing/services/${(await serviceOf()).id}` }),
+  // Each caller adds a service of its own name.
+  'POST /billing/services': () => ({
+    body: { name: `خدمة ${randomUUID().slice(0, 8)}`, currency: 'SYP', price: '150000' },
+  }),
+  // A save of no field changes nothing.
+  'PUT /billing/services/:id': async () => {
+    const s = await serviceOf();
+    return { url: `/billing/services/${s.id}`, body: { expectVersion: s.version } };
+  },
 };

@@ -481,6 +481,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The active services with the branch’s prices applied */
+        get: operations["billingBranchServices"];
+        put?: never;
+        /** Add a service to the price list */
+        post: operations["billingServiceCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/services/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The clinic’s price list, searched by name or code (the text in the body) */
+        post: operations["billingServicesSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One service with its price history */
+        get: operations["billingService"];
+        /** Change a service: name, code, price, branch prices, types, or deactivate it */
+        put: operations["billingServiceUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/settings": {
         parameters: {
             query?: never;
@@ -3195,6 +3248,7 @@ export interface components {
             archivedAt: string | null;
             bufferMinutes: number;
             colour: components["schemas"]["BookingColour"];
+            defaultServiceId: string | null;
             doctorIds: string[] | null;
             doctorNames: string[];
             durationMinutes: number;
@@ -3388,6 +3442,19 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        BranchService: {
+            appointmentTypeIds: string[];
+            code: string | null;
+            currency: components["schemas"]["BillingCurrency"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price: components["schemas"]["Money"];
+            priceSource: components["schemas"]["ServicePriceSource"];
+        };
+        BranchServiceList: {
+            items: components["schemas"]["BranchService"][];
         };
         CalendarBlocked: {
             end: string;
@@ -3796,6 +3863,15 @@ export interface components {
             stepMinutes: number | null;
             to: string;
         };
+        CreateServiceRequest: {
+            active?: boolean;
+            appointmentTypeIds?: string[];
+            branchPrices?: components["schemas"]["ServiceBranchPrice"][];
+            code?: string;
+            currency: components["schemas"]["BillingCurrency"];
+            name: string;
+            price: components["schemas"]["PriceMinor"];
+        };
         DeviceRef: {
             /** Format: uuid */
             deviceId: string;
@@ -3885,6 +3961,9 @@ export interface components {
             place?: components["schemas"]["PlaceKind"];
             previous?: string;
             reason?: components["schemas"]["SessionEndReason"];
+            serviceCode?: string | null;
+            /** Format: uuid */
+            serviceId?: string;
             shiftOverlap?: components["schemas"]["ShiftOverlap"];
             stale?: components["schemas"]["StaleChange"];
             status?: components["schemas"]["AppointmentStatus"];
@@ -3896,7 +3975,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -4130,6 +4209,11 @@ export interface components {
             enrolled: boolean;
             enrolledAt: string | null;
             recoveryCodesLeft: number | null;
+        };
+        MinorUnits: string;
+        Money: {
+            currency: components["schemas"]["BillingCurrency"];
+            minor: components["schemas"]["MinorUnits"];
         };
         MyAnnouncement: {
             body: string;
@@ -4868,6 +4952,7 @@ export interface components {
         PreviewAppointmentType: {
             name: string;
         };
+        PriceMinor: string;
         /** @enum {string} */
         PublicQueueState: "waiting" | "called" | "done" | "cancelled";
         PublicQueueStatus: {
@@ -5585,6 +5670,94 @@ export interface components {
             now: string;
             timeZone: string;
         };
+        Service: {
+            active: boolean;
+            appointmentTypeIds: string[];
+            branchPrices: components["schemas"]["ServiceBranchPrice"][];
+            code: string | null;
+            currency: components["schemas"]["BillingCurrency"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price: components["schemas"]["Money"];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string | null;
+            usedCount: number;
+            version: number;
+        };
+        /** @enum {string} */
+        ServiceActiveFilter: "all" | "true" | "false";
+        ServiceBranchPrice: {
+            /** Format: uuid */
+            branchId: string;
+            price: components["schemas"]["Money"];
+        };
+        ServiceChange: {
+            /** Format: date-time */
+            at: string;
+            branchId: string | null;
+            byName: string | null;
+            from: components["schemas"]["Money"] | null;
+            kind: components["schemas"]["ServiceChangeKind"];
+            to: components["schemas"]["Money"] | null;
+        };
+        /** @enum {string} */
+        ServiceChangeKind: "created" | "price" | "branch_price" | "currency" | "deactivated" | "reactivated";
+        ServiceDetail: {
+            active: boolean;
+            appointmentTypeIds: string[];
+            branchPrices: components["schemas"]["ServiceBranchPrice"][];
+            code: string | null;
+            currency: components["schemas"]["BillingCurrency"];
+            draftsAffected: number;
+            history: components["schemas"]["ServiceChange"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price: components["schemas"]["Money"];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string | null;
+            usedCount: number;
+            version: number;
+        };
+        ServicePage: {
+            items: components["schemas"]["Service"][];
+            nextCursor: string | null;
+            total: number;
+        };
+        /** @enum {string} */
+        ServicePriceSource: "branch" | "clinic";
+        ServiceSaved: {
+            active: boolean;
+            appointmentTypeIds: string[];
+            branchPrices: components["schemas"]["ServiceBranchPrice"][];
+            code: string | null;
+            currency: components["schemas"]["BillingCurrency"];
+            /** Format: uuid */
+            id: string;
+            moved: components["schemas"]["ServiceTypeMoved"][];
+            name: string;
+            price: components["schemas"]["Money"];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string | null;
+            usedCount: number;
+            version: number;
+        };
+        ServiceSearchRequest: {
+            active?: components["schemas"]["ServiceActiveFilter"];
+            cursor?: string;
+            limit?: number;
+            text?: string;
+        };
+        ServiceTypeMoved: {
+            /** Format: uuid */
+            fromServiceId: string;
+            /** Format: uuid */
+            typeId: string;
+        };
         /** @enum {string} */
         SessionEndReason: "idle" | "absolute" | "ended" | "support_ended";
         SessionList: {
@@ -5963,6 +6136,16 @@ export interface components {
             stepMinutes: number | null;
             to: string;
         };
+        UpdateServiceRequest: {
+            active?: boolean;
+            appointmentTypeIds?: string[];
+            branchPrices?: components["schemas"]["ServiceBranchPrice"][];
+            code?: string | null;
+            currency?: components["schemas"]["BillingCurrency"];
+            expectVersion: number;
+            name?: string;
+            price?: components["schemas"]["PriceMinor"];
+        };
         UsageDay: {
             date: string;
             membersSignedIn: number;
@@ -5986,7 +6169,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type";
         WalkInPatientRef: {
             fileNumber: number;
             /** Format: uuid */
@@ -7612,6 +7795,304 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingBranchServices: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchServiceList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingServiceCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceSaved"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingServicesSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServicePage"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceDetail"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingServiceUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceSaved"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

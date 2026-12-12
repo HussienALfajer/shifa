@@ -4,6 +4,7 @@ export * from './appointment-lifecycle.ts';
 export * from './appointments.ts';
 export * from './billing.ts';
 export * from './billing-rates.ts';
+export * from './billing-services.ts';
 export * from './branches.ts';
 export * from './calendar.ts';
 export * from './capabilities.ts';

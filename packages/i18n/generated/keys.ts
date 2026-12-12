@@ -1557,6 +1557,7 @@ export type ErrorsKey =
   | 'code_expired'
   | 'code_invalid'
   | 'code_locked'
+  | 'code_taken'
   | 'command_id_taken'
   | 'conflict'
   | 'cursor_too_old'

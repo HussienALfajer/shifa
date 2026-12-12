@@ -39,6 +39,8 @@ export interface TypeBody {
   roomBranchIds: string[];
   archivedAt: string | null;
   updatedAt: string;
+  /** The service a visit of this type starts with (A-06-04a); null when none. */
+  defaultServiceId?: string | null;
 }
 
 export interface TypeListBody {

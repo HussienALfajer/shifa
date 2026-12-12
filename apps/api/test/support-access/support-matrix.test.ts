@@ -178,6 +178,16 @@ beforeAll(async () => {
   // A-06-03: the rates in force and the history (contract: "support: read")
   samples.set('GET /billing/rates/now', `/billing/rates/now?branchId=${branchId}`);
   samples.set('GET /billing/rates', '/billing/rates?currency=SYP&scope=clinic');
+  // A-06-04a: the price list, a service and a branch's services (contract: "support: read")
+  READS_IN_BODY.set('POST /billing/services/search', { text: 'كشف' });
+  samples.set('GET /billing/services', `/billing/services?branchId=${branchId}`);
+  const priced = await request(world, 'POST', '/billing/services', world.owner, {
+    name: 'كشف الدعم',
+    currency: 'SYP',
+    price: '150000',
+  });
+  const serviceId = priced.json<{ id?: string }>().id ?? ANY_ID;
+  samples.set('GET /billing/services/:id', `/billing/services/${serviceId}`);
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

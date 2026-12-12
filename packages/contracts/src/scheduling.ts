@@ -154,6 +154,11 @@ export const AppointmentType = z
     futureCount: z.int().min(0),
     archivedAt: Stamp.nullable(),
     updatedAt: Stamp,
+    /**
+     * The service a visit of this type starts its invoice with (SCH-05), linked from the price
+     * list (A-06-04a, gap 52); null when none.
+     */
+    defaultServiceId: z.uuid().nullable(),
   })
   .meta({ id: 'AppointmentType' });
 export type AppointmentType = z.infer<typeof AppointmentType>;

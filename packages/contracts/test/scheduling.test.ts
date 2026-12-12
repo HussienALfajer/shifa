@@ -227,6 +227,8 @@ describe('appointment types', () => {
         futureCount: 3,
         archivedAt: null,
         updatedAt: STAMP,
+        // A-06-04a: the service a visit of the type starts with.
+        defaultServiceId: null,
       }),
     ).toMatchObject({ colour: 'blue' });
   });
