@@ -1,7 +1,8 @@
 // Reads of the billing setup (spec A-06 criteria 1–4, 32, 52; slice A-06-02), in the caller's
 // clinic transaction: the cascade's billing values, a clinic's active branches with their enabled
 // currencies, the expense categories, the setup row (version, first posting, last save) and the
-// name of who saved last. No name, label or amount leaves through a log or an error.
+// name of who saved last; the currencies held by cash sessions that are not closed and each
+// category's expense count (A-06-05). No name, label or amount leaves through a log or an error.
 import type {
   BillingBranchCurrencies,
   BillingCashUnit,
@@ -12,14 +13,18 @@ import type {
 import {
   billingSetup,
   branch,
+  cashMovement,
+  cashSession,
+  cashSessionCurrency,
   currencySetting,
   expenseCategory,
   membership,
   type Tx,
 } from '@shifa/db';
 import { CURRENCIES, type Currency, NOTES } from '@shifa/money';
-import { asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import { BILLING_KEYS, clinicValues } from '../settings/index.ts';
+import { isPastBranchDay } from './session-rules.ts';
 
 export const CASH_UNIT_KEYS: Readonly<Record<Currency, string>> = {
   SYP: BILLING_KEYS.cashUnitSyp,
@@ -107,12 +112,12 @@ export async function expenseCategories(tx: Tx): Promise<BillingExpenseCategory[
     .select()
     .from(expenseCategory)
     .orderBy(asc(expenseCategory.position), asc(expenseCategory.createdAt));
+  const uses = await expenseUseCounts(tx);
   return rows.map((r) => ({
     id: r.id,
     label: r.label,
     archived: r.archivedAt !== null,
-    // A-06-05 counts the expenses filed under each category.
-    useCount: 0,
+    useCount: uses.get(r.id) ?? 0,
   }));
 }
 
@@ -146,7 +151,7 @@ export async function nameOfUser(tx: Tx, userId: string | null): Promise<string 
 }
 
 /** The whole settings view (contract row Read). */
-export async function settingsView(tx: Tx, tenantId: string): Promise<BillingSettings> {
+export async function settingsView(tx: Tx, tenantId: string, now: Date): Promise<BillingSettings> {
   const values = await billingValues(tx, tenantId);
   const branches = await activeBranches(tx);
   const enabled = await enabledByBranch(
@@ -154,11 +159,12 @@ export async function settingsView(tx: Tx, tenantId: string): Promise<BillingSet
     branches.map((b) => b.id),
   );
   const setup = await readSetup(tx, tenantId);
+  const locked = await lockedCurrencies(tx, now);
   const rows: BillingBranchCurrencies[] = branches.map((b) => ({
     branchId: b.id,
     enabled: enabled.get(b.id) ?? [...CURRENCIES],
-    // A-06-05: the currencies its open cash sessions hold.
-    lockedOn: [],
+    // The currencies its cash sessions that are not closed hold (gap 55).
+    lockedOn: CURRENCIES.filter((c) => locked.get(b.id)?.has(c)),
   }));
   return {
     branches: rows,
@@ -180,4 +186,54 @@ export async function settingsView(tx: Tx, tenantId: string): Promise<BillingSet
     updatedByName: await nameOfUser(tx, setup?.updatedBy ?? null),
     version: setup?.version ?? 0,
   };
+}
+
+/**
+ * Currencies held by sessions that are not closed, per branch (gap 55). A session left open past
+ * its day («لم يُغلق») takes no movement any more and keeps its own currencies for its count, so
+ * it holds none here.
+ */
+export async function lockedCurrencies(
+  tx: Tx,
+  now: Date,
+): Promise<Map<string, Map<Currency, string[]>>> {
+  const rows = await tx
+    .select({
+      branchId: cashSession.branchId,
+      sessionId: cashSession.id,
+      state: cashSession.state,
+      branchDay: cashSession.branchDay,
+      zone: branch.timeZone,
+      currency: cashSessionCurrency.currency,
+    })
+    .from(cashSessionCurrency)
+    .innerJoin(
+      cashSession,
+      and(
+        eq(cashSession.tenantId, cashSessionCurrency.tenantId),
+        eq(cashSession.id, cashSessionCurrency.sessionId),
+      ),
+    )
+    .innerJoin(branch, eq(branch.id, cashSession.branchId))
+    .where(ne(cashSession.state, 'closed'))
+    .orderBy(asc(cashSession.openedAt), asc(cashSession.id));
+  const out = new Map<string, Map<Currency, string[]>>();
+  for (const r of rows) {
+    const leftOpen = r.state === 'open' || r.state === 'counting';
+    if (leftOpen && isPastBranchDay(r.branchDay, now, r.zone)) continue;
+    const byCurrency = out.get(r.branchId) ?? new Map<Currency, string[]>();
+    out.set(r.branchId, byCurrency);
+    byCurrency.set(r.currency, [...(byCurrency.get(r.currency) ?? []), r.sessionId]);
+  }
+  return out;
+}
+
+/** How many expenses each category holds (gap 58). */
+export async function expenseUseCounts(tx: Tx): Promise<Map<string, number>> {
+  const rows = await tx
+    .select({ id: cashMovement.expenseCategoryId, n: count() })
+    .from(cashMovement)
+    .where(sql`${cashMovement.expenseCategoryId} is not null`)
+    .groupBy(cashMovement.expenseCategoryId);
+  return new Map(rows.flatMap((r) => (r.id ? [[r.id, r.n] as const] : [])));
 }

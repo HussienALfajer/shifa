@@ -143,6 +143,11 @@ final _decoders = <String, Object Function(_Json)>{
   'InvoiceVoidResult': (json) => InvoiceVoidResult.fromJson(json).toJson(),
   'UnpaidInvoiceList': (json) => UnpaidInvoiceList.fromJson(json).toJson(),
   'InvoicePrint': (json) => InvoicePrint.fromJson(json).toJson(),
+  // A-06-05: the own cash session (blind before the count), a branch day,
+  // the Z report.
+  'MySession': (json) => MySession.fromJson(json).toJson(),
+  'SessionDay': (json) => SessionDay.fromJson(json).toJson(),
+  'ZReport': (json) => ZReport.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

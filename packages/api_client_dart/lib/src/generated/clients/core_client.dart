@@ -17,6 +17,7 @@ import '../models/appointment_detail.dart';
 import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/appointment_type_preview.dart';
+import '../models/approval_request.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/billing_context.dart';
@@ -49,6 +50,7 @@ import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
 import '../models/confirm_appointment_request.dart';
+import '../models/count_request.dart';
 import '../models/create_announcement_request.dart';
 import '../models/create_appointment_request.dart';
 import '../models/create_appointment_type_request.dart';
@@ -71,8 +73,10 @@ import '../models/entitlement_item.dart';
 import '../models/exception_kind.dart';
 import '../models/exception_preview.dart';
 import '../models/exception_when.dart';
+import '../models/expense_request.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
+import '../models/float_adjustment_request.dart';
 import '../models/free_time.dart';
 import '../models/health_status.dart';
 import '../models/invitation_request.dart';
@@ -97,6 +101,7 @@ import '../models/my_announcements.dart';
 import '../models/my_clinics.dart';
 import '../models/my_patients_impact.dart';
 import '../models/my_profile.dart';
+import '../models/my_session.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
@@ -106,6 +111,7 @@ import '../models/offline_commands_result.dart';
 import '../models/offline_cursor.dart';
 import '../models/offline_snapshot.dart';
 import '../models/open_invoice_request.dart';
+import '../models/open_session_request.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
@@ -171,6 +177,7 @@ import '../models/room.dart';
 import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
+import '../models/safe_deposit_request.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
 import '../models/schedule_exception.dart';
@@ -186,6 +193,9 @@ import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
 import '../models/service_search_request.dart';
+import '../models/session.dart';
+import '../models/session_day.dart';
+import '../models/session_expense_result.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
@@ -231,6 +241,8 @@ import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
 import '../models/void_invoice_request.dart';
+import '../models/z_report.dart';
+import '../models/z_report_width.dart';
 
 part 'core_client.g.dart';
 
@@ -495,6 +507,78 @@ abstract class CoreClient {
   Future<ServiceSaved> billingServiceUpdate({
     @Path('id') required String id,
     @Body() required UpdateServiceRequest body,
+  });
+
+  /// A branch day’s cash sessions and its close per currency, never netted
+  @GET('/billing/sessions')
+  Future<SessionDay> billingSessionDay({
+    @Query('branchId') required String branchId,
+    @Query('date') required String date,
+  });
+
+  /// Open the own cash session in a branch with a float per currency
+  @POST('/billing/sessions')
+  Future<Session> billingSessionOpen({
+    @Body() required OpenSessionRequest body,
+  });
+
+  /// The own cash session in the branch, its movements and the last close
+  @GET('/billing/sessions/mine')
+  Future<MySession> billingSessionMine({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Approve a session’s difference above the threshold; it closes
+  @POST('/billing/sessions/{id}/approve')
+  Future<Session> billingSessionApprove({
+    @Path('id') required String id,
+    @Body() required ApprovalRequest body,
+  });
+
+  /// Save the blind count of the own session; expected and difference appear
+  @POST('/billing/sessions/{id}/count')
+  Future<Session> billingSessionCount({
+    @Path('id') required String id,
+    @Body() required CountRequest body,
+  });
+
+  /// Record an expense paid from the own open session
+  @POST('/billing/sessions/{id}/expenses')
+  Future<SessionExpenseResult> billingSessionExpense({
+    @Path('id') required String id,
+    @Body() required ExpenseRequest body,
+  });
+
+  /// Add to or take from the own open session’s float
+  @POST('/billing/sessions/{id}/float-adjustments')
+  Future<Session> billingSessionFloatAdjustment({
+    @Path('id') required String id,
+    @Body() required FloatAdjustmentRequest body,
+  });
+
+  /// Send a session awaiting approval back for a recount
+  @POST('/billing/sessions/{id}/recount')
+  Future<Session> billingSessionRecount({
+    @Path('id') required String id,
+    @Body() required ApprovalRequest body,
+  });
+
+  /// Remind the cashier of a session left open past its day
+  @POST('/billing/sessions/{id}/remind')
+  Future<void> billingSessionRemind({@Path('id') required String id});
+
+  /// Take cash from the own open session to the safe
+  @POST('/billing/sessions/{id}/safe-deposits')
+  Future<Session> billingSessionSafeDeposit({
+    @Path('id') required String id,
+    @Body() required SafeDepositRequest body,
+  });
+
+  /// The Z report’s print data of a counted session
+  @GET('/billing/sessions/{id}/z-report')
+  Future<ZReport> billingSessionZReport({
+    @Path('id') required String id,
+    @Query('width') required ZReportWidth width,
   });
 
   /// The clinic’s billing settings: currencies per branch, units, base, limits, categories

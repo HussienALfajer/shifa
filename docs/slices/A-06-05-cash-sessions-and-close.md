@@ -68,7 +68,24 @@ Re-planned 2026-12-12 (OD-196 to OD-198): one slice by the owner's choice, ~5,20
 Estimated hand-written lines: ~5,200 (budget ~4,000; above it by the owner's choice, OD-198). Re-estimated 2026-12-12 from A-06-04b's actual size (~4,900 against ~3,100 planned).
 
 ## Stopped at
-Planned 2026-12-12 (re-plan: OD-196 to OD-198); ready to build (A-06-04b merged, #263).
+2026-12-12: checkpoints 1–4 built and green (contracts, schema, API: every route, route matrix, drift); next: `verify`, reviewer and security reviewer, PR.
+
+## Build decisions (2026-12-12; contract rows updated in this slice)
+- `exceeds_drawer` also refuses an expense larger than the drawer holds, not only safe deposits and float adjustments.
+- Answers: an expense returns `{ session, movement }`; a safe deposit and a float adjustment return the `Session`.
+- `roundingTotal` is money in the clinic's base currency (zero until A-06-06).
+- The Z report is printable once counted (awaiting approval or closed); before the count 409 `not_closed`.
+- The day view on today also lists sessions left open from earlier days («لم يُغلق»); `closedExpected`, `counted` and `difference` sum the counted sessions, `openNow` the uncounted ones.
+- An approver sees the full view of every session in the branch, their own too; only approving and sending back their own is refused.
+- Movements need state `open` on its own branch day (409 `session_not_open` otherwise); the count is allowed while `open` or `counting`, also past the day, so a session left open closes by its count.
+- `lockedOn[]` and `currency_in_open_session` count sessions on their branch day and counted sessions awaiting approval; a session left open past its day takes no movement and keeps its own currencies for the count, so it locks none.
+- A count may name at most 10 entries; a currency twice is 400 `count_currency` (the contract's array limit no longer pre-empts the reason).
+- Dates (`branchDay`, `date`) use the shared `CalendarDate` pattern, as the other contracts, so the Dart client keeps them as strings.
+- The send-back note is required but not stored (the approval columns hold only the closing approval; audit rows carry no notes): logged as a backlog item.
+- Movements are listed in the order written (uuidv7 ids), not by `createdAt`, so the test clock does not reorder them.
+
+## Locked test changes
+- None.
 
 ## Evidence
 - `verify` (full): <summary line>

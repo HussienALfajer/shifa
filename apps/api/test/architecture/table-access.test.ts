@@ -10,6 +10,7 @@ import * as shifaDb from '@shifa/db';
 import { is, Table } from 'drizzle-orm';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { BILLING_EXCEPTIONS, BILLING_OWNED } from './table-access.billing.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -109,24 +110,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
-  // A-06-02: billing setup, currency switches, expense categories, base changes (audited)
-  billing: [
-    'billingSetup',
-    'currencySetting',
-    'expenseCategory',
-    'billingBaseChange',
-    // A-06-03: exchange rates (append-only; audited per entry)
-    'exchangeRate',
-    // A-06-04a: the price list (services, branch prices, price history; audited per save)
-    'service',
-    'serviceBranchPrice',
-    'servicePriceEvent',
-    'invoice', // A-06-04b: invoices, lines, yearly numbers, kept command ids
-    'invoiceLine',
-    'invoiceCounter',
-    'billingCommand',
-    'auditEvent',
-  ],
+  // A-06: billing (table-access.billing.ts)
+  billing: BILLING_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -213,13 +198,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     tenant: 'read: the waiting-room screen shows the clinic’s name (A-05 criterion 17; A-05-06)',
     branch: 'read: the waiting-room screen shows its branch’s name (A-05 criterion 17; A-05-06)',
   },
-  billing: {
-    branch:
-      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print names its branch (A-06-04b)',
-    tenant: 'read: the invoice print shows the clinic’s name (A-06 criterion 31; A-06-04b)',
-    membership:
-      'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a)',
-  },
+  billing: BILLING_EXCEPTIONS,
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',

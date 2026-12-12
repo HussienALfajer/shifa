@@ -32,6 +32,7 @@ import {
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BillingCurrency } from './money-shapes.ts';
+import { CalendarDate } from './patient-input.ts';
 
 const note = z.string().trim().min(1).max(SESSION_RULES.noteMax);
 /** A positive amount in minor units. */
@@ -95,9 +96,21 @@ export const CountCurrencyInput = z
   })
   .meta({ id: 'CountCurrencyInput' });
 
-/** Every currency of the session, once each. `commandId` replays the same count. */
+/**
+ * Every currency of the session, once each (a currency twice: `count_currency`). `commandId`
+ * replays the same count.
+ */
 export const CountRequest = z
-  .strictObject({ commandId: z.uuid(), counts: z.array(CountCurrencyInput).min(1).max(3) })
+  .strictObject({
+    commandId: z.uuid(),
+    counts: z
+      .array(CountCurrencyInput)
+      .min(1)
+      .max(10)
+      .refine((counts) => new Set(counts.map((c) => c.currency)).size === counts.length, {
+        params: { reason: 'count_currency' },
+      }),
+  })
   .meta({ id: 'CountRequest' });
 export type CountRequest = z.infer<typeof CountRequest>;
 
@@ -107,7 +120,7 @@ export type ApprovalRequest = z.infer<typeof ApprovalRequest>;
 export const CashSessionIdParams = z.object({ id: z.uuid() }).meta({ id: 'CashSessionIdParams' });
 export const MySessionQuery = z.object({ branchId: z.uuid() }).meta({ id: 'MySessionQuery' });
 export const SessionDayQuery = z
-  .object({ branchId: z.uuid(), date: z.iso.date() })
+  .object({ branchId: z.uuid(), date: CalendarDate })
   .meta({ id: 'SessionDayQuery' });
 export const ZReportQuery = z.object({ width: ZReportWidth }).meta({ id: 'ZReportQuery' });
 

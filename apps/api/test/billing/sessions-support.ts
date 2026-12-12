@@ -108,6 +108,21 @@ export async function sessionWorld(seed: number): Promise<SessionWorld> {
   const cats = saved.json<{ expenseCategories: { id: string; label: string }[] }>()
     .expenseCategories;
   const idOf = (label: string) => cats.find((c) => c.label === label)?.id ?? '';
+  // A category is created active; archiving it is a second save.
+  const archived = await put(
+    world.app,
+    '/billing/settings',
+    {
+      expectVersion: 1,
+      expenseCategories: cats.map((c) => ({
+        id: c.id,
+        label: c.label,
+        archived: c.label === 'صيانة',
+      })),
+    },
+    clinic.owner.cookie,
+  );
+  if (archived.statusCode !== 200) throw new Error(`archive: ${archived.body}`);
   const ownerUser = (await get(world.app, '/auth/session', clinic.owner.cookie)).json<{
     userId: string;
   }>().userId;

@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { RatesFooterItem } from './billing-invoices.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
+import { CalendarDate } from './patient-input.ts';
 
 export const SESSION_RULES = {
   noteMax: 200,
@@ -75,7 +76,7 @@ export const Session = z
     deviceLabel: z.string().nullable(),
     openedAt: z.iso.datetime(),
     /** The branch-local date it opened (gap 41). */
-    branchDay: z.iso.date(),
+    branchDay: CalendarDate,
     closedAt: z.iso.datetime().nullable(),
     countedAt: z.iso.datetime().nullable(),
     state: SessionState,
@@ -160,7 +161,7 @@ export const SessionDayCurrency = z
 export const SessionDay = z
   .object({
     branchId: z.uuid(),
-    date: z.iso.date(),
+    date: CalendarDate,
     timeZone: z.string(),
     day: z.array(SessionDayCurrency),
     roundingTotal: Money,
