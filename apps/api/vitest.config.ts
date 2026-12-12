@@ -88,7 +88,15 @@ const withIdentityTimeout = (project: ReturnType<typeof dbTestProject>) =>
       hookTimeout: IDENTITY_TEST_TIMEOUT_MS,
     },
   }) as ReturnType<typeof dbTestProject>;
-const db = withIdentityTimeout(dbTestProject({ name: 'db', exclude: [...unit, ...telemetry] }));
+// Too slow for the inner loop: A-03 criterion 5's search benchmark writes 100,000 charts (about
+// 70 s of one worker and load on the shared database) and also asserts no cross-clinic hit at
+// that size. Only `verify fast` sets SHIFA_SKIP_SLOW_TESTS=1 (OD-195); every other run, CI's api
+// parts and a plain `vitest run` included, keeps it, so the gate fails closed.
+const slow = ['test/patients/search-bench.test.ts'];
+const skipSlow = process.env['SHIFA_SKIP_SLOW_TESTS'] === '1';
+const db = withIdentityTimeout(
+  dbTestProject({ name: 'db', exclude: [...unit, ...telemetry, ...(skipSlow ? slow : [])] }),
+);
 const telemetryProject = withIdentityTimeout(
   dbTestProject({ name: 'telemetry', include: telemetry }),
 );

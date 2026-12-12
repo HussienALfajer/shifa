@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { PARTS, verifySteps } from '../lib/verify-steps.mjs';
+import { API_SHARDS, PARTS, verifySteps } from '../lib/verify-steps.mjs';
 import { dartWorkspacePackages } from '../lib/workspace.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -13,6 +13,7 @@ const dart = dartWorkspacePackages(root);
 const part = (name) => verifySteps('full', { part: name, dartPackages: dart });
 const turboOf = (steps) => steps.find((s) => s.name === 'typecheck+lint+test');
 const filters = (step) => step.args.filter((a) => a.startsWith('--filter='));
+const API_STEPS = ['api-test', 'api-typecheck+lint'];
 
 describe('verify parts', () => {
   it('docs plus the parts run every full step, each exactly where expected', () => {
@@ -21,6 +22,10 @@ describe('verify parts', () => {
       ...PARTS.flatMap((p) => part(p).map((s) => `${p}:${s.name}`)),
     ];
     assert.deepEqual(covered.sort(), [
+      'api-1:api-test',
+      'api-1:api-typecheck+lint',
+      'api-2:api-test',
+      'api-3:api-test',
       'build:boot',
       'build:build',
       'dart:drift',
@@ -39,13 +44,44 @@ describe('verify parts', () => {
       'ui:ui-storybook',
       'ui:ui-storybook-build',
     ]);
-    const fullNames = new Set(verifySteps('full').map((s) => s.name));
+    // The api parts carry the Turborepo step's share for @shifa/api under their own names.
+    const fullNames = new Set([...verifySteps('full').map((s) => s.name), ...API_STEPS]);
     assert.deepEqual(new Set(covered.map((c) => c.split(':')[1])), fullNames);
+  });
+
+  // OD-195: @shifa/api's suite kept `verify node packages` at 14–23 minutes; it runs as shards.
+  it('the api parts run every shard of @shifa/api once, and its typecheck and lint once', () => {
+    const apiParts = PARTS.filter((p) => p.startsWith('api-'));
+    assert.equal(apiParts.length, API_SHARDS);
+    const shards = apiParts.map((p) => part(p).find((s) => s.name === 'api-test')?.args);
+    assert.deepEqual(
+      shards,
+      apiParts.map((_, i) => [
+        '--filter',
+        '@shifa/api',
+        'exec',
+        'vitest',
+        'run',
+        `--shard=${i + 1}/${API_SHARDS}`,
+      ]),
+    );
+    const typecheck = apiParts.flatMap((p) => part(p).filter((s) => s.name !== 'api-test'));
+    assert.equal(typecheck.length, 1);
+    assert.deepEqual(typecheck[0].args, [
+      'exec',
+      'turbo',
+      'run',
+      'typecheck',
+      'lint',
+      '--output-logs=errors-only',
+      '--force',
+      '--filter=@shifa/api',
+    ]);
   });
 
   it('a part keeps the full arguments of each step it runs', () => {
     const full = Object.fromEntries(verifySteps('full').map((s) => [s.name, s]));
-    for (const p of PARTS) {
+    for (const p of PARTS.filter((name) => !name.startsWith('api-'))) {
       for (const step of part(p)) {
         const base = full[step.name].args;
         assert.deepEqual(step.args.slice(0, base.length), base, `${p}:${step.name}`);
@@ -72,10 +108,10 @@ describe('verify parts', () => {
       filters(turboOf(part('dart'))),
       dart.map((p) => `--filter=${p}`),
     );
-    assert.deepEqual(
-      filters(turboOf(part('node'))),
-      dart.map((p) => `--filter=!${p}`),
-    );
+    assert.deepEqual(filters(turboOf(part('node'))), [
+      ...dart.map((p) => `--filter=!${p}`),
+      '--filter=!@shifa/api',
+    ]);
   });
 
   it('dart keeps pub-get before drift and Turborepo; node needs no pub-get', () => {

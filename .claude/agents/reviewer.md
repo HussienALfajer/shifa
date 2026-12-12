@@ -9,7 +9,7 @@ color: purple
 
 You review one slice of the Shifa clinic platform. You did not write this code.
 
-Inputs you are given: the branch, the slice file (`docs/slices/...`) and the spec it links. Read them first, then the diff (`git diff main...HEAD`).
+Inputs you are given: the branch, the slice file (`docs/slices/...`), the spec it links and the last `verify` summary. Read them first, then the diff: `git fetch --quiet origin main` and `git diff origin/main...HEAD` (never the local `main`: in a cloud session it can be many merged slices behind, and the diff then holds other slices' work).
 
 Report correctness only; skip style, naming and formatting (tools enforce those). For each finding give `file:line`, the concrete failure scenario (inputs → wrong result) and a suggested fix. Verify a finding yourself (read the code path, run a targeted test or command) before reporting it; say "no findings" when none survive.
 
@@ -25,4 +25,4 @@ Always check:
 - Tests assert behaviour, not implementation, and would fail if the feature broke.
 - Locked tests (OD-148): diff every test the slice locked against its first locked commit; each change is listed under "Locked test changes" in the slice file with a valid reason (lint or format only, or behaviour the spec, an open decision or a review finding shows was wrong), and none deletes, skips or loosens an assertion. Anything else is blocking.
 
-Do not edit files or commit. Use Bash only to read (git, tests, `pnpm verify`).
+Do not edit files or commit. Use Bash only to read: git, and a targeted test that proves or disproves one finding (`pnpm --filter <package> exec vitest run <file>`). Do not run `pnpm verify` or a whole package's suite: the session already did and CI runs the full gate; the lock would refuse a second run anyway.

@@ -230,6 +230,55 @@ jobs:
         if: failure()
         run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
 
+  # @shifa/api's suite in three shards (OD-195, API_SHARDS in scripts/lib/verify-steps.mjs): run
+  # inside `node` it kept that job at 14-23 minutes, the critical path of every run. Shard 1 also
+  # runs the API's typecheck and lint. A matrix job's result is a failure when any shard fails.
+  api:
+    name: verify api (${{ matrix.shard }}/3)
+    needs: [scope, caches]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.mode == 'full' &&
+      (needs.caches.result == 'success' || (github.event_name != 'push' && needs.caches.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No `cache: pnpm`: setup-node saves the store after the job, once dependencies and tests
+      # have run, which breaks the cache rule (see the caches job); a clean install takes about 2 s.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Lockfile must match; minimumReleaseAge in pnpm-workspace.yaml refuses packages younger than 24 h.
+      - run: pnpm install --frozen-lockfile
+      # The API's DB tests use the same Testcontainers images as packages/db (see the node job).
+      - name: Pull database test images
+        run: |
+          images="$(grep -oE "'(postgres|edoburu/pgbouncer|testcontainers/ryuk):[^']+@sha256:[0-9a-f]{64}'" \
+            packages/db/test-harness/image.ts | tr -d "'")"
+          if [ "$(echo "$images" | wc -w)" -ne 3 ]; then
+            echo "::error::expected 3 digest-pinned images in packages/db/test-harness/image.ts"
+            exit 1
+          fi
+          for image in $images; do docker pull --quiet "$image"; done
+      - name: verify full --part api
+        env:
+          PART: api-${{ matrix.shard }}
+        run: node scripts/verify.mjs full --part "$PART"
+      - name: Show verify logs
+        if: failure()
+        run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
+
   build:
     name: verify build and boot
     needs: [scope, caches]
@@ -468,7 +517,7 @@ jobs:
   # A cancelled, failed or wrongly skipped part fails it.
   verify:
     name: verify (full)
-    needs: [scope, caches, checks, node, build, dart, ui, e2e]
+    needs: [scope, caches, checks, node, api, build, dart, ui, e2e]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -482,12 +531,13 @@ jobs:
           CACHES: ${{ needs.caches.result }}
           CHECKS: ${{ needs.checks.result }}
           NODE: ${{ needs.node.result }}
+          API: ${{ needs.api.result }}
           BUILD: ${{ needs.build.result }}
           DART: ${{ needs.dart.result }}
           UI: ${{ needs.ui.result }}
           E2E: ${{ needs.e2e.result }}
         run: |
-          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE build=$BUILD dart=$DART ui=$UI e2e=$E2E"
+          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE api=$API build=$BUILD dart=$DART ui=$UI e2e=$E2E"
           if [ "$SCOPE" != success ] || [ "$CHECKS" != success ]; then
             echo "::error::verify scope or checks did not succeed"
             exit 1
@@ -503,7 +553,7 @@ jobs:
             docs) want=skipped ;;
             *) echo "::error::unknown verify mode"; exit 1 ;;
           esac
-          for result in "$NODE" "$BUILD" "$DART" "$UI" "$E2E"; do
+          for result in "$NODE" "$API" "$BUILD" "$DART" "$UI" "$E2E"; do
             if [ "$result" != "$want" ]; then
               echo "::error::a verify part ended '$result', expected '$want' in $MODE mode"
               exit 1

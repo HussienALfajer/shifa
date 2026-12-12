@@ -2,6 +2,8 @@
 // build; fast mode only when Turborepo's --affected reaches @shifa/e2e (an app, the web shell, the
 // API or e2e/ changed), and says so when it skips; CI runs them as the part `e2e`.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { e2eAffected, e2ePlan } from '../lib/e2e.mjs';
 import { PARTS, verifySteps } from '../lib/verify-steps.mjs';
@@ -19,10 +21,25 @@ describe('verify step e2e', () => {
     assert.deepEqual([e2e.cmd, ...e2e.args], ['node', 'scripts/run-e2e.mjs']);
   });
 
-  it('runs in fast mode through the affected check', () => {
-    const e2e = byName(verifySteps('fast')).e2e;
-    assert.ok(e2e, 'fast mode has an e2e step');
+  // OD-195: the journeys (build, Docker, Chromium, minutes) left the inner loop; fast mode runs
+  // them only with `--e2e` (pnpm verify:e2e), and CI's e2e part always does.
+  it('runs in fast mode only when asked, through the affected check', () => {
+    assert.equal(byName(verifySteps('fast')).e2e, undefined);
+    const e2e = byName(verifySteps('fast', { e2e: true })).e2e;
+    assert.ok(e2e, 'fast --e2e has an e2e step');
     assert.deepEqual([e2e.cmd, ...e2e.args], ['node', 'scripts/run-e2e.mjs', '--fast']);
+  });
+
+  it('the CLI takes --e2e in fast mode only', () => {
+    const cli = join(import.meta.dirname, '..', 'verify.mjs');
+    for (const args of [
+      ['full', '--e2e'],
+      ['docs', '--e2e'],
+      ['fast', '--e2e', '--e2e'],
+    ]) {
+      const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+      assert.equal(r.status, 2, args.join(' '));
+    }
   });
 
   it('is not a docs step', () => {
