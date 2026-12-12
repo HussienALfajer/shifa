@@ -28,6 +28,13 @@ export {
 } from './billing.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
+  SERVICE_CHANGE_KINDS,
+  type ServiceChangeKind,
+  service,
+  serviceBranchPrice,
+  servicePriceEvent,
+} from './billing-services.ts';
+export {
   ADDON_MODES,
   type AddonMode,
   addon,
