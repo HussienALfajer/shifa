@@ -20,6 +20,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { service } from './billing-services.ts';
 import { createdAt, updatedAt } from './columns.ts';
 import { tenant } from './platform.ts';
 import { branch, membership } from './tenancy.ts';
@@ -99,6 +100,11 @@ export const appointmentType = pgTable(
     colour: text('colour').$type<(typeof BOOKING_COLOURS)[number]>().notNull(),
     /** True: every doctor offers it (no doctor rows); false: the doctors in its link rows. */
     allDoctors: boolean('all_doctors').notNull().default(true),
+    /**
+     * The service a visit of this type starts its invoice with (SCH-05; A-06-04a). Set from the
+     * price list (gap 52), cleared when that service is deactivated.
+     */
+    defaultServiceId: uuid('default_service_id'),
     archivedAt: at('archived_at'),
     createdBy: uuid('created_by').notNull(),
     updatedBy: uuid('updated_by').notNull(),
@@ -111,6 +117,12 @@ export const appointmentType = pgTable(
       .on(t.tenantId, t.nameKey)
       .where(sql`${t.archivedAt} is null`),
     ...nameChecks('appointment_type', t.name, t.nameKey),
+    foreignKey({
+      name: 'appointment_type_default_service_fk',
+      columns: [t.tenantId, t.defaultServiceId],
+      foreignColumns: [service.tenantId, service.id],
+    }),
+    index('appointment_type_tenant_id_default_service_id_idx').on(t.tenantId, t.defaultServiceId),
     check('appointment_type_duration_check', sql`${t.durationMinutes} between 5 and 240`),
     check('appointment_type_buffer_check', sql`${t.bufferMinutes} between 0 and 60`),
     check(

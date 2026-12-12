@@ -314,6 +314,11 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   billing_base_change: { kind: 'tenant', access: 'append-only' },
   // A-06-03: exchange rates entered by hand, clinic and branch (append-only)
   exchange_rate: { kind: 'tenant', access: 'append-only' },
+  // A-06-04a: the price list — services (deactivated, never deleted), a branch's own prices
+  // (replaced and removed with the form) and each price change (append-only).
+  service: { kind: 'tenant' },
+  service_branch_price: { kind: 'tenant' },
+  service_price_event: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

@@ -250,7 +250,9 @@ enum ErrorCode {
   @JsonValue('large_change')
   largeChange('large_change'),
   @JsonValue('no_branch_override')
-  noBranchOverride('no_branch_override');
+  noBranchOverride('no_branch_override'),
+  @JsonValue('code_taken')
+  codeTaken('code_taken');
 
   const ErrorCode(this.json);
 

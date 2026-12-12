@@ -38,6 +38,8 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   previous: json['previous'] as String?,
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
+  serviceCode: json['serviceCode'] as String?,
+  serviceId: json['serviceId'] as String?,
   shiftOverlap: json['shiftOverlap'] == null
       ? null
       : ShiftOverlap.fromJson(json['shiftOverlap'] as Map<String, dynamic>),
@@ -69,6 +71,8 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'place': ?instance.place,
   'previous': ?instance.previous,
   'reason': ?instance.reason,
+  'serviceCode': ?instance.serviceCode,
+  'serviceId': ?instance.serviceId,
   'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
   'status': ?instance.status,
@@ -199,6 +203,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.baseLocked: 'base_locked',
   ErrorCode.largeChange: 'large_change',
   ErrorCode.noBranchOverride: 'no_branch_override',
+  ErrorCode.codeTaken: 'code_taken',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

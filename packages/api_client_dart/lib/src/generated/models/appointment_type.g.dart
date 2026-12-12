@@ -13,6 +13,7 @@ AppointmentType _$AppointmentTypeFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['archivedAt'] as String),
       bufferMinutes: (json['bufferMinutes'] as num).toInt(),
       colour: $enumDecode(_$BookingColourEnumMap, json['colour']),
+      defaultServiceId: json['defaultServiceId'] as String?,
       doctorIds: (json['doctorIds'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
@@ -44,6 +45,7 @@ Map<String, dynamic> _$AppointmentTypeToJson(AppointmentType instance) =>
       'archivedAt': instance.archivedAt?.toIso8601String(),
       'bufferMinutes': instance.bufferMinutes,
       'colour': instance.colour,
+      'defaultServiceId': instance.defaultServiceId,
       'doctorIds': instance.doctorIds,
       'doctorNames': instance.doctorNames,
       'durationMinutes': instance.durationMinutes,

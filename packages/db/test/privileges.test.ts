@@ -10,9 +10,8 @@ import {
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
 import { ownerDb } from '../test-harness/index.ts';
+import { AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
 
-type Priv = 'SELECT' | 'INSERT' | 'UPDATE' | 'DELETE' | 'TRUNCATE' | 'REFERENCES' | 'TRIGGER';
-const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
 /** Table-level privileges each role holds; every table not listed: none. */
@@ -108,65 +107,15 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     expense_category: ['SELECT', 'INSERT', 'UPDATE'],
     billing_base_change: ['SELECT', 'INSERT'],
     exchange_rate: ['SELECT', 'INSERT'], // A-06-03: append-only
+    // A-06-04a: services deactivated (never deleted), branch prices removed with the form, the
+    // price history append-only
+    service: ['SELECT', 'INSERT', 'UPDATE'],
+    service_branch_price: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
+    service_price_event: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
-  shifa_auth: {
-    user: DML,
-    session: DML,
-    account: DML,
-    two_factor: DML,
-    verification: DML,
-    auth_throttle: DML,
-    // A-05-06: TV pairing codes before any clinic is known
-    screen_pairing: DML,
-    tenant: ['SELECT'],
-    membership: ['SELECT'],
-    setup_link: ['SELECT'],
-    audit_event: ['INSERT'],
-    platform_admin: ['SELECT'],
-    // A-02-04: platform values, and each clinic's idle sign-out (column SELECT below)
-    platform_setting_value: ['SELECT'],
-    // A-02-05: the grant of a hand-off or of the signed-in super admin (policies); UPDATE by
-    // column only (below)
-    support_access_grant: ['SELECT'],
-  },
-  shifa_platform: {
-    tenant: ['SELECT', 'INSERT', 'UPDATE'],
-    deployment_route: ['SELECT', 'INSERT', 'UPDATE'],
-    organization: ['INSERT'],
-    branch: ['INSERT'],
-    audit_event: ['INSERT'],
-    // A-01-03: the owner at clinic creation (create-only policies), super admins (seed only)
-    membership: ['INSERT'],
-    role_assignment: ['INSERT'],
-    setup_link: ['INSERT'],
-    platform_admin: ['INSERT'],
-    // A-02-02: overrides and their history, inside a clinic in entitlement actions (policies)
-    plan: ['SELECT'],
-    plan_feature: ['SELECT'],
-    addon: ['SELECT'],
-    tenant_addon: ['SELECT'],
-    tenant_override: DML,
-    tenant_override_event: ['SELECT', 'INSERT'],
-    // A-02-03: the super admin sets flags and their selected clinics (flag actions, policies)
-    feature_flag: ['SELECT', 'INSERT', 'UPDATE'],
-    feature_flag_tenant: ['SELECT', 'INSERT', 'DELETE'],
-    // A-02-04: a clinic's values, locked or unlocked, in setting actions (policies); UPDATE by
-    // column only (below), never a value's clinic, scope or key
-    platform_setting_value: ['SELECT'],
-    setting_value: ['SELECT', 'INSERT', 'DELETE'],
-    // A-02-05: opens grants in support actions (policies); SELECT and UPDATE by column (below)
-    support_access_grant: ['INSERT'],
-    // A-02-06: adds cities and areas (place actions, policies); UPDATE by column only (below);
-    // never DELETE
-    city: ['SELECT', 'INSERT'],
-    area: ['SELECT', 'INSERT'],
-    // A-02-07: announcements and their clinics (announcement actions, policies; UPDATE by column,
-    // below; never an announcement deleted), and every clinic's counters (read only)
-    announcement: ['SELECT', 'INSERT'],
-    announcement_target: ['SELECT', 'INSERT', 'DELETE'],
-    usage_daily: ['SELECT'],
-  },
+  // shifa_auth and shifa_platform: privileges.expected.ts
+  ...AUTH_AND_PLATFORM,
 };
 
 /** support_access_grant without the hand-off hash (A-02-05): what the super admin reads. */

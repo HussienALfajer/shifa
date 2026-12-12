@@ -14,6 +14,7 @@ class AppointmentType {
     required this.archivedAt,
     required this.bufferMinutes,
     required this.colour,
+    required this.defaultServiceId,
     required this.doctorIds,
     required this.doctorNames,
     required this.durationMinutes,
@@ -35,6 +36,8 @@ class AppointmentType {
   final DateTime? archivedAt;
   final int bufferMinutes;
   final BookingColour colour;
+  @JsonKey(includeIfNull: true)
+  final String? defaultServiceId;
   @JsonKey(includeIfNull: true)
   final List<String>? doctorIds;
   final List<String> doctorNames;

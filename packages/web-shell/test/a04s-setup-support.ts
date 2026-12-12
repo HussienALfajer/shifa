@@ -81,6 +81,7 @@ export function type(n: number, extra: Partial<AppointmentType> = {}): Appointme
     futureCount: 0,
     archivedAt: null,
     updatedAt: STAMP,
+    defaultServiceId: null,
     ...extra,
   };
 }

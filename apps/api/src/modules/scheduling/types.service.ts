@@ -354,6 +354,7 @@ async function typeViews(
       futureCount: use.get(row.id)?.futureCount ?? 0,
       archivedAt: row.archivedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),
+      defaultServiceId: row.defaultServiceId,
     };
   });
 }

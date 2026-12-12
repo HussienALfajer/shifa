@@ -169,6 +169,8 @@ export const ErrorCode = z
     // ending a branch rate where none is in force
     'large_change',
     'no_branch_override',
+    // the price list (A-06-04a): a code another service of the clinic has
+    'code_taken',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -238,6 +240,13 @@ export const ValidationIssueReason = z
     'reason_required',
     'rate',
     'override_out_of_bound',
+    // the price list (A-06-04a): a branch price in another currency than the service's; a
+    // currency change without a new price; a branch the clinic does not have (or archived); an
+    // appointment type the clinic does not have (or archived)
+    'branch_price_currency',
+    'price_required',
+    'branch',
+    'appointment_type',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -377,6 +386,10 @@ export const ErrorBody = z
     confirmPct: z.string().optional(),
     /** The clinic's override maximum: only with `override_out_of_bound` (A-06-03, A-06-06). */
     maxPct: z.string().optional(),
+    /** The service holding the name or code: only with `name_taken`, `code_taken` (A-06-04a). */
+    serviceId: z.uuid().optional(),
+    /** That service's code, or null: only with `name_taken`, `code_taken` (A-06-04a). */
+    serviceCode: z.string().nullable().optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -510,6 +523,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   base_locked: 'The base currency is locked since the clinic’s first financial posting',
   large_change: 'The rate changed more than the confirmation limit; confirm it with a reason',
   no_branch_override: 'This branch has no rate of its own to end',
+  code_taken: 'Another service of the clinic has this code',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

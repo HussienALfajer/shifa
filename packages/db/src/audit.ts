@@ -207,6 +207,11 @@ export const TENANT_EVENTS = [
   // A-06-03 (criterion 33): a rate entered or a branch rate ended (the currency, the scope and
   // branch, whether split, a large change or an end; never a rate value, note or reason)
   'billing.rate_entered',
+  // A-06-04a (criterion 33, settings changed): a service added (its currency, active, how many
+  // branch prices and types) or changed (its currency and the kinds of change); never a name,
+  // code or amount
+  'billing.service_created',
+  'billing.service_changed',
 ] as const;
 
 export type AuditEventName =

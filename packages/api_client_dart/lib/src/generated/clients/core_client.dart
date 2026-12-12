@@ -25,6 +25,7 @@ import '../models/billing_settings.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
+import '../models/branch_service_list.dart';
 import '../models/calendar_day.dart';
 import '../models/calendar_group_by.dart';
 import '../models/calendar_month.dart';
@@ -58,6 +59,7 @@ import '../models/create_patient_request.dart';
 import '../models/create_queue_screen.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
+import '../models/create_service_request.dart';
 import '../models/device_ref.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
@@ -172,6 +174,10 @@ import '../models/screen_pairing_poll.dart';
 import '../models/screen_pairing_state.dart';
 import '../models/screen_realtime_token.dart';
 import '../models/screen_state.dart';
+import '../models/service_detail.dart';
+import '../models/service_page.dart';
+import '../models/service_saved.dart';
+import '../models/service_search_request.dart';
 import '../models/session_list.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
@@ -213,6 +219,7 @@ import '../models/update_queue_doctor_setting_request.dart';
 import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
+import '../models/update_service_request.dart';
 
 part 'core_client.g.dart';
 
@@ -381,6 +388,35 @@ abstract class CoreClient {
   @GET('/billing/rates/now')
   Future<RatesNow> billingRatesNow({
     @Query('branchId') required String branchId,
+  });
+
+  /// The active services with the branch’s prices applied
+  @GET('/billing/services')
+  Future<BranchServiceList> billingBranchServices({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Add a service to the price list
+  @POST('/billing/services')
+  Future<ServiceSaved> billingServiceCreate({
+    @Body() required CreateServiceRequest body,
+  });
+
+  /// The clinic’s price list, searched by name or code (the text in the body)
+  @POST('/billing/services/search')
+  Future<ServicePage> billingServicesSearch({
+    @Body() required ServiceSearchRequest body,
+  });
+
+  /// One service with its price history
+  @GET('/billing/services/{id}')
+  Future<ServiceDetail> billingService({@Path('id') required String id});
+
+  /// Change a service: name, code, price, branch prices, types, or deactivate it
+  @PUT('/billing/services/{id}')
+  Future<ServiceSaved> billingServiceUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateServiceRequest body,
   });
 
   /// The clinic’s billing settings: currencies per branch, units, base, limits, categories

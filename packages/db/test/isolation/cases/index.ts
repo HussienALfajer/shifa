@@ -56,6 +56,7 @@ import {
   appointmentTypeRoomCase,
   roomCase,
 } from './scheduling.ts';
+import { serviceBranchPriceCase, serviceCase, servicePriceEventCase } from './service.ts';
 import { settingValueCase } from './setting-value.ts';
 import { setupLinkCase } from './setup-link.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
@@ -115,4 +116,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   expenseCategoryCase,
   billingBaseChangeCase,
   exchangeRateCase,
+  serviceCase,
+  serviceBranchPriceCase,
+  servicePriceEventCase,
 ];

@@ -61,7 +61,15 @@ enum ValidationIssueReason {
   @JsonValue('rate')
   rate('rate'),
   @JsonValue('override_out_of_bound')
-  overrideOutOfBound('override_out_of_bound');
+  overrideOutOfBound('override_out_of_bound'),
+  @JsonValue('branch_price_currency')
+  branchPriceCurrency('branch_price_currency'),
+  @JsonValue('price_required')
+  priceRequired('price_required'),
+  @JsonValue('branch')
+  branch('branch'),
+  @JsonValue('appointment_type')
+  appointmentType('appointment_type');
 
   const ValidationIssueReason(this.json);
 

@@ -8166,6 +8166,10 @@
   "@errorsCodeLocked": {
     "description": "errors.code_locked"
   },
+  "errorsCodeTaken": "هذا الرمز مستخدم لخدمة أخرى. اختر رمزًا آخر.",
+  "@errorsCodeTaken": {
+    "description": "errors.code_taken"
+  },
   "errorsCommandIdTaken": "تعذّر حفظ التغيير. حدّث الصفحة ثم حاول مجددًا.",
   "@errorsCommandIdTaken": {
     "description": "errors.command_id_taken"
