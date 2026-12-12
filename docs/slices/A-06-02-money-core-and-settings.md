@@ -1,6 +1,6 @@
 # A-06-02 Money core, currencies per branch and billing settings
 
-Status: In review · Tier: T0 · Branch: `feat/A-06-02-money-core-and-settings`
+Status: Merged (#257) · Tier: T0 · Branch: `feat/A-06-02-money-core-and-settings`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–4, 32 (currencies, units, base, SYP display, stale hours, limits, threshold, expense categories), 33 (settings and base changes) · Requirements: BIL-01 to BIL-05, BIL-31, PLT-03 (currencies per branch)
 
 ## Goal
@@ -42,7 +42,7 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - A currency's cash unit applies from the save; the close threshold is kept in units, so it follows the unit (gap 56).
 
 ## Stopped at
-Built and verified 2026-12-11; PR open with auto-merge. A-06-03 is next and was not started (owner, 2026-12-11).
+Merged ([#257](https://github.com/HussienALfajer/shifa/pull/257)). A-06-03 is next.
 
 ## Evidence
 - `@shifa/money`: 24 tests (golden example: 1,000,000 SYP paid with 50 USD and 200 TRY at 18,500 and 41.27 per USD → change 14,650 SYP, rounding 3.50 SYP; 2,000 random payments where tenders − change − rounding = applied and applied + remainder = due, exactly).

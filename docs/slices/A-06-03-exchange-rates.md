@@ -1,6 +1,6 @@
 # A-06-03 Exchange rates: entry, history, guards and overrides
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-03-exchange-rates`
+Status: In progress · Tier: T0 · Branch: `feat/A-06-03-exchange-rates`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 5–8, 33 (criterion 9 removed) (rate entered, override) · Requirements: BIL-06 to BIL-09 (BIL-10 deferred)
 
 ## Goal
@@ -26,7 +26,7 @@ Estimated hand-written lines: ~3,500 (budget ~4,000; re-estimated at A-06-01 che
 - Components: none.
 
 ## Stopped at
-Planned 2026-12-11; waits for A-06-01.
+Planned 2026-12-11. Started 2026-12-12 (A-06-01 and A-06-02 merged).
 
 ## Evidence
 - `verify` (full): <summary line>
