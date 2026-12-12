@@ -15,6 +15,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import {
   type Contract,
+  type ErrorBody,
   type ValidationIssue,
   ValidationIssueCode,
   ValidationIssueReason,
@@ -25,9 +26,19 @@ import type { z } from 'zod';
 import { CONTRACT_METADATA } from './decorator.ts';
 import { declaredPath } from './schema-walk.ts';
 
+/**
+ * Figures an answer may carry beside its code (A-06-03): the previous rate with `old_pound`, the
+ * change and the limit with `large_change`, the maximum with `override_out_of_bound`. Rates and
+ * percentages only, never a submitted value of any other kind.
+ */
+export type ErrorFigures = Pick<ErrorBody, 'previous' | 'changePct' | 'confirmPct' | 'maxPct'>;
+
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */
 export class RequestValidationError extends BadRequestException {
-  constructor(readonly issues: readonly ValidationIssue[]) {
+  constructor(
+    readonly issues: readonly ValidationIssue[],
+    readonly figures?: ErrorFigures,
+  ) {
     super('request validation failed');
   }
 }

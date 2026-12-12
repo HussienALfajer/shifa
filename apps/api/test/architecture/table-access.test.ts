@@ -116,6 +116,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'currencySetting',
     'expenseCategory',
     'billingBaseChange',
+    // A-06-03: exchange rates (append-only; audited per entry)
+    'exchangeRate',
     'auditEvent',
   ],
 };
@@ -206,7 +208,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   billing: {
     branch:
       'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1)',
-    membership: 'read: the settings name who saved last (contract row Read, `updatedByName`)',
+    membership:
+      'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03)',
   },
   places: {
     branch:

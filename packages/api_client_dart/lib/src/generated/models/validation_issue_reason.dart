@@ -43,7 +43,25 @@ enum ValidationIssueReason {
   @JsonValue('cash_unit')
   cashUnit('cash_unit'),
   @JsonValue('percent')
-  percent('percent');
+  percent('percent'),
+  @JsonValue('give_above_receive')
+  giveAboveReceive('give_above_receive'),
+  @JsonValue('old_pound')
+  oldPound('old_pound'),
+  @JsonValue('not_today')
+  notToday('not_today'),
+  @JsonValue('base_currency')
+  baseCurrency('base_currency'),
+  @JsonValue('currency_off')
+  currencyOff('currency_off'),
+  @JsonValue('branch_scope')
+  branchScope('branch_scope'),
+  @JsonValue('reason_required')
+  reasonRequired('reason_required'),
+  @JsonValue('rate')
+  rate('rate'),
+  @JsonValue('override_out_of_bound')
+  overrideOutOfBound('override_out_of_bound');
 
   const ValidationIssueReason(this.json);
 

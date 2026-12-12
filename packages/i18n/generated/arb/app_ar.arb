@@ -8242,6 +8242,10 @@
   "@errorsLabelTaken": {
     "description": "errors.label_taken"
   },
+  "errorsLargeChange": "تغيّر السعر أكثر من حد التأكيد. أكّده واكتب السبب.",
+  "@errorsLargeChange": {
+    "description": "errors.large_change"
+  },
   "errorsLastBranch": "لا يمكن أرشفة آخر فرع نشط في العيادة.",
   "@errorsLastBranch": {
     "description": "errors.last_branch"
@@ -8305,6 +8309,10 @@
   "errorsNameTaken": "هذا الاسم مستخدم هنا. اختر اسمًا آخر.",
   "@errorsNameTaken": {
     "description": "errors.name_taken"
+  },
+  "errorsNoBranchOverride": "لا سعر خاص بهذا الفرع لإنهائه.",
+  "@errorsNoBranchOverride": {
+    "description": "errors.no_branch_override"
   },
   "errorsNoClinic": "لا توجد عيادة متاحة لحسابك.",
   "@errorsNoClinic": {

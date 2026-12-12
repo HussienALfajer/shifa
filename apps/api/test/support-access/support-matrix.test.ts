@@ -175,6 +175,9 @@ beforeAll(async () => {
   samples.set('GET /queue/screens', `/queue/screens?branchId=${branchId}`);
   // A-06-02: the branch's billing context (the owner's read)
   samples.set('GET /billing/context', `/billing/context?branchId=${branchId}`);
+  // A-06-03: the rates in force and the history (contract: "support: read")
+  samples.set('GET /billing/rates/now', `/billing/rates/now?branchId=${branchId}`);
+  samples.set('GET /billing/rates', '/billing/rates?currency=SYP&scope=clinic');
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

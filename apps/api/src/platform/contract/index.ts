@@ -2,4 +2,4 @@
 export { ContractModule } from './contract.module.ts';
 export { ContractAnnotationError } from './contract-check.ts';
 export { Contract } from './decorator.ts';
-export { RequestValidationError } from './validation.ts';
+export { type ErrorFigures, RequestValidationError } from './validation.ts';

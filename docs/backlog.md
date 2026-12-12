@@ -412,6 +412,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Base currency off in a branch** (review N7): the base may be a currency a branch has turned off. The spec neither allows nor forbids it; check before A-06-03's rate rules rely on it.
 - **`billing.view` is clinic-wide for doctors** (security review N6): the spec limits a doctor to their own patients' bills. Every billing read from A-06-04 on must apply that limit (as `context.service.ts` checks the branch with `rolesGranting`).
 
+## From A-06-03 (exchange rates)
+- **The override permission inside `checkOverride`** (security review): `BillingRatesService.checkOverride` checks only the ±bound; A-06-06 must check `billing.rates.override` in the invoice's branch before calling it, or move the check inside it when it is exported.
+- **A future end row and `next`** (review): an end of a branch rate is entered at the current time only, so no future end exists today; if a later slice allows a scheduled end, `next` must show the clinic rate coming back.
+- **No test of the five-minute tolerance** (review): `effectiveAt` up to five minutes in the past is taken as now; only `not_today` for another day is tested. Add a test with a fixed clock when the clock helper allows it.
+- **Base currency off in a branch** (A-06-02 N7): A-06-03 refuses a rate for the base (`base_currency`) and for a currency off in the target branch (`currency_off`); a branch that turned the base off is still not checked.
+
 ## From A-06-09 (billing components)
 - **RateCard's state is one value for the card** (review N4): `RatesNow.state` is per currency, so a mixed day (SYP stale, TRY fresh; offline with no rate today) is said only in `notice`, and the clinic's rate beside «سعر الفرع» (gap 7) only fits in `since`. Before A-06-10 codes the card, decide whether to add a per-tile `state` and a `clinicRate` field (a component change: sheet first, ADR-0040).
 - **Tests-first not shown for A-06-09** (review N7): the component tests were written beside the code in one commit, with no red run and no locked-test list.

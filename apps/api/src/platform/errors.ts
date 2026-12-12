@@ -21,7 +21,7 @@ import {
 } from '@shifa/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { reportError } from '../telemetry/errors.ts';
-import { RequestValidationError } from './contract/validation.ts';
+import { type ErrorFigures, RequestValidationError } from './contract/validation.ts';
 import { type Logger, routeTemplate } from './logging.ts';
 
 // The envelope, the code catalogue and the fixed messages live in @shifa/contracts.
@@ -195,6 +195,8 @@ export class ApiError extends HttpException {
     return new ApiError(409, 'stale', none, none, none, none, none, none, change);
   }
 
+  /** Rate figures, e.g. with `large_change` (A-06-03; `ErrorFigures`). */
+  figures?: ErrorFigures;
   /** Wrong codes the screen may still take: only with `code_invalid` (A-05-06). */
   attemptsLeft?: number;
 
@@ -217,19 +219,8 @@ export class ApiError extends HttpException {
 
   /** 409 `possible_duplicate` with the candidates (A-03 criterion 7); nothing was saved. */
   static possibleDuplicate(candidates: readonly DuplicateCandidate[]): ApiError {
-    const none = undefined;
-    return new ApiError(
-      409,
-      'possible_duplicate',
-      none,
-      none,
-      none,
-      none,
-      none,
-      none,
-      none,
-      candidates,
-    );
+    const n = undefined;
+    return new ApiError(409, 'possible_duplicate', n, n, n, n, n, n, n, candidates);
   }
 }
 
@@ -259,6 +250,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.firstPostingAt
           ? { firstPostingAt: exception.firstPostingAt.toISOString() }
           : {}),
+        ...exception.figures,
       },
     };
   }
@@ -268,6 +260,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         code: 'validation_failed',
         message: VALIDATION_FAILED_MESSAGE,
         details: [...exception.issues],
+        ...exception.figures,
       },
     };
   }

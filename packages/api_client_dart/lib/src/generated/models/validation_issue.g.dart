@@ -58,4 +58,13 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.maxCategories: 'max_categories',
   ValidationIssueReason.cashUnit: 'cash_unit',
   ValidationIssueReason.percent: 'percent',
+  ValidationIssueReason.giveAboveReceive: 'give_above_receive',
+  ValidationIssueReason.oldPound: 'old_pound',
+  ValidationIssueReason.notToday: 'not_today',
+  ValidationIssueReason.baseCurrency: 'base_currency',
+  ValidationIssueReason.currencyOff: 'currency_off',
+  ValidationIssueReason.branchScope: 'branch_scope',
+  ValidationIssueReason.reasonRequired: 'reason_required',
+  ValidationIssueReason.rate: 'rate',
+  ValidationIssueReason.overrideOutOfBound: 'override_out_of_bound',
 };
