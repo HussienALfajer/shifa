@@ -446,3 +446,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Offline changes and invoices**: the snapshot and changes carry a card's invoice, but an invoice write adds no offline change, so a device sees a new invoice state only with the next queue change or snapshot; A-06-08 brings invoice changes into the outbox and the change feed.
 - **Untested guards** (re-review): no `packages/db` test proves that `invoice_guard` and `invoice_line_guard` refuse changes to an issued invoice's totals, currency, number or lines, and no merge test shows the invoices moving to the kept chart.
 - **Test gaps** (review N11): the print rates footer without a rate and the void of a draft with an appointment are untested; the invoice-number YEAR test reads the UTC year and can fail around New Year in Damascus time.
+
+## From A-06-05 plan (cash sessions)
+- **The expense photo** (OD-196): spec A-06 criterion 23 and BIL-28 keep an optional photo on an expense, deferred because no product upload route exists. The slice that brings file storage (Garage, per-tenant bucket, ADR-0035) adds `photoUploadId` to `POST /billing/sessions/:id/expenses`, the photo's read on «صندوقي» and «الصناديق», and its isolation case.
+- **«صندوقي» cards before the count** (OD-197): the approved drawing `A06Drawer` shows sales and refund amounts before the count; A-06-12 redraws those cards as counts (owner approval on the drawing) before coding.
