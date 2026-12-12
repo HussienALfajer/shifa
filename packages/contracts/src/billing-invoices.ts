@@ -135,6 +135,12 @@ export const InvoiceDoctor = z
 export const InvoicePaymentKind = z
   .enum(['payment', 'deposit', 'refund', 'credit_applied'])
   .meta({ id: 'InvoicePaymentKind' });
+/**
+ * An invoice's installment plan, by id: a placeholder A-06-07 extends with its fields (responses
+ * are open, so clients accept them). Never sent before A-06-07: `plan` is null.
+ */
+export const InvoicePlanRef = z.object({ id: z.uuid() }).meta({ id: 'InvoicePlanRef' });
+
 export const InvoicePayment = z
   .object({
     receiptId: z.uuid(),
@@ -185,8 +191,8 @@ export const Invoice = z
     /** Of the balance. */
     equivalents: Equivalents,
     payments: z.array(InvoicePayment),
-    /** The installment plan (A-06-07); null until then. */
-    plan: z.null(),
+    /** The installment plan (A-06-07); always null until then. */
+    plan: InvoicePlanRef.nullable(),
     voided: InvoiceVoided.nullable(),
     /** The invoice this draft replaces, when opened by a void. */
     replacesId: z.uuid().nullable(),
@@ -267,8 +273,8 @@ export const InvoicePrint = z
     lines: z.array(InvoicePrintLine),
     totals: InvoiceTotals,
     equivalents: Equivalents,
-    /** The installment plan (A-06-07); null until then. */
-    plan: z.null(),
+    /** The installment plan (A-06-07); always null until then. */
+    plan: InvoicePlanRef.nullable(),
     ratesFooter: z.array(RatesFooterItem),
     sypDisplay: z.boolean(),
     /** Set when the client asked for a reprint («نسخة»). */
@@ -276,4 +282,3 @@ export const InvoicePrint = z
   })
   .meta({ id: 'InvoicePrint' });
 export type InvoicePrint = z.infer<typeof InvoicePrint>;
-

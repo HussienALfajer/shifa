@@ -2069,6 +2069,411 @@
       }
     },
     {
+      "name": "an issued invoice with a converted, discounted line",
+      "schema": "Invoice",
+      "body": {
+        "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d02",
+        "number": "2026-000184",
+        "provisionalNumber": null,
+        "state": "issued",
+        "patient": {
+          "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+          "displayName": "أنس يحيى العلي",
+          "fileNumber": 184
+        },
+        "branchId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d03",
+        "doctor": { "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04", "name": "د. سامر الخطيب" },
+        "appointmentId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d08",
+        "currency": "SYP",
+        "currencyLocked": false,
+        "lockReason": null,
+        "lines": [
+          {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d06",
+            "serviceId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d05",
+            "name": "معاينة",
+            "source": "appointment_type",
+            "priceSource": "clinic",
+            "unitPrice": { "currency": "SYP", "minor": "150000" },
+            "quantity": 1,
+            "discount": null,
+            "converted": null,
+            "total": { "currency": "SYP", "minor": "150000" },
+            "labCost": null,
+            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+          },
+          {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d10",
+            "serviceId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d11",
+            "name": "زرعة",
+            "source": "price_list",
+            "priceSource": "branch",
+            "unitPrice": { "currency": "USD", "minor": "5000" },
+            "quantity": 1,
+            "discount": {
+              "kind": "percent",
+              "value": "10",
+              "amount": { "currency": "SYP", "minor": "65000" }
+            },
+            "converted": {
+              "amount": { "currency": "SYP", "minor": "585000" },
+              "rateId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d07",
+              "rate": "130"
+            },
+            "total": { "currency": "SYP", "minor": "585000" },
+            "labCost": { "currency": "SYP", "minor": "50000" },
+            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+          }
+        ],
+        "discount": null,
+        "discountReasonCode": null,
+        "totals": {
+          "subtotal": { "currency": "SYP", "minor": "800000" },
+          "discount": { "currency": "SYP", "minor": "65000" },
+          "total": { "currency": "SYP", "minor": "735000" },
+          "paid": { "currency": "SYP", "minor": "0" },
+          "balance": { "currency": "SYP", "minor": "735000" },
+          "baseTotal": { "currency": "USD", "minor": "5654" }
+        },
+        "equivalents": {
+          "items": [
+            { "currency": "TRY", "minor": "226154" },
+            { "currency": "USD", "minor": "5654" }
+          ],
+          "ratesAt": "2026-12-14T06:05:00.000Z"
+        },
+        "payments": [],
+        "plan": null,
+        "voided": null,
+        "replacesId": null,
+        "openBalanceElsewhere": [],
+        "patientCredit": null,
+        "version": 3,
+        "issuedAt": "2026-12-14T07:10:00.000Z",
+        "issuedByName": "ريم الاستقبال",
+        "createdAt": "2026-12-14T07:00:00.000Z"
+      }
+    },
+    {
+      "name": "a voided invoice and its replacement draft (a discount above the limit, another invoice owed)",
+      "schema": "InvoiceVoidResult",
+      "body": {
+        "invoice": {
+          "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d02",
+          "number": "2026-000184",
+          "provisionalNumber": null,
+          "state": "voided",
+          "patient": {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+            "displayName": "أنس يحيى العلي",
+            "fileNumber": 184
+          },
+          "branchId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d03",
+          "doctor": {
+            "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+            "name": "د. سامر الخطيب"
+          },
+          "appointmentId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d08",
+          "currency": "SYP",
+          "currencyLocked": false,
+          "lockReason": null,
+          "lines": [
+            {
+              "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d06",
+              "serviceId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d05",
+              "name": "معاينة",
+              "source": "appointment_type",
+              "priceSource": "clinic",
+              "unitPrice": { "currency": "SYP", "minor": "150000" },
+              "quantity": 1,
+              "discount": null,
+              "converted": null,
+              "total": { "currency": "SYP", "minor": "150000" },
+              "labCost": null,
+              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+            }
+          ],
+          "discount": null,
+          "discountReasonCode": null,
+          "totals": {
+            "subtotal": { "currency": "SYP", "minor": "150000" },
+            "discount": { "currency": "SYP", "minor": "0" },
+            "total": { "currency": "SYP", "minor": "150000" },
+            "paid": { "currency": "SYP", "minor": "0" },
+            "balance": { "currency": "SYP", "minor": "0" },
+            "baseTotal": { "currency": "USD", "minor": "1154" }
+          },
+          "equivalents": {
+            "items": [{ "currency": "TRY", "minor": "0" }, { "currency": "USD", "minor": "0" }],
+            "ratesAt": "2026-12-14T06:05:00.000Z"
+          },
+          "payments": [],
+          "plan": null,
+          "voided": {
+            "at": "2026-12-14T08:00:00.000Z",
+            "byName": "سارة المحاسبة",
+            "reasonCode": "wrong_patient",
+            "note": "سجّلت على ملف آخر",
+            "replacedById": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d09"
+          },
+          "replacesId": null,
+          "openBalanceElsewhere": [],
+          "patientCredit": null,
+          "version": 4,
+          "issuedAt": "2026-12-14T07:10:00.000Z",
+          "issuedByName": "ريم الاستقبال",
+          "createdAt": "2026-12-14T07:00:00.000Z"
+        },
+        "replacement": {
+          "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d09",
+          "number": null,
+          "provisionalNumber": null,
+          "state": "draft",
+          "patient": {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+            "displayName": "أنس يحيى العلي",
+            "fileNumber": 184
+          },
+          "branchId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d03",
+          "doctor": {
+            "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+            "name": "د. سامر الخطيب"
+          },
+          "appointmentId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d08",
+          "currency": "SYP",
+          "currencyLocked": false,
+          "lockReason": null,
+          "lines": [
+            {
+              "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d13",
+              "serviceId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d05",
+              "name": "معاينة",
+              "source": "appointment_type",
+              "priceSource": "clinic",
+              "unitPrice": { "currency": "SYP", "minor": "150000" },
+              "quantity": 1,
+              "discount": null,
+              "converted": null,
+              "total": { "currency": "SYP", "minor": "150000" },
+              "labCost": null,
+              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+            }
+          ],
+          "discount": {
+            "kind": "amount",
+            "value": "20000",
+            "amount": { "currency": "SYP", "minor": "20000" }
+          },
+          "discountReasonCode": "relative_or_staff",
+          "totals": {
+            "subtotal": { "currency": "SYP", "minor": "150000" },
+            "discount": { "currency": "SYP", "minor": "20000" },
+            "total": { "currency": "SYP", "minor": "130000" },
+            "paid": { "currency": "SYP", "minor": "0" },
+            "balance": { "currency": "SYP", "minor": "130000" },
+            "baseTotal": null
+          },
+          "equivalents": { "items": [], "ratesAt": null },
+          "payments": [],
+          "plan": null,
+          "voided": null,
+          "replacesId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d02",
+          "openBalanceElsewhere": [
+            {
+              "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d12",
+              "number": "2026-000150",
+              "balance": { "currency": "USD", "minor": "200" }
+            }
+          ],
+          "patientCredit": null,
+          "version": 0,
+          "issuedAt": null,
+          "issuedByName": null,
+          "createdAt": "2026-12-14T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "today's drafts and unpaid invoices of a branch",
+      "schema": "UnpaidInvoiceList",
+      "body": {
+        "items": [
+          {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d02",
+            "number": "2026-000184",
+            "state": "issued",
+            "patient": {
+              "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+              "displayName": "أنس يحيى العلي",
+              "fileNumber": 184
+            },
+            "doctor": {
+              "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+              "name": "د. سامر الخطيب"
+            },
+            "balance": { "currency": "SYP", "minor": "735000" },
+            "equivalents": {
+              "items": [
+                { "currency": "TRY", "minor": "226154" },
+                { "currency": "USD", "minor": "5654" }
+              ],
+              "ratesAt": "2026-12-14T06:05:00.000Z"
+            },
+            "createdAt": "2026-12-14T07:00:00.000Z"
+          },
+          {
+            "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d09",
+            "number": null,
+            "state": "draft",
+            "patient": {
+              "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+              "displayName": "أنس يحيى العلي",
+              "fileNumber": 184
+            },
+            "doctor": { "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04", "name": null },
+            "balance": { "currency": "SYP", "minor": "130000" },
+            "equivalents": { "items": [], "ratesAt": null },
+            "createdAt": "2026-12-14T08:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an invoice's A5 print data, a reprint",
+      "schema": "InvoicePrint",
+      "body": {
+        "clinicName": "عيادة الشفاء التجريبية",
+        "branchName": "فرع عزاز",
+        "number": "2026-000184",
+        "provisionalNumber": null,
+        "state": "issued",
+        "issuedAt": "2026-12-14T07:10:00.000Z",
+        "timeZone": "Asia/Damascus",
+        "patient": {
+          "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d01",
+          "displayName": "أنس يحيى العلي",
+          "fileNumber": 184
+        },
+        "doctor": { "memberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04", "name": "د. سامر الخطيب" },
+        "lines": [
+          {
+            "name": "معاينة",
+            "unitPrice": { "currency": "SYP", "minor": "150000" },
+            "quantity": 1,
+            "discount": null,
+            "total": { "currency": "SYP", "minor": "150000" }
+          },
+          {
+            "name": "زرعة",
+            "unitPrice": { "currency": "USD", "minor": "5000" },
+            "quantity": 1,
+            "discount": { "currency": "SYP", "minor": "65000" },
+            "total": { "currency": "SYP", "minor": "585000" }
+          }
+        ],
+        "totals": {
+          "subtotal": { "currency": "SYP", "minor": "800000" },
+          "discount": { "currency": "SYP", "minor": "65000" },
+          "total": { "currency": "SYP", "minor": "735000" },
+          "paid": { "currency": "SYP", "minor": "0" },
+          "balance": { "currency": "SYP", "minor": "735000" },
+          "baseTotal": { "currency": "USD", "minor": "5654" }
+        },
+        "equivalents": {
+          "items": [
+            { "currency": "TRY", "minor": "226154" },
+            { "currency": "USD", "minor": "5654" }
+          ],
+          "ratesAt": "2026-12-14T06:05:00.000Z"
+        },
+        "plan": null,
+        "ratesFooter": [
+          { "currency": "SYP", "receive": "130", "give": "131", "at": "2026-12-14T06:05:00.000Z" },
+          { "currency": "TRY", "receive": "40", "give": "40", "at": "2026-12-14T06:00:00.000Z" }
+        ],
+        "sypDisplay": false,
+        "copy": { "printedAt": "2026-12-14T09:00:00.000Z" }
+      }
+    },
+    {
+      "name": "error not_draft",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_draft",
+          "message": "This invoice is issued; only a void changes it"
+        }
+      }
+    },
+    {
+      "name": "error no_rate_today",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_rate_today",
+          "message": "No exchange rate was entered today for this currency"
+        }
+      }
+    },
+    {
+      "name": "error empty_invoice",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "empty_invoice",
+          "message": "An invoice needs at least one line to be issued"
+        }
+      }
+    },
+    {
+      "name": "error own_line",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "own_line",
+          "message": "A doctor does not set the lab cost of their own line"
+        }
+      }
+    },
+    {
+      "name": "error voided",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "voided", "message": "This invoice is voided" } }
+    },
+    {
+      "name": "error currency_locked by a deposit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "currency_locked",
+          "message": "A payment or a deposit fixed this invoice’s currency",
+          "lockReason": "deposit"
+        }
+      }
+    },
+    {
+      "name": "error discount_above_limit with the limit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "discount_above_limit",
+          "message": "This discount is above the clinic’s limit",
+          "limitPct": "10"
+        }
+      }
+    },
+    {
+      "name": "error has_payments with what was paid",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "has_payments",
+          "message": "Refund or credit this invoice’s payments before voiding it",
+          "paid": { "currency": "SYP", "minor": "50000" }
+        }
+      }
+    },
+    {
       "name": "a service with a branch price and its history",
       "schema": "ServiceDetail",
       "body": {

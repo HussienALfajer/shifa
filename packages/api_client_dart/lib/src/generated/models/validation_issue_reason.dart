@@ -69,7 +69,9 @@ enum ValidationIssueReason {
   @JsonValue('branch')
   branch('branch'),
   @JsonValue('appointment_type')
-  appointmentType('appointment_type');
+  appointmentType('appointment_type'),
+  @JsonValue('discount_value')
+  discountValue('discount_value');
 
   const ValidationIssueReason(this.json);
 

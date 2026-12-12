@@ -16,6 +16,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type BranchServiceList,
   type CreateServiceRequest,
+  INVOICE_RULES,
   SERVICE_RULES,
   type ServiceChangeKind,
   type ServiceDetail,
@@ -36,6 +37,7 @@ import {
   typesOfServices,
 } from '../scheduling/index.ts';
 import type { Who } from './rates.service.ts';
+import { draftsWith, FREQUENT_DAYS_MS, frequentIds } from './service-use.ts';
 import {
   activeByName,
   branchPricesOf,
@@ -108,6 +110,26 @@ export class BillingServicesService {
     });
   }
 
+  /** The doctor's most charged active services in the branch, last 30 days (OD-194). */
+  frequent(who: Who, doctorMemberId: string, branchId: string): Promise<BranchServiceList> {
+    return this.tenants.run(who.scope, async (tx) => {
+      if (!(await activeBranches(tx)).some((b) => b.id === branchId)) {
+        throw new NotFoundException();
+      }
+      if (!who.permissions.holdsIn(who.principal, 'billing.charge', branchId)) {
+        throw new ApiError(403, 'branch_not_held');
+      }
+      const since = new Date(this.clock.now().getTime() - FREQUENT_DAYS_MS);
+      const ids = await frequentIds(tx, doctorMemberId, branchId, since);
+      const active = new Map((await branchServices(tx, branchId)).map((s) => [s.id, s]));
+      const items = ids.flatMap((id) => {
+        const s = active.get(id);
+        return s ? [s] : [];
+      });
+      return { items: items.slice(0, INVOICE_RULES.frequentMax) };
+    });
+  }
+
   read(scope: RequestScope, id: string): Promise<ServiceDetail> {
     return this.tenants.run(scope, async (tx) => {
       const row = await findService(tx, id);
@@ -115,8 +137,7 @@ export class BillingServicesService {
       return {
         ...(await serviceView(tx, row)),
         history: await historyOf(tx, id),
-        // Today's drafts arrive with A-06-04b, which counts them (OD-194).
-        draftsAffected: 0,
+        draftsAffected: await draftsWith(tx, id),
       };
     });
   }

@@ -1,6 +1,6 @@
 # A-06-04b Invoices, discounts, numbering and void
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-04b-invoices`
+Status: In review · Tier: T0 · Branch: `claude/adoring-cray-5ku6gq` (the cloud session's branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 11–14, 35–38, 33 (discount above limit, issued, voided) · Requirements: BIL-13 to BIL-17
 
 ## Goal
@@ -24,8 +24,29 @@ Estimated hand-written lines: ~3,100 (budget ~4,000; re-estimated at A-06-01 che
 - Spec criteria added: 35 (gaps 8, 9, 11), 36 (gap 10, void reason codes), 37 (gap 12), 38 (improvements 5–7); improvement 12 (the replacement draft); the lab cost per line (gap 61) used by A-06-07's commission.
 - Components: none.
 
+## Built (2026-12-12)
+- Contracts: `billing-invoices.ts` (the `Invoice`, its lines, totals with `baseTotal`, equivalents, void result, today's unpaid list, `QueueEntryInvoice`, `InvoicePrint`), `billing-invoice-routes.ts` (ten routes), eight error codes (`not_draft`, `currency_locked`, `no_rate_today`, `discount_above_limit`, `empty_invoice`, `has_payments`, `own_line`, `voided`) with their figures, the `billing.invoice` signal, `QueueEntry.invoice`. Money shapes moved to `money-shapes.ts` and some error shapes to `error-shapes.ts` (no import cycle, under 400 lines).
+- Database: `invoice`, `invoice_line` (price, rate and lab cost snapshot per line), `invoice_counter` (one row per clinic and year), `billing_command` (kept command ids); FORCE RLS, pinned grants, isolation cases; audit events `billing.invoice_issued`, `billing.invoice_voided`, `billing.discount_above_limit`, `billing.lab_cost_set` (codes only).
+- API: `BillingInvoicesService` (open, read, update, currency, issue), `BillingInvoiceActionsService` (void, lab cost, unpaid today, print), `GET /billing/services/frequent`, `Service.usedCount` and `draftsAffected`, `QueueEntry.invoice` on `GET /queue/today` (members holding `billing.view` in the branch).
+
+## Decisions taken in the build
+1. A doctor's "own patients" for invoices are the charts whose treating doctors list them (A-03), whatever "my patients only" is set to; anything else answers 404.
+2. The invoice-level discount's reason travels as top-level `discountReasonCode` (request and `Invoice`), not `discount.reasonCode`: the contract row is updated.
+3. «بانتظار الدفع اليوم» lists today's drafts as well as issued and partly paid invoices, with `state`: the contract row is updated.
+4. The discount measured against the clinic's limit is the largest of each line's own share and the whole invoice's share; the approver is kept, and issue checks the limit again.
+5. A draft can be voided too (it frees its appointment for a new draft); a voided invoice keeps its number.
+6. The base currency locks at the first issue (criterion 3); the setup row lock also serialises numbering, so numbers follow one another under concurrent issues.
+7. Equivalents leave out currencies with no rate today; `baseTotal` is null without a rate.
+8. `billing_command` is separate from A-05's `queue_command`; A-06-08 brings one command id space for the offline outbox. `device_required` (OD-180) is not checked on billing writes yet: A-06-08 adds it with the outbox.
+9. `usedCount` and the frequent services count every invoice line naming the service (a voided invoice's too, as the plan words it); `draftsAffected` counts the drafts still open, of any day (a superset of «today's drafts»).
+10. `plan` on `Invoice` and `InvoicePrint` is `InvoicePlanRef` (`{ id }`) nullable, always null until A-06-07, which extends it: a property typed only `null` is dropped by the generated TypeScript client's error types.
+11. From the backlog addressed to this slice: the first issue stores the base it locks in `billing_setup.locked_base` (the guard refuses moving it; `billingValues()` reads it once set; A-06-02 security review N2), and both `price_minor` columns are capped at fifteen digits (A-06-04a security review N1): migrations `20261212185211_a06_base_lock` and `20261212185215_a06_base_lock_guard`.
+
+## Locked test changes
+- `invoices-reads.test.ts`, the queue card's invoice: the visit is booked on the other doctor. The file's earlier visits fill the doctor's five shown «لم يصل» entries (A-05's `NOT_ARRIVED_SHOWN`), so the sixth was never on the card; the assertions are unchanged.
+
 ## Stopped at
-Planned 2026-12-11; waits for A-06-04a.
+API built and green (the four locked suites, 29 tests); docs, `verify`, reviews and the PR next.
 
 ## Evidence
 - `verify` (full): <summary line>

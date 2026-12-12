@@ -85,7 +85,8 @@ export const service = pgTable(
       sql`${t.code} is null or (char_length(${t.code}) between 1 and 20 and ${t.code} = btrim(${t.code}))`,
     ),
     check('service_currency_check', sql`${t.currency} in (${CURRENCY_CHECK})`),
-    check('service_price_check', sql`${t.priceMinor} >= 0`),
+    // Fifteen digits at most (the contract's `PriceMinor`): invoices multiply prices (A-06-04b).
+    check('service_price_check', sql`${t.priceMinor} between 0 and 999999999999999`),
     check('service_version_check', sql`${t.version} >= 0`),
     check('service_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
   ],
@@ -117,7 +118,7 @@ export const serviceBranchPrice = pgTable(
       columns: [t.tenantId, t.branchId],
       foreignColumns: [branch.tenantId, branch.id],
     }),
-    check('service_branch_price_price_check', sql`${t.priceMinor} >= 0`),
+    check('service_branch_price_price_check', sql`${t.priceMinor} between 0 and 999999999999999`),
   ],
 );
 

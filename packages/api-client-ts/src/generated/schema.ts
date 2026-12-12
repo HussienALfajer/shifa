@@ -446,6 +446,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today’s drafts and unpaid invoices of a branch */
+        get: operations["billingInvoiceList"];
+        put?: never;
+        /** Open a draft invoice for a chart (and today’s appointment) */
+        post: operations["billingInvoiceOpen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice with its lines, totals and equivalents */
+        get: operations["billingInvoice"];
+        /** Change a draft’s lines and discounts */
+        put: operations["billingInvoiceUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}/currency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change a draft’s currency; every line is reconverted */
+        post: operations["billingInvoiceCurrency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a draft with the clinic’s next number of the year */
+        post: operations["billingInvoiceIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}/lines/{lineId}/lab-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or clear the lab cost of a line of an issued invoice */
+        put: operations["billingInvoiceLabCost"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The invoice’s A5 print data */
+        get: operations["billingInvoicePrint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/invoices/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void an invoice with a reason, optionally reopening its lines as a new draft */
+        post: operations["billingInvoiceVoid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/rates": {
         parameters: {
             query?: never;
@@ -493,6 +614,23 @@ export interface paths {
         put?: never;
         /** Add a service to the price list */
         post: operations["billingServiceCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/services/frequent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctor’s most used services of the last 30 days in a branch */
+        get: operations["billingFrequentServices"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3089,6 +3227,7 @@ export interface components {
         };
         /** @enum {string} */
         AgeUnit: "years" | "months";
+        AmountMinor: string;
         Announcement: {
             body: string;
             clinics: components["schemas"]["AnnouncementClinic"][];
@@ -3872,11 +4011,21 @@ export interface components {
             name: string;
             price: components["schemas"]["PriceMinor"];
         };
+        /** @enum {string} */
+        CurrencyLockReason: "payment" | "deposit";
         DeviceRef: {
             /** Format: uuid */
             deviceId: string;
             label: string;
         };
+        DiscountInput: {
+            kind: components["schemas"]["DiscountKind"];
+            value: string;
+        };
+        /** @enum {string} */
+        DiscountKind: "amount" | "percent";
+        /** @enum {string} */
+        DiscountReasonCode: "humanitarian" | "relative_or_staff" | "price_correction" | "other";
         DismissAnnouncementRequest: {
             version: number;
         };
@@ -3942,6 +4091,10 @@ export interface components {
             setByName: string | null;
             value: number | boolean;
         };
+        Equivalents: {
+            items: components["schemas"]["Money"][];
+            ratesAt: string | null;
+        };
         ErrorBody: {
             attemptsLeft?: number;
             call?: components["schemas"]["QueueCall"];
@@ -3955,9 +4108,13 @@ export interface components {
             fieldKeys?: string[];
             /** Format: date-time */
             firstPostingAt?: string;
+            invoice?: components["schemas"]["Invoice"];
+            limitPct?: string;
             limitReached?: components["schemas"]["LimitReached"];
+            lockReason?: components["schemas"]["CurrencyLockReason"];
             maxPct?: string;
             message: string;
+            paid?: components["schemas"]["Money"];
             place?: components["schemas"]["PlaceKind"];
             previous?: string;
             reason?: components["schemas"]["SessionEndReason"];
@@ -3975,7 +4132,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -4080,6 +4237,167 @@ export interface components {
             phoneMasked: string;
             roles: components["schemas"]["InvitationRole"][];
         };
+        Invoice: {
+            appointmentId: string | null;
+            /** Format: uuid */
+            branchId: string;
+            /** Format: date-time */
+            createdAt: string;
+            currency: components["schemas"]["BillingCurrency"];
+            currencyLocked: boolean;
+            discount: components["schemas"]["InvoiceDiscount"] | null;
+            discountReasonCode: components["schemas"]["DiscountReasonCode"] | null;
+            doctor: components["schemas"]["InvoiceDoctor"];
+            equivalents: components["schemas"]["Equivalents"];
+            /** Format: uuid */
+            id: string;
+            issuedAt: string | null;
+            issuedByName: string | null;
+            lines: components["schemas"]["InvoiceLine"][];
+            lockReason: components["schemas"]["CurrencyLockReason"] | null;
+            number: string | null;
+            openBalanceElsewhere: components["schemas"]["OpenInvoiceRef"][];
+            patient: components["schemas"]["InvoicePatient"];
+            patientCredit: components["schemas"]["Money"] | null;
+            payments: components["schemas"]["InvoicePayment"][];
+            plan: components["schemas"]["InvoicePlanRef"] | null;
+            provisionalNumber: number | null;
+            replacesId: string | null;
+            state: components["schemas"]["InvoiceState"];
+            totals: components["schemas"]["InvoiceTotals"];
+            version: number;
+            voided: components["schemas"]["InvoiceVoided"] | null;
+        };
+        InvoiceCurrencyRequest: {
+            currency: components["schemas"]["BillingCurrency"];
+            expectVersion: number;
+        };
+        InvoiceDiscount: {
+            amount: components["schemas"]["Money"];
+            kind: components["schemas"]["DiscountKind"];
+            value: string;
+        };
+        InvoiceDoctor: {
+            /** Format: uuid */
+            memberId: string;
+            name: string | null;
+        };
+        InvoiceLine: {
+            converted: components["schemas"]["InvoiceLineConverted"] | null;
+            discount: components["schemas"]["InvoiceDiscount"] | null;
+            /** Format: uuid */
+            doctorMemberId: string;
+            /** Format: uuid */
+            id: string;
+            labCost: components["schemas"]["Money"] | null;
+            name: string;
+            priceSource: components["schemas"]["LinePriceSource"];
+            quantity: number;
+            /** Format: uuid */
+            serviceId: string;
+            source: components["schemas"]["InvoiceLineSource"];
+            total: components["schemas"]["Money"];
+            unitPrice: components["schemas"]["Money"];
+        };
+        InvoiceLineConverted: {
+            amount: components["schemas"]["Money"];
+            rate: string;
+            /** Format: uuid */
+            rateId: string;
+        };
+        InvoiceLineInput: {
+            discount?: components["schemas"]["DiscountInput"] | null;
+            /** Format: uuid */
+            id?: string;
+            labCost?: components["schemas"]["AmountMinor"] | null;
+            quantity: number;
+            /** Format: uuid */
+            serviceId: string;
+            source?: components["schemas"]["InvoiceLineSource"];
+        };
+        /** @enum {string} */
+        InvoiceLineSource: "appointment_type" | "price_list" | "frequent";
+        /** @enum {string} */
+        InvoiceListState: "unpaid_today";
+        InvoicePatient: {
+            displayName: string;
+            fileNumber: number;
+            /** Format: uuid */
+            id: string;
+        };
+        InvoicePayment: {
+            amount: components["schemas"]["Money"];
+            /** Format: date-time */
+            at: string;
+            kind: components["schemas"]["InvoicePaymentKind"];
+            number: string | null;
+            /** Format: uuid */
+            receiptId: string;
+        };
+        /** @enum {string} */
+        InvoicePaymentKind: "payment" | "deposit" | "refund" | "credit_applied";
+        InvoicePlanRef: {
+            /** Format: uuid */
+            id: string;
+        };
+        InvoicePrint: {
+            branchName: string;
+            clinicName: string;
+            copy: components["schemas"]["PrintCopy"] | null;
+            doctor: components["schemas"]["InvoiceDoctor"];
+            equivalents: components["schemas"]["Equivalents"];
+            issuedAt: string | null;
+            lines: components["schemas"]["InvoicePrintLine"][];
+            number: string | null;
+            patient: components["schemas"]["InvoicePatient"];
+            plan: components["schemas"]["InvoicePlanRef"] | null;
+            provisionalNumber: number | null;
+            ratesFooter: components["schemas"]["RatesFooterItem"][];
+            state: components["schemas"]["InvoiceState"];
+            sypDisplay: boolean;
+            timeZone: string;
+            totals: components["schemas"]["InvoiceTotals"];
+        };
+        InvoicePrintLine: {
+            discount: components["schemas"]["Money"] | null;
+            name: string;
+            quantity: number;
+            total: components["schemas"]["Money"];
+            unitPrice: components["schemas"]["Money"];
+        };
+        /** @enum {string} */
+        InvoiceState: "draft" | "issued" | "partly_paid" | "paid" | "voided";
+        InvoiceTotals: {
+            balance: components["schemas"]["Money"];
+            baseTotal: components["schemas"]["Money"] | null;
+            discount: components["schemas"]["Money"];
+            paid: components["schemas"]["Money"];
+            subtotal: components["schemas"]["Money"];
+            total: components["schemas"]["Money"];
+        };
+        InvoiceVoidResult: {
+            invoice: components["schemas"]["Invoice"];
+            replacement: components["schemas"]["Invoice"] | null;
+        };
+        InvoiceVoided: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            note: string | null;
+            reasonCode: components["schemas"]["VoidReasonCode"];
+            replacedById: string | null;
+        };
+        IssueInvoiceRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            deviceTime: string;
+            expectVersion: number;
+        };
+        LabCostRequest: {
+            amount: components["schemas"]["AmountMinor"] | null;
+            expectVersion: number;
+        };
         LastTypeIdByDoctor: {
             [key: string]: string;
         };
@@ -4096,6 +4414,8 @@ export interface components {
             limit: number;
             used: number | null;
         };
+        /** @enum {string} */
+        LinePriceSource: "branch" | "clinic";
         LockSettingRequest: {
             value: number | string | boolean;
         };
@@ -4538,6 +4858,26 @@ export interface components {
             id: string;
             name: string;
         };
+        OpenInvoiceRef: {
+            balance: components["schemas"]["Money"];
+            /** Format: uuid */
+            id: string;
+            number: string | null;
+        };
+        OpenInvoiceRequest: {
+            /** Format: uuid */
+            appointmentId?: string;
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            deviceTime: string;
+            /** Format: uuid */
+            doctorMemberId: string;
+            /** Format: uuid */
+            patientId: string;
+        };
         OpenSupportGrantRequest: {
             minutes: number;
             reason: string;
@@ -4953,6 +5293,10 @@ export interface components {
             name: string;
         };
         PriceMinor: string;
+        PrintCopy: {
+            /** Format: date-time */
+            printedAt: string;
+        };
         /** @enum {string} */
         PublicQueueState: "waiting" | "called" | "done" | "cancelled";
         PublicQueueStatus: {
@@ -5119,6 +5463,7 @@ export interface components {
             emergencyReason: components["schemas"]["EmergencyReason"] | null;
             expectedAt: string | null;
             inRoomSince: string | null;
+            invoice?: components["schemas"]["QueueEntryInvoice"] | null;
             marks: components["schemas"]["QueueMark"][];
             noShowAt: string | null;
             noShowBy: components["schemas"]["NoShowBy"] | null;
@@ -5129,6 +5474,12 @@ export interface components {
             status: components["schemas"]["AppointmentStatus"];
             ticketNumber: number | null;
             type: components["schemas"]["QueueEntryType"];
+        };
+        QueueEntryInvoice: {
+            /** Format: uuid */
+            id: string;
+            number: string | null;
+            state: components["schemas"]["InvoiceState"];
         };
         QueueEntryPatient: {
             ageYears: number | null;
@@ -5306,6 +5657,7 @@ export interface components {
             emergencyReason: components["schemas"]["EmergencyReason"] | null;
             expectedAt: string | null;
             inRoomSince: string | null;
+            invoice?: components["schemas"]["QueueEntryInvoice"] | null;
             marks: components["schemas"]["QueueMark"][];
             noShowAt: string | null;
             noShowBy: components["schemas"]["NoShowBy"] | null;
@@ -5409,6 +5761,13 @@ export interface components {
         /** @enum {string} */
         RateState: "fresh" | "stale" | "none_today";
         RateText: string;
+        RatesFooterItem: {
+            /** Format: date-time */
+            at: string;
+            currency: components["schemas"]["BillingCurrency"];
+            give: string;
+            receive: string;
+        };
         RatesNow: {
             base: components["schemas"]["BillingCurrency"];
             /** Format: uuid */
@@ -6008,6 +6367,21 @@ export interface components {
             doctorIds: string[] | null;
             roomIds: string[];
         };
+        UnpaidInvoiceItem: {
+            balance: components["schemas"]["Money"];
+            /** Format: date-time */
+            createdAt: string;
+            doctor: components["schemas"]["InvoiceDoctor"];
+            equivalents: components["schemas"]["Equivalents"];
+            /** Format: uuid */
+            id: string;
+            number: string | null;
+            patient: components["schemas"]["InvoicePatient"];
+            state: components["schemas"]["InvoiceState"];
+        };
+        UnpaidInvoiceList: {
+            items: components["schemas"]["UnpaidInvoiceItem"][];
+        };
         UpdateAnnouncementRequest: {
             body?: string;
             clinicIds?: string[];
@@ -6057,6 +6431,12 @@ export interface components {
         UpdateClinicSettingsRequest: {
             idleMinutes?: components["schemas"]["IdleMinutes"];
             myPatientsOnly?: boolean;
+        };
+        UpdateInvoiceRequest: {
+            discount?: components["schemas"]["DiscountInput"] | null;
+            discountReasonCode?: components["schemas"]["DiscountReasonCode"] | null;
+            expectVersion: number;
+            lines: components["schemas"]["InvoiceLineInput"][];
         };
         UpdateMemberRequest: {
             name?: string;
@@ -6169,7 +6549,15 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "discount_value";
+        VoidInvoiceRequest: {
+            expectVersion: number;
+            note?: string;
+            reasonCode: components["schemas"]["VoidReasonCode"];
+            reopenWithLines?: boolean;
+        };
+        /** @enum {string} */
+        VoidReasonCode: "wrong_service" | "wrong_patient" | "wrong_doctor" | "duplicate" | "other";
         WalkInPatientRef: {
             fileNumber: number;
             /** Format: uuid */
@@ -7615,6 +8003,608 @@ export interface operations {
             };
         };
     };
+    billingInvoiceList: {
+        parameters: {
+            query: {
+                branchId: string;
+                state: components["schemas"]["InvoiceListState"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnpaidInvoiceList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceOpen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceCurrency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCurrencyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceLabCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabCostRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoicePrint: {
+        parameters: {
+            query?: {
+                copy?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePrint"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingInvoiceVoid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceVoidResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingRateHistory: {
         parameters: {
             query: {
@@ -7913,6 +8903,65 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingFrequentServices: {
+        parameters: {
+            query: {
+                branchId: string;
+                doctorMemberId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchServiceList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

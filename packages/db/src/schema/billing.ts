@@ -46,12 +46,23 @@ export const billingSetup = pgTable(
     version: integer('version').notNull().default(0),
     /** The clinic's first invoice, receipt or cash movement; the base is locked from then on. */
     firstPostingAt: timestamp('first_posting_at', { withTimezone: true }),
+    /**
+     * The base currency as it stood at the first posting (A-06-04b), set with `first_posting_at`
+     * and never changed: once locked, the base is read from here, not from the settings cascade.
+     */
+    lockedBase: text('locked_base').$type<BillingCurrency>(),
     /** The user who saved last (no foreign key); null before the first save. */
     updatedBy: uuid('updated_by'),
     updatedAt: timestamp('updated_at', { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [check('billing_setup_version_check', sql`${t.version} >= 0`)],
+  (t) => [
+    check('billing_setup_version_check', sql`${t.version} >= 0`),
+    check(
+      'billing_setup_locked_base_check',
+      sql`(${t.lockedBase} is null) = (${t.firstPostingAt} is null) and (${t.lockedBase} is null or ${t.lockedBase} in (${CURRENCY_CHECK}))`,
+    ),
+  ],
 );
 
 export const currencySetting = pgTable(

@@ -5,9 +5,12 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_status.dart';
+import 'currency_lock_reason.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
+import 'invoice.dart';
 import 'limit_reached.dart';
+import 'money.dart';
 import 'place_kind.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
@@ -34,8 +37,12 @@ class ErrorBody {
     this.existingName,
     this.fieldKeys,
     this.firstPostingAt,
+    this.invoice,
+    this.limitPct,
     this.limitReached,
+    this.lockReason,
     this.maxPct,
+    this.paid,
     this.place,
     this.previous,
     this.reason,
@@ -73,10 +80,18 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
+  final Invoice? invoice;
+  @JsonKey(includeIfNull: false)
+  final String? limitPct;
+  @JsonKey(includeIfNull: false)
   final LimitReached? limitReached;
+  @JsonKey(includeIfNull: false)
+  final CurrencyLockReason? lockReason;
   @JsonKey(includeIfNull: false)
   final String? maxPct;
   final String message;
+  @JsonKey(includeIfNull: false)
+  final Money? paid;
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
   @JsonKey(includeIfNull: false)

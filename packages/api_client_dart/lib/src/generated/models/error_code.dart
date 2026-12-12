@@ -252,7 +252,23 @@ enum ErrorCode {
   @JsonValue('no_branch_override')
   noBranchOverride('no_branch_override'),
   @JsonValue('code_taken')
-  codeTaken('code_taken');
+  codeTaken('code_taken'),
+  @JsonValue('not_draft')
+  notDraft('not_draft'),
+  @JsonValue('currency_locked')
+  currencyLocked('currency_locked'),
+  @JsonValue('no_rate_today')
+  noRateToday('no_rate_today'),
+  @JsonValue('discount_above_limit')
+  discountAboveLimit('discount_above_limit'),
+  @JsonValue('empty_invoice')
+  emptyInvoice('empty_invoice'),
+  @JsonValue('has_payments')
+  hasPayments('has_payments'),
+  @JsonValue('own_line')
+  ownLine('own_line'),
+  @JsonValue('voided')
+  voided('voided');
 
   const ErrorCode(this.json);
 

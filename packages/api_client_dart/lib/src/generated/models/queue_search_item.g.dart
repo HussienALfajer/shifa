@@ -46,6 +46,9 @@ QueueSearchItem _$QueueSearchItemFromJson(
   status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
   ticketNumber: (json['ticketNumber'] as num?)?.toInt(),
   type: QueueEntryType.fromJson(json['type'] as Map<String, dynamic>),
+  invoice: json['invoice'] == null
+      ? null
+      : QueueEntryInvoice.fromJson(json['invoice'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
@@ -59,6 +62,7 @@ Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
       'emergencyReason': instance.emergencyReason,
       'expectedAt': instance.expectedAt?.toIso8601String(),
       'inRoomSince': instance.inRoomSince?.toIso8601String(),
+      'invoice': ?instance.invoice,
       'marks': instance.marks,
       'noShowAt': instance.noShowAt?.toIso8601String(),
       'noShowBy': instance.noShowBy,

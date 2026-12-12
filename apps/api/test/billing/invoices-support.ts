@@ -226,7 +226,7 @@ export async function invoiceSignals(tenantId: string) {
     .select()
     .from(realtimeOutbox)
     .where(eq(realtimeOutbox.tenantId, tenantId));
-  return rows.map((r) => r.payload).filter((p) => p.kind === 'billing.invoice');
+  return rows.map((r) => r.payload).filter((p) => p['kind'] === 'billing.invoice');
 }
 
 /** Sets what A-06-06 and A-06-07 will write: a payment's amount and the currency lock. */

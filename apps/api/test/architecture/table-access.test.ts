@@ -109,8 +109,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
-  // A-06-02: the billing setup row, currency switches, expense categories and base changes
-  // (audited per save)
+  // A-06-02: billing setup, currency switches, expense categories, base changes (audited)
   billing: [
     'billingSetup',
     'currencySetting',
@@ -122,6 +121,10 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'service',
     'serviceBranchPrice',
     'servicePriceEvent',
+    'invoice', // A-06-04b: invoices, lines, yearly numbers, kept command ids
+    'invoiceLine',
+    'invoiceCounter',
+    'billingCommand',
     'auditEvent',
   ],
 };
@@ -211,7 +214,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   billing: {
     branch:
-      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1)',
+      'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print names its branch (A-06-04b)',
+    tenant: 'read: the invoice print shows the clinic’s name (A-06 criterion 31; A-06-04b)',
     membership:
       'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a)',
   },
@@ -300,10 +304,8 @@ function dbWrites(source: ts.SourceFile): string[] {
   for (const node of source.statements) {
     if (!fromDb(node) || !ts.isImportDeclaration(node)) continue;
     const bindings = node.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings)) {
-      for (const el of bindings.elements)
-        local.set(el.name.text, (el.propertyName ?? el.name).text);
-    }
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    for (const el of bindings.elements) local.set(el.name.text, (el.propertyName ?? el.name).text);
   }
   const writes: string[] = [];
   const visit = (node: ts.Node): void => {

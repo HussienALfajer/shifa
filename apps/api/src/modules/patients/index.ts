@@ -4,6 +4,7 @@ export {
   bookedCharts,
   chartForDetail,
   chartPhones,
+  chartsTreatedBy,
   chartToBook,
   chartVisibility,
   type DetailChart,

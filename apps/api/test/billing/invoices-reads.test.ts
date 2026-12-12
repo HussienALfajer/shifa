@@ -150,7 +150,8 @@ describe('the counts that read invoice lines (OD-194)', () => {
 
 describe('the queue card’s invoice (`QueueEntry.invoice`)', () => {
   it('shows the appointment’s invoice to the desk and nothing to the assistant', async () => {
-    const { invoice, appointmentId } = await openedFor(w, '09:50');
+    // The other doctor's card: this file's earlier visits fill the doctor's five shown «لم يصل».
+    const { invoice, appointmentId } = await openedFor(w, '09:50', w.otherDoctor);
     const entryOf = async (cookie: string) => {
       const res = await todayOf(w.day.world.app, cookie, w.branchId);
       const body = QueueToday.parse(res.json());

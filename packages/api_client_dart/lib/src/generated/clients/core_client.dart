@@ -77,6 +77,13 @@ import '../models/free_time.dart';
 import '../models/health_status.dart';
 import '../models/invitation_request.dart';
 import '../models/invitation_view.dart';
+import '../models/invoice.dart';
+import '../models/invoice_currency_request.dart';
+import '../models/invoice_list_state.dart';
+import '../models/invoice_print.dart';
+import '../models/invoice_void_result.dart';
+import '../models/issue_invoice_request.dart';
+import '../models/lab_cost_request.dart';
 import '../models/lock_setting_request.dart';
 import '../models/member_added.dart';
 import '../models/member_detail.dart';
@@ -98,6 +105,7 @@ import '../models/offline_commands_request.dart';
 import '../models/offline_commands_result.dart';
 import '../models/offline_cursor.dart';
 import '../models/offline_snapshot.dart';
+import '../models/open_invoice_request.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
@@ -205,12 +213,14 @@ import '../models/totp_reenrol_confirm.dart';
 import '../models/totp_reenrol_start.dart';
 import '../models/type_preview.dart';
 import '../models/type_preview_request.dart';
+import '../models/unpaid_invoice_list.dart';
 import '../models/update_announcement_request.dart';
 import '../models/update_appointment_type_request.dart';
 import '../models/update_billing_settings_request.dart';
 import '../models/update_branch_request.dart';
 import '../models/update_clinic_request.dart';
 import '../models/update_clinic_settings_request.dart';
+import '../models/update_invoice_request.dart';
 import '../models/update_member_request.dart';
 import '../models/update_patient_field_request.dart';
 import '../models/update_patient_request.dart';
@@ -220,6 +230,7 @@ import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
+import '../models/void_invoice_request.dart';
 
 part 'core_client.g.dart';
 
@@ -368,6 +379,66 @@ abstract class CoreClient {
     @Query('branchId') required String branchId,
   });
 
+  /// Today’s drafts and unpaid invoices of a branch
+  @GET('/billing/invoices')
+  Future<UnpaidInvoiceList> billingInvoiceList({
+    @Query('branchId') required String branchId,
+    @Query('state') required InvoiceListState state,
+  });
+
+  /// Open a draft invoice for a chart (and today’s appointment)
+  @POST('/billing/invoices')
+  Future<Invoice> billingInvoiceOpen({
+    @Body() required OpenInvoiceRequest body,
+  });
+
+  /// One invoice with its lines, totals and equivalents
+  @GET('/billing/invoices/{id}')
+  Future<Invoice> billingInvoice({@Path('id') required String id});
+
+  /// Change a draft’s lines and discounts
+  @PUT('/billing/invoices/{id}')
+  Future<Invoice> billingInvoiceUpdate({
+    @Path('id') required String id,
+    @Body() required UpdateInvoiceRequest body,
+  });
+
+  /// Change a draft’s currency; every line is reconverted
+  @POST('/billing/invoices/{id}/currency')
+  Future<Invoice> billingInvoiceCurrency({
+    @Path('id') required String id,
+    @Body() required InvoiceCurrencyRequest body,
+  });
+
+  /// Issue a draft with the clinic’s next number of the year
+  @POST('/billing/invoices/{id}/issue')
+  Future<Invoice> billingInvoiceIssue({
+    @Path('id') required String id,
+    @Body() required IssueInvoiceRequest body,
+  });
+
+  /// Set or clear the lab cost of a line of an issued invoice
+  @PUT('/billing/invoices/{id}/lines/{lineId}/lab-cost')
+  Future<Invoice> billingInvoiceLabCost({
+    @Path('id') required String id,
+    @Path('lineId') required String lineId,
+    @Body() required LabCostRequest body,
+  });
+
+  /// The invoice’s A5 print data
+  @GET('/billing/invoices/{id}/print')
+  Future<InvoicePrint> billingInvoicePrint({
+    @Path('id') required String id,
+    @Query('copy') String? copy,
+  });
+
+  /// Void an invoice with a reason, optionally reopening its lines as a new draft
+  @POST('/billing/invoices/{id}/void')
+  Future<InvoiceVoidResult> billingInvoiceVoid({
+    @Path('id') required String id,
+    @Body() required VoidInvoiceRequest body,
+  });
+
   /// One scope’s rates, newest first, with each change from the previous one
   @GET('/billing/rates')
   Future<RateHistory> billingRateHistory({
@@ -400,6 +471,13 @@ abstract class CoreClient {
   @POST('/billing/services')
   Future<ServiceSaved> billingServiceCreate({
     @Body() required CreateServiceRequest body,
+  });
+
+  /// The doctor’s most used services of the last 30 days in a branch
+  @GET('/billing/services/frequent')
+  Future<BranchServiceList> billingFrequentServices({
+    @Query('branchId') required String branchId,
+    @Query('doctorMemberId') required String doctorMemberId,
   });
 
   /// The clinic’s price list, searched by name or code (the text in the body)

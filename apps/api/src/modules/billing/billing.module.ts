@@ -8,6 +8,9 @@
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { BillingController } from './billing.controller.ts';
 import { BillingContextService } from './context.service.ts';
+import { BillingInvoiceActionsService } from './invoice-actions.service.ts';
+import { BillingInvoicesController } from './invoices.controller.ts';
+import { BillingInvoicesService } from './invoices.service.ts';
 import { BillingRatesService } from './rates.service.ts';
 import { BillingServicesController } from './services.controller.ts';
 import { BillingServicesService } from './services.service.ts';
@@ -22,8 +25,10 @@ export class BillingModule {
     return {
       module: BillingModule,
       imports: [identity],
-      controllers: [BillingController, BillingServicesController],
+      controllers: [BillingController, BillingServicesController, BillingInvoicesController],
       providers: [
+        BillingInvoicesService,
+        BillingInvoiceActionsService,
         BillingSettingsService,
         BillingContextService,
         BillingRatesService,

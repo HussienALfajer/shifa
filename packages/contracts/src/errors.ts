@@ -498,6 +498,14 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   large_change: 'The rate changed more than the confirmation limit; confirm it with a reason',
   no_branch_override: 'This branch has no rate of its own to end',
   code_taken: 'Another service of the clinic has this code',
+  not_draft: 'This invoice is issued; only a void changes it',
+  currency_locked: 'A payment or a deposit fixed this invoice’s currency',
+  no_rate_today: 'No exchange rate was entered today for this currency',
+  discount_above_limit: 'This discount is above the clinic’s limit',
+  empty_invoice: 'An invoice needs at least one line to be issued',
+  has_payments: 'Refund or credit this invoice’s payments before voiding it',
+  own_line: 'A doctor does not set the lab cost of their own line',
+  voided: 'This invoice is voided',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

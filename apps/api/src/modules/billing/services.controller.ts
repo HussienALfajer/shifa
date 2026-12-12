@@ -7,6 +7,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Query } from
 import {
   type BranchServiceList,
   billingBranchServices,
+  billingFrequentServices,
   billingService,
   billingServiceCreate,
   billingServicesSearch,
@@ -60,6 +61,21 @@ export class BillingServicesController {
   ): Promise<BranchServiceList> {
     return this.services.forBranch(
       { scope, permissions: this.permissions, principal },
+      query.branchId,
+    );
+  }
+
+  @RequirePermission('billing.charge')
+  @Contract(billingFrequentServices)
+  @Get('frequent')
+  frequent(
+    @Query() query: RequestQuery<typeof billingFrequentServices>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<BranchServiceList> {
+    return this.services.frequent(
+      { scope, permissions: this.permissions, principal },
+      query.doctorMemberId,
       query.branchId,
     );
   }
