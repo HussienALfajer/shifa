@@ -69,13 +69,25 @@ Estimated hand-written lines: ~3,100 (budget ~4,000; re-estimated at A-06-01 che
 - `invoices-discounts.test.ts`: new test that a discount at the limit stays within it through rounding and conversion (review B1). Assertions were only added.
 
 ## Stopped at
-Review fixes in and green; `verify`, commit, PR next.
+Built, reviewed and verified; the PR is open.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify` (fast, affected) on the final tree: `all green`. Steps: format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test (646 s).
+- Targeted runs:
+  - billing, queue, offline, patients, support access, contract and architecture suites: 434 passed;
+  - `packages/db` architecture, isolation, privileges and schema keys: 211 passed;
+  - drift: clean.
+- First `verify` (before the re-review fixes) failed 5 tests outside billing; all are fixed:
+  - the merge step of `invoice_patient_fk`;
+  - the offline cards' invoice;
+  - the OpenAPI production routes;
+  - the support-matrix samples.
+- No screens in this slice (API only).
+- Reviewer and security-reviewer findings fixed:
+  - reviewer B1–B4, N1, N3, N4, N5, N9;
+  - security B1, N2, N3, N4, N5, N8, N9;
+  - re-review: the amount discount across a currency change, and the void-reopen share.
+  Deferred to `docs/backlog.md`, «From A-06-04b»: concurrent open, cross-branch balances (owner question), overflow caps, zero-total paid, the queue card for a doctor who is also an assistant, offline invoice changes, untested guards, test gaps.
 
 ## Notes for the next session
-<only what is needed to resume>
+None.
