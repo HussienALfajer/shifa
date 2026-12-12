@@ -41,12 +41,30 @@ Estimated hand-written lines: ~3,100 (budget ~4,000; re-estimated at A-06-01 che
 9. `usedCount` and the frequent services count every invoice line naming the service (a voided invoice's too, as the plan words it); `draftsAffected` counts the drafts still open, of any day (a superset of «today's drafts»).
 10. `plan` on `Invoice` and `InvoicePrint` is `InvoicePlanRef` (`{ id }`) nullable, always null until A-06-07, which extends it: a property typed only `null` is dropped by the generated TypeScript client's error types.
 11. From the backlog addressed to this slice: the first issue stores the base it locks in `billing_setup.locked_base` (the guard refuses moving it; `billingValues()` reads it once set; A-06-02 security review N2), and both `price_minor` columns are capped at fifteen digits (A-06-04a security review N1): migrations `20261212185211_a06_base_lock` and `20261212185215_a06_base_lock_guard`.
+12. Review fixes (`invoice-checks.ts`):
+    - the discount share is measured exactly (decimal, before rounding to minor units), rounded to six places, so a discount at the limit stays within it after conversion;
+    - the invoice stores `discount_pct`, and issue checks the stored share against the limit and its approver without repricing;
+    - a currency change moves lab costs and an amount discount into the new currency;
+    - every draft lab-cost change writes `billing.lab_cost_set`, and only when the approval is new or changed;
+    - a doctor may not set, change, clear or drop the lab cost of their own line;
+    - duplicate line ids answer 400.
+13. A doctor limited to own patients opens invoices only in their own name, and an appointment's invoice names the appointment's doctor. The frequent services of another doctor answer an empty list to such a doctor.
+14. Voiding with reopen also requires `billing.charge`; the replacement keeps the discount share.
+15. The `billing.invoice` signal carries `appointmentId`, so the queue board refetches the card when an invoice changes: the contract row is updated.
+16. Database guards (migration `20261212203251_a06_invoice_guard`):
+    - an invoice's state never goes back, and a voided invoice stays voided;
+    - the number is written once;
+    - an issued invoice keeps its currency and totals;
+    - the lines of an issued invoice change only in `lab_cost_minor`.
+    `invoice_counter` gets a uuid key with a unique `(tenant_id, year)` (project rule: uuid keys only; migration `20261212202916_a06_invoice_review`).
 
 ## Locked test changes
 - `invoices-reads.test.ts`, the queue card's invoice: the visit is booked on the other doctor. The file's earlier visits fill the doctor's five shown «لم يصل» entries (A-05's `NOT_ARRIVED_SHOWN`), so the sixth was never on the card; the assertions are unchanged.
+- `invoices.test.ts`: the signal assertion adds `appointmentId` (review B4). A lab-cost audit assertion was added (review B3), plus a new test that a line's lab cost moves into the new currency (review B2). Assertions were only added.
+- `invoices-discounts.test.ts`: new test that a discount at the limit stays within it through rounding and conversion (review B1). Assertions were only added.
 
 ## Stopped at
-API built and green (the four locked suites, 29 tests); docs, `verify`, reviews and the PR next.
+Review fixes in and green; `verify`, commit, PR next.
 
 ## Evidence
 - `verify` (full): <summary line>

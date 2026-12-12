@@ -191,7 +191,7 @@ export function priced(
   return {
     amounts,
     totals,
-    share: discountShare(amounts, totals),
+    share: discountShare(amounts, discount),
     base: baseTotalOf(m.base, m.rates, currency, totals.total),
   };
 }
@@ -301,6 +301,7 @@ export async function signalInvoice(tx: Tx, row: InvoiceRow): Promise<void> {
     kind: 'billing.invoice',
     invoiceId: row.id,
     version: row.version,
+    appointmentId: row.appointmentId,
   });
 }
 

@@ -21,6 +21,7 @@ import { dec } from '@shifa/money';
 import { and, eq } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { findAppointment } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
@@ -33,7 +34,13 @@ import {
   type Who,
   writeReach,
 } from './invoice-access.ts';
-import type { Discount } from './invoice-rules.ts';
+import {
+  assertApproved,
+  checkLabCosts,
+  discountApproval,
+  storedDiscount,
+} from './invoice-checks.ts';
+import { baseTotalOf, type Discount } from './invoice-rules.ts';
 import {
   type BranchMoney,
   findInvoice,
@@ -91,12 +98,15 @@ export class BillingInvoicesService {
       }
       await this.#assertChart(tx, reach, body.patientId);
       if (!(await isActiveDoctor(tx, body.doctorMemberId))) throw new NotFoundException();
+      // A doctor charges under their own name only (security review N3).
+      if (reach.limited && body.doctorMemberId !== reach.me) throw new NotFoundException();
       let typeId: string | null = null;
       if (body.appointmentId !== undefined) {
         const appointment = await findAppointment(tx, body.appointmentId);
         if (
           appointment?.patientId !== body.patientId ||
           appointment.branchId !== body.branchId ||
+          appointment.memberId !== body.doctorMemberId ||
           appointment.status === 'cancelled'
         ) {
           throw new NotFoundException();
@@ -178,22 +188,28 @@ export class BillingInvoicesService {
       if (row.state !== 'draft')
         throw new ApiError(409, row.state === 'voided' ? 'voided' : 'not_draft');
       const existing = await linesOf(tx, [row.id]);
+      body.lines.forEach((l, i) => {
+        // One line once: a kept id named twice would be written twice.
+        if (l.id !== undefined && body.lines.findIndex((o) => o.id === l.id) !== i) {
+          throw new RequestValidationError([
+            { path: `body.lines.${String(i)}.id`, code: 'invalid_value' },
+          ]);
+        }
+      });
       const lines = await pricedLines(tx, row, body.lines, existing);
-      this.#ownLine(reach, lines, existing);
       // An empty draft takes its first line's currency until a currency is chosen.
       const currency = !row.currencyChosen && lines[0] ? lines[0].unitCurrency : row.currency;
+      await checkLabCosts(tx, who, reach, { row, lines, existing, currency, requestId });
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       const discount: Discount | null = body.discount ?? null;
       const p = priced(lines, discount, currency, m);
-      const approval = await this.#discountApproval(
-        tx,
-        who,
+      const approval = await discountApproval(tx, who, {
         row,
-        p.share,
-        body,
-        requestId,
+        share: p.share,
+        reasonCode: body.discountReasonCode ?? null,
         currency,
-      );
+        requestId,
+      });
       await writeLines(tx, row, lines, p);
       const saved = await saveInvoice(tx, row, scope, this.clock.now(), {
         currency,
@@ -227,22 +243,27 @@ export class BillingInvoicesService {
         throw new ApiError(409, row.state === 'voided' ? 'voided' : 'not_draft');
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       if (!m.enabled.includes(body.currency)) throw invalid('body.currency', 'currency_off');
-      const lines = (await linesOf(tx, [row.id])).map(keptLine);
-      // An amount off the whole invoice follows it into the new currency.
-      let discount: Discount | null =
-        row.discountKind === null || row.discountValue === null
-          ? null
-          : { kind: row.discountKind, value: dec(row.discountValue).toString() };
-      if (discount?.kind === 'amount' && body.currency !== row.currency) {
-        const moved = movedAmount(BigInt(discount.value), row.currency, body.currency, m);
-        discount = { kind: 'amount', value: moved.toString() };
+      // Amounts held in the invoice's currency follow it: the invoice's amount discount and each
+      // line's lab cost (review B2), at the receive rates in force.
+      const move = (minor: bigint) => movedAmount(minor, row.currency, body.currency, m);
+      const lines = (await linesOf(tx, [row.id])).map((l) => {
+        const line = keptLine(l);
+        return line.labCostMinor === null
+          ? line
+          : { ...line, labCostMinor: move(line.labCostMinor) };
+      });
+      let discount = storedDiscount(row);
+      if (discount?.kind === 'amount') {
+        discount = { kind: 'amount', value: move(BigInt(discount.value)).toString() };
       }
       const p = priced(lines, discount, body.currency, m);
+      await assertApproved(tx, who, row, p.share);
       await writeLines(tx, row, lines, p);
       const saved = await saveInvoice(tx, row, scope, this.clock.now(), {
         currency: body.currency,
         currencyChosen: true,
         discountValue: discount?.value ?? null,
+        discountPct: p.share.toString(),
         ...totalsSet(p, m),
       });
       return this.#view(tx, saved, m);
@@ -271,16 +292,20 @@ export class BillingInvoicesService {
       const lines = await linesOf(tx, [row.id]);
       if (lines.length === 0) throw new ApiError(409, 'empty_invoice');
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
-      const discount: Discount | null =
-        row.discountKind === null || row.discountValue === null
-          ? null
-          : { kind: row.discountKind, value: dec(row.discountValue).toString() };
-      const p = priced(lines.map(keptLine), discount, row.currency, m);
+      // Issue keeps the snapshot the draft was saved with (review N1), checked against today's
+      // limit as saved; only a base changed since the save takes a new base total.
+      await assertApproved(tx, who, row, dec(row.discountPct));
       const values = await billingValues(tx, scope.tenantId);
-      const over = p.share.greaterThan(dec(values.discountLimitPct));
-      if (over && row.discountApprovedBy === null && !this.#mayDiscount(who, row.branchId)) {
-        throw this.#aboveLimit(values.discountLimitPct);
-      }
+      const base = baseTotalOf(m.base, m.rates, row.currency, row.totalMinor);
+      const rebased =
+        row.baseCurrency === values.base
+          ? {}
+          : {
+              baseCurrency: m.base,
+              baseTotalMinor: base?.minor ?? null,
+              baseRateId: base?.rate?.id ?? null,
+              baseRate: base?.rate?.receive ?? null,
+            };
       const at = this.clock.now();
       const year = Number.parseInt(todayIn(m.zone, this.clock).slice(0, 4), 10);
       const number = await nextNumber(tx, scope.tenantId, year);
@@ -297,6 +322,7 @@ export class BillingInvoicesService {
         number,
         issuedAt: at,
         issuedBy: scope.userId,
+        ...rebased,
       });
       await keepCommand(tx, scope, { ...body, kind: 'invoice_issue', targetId: row.id });
       await auditInvoice(tx, scope, {
@@ -306,62 +332,12 @@ export class BillingInvoicesService {
         data: {
           currency: row.currency,
           lines: lines.length,
-          discounted: p.totals.discount > 0n,
+          discounted: row.discountMinor > 0n,
           ...(row.discountReasonCode ? { discountReasonCode: row.discountReasonCode } : {}),
         },
       });
       return this.#view(tx, saved, m);
     });
-  }
-
-  #mayDiscount(who: Who, branchId: string): boolean {
-    return who.permissions.holdsIn(who.principal, 'billing.discount.above_limit', branchId);
-  }
-
-  #aboveLimit(limitPct: string): ApiError {
-    const error = new ApiError(403, 'discount_above_limit');
-    error.figures = { limitPct };
-    return error;
-  }
-
-  /** The discount's approval columns: none within the limit; above it, the permission and a code. */
-  async #discountApproval(
-    tx: Tx,
-    who: Who,
-    row: InvoiceRow,
-    share: ReturnType<typeof priced>['share'],
-    body: UpdateInvoiceRequest,
-    requestId: string,
-    currency: Currency,
-  ): Promise<Pick<InvoiceRow, 'discountReasonCode' | 'discountApprovedBy'>> {
-    const values = await billingValues(tx, who.scope.tenantId);
-    if (!share.greaterThan(dec(values.discountLimitPct))) {
-      return { discountReasonCode: null, discountApprovedBy: null };
-    }
-    if (!this.#mayDiscount(who, row.branchId)) throw this.#aboveLimit(values.discountLimitPct);
-    const reasonCode = body.discountReasonCode ?? null;
-    if (reasonCode === null) throw invalid('body.discountReasonCode', 'reason_required');
-    await auditInvoice(tx, who.scope, {
-      requestId,
-      targetId: row.id,
-      event: 'billing.discount_above_limit',
-      data: { reasonCode, currency },
-    });
-    return { discountReasonCode: reasonCode, discountApprovedBy: who.scope.userId };
-  }
-
-  /** 403 `own_line`: a doctor's lab cost changed on a line of their own (gap 61). */
-  #ownLine(
-    reach: Reach,
-    lines: readonly PricedLine[],
-    existing: readonly { id: string; labCostMinor: bigint | null }[],
-  ): void {
-    if (reach.me === null) return;
-    for (const l of lines) {
-      if (l.doctorMemberId !== reach.me) continue;
-      const before = existing.find((e) => e.id === l.id)?.labCostMinor ?? null;
-      if (l.labCostMinor !== before) throw new ApiError(403, 'own_line');
-    }
   }
 
   async #assertChart(tx: Tx, reach: Reach, patientId: string): Promise<void> {

@@ -24,11 +24,11 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { dayBounds, todayIn } from '../scheduling/index.ts';
-import { readReach, reachIn, visibleCharts, type Who, writeReach } from './invoice-access.ts';
+import { reachIn, readReach, visibleCharts, type Who, writeReach } from './invoice-access.ts';
 import type { Discount } from './invoice-rules.ts';
 import {
-  balanceOf,
   type BranchMoney,
+  balanceOf,
   equivalentsWire,
   findInvoice,
   type InvoiceRow,
@@ -78,6 +78,11 @@ export class BillingInvoiceActionsService {
         throw new ApiError(403, 'forbidden');
       }
       if (row.state === 'voided') throw new ApiError(409, 'voided');
+      // The replacement is a new draft: it needs `billing.charge` there too (review N9).
+      const reopens = body.reopenWithLines === true;
+      if (reopens && !who.permissions.holdsIn(who.principal, 'billing.charge', row.branchId)) {
+        throw new ApiError(403, 'forbidden');
+      }
       await this.#fresh(tx, row, body.expectVersion);
       if (row.paidMinor > 0n) {
         const error = new ApiError(409, 'has_payments');
@@ -94,7 +99,7 @@ export class BillingInvoiceActionsService {
       });
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       let replacement: Invoice | null = null;
-      if (body.reopenWithLines === true) {
+      if (reopens) {
         // The same lines at the prices they had, as new rows of the new draft.
         const fresh = (await linesOf(tx, [row.id])).map(
           (l): PricedLine => ({ ...keptLine(l), id: undefined }),
@@ -118,6 +123,7 @@ export class BillingInvoiceActionsService {
             discountValue: row.discountValue,
             discountReasonCode: row.discountReasonCode,
             discountApprovedBy: row.discountApprovedBy,
+            discountPct: row.discountPct,
             replacesId: row.id,
             ...totalsSet(p, m),
             createdBy: scope.userId,

@@ -15,8 +15,6 @@
 // * `GET /billing/services/frequent?doctorMemberId=&branchId=` (`billing.charge`): the doctor's
 //   most used services of the last 30 days (improvement 6; OD-194).
 import { z } from 'zod';
-import { BillingCurrency } from './money-shapes.ts';
-import { BranchServiceList } from './billing-services.ts';
 import {
   AmountMinor,
   DiscountInput,
@@ -29,8 +27,10 @@ import {
   UnpaidInvoiceList,
   VoidReasonCode,
 } from './billing-invoices.ts';
+import { BranchServiceList } from './billing-services.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { BillingCurrency } from './money-shapes.ts';
 
 const commandId = z.uuid();
 const deviceTime = z.iso.datetime();

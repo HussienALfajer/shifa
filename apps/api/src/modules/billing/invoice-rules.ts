@@ -85,9 +85,27 @@ export interface LineAmounts {
   /** In the invoice's currency. */
   gross: bigint;
   total: bigint;
+  /**
+   * The same before any rounding (the discount's own share and the conversions exact): what the
+   * discount is measured on against the clinic's limit, so a discount at the limit stays in it.
+   */
+  exactGross: Decimal;
+  exactTotal: Decimal;
+  /** The share the line's own discount takes, in percent, exact. */
+  ownShare: Decimal;
   /** The rate of the pricing currency's conversion, or null in the invoice's own currency. */
   rate: { id: string; value: string; converted: bigint } | null;
 }
+
+/** What `discount` takes off `gross`, before rounding. */
+function exactDiscountOf(discount: Discount | null, gross: Decimal): Decimal {
+  if (discount === null) return new Decimal(0);
+  if (discount.kind === 'amount') return dec(discount.value);
+  return gross.times(dec(discount.value)).dividedBy(100);
+}
+
+const shareOf = (off: Decimal, of: Decimal): Decimal =>
+  of.isZero() ? new Decimal(0) : off.times(100).dividedBy(of);
 
 /**
  * Converts `minor` of `from` into `to` at receive rates through the base; the rate shown on the
@@ -100,8 +118,19 @@ function converted(
   to: Currency,
   minor: bigint,
 ): bigint {
+  return toMinor(exactly(base, rates, from, to, dec(minor)));
+}
+
+/** `amount` of `from` in `to` at receive rates through the base, not rounded. */
+function exactly(
+  base: Currency,
+  rates: Rates,
+  from: Currency,
+  to: Currency,
+  amount: Decimal,
+): Decimal {
   for (const c of [from, to]) if (c !== base && !rates[c]) throw new NoRateError(c);
-  return toMinor(convert(tableOf(base, rates), from, to, dec(minor), RECEIVE));
+  return convert(tableOf(base, rates), from, to, amount, RECEIVE);
 }
 
 export function lineAmounts(
@@ -113,11 +142,25 @@ export function lineAmounts(
   const ownGross = line.unitPriceMinor * BigInt(line.quantity);
   const ownDiscount = discountOf(line.discount, ownGross);
   const ownTotal = ownGross - ownDiscount;
+  const exactOff = exactDiscountOf(line.discount, dec(ownGross));
+  const ownShare = shareOf(exactOff, dec(ownGross));
+  const exactOwnTotal = dec(ownGross).minus(exactOff);
   if (line.unitCurrency === invoiceCurrency) {
-    return { ownGross, ownDiscount, gross: ownGross, total: ownTotal, rate: null };
+    return {
+      ownGross,
+      ownDiscount,
+      gross: ownGross,
+      total: ownTotal,
+      exactGross: dec(ownGross),
+      exactTotal: exactOwnTotal,
+      ownShare,
+      rate: null,
+    };
   }
   const gross = converted(base, rates, line.unitCurrency, invoiceCurrency, ownGross);
   const total = converted(base, rates, line.unitCurrency, invoiceCurrency, ownTotal);
+  const exactGross = exactly(base, rates, line.unitCurrency, invoiceCurrency, dec(ownGross));
+  const exactTotal = exactly(base, rates, line.unitCurrency, invoiceCurrency, exactOwnTotal);
   const shown = line.unitCurrency === base ? invoiceCurrency : line.unitCurrency;
   const rate = rates[shown];
   if (!rate) throw new NoRateError(shown);
@@ -126,6 +169,9 @@ export function lineAmounts(
     ownDiscount,
     gross,
     total,
+    exactGross,
+    exactTotal,
+    ownShare,
     rate: { id: rate.id, value: rate.receive, converted: total },
   };
 }
@@ -151,17 +197,18 @@ export function totalsOf(
 
 /** The largest share taken off, in percent: each line's own, and the whole invoice's. */
 export function discountShare(
-  lines: readonly { ownGross: bigint; ownDiscount: bigint }[],
-  totals: Totals,
+  lines: readonly Pick<LineAmounts, 'exactGross' | 'exactTotal' | 'ownShare'>[],
+  discount: Discount | null,
 ): Decimal {
-  const share = (off: bigint, of: bigint) =>
-    of === 0n ? new Decimal(0) : dec(off).times(100).dividedBy(dec(of));
-  let largest = share(totals.discount, totals.subtotal);
-  for (const l of lines) {
-    const s = share(l.ownDiscount, l.ownGross);
-    if (s.greaterThan(largest)) largest = s;
-  }
-  return largest;
+  // Measured before rounding (review B1): 10% of 1155 is 115.5, cut to 116 minor units, and
+  // still 10%; a converted line keeps its share through the conversion.
+  const subtotal = lines.reduce((sum, l) => sum.plus(l.exactGross), new Decimal(0));
+  const afterLines = lines.reduce((sum, l) => sum.plus(l.exactTotal), new Decimal(0));
+  const total = afterLines.minus(exactDiscountOf(discount, afterLines));
+  let largest = shareOf(subtotal.minus(total), subtotal);
+  for (const l of lines) if (l.ownShare.greaterThan(largest)) largest = l.ownShare;
+  // Six places: division leaves noise in the twentieth digit (10.0000…01 for an exact 10%).
+  return largest.toDecimalPlaces(6, Decimal.ROUND_HALF_EVEN);
 }
 
 /** `minor` of `currency` in the base at its receive rate, or null without one. */

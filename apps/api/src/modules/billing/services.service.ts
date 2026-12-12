@@ -36,6 +36,7 @@ import {
   type TypeMoved,
   typesOfServices,
 } from '../scheduling/index.ts';
+import { reachIn } from './invoice-access.ts';
 import type { Who } from './rates.service.ts';
 import { draftsWith, FREQUENT_DAYS_MS, frequentIds } from './service-use.ts';
 import {
@@ -119,6 +120,9 @@ export class BillingServicesService {
       if (!who.permissions.holdsIn(who.principal, 'billing.charge', branchId)) {
         throw new ApiError(403, 'branch_not_held');
       }
+      // A doctor reads their own most used services, not a colleague's (security review N4).
+      const reach = await reachIn(tx, who, branchId);
+      if (!reach || (reach.limited && reach.me !== doctorMemberId)) return { items: [] };
       const since = new Date(this.clock.now().getTime() - FREQUENT_DAYS_MS);
       const ids = await frequentIds(tx, doctorMemberId, branchId, since);
       const active = new Map((await branchServices(tx, branchId)).map((s) => [s.id, s]));

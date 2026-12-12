@@ -98,6 +98,11 @@ export const invoice = pgTable(
       text('discount_reason_code').$type<(typeof DISCOUNT_REASON_CODES)[number]>(),
     /** The user who gave a discount above the limit (held `billing.discount.above_limit`). */
     discountApprovedBy: uuid('discount_approved_by'),
+    /**
+     * The largest share the discounts take, in percent, measured exactly when the lines were
+     * saved (what the clinic's limit is checked against, again at issue).
+     */
+    discountPct: numeric('discount_pct').notNull().default('0'),
     subtotalMinor: minor('subtotal_minor').notNull().default(0n),
     discountMinor: minor('discount_minor').notNull().default(0n),
     totalMinor: minor('total_minor').notNull().default(0n),
@@ -274,11 +279,13 @@ export const invoiceCounter = pgTable(
   'invoice_counter',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     year: integer('year').notNull(),
     lastNumber: integer('last_number').notNull(),
   },
   (t) => [
-    primaryKey({ name: 'invoice_counter_pkey', columns: [t.tenantId, t.year] }),
+    primaryKey({ name: 'invoice_counter_pkey', columns: [t.tenantId, t.id] }),
+    unique('invoice_counter_tenant_id_year_key').on(t.tenantId, t.year),
     check('invoice_counter_check', sql`${t.year} between 2000 and 9999 and ${t.lastNumber} > 0`),
   ],
 );

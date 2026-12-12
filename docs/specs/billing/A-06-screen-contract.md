@@ -69,7 +69,7 @@ Companion of [spec A-06](A-06-billing-three-currencies.md) (ADR-0047). Rows come
 | Read-only (`readOnly`, doctor) | `GET /billing/invoices/:id` | | no write actions without `billing.charge` | | `billing.view` | A-06-04b |
 | Print A5 (improvement 13; criterion 31) | `GET /billing/invoices/:id/print` (new; print data below) | `copy` flag | `InvoicePrint` | | `billing.view` | A-06-04b (+ A-06-07 `plan`) |
 | Offline with a provisional number (`offline`; gap 13) | the outbox: `issue_invoice` (A-06-08) | | «فاتورة مؤقتة 12» | | `queue.offline` + `billing.charge` | A-06-13 |
-| Live updates | Centrifugo `queue:<tenant>:<branch>` | | `{ kind: "billing.invoice", invoiceId, version }` → refetch an open drawer; the queue card's `invoice` by A-05's queue signal | | `billing.view` | A-06-04b |
+| Live updates | Centrifugo `queue:<tenant>:<branch>` | | `{ kind: "billing.invoice", invoiceId, version, appointmentId }` → refetch an open drawer; the queue board refetches when `appointmentId` is one of its entries (the card's `invoice`; changed in A-06-04b: no queue signal is sent for invoices) | | `billing.view` | A-06-04b |
 
 ### «الدفع» (`A06Pay`)
 | Screen · state | Route (method, path) | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |

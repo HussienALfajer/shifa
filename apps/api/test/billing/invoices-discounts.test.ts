@@ -12,6 +12,7 @@ import {
   invoiceWorld,
   issueOf,
   openedFor,
+  openOf,
   parsed,
   putOf,
 } from './invoices-support.ts';
@@ -127,5 +128,21 @@ describe('a discount above the limit (gap 10)', () => {
     );
     expect(within.discountReasonCode).toBeNull();
     expect((await issueOf(w, within)).statusCode).toBe(200);
+  });
+
+  it('keeps a discount at the limit within it through rounding and conversion (review B1)', async () => {
+    // A USD draft (its first line's currency) with the SYP visit at 10% off: 1153.85 → 1154 and
+    // 1038.46 → 1038 in minor units, 10.05% if measured after rounding.
+    const { patientId } = await openedFor(w, '09:50');
+    const empty = parsed(await openOf(w, { patientId }), 201);
+    const usd = parsed(
+      await putOf(w, empty, { lines: [{ serviceId: w.services.implant, quantity: 1 }] }),
+    );
+    const converted = parsed(
+      await putOf(w, usd, { lines: [visitLine({ kind: 'percent', value: '10' })] }),
+    );
+    expect(converted.currency).toBe('USD');
+    expect(converted.discountReasonCode).toBeNull();
+    expect((await issueOf(w, converted)).statusCode).toBe(200);
   });
 });

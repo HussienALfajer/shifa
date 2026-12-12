@@ -39,7 +39,13 @@ export const BillingRatesSignal = z
   .meta({ id: 'BillingRatesSignal' });
 /** An invoice changed (A-06-04b): an open drawer refetches `GET /billing/invoices/:id`. */
 export const BillingInvoiceSignal = z
-  .object({ kind: z.literal('billing.invoice'), invoiceId: z.uuid(), version })
+  .object({
+    kind: z.literal('billing.invoice'),
+    invoiceId: z.uuid(),
+    version,
+    /** The invoice's appointment, or null: the queue board refetches the card holding it. */
+    appointmentId: z.uuid().nullable(),
+  })
   .strict()
   .meta({ id: 'BillingInvoiceSignal' });
 export const TestSignal = z

@@ -13,6 +13,7 @@ import {
   commandOf,
   currencyOf,
   type InvoiceWorld,
+  invoiceAudit,
   invoiceError,
   invoiceSignals,
   invoiceWorld,
@@ -89,6 +90,7 @@ describe('POST /billing/invoices', () => {
       kind: 'billing.invoice',
       invoiceId: invoice.id,
       version: 0,
+      appointmentId: invoice.appointmentId,
     });
   });
 
@@ -227,6 +229,11 @@ describe('PUT /billing/invoices/:id', () => {
       }),
     );
     expect(desk.lines[0]?.labCost).toEqual({ currency: 'SYP', minor: '1000' });
+    // A lab cost set on a draft is audited as after issue (criterion 53), codes only.
+    const rows = (await invoiceAudit(w.day.clinic.clinicId)).filter(
+      (r) => r.event === 'billing.lab_cost_set' && r.targetId === invoice.id,
+    );
+    expect(rows.map((r) => r.data)).toEqual([{ currency: 'SYP', cleared: false }]);
   });
 });
 
@@ -248,6 +255,19 @@ describe('POST /billing/invoices/:id/currency', () => {
     const back = parsed(await currencyOf(w, usd, 'SYP'));
     expect(back.lines[0]?.converted).toBeNull();
     expect(back.totals.total).toEqual({ currency: 'SYP', minor: '150000' });
+  });
+
+  it('moves a line’s lab cost into the new currency (review B2)', async () => {
+    const { invoice } = await openedFor(w, '11:20');
+    const lab = parsed(
+      await putOf(w, invoice, {
+        lines: [
+          { id: invoice.lines[0]?.id, serviceId: w.services.visit, quantity: 1, labCost: '13000' },
+        ],
+      }),
+    );
+    const usd = parsed(await currencyOf(w, lab, 'USD'));
+    expect(usd.lines[0]?.labCost).toEqual({ currency: 'USD', minor: '100' });
   });
 
   it('is locked by a payment or a deposit, and refused once issued', async () => {
