@@ -40,20 +40,34 @@
  *   e2e   — the build again (its own job), then the Playwright journeys against the built API,
  *           a harness database and the built apps (slice A-01-06; Docker and Chromium).
  */
-export const PARTS = Object.freeze(['node', 'dart', 'build', 'ui', 'e2e']);
+export const API_PACKAGE = '@shifa/api';
+
+/**
+ * `@shifa/api`'s Vitest suite (~1,900 tests, 9 min on four cores) is split into this many CI jobs
+ * (OD-195): before, it kept `verify node packages` at 14–23 minutes, the whole run's critical path.
+ * Parts `api-1` … `api-<n>` each run one shard (`vitest run --shard=i/n`); `api-1` also runs the
+ * package's typecheck and lint. `node` runs every other package outside the pub workspace.
+ */
+export const API_SHARDS = 3;
+const API_PARTS = Array.from({ length: API_SHARDS }, (_, i) => `api-${i + 1}`);
+
+export const PARTS = Object.freeze(['node', 'dart', 'build', 'ui', 'e2e', ...API_PARTS]);
 
 /** The steps of the `ui` part, in order (full mode only; fast mode runs no browser). */
 const UI_STEPS = ['ui-browser', 'ui-storybook', 'ui-storybook-build', 'ui-screenshots'];
 
 /**
  * @param {'fast' | 'full' | 'docs'} mode
- * @param {{ affected?: string[], part?: string, dartPackages?: string[] }} [options]
+ * @param {{ affected?: string[], part?: string, dartPackages?: string[], e2e?: boolean }} [options]
  *   `affected`: `['--affected']` when fast mode can compare to main; `part`: one of PARTS (full
- *   mode only), with `dartPackages` the Turborepo names of the pub workspace members
+ *   mode only), with `dartPackages` the Turborepo names of the pub workspace members; `e2e`: fast
+ *   mode runs the journeys only when asked (`pnpm verify:e2e`, OD-195): full mode and CI always do
  * @returns {Step[]}
  */
-export function verifySteps(mode, { affected = [], part, dartPackages = [] } = {}) {
-  const steps = allSteps(mode, affected);
+export function verifySteps(mode, { affected = [], part, dartPackages = [], e2e = false } = {}) {
+  const steps = allSteps(mode, affected).filter(
+    (step) => step.name !== 'e2e' || mode !== 'fast' || e2e,
+  );
   if (part === undefined) return steps;
   if (mode !== 'full') throw new Error(`verify: --part needs full mode, not ${mode}`);
   if (!PARTS.includes(part)) throw new Error(`verify: unknown part "${part}"`);
@@ -64,13 +78,47 @@ export function verifySteps(mode, { affected = [], part, dartPackages = [] } = {
   if (part === 'e2e') return [byName.build, byName.e2e];
   if (part === 'ui') return UI_STEPS.map((name) => byName[name]);
   if (part === 'node') {
-    // No pub-get here: no task outside the pub workspace runs Dart.
+    // No pub-get here: no task outside the pub workspace runs Dart. The API is the api parts'.
     const nodeTurbo = {
       ...turbo,
-      args: [...turbo.args, ...dartPackages.map((p) => `--filter=!${p}`)],
+      args: [
+        ...turbo.args,
+        ...dartPackages.map((p) => `--filter=!${p}`),
+        `--filter=!${API_PACKAGE}`,
+      ],
     };
     delete nodeTurbo.requires;
     return [nodeTurbo];
+  }
+  if (API_PARTS.includes(part)) {
+    const shard = API_PARTS.indexOf(part) + 1;
+    /** @type {Step[]} */
+    const steps = [
+      {
+        name: 'api-test',
+        cmd: 'pnpm',
+        args: ['--filter', API_PACKAGE, 'exec', 'vitest', 'run', `--shard=${shard}/${API_SHARDS}`],
+      },
+    ];
+    if (shard === 1) {
+      // Not Turborepo's test task: a Vitest shard is not a task Turborepo knows, and the API's
+      // typecheck and lint run beside it here, forced like every full Turborepo run.
+      steps.unshift({
+        name: 'api-typecheck+lint',
+        cmd: 'pnpm',
+        args: [
+          'exec',
+          'turbo',
+          'run',
+          'typecheck',
+          'lint',
+          '--output-logs=errors-only',
+          '--force',
+          `--filter=${API_PACKAGE}`,
+        ],
+      });
+    }
+    return steps;
   }
   const dartTurbo = {
     ...turbo,

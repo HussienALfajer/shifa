@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { resolveBase } from './base-ref.mjs';
 
 /** Where the last green fingerprint lives (git-ignored, one per worktree). */
 export function greenFile(root) {
@@ -23,34 +24,64 @@ function gitRaw(args, root) {
 
 const git = (args, root) => gitRaw(args, root).toString('utf8');
 
-/** The local `main` commit, or '' when there is none: fast verify's `--affected` compares to it. */
-function mainRef(root) {
-  try {
-    return git(['rev-parse', '--verify', '--quiet', 'main'], root);
-  } catch {
-    return '';
-  }
-}
+// The slice's bookkeeping, rewritten after the last green run: an edit to it alone never needs
+// `verify fast` again (CI's `verify docs` reads it). Other docs can be test inputs (docs/brand/logo,
+// specs read by packages/ui tests, the design-system Markdown, CLAUDE.md for the instructions
+// step), so they stay in the fingerprint (security review L3).
+const BOOKKEEPING = ['docs/roadmap.md', 'docs/backlog.md', 'docs/open-decisions.md'];
+export const isDocPath = (path) => path.startsWith('docs/slices/') || BOOKKEEPING.includes(path);
+const DOC_PATHSPEC = [':(exclude)docs/slices/', ...BOOKKEEPING.map((p) => `:(exclude)${p}`)];
 
 /**
- * sha256 of HEAD, the local `main`, `git status --porcelain --untracked-files=all`, `git diff
- * HEAD` (no external diff drivers or textconv, binary changes included) and the name and content
- * of every untracked, not-ignored file, or null when git cannot answer (not a repository, no
- * commit yet). Ignored files are not part of the tree.
+ * sha256 of HEAD, the base fast verify compares against (lib/base-ref.mjs), the code lines of
+ * `git status --porcelain --untracked-files=all`, `git diff HEAD` outside the docs (no external
+ * diff drivers or textconv, binary changes included) and the name and content of every untracked,
+ * not-ignored code file, or null when git cannot answer (not a repository, no commit yet).
+ * Ignored files and documentation (isDocPath) are not part of the fingerprint, so updating the
+ * slice file after a green run does not send the Stop hook into the same checks again; `status`
+ * is still the whole status.
  * @param {string} root
  * @returns {{ fingerprint: string, status: string } | null}
  */
 export function treeState(root) {
   try {
     const status = git(['status', '--porcelain', '--untracked-files=all'], root);
+    const codeStatus = status
+      .split('\n')
+      .filter(
+        (line) =>
+          line &&
+          !isDocPath(
+            line
+              .slice(3)
+              .replace(/^.* -> /, '')
+              .replace(/^"|"$/g, ''),
+          ),
+      )
+      .join('\n');
     const hash = createHash('sha256')
       .update(git(['rev-parse', 'HEAD'], root))
-      .update(`\0main:${mainRef(root)}\0`)
-      .update(status)
-      .update(gitRaw(['diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD'], root));
+      // env {}: the record must not depend on which process (verify or the hook) computes it.
+      .update(`\0base:${resolveBase(root, { env: {} }) ?? ''}\0`)
+      .update(codeStatus)
+      .update(
+        gitRaw(
+          [
+            'diff',
+            '--no-ext-diff',
+            '--no-textconv',
+            '--binary',
+            'HEAD',
+            '--',
+            '.',
+            ...DOC_PATHSPEC,
+          ],
+          root,
+        ),
+      );
     const untracked = git(['ls-files', '--others', '--exclude-standard', '-z'], root)
       .split('\0')
-      .filter(Boolean)
+      .filter((name) => name && !isDocPath(name))
       .sort();
     for (const name of untracked) {
       hash.update(`\0untracked:${name}\0`);

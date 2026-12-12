@@ -154,7 +154,10 @@ test('(2) a walk-in, then an emergency goes first with its reason', async () => 
   const last = now.waiting.at(-1);
   const head = now.waiting[0];
   if (!last || !head || last.ticketNumber === null) throw new Error('nobody waiting');
-  await expect(card(owner).getByText(last.patient.displayName)).toBeVisible({ timeout: LIVE_MS });
+  // A precondition, not criterion 33's proof (a press reaching the other browser: (1) and the
+  // emergency below): the walk-in came through the API after a burst of arrivals, whose signals
+  // the board coalesces into refetches, and this wait failed alone in CI at 2 s (A-06-04a run 1).
+  await expect(card(owner).getByText(last.patient.displayName)).toBeVisible({ timeout: 10_000 });
   await look(owner, 'a05-board-waiting');
 
   await card(owner)

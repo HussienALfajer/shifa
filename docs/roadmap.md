@@ -63,6 +63,7 @@ Nothing in Phase A starts before every item is done, except `/release`: the owne
 | 0.2-09b1 | API telemetry: OpenTelemetry traces, metrics, correlated logs, layer-one allowlist, leak test ([slice](slices/0.2-09b1-api-telemetry.md)); after 0.2-09a | T0 | Done (#31) |
 | 0.2-09b2 | Error reporting to GlitchTip (Sentry SDK), scrubbed events, test-only failing route ([slice](slices/0.2-09b2-error-reporting.md)); after 0.2-09b1 | T0 | Done (#32) |
 | 0.2-09b3 | Local stack (Collector with layer-two redaction, Grafana, GlitchTip), `obs:*` scripts, smoke check; one slice (owner) ([slice](slices/0.2-09b3-local-observability-stack.md)); after 0.2-09b2 | T0 | Done (#34; owner acceptance 2026-11-11) |
+| 0.2-10 | Faster slice loop (OD-195): fast `verify` compares with `origin/main` (a stale local `main` made every fast run a full one), the Stop hook's green record ignores docs, the per-layer `verify` gives way to the layer's own tests with one `verify` before the PR, the e2e journeys leave fast mode (`pnpm verify:e2e`), A-03's search benchmark runs in full mode only, CI runs `@shifa/api` in three shards, reviewers diff against `origin/main` | T0 | In review |
 | 0.2-09c | pgBackRest on Garage, PITR scripts, weekly CI restore drill ([slice](slices/0.2-09c-backups-and-restore-drill.md), [spec](specs/foundation/0.2-09c-backups-and-restore-drill.md)); after 0.2-09a; one slice (owner) | T0 | Done (#36; CI drill dispatch passed; owner acceptance 2026-11-11) |
 
 ## Phase 0.3 — spikes

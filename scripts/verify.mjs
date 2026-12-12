@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// One entry point for every check. Usage: node scripts/verify.mjs [fast|full|docs] [--part P]
-//   fast — packages affected since main (cached); used after each layer and by hooks.
+// One entry point for every check. Usage: node scripts/verify.mjs [fast [--e2e]|full|docs] [--part P]
+//   fast — packages affected since the branch left main (origin/main or the local main, whichever
+//          is newer: lib/base-ref.mjs; cached); once before a PR and in the Stop hook. No e2e
+//          journeys unless `--e2e` (pnpm verify:e2e, OD-195); CI always runs them.
 //   full — everything, no affected filter, plus build and the API boot check; before a PR and in CI.
 //   docs — only the steps that read docs and repository scripts (no Flutter, no packages); CI uses
 //          it for pull requests that change nothing outside docs/, and as one job of every run.
@@ -17,6 +19,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BASE_ENV, fetchMain, resolveBase } from './lib/base-ref.mjs';
 import { recordGreen, treeState } from './lib/green-tree.mjs';
 import { acquireLock, LockBusyError } from './lib/lock.mjs';
 import { PARTS, runSteps, verifySteps } from './lib/verify-steps.mjs';
@@ -29,7 +32,10 @@ if (!MODES.includes(mode)) {
   process.exit(2);
 }
 let part;
-if (rest.length > 0) {
+// `fast --e2e` (pnpm verify:e2e): fast mode plus the journeys, when Turborepo's --affected reaches
+// @shifa/e2e. Plain fast mode leaves them to CI and to this flag (OD-195).
+const e2e = mode === 'fast' && rest.length === 1 && rest[0] === '--e2e';
+if (rest.length > 0 && !e2e) {
   if (rest.length !== 2 || rest[0] !== '--part' || mode !== 'full' || !PARTS.includes(rest[1])) {
     process.stderr.write(
       `verify: expected "full --part ${PARTS.join('|')}", got: ${rest.join(' ')}\n`,
@@ -81,14 +87,23 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 
-const hasMain = await run('git', ['rev-parse', '--verify', '--quiet', 'main'], null);
-const affected = mode === 'fast' && hasMain.code === 0 ? ['--affected'] : [];
+// Fast mode compares against where this branch left main (lib/base-ref.mjs): origin/main is
+// fetched first, so a stale local `main` never turns `--affected` into "everything".
+if (mode === 'fast') fetchMain(root);
+// env {}: verify chooses the base itself (as the green record does); only its steps read it.
+const base = mode === 'fast' ? resolveBase(root, { env: {} }) : null;
+const affected = base ? ['--affected'] : [];
+const baseEnv = base ? { [BASE_ENV]: base, TURBO_SCM_BASE: base } : {};
+// Fast mode skips the tests too slow for the inner loop (apps/api's search benchmark). Opt-out,
+// so anything else (full mode, CI's parts, a plain `vitest run`) runs them (security review L2).
+const fullEnv = mode === 'fast' ? { SHIFA_SKIP_SLOW_TESTS: '1' } : {};
 // A part is a slice of full: it must never mark the tree green.
 const treeBefore = mode === 'docs' || part ? null : treeState(root);
 const steps = verifySteps(mode, {
   affected,
   part,
   dartPackages: part ? dartWorkspacePackages(root) : [],
+  e2e,
 });
 
 const logPathOf = (step) => join(logDir, `${step.name.replaceAll('+', '-')}.log`);
@@ -98,7 +113,11 @@ const results = (await runSteps(steps, (step) => run(step.cmd, step.args, logPat
 for (const r of results.filter((x) => x.skipped)) writeFileSync(r.logPath, r.output);
 
 let failed = 0;
-const label = [mode, affected.length ? 'affected' : null, part ? `part ${part}` : null];
+const label = [
+  mode,
+  base ? `affected since ${base.slice(0, 9)}` : null,
+  part ? `part ${part}` : null,
+];
 process.stdout.write(`verify (${label.filter(Boolean).join(', ')})\n`);
 for (const r of results) {
   const ok = r.code === 0;
@@ -139,7 +158,14 @@ function run(cmd, args, logPath) {
       shell: win,
       // POSIX: a process group per step, so killTree can stop the whole tree.
       detached: !win,
-      env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', TURBO_TELEMETRY_DISABLED: '1' },
+      env: {
+        ...process.env,
+        ...baseEnv,
+        ...fullEnv,
+        FORCE_COLOR: '0',
+        NO_COLOR: '1',
+        TURBO_TELEMETRY_DISABLED: '1',
+      },
     });
     children.add(child);
     child.on('exit', () => children.delete(child));

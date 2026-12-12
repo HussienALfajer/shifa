@@ -9,10 +9,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
+import { PARTS } from '../lib/verify-steps.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const ci = parse(readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'));
-const PART_JOBS = ['node', 'build', 'dart', 'ui', 'e2e'];
+const PART_JOBS = ['node', 'api', 'build', 'dart', 'ui', 'e2e'];
 const CODE_JOBS = ['checks', ...PART_JOBS];
 // Jobs that run only pinned tools (never repository or dependency code) or nothing at all.
 const TOOL_JOBS = ['scope', 'caches', 'verify', 'audit', 'secrets', 'workflows'];
@@ -30,6 +31,7 @@ describe('ci.yml verify jobs', () => {
         .map((r) => `${id}: ${r.trim()}`),
     );
     assert.deepEqual(verifyRuns.sort(), [
+      'api: node scripts/verify.mjs full --part "$PART"',
       'build: node scripts/verify.mjs full --part build',
       'checks: node scripts/verify.mjs docs',
       'dart: node scripts/verify.mjs full --part dart',
@@ -37,6 +39,19 @@ describe('ci.yml verify jobs', () => {
       'node: node scripts/verify.mjs full --part node',
       'ui: node scripts/verify.mjs full --part ui',
     ]);
+  });
+
+  // OD-195: the api job runs every api part of verify-steps, one shard per matrix entry.
+  it('the api job runs each api part once through its matrix', () => {
+    const api = ci.jobs.api;
+    assert.deepEqual(api.strategy.matrix.shard, [1, 2, 3]);
+    assert.equal(api.strategy['fail-fast'], false);
+    assert.equal(stepNamed('api', 'verify full --part api').env.PART, 'api-${{ matrix.shard }}');
+    assert.deepEqual(
+      api.strategy.matrix.shard.map((n) => `api-${n}`),
+      PARTS.filter((p) => p.startsWith('api-')),
+    );
+    assert.equal(api.permissions?.contents, 'read');
   });
 
   // Slice 0.4-03: the ui job installs Playwright's Chromium for the browser tests and pulls the
@@ -119,6 +134,7 @@ describe('ci.yml verify jobs', () => {
     assert.equal(verify.name, 'verify (full)');
     assert.equal(verify.if, 'always()');
     assert.deepEqual([...verify.needs].sort(), [
+      'api',
       'build',
       'caches',
       'checks',
@@ -137,6 +153,7 @@ describe('ci.yml verify jobs', () => {
       CACHES: '${{ needs.caches.result }}',
       CHECKS: '${{ needs.checks.result }}',
       NODE: '${{ needs.node.result }}',
+      API: '${{ needs.api.result }}',
       BUILD: '${{ needs.build.result }}',
       DART: '${{ needs.dart.result }}',
       UI: '${{ needs.ui.result }}',
@@ -278,7 +295,14 @@ describe('verify (full) aggregator script', () => {
       encoding: 'utf8',
       env: { PATH: process.env.PATH, ...env },
     }).status;
-  const all = (result) => ({ NODE: result, BUILD: result, DART: result, UI: result, E2E: result });
+  const all = (result) => ({
+    NODE: result,
+    API: result,
+    BUILD: result,
+    DART: result,
+    UI: result,
+    E2E: result,
+  });
   const pr = { EVENT: 'pull_request', SCOPE: 'success', CACHES: 'skipped', CHECKS: 'success' };
   const push = { ...pr, EVENT: 'push', CACHES: 'success' };
 
@@ -295,7 +319,7 @@ describe('verify (full) aggregator script', () => {
 
   it('fails on any failed, cancelled or wrongly skipped part', { skip }, () => {
     for (const bad of ['failure', 'cancelled', 'skipped']) {
-      for (const job of ['NODE', 'BUILD', 'DART', 'UI', 'E2E']) {
+      for (const job of ['NODE', 'API', 'BUILD', 'DART', 'UI', 'E2E']) {
         assert.equal(decide({ MODE: 'full', ...pr, ...all('success'), [job]: bad }), 1);
       }
     }

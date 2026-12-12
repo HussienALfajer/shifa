@@ -7,6 +7,7 @@
 // exist, and every suite whose source starts a container must be listed. Full mode never reads
 // the list, so a listing mistake can only make fast mode slower or skip a suite there.
 import { spawnSync } from 'node:child_process';
+import { resolveBase } from './base-ref.mjs';
 
 /**
  * Suites that start Docker containers, with the path prefixes whose change brings them back
@@ -55,23 +56,21 @@ export function startsContainer(source) {
  * untracked files. Null when git cannot answer (no main branch, not a work tree), so the caller
  * runs every suite.
  * @param {string} root repository root
+ * @param {{ env?: NodeJS.ProcessEnv }} [options] `env`: where verify's chosen base is read
  * @returns {string[] | null}
  */
-export function changedSinceMain(root) {
+export function changedSinceMain(root, { env = process.env } = {}) {
   const git = (...args) => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
     return r.status === 0 ? r.stdout.split('\0').filter(Boolean) : null;
   };
-  // The branch itself: a bare `main` would prefer a tag or refs/main of that name, and without
-  // `--` a file named like the revision would be read as a path.
-  const main = spawnSync(
-    'git',
-    ['rev-parse', '--verify', '--quiet', '--end-of-options', 'refs/heads/main^{commit}'],
-    { cwd: root, encoding: 'utf8' },
-  );
-  if (main.status !== 0) return null;
+  // Where this branch left main (origin/main or the local main, whichever is newer; verify passes
+  // its own choice through the environment). Full refs only: a bare `main` would prefer a tag of
+  // that name, and without `--` a file named like the revision would be read as a path.
+  const base = resolveBase(root, { env });
+  if (base === null) return null;
   const lists = [
-    git('diff', '--name-only', '--no-renames', '-z', `${main.stdout.trim()}...HEAD`, '--'),
+    git('diff', '--name-only', '--no-renames', '-z', `${base}...HEAD`, '--'),
     git('diff', '--name-only', '--no-renames', '-z', 'HEAD', '--'),
     git('ls-files', '--others', '--exclude-standard', '-z'),
   ];

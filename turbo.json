@@ -26,6 +26,7 @@
     },
     "test": {
       "dependsOn": ["transit"],
+      "env": ["SHIFA_SKIP_SLOW_TESTS"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/scripts/lib/lock.mjs",

@@ -67,6 +67,49 @@ describe('green tree record (verify and the Stop hook)', () => {
     assert.notEqual(treeState(dir)?.fingerprint, noMain);
   });
 
+  it('changes when origin/main moves past the local main (the base fast verify uses)', () => {
+    const dir = repoWithCodeChange();
+    const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+    git('branch', '-M', 'main');
+    const before = treeState(dir)?.fingerprint;
+    git('stash', '--quiet');
+    git('commit', '--quiet', '--allow-empty', '-m', 'merged elsewhere');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git('reset', '--quiet', '--hard', 'HEAD~1');
+    git('switch', '--quiet', '-c', 'work', 'origin/main');
+    git('stash', 'pop', '--quiet');
+    assert.notEqual(treeState(dir)?.fingerprint, before);
+  });
+
+  // The slice file and the roadmap are updated after the last green run; that alone must not send
+  // the Stop hook into the same checks again (CI's `verify docs` reads them).
+  it('ignores the slice bookkeeping: slice files, roadmap, backlog, open decisions', () => {
+    const dir = repoWithCodeChange();
+    const before = treeState(dir)?.fingerprint;
+    mkdirSync(join(dir, 'docs', 'slices'), { recursive: true });
+    writeFileSync(join(dir, 'docs', 'slices', 'x.md'), 'Stopped at: done\n');
+    for (const f of ['roadmap.md', 'backlog.md', 'open-decisions.md']) {
+      writeFileSync(join(dir, 'docs', f), 'x\n');
+    }
+    assert.equal(treeState(dir)?.fingerprint, before);
+    assert.match(treeState(dir)?.status ?? '', /docs\//);
+  });
+
+  // Security review L3: other docs feed tests (logos, specs, design-system Markdown, CLAUDE.md).
+  it('keeps every other doc and Markdown file in the fingerprint', () => {
+    for (const path of [
+      ['apps', 'CLAUDE.md'],
+      ['docs', 'brand.svg'],
+      ['docs', 'specs.md'],
+    ]) {
+      const dir = repoWithCodeChange();
+      const before = treeState(dir)?.fingerprint;
+      mkdirSync(join(dir, path[0]), { recursive: true });
+      writeFileSync(join(dir, ...path), 'x\n');
+      assert.notEqual(treeState(dir)?.fingerprint, before, path.join('/'));
+    }
+  });
+
   it('ignores ignored files', () => {
     const dir = repoWithCodeChange();
     const before = treeState(dir)?.fingerprint;

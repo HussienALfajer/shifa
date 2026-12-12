@@ -2,15 +2,19 @@
 // `node scripts/run-e2e.mjs [--fast]`: verify's `e2e` step (slice A-01-06; plan in lib/e2e.mjs).
 // Needs Docker (the harness database) and Playwright's Chromium.
 import { spawnSync } from 'node:child_process';
+import { resolveBase } from './lib/base-ref.mjs';
 import { e2eAffected, e2ePlan } from './lib/e2e.mjs';
 
 const fast = process.argv.includes('--fast');
 const shell = process.platform === 'win32';
 
 function affected() {
+  // The same base as the rest of verify (lib/base-ref.mjs); verify passes its choice in the env.
+  const base = resolveBase(process.cwd());
   const result = spawnSync('pnpm', ['exec', 'turbo', 'ls', '--affected', '--output=json'], {
     encoding: 'utf8',
     shell,
+    env: base ? { ...process.env, TURBO_SCM_BASE: base } : process.env,
   });
   // Without a comparison (no main, shallow clone), run the journeys rather than skip them.
   if (result.status !== 0) return true;

@@ -156,8 +156,10 @@ describe('verifySteps', () => {
       names('fast').filter((n) => n.startsWith('ui-')),
       [],
     );
-    // e2e runs in both modes; fast mode decides inside the step (scripts/lib/e2e.mjs).
-    assert.ok(names('fast').includes('e2e'));
+    // Fast mode runs the journeys only when asked (`fast --e2e`, OD-195), then decides inside
+    // the step (scripts/lib/e2e.mjs); full mode always runs them.
+    assert.ok(!names('fast').includes('e2e'));
+    assert.ok(verifySteps('fast', { e2e: true }).some((s) => s.name === 'e2e'));
     assert.deepEqual(names('full').slice(-7), [
       'build',
       'boot',

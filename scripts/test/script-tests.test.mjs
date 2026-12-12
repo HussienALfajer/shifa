@@ -7,6 +7,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { BASE_ENV } from '../lib/base-ref.mjs';
 import {
   changedSinceMain,
   DOCKER_SUITES,
@@ -80,6 +81,8 @@ describe('the Docker suite list', () => {
 });
 
 describe('changedSinceMain', () => {
+  // These tests run inside verify, which sets its own base for its steps: ignore it here.
+  const changed = (root) => changedSinceMain(root, { env: {} });
   const git = (cwd, ...args) => {
     const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
@@ -108,7 +111,7 @@ describe('changedSinceMain', () => {
     git(repo, 'add', 'staged.txt');
     writeFileSync(join(repo, 'unstaged.txt'), 'b');
     writeFileSync(join(repo, 'untracked.txt'), 'b');
-    assert.deepEqual(changedSinceMain(repo)?.sort(), [
+    assert.deepEqual(changed(repo)?.sort(), [
       'committed.txt',
       'staged.txt',
       'unstaged.txt',
@@ -126,14 +129,14 @@ describe('changedSinceMain', () => {
     git(repo, 'add', '.');
     git(repo, 'commit', '-q', '-m', 'work');
     git(repo, 'tag', 'main', 'HEAD'); // would hide the commit if `main` were resolved bare
-    assert.deepEqual(changedSinceMain(repo), ['collector.yaml']);
+    assert.deepEqual(changed(repo), ['collector.yaml']);
 
     const noMain = newRepo('trunk');
     writeFileSync(join(noMain, 'a.txt'), 'a');
     git(noMain, 'add', '.');
     git(noMain, 'commit', '-q', '-m', 'base');
     writeFileSync(join(noMain, 'main...HEAD'), 'x'); // a path, not a revision
-    assert.equal(changedSinceMain(noMain), null);
+    assert.equal(changed(noMain), null);
   });
 
   it('is null without a main branch or outside a work tree', () => {
@@ -141,8 +144,49 @@ describe('changedSinceMain', () => {
     writeFileSync(join(repo, 'a.txt'), 'a');
     git(repo, 'add', '.');
     git(repo, 'commit', '-q', '-m', 'base');
-    assert.equal(changedSinceMain(repo), null);
-    assert.equal(changedSinceMain(mkdtempSync(join(tmpdir(), 'shifa-no-git-'))), null);
+    assert.equal(changed(repo), null);
+    assert.equal(changed(mkdtempSync(join(tmpdir(), 'shifa-no-git-'))), null);
+  });
+
+  // Cloud sessions clone a snapshot whose local main can lag far behind (2026-12-12: 12 merged
+  // slices): origin/main, when newer, is the base, so only the branch's own work is listed.
+  it('compares against origin/main when it is newer than the local main', () => {
+    const repo = newRepo('main');
+    writeFileSync(join(repo, 'old.txt'), 'a');
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'old main');
+    writeFileSync(join(repo, 'merged.txt'), 'a');
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'merged later');
+    git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git(repo, 'reset', '-q', '--hard', 'HEAD~1'); // the local main stays behind
+    git(repo, 'switch', '-q', '-c', 'work', 'origin/main');
+    writeFileSync(join(repo, 'mine.txt'), 'b');
+    assert.deepEqual(changed(repo), ['mine.txt']);
+  });
+
+  it('takes the base verify chose from the environment', () => {
+    const repo = newRepo('trunk');
+    writeFileSync(join(repo, 'a.txt'), 'a');
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'base');
+    const base = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' });
+    writeFileSync(join(repo, 'b.txt'), 'b');
+    assert.equal(changed(repo), null);
+    assert.deepEqual(changedSinceMain(repo, { env: { [BASE_ENV]: base.stdout.trim() } }), [
+      'b.txt',
+    ]);
+  });
+
+  // Security review L1: a base from the environment must be a full commit id HEAD descends from.
+  it('ignores an environment base that is not an ancestor commit of HEAD', () => {
+    const repo = newRepo('trunk');
+    writeFileSync(join(repo, 'a.txt'), 'a');
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'base');
+    for (const bad of ['f'.repeat(40), 'a'.repeat(50), 'HEAD', `${'0'.repeat(39)}\n-x`]) {
+      assert.equal(changedSinceMain(repo, { env: { [BASE_ENV]: bad } }), null, bad);
+    }
   });
 });
 

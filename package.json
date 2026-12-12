@@ -9,6 +9,7 @@
   "scripts": {
     "verify": "node scripts/verify.mjs fast",
     "verify:full": "node scripts/verify.mjs full",
+    "verify:e2e": "node scripts/verify.mjs fast --e2e",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "turbo run lint",
