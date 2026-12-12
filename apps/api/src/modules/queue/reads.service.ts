@@ -23,10 +23,10 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { dayRefusal, queueRefusal } from '../appointments/index.ts';
-import { appointmentInvoices } from '../billing/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { managesIn, viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
+import { attachInvoices } from './card-invoices.ts';
 import { loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
@@ -75,12 +75,7 @@ export class QueueReadsService {
       const now = this.clock.now();
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, now);
       const board = await buildBoard(tx, day);
-      // The card's invoice, for a member who may see the branch's billing (A-06-04b).
-      const { here } = who.permissions.rolesGranting(who.principal, 'billing.view', branchId);
-      if (here.length > 0) {
-        const invoices = await appointmentInvoices(tx, [...board.entries.keys()]);
-        for (const [id, entry] of board.entries) entry.invoice = invoices.get(id) ?? null;
-      }
+      await attachInvoices(tx, who, branchId, board.entries);
       return {
         timeZone: day.zone,
         date: day.today,

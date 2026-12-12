@@ -257,13 +257,16 @@ export class BillingInvoicesService {
         discount = { kind: 'amount', value: move(BigInt(discount.value)).toString() };
       }
       const p = priced(lines, discount, body.currency, m);
-      await assertApproved(tx, who, row, p.share);
+      // A moved amount is rounded to whole minor units of the new currency, which can nudge its
+      // share past the limit: the discount is the one already measured, so its share is kept.
+      const share = discount?.kind === 'amount' ? dec(row.discountPct) : p.share;
+      await assertApproved(tx, who, row, share);
       await writeLines(tx, row, lines, p);
       const saved = await saveInvoice(tx, row, scope, this.clock.now(), {
         currency: body.currency,
         currencyChosen: true,
         discountValue: discount?.value ?? null,
-        discountPct: p.share.toString(),
+        discountPct: share.toString(),
         ...totalsSet(p, m),
       });
       return this.#view(tx, saved, m);

@@ -9,6 +9,7 @@ import type {
   OfflineCounter,
   OfflinePatient,
   QueueCard,
+  QueueEntry,
 } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
 import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
@@ -22,6 +23,8 @@ import { type Day, loadDay } from './day.ts';
 export interface OfflineDay {
   day: Day;
   cards: QueueCard[];
+  /** Every appointment of the day as a queue entry, by id (the cards' entries). */
+  entries: Map<string, QueueEntry>;
   appointments: OfflineAppointment[];
   patients: OfflinePatient[];
   counters: OfflineCounter[];
@@ -116,5 +119,12 @@ export async function offlineDay(
     });
   }
   patients.sort((a, b) => a.id.localeCompare(b.id));
-  return { day, cards: board.shown, appointments, patients, counters: await countersOf(tx, day) };
+  return {
+    day,
+    cards: board.shown,
+    entries: board.entries,
+    appointments,
+    patients,
+    counters: await countersOf(tx, day),
+  };
 }

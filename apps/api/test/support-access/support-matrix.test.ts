@@ -188,6 +188,12 @@ beforeAll(async () => {
   });
   const serviceId = priced.json<{ id?: string }>().id ?? ANY_ID;
   samples.set('GET /billing/services/:id', `/billing/services/${serviceId}`);
+  // A-06-04b: the doctor's frequent services and today's unpaid invoices (reads).
+  samples.set(
+    'GET /billing/services/frequent',
+    `/billing/services/frequent?doctorMemberId=${doctorId}&branchId=${branchId}`,
+  );
+  samples.set('GET /billing/invoices', `/billing/invoices?branchId=${branchId}&state=unpaid_today`);
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

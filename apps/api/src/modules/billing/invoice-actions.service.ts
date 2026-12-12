@@ -123,7 +123,7 @@ export class BillingInvoiceActionsService {
             discountValue: row.discountValue,
             discountReasonCode: row.discountReasonCode,
             discountApprovedBy: row.discountApprovedBy,
-            discountPct: row.discountPct,
+            discountPct: p.share.toString(),
             replacesId: row.id,
             ...totalsSet(p, m),
             createdBy: scope.userId,

@@ -58,6 +58,11 @@ Estimated hand-written lines: ~3,100 (budget ~4,000; re-estimated at A-06-01 che
     - the lines of an issued invoice change only in `lab_cost_minor`.
     `invoice_counter` gets a uuid key with a unique `(tenant_id, year)` (project rule: uuid keys only; migration `20261212202916_a06_invoice_review`).
 
+17. Re-review fixes:
+    - a currency change keeps an amount discount's measured share, since rounding the moved amount to whole minor units could nudge it past the limit (`invoices-currency-discount.test.ts`);
+    - void-with-reopen stores the share measured at today's rates.
+18. A merge moves the other chart's invoices to the kept chart (merge step of `invoice_patient_fk`, A-03 criterion 8; without it the API refuses to start). The offline snapshot and changes carry `QueueEntry.invoice` as the board does (`queue/card-invoices.ts`).
+
 ## Locked test changes
 - `invoices-reads.test.ts`, the queue card's invoice: the visit is booked on the other doctor. The file's earlier visits fill the doctor's five shown «لم يصل» entries (A-05's `NOT_ARRIVED_SHOWN`), so the sixth was never on the card; the assertions are unchanged.
 - `invoices.test.ts`: the signal assertion adds `appointmentId` (review B4). A lab-cost audit assertion was added (review B3), plus a new test that a line's lab cost moves into the new currency (review B2). Assertions were only added.
