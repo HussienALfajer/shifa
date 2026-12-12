@@ -26,6 +26,15 @@ export {
   currencySetting,
   expenseCategory,
 } from './billing.ts';
+export {
+  BILLING_COMMAND_KINDS,
+  billingCommand,
+  INVOICE_STATES,
+  type InvoiceStateName,
+  invoice,
+  invoiceCounter,
+  invoiceLine,
+} from './billing-invoices.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
   SERVICE_CHANGE_KINDS,

@@ -1,0 +1,2507 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a1db14af-6070-4afe-b92d-33f2ede1411a",
+  "prevIds": [
+    "1feefc51-8c20-4dc3-bf3b-4891a087f165"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_command"
+      ],
+      "writes": [
+        "s|tbl|public.billing_command",
+        "n|tbl|public.billing_command",
+        "e|tbl|public.billing_command",
+        "n|rel|public.billing_command",
+        "n|type|public.billing_command",
+        "n|rel|public.billing_command_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|tbl|public.invoice",
+        "n|tbl|public.invoice",
+        "e|tbl|public.invoice",
+        "n|rel|public.invoice",
+        "n|type|public.invoice",
+        "n|rel|public.invoice_pkey",
+        "n|rel|public.invoice_tenant_id_number_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_counter"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_counter",
+        "n|tbl|public.invoice_counter",
+        "e|tbl|public.invoice_counter",
+        "n|rel|public.invoice_counter",
+        "n|type|public.invoice_counter",
+        "n|rel|public.invoice_counter_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_line",
+        "n|tbl|public.invoice_line",
+        "e|tbl|public.invoice_line",
+        "n|rel|public.invoice_line",
+        "n|type|public.invoice_line",
+        "n|rel|public.invoice_line_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "billing_command",
+        "billing_command_tenant_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.billing_command_tenant_id_created_at_idx",
+        "n|idx|public.billing_command_tenant_id_created_at_idx",
+        "e|idx|public.billing_command_tenant_id_created_at_idx",
+        "n|rel|public.billing_command_tenant_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.billing_command",
+        "n|sch|public",
+        "n|col|public.billing_command.tenant_id",
+        "n|col|public.billing_command.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_appointment_id_draft_key"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "n|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "e|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "n|rel|public.invoice_tenant_id_appointment_id_draft_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_patient_id_idx",
+        "n|idx|public.invoice_tenant_id_patient_id_idx",
+        "e|idx|public.invoice_tenant_id_patient_id_idx",
+        "n|rel|public.invoice_tenant_id_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_branch_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_branch_id_created_at_idx",
+        "n|idx|public.invoice_tenant_id_branch_id_created_at_idx",
+        "e|idx|public.invoice_tenant_id_branch_id_created_at_idx",
+        "n|rel|public.invoice_tenant_id_branch_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.branch_id",
+        "n|col|public.invoice.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_appointment_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_appointment_id_idx",
+        "n|idx|public.invoice_tenant_id_appointment_id_idx",
+        "e|idx|public.invoice_tenant_id_appointment_id_idx",
+        "n|rel|public.invoice_tenant_id_appointment_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_line",
+        "invoice_line_tenant_id_invoice_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_line_tenant_id_invoice_id_idx",
+        "n|idx|public.invoice_line_tenant_id_invoice_id_idx",
+        "e|idx|public.invoice_line_tenant_id_invoice_id_idx",
+        "n|rel|public.invoice_line_tenant_id_invoice_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.invoice_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_line",
+        "invoice_line_tenant_id_service_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_line_tenant_id_service_id_idx",
+        "n|idx|public.invoice_line_tenant_id_service_id_idx",
+        "e|idx|public.invoice_line_tenant_id_service_id_idx",
+        "n|rel|public.invoice_line_tenant_id_service_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.service_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_command"
+      ],
+      "writes": [
+        "s|fk|public.billing_command.billing_command_tenant_id_tenant_id_fkey",
+        "n|fk|public.billing_command.billing_command_tenant_id_tenant_id_fkey",
+        "e|fk|public.billing_command.billing_command_tenant_id_tenant_id_fkey",
+        "n|con|public.billing_command.billing_command_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.billing_command",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.billing_command.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice.invoice_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice.invoice_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice.invoice_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_patient_fk",
+        "n|fk|public.invoice.invoice_patient_fk",
+        "e|fk|public.invoice.invoice_patient_fk",
+        "n|con|public.invoice.invoice_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_branch_fk",
+        "n|fk|public.invoice.invoice_branch_fk",
+        "e|fk|public.invoice.invoice_branch_fk",
+        "n|con|public.invoice.invoice_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_doctor_fk",
+        "n|fk|public.invoice.invoice_doctor_fk",
+        "e|fk|public.invoice.invoice_doctor_fk",
+        "n|con|public.invoice.invoice_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_appointment_fk",
+        "n|fk|public.invoice.invoice_appointment_fk",
+        "e|fk|public.invoice.invoice_appointment_fk",
+        "n|con|public.invoice.invoice_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_base_rate_fk",
+        "n|fk|public.invoice.invoice_base_rate_fk",
+        "e|fk|public.invoice.invoice_base_rate_fk",
+        "n|con|public.invoice.invoice_base_rate_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.exchange_rate",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.base_rate_id",
+        "n|col|public.exchange_rate.tenant_id",
+        "n|col|public.exchange_rate.id",
+        "e|uniqueness|public.exchange_rate.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_replaced_by_fk",
+        "n|fk|public.invoice.invoice_replaced_by_fk",
+        "e|fk|public.invoice.invoice_replaced_by_fk",
+        "n|con|public.invoice.invoice_replaced_by_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.replaced_by_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_replaces_fk",
+        "n|fk|public.invoice.invoice_replaces_fk",
+        "e|fk|public.invoice.invoice_replaces_fk",
+        "n|con|public.invoice.invoice_replaces_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.replaces_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_counter"
+      ],
+      "writes": [
+        "s|fk|public.invoice_counter.invoice_counter_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice_counter.invoice_counter_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice_counter.invoice_counter_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice_counter.invoice_counter_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_counter",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice_counter.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice_line.invoice_line_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice_line.invoice_line_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice_line.invoice_line_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_invoice_fk",
+        "n|fk|public.invoice_line.invoice_line_invoice_fk",
+        "e|fk|public.invoice_line.invoice_line_invoice_fk",
+        "n|con|public.invoice_line.invoice_line_invoice_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.invoice_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_service_fk",
+        "n|fk|public.invoice_line.invoice_line_service_fk",
+        "e|fk|public.invoice_line.invoice_line_service_fk",
+        "n|con|public.invoice_line.invoice_line_service_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.service",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.service_id",
+        "n|col|public.service.tenant_id",
+        "n|col|public.service.id",
+        "e|uniqueness|public.service.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_rate_fk",
+        "n|fk|public.invoice_line.invoice_line_rate_fk",
+        "e|fk|public.invoice_line.invoice_line_rate_fk",
+        "n|con|public.invoice_line.invoice_line_rate_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.exchange_rate",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.rate_id",
+        "n|col|public.exchange_rate.tenant_id",
+        "n|col|public.exchange_rate.id",
+        "e|uniqueness|public.exchange_rate.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_doctor_fk",
+        "n|fk|public.invoice_line.invoice_line_doctor_fk",
+        "e|fk|public.invoice_line.invoice_line_doctor_fk",
+        "n|con|public.invoice_line.invoice_line_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "billing_command",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_counter",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_line",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "target_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "device_time",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "currency_chosen",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "currency_lock",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "number_year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "provisional_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_value",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_reason_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_approved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "subtotal_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "discount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "total_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "paid_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "base_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "base_total_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "base_rate_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "base_rate",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "issued_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "issued_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "voided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "voided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "void_reason_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "void_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "replaced_by_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "replaces_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "last_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "service_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "price_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "unit_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "unit_price_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "discount_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "discount_value",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "gross_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "total_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "rate_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "rate",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "lab_cost_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "billing_command_tenant_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_appointment_id_draft_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'draft' and \"appointment_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_branch_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_appointment_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_tenant_id_invoice_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_tenant_id_service_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "service_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "billing_command_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_base_rate_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "base_rate_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "exchange_rate",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_replaced_by_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "replaced_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_replaces_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "replaces_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "invoice_counter_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_invoice_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_service_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "service_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "service",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_rate_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "rate_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "exchange_rate",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "billing_command_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "invoice_counter_pkey",
+        "columns": [
+          "tenant_id",
+          "year"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_number_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "number_year",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_command",
+        "name": "billing_command_kind_check",
+        "value": "\"kind\" in ('invoice_open', 'invoice_issue')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_state_check",
+        "value": "\"state\" in ('draft', 'issued', 'partly_paid', 'paid', 'voided')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_currency_check",
+        "value": "\"currency\" in ('SYP', 'TRY', 'USD') and \"base_currency\" in ('SYP', 'TRY', 'USD')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_lock_check",
+        "value": "\"currency_lock\" is null or \"currency_lock\" in ('payment', 'deposit')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_number_check",
+        "value": "(\"number\" is null) = (\"number_year\" is null) and (\"number\" is null or \"number\" > 0) and ((\"number\" is null) = (\"state\" = 'draft' or (\"state\" = 'voided' and \"issued_at\" is null)))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_discount_check",
+        "value": "(\"discount_kind\" is null) = (\"discount_value\" is null) and (\"discount_kind\" is null or \"discount_kind\" in ('amount', 'percent')) and (\"discount_value\" is null or \"discount_value\" >= 0) and (\"discount_reason_code\" is null or \"discount_reason_code\" in ('humanitarian', 'relative_or_staff', 'price_correction', 'other'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_amounts_check",
+        "value": "\"subtotal_minor\" >= 0 and \"discount_minor\" >= 0 and \"total_minor\" >= 0 and \"paid_minor\" >= 0 and \"total_minor\" = \"subtotal_minor\" - \"discount_minor\" and (\"base_total_minor\" is null or \"base_total_minor\" >= 0) and (\"base_rate\" is null or \"base_rate\" > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_issued_check",
+        "value": "(\"issued_at\" is null) = (\"issued_by\" is null) and (\"state\" = 'draft') = (\"issued_at\" is null and \"voided_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_void_check",
+        "value": "(\"state\" = 'voided') = (\"voided_at\" is not null) and (\"voided_at\" is null) = (\"voided_by\" is null) and (\"voided_at\" is null) = (\"void_reason_code\" is null) and (\"void_reason_code\" is null or \"void_reason_code\" in ('wrong_service', 'wrong_patient', 'wrong_doctor', 'duplicate', 'other')) and (\"void_note\" is null or char_length(\"void_note\") between 1 and 200)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_version_check",
+        "value": "\"version\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_counter",
+        "name": "invoice_counter_check",
+        "value": "\"year\" between 2000 and 9999 and \"last_number\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_codes_check",
+        "value": "\"source\" in ('appointment_type', 'price_list', 'frequent') and \"price_source\" in ('branch', 'clinic') and \"unit_currency\" in ('SYP', 'TRY', 'USD')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_amounts_check",
+        "value": "\"position\" >= 0 and \"quantity\" between 1 and 99 and \"unit_price_minor\" >= 0 and \"gross_minor\" >= 0 and \"total_minor\" between 0 and \"gross_minor\" and (\"lab_cost_minor\" is null or \"lab_cost_minor\" >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_discount_check",
+        "value": "(\"discount_kind\" is null) = (\"discount_value\" is null) and (\"discount_kind\" is null or \"discount_kind\" in ('amount', 'percent')) and (\"discount_value\" is null or \"discount_value\" >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_rate_check",
+        "value": "(\"rate_id\" is null) = (\"rate\" is null) and (\"rate\" is null or \"rate\" > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_name_check",
+        "value": "char_length(\"name\") between 1 and 60",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

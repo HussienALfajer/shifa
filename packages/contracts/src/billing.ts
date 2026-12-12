@@ -7,22 +7,10 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { BillingCurrency } from './money-shapes.ts';
 import { QueueTicketWidth } from './queue-settings.ts';
 
-/** Release 1's currencies (BIL-02): SYP is the new pound, «ليرة سورية جديدة». */
-export const BillingCurrency = z.enum(['SYP', 'TRY', 'USD']).meta({ id: 'BillingCurrency' });
-export type BillingCurrency = z.infer<typeof BillingCurrency>;
-
-/** Minor units as an integer string (`"222625"` is 2,226.25). */
-export const MinorUnits = z
-  .string()
-  .regex(/^-?(0|[1-9]\d{0,17})$/)
-  .meta({ id: 'MinorUnits' });
-
-export const Money = z
-  .object({ currency: BillingCurrency, minor: MinorUnits })
-  .meta({ id: 'Money' });
-export type Money = z.infer<typeof Money>;
+export { BillingCurrency, MinorUnits, Money } from './money-shapes.ts';
 
 /** A positive amount in major units as a decimal string (a cash unit, a note): `"10"`, `"0.25"`. */
 const MajorText = /^(0|[1-9]\d{0,3})(\.\d{1,2})?$/;

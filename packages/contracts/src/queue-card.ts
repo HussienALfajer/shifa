@@ -4,6 +4,7 @@
 // Keys only, never Arabic text: labels come from i18n on the client.
 import { z } from 'zod';
 import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
+import { QueueEntryInvoice } from './billing-invoices.ts';
 import { ShiftMode } from './shift-mode.ts';
 
 const Stamp = z.iso.datetime();
@@ -65,6 +66,11 @@ export const QueueEntry = z
     recallCount: z.int().min(0),
     noShowBy: NoShowBy.nullable(),
     noShowAt: Stamp.nullable(),
+    /**
+     * The appointment's latest invoice that is not voided (A-06-04b), or null; absent for a
+     * member without `billing.view` in the branch, and outside «الدور اليوم».
+     */
+    invoice: QueueEntryInvoice.nullable().optional(),
   })
   .meta({ id: 'QueueEntry' });
 export type QueueEntry = z.infer<typeof QueueEntry>;

@@ -319,6 +319,13 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   service: { kind: 'tenant' },
   service_branch_price: { kind: 'tenant' },
   service_price_event: { kind: 'tenant', access: 'append-only' },
+  // A-06-04b: invoices (voided, never deleted), their lines (a draft's replaced freely; an issued
+  // invoice's change only in their lab cost), the yearly number counter (updated in place) and the
+  // command ids of billing writes (append-only).
+  invoice: { kind: 'tenant' },
+  invoice_line: { kind: 'tenant' },
+  invoice_counter: { kind: 'tenant' },
+  billing_command: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',
