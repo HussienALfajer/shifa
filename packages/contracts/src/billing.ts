@@ -73,7 +73,7 @@ export const BillingExpenseCategory = z
     id: z.uuid(),
     label: z.string(),
     archived: z.boolean(),
-    /** Expenses filed under it (0 until A-06-05 records expenses). */
+    /** Expenses filed under it (A-06-05). */
     useCount: z.int().min(0),
   })
   .meta({ id: 'BillingExpenseCategory' });
@@ -156,11 +156,13 @@ export const ChangeBillingBaseRequest = z
   .meta({ id: 'ChangeBillingBaseRequest' });
 export type ChangeBillingBaseRequest = z.infer<typeof ChangeBillingBaseRequest>;
 
-/** The member's own open cash session in the branch (A-06-05 fills it; null until then). */
+/** The member's own cash session in the branch that is not closed (A-06-05), or null. */
 export const BillingOwnSession = z
   .object({
     id: z.uuid(),
-    state: z.enum(['open', 'awaiting_approval']).meta({ id: 'BillingOwnSessionState' }),
+    state: z
+      .enum(['open', 'counting', 'awaiting_approval', 'not_closed'])
+      .meta({ id: 'BillingOwnSessionState' }),
   })
   .meta({ id: 'BillingOwnSession' });
 export type BillingOwnSession = z.infer<typeof BillingOwnSession>;
@@ -211,7 +213,7 @@ export const billingSettingsUpdate = defineContract({
   summary: 'Save billing settings (what is absent is kept)',
   // 400 `validation_failed` (`last_currency`, `override_max_bound`, `max_categories`, `cash_unit`,
   // `percent`); 404 (a branch or category the clinic does not have); 409 `stale`,
-  // `setting_locked`.
+  // `setting_locked`, `currency_in_open_session` (with `sessionIds`; A-06-05, gap 55).
   request: { body: UpdateBillingSettingsRequest },
   responses: { 200: BillingSettings, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

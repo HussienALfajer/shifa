@@ -1,0 +1,32 @@
+// The billing tables of the classification (spec A-06; slices A-06-02 to A-06-05), apart from
+// classification.ts to keep that file within the length limit; it spreads them in. Every one is a
+// tenant table (money is always tenant data).
+import type { TableClassification } from './classification.ts';
+
+export const BILLING_TABLES: TableClassification = {
+  // A-06-02: billing setup — one row per clinic (version, first posting; never deleted), a branch's
+  // currency switches (updated in place), expense categories (archived, never deleted) and the
+  // base-currency changes with their reason (append-only).
+  billing_setup: { kind: 'tenant' },
+  currency_setting: { kind: 'tenant' },
+  expense_category: { kind: 'tenant' },
+  billing_base_change: { kind: 'tenant', access: 'append-only' },
+  // A-06-03: exchange rates entered by hand, clinic and branch (append-only)
+  exchange_rate: { kind: 'tenant', access: 'append-only' },
+  // A-06-04a: the price list — services (deactivated, never deleted), a branch's own prices
+  // (replaced and removed with the form) and each price change (append-only).
+  service: { kind: 'tenant' },
+  service_branch_price: { kind: 'tenant' },
+  service_price_event: { kind: 'tenant', access: 'append-only' },
+  // A-06-04b: invoices (voided, never deleted), their lines (a draft's replaced freely; an issued
+  // invoice's change only in their lab cost), the yearly number counter (updated in place) and the
+  // command ids of billing writes (append-only).
+  invoice: { kind: 'tenant' },
+  invoice_line: { kind: 'tenant' },
+  invoice_counter: { kind: 'tenant' },
+  billing_command: { kind: 'tenant', access: 'append-only' },
+  // A-06-05: cash sessions (closed, never deleted), their currencies, the drawer's movements.
+  cash_session: { kind: 'tenant' },
+  cash_session_currency: { kind: 'tenant' },
+  cash_movement: { kind: 'tenant', access: 'append-only' },
+};

@@ -15,6 +15,8 @@
 // Drizzle's migration history lives in the `drizzle` schema, outside this list. Test-only probe
 // tables are never listed here: tests pass their own classification to the checks.
 
+import { BILLING_TABLES } from './classification-billing.ts';
+
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
 
@@ -305,27 +307,8 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   // deleted after 7 days) and the probable duplicates found at sync (ids only; append-only).
   offline_command: { kind: 'tenant' },
   patient_duplicate_flag: { kind: 'tenant', access: 'append-only' },
-  // A-06-02: billing setup — one row per clinic (version, first posting; never deleted), a branch's
-  // currency switches (updated in place), expense categories (archived, never deleted) and the
-  // base-currency changes with their reason (append-only).
-  billing_setup: { kind: 'tenant' },
-  currency_setting: { kind: 'tenant' },
-  expense_category: { kind: 'tenant' },
-  billing_base_change: { kind: 'tenant', access: 'append-only' },
-  // A-06-03: exchange rates entered by hand, clinic and branch (append-only)
-  exchange_rate: { kind: 'tenant', access: 'append-only' },
-  // A-06-04a: the price list — services (deactivated, never deleted), a branch's own prices
-  // (replaced and removed with the form) and each price change (append-only).
-  service: { kind: 'tenant' },
-  service_branch_price: { kind: 'tenant' },
-  service_price_event: { kind: 'tenant', access: 'append-only' },
-  // A-06-04b: invoices (voided, never deleted), their lines (a draft's replaced freely; an issued
-  // invoice's change only in their lab cost), the yearly number counter (updated in place) and the
-  // command ids of billing writes (append-only).
-  invoice: { kind: 'tenant' },
-  invoice_line: { kind: 'tenant' },
-  invoice_counter: { kind: 'tenant' },
-  billing_command: { kind: 'tenant', access: 'append-only' },
+  // A-06-02 to A-06-05: billing (classification-billing.ts)
+  ...BILLING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

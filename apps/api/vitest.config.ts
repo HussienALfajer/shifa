@@ -51,6 +51,7 @@ const unit = [
   'test/queue/ticket-token.test.ts',
   'test/patients/chart-hash.test.ts',
   'test/billing/rate-rules.test.ts',
+  'test/billing/session-rules.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg

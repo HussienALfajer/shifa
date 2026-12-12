@@ -220,6 +220,13 @@ export const TENANT_EVENTS = [
   'billing.invoice_voided',
   'billing.discount_above_limit',
   'billing.lab_cost_set',
+  // A-06-05 (criterion 33): a cash session opened (its branch and currencies), closed by its count
+  // (the result state and the currencies over the threshold), its difference approved and sent
+  // back for a recount (the currencies over the threshold); never a name, note or amount
+  'billing.session_opened',
+  'billing.session_closed',
+  'billing.close_approved',
+  'billing.close_sent_back',
 ] as const;
 
 export type AuditEventName =
