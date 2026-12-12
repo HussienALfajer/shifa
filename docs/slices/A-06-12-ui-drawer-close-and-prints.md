@@ -22,6 +22,7 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 ## From A-06-01 (checkpoint 3, 2026-12-11)
 - Drawings: `A06Drawer`, `A06Sessions` (each with `…Tablet`), `A06SheetReceipt`.
 - Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): «صندوقي», «الصناديق», receipts, invoice A5 and Z report print data. Before coding, confirm the raster print path against A-05's ticket print (gap 34).
+- From the A-06-05 plan (2026-12-12): before coding, redraw «صندوقي»'s cards before the count as counts of sales and refunds, not amounts (OD-197), and drop the expense photo field (OD-196); the owner approves the changed drawing.
 - Spec criteria on screen: 22–26, 31, 46, 47, 49; improvements 16, 17, 18.
 - Components: Receipt (A-06-09).
 
