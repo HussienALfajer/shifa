@@ -28,12 +28,16 @@ class ErrorBody {
     this.call,
     this.candidates,
     this.card,
+    this.changePct,
+    this.confirmPct,
     this.details,
     this.existingName,
     this.fieldKeys,
     this.firstPostingAt,
     this.limitReached,
+    this.maxPct,
     this.place,
+    this.previous,
     this.reason,
     this.shiftOverlap,
     this.stale,
@@ -53,7 +57,11 @@ class ErrorBody {
   final List<DuplicateCandidate>? candidates;
   @JsonKey(includeIfNull: false)
   final QueueCard? card;
+  @JsonKey(includeIfNull: false)
+  final String? changePct;
   final ErrorCode code;
+  @JsonKey(includeIfNull: false)
+  final String? confirmPct;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
@@ -64,9 +72,13 @@ class ErrorBody {
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
   final LimitReached? limitReached;
+  @JsonKey(includeIfNull: false)
+  final String? maxPct;
   final String message;
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
+  @JsonKey(includeIfNull: false)
+  final String? previous;
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
   @JsonKey(includeIfNull: false)

@@ -7,8 +7,9 @@
 //   one channel, `queue:<tenant>:<branch>` of the session's current branch (server-side
 //   subscription: a client cannot ask for another). A branch switch fetches a new token.
 // * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
-//   branch's screens changed). `screen`, `call` and `test` go to a screen's own channel and are
-//   published by A-05-06 (`GET /screen/realtime-token`).
+//   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
+//   A-06-03). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -31,6 +32,11 @@ export const CallSignal = z
   .object({ kind: z.literal('call'), callId: z.uuid() })
   .strict()
   .meta({ id: 'CallSignal' });
+/** A rate was entered or a branch rate ended (A-06-03): refetch `GET /billing/rates/now`. */
+export const BillingRatesSignal = z
+  .object({ kind: z.literal('billing.rates'), version })
+  .strict()
+  .meta({ id: 'BillingRatesSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -38,13 +44,20 @@ export const TestSignal = z
 
 /** Every payload the relay may publish (A-05-05 `queue`, `screens`; A-05-06 the rest). */
 export const RealtimeSignal = z
-  .discriminatedUnion('kind', [QueueSignal, ScreensSignal, ScreenSignal, CallSignal, TestSignal])
+  .discriminatedUnion('kind', [
+    QueueSignal,
+    ScreensSignal,
+    BillingRatesSignal,
+    ScreenSignal,
+    CallSignal,
+    TestSignal,
+  ])
   .meta({ id: 'RealtimeSignal' });
 export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
 
 /** Signals of a staff channel `queue:<tenant>:<branch>`. */
 export const StaffSignal = z
-  .discriminatedUnion('kind', [QueueSignal, ScreensSignal])
+  .discriminatedUnion('kind', [QueueSignal, ScreensSignal, BillingRatesSignal])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
 

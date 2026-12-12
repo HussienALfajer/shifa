@@ -26,6 +26,7 @@ export {
   currencySetting,
   expenseCategory,
 } from './billing.ts';
+export { exchangeRate } from './billing-rates.ts';
 export {
   ADDON_MODES,
   type AddonMode,

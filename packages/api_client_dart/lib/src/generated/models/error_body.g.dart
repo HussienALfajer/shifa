@@ -19,6 +19,8 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   card: json['card'] == null
       ? null
       : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
+  changePct: json['changePct'] as String?,
+  confirmPct: json['confirmPct'] as String?,
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -32,7 +34,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   limitReached: json['limitReached'] == null
       ? null
       : LimitReached.fromJson(json['limitReached'] as Map<String, dynamic>),
+  maxPct: json['maxPct'] as String?,
   place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  previous: json['previous'] as String?,
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
   shiftOverlap: json['shiftOverlap'] == null
       ? null
@@ -52,14 +56,18 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'call': ?instance.call,
   'candidates': ?instance.candidates,
   'card': ?instance.card,
+  'changePct': ?instance.changePct,
   'code': instance.code,
+  'confirmPct': ?instance.confirmPct,
   'details': ?instance.details,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
   'limitReached': ?instance.limitReached,
+  'maxPct': ?instance.maxPct,
   'message': instance.message,
   'place': ?instance.place,
+  'previous': ?instance.previous,
   'reason': ?instance.reason,
   'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
@@ -189,6 +197,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.cursorTooOld: 'cursor_too_old',
   ErrorCode.batchTooLarge: 'batch_too_large',
   ErrorCode.baseLocked: 'base_locked',
+  ErrorCode.largeChange: 'large_change',
+  ErrorCode.noBranchOverride: 'no_branch_override',
 };
 
 const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

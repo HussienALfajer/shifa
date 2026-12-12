@@ -204,6 +204,9 @@ export const TENANT_EVENTS = [
   // two codes; the reason stays on billing_base_change)
   'billing.settings_changed',
   'billing.base_changed',
+  // A-06-03 (criterion 33): a rate entered or a branch rate ended (the currency, the scope and
+  // branch, whether split, a large change or an end; never a rate value, note or reason)
+  'billing.rate_entered',
 ] as const;
 
 export type AuditEventName =

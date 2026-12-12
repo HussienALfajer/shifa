@@ -165,6 +165,10 @@ export const ErrorCode = z
     // sends them in chunks
     'batch_too_large',
     'base_locked',
+    // exchange rates (A-06-03): a change over the clinic's confirmation limit not yet confirmed;
+    // ending a branch rate where none is in force
+    'large_change',
+    'no_branch_override',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -220,6 +224,20 @@ export const ValidationIssueReason = z
     'max_categories',
     'cash_unit',
     'percent',
+    // exchange rates (A-06-03): give above receive; about ×100 or ÷100 of the previous rate (the
+    // old pound); a time before now or past the branch day; the base currency (it needs no
+    // rate); a currency the branch turned off; a branch scope without its branch (or a branch
+    // with the clinic scope); a large change confirmed without its reason; a rate missing or
+    // zero; an override beyond the clinic's maximum (A-06-06 answers it)
+    'give_above_receive',
+    'old_pound',
+    'not_today',
+    'base_currency',
+    'currency_off',
+    'branch_scope',
+    'reason_required',
+    'rate',
+    'override_out_of_bound',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -351,6 +369,14 @@ export const ErrorBody = z
     attemptsLeft: z.int().min(0).optional(),
     /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
     firstPostingAt: z.iso.datetime().optional(),
+    /** The previous rate's receive side: only with `validation_failed` `old_pound` (A-06-03). */
+    previous: z.string().optional(),
+    /** The change from the previous rate, signed: only with `large_change` (A-06-03). */
+    changePct: z.string().optional(),
+    /** The clinic's confirmation limit: only with `large_change` (A-06-03). */
+    confirmPct: z.string().optional(),
+    /** The clinic's override maximum: only with `override_out_of_bound` (A-06-03, A-06-06). */
+    maxPct: z.string().optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -482,6 +508,8 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   cursor_too_old: 'These changes are no longer kept; take a fresh snapshot',
   batch_too_large: 'Too many commands in one request; send them in chunks',
   base_locked: 'The base currency is locked since the clinic’s first financial posting',
+  large_change: 'The rate changed more than the confirmation limit; confirm it with a reason',
+  no_branch_override: 'This branch has no rate of its own to end',
 };
 
 /** Message of a `validation_failed` error (same text as a plain 400). */

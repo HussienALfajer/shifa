@@ -312,6 +312,8 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   currency_setting: { kind: 'tenant' },
   expense_category: { kind: 'tenant' },
   billing_base_change: { kind: 'tenant', access: 'append-only' },
+  // A-06-03: exchange rates entered by hand, clinic and branch (append-only)
+  exchange_rate: { kind: 'tenant', access: 'append-only' },
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

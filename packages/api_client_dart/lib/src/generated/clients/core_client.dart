@@ -20,6 +20,7 @@ import '../models/appointment_type_preview.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/billing_context.dart';
+import '../models/billing_currency.dart';
 import '../models/billing_settings.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
@@ -62,6 +63,8 @@ import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
 import '../models/ended_sessions.dart';
+import '../models/enter_rate_request.dart';
+import '../models/enter_rate_result.dart';
 import '../models/entitlement_item.dart';
 import '../models/exception_kind.dart';
 import '../models/exception_preview.dart';
@@ -144,6 +147,9 @@ import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
 import '../models/queue_today.dart';
 import '../models/queue_walk_in_options.dart';
+import '../models/rate_history.dart';
+import '../models/rate_scope.dart';
+import '../models/rates_now.dart';
 import '../models/realtime_token.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
@@ -352,6 +358,28 @@ abstract class CoreClient {
   /// What a billing screen of the branch needs: currencies, units, limits, own session
   @GET('/billing/context')
   Future<BillingContext> billingContext({
+    @Query('branchId') required String branchId,
+  });
+
+  /// One scope’s rates, newest first, with each change from the previous one
+  @GET('/billing/rates')
+  Future<RateHistory> billingRateHistory({
+    @Query('currency') required BillingCurrency currency,
+    @Query('scope') required RateScope scope,
+    @Query('limit') int? limit = 50,
+    @Query('branchId') String? branchId,
+    @Query('cursor') String? cursor,
+  });
+
+  /// Enter a rate (clinic or branch), or end a branch rate; append-only
+  @POST('/billing/rates')
+  Future<EnterRateResult> billingRateEnter({
+    @Body() required EnterRateRequest body,
+  });
+
+  /// The rates in force in the branch, their states and the rates later today
+  @GET('/billing/rates/now')
+  Future<RatesNow> billingRatesNow({
     @Query('branchId') required String branchId,
   });
 

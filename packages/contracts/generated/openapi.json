@@ -1565,6 +1565,106 @@
         ],
         "type": "string"
       },
+      "BillingRate": {
+        "properties": {
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "branchId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changePct": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "effectiveAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "endsBranchOverride": {
+            "type": "boolean"
+          },
+          "enteredAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "give": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receive": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RateScope"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RateSource"
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "base",
+          "receive",
+          "give",
+          "effectiveAt",
+          "scope",
+          "branchId",
+          "authorName",
+          "source",
+          "note",
+          "reason",
+          "changePct",
+          "endsBranchOverride",
+          "enteredAt"
+        ],
+        "type": "object"
+      },
       "BillingRounding": {
         "enum": [
           "nearest_patient_favour"
@@ -4142,6 +4242,76 @@
         ],
         "type": "object"
       },
+      "EnterRateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "confirmLargeChange": {
+            "type": "boolean"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "effectiveAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "endsBranchOverride": {
+            "type": "boolean"
+          },
+          "give": {
+            "$ref": "#/components/schemas/RateText"
+          },
+          "note": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "receive": {
+            "$ref": "#/components/schemas/RateText"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RateScope"
+          }
+        },
+        "required": [
+          "currency",
+          "scope"
+        ],
+        "type": "object"
+      },
+      "EnterRateResult": {
+        "properties": {
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatesNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate": {
+            "$ref": "#/components/schemas/BillingRate"
+          }
+        },
+        "required": [
+          "rate",
+          "now"
+        ],
+        "type": "object"
+      },
       "EntitlementItem": {
         "properties": {
           "effective": {
@@ -4286,8 +4456,14 @@
           "card": {
             "$ref": "#/components/schemas/QueueCard"
           },
+          "changePct": {
+            "type": "string"
+          },
           "code": {
             "$ref": "#/components/schemas/ErrorCode"
+          },
+          "confirmPct": {
+            "type": "string"
           },
           "details": {
             "items": {
@@ -4312,11 +4488,17 @@
           "limitReached": {
             "$ref": "#/components/schemas/LimitReached"
           },
+          "maxPct": {
+            "type": "string"
+          },
           "message": {
             "type": "string"
           },
           "place": {
             "$ref": "#/components/schemas/PlaceKind"
+          },
+          "previous": {
+            "type": "string"
           },
           "reason": {
             "$ref": "#/components/schemas/SessionEndReason"
@@ -4467,7 +4649,9 @@
           "not_synced",
           "cursor_too_old",
           "batch_too_large",
-          "base_locked"
+          "base_locked",
+          "large_change",
+          "no_branch_override"
         ],
         "type": "string"
       },
@@ -11353,6 +11537,167 @@
         ],
         "type": "string"
       },
+      "RateHistory": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillingRate"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "total",
+          "current"
+        ],
+        "type": "object"
+      },
+      "RateNow": {
+        "properties": {
+          "clinicRate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastRateBeforeToday": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/RateState"
+          }
+        },
+        "required": [
+          "currency",
+          "state",
+          "current",
+          "clinicRate",
+          "lastRateBeforeToday"
+        ],
+        "type": "object"
+      },
+      "RateScope": {
+        "enum": [
+          "clinic",
+          "branch"
+        ],
+        "type": "string"
+      },
+      "RateSource": {
+        "enum": [
+          "manual"
+        ],
+        "type": "string"
+      },
+      "RateState": {
+        "enum": [
+          "fresh",
+          "stale",
+          "none_today"
+        ],
+        "type": "string"
+      },
+      "RateText": {
+        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,10})?$",
+        "type": "string"
+      },
+      "RatesNow": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "next": {
+            "items": {
+              "$ref": "#/components/schemas/BillingRate"
+            },
+            "type": "array"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateNow"
+            },
+            "type": "array"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "staleHours": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branchId",
+          "base",
+          "enabled",
+          "rates",
+          "next",
+          "staleHours",
+          "serverTime"
+        ],
+        "type": "object"
+      },
       "RealtimeToken": {
         "properties": {
           "channels": {
@@ -14664,7 +15009,16 @@
           "override_max_bound",
           "max_categories",
           "cash_unit",
-          "percent"
+          "percent",
+          "give_above_receive",
+          "old_pound",
+          "not_today",
+          "base_currency",
+          "currency_off",
+          "branch_scope",
+          "reason_required",
+          "rate",
+          "override_out_of_bound"
         ],
         "type": "string"
       },
@@ -16389,6 +16743,261 @@
           }
         },
         "summary": "What a billing screen of the branch needs: currencies, units, limits, own session",
+        "x-permission": "billing.view"
+      }
+    },
+    "/billing/rates": {
+      "get": {
+        "operationId": "billingRateHistory",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{1,9}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RateScope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateHistory"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "One scope’s rates, newest first, with each change from the previous one",
+        "x-permission": "billing.rates.manage"
+      },
+      "post": {
+        "operationId": "billingRateEnter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterRateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterRateResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Enter a rate (clinic or branch), or end a branch rate; append-only",
+        "x-permission": "billing.rates.manage"
+      }
+    },
+    "/billing/rates/now": {
+      "get": {
+        "operationId": "billingRatesNow",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatesNow"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The rates in force in the branch, their states and the rates later today",
         "x-permission": "billing.view"
       }
     },

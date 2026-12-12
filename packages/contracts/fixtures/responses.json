@@ -1398,6 +1398,130 @@
       }
     },
     {
+      "name": "rates now",
+      "schema": "RatesNow",
+      "body": {
+        "branchId": "0b1d6a2e-5c3f-4d8e-9a7b-1c2d3e4f5a6b",
+        "base": "USD",
+        "enabled": ["SYP", "TRY", "USD"],
+        "rates": [
+          {
+            "currency": "SYP",
+            "state": "fresh",
+            "current": {
+              "id": "2f4c6a8e-1b3d-4f5a-8c7e-9d0b1a2c3e4f",
+              "currency": "SYP",
+              "base": "USD",
+              "receive": "145.25",
+              "give": "144.5",
+              "effectiveAt": "2026-12-14T06:05:00.000Z",
+              "scope": "clinic",
+              "branchId": null,
+              "authorName": "سارة المحاسبة",
+              "source": "manual",
+              "note": null,
+              "reason": null,
+              "changePct": "-0.52",
+              "endsBranchOverride": false,
+              "enteredAt": "2026-12-14T06:05:00.000Z"
+            },
+            "clinicRate": null,
+            "lastRateBeforeToday": null
+          },
+          {
+            "currency": "TRY",
+            "state": "none_today",
+            "current": null,
+            "clinicRate": null,
+            "lastRateBeforeToday": null
+          }
+        ],
+        "next": [],
+        "staleHours": 8,
+        "serverTime": "2026-12-14T07:00:00.000Z"
+      }
+    },
+    {
+      "name": "rate history",
+      "schema": "RateHistory",
+      "body": {
+        "items": [
+          {
+            "id": "2f4c6a8e-1b3d-4f5a-8c7e-9d0b1a2c3e4f",
+            "currency": "SYP",
+            "base": "USD",
+            "receive": "145.25",
+            "give": "144.5",
+            "effectiveAt": "2026-12-14T06:05:00.000Z",
+            "scope": "clinic",
+            "branchId": null,
+            "authorName": "سارة المحاسبة",
+            "source": "manual",
+            "note": null,
+            "reason": null,
+            "changePct": "-0.52",
+            "endsBranchOverride": false,
+            "enteredAt": "2026-12-14T06:05:00.000Z"
+          }
+        ],
+        "nextCursor": null,
+        "total": 1,
+        "current": {
+          "id": "2f4c6a8e-1b3d-4f5a-8c7e-9d0b1a2c3e4f",
+          "currency": "SYP",
+          "base": "USD",
+          "receive": "145.25",
+          "give": "144.5",
+          "effectiveAt": "2026-12-14T06:05:00.000Z",
+          "scope": "clinic",
+          "branchId": null,
+          "authorName": "سارة المحاسبة",
+          "source": "manual",
+          "note": null,
+          "reason": null,
+          "changePct": "-0.52",
+          "endsBranchOverride": false,
+          "enteredAt": "2026-12-14T06:05:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "rate entered",
+      "schema": "EnterRateResult",
+      "body": {
+        "rate": {
+          "id": "2f4c6a8e-1b3d-4f5a-8c7e-9d0b1a2c3e4f",
+          "currency": "SYP",
+          "base": "USD",
+          "receive": "145.25",
+          "give": "144.5",
+          "effectiveAt": "2026-12-14T06:05:00.000Z",
+          "scope": "clinic",
+          "branchId": null,
+          "authorName": "سارة المحاسبة",
+          "source": "manual",
+          "note": null,
+          "reason": null,
+          "changePct": "-0.52",
+          "endsBranchOverride": false,
+          "enteredAt": "2026-12-14T06:05:00.000Z"
+        },
+        "now": null
+      }
+    },
+    {
+      "name": "error large_change",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "large_change",
+          "message": "The rate changed more than the confirmation limit; confirm it with a reason",
+          "changePct": "13.40",
+          "confirmPct": "10"
+        }
+      }
+    },
+    {
       "name": "error setting_not_lockable",
       "schema": "ErrorEnvelope",
       "body": {

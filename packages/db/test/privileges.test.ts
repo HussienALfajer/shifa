@@ -108,6 +108,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     currency_setting: ['SELECT', 'INSERT', 'UPDATE'],
     expense_category: ['SELECT', 'INSERT', 'UPDATE'],
     billing_base_change: ['SELECT', 'INSERT'],
+    // A-06-03: exchange rates, append-only
+    exchange_rate: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   shifa_auth: {

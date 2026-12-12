@@ -246,7 +246,11 @@ enum ErrorCode {
   @JsonValue('batch_too_large')
   batchTooLarge('batch_too_large'),
   @JsonValue('base_locked')
-  baseLocked('base_locked');
+  baseLocked('base_locked'),
+  @JsonValue('large_change')
+  largeChange('large_change'),
+  @JsonValue('no_branch_override')
+  noBranchOverride('no_branch_override');
 
   const ErrorCode(this.json);
 

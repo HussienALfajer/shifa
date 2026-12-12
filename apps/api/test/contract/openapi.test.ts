@@ -259,6 +259,8 @@ describe('OpenAPI document', () => {
       '/auth/support/end',
       '/auth/support/session',
       '/billing/context',
+      '/billing/rates',
+      '/billing/rates/now',
       '/billing/settings',
       '/billing/settings/base',
       '/branches',
