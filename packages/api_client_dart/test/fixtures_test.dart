@@ -113,6 +113,9 @@ final _decoders = <String, Object Function(_Json)>{
   // A-06-02: the billing settings and the billing context.
   'BillingSettings': (json) => BillingSettings.fromJson(json).toJson(),
   'BillingContext': (json) => BillingContext.fromJson(json).toJson(),
+  'RatesNow': (json) => RatesNow.fromJson(json).toJson(),
+  'RateHistory': (json) => RateHistory.fromJson(json).toJson(),
+  'EnterRateResult': (json) => EnterRateResult.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
   'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),

@@ -1522,6 +1522,16 @@
       }
     },
     {
+      "name": "error no_branch_override",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_branch_override",
+          "message": "This branch has no rate of its own to end"
+        }
+      }
+    },
+    {
       "name": "error setting_not_lockable",
       "schema": "ErrorEnvelope",
       "body": {
