@@ -1,6 +1,6 @@
 # A-06-04a Price list, branch prices and the appointment type's service
 
-Status: In progress · Tier: T0 · Branch: `feat/A-06-04a-price-list`
+Status: In review · Tier: T0 · Branch: `feat/A-06-04a-price-list`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 10, 51, 33 (settings changed) · Requirements: BIL-12, SCH-05, PLT-03 (branch prices)
 
 ## Goal
@@ -41,13 +41,16 @@ Estimated hand-written lines: ~1,900 (budget ~4,000; set at A-06-01 checkpoint 3
 - `services-changes.test.ts`: the stale check read `expect.any(String)` inside `toMatchObject`, which lint refuses (unsafe `any`); changed before locking to read the name's type. No assertion loosened.
 
 ## Stopped at
-Contracts, database and API built and green 2026-12-12; reviews next.
+Built, reviewed and fixed 2026-12-12; PR open.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify` (affected since `main`): every step passed except e2e, where 66 passed and 1 failed: `clinic-web-a05-board` (2), the realtime walk-in, an A-05 journey this slice does not touch. Run alone, that spec passed 6/6; an earlier run failed `clinic-web-a05-after-sync` instead (flaky, noted under Found).
+- API: `vitest run test/billing` 8 files, 75 tests passed (the 21 locked slice tests, the four review cases in `services-review.test.ts`); `test/scheduling`, `test/architecture`, `test/support-access`, `test/contract` passed.
+- Database: isolation, architecture, privileges and schema-key suites 203 passed. Red phase: all 21 slice tests failed with 404 before the build.
+- Screenshots: none (API slice; the screens are A-06-10).
+- Reviewer findings fixed: a deactivation now clears archived types' links too (restoring the type no longer brings back an inactive service); a name that folds to nothing or past 60 answers 400, not 500; an archived branch's price is hidden from the view and kept as it is on save; a branch price past 15 digits answers 400 `too_big` (security review N1, API side); the index of a refused type is the one sent; tests added for these and for a branch listed twice and a PUT that moves a type.
+- Deferred to `docs/backlog.md` («From A-06-04a»): the audit trail and version of the service a type moves away from; database checks for the price cap; an inactive service created with types; the toggle cases of the branch list.
+- Security review: no blocking findings.
 
 ## Notes for the next session
 <only what is needed to resume>

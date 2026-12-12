@@ -1,9 +1,10 @@
 // Writes of the price list (slice A-06-04a), for BillingServicesService inside its transaction:
 // the branch prices checked and written, their history rows, and the audit row (codes only).
-import type {
-  ServiceBranchPrice,
-  ServiceChangeKind,
-  ValidationIssueReason,
+import {
+  placeKey,
+  type ServiceBranchPrice,
+  type ServiceChangeKind,
+  type ValidationIssueReason,
 } from '@shifa/contracts';
 import { auditEvent, serviceBranchPrice, servicePriceEvent, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
@@ -15,6 +16,18 @@ import { activeBranches } from './settings-store.ts';
 
 export function invalid(path: string, reason: ValidationIssueReason) {
   return new RequestValidationError([{ path, code: 'custom', reason }]);
+}
+
+/**
+ * A service name's folded key (as A-04's names), or 400 on `body.name` when it cannot be told
+ * apart (only marks or a tatweel: empty) or its normal form outgrows the stored 60 characters.
+ */
+export function serviceNameKey(name: string): string {
+  const key = placeKey(name);
+  if (key.length === 0 || key.length > 60) {
+    throw new RequestValidationError([{ path: 'body.name', code: 'invalid_value' }]);
+  }
+  return key;
 }
 
 interface Amount {
@@ -29,6 +42,8 @@ export interface PriceEvent {
   from?: Amount | null;
   to?: Amount | null;
 }
+
+const PRICE_MAX = 999_999_999_999_999n;
 
 /** Branch prices as a map, checked: the clinic's active branches, once each, in `currency`. */
 export async function checkedBranchPrices(
@@ -47,6 +62,10 @@ export async function checkedBranchPrices(
     const minor = BigInt(p.price.minor);
     if (minor < 0n) {
       throw new RequestValidationError([{ path: `${at}.price.minor`, code: 'too_small' }]);
+    }
+    // The service price's own cap (`PriceMinor`, 15 digits), so totals stay inside a bigint.
+    if (minor > PRICE_MAX) {
+      throw new RequestValidationError([{ path: `${at}.price.minor`, code: 'too_big' }]);
     }
     out.set(p.branchId, minor);
   }

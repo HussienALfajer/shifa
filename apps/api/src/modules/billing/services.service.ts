@@ -16,7 +16,6 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type BranchServiceList,
   type CreateServiceRequest,
-  placeKey,
   SERVICE_RULES,
   type ServiceChangeKind,
   type ServiceDetail,
@@ -57,6 +56,7 @@ import {
   clearBranchPrices,
   invalid,
   type PriceEvent,
+  serviceNameKey,
   writeBranchPrices,
   writeEvents,
 } from './services-writes.ts';
@@ -129,7 +129,7 @@ export class BillingServicesService {
     return this.tenants.run(scope, async (tx) => {
       await lockSetup(tx, scope.tenantId);
       const active = body.active ?? true;
-      const nameKey = placeKey(body.name);
+      const nameKey = serviceNameKey(body.name);
       const prices = await checkedBranchPrices(tx, body.branchPrices ?? [], body.currency);
       const typeIds = active ? await this.#types(tx, body.appointmentTypeIds ?? []) : [];
       if (active) await this.#nameFree(tx, nameKey, null);
@@ -192,7 +192,7 @@ export class BillingServicesService {
       const price = body.price === undefined ? row.priceMinor : BigInt(body.price);
       const active = body.active ?? row.active;
       const name = body.name ?? row.name;
-      const nameKey = placeKey(name);
+      const nameKey = body.name === undefined ? row.nameKey : serviceNameKey(name);
       const code = body.code === undefined ? row.code : body.code;
       const before = new Map(
         (await branchPricesOf(tx, [id])).map((p) => [p.branchId, p.priceMinor] as const),
@@ -200,6 +200,9 @@ export class BillingServicesService {
       let after = before;
       if (body.branchPrices !== undefined) {
         after = await checkedBranchPrices(tx, body.branchPrices, currency);
+        // The form lists active branches only: an archived branch keeps its price as it was.
+        const open = new Set((await activeBranches(tx)).map((b) => b.id));
+        for (const [b, p] of before) if (!open.has(b) && !currencyChanged) after.set(b, p);
       } else if (currencyChanged) {
         after = new Map();
       }
@@ -269,7 +272,9 @@ export class BillingServicesService {
       if (currencyChanged) await writeBranchPrices(tx, saved, new Map(), after);
       await writeEvents(tx, scope, id, at, events);
       let moved: TypeMoved[] = [];
-      if (changes.includes('types')) moved = await linkServiceTypes(tx, id, wanted);
+      // A deactivation clears every link, archived types' too (a restored type must not start
+      // with an inactive service).
+      if (changes.includes('types') || !active) moved = await linkServiceTypes(tx, id, wanted);
       await auditService(tx, scope, {
         requestId,
         targetId: id,
@@ -284,7 +289,7 @@ export class BillingServicesService {
   async #types(tx: Tx, typeIds: readonly string[]): Promise<string[]> {
     const unique = [...new Set(typeIds)];
     const found = await activeTypeLinks(tx, unique);
-    const missing = unique.findIndex((t) => !found.has(t));
+    const missing = typeIds.findIndex((t) => !found.has(t));
     if (missing >= 0) {
       throw invalid(`body.appointmentTypeIds.${String(missing)}`, 'appointment_type');
     }
