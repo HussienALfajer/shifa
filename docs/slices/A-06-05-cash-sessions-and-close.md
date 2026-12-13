@@ -1,6 +1,6 @@
 # A-06-05 Cash sessions, movements and the blind close
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-05-cash-sessions-and-close` (a cloud session builds on its own `claude/…` branch)
+Status: In review · Tier: T0 · Branch: `feat/A-06-05-cash-sessions-and-close` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 22–24, 26, 46, 49, 33 (session opened and closed, close approved); the Z report data for criterion 25 · Requirements: BIL-24 to BIL-29, BIL-36 (daily close only), PLT-03 (cash boxes per branch)
 
 ## Goal
