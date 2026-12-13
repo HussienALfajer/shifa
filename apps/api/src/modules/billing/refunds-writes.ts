@@ -1,0 +1,189 @@
+// Writes of one refund (spec A-06 criteria 20, 33, 44; OD-205; slice A-06-07), inside the refund
+// transaction once the plan is checked: a receipt of `kind: refund` numbered from the clinic's
+// yearly counter with its out lines at give rates (the unit's remainder kept as its rounding), the
+// invoice it gives back from with what its paid amount falls by, negative allocations taken from
+// the last lines first, one `refund` drawer movement per currency, the credit it gains or spends,
+// the invoice moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids
+// and codes only) and the kept command id.
+import {
+  auditEvent,
+  cashMovement,
+  paymentAllocation,
+  receipt,
+  receiptInvoice,
+  receiptLine,
+  type Tx,
+} from '@shifa/db';
+import { dec, fromBase, toMinor } from '@shifa/money';
+import { eq, sql } from 'drizzle-orm';
+import type { RequestScope } from '../../access/index.ts';
+import type { Clock } from '../../platform/clock.ts';
+import { todayIn } from '../scheduling/index.ts';
+import { writeCredit } from './credit-store.ts';
+import { type InvoiceRow, linesOf } from './invoices-store.ts';
+import { keepCommand, saveInvoice } from './invoices-writes.ts';
+import { nextReceiptNumber } from './payments-writes.ts';
+import type { RefundPlan } from './refunds-plan.ts';
+import { saveSession } from './sessions-writes.ts';
+
+export interface RefundInput {
+  commandId: string;
+  deviceTime: string;
+  requestId: string;
+  reasonCode: 'not_provided' | 'wrong_charge' | 'patient_request' | 'other';
+  note: string | null;
+}
+
+/** Negative allocations of `amount`, from the invoice's last lines first. */
+async function takeBack(
+  tx: Tx,
+  scope: RequestScope,
+  row: InvoiceRow,
+  receiptId: string,
+  amount: bigint,
+): Promise<void> {
+  const held = await tx
+    .select({
+      lineId: paymentAllocation.invoiceLineId,
+      total: sql<string>`sum(${paymentAllocation.amountMinor})`,
+    })
+    .from(paymentAllocation)
+    .where(eq(paymentAllocation.invoiceId, row.id))
+    .groupBy(paymentAllocation.invoiceLineId);
+  const byLine = new Map(held.map((h) => [h.lineId, BigInt(h.total)]));
+  const lines = (await linesOf(tx, [row.id])).reverse();
+  let left = amount;
+  for (const l of lines) {
+    if (left === 0n) break;
+    const has = byLine.get(l.id) ?? 0n;
+    if (has <= 0n) continue;
+    const take = has < left ? has : left;
+    await tx.insert(paymentAllocation).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      invoiceId: row.id,
+      invoiceLineId: l.id,
+      amountMinor: -take,
+    });
+    left -= take;
+  }
+}
+
+export async function writeRefund(
+  tx: Tx,
+  scope: RequestScope,
+  plan: RefundPlan,
+  input: RefundInput,
+  clock: Clock,
+): Promise<string> {
+  const at = clock.now();
+  const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
+  const number = await nextReceiptNumber(tx, scope.tenantId, year);
+  const toCash = plan.to === 'cash';
+  const kept = toCash ? plan.used - plan.total : 0n;
+  const keptIn =
+    kept > 0n ? toMinor(fromBase(plan.table, plan.currency, dec(kept.toString()), 'give')) : 0n;
+  const [saved] = await tx
+    .insert(receipt)
+    .values({
+      tenantId: scope.tenantId,
+      branchId: plan.branchId,
+      sessionId: plan.session?.id ?? null,
+      patientId: plan.patientId,
+      cashierMemberId: plan.memberId,
+      kind: 'refund',
+      numberYear: year,
+      number,
+      currency: plan.currency,
+      baseCurrency: plan.money.base,
+      roundingMinor: keptIn !== 0n ? keptIn : null,
+      roundingBaseMinor: keptIn !== 0n ? kept : null,
+      toCreditMinor: toCash ? null : plan.total,
+      reasonCode: input.reasonCode,
+      note: input.note,
+      refundsReceiptId: plan.fromReceiptId,
+      commandId: input.commandId,
+      createdBy: scope.userId,
+      createdAt: at,
+    })
+    .returning({ id: receipt.id });
+  if (!saved) throw new Error('refund not written');
+  const receiptId = saved.id;
+  for (const [position, l] of plan.lines.entries()) {
+    await tx.insert(receiptLine).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      position,
+      direction: 'out',
+      currency: l.currency,
+      amountMinor: l.amount,
+      rateId: l.rateId,
+      rate: l.rate,
+      rateKind: 'give',
+      invoiceEquivalentMinor: l.invoiceEquivalent,
+      baseEquivalentMinor: l.baseEquivalent,
+      how: 'nearest_unit',
+      nonCash: false,
+      reference: null,
+      credit: false,
+    });
+    if (plan.session) {
+      await tx.insert(cashMovement).values({
+        tenantId: scope.tenantId,
+        sessionId: plan.session.id,
+        kind: 'refund',
+        currency: l.currency,
+        amountMinor: -l.amount,
+        nonCash: false,
+        receiptId,
+        createdBy: scope.userId,
+        createdAt: at,
+      });
+    }
+  }
+  const row = plan.invoice;
+  if (row) {
+    await tx.insert(receiptInvoice).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      invoiceId: row.id,
+      position: 0,
+      appliedMinor: plan.paidDrop,
+    });
+    if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan.paidDrop);
+    const paid = row.paidMinor - plan.paidDrop;
+    let state = row.state;
+    if (row.state !== 'draft') {
+      state = paid === 0n ? 'issued' : paid < row.totalMinor ? 'partly_paid' : 'paid';
+    }
+    await saveInvoice(tx, row, scope, at, { paidMinor: paid, state });
+  }
+  if (!toCash || !row) {
+    await writeCredit(tx, scope, {
+      patientId: plan.patientId,
+      branchId: plan.branchId,
+      source: toCash ? 'refunded' : 'refund_to_credit',
+      amount: toCash ? -plan.used : plan.total,
+      base: plan.money.base,
+      receiptId,
+      invoiceId: row?.id ?? null,
+      at,
+    });
+  }
+  await tx.insert(auditEvent).values({
+    tenantId: scope.tenantId,
+    actorId: scope.userId,
+    targetId: receiptId,
+    event: 'billing.refund_issued',
+    requestId: input.requestId,
+    data: { reasonCode: input.reasonCode, to: plan.to },
+  });
+  await keepCommand(tx, scope, {
+    commandId: input.commandId,
+    deviceTime: input.deviceTime,
+    kind: 'refund',
+    targetId: receiptId,
+  });
+  if (plan.session) await saveSession(tx, plan.session, at, {});
+  return receiptId;
+}

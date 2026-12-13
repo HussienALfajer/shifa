@@ -25,7 +25,7 @@ import type { Plan } from './payments-plan.ts';
 import { markFirstPosting, saveSession } from './sessions-writes.ts';
 
 /** The clinic's next receipt number of `year`. */
-async function nextReceiptNumber(tx: Tx, tenantId: string, year: number): Promise<number> {
+export async function nextReceiptNumber(tx: Tx, tenantId: string, year: number): Promise<number> {
   const [row] = await tx
     .insert(receiptCounter)
     .values({ tenantId, year, lastNumber: 1 })

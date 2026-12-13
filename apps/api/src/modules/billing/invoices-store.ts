@@ -8,6 +8,7 @@ import { type Currency, dec } from '@shifa/money';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { chooseRate } from './rate-rules.ts';
@@ -32,6 +33,8 @@ export interface BranchMoney {
   enabled: Currency[];
   rates: Rates;
   zone: string;
+  /** The branch's day now, `YYYY-MM-DD`. */
+  today: string;
   sypDisplay: boolean;
 }
 
@@ -68,7 +71,14 @@ export async function moneyOf(
       };
     }
   }
-  return { base: values.base, enabled, rates, zone, sypDisplay: values.sypDisplay };
+  return {
+    base: values.base,
+    enabled,
+    rates,
+    zone,
+    today: todayIn(zone, clock),
+    sypDisplay: values.sypDisplay,
+  };
 }
 
 export async function findInvoice(tx: Tx, id: string): Promise<InvoiceRow | null> {

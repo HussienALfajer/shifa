@@ -15,6 +15,8 @@ import { BillingPaymentsController } from './payments.controller.ts';
 import { BillingPaymentsService } from './payments.service.ts';
 import { BillingRatesService } from './rates.service.ts';
 import { BillingReceiptsService } from './receipts.service.ts';
+import { BillingRefundsController } from './refunds.controller.ts';
+import { BillingRefundsService } from './refunds.service.ts';
 import { BillingServicesController } from './services.controller.ts';
 import { BillingServicesService } from './services.service.ts';
 import { BillingSessionCloseService } from './session-close.service.ts';
@@ -38,6 +40,7 @@ export class BillingModule {
         BillingInvoicesController,
         BillingSessionsController,
         BillingPaymentsController,
+        BillingRefundsController,
       ],
       providers: [
         BillingSessionsService,
@@ -46,6 +49,7 @@ export class BillingModule {
         BillingInvoicesService,
         BillingInvoiceActionsService,
         BillingPaymentsService,
+        BillingRefundsService,
         BillingReceiptsService,
         BillingSettingsService,
         BillingContextService,

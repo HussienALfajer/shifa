@@ -50,7 +50,7 @@ afterAll(async () => {
 /** The golden visit: 10 USD + 300 SYP for 1,500 SYP, 100 SYP change. */
 async function goldenPaid(time: string) {
   const { patientId, invoice } = await issued(w, time, [{ serviceId: w.services.visit }]);
-  const { receipt } = paid(
+  const { receipt, invoices } = paid(
     await payOf(w, {
       invoiceIds: [invoice.id],
       tenders: [
@@ -60,7 +60,8 @@ async function goldenPaid(time: string) {
       changeCurrencies: ['SYP'],
     }),
   );
-  return { patientId, invoice, receipt };
+  // The invoice as the payment left it (its version moved on).
+  return { patientId, invoice: invoices[0] ?? invoice, receipt };
 }
 
 describe('POST /billing/refunds: sessions and permissions', () => {
