@@ -5125,15 +5125,29 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        OfflineBilling: {
+            context: components["schemas"]["BillingContext"];
+            counters: components["schemas"]["OfflineBillingCounters"];
+            drawerCash: components["schemas"]["Money"][];
+            openInvoices: components["schemas"]["Invoice"][];
+            patientCredit: components["schemas"]["OfflinePatientCredit"][];
+            rates: components["schemas"]["OfflineRates"];
+            services: components["schemas"]["BranchService"][];
+            session: components["schemas"]["OfflineSession"] | null;
+        };
+        OfflineBillingCounters: {
+            nextInvoice: number;
+            nextReceipt: number;
+        };
         OfflineChange: {
-            data: (components["schemas"]["OfflineDoctorDay"] | components["schemas"]["OfflineAppointment"] | components["schemas"]["OfflinePatient"]) | null;
+            data: (components["schemas"]["OfflineDoctorDay"] | components["schemas"]["OfflineAppointment"] | components["schemas"]["OfflinePatient"] | components["schemas"]["Invoice"] | components["schemas"]["Receipt"] | components["schemas"]["OfflineRates"] | components["schemas"]["BranchService"] | components["schemas"]["OfflineSession"]) | null;
             entity: components["schemas"]["OfflineChangeEntity"];
             /** Format: uuid */
             id: string;
             op: components["schemas"]["OfflineChangeOp"];
         };
         /** @enum {string} */
-        OfflineChangeEntity: "doctor" | "appointment" | "patient";
+        OfflineChangeEntity: "doctor" | "appointment" | "patient" | "invoice" | "receipt" | "rate" | "service" | "session";
         /** @enum {string} */
         OfflineChangeOp: "upsert" | "delete";
         OfflineChanges: {
@@ -5157,25 +5171,49 @@ export interface components {
             appointmentId?: string | null;
             /** Format: uuid */
             branchId?: string;
+            changeCurrencies?: components["schemas"]["BillingCurrency"][];
+            currency?: components["schemas"]["BillingCurrency"];
+            discount?: components["schemas"]["DiscountInput"];
+            discountReasonCode?: components["schemas"]["DiscountReasonCode"];
             /** Format: uuid */
             doctorMemberId?: string;
             doneAppointmentId?: string | null;
+            dueSeen?: string;
+            /** Format: uuid */
+            invoiceRef?: string;
+            invoiceRefs?: string[];
+            lines?: components["schemas"]["OfflineInvoiceLine"][];
             minutes?: number;
+            note?: string;
             patient?: components["schemas"]["CreatePatientRequest"];
+            /** Format: uuid */
+            patientId?: string;
             /** Format: uuid */
             patientRef?: string;
             provisionalFileNumber?: number;
+            provisionalNumber?: number;
             provisionalTicketNumber?: number;
             provisionalToken?: string;
             /** Format: uuid */
             queueId?: string;
+            ratesSeen?: components["schemas"]["OfflineRateSeen"][];
             reason?: string;
+            reasonCode?: string;
+            /** Format: uuid */
+            receiptRef?: string;
+            refundLines?: components["schemas"]["RefundLineInput"][];
+            refundTo?: components["schemas"]["RefundTo"];
+            residue?: components["schemas"]["ResidueChoice"];
             roomId?: string | null;
+            /** Format: uuid */
+            sessionId?: string;
             /** @constant */
             started?: true;
+            tenders?: components["schemas"]["OfflineTender"][];
             to?: components["schemas"]["QueueMoveTo"];
             /** Format: uuid */
             typeId?: string;
+            useCredit?: string;
         };
         OfflineCommandResult: {
             /** Format: uuid */
@@ -5189,7 +5227,7 @@ export interface components {
             remaps: components["schemas"]["OfflineRemaps"];
         };
         /** @enum {string} */
-        OfflineCommandType: "register_patient" | "add_walk_in" | "arrive" | "no_show" | "undo_no_show" | "next" | "recall" | "call" | "back_to_waiting" | "reopen" | "emergency" | "move" | "delay" | "clear_delay" | "room";
+        OfflineCommandType: "register_patient" | "add_walk_in" | "arrive" | "no_show" | "undo_no_show" | "next" | "recall" | "call" | "back_to_waiting" | "reopen" | "emergency" | "move" | "delay" | "clear_delay" | "room" | "issue_invoice" | "pay" | "deposit" | "refund";
         OfflineCommandsRequest: {
             commands: components["schemas"]["OfflineCommand"][];
             /** Format: uuid */
@@ -5205,7 +5243,7 @@ export interface components {
             detail: components["schemas"]["OfflineConflictDetail"];
         };
         /** @enum {string} */
-        OfflineConflictCode: "cancelled_online" | "not_today" | "outside_arrival_window" | "invalid_transition" | "already_called" | "nobody_waiting" | "nobody_in_room" | "recall_too_soon" | "occurrence_not_live" | "stale" | "no_shift_now";
+        OfflineConflictCode: "cancelled_online" | "not_today" | "outside_arrival_window" | "invalid_transition" | "already_called" | "nobody_waiting" | "nobody_in_room" | "recall_too_soon" | "occurrence_not_live" | "stale" | "no_shift_now" | "refund_exceeds_paid" | "invoice_voided_online" | "session_past_day" | "session_closed";
         OfflineConflictDetail: {
             at: string | null;
             byName: string | null;
@@ -5222,7 +5260,11 @@ export interface components {
             /** Format: uuid */
             appointmentId?: string;
             /** Format: uuid */
+            invoiceId?: string;
+            /** Format: uuid */
             patientId?: string;
+            /** Format: uuid */
+            receiptId?: string;
         };
         OfflineCursor: string;
         OfflineDoctorDay: {
@@ -5236,11 +5278,19 @@ export interface components {
             n: number;
             walkInRule: components["schemas"]["QueueWalkInRule"];
         };
+        OfflineInvoiceLine: {
+            discount?: components["schemas"]["DiscountInput"];
+            quantity: number;
+            /** Format: uuid */
+            serviceId: string;
+            unitPrice: string;
+        };
         OfflineNotice: {
             code: components["schemas"]["OfflineNoticeCode"];
+            credit?: components["schemas"]["Money"];
         };
         /** @enum {string} */
-        OfflineNoticeCode: "auto_no_show_undone";
+        OfflineNoticeCode: "auto_no_show_undone" | "overpaid_to_credit" | "allocated_oldest" | "rate_superseded" | "service_inactive";
         /** @enum {string} */
         OfflineOutcome: "applied" | "replayed" | "conflict" | "rejected";
         OfflinePatient: {
@@ -5253,11 +5303,39 @@ export interface components {
             noShowCount: number;
             sex: components["schemas"]["Sex"];
         };
+        OfflinePatientCredit: {
+            credit: components["schemas"]["Money"];
+            /** Format: uuid */
+            patientId: string;
+        };
+        OfflineRateSeen: {
+            give: string;
+            /** Format: uuid */
+            rateId: string;
+            receive: string;
+        };
+        OfflineRates: {
+            base: components["schemas"]["BillingCurrency"];
+            /** Format: uuid */
+            branchId: string;
+            enabled: components["schemas"]["BillingCurrency"][];
+            next: components["schemas"]["BillingRate"][];
+            rates: components["schemas"]["RateNow"][];
+            /** Format: date-time */
+            serverTime: string;
+            staleHours: number;
+            /** Format: date-time */
+            syncedAt: string;
+        };
         OfflineRejected: {
             code: components["schemas"]["OfflineRejectedCode"];
         };
         /** @enum {string} */
-        OfflineRejectedCode: "validation_failed" | "forbidden" | "not_found" | "command_id_taken" | "depends_on_failed" | "too_old" | "server_error";
+        OfflineRejectedCode: "validation_failed" | "forbidden" | "not_found" | "command_id_taken" | "depends_on_failed" | "too_old" | "server_error" | "discount_above_limit" | "no_session" | "rate_unknown";
+        OfflineRemapFinal: {
+            from: number;
+            to: string;
+        };
         OfflineRemapNumber: {
             from: number;
             to: number;
@@ -5268,7 +5346,9 @@ export interface components {
         };
         OfflineRemaps: {
             fileNumber?: components["schemas"]["OfflineRemapNumber"];
+            invoiceNumber?: components["schemas"]["OfflineRemapFinal"];
             publicToken?: components["schemas"]["OfflineRemapToken"];
+            receiptNumber?: components["schemas"]["OfflineRemapFinal"];
             ticketNumber?: components["schemas"]["OfflineRemapNumber"];
         };
         OfflineRoom: {
@@ -5276,12 +5356,24 @@ export interface components {
             id: string;
             name: string;
         };
+        OfflineSession: {
+            branchDay: string;
+            /** Format: uuid */
+            branchId: string;
+            currencies: components["schemas"]["BillingCurrency"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            openedAt: string;
+            state: components["schemas"]["SessionState"];
+        };
         OfflineSettings: {
             branch: components["schemas"]["QueueBranchSettings"];
             doctors: components["schemas"]["OfflineDoctorSetting"][];
         };
         OfflineSnapshot: {
             appointments: components["schemas"]["OfflineAppointment"][];
+            billing: components["schemas"]["OfflineBilling"] | null;
             cards: components["schemas"]["QueueCard"][];
             counters: components["schemas"]["OfflineCounter"][];
             cursor: components["schemas"]["OfflineCursor"];
@@ -5295,6 +5387,10 @@ export interface components {
             settings: components["schemas"]["OfflineSettings"];
             timeZone: string;
             types: components["schemas"]["OfflineType"][];
+        };
+        OfflineTender: {
+            amount: string;
+            currency: components["schemas"]["BillingCurrency"];
         };
         OfflineType: {
             durationMinutes: number;
@@ -6923,6 +7019,7 @@ export interface components {
             counted: components["schemas"]["Money"];
             currency: components["schemas"]["BillingCurrency"];
             difference: components["schemas"]["Money"];
+            late: components["schemas"]["Money"];
             openNow: components["schemas"]["Money"];
             safeDeposits: components["schemas"]["Money"];
             sessionCount: number;

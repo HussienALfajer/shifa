@@ -8,7 +8,12 @@ part 'offline_created.g.dart';
 
 @JsonSerializable()
 class OfflineCreated {
-  const OfflineCreated({this.appointmentId, this.patientId});
+  const OfflineCreated({
+    this.appointmentId,
+    this.invoiceId,
+    this.patientId,
+    this.receiptId,
+  });
 
   factory OfflineCreated.fromJson(Map<String, Object?> json) =>
       _$OfflineCreatedFromJson(json);
@@ -16,7 +21,11 @@ class OfflineCreated {
   @JsonKey(includeIfNull: false)
   final String? appointmentId;
   @JsonKey(includeIfNull: false)
+  final String? invoiceId;
+  @JsonKey(includeIfNull: false)
   final String? patientId;
+  @JsonKey(includeIfNull: false)
+  final String? receiptId;
 
   Map<String, Object?> toJson() => _$OfflineCreatedToJson(this);
 }

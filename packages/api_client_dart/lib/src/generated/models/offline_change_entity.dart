@@ -11,7 +11,17 @@ enum OfflineChangeEntity {
   @JsonValue('appointment')
   appointment('appointment'),
   @JsonValue('patient')
-  patient('patient');
+  patient('patient'),
+  @JsonValue('invoice')
+  invoice('invoice'),
+  @JsonValue('receipt')
+  receipt('receipt'),
+  @JsonValue('rate')
+  rate('rate'),
+  @JsonValue('service')
+  service('service'),
+  @JsonValue('session')
+  session('session');
 
   const OfflineChangeEntity(this.json);
 

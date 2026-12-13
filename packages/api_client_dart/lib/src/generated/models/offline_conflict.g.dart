@@ -29,4 +29,8 @@ const _$OfflineConflictCodeEnumMap = {
   OfflineConflictCode.occurrenceNotLive: 'occurrence_not_live',
   OfflineConflictCode.stale: 'stale',
   OfflineConflictCode.noShiftNow: 'no_shift_now',
+  OfflineConflictCode.refundExceedsPaid: 'refund_exceeds_paid',
+  OfflineConflictCode.invoiceVoidedOnline: 'invoice_voided_online',
+  OfflineConflictCode.sessionPastDay: 'session_past_day',
+  OfflineConflictCode.sessionClosed: 'session_closed',
 };

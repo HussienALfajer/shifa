@@ -80,6 +80,7 @@ export function snapshot(extra: Partial<Snapshot> = {}): Snapshot {
     doctors: [SAMER, DIMA],
     rooms: [ROOM_3, ROOM_4],
     types: [{ id: FOLLOW.id, name: FOLLOW.name, durationMinutes: 15 }],
+    billing: null,
     settings: {
       branch: { ticketWidth: '80', ticketLabel: 'doctor_and_room' },
       doctors: [

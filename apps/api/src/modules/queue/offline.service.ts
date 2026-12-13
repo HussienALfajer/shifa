@@ -149,6 +149,7 @@ export class OfflineService {
           ),
         },
         counters: built.counters,
+        billing: null,
       };
     });
   }

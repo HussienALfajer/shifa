@@ -304,7 +304,16 @@ const HANDLERS: Record<
   delay,
   clear_delay: delay,
   room,
+  // A-06-08: billing does not change the queue day (the web's billing store comes with A-06-13).
+  issue_invoice: noChange,
+  pay: noChange,
+  deposit: noChange,
+  refund: noChange,
 };
+
+function noChange(): void {
+  // Nothing on the queue day.
+}
 
 /** Applies one queued command to the day (a command whose target is gone changes nothing). */
 export function applyCommand(state: DayState, c: OfflineCommand): void {

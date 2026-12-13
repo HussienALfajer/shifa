@@ -11,10 +11,18 @@
 // clinic, one older than the changes kept, or one the server never gave answers 410
 // `cursor_too_old` (take a fresh snapshot). Doctors, rooms, types and settings change through a
 // fresh snapshot only (the device takes one at each start and on 410). Keys only, no Arabic text.
+// A-06-08 adds the snapshot's `billing` block and the billing entities (offline-billing.ts).
 import { z } from 'zod';
 import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import {
+  billingChangeVariants,
+  OFFLINE_BILLING_DATA,
+  OFFLINE_BILLING_ENTITIES,
+  OfflineBilling,
+  type OfflineBillingChange,
+} from './offline-billing.ts';
 import { Sex } from './patient-card.ts';
 import { QueueCard, QueueDoctor } from './queue-card.ts';
 import { QueueBranchSettings, QueueWalkInRule } from './queue-settings.ts';
@@ -118,6 +126,8 @@ export const OfflineSnapshot = z
     types: z.array(OfflineType),
     settings: OfflineSettings,
     counters: z.array(OfflineCounter),
+    /** Offline cash (A-06-08): null without `billing.charge` in the branch or billing set up. */
+    billing: OfflineBilling.nullable(),
   })
   .meta({ id: 'OfflineSnapshot' });
 export type OfflineSnapshot = z.infer<typeof OfflineSnapshot>;
@@ -165,7 +175,7 @@ export const OfflinePatientChange = z
   })
   .meta({ id: 'OfflinePatientChange' });
 export const OfflineChangeEntity = z
-  .enum(['doctor', 'appointment', 'patient'])
+  .enum(['doctor', 'appointment', 'patient', ...OFFLINE_BILLING_ENTITIES])
   .meta({ id: 'OfflineChangeEntity' });
 export type OfflineChangeEntity = z.infer<typeof OfflineChangeEntity>;
 
@@ -173,17 +183,19 @@ const changeVariants = {
   doctor: OfflineDoctorChange,
   appointment: OfflineAppointmentChange,
   patient: OfflinePatientChange,
+  ...billingChangeVariants,
 } as const;
 
 /** The typed union a change parses to (narrow on `entity`). */
 export type OfflineChange =
   | z.infer<typeof OfflineDoctorChange>
   | z.infer<typeof OfflineAppointmentChange>
-  | z.infer<typeof OfflinePatientChange>;
+  | z.infer<typeof OfflinePatientChange>
+  | OfflineBillingChange;
 
 /*
  * On the wire one object, `data` per `entity` (checked by the refinement): the Dart client's
- * generator models no `oneOf`, so the document shows `data` as any of the three. Parsing yields
+ * generator models no `oneOf`, so the document shows `data` as any of them. Parsing yields
  * the typed union above.
  */
 export const OfflineChange = z
@@ -191,7 +203,9 @@ export const OfflineChange = z
     entity: OfflineChangeEntity,
     id: z.uuid(),
     op: OfflineChangeOp,
-    data: z.union([OfflineDoctorDay, OfflineAppointment, OfflinePatient]).nullable(),
+    data: z
+      .union([OfflineDoctorDay, OfflineAppointment, OfflinePatient, ...OFFLINE_BILLING_DATA])
+      .nullable(),
   })
   .superRefine((change, ctx) => {
     const variant = changeVariants[change.entity].safeParse(change);

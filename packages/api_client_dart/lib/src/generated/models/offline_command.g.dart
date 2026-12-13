@@ -40,4 +40,8 @@ const _$OfflineCommandTypeEnumMap = {
   OfflineCommandType.delay: 'delay',
   OfflineCommandType.clearDelay: 'clear_delay',
   OfflineCommandType.room: 'room',
+  OfflineCommandType.issueInvoice: 'issue_invoice',
+  OfflineCommandType.pay: 'pay',
+  OfflineCommandType.deposit: 'deposit',
+  OfflineCommandType.refund: 'refund',
 };

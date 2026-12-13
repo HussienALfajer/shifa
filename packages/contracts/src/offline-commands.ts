@@ -15,9 +15,24 @@
 // A result is stored with the command, so a replay always answers the same result (a conflict
 // stays a conflict). The body's `deviceId` must be the session's device (403 `device_mismatch`,
 // nothing applied). Keys only, never Arabic text: labels come from i18n on the client.
+// A-06-08 adds the billing types `issue_invoice`, `pay`, `deposit`, `refund` (payloads in
+// offline-billing-commands.ts): a billing conflict that keeps the money (`invoice_voided_online`,
+// `session_past_day`, `session_closed`) answers `conflict` with `created` and `remaps` filled.
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import {
+  OFFLINE_BILLING_CONFLICTS,
+  OFFLINE_BILLING_NOTICES,
+  OFFLINE_BILLING_PAYLOAD_FIELDS,
+  OFFLINE_BILLING_REJECTIONS,
+  OFFLINE_NOTICE_FIELDS,
+  OfflineDepositPayload,
+  OfflineIssueInvoicePayload,
+  OfflinePayPayload,
+  OfflineRefundPayload,
+  OfflineRemapFinal,
+} from './offline-billing-commands.ts';
 import { CreatePatientRequest } from './patients.ts';
 import { QUEUE_CALL_RULES } from './queue-calls.ts';
 import { EmergencyReason, QueueDelayReason } from './queue-card.ts';
@@ -54,6 +69,11 @@ export const OfflineCommandType = z
     'delay',
     'clear_delay',
     'room',
+    // A-06-08: offline cash (offline-billing-commands.ts)
+    'issue_invoice',
+    'pay',
+    'deposit',
+    'refund',
   ])
   .meta({ id: 'OfflineCommandType' });
 export type OfflineCommandType = z.infer<typeof OfflineCommandType>;
@@ -164,6 +184,10 @@ const PAYLOADS = {
   delay: OfflineDelayPayload,
   clear_delay: OfflineQueuePayload,
   room: OfflineRoomPayload,
+  issue_invoice: OfflineIssueInvoicePayload,
+  pay: OfflinePayPayload,
+  deposit: OfflineDepositPayload,
+  refund: OfflineRefundPayload,
 } as const satisfies Record<OfflineCommandType, z.ZodType>;
 
 /**
@@ -190,6 +214,7 @@ export const OfflineCommandPayload = z
     minutes: z.int().optional(),
     started: z.literal(true).optional(),
     roomId: z.uuid().nullable().optional(),
+    ...OFFLINE_BILLING_PAYLOAD_FIELDS,
   })
   .meta({ id: 'OfflineCommandPayload' });
 
@@ -254,6 +279,7 @@ export const OfflineConflictCode = z
     'occurrence_not_live',
     'stale',
     'no_shift_now',
+    ...OFFLINE_BILLING_CONFLICTS,
   ])
   .meta({ id: 'OfflineConflictCode' });
 export type OfflineConflictCode = z.infer<typeof OfflineConflictCode>;
@@ -268,11 +294,14 @@ export const OfflineRejectedCode = z
     'too_old',
     // the command's apply failed unexpectedly (A-05-13): stored, so the outbox moves on
     'server_error',
+    ...OFFLINE_BILLING_REJECTIONS,
   ])
   .meta({ id: 'OfflineRejectedCode' });
 export type OfflineRejectedCode = z.infer<typeof OfflineRejectedCode>;
 
-export const OfflineNoticeCode = z.enum(['auto_no_show_undone']).meta({ id: 'OfflineNoticeCode' });
+export const OfflineNoticeCode = z
+  .enum(['auto_no_show_undone', ...OFFLINE_BILLING_NOTICES])
+  .meta({ id: 'OfflineNoticeCode' });
 
 /** A provisional value the device minted and the server's (each absent when unchanged). */
 export const OfflineRemapNumber = z
@@ -287,6 +316,8 @@ export const OfflineRemaps = z
     ticketNumber: OfflineRemapNumber.optional(),
     fileNumber: OfflineRemapNumber.optional(),
     publicToken: OfflineRemapToken.optional(),
+    invoiceNumber: OfflineRemapFinal.optional(),
+    receiptNumber: OfflineRemapFinal.optional(),
   })
   .meta({ id: 'OfflineRemaps' });
 export type OfflineRemaps = z.infer<typeof OfflineRemaps>;
@@ -309,14 +340,22 @@ export const OfflineRejected = z
   .object({ code: OfflineRejectedCode })
   .meta({ id: 'OfflineRejected' });
 
-export const OfflineNotice = z.object({ code: OfflineNoticeCode }).meta({ id: 'OfflineNotice' });
+export const OfflineNotice = z
+  .object({ code: OfflineNoticeCode, ...OFFLINE_NOTICE_FIELDS })
+  .meta({ id: 'OfflineNotice' });
 
 /**
  * What an applied or replayed command created (A-05-16): the chart of `register_patient`, the
  * appointment and chart of `add_walk_in`; the reprint after sync and «فتح الملف» need them.
  */
 export const OfflineCreated = z
-  .object({ appointmentId: z.uuid().optional(), patientId: z.uuid().optional() })
+  .object({
+    appointmentId: z.uuid().optional(),
+    patientId: z.uuid().optional(),
+    /** A-06-08: the invoice and receipt a billing command wrote, for the reprint. */
+    invoiceId: z.uuid().optional(),
+    receiptId: z.uuid().optional(),
+  })
   .meta({ id: 'OfflineCreated' });
 export type OfflineCreated = z.infer<typeof OfflineCreated>;
 
@@ -330,7 +369,10 @@ export const OfflineCommandResult = z
     /** Probable duplicates of a chart registered offline (criterion 25; flagged for the owner). */
     duplicateOf: z.array(z.uuid()),
     rejected: OfflineRejected.nullable(),
-    /** Null for every type but `register_patient` and `add_walk_in`, and unless applied. */
+    /**
+     * What the command wrote: `register_patient`, `add_walk_in` and the billing types when applied
+     * or replayed, and a billing conflict that kept the money (A-06-08); null otherwise.
+     */
     created: OfflineCreated.nullable(),
   })
   .meta({ id: 'OfflineCommandResult' });

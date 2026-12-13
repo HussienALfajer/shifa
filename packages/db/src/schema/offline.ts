@@ -19,6 +19,14 @@
 //   (after `keepDays`, on a later upload); never updates one.
 // * patient_duplicate_flag: a chart registered offline and a probable duplicate A-03's rules found
 //   at sync (OD-179), kept for the owner's merge list (A-03). Ids only; never updated or deleted.
+// A-06-08 (offline cash):
+// * the change counter also notes invoice, receipt, exchange_rate, service, service_branch_price
+//   and cash_session rows, for their branch (every active branch for a clinic-wide rate or price)
+//   and that branch's date at the commit.
+// * billing_device_counter: a reception device's next provisional invoice and receipt numbers
+//   (read into the snapshot, moved past the highest a device used at sync) and the time of its
+//   last billing snapshot (a rate superseded before it is refused). Updated in place, never
+//   deleted.
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -26,6 +34,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
@@ -39,8 +48,22 @@ import { createdAt, updatedAt } from './columns.ts';
 import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
 
-/** What a change names: an appointment, an occurrence's card, a chart, a doctor's day. */
-export const OFFLINE_CHANGE_ENTITIES = ['appointment', 'queue', 'patient', 'doctor_day'] as const;
+/**
+ * What a change names: an appointment, an occurrence's card, a chart, a doctor's day; and A-06-08's
+ * invoice, receipt, the branch's rates (id: the branch), a service (id: the service) and a cash
+ * session, each noted for its branch and the branch's date at the commit.
+ */
+export const OFFLINE_CHANGE_ENTITIES = [
+  'appointment',
+  'queue',
+  'patient',
+  'doctor_day',
+  'invoice',
+  'receipt',
+  'rate',
+  'service',
+  'session',
+] as const;
 
 const keys = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
 const tenantId = () =>
@@ -121,6 +144,10 @@ export const OFFLINE_COMMAND_TYPES = [
   'delay',
   'clear_delay',
   'room',
+  'issue_invoice',
+  'pay',
+  'deposit',
+  'refund',
 ] as const;
 /** How a command was answered the first time (`replayed` when it met an online write first). */
 export const OFFLINE_OUTCOMES = ['applied', 'replayed', 'conflict', 'rejected'] as const;
@@ -134,6 +161,9 @@ export interface OfflineStoredResult {
     ticketNumber?: { from: number; to: number };
     fileNumber?: { from: number; to: number };
     publicToken?: { from: string; to: string };
+    /** A-06-08: a provisional invoice or receipt number and the final one (`2026-000184`). */
+    invoiceNumber?: { from: number; to: string };
+    receiptNumber?: { from: number; to: string };
   };
   conflict: {
     code: string;
@@ -141,13 +171,17 @@ export interface OfflineStoredResult {
     at: string | null;
     deviceId: string | null;
   } | null;
-  notice: { code: string } | null;
+  /** `credit` is the over-payment an `overpaid_to_credit` became (base currency, minor units). */
+  notice: { code: string; credit?: { currency: string; minor: string } } | null;
   duplicateOf: string[];
   rejected: { code: string } | null;
   /** A chart this command made (register_patient), for a later walk-in's `patientRef`. */
   patientId?: string;
   /** The appointment this command made (add_walk_in), for the reprint after sync (A-05-16). */
   appointmentId?: string;
+  /** A-06-08: the invoice and receipt a billing command wrote (a later command's reference). */
+  invoiceId?: string;
+  receiptId?: string;
 }
 
 const at = (name: string) => timestamp(name, { withTimezone: true });
@@ -213,5 +247,31 @@ export const patientDuplicateFlag = pgTable(
       foreignColumns: [patient.tenantId, patient.id],
     }),
     check('patient_duplicate_flag_pair_check', sql`${t.patientId} <> ${t.candidateId}`),
+  ],
+);
+
+export const billingDeviceCounter = pgTable(
+  'billing_device_counter',
+  {
+    tenantId: tenantId(),
+    deviceId: uuid('device_id').notNull(),
+    /** The next provisional invoice and receipt numbers this device mints. */
+    nextInvoice: integer('next_invoice').notNull().default(1),
+    nextReceipt: integer('next_receipt').notNull().default(1),
+    /** When the device last took a snapshot with billing: the oldest rate it may still use. */
+    snapshotAt: at('snapshot_at'),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ name: 'billing_device_counter_pkey', columns: [t.tenantId, t.deviceId] }),
+    foreignKey({
+      name: 'billing_device_counter_device_fk',
+      columns: [t.tenantId, t.deviceId],
+      foreignColumns: [memberDevice.tenantId, memberDevice.id],
+    }),
+    check(
+      'billing_device_counter_check',
+      sql`${t.nextInvoice} between 1 and 1000000 and ${t.nextReceipt} between 1 and 1000000`,
+    ),
   ],
 );

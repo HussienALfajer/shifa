@@ -27,7 +27,15 @@ enum OfflineConflictCode {
   @JsonValue('stale')
   stale('stale'),
   @JsonValue('no_shift_now')
-  noShiftNow('no_shift_now');
+  noShiftNow('no_shift_now'),
+  @JsonValue('refund_exceeds_paid')
+  refundExceedsPaid('refund_exceeds_paid'),
+  @JsonValue('invoice_voided_online')
+  invoiceVoidedOnline('invoice_voided_online'),
+  @JsonValue('session_past_day')
+  sessionPastDay('session_past_day'),
+  @JsonValue('session_closed')
+  sessionClosed('session_closed');
 
   const OfflineConflictCode(this.json);
 

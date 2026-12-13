@@ -168,7 +168,8 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
       n: count(),
     })
     .from(cashMovement)
-    .where(inArray(cashMovement.sessionId, [...ids]))
+    // Late rows (A-06-08, OD-208) stay outside the session's figures: the day shows them apart.
+    .where(and(inArray(cashMovement.sessionId, [...ids]), eq(cashMovement.late, false)))
     .groupBy(
       cashMovement.sessionId,
       cashMovement.currency,

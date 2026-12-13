@@ -20,6 +20,9 @@
 //   (criterion 30): the source of collections per doctor and service (A-12).
 // * receipt_print: each print of a receipt; any print after the first is a copy («نسخة»).
 // * receipt_counter: the last receipt number of a clinic's year. Updated in place.
+// A-06-08: an offline receipt keeps the device's provisional number and the device (unique per
+// device); `late` marks one the sync wrote on a session closed meanwhile (OD-208; a trigger lets
+// only the sync path write it).
 // References are the clinic's own text: never in audit data, logs or errors.
 import { sql } from 'drizzle-orm';
 import {
@@ -35,8 +38,10 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { memberDevice } from './appointments.ts';
 import { BILLING_CURRENCIES, type BillingCurrency } from './billing.ts';
 import { invoice, invoiceLine } from './billing-invoices.ts';
 import { exchangeRate } from './billing-rates.ts';
@@ -83,6 +88,10 @@ export const receipt = pgTable(
     numberYear: integer('number_year'),
     number: integer('number'),
     provisionalNumber: integer('provisional_number'),
+    /** The reception device that minted `provisional_number` offline (A-06-08). */
+    provisionalDeviceId: uuid('provisional_device_id'),
+    /** Written by the sync on a session closed meanwhile (OD-208): a difference for review. */
+    late: boolean('late').notNull().default(false),
     currency: text('currency').$type<BillingCurrency>().notNull(),
     baseCurrency: text('base_currency').$type<BillingCurrency>().notNull(),
     roundingMinor: minor('rounding_minor'),
@@ -105,6 +114,18 @@ export const receipt = pgTable(
     unique('receipt_tenant_id_command_id_key').on(t.tenantId, t.commandId),
     index('receipt_tenant_id_session_id_idx').on(t.tenantId, t.sessionId),
     index('receipt_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
+    uniqueIndex('receipt_tenant_id_provisional_key')
+      .on(t.tenantId, t.provisionalDeviceId, t.provisionalNumber)
+      .where(sql`${t.provisionalNumber} is not null`),
+    foreignKey({
+      name: 'receipt_provisional_device_fk',
+      columns: [t.tenantId, t.provisionalDeviceId],
+      foreignColumns: [memberDevice.tenantId, memberDevice.id],
+    }),
+    check(
+      'receipt_provisional_check',
+      sql`(${t.provisionalNumber} is null) = (${t.provisionalDeviceId} is null) and (not ${t.late} or (${t.offline} and ${t.sessionId} is not null))`,
+    ),
     foreignKey({
       name: 'receipt_branch_fk',
       columns: [t.tenantId, t.branchId],

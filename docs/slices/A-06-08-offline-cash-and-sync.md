@@ -73,8 +73,18 @@ Re-planned 2026-12-14 (OD-207, OD-208) against the code A-06-07 built: one slice
 
 Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's choice, OD-207). Re-estimated 2026-12-14 from A-06-07 (~6,800 planned) and A-05-09's offline loop.
 
+## Build decisions (2026-12-14)
+- Migrations: `20261213224009_a06_offline_cash` (expand, generated: `billing_device_counter`, `provisional_device_id` on invoice and receipt, `late` on receipt and `cash_movement`, the widened entity and type checks) and `20261213224045_a06_offline_cash_policies` (expand, custom: RLS and grants of `billing_device_counter`, the late-row guards on `cash_movement` and `receipt`, the billing change triggers). Rollback: a later migration drops the triggers and functions, restores the A-06-05 guard and drops the table and columns (contract step); nothing reads them before this slice.
+- Late rows: `allowLateMovement` (`app.late_movement`, reset by every wrapper) lets a non-open session take a row only when it is marked `late`; an unmarked row on a closed session and a late row on an open one are refused. Late rows stay outside the session's figures (`factsOf`) and are summed apart as `SessionDayCurrency.late`.
+- `device_required` applies to the four online writes only for a member who holds `queue.offline` in the branch (owner, receptionist, assistant) and whose session has no device; accountants and doctors are not reception devices and are exempt.
+- One command id space: a cross-check under the command's advisory lock (`billing_command` ⇄ `queue_command` and `offline_command`), not a shared registry: the smaller change.
+- The web shell keeps compiling: its words gain the four types and the new codes (`@shifa/i18n` queue), and billing commands leave the queue day unchanged; the billing screens are A-06-13's.
+
+## Test changes outside the locked set
+- `apps/api/test/billing/sessions-day.test.ts`: the day's exact objects gain `late` (zero there): the new field of `SessionDayCurrency` (OD-208).
+
 ## Stopped at
-Re-planned 2026-12-14; ready to build after A-06-07 (merged in #269).
+Checkpoint 1 committed (contracts, schema, migrations, locked tests red). Next: checkpoint 2 (snapshot block, changes, `device_required`).
 
 ## Evidence
 - `verify` (full): <summary line>

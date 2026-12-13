@@ -35,7 +35,15 @@ enum OfflineCommandType {
   @JsonValue('clear_delay')
   clearDelay('clear_delay'),
   @JsonValue('room')
-  room('room');
+  room('room'),
+  @JsonValue('issue_invoice')
+  issueInvoice('issue_invoice'),
+  @JsonValue('pay')
+  pay('pay'),
+  @JsonValue('deposit')
+  deposit('deposit'),
+  @JsonValue('refund')
+  refund('refund');
 
   const OfflineCommandType(this.json);
 

@@ -20,6 +20,11 @@ export const COMMAND_WORD = {
   delay: 'cmdDelay',
   clear_delay: 'cmdClearDelay',
   room: 'cmdRoom',
+  // A-06-08: the reception's offline billing (the web screens come with A-06-13)
+  issue_invoice: 'cmdIssueInvoice',
+  pay: 'cmdPay',
+  deposit: 'cmdDeposit',
+  refund: 'cmdRefund',
 } as const satisfies Record<Schemas['OfflineCommandType'], QueueKey>;
 
 export const CONFLICT_WORD = {
@@ -34,6 +39,10 @@ export const CONFLICT_WORD = {
   occurrence_not_live: 'conflictOccurrenceNotLive',
   stale: 'conflictStale',
   no_shift_now: 'conflictNoShiftNow',
+  refund_exceeds_paid: 'conflictRefundExceedsPaid',
+  invoice_voided_online: 'conflictInvoiceVoidedOnline',
+  session_past_day: 'conflictSessionPastDay',
+  session_closed: 'conflictSessionClosed',
 } as const satisfies Record<Schemas['OfflineConflictCode'], QueueKey>;
 
 export const REJECTED_WORD = {
@@ -44,4 +53,7 @@ export const REJECTED_WORD = {
   depends_on_failed: 'rejectedDependsOnFailed',
   too_old: 'rejectedTooOld',
   server_error: 'rejectedServerError',
+  discount_above_limit: 'rejectedDiscountAboveLimit',
+  no_session: 'rejectedNoSession',
+  rate_unknown: 'rejectedRateUnknown',
 } as const satisfies Record<Schemas['OfflineRejectedCode'], QueueKey>;

@@ -17,6 +17,9 @@
 //   each currency once, net of its change: a `sale`, or a `change` (negative) where it gave more
 //   than it took (A-06-06); `receipt_id` references the receipt (custom migration). A non-cash
 //   sale or refund (a transfer, SYP) stays outside the drawer's cash.
+// A-06-08 (OD-208): a `late` movement is one the offline sync wrote on a session that was counted
+// or closed before the device synced; a trigger lets only the sync path write it, and it never
+// changes the frozen count (the day's view shows it as a difference).
 // Notes are the clinic's own text: never in audit data, logs or errors.
 import { sql } from 'drizzle-orm';
 import {
@@ -181,6 +184,11 @@ export const cashMovement = pgTable(
     /** The receipt of a sale or refund (A-06-06 adds the foreign key with receipts). */
     receiptId: uuid('receipt_id'),
     expenseCategoryId: uuid('expense_category_id'),
+    /**
+     * Written by the offline sync on a session closed meanwhile (A-06-08, OD-208): outside the
+     * frozen count, shown in «الصناديق» as a difference for review.
+     */
+    late: boolean('late').notNull().default(false),
     note: text('note'),
     /** The user who recorded it (no foreign key). */
     createdBy: uuid('created_by').notNull(),

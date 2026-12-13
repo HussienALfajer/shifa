@@ -51,8 +51,11 @@ const plain = (): Applied => ({ remaps: {}, notice: null, duplicateOf: [] });
 export function targetOf(c: OfflineCommand): { appointmentId?: string; queueId?: string } {
   switch (c.type) {
     case 'register_patient':
-      return {};
     case 'add_walk_in':
+    case 'issue_invoice':
+    case 'pay':
+    case 'deposit':
+    case 'refund':
       return {};
     case 'next':
       return c.payload.appointmentId
@@ -170,6 +173,11 @@ export class OfflineApply {
           dayAt,
         );
         return plain();
+      case 'issue_invoice':
+      case 'pay':
+      case 'deposit':
+      case 'refund':
+        throw new ApiError(400, 'validation_failed');
     }
   }
 

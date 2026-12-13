@@ -11629,9 +11629,17 @@
   "@queueCmdDelay": {
     "description": "queue.cmdDelay"
   },
+  "queueCmdDeposit": "دفعة مقدّمة",
+  "@queueCmdDeposit": {
+    "description": "queue.cmdDeposit"
+  },
   "queueCmdEmergency": "طارئ",
   "@queueCmdEmergency": {
     "description": "queue.cmdEmergency"
+  },
+  "queueCmdIssueInvoice": "إصدار فاتورة",
+  "@queueCmdIssueInvoice": {
+    "description": "queue.cmdIssueInvoice"
   },
   "queueCmdMove": "تحريك",
   "@queueCmdMove": {
@@ -11645,9 +11653,17 @@
   "@queueCmdNoShow": {
     "description": "queue.cmdNoShow"
   },
+  "queueCmdPay": "دفعة",
+  "@queueCmdPay": {
+    "description": "queue.cmdPay"
+  },
   "queueCmdRecall": "إعادة نداء",
   "@queueCmdRecall": {
     "description": "queue.cmdRecall"
+  },
+  "queueCmdRefund": "استرداد",
+  "@queueCmdRefund": {
+    "description": "queue.cmdRefund"
   },
   "queueCmdRegisterPatient": "تسجيل ملف",
   "@queueCmdRegisterPatient": {
@@ -11677,6 +11693,10 @@
   "@queueConflictInvalidTransition": {
     "description": "queue.conflictInvalidTransition"
   },
+  "queueConflictInvoiceVoidedOnline": "أُلغيت الفاتورة قبل الرفع؛ حُفظ المبلغ رصيدًا للمريض",
+  "@queueConflictInvoiceVoidedOnline": {
+    "description": "queue.conflictInvoiceVoidedOnline"
+  },
   "queueConflictNoShiftNow": "لم تكن للطبيب فترة عمل في ذلك الوقت",
   "@queueConflictNoShiftNow": {
     "description": "queue.conflictNoShiftNow"
@@ -11704,6 +11724,18 @@
   "queueConflictRecallTooSoon": "أُعيد النداء قبل قليل",
   "@queueConflictRecallTooSoon": {
     "description": "queue.conflictRecallTooSoon"
+  },
+  "queueConflictRefundExceedsPaid": "سُجّل استرداد من قبل، فلم يُحفظ هذا الاسترداد",
+  "@queueConflictRefundExceedsPaid": {
+    "description": "queue.conflictRefundExceedsPaid"
+  },
+  "queueConflictSessionClosed": "أُغلق الصندوق قبل الرفع؛ حُفظ المبلغ حركةً متأخرة للمراجعة",
+  "@queueConflictSessionClosed": {
+    "description": "queue.conflictSessionClosed"
+  },
+  "queueConflictSessionPastDay": "حُفظ في جلسة صندوق تجاوزت يومها",
+  "@queueConflictSessionPastDay": {
+    "description": "queue.conflictSessionPastDay"
   },
   "queueConflictStale": "تغيّر الترتيب قبل الرفع، فلم يُطبَّق التحريك",
   "@queueConflictStale": {
@@ -12476,13 +12508,25 @@
       }
     }
   },
+  "queueRejectedDiscountAboveLimit": "الخصم أعلى من الحد المسموح لك",
+  "@queueRejectedDiscountAboveLimit": {
+    "description": "queue.rejectedDiscountAboveLimit"
+  },
   "queueRejectedForbidden": "لا تملك صلاحية هذا التغيير",
   "@queueRejectedForbidden": {
     "description": "queue.rejectedForbidden"
   },
+  "queueRejectedNoSession": "لا جلسة صندوق مفتوحة لك",
+  "@queueRejectedNoSession": {
+    "description": "queue.rejectedNoSession"
+  },
   "queueRejectedNotFound": "لم يُعثر على الموعد أو الملف",
   "@queueRejectedNotFound": {
     "description": "queue.rejectedNotFound"
+  },
+  "queueRejectedRateUnknown": "سعر الصرف غير معروف على الخادم",
+  "@queueRejectedRateUnknown": {
+    "description": "queue.rejectedRateUnknown"
   },
   "queueRejectedServerError": "تعذّر تطبيقه على الخادم؛ أبلغ الدعم",
   "@queueRejectedServerError": {

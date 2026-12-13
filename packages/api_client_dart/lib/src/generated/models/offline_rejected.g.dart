@@ -22,4 +22,7 @@ const _$OfflineRejectedCodeEnumMap = {
   OfflineRejectedCode.dependsOnFailed: 'depends_on_failed',
   OfflineRejectedCode.tooOld: 'too_old',
   OfflineRejectedCode.serverError: 'server_error',
+  OfflineRejectedCode.discountAboveLimit: 'discount_above_limit',
+  OfflineRejectedCode.noSession: 'no_session',
+  OfflineRejectedCode.rateUnknown: 'rate_unknown',
 };
