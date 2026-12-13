@@ -163,6 +163,11 @@ export class BillingInvoicesController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<InvoicePrint> {
-    return this.actions.print(this.#who(scope, principal), params.id, query.copy === true);
+    return this.actions.print(
+      this.#who(scope, principal),
+      params.id,
+      query.copy === true,
+      query.plan === true,
+    );
   }
 }

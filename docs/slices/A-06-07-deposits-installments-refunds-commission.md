@@ -71,7 +71,7 @@ Re-planned 2026-12-13 (OD-204 to OD-206) against the code A-06-06 built: one sli
 Estimated hand-written lines: ~6,800 (budget ~4,000; above it by the owner's choice, OD-204). Re-estimated 2026-12-13 from A-06-06 (~5,400 planned; 12,000 lines changed with generated files).
 
 ## Stopped at
-Checkpoint 3 committed (refund preview and refund with the cap net of change, give rates and cash units, to cash or credit, the drawer's shortfall with SYP offered, the state moved back, negative allocations, the void after a refund; `deposits.test.ts` and `refunds.test.ts` green); next: checkpoint 4, installments. The route matrix and OpenAPI path rows of the new routes are written ahead and fail until their routes land (checkpoints 2–5).
+Checkpoint 4 committed (installment plans: save with the sum, kept-row and past-date checks, the waterfall of payments into rows, «متأخر», the plan on the invoice and its print, the next installment on the receipt; `plans.test.ts` green); next: checkpoint 5, the patient balance and movements, credit moved on a merge, and commission rules. The route matrix and OpenAPI path rows of the checkpoint-5 routes fail until they land.
 
 ## Locked test changes
 - `packages/db/test/credit-plan-guards.test.ts` (checkpoint 1, before its first commit): `receiptOf()` returns its `id` after the overrides so the type is a string (typecheck only; no assertion changed).

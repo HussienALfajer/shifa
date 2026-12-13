@@ -11,6 +11,7 @@ import { bookedCharts } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
+import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
 import { paymentsOf } from './receipts-store.ts';
@@ -250,7 +251,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
     },
     equivalents: equivalentsWire(m, row.currency, balance),
     payments: (await paymentsOf(tx, [row.id])).get(row.id) ?? [],
-    plan: null,
+    plan: await planView(tx, row, m.today),
     voided:
       row.voidedAt === null || row.voidReasonCode === null
         ? null

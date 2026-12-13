@@ -6,7 +6,7 @@
 // any print after the first is a copy («نسخة»).
 
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { Receipt, ReceiptPrint, ReceiptWidth } from '@shifa/contracts';
+import type { NextInstallment, Receipt, ReceiptPrint, ReceiptWidth } from '@shifa/contracts';
 import { branch, receipt, receiptInvoice, receiptPrint, type Tx, tenant } from '@shifa/db';
 import { dec, toMinor } from '@shifa/money';
 import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
@@ -25,6 +25,7 @@ import {
   moneyOf,
   numberText,
 } from './invoices-store.ts';
+import { nextOf, planView } from './plans-store.ts';
 import {
   findReceipt,
   type ReceiptInvoiceRow,
@@ -136,7 +137,7 @@ export class BillingReceiptsService {
           after > 0n
             ? { amount: money(cur, after), equivalents: equivalentsWire(m, cur, after) }
             : null,
-        nextInstallment: null,
+        nextInstallment: await this.#nextInstallment(tx, row),
         toCredit: view.toCredit,
         credit: await creditAsOf(tx, row),
         ratesFooter: ratesFooter(m),
@@ -193,5 +194,20 @@ export class BillingReceiptsService {
       if (invoice) out.push({ link, invoice, earlier: earlier.get(invoice.id) ?? 0n });
     }
     return out;
+  }
+
+  /** The next installment of a planned invoice this receipt paid (one invoice only). */
+  async #nextInstallment(tx: Tx, row: ReceiptRow): Promise<NextInstallment | null> {
+    if (row.kind === 'refund') return null;
+    const links = await tx
+      .select({ invoiceId: receiptInvoice.invoiceId })
+      .from(receiptInvoice)
+      .where(eq(receiptInvoice.receiptId, row.id));
+    const only = links.length === 1 ? links[0] : undefined;
+    if (!only) return null;
+    const inv = await findInvoice(tx, only.invoiceId);
+    if (!inv) return null;
+    const m = await moneyOf(tx, inv.tenantId, inv.branchId, this.clock);
+    return nextOf(inv, await planView(tx, inv, m.today));
   }
 }
