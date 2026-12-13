@@ -34,8 +34,8 @@ export class OfflineRejection extends Error {
 /** The offline part of a payment plan. */
 export interface OfflinePlan {
   sessionId: string;
-  /** What the device saw due, in the oldest invoice's currency. */
-  dueSeen: bigint;
+  /** What the device saw due, in the oldest invoice's currency (a payment's; none for a deposit). */
+  dueSeen?: bigint | undefined;
   /** The branch's money with the rates the device saw (checked) in place of today's. */
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }

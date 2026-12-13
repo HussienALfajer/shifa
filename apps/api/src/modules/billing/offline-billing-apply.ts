@@ -37,6 +37,7 @@ import {
 } from './invoices-writes.ts';
 import { seenRates, snapshotAtOf } from './offline-rates.ts';
 import { branchPricesOf, findService } from './services-store.ts';
+import { type SessionRow, sessionPastDay } from './sessions-store.ts';
 import { activeBranches, billingValues, lockSetup } from './settings-store.ts';
 
 type IssuePayload = Extract<OfflineCommand, { type: 'issue_invoice' }>['payload'] & {
@@ -73,6 +74,34 @@ export interface OfflineBillingResult {
 }
 
 export const iso = (at: Date | null) => (at ? at.toISOString() : null);
+
+/**
+ * The conflict of a session the device wrote into: closed (or counted) before the device synced
+ * (OD-208: late rows), or open past its day (criterion 49); null on today's open session.
+ */
+export function sessionConflict(
+  session: SessionRow,
+  zone: string,
+  clock: Clock,
+): OfflineBillingResult['kept'] {
+  if (session.state !== 'open') {
+    return {
+      code: 'session_closed',
+      byUserId: session.countedBy,
+      at: iso(session.closedAt ?? session.countedAt),
+      deviceId: null,
+    };
+  }
+  if (sessionPastDay(session, zone, clock)) {
+    return {
+      code: 'session_past_day',
+      byUserId: session.openedBy,
+      at: iso(session.openedAt),
+      deviceId: null,
+    };
+  }
+  return null;
+}
 
 /** The device's next provisional number moved past `used`. */
 export async function advanceCounter(

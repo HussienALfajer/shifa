@@ -1,4 +1,4 @@
-// An offline `pay` at sync (spec A-06 criteria 28, 48, 49; OD-208; slice A-06-08), split from
+// An offline `pay` or `deposit` at sync (spec A-06 criteria 28, 48, 49; OD-208; slice A-06-08), split from
 // offline-billing-apply.ts: `paymentPlan` with the session the device held and the rates it saw,
 // worked out against what it saw due (payments-offline.ts); then `writePayment` with the
 // provisional number, `late` on a session not open any more. Kept conflicts, first met first:
@@ -13,20 +13,28 @@ import {
   iso,
   type OfflineBillingContext,
   type OfflineBillingResult,
+  sessionConflict,
 } from './offline-billing-apply.ts';
 import { seenRates, snapshotAtOf } from './offline-rates.ts';
 import { paymentPlan } from './payments-plan.ts';
 import { writePayment } from './payments-writes.ts';
 import { findReceipt, receiptNumber } from './receipts-store.ts';
-import { sessionPastDay } from './sessions-store.ts';
 
-type PayPayload = Omit<Extract<OfflineCommand, { type: 'pay' }>['payload'], 'invoiceRefs'> & {
-  invoiceIds: string[];
-};
+type Pay = Extract<OfflineCommand, { type: 'pay' }>['payload'];
+type Deposit = Extract<OfflineCommand, { type: 'deposit' }>['payload'];
 
-export async function offlinePay(
+/** A payment's or a deposit's payload, references resolved. */
+export type ReceivePayload =
+  | ({ kind: 'payment'; invoiceIds: string[] } & Omit<Pay, 'invoiceRefs'>)
+  | ({ kind: 'deposit'; invoiceIds: string[]; patientId?: string | undefined } & Omit<
+      Deposit,
+      'invoiceRefs' | 'patientRef'
+    >);
+
+/** A `pay` or a `deposit` taken offline. */
+export async function offlineReceive(
   ctx: OfflineBillingContext,
-  p: PayPayload,
+  p: ReceivePayload,
 ): Promise<OfflineBillingResult> {
   const { tx, who, clock } = ctx;
   // Set by the rates check inside the plan.
@@ -34,19 +42,19 @@ export async function offlinePay(
   const plan = await paymentPlan(
     { tx, who, clock },
     {
-      kind: 'payment',
+      kind: p.kind,
       invoiceIds: p.invoiceIds,
-      useCredit: p.useCredit,
       tenders: p.tenders,
-      changeCurrencies: p.changeCurrencies,
-      residue: p.residue,
+      ...(p.kind === 'payment'
+        ? { useCredit: p.useCredit, changeCurrencies: p.changeCurrencies, residue: p.residue }
+        : { patientId: p.patientId, changeCurrencies: [] }),
     },
     {
       lock: true,
       pay: true,
       offline: {
         sessionId: p.sessionId,
-        dueSeen: BigInt(p.dueSeen),
+        ...(p.kind === 'payment' ? { dueSeen: BigInt(p.dueSeen) } : {}),
         money: async (m, branchId) => {
           const seen = await seenRates(
             tx,
@@ -83,34 +91,18 @@ export async function offlinePay(
         at: iso(voided.voidedAt),
         deviceId: null,
       }
-    : late
-      ? {
-          code: 'session_closed',
-          byUserId: session.countedBy,
-          at: iso(session.closedAt ?? session.countedAt),
-          deviceId: null,
-        }
-      : sessionPastDay(session, plan.money.zone, clock)
-        ? {
-            code: 'session_past_day',
-            byUserId: session.openedBy,
-            at: iso(session.openedAt),
-            deviceId: null,
-          }
-        : null;
+    : sessionConflict(session, plan.money.zone, clock);
   const since = (await snapshotAtOf(tx, ctx.deviceId)) ?? clock.now();
-  const replanned = await tx
-    .select({ id: installmentPlan.id })
-    .from(installmentPlan)
-    .where(
-      and(
-        inArray(
-          installmentPlan.invoiceId,
-          plan.rows.map((r) => r.id),
-        ),
-        gte(installmentPlan.updatedAt, since),
-      ),
-    );
+  const ids = plan.rows.map((r) => r.id);
+  const replanned =
+    ids.length === 0
+      ? []
+      : await tx
+          .select({ id: installmentPlan.id })
+          .from(installmentPlan)
+          .where(
+            and(inArray(installmentPlan.invoiceId, ids), gte(installmentPlan.updatedAt, since)),
+          );
   const credit = plan.result.toCredit;
   const notice: OfflineBillingResult['notice'] =
     plan.excess > 0n && credit

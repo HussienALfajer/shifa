@@ -6,8 +6,10 @@
 // the invoice moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids
 // and codes only) and the kept command id.
 import {
+  allowLateMovement,
   auditEvent,
   cashMovement,
+  markRefund,
   paymentAllocation,
   receipt,
   receiptInvoice,
@@ -32,6 +34,8 @@ export interface RefundInput {
   requestId: string;
   reasonCode: 'not_provided' | 'wrong_charge' | 'patient_request' | 'other';
   note: string | null;
+  /** Taken offline (A-06-08): as a payment's (`WriteInput.offline`). */
+  offline?: { provisionalNumber: number; deviceId: string; late: boolean } | undefined;
 }
 
 /** Negative allocations of `amount`, from the invoice's last lines first. */
@@ -77,6 +81,8 @@ export async function writeRefund(
   clock: Clock,
 ): Promise<string> {
   const at = clock.now();
+  const late = input.offline?.late === true;
+  if (late) await tx.execute(allowLateMovement);
   const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
   const number = await nextReceiptNumber(tx, scope.tenantId, year);
   const toCash = plan.to === 'cash';
@@ -103,6 +109,14 @@ export async function writeRefund(
       note: input.note,
       refundsReceiptId: plan.fromReceiptId,
       commandId: input.commandId,
+      ...(input.offline
+        ? {
+            offline: true,
+            provisionalNumber: input.offline.provisionalNumber,
+            provisionalDeviceId: input.offline.deviceId,
+            late,
+          }
+        : {}),
       createdBy: scope.userId,
       createdAt: at,
     })
@@ -136,6 +150,7 @@ export async function writeRefund(
         amountMinor: -l.amount,
         nonCash: false,
         receiptId,
+        late,
         createdBy: scope.userId,
         createdAt: at,
       });
@@ -150,6 +165,8 @@ export async function writeRefund(
       position: 0,
       appliedMinor: plan.paidDrop,
     });
+    // The invoice guard takes the fall in what it has paid from this refund (savepoints too).
+    await tx.execute(markRefund(receiptId));
     if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan.paidDrop);
     const paid = row.paidMinor - plan.paidDrop;
     let state = row.state;
@@ -184,6 +201,6 @@ export async function writeRefund(
     kind: 'refund',
     targetId: receiptId,
   });
-  if (plan.session) await saveSession(tx, plan.session, at, {});
+  if (plan.session && !late) await saveSession(tx, plan.session, at, {});
   return receiptId;
 }

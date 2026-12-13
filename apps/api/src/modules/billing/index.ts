@@ -4,7 +4,8 @@ export {
   type OfflineBillingResult,
   offlineIssue,
 } from './offline-billing-apply.ts';
-export { offlinePay } from './offline-billing-pay.ts';
+export { offlineReceive } from './offline-billing-pay.ts';
+export { offlineRefund } from './offline-billing-refund.ts';
 export {
   type BillingChangeRow,
   isBillingChange,

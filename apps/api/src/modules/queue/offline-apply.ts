@@ -9,7 +9,7 @@
 //   the server's state without the card's version (a move `after` a patient gone: `stale`).
 // * `delay`, `clear_delay` and `room`: last write wins, the history keeps both.
 // * `register_patient` and `add_walk_in` (part 2): the chart and the walk-in.
-// * `issue_invoice` and `pay` (A-06-08): the billing module's offline cores, each reference to an
+// * `issue_invoice`, `pay`, `deposit` and `refund` (A-06-08): the billing module's offline cores, each reference to an
 //   earlier command of the same member resolved through its stored result (`depends_on_failed`
 //   when it did not write what is named); a conflict the core met while writing the money is kept
 //   (`kept`) and stored as the command's conflict, with what it wrote.
@@ -23,7 +23,12 @@ import {
 import type { OfflineStoredResult, Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
 import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
-import { type OfflineBillingResult, offlineIssue, offlinePay } from '../billing/index.ts';
+import {
+  type OfflineBillingResult,
+  offlineIssue,
+  offlineReceive,
+  offlineRefund,
+} from '../billing/index.ts';
 import { TicketLinks } from '../identity/index.ts';
 import { assertManage, type Who } from './access.ts';
 import { QueueCallsService } from './calls.service.ts';
@@ -197,11 +202,33 @@ export class OfflineApply {
         for (const ref of invoiceRefs) {
           invoiceIds.push(await resolvedRef(ctx, ref, 'issue_invoice', 'invoiceId'));
         }
-        return billingApplied(await offlinePay(billingCtx(ctx, c), { ...rest, invoiceIds }));
+        const pay = { kind: 'payment' as const, ...rest, invoiceIds };
+        return billingApplied(await offlineReceive(billingCtx(ctx, c), pay));
       }
-      case 'deposit':
-      case 'refund':
-        throw new ApiError(400, 'validation_failed');
+      case 'deposit': {
+        const { invoiceRefs, patientRef, ...rest } = c.payload;
+        const invoiceIds: string[] = [];
+        for (const ref of invoiceRefs) {
+          invoiceIds.push(await resolvedRef(ctx, ref, 'issue_invoice', 'invoiceId'));
+        }
+        const patientId =
+          patientRef === undefined
+            ? undefined
+            : await resolvedRef(ctx, patientRef, 'register_patient', 'patientId');
+        const deposit = { kind: 'deposit' as const, ...rest, invoiceIds, patientId };
+        return billingApplied(await offlineReceive(billingCtx(ctx, c), deposit));
+      }
+      case 'refund': {
+        const { receiptRef, invoiceRef, ...rest } = c.payload;
+        const receiptId = receiptRef === undefined ? undefined : await receiptOf(ctx, receiptRef);
+        const invoiceId =
+          invoiceRef === undefined
+            ? undefined
+            : await resolvedRef(ctx, invoiceRef, 'issue_invoice', 'invoiceId');
+        return billingApplied(
+          await offlineRefund(billingCtx(ctx, c), { ...rest, receiptId, invoiceId }),
+        );
+      }
     }
   }
 
@@ -323,6 +350,12 @@ async function resolvedRef(
     throw new DependsOnFailed();
   }
   return id;
+}
+
+/** A receipt id, or the receipt an earlier `pay` or `deposit` of the member wrote. */
+async function receiptOf(ctx: ApplyContext, ref: string): Promise<string> {
+  const stored = await storedResult(ctx.tx, ref);
+  return resolvedRef(ctx, ref, stored?.type === 'deposit' ? 'deposit' : 'pay', 'receiptId');
 }
 
 /** Device time bounded: later than the server's is the server's; older than 36 h is too old. */

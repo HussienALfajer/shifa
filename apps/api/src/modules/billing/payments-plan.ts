@@ -303,7 +303,7 @@ export async function paymentPlan(
         : plans.reduce((sum, p) => sum + balanceIn(p, cur, table), 0n);
   const toCreditOnly = first === null;
   // Offline, worked out against what the device saw due; the excess over `due` is credit.
-  const worked = offline && !toCreditOnly && !draft ? offline.dueSeen : due;
+  const worked = offline?.dueSeen !== undefined && !toCreditOnly && !draft ? offline.dueSeen : due;
   const computed =
     toCreditOnly || draft
       ? compute(due, [], 'credit')

@@ -83,27 +83,5 @@ Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's cho
 - The billing cores run inside the queue's loop as plain functions of the billing module (`offlineIssue`, `offlinePay`), references resolved in the queue through the member's own stored results; a conflict met while the money is written (`invoice_voided_online`, `session_closed`, `session_past_day`) comes back as `kept` and is stored as the command's conflict with what it wrote (`created` answered under a conflict too). The offline-only rejections (`no_session`, `rate_unknown`) are an `OfflineRejection`, never an HTTP code; another billing 409 is `validation_failed`.
 - `issue_invoice` inserts the draft without its appointment and sets it at issue, so a draft of the same appointment opened online never blocks the sync (one open draft per appointment). A unit price stands when it is the service's price now or the `from` of a price change since the device's last snapshot; `allocated_oldest` marks a plan created or changed since that snapshot.
 - `pay` reuses `paymentPlan` with an offline part (payments-offline.ts): the held session in any state, the seen rates, the change worked out against `dueSeen`, and what it applied above what is due now moved to credit (`excess`); `writePayment` marks the receipt offline with its provisional number and writes `late` rows without touching a session that is not open.
-
-## Locked test changes
-- `billing-snapshot.test.ts` (`device_required`): the test world's owner has a registered device (A-05's `dayWorld`), so the refusal is asked of a receptionist with none (`bareMember`); the assertions are unchanged.
-- `billing-snapshot.test.ts`: the online payments' tenders are `{ currency, amount }` (`PaymentRequest`), not `Money` (`minor`); the test sent the wrong shape and got 400.
-- `billing-conflicts.test.ts` (`invoice_voided_online`): a voided invoice's state is `voided` (A-06-04b's state name), not `void`.
-- `billing-conflicts.test.ts` (`session_closed`): the other desk's drawer also holds the first test's 150,000 SYP sale, so counting the float alone was over the threshold (`awaiting_approval`, not `closed`); it now counts 650,000 SYP. The assertions are unchanged.
-- `billing-conflicts.test.ts` (`session_past_day`): the visit was booked at 13:00, outside the doctor's slots (09:00–13:00, `outside_hours`); it is booked at 10:00.
-- `offline-billing-scenarios.test.ts`: the visits were booked after the clock moved to 09:00, so the 09:00 start was in the past (400 `past`); they are booked before the clock moves to 11:00 (the commands keep the clock's time as their device time).
-
-## Test changes outside the locked set
-- `apps/api/test/billing/sessions-day.test.ts`: the day's exact objects gain `late` (zero there): the new field of `SessionDayCurrency` (OD-208).
-
-## Stopped at
-Checkpoint 3 committed (`issue_invoice` and `pay` applied at sync, with the kept conflicts `invoice_voided_online`, `session_closed`, `session_past_day`). Next: checkpoint 4 (`deposit`, `refund` with `refund_exceeds_paid`).
-
-## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
-
-## Notes for the next session
-- Reuse A-05-09's `OfflineApply`, `failureOf`, stored results and device lock; A-06-04b's invoice cores, A-06-06's `paymentPlan()` and A-06-07's `refundPlan`, `lockCredit` and credit ledger.
-- `apps/api/src/modules/queue/offline.service.ts` is at 316 lines: put the billing block in the billing module and call it.
+- `deposit` goes through the same offline receive (`offlineReceive`, kind `deposit`); `refund` reuses `refundPlan` with the held session and the seen give rates, and `writeRefund` marks it offline as a payment is; the cap is read at sync, so a refund already made online is the conflict `refund_exceeds_paid` with nothing saved.
+- Migration `20261213235235_a06_offline_refund_guard` (expand, custom): `invoice_guard()` took a fall in what an invoice has paid only from a refund row whose `xmin` is the top-level transaction, which a savepoint's rows never are. The refund write now names its receipt in `app.refund_receipt` (`markRefund`, transaction-local, cleared by every wrapper's `contextSetup()`), and the guard also takes that refund. Rollback: restore A-06-07's `invoice_guard()`.
