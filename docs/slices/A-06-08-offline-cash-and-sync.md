@@ -80,11 +80,16 @@ Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's cho
 - One command id space: a cross-check under the command's advisory lock (`billing_command` ⇄ `queue_command` and `offline_command`), not a shared registry: the smaller change.
 - The web shell keeps compiling: its words gain the four types and the new codes (`@shifa/i18n` queue), and billing commands leave the queue day unchanged; the billing screens are A-06-13's.
 
+## Locked test changes
+- `billing-snapshot.test.ts` (`device_required`): the test world's owner has a registered device (A-05's `dayWorld`), so the refusal is asked of a receptionist with none (`bareMember`); the assertions are unchanged.
+- `billing-snapshot.test.ts`: the online payments' tenders are `{ currency, amount }` (`PaymentRequest`), not `Money` (`minor`); the test sent the wrong shape and got 400.
+- `billing-conflicts.test.ts` (`invoice_voided_online`): a voided invoice's state is `voided` (A-06-04b's state name), not `void`.
+
 ## Test changes outside the locked set
 - `apps/api/test/billing/sessions-day.test.ts`: the day's exact objects gain `late` (zero there): the new field of `SessionDayCurrency` (OD-208).
 
 ## Stopped at
-Checkpoint 1 committed (contracts, schema, migrations, locked tests red). Next: checkpoint 2 (snapshot block, changes, `device_required`).
+Checkpoint 2 committed (the snapshot's billing block, billing changes, `device_required`, one command id space). Next: checkpoint 3 (`issue_invoice` and `pay` through the queue's `OfflineApply`).
 
 ## Evidence
 - `verify` (full): <summary line>

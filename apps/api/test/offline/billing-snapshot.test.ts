@@ -11,6 +11,7 @@ import { OfflineChanges } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commandOf, openOf, visitOf, voided, voidOf } from '../billing/invoices-support.ts';
 import { issued, issuedFor, money, paid, payOf } from '../billing/payments-support.ts';
+import { bareMember, type Member } from '../queue/support.ts';
 import { post } from '../scheduling/support.ts';
 import {
   type CashWorld,
@@ -24,9 +25,12 @@ import { cmd, uploadOf } from './commands-support.ts';
 import { changesOf, snapshot } from './support.ts';
 
 let w: CashWorld;
+/** A receptionist whose session has no registered device (OD-180). */
+let bare: Member;
 
 beforeAll(async () => {
   w = await cashWorld(2026_12_141);
+  bare = await bareMember(w.day, 'receptionist');
 });
 
 afterAll(async () => {
@@ -78,7 +82,9 @@ describe('the snapshot’s billing block', () => {
       credit: money('USD', '0'),
     });
     // Paid in full: no longer open.
-    paid(await payOf(w, { invoiceIds: [invoice.id], tenders: [money('USD', '5000')] }));
+    paid(
+      await payOf(w, { invoiceIds: [invoice.id], tenders: [{ currency: 'USD', amount: '5000' }] }),
+    );
     const after = await snapshot(w.day, w.desk.cookie);
     expect(after.billing?.openInvoices.map((i) => i.id)).not.toContain(invoice.id);
   });
@@ -110,7 +116,7 @@ describe('billing changes', () => {
     const since = (await snapshot(w.day, w.desk.cookie)).cursor;
     const { invoice } = await issued(w, '09:40', [{ serviceId: w.services.implant, quantity: 1 }]);
     const done = paid(
-      await payOf(w, { invoiceIds: [invoice.id], tenders: [money('USD', '2000')] }),
+      await payOf(w, { invoiceIds: [invoice.id], tenders: [{ currency: 'USD', amount: '2000' }] }),
     );
     const list = (await changes(since)).changes;
     const inv = list.findIndex((c) => c.entity === 'invoice' && c.id === invoice.id);
@@ -166,7 +172,11 @@ describe('online only and the device', () => {
 
   it('answers 403 device_required to a reception session with no device', async () => {
     const { patientId } = await visitOf(w, '10:20');
-    const draft = await openOf(w, { patientId, doctorMemberId: w.doctor.membershipId }, w.owner);
+    const draft = await openOf(
+      w,
+      { patientId, doctorMemberId: w.doctor.membershipId },
+      bare.cookie,
+    );
     expect(draft.statusCode).toBe(403);
     expect(draft.json<{ error: { code: string } }>().error.code).toBe('device_required');
     const pay = await post(
@@ -176,11 +186,11 @@ describe('online only and the device', () => {
         ...commandOf(w),
         kind: 'payment',
         invoiceIds: [randomUUID()],
-        tenders: [money('USD', '100')],
+        tenders: [{ currency: 'USD', amount: '100' }],
         changeCurrencies: [],
         ratesSeen: [],
       },
-      w.owner,
+      bare.cookie,
     );
     expect(pay.statusCode).toBe(403);
     // A reception session with a device goes through.

@@ -7,6 +7,7 @@
 // Locks: the appointment row first (the caller), then the occurrence row, then the occurrence's
 // counter (ticket numbers), so concurrent moves in one occurrence queue in order.
 import {
+  billingCommand,
   memberDevice,
   queueCommand,
   queueEntry,
@@ -286,6 +287,15 @@ export async function claimCommand(
   targetId: string,
 ): Promise<Claim> {
   if (actor.userId === null) throw new Error('a command needs a member');
+  // One command id space (A-06-08): an id a billing write kept is taken, under the same lock.
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${actor.tenantId}), hashtext(${commandId}))`,
+  );
+  const [billing] = await tx
+    .select({ id: billingCommand.id })
+    .from(billingCommand)
+    .where(eq(billingCommand.id, commandId));
+  if (billing) return 'taken';
   const [kept] = await tx
     .insert(queueCommand)
     .values({

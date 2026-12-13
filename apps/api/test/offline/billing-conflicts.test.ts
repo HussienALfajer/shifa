@@ -162,7 +162,7 @@ describe('an invoice voided online', () => {
     const rec = await receiptRow(r.created?.receiptId ?? '');
     expect(rec.sessionId).toBe(w.session.id);
     expect(await creditSum(patientId)).toBeGreaterThan(0n);
-    expect((await invoiceRow(invoice.id)).state).toBe('void');
+    expect((await invoiceRow(invoice.id)).state).toBe('voided');
   });
 });
 

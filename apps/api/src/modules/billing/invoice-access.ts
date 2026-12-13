@@ -9,6 +9,7 @@ import type { PermissionCheck, Principal, RequestScope } from '../../access/inde
 import { ApiError } from '../../platform/errors.ts';
 import { chartsTreatedBy } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
+import { deviceLabelOf } from './sessions-writes.ts';
 
 export interface Who {
   scope: RequestScope;
@@ -75,6 +76,19 @@ export async function writeReach(
   const reach = await readReach(tx, who, invoice);
   if (!reach.charges) throw new ApiError(403, 'forbidden');
   return reach;
+}
+
+/**
+ * OD-180 (A-06-08): a reception member (a role granting `queue.offline` in the clinic) takes
+ * money and issues invoices from a registered reception device, so a write can be repeated by
+ * the device's outbox; 403 `device_required` from a session with none. Accountants and doctors
+ * are not reception devices; a support session writes nothing.
+ */
+export async function assertBillingDevice(tx: Tx, who: Who): Promise<void> {
+  if (who.principal.support) return;
+  if (who.permissions.rolesGrantingInClinic(who.principal, 'queue.offline').length === 0) return;
+  if ((await deviceLabelOf(tx, who.principal.sessionId)) !== null) return;
+  throw new ApiError(403, 'device_required');
 }
 
 /** The reach to open an invoice in `branchId` (403 `branch_not_held` held elsewhere). */

@@ -9,6 +9,8 @@ import {
   invoice,
   invoiceCounter,
   invoiceLine,
+  offlineCommand,
+  queueCommand,
   type Tx,
 } from '@shifa/db';
 import type { Currency } from '@shifa/money';
@@ -37,8 +39,28 @@ export function invalid(path: string, reason: ValidationIssueReason): RequestVal
 export type CommandKind = 'invoice_open' | 'invoice_issue' | 'payment' | 'deposit' | 'refund';
 
 /**
+ * One command id space (A-06-08, backlog A-06-04b): 409 `command_id_taken` when a queue write or
+ * an uploaded offline command holds the id. Under the command's lock, which the queue's claim
+ * takes too, so the two cannot both keep one id.
+ */
+export async function assertBillingId(tx: Tx, scope: RequestScope, commandId: string) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${scope.tenantId}), hashtext(${commandId}))`,
+  );
+  const [queue] = await tx
+    .select({ id: queueCommand.id })
+    .from(queueCommand)
+    .where(eq(queueCommand.id, commandId));
+  const [offline] = await tx
+    .select({ id: offlineCommand.id })
+    .from(offlineCommand)
+    .where(eq(offlineCommand.id, commandId));
+  if (queue || offline) throw new ApiError(409, 'command_id_taken');
+}
+
+/**
  * The invoice a kept command id acted on: null when the id is new; 409 `command_id_taken` when
- * another member or another kind of write holds it.
+ * another member or another kind of write holds it, or the queue or an offline upload does.
  */
 export async function replayOf(
   tx: Tx,
@@ -47,6 +69,7 @@ export async function replayOf(
   kind: CommandKind,
   targetId?: string,
 ): Promise<string | null> {
+  await assertBillingId(tx, scope, commandId);
   const [held] = await tx.select().from(billingCommand).where(eq(billingCommand.id, commandId));
   if (!held) return null;
   const same =

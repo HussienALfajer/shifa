@@ -28,6 +28,7 @@ import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.
 import { todayIn } from '../scheduling/index.ts';
 import { settleDeposits } from './deposit-issue.ts';
 import {
+  assertBillingDevice,
   assertChart,
   openReach,
   type Reach,
@@ -81,6 +82,7 @@ export class BillingInvoicesService {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
       const reach = await openReach(tx, who, body.branchId);
+      await assertBillingDevice(tx, who);
       if (!(await activeBranches(tx)).some((b) => b.id === body.branchId)) {
         throw new NotFoundException();
       }
@@ -284,6 +286,7 @@ export class BillingInvoicesService {
     return this.tenants.run(scope, async (tx) => {
       const found = await this.#found(tx, id);
       await writeReach(tx, who, found);
+      await assertBillingDevice(tx, who);
       if (await replayOf(tx, scope, body.commandId, 'invoice_issue', id)) {
         return this.#view(tx, found);
       }

@@ -12,7 +12,9 @@
 //   appointment, its occurrence, its room or its chart's no-show count changed), an appointment,
 //   a chart of today's (an appointment moving out of today also deletes its chart when no other
 //   appointment of today holds it). An entity gone from today, or out of the member's reach, is
-//   `delete`. Each entity once, in the order its first change was committed.
+//   `delete`. Each entity once, in the order its first change was committed. Billing entities
+//   (A-06-08) follow, built by the billing module for a member holding `billing.charge`; the
+//   snapshot's `billing` block too.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   OfflineChange,
@@ -28,6 +30,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, ruleAt } from '../appointments/index.ts';
+import { isBillingChange, offlineBilling, offlineBillingChanges } from '../billing/index.ts';
 import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
@@ -149,7 +152,16 @@ export class OfflineService {
           ),
         },
         counters: built.counters,
-        billing: null,
+        billing: await offlineBilling(
+          tx,
+          who,
+          {
+            branchId,
+            patientIds: built.patients.map((p) => p.id),
+            deviceId: device?.id ?? null,
+          },
+          this.clock,
+        ),
       };
     });
   }
@@ -184,7 +196,17 @@ export class OfflineService {
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       await attachInvoices(tx, who, branchId, built.entries);
-      const changes = await changeSet(tx, read.rows, built, reach);
+      const queueRows = read.rows.filter((r) => !isBillingChange(r));
+      const changes: OfflineChange[] = [
+        ...(await changeSet(tx, queueRows, built, reach)),
+        ...(await offlineBillingChanges(
+          tx,
+          who,
+          read.rows.filter(isBillingChange),
+          { branchId, patientIds: new Set(built.patients.map((p) => p.id)) },
+          this.clock,
+        )),
+      ];
       // Charts sent to a device are audited as the snapshot is (counts only, never a name).
       const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
       if (charts > 0) {

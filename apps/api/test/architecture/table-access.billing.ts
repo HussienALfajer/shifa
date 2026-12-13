@@ -35,6 +35,8 @@ export const BILLING_OWNED: readonly string[] = [
   'installmentPlan',
   'installment',
   'commissionRule',
+  // A-06-08: a reception device's provisional numbers and last billing snapshot
+  'billingDeviceCounter',
   'auditEvent',
 ];
 
@@ -49,5 +51,9 @@ export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
   roleAssignment:
     'read: the commission rules list the members holding a doctor role and their branches (A-06-07 criterion 29)',
   memberDevice:
-    'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05)',
+    'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05); a reception member takes money from a registered device only (`device_required`, OD-180, A-06-08)',
+  queueCommand:
+    'read: one command id space, so a billing write refuses an id a queue write kept (A-06-08, backlog A-06-04b)',
+  offlineCommand:
+    'read: one command id space, so a billing write refuses an id an offline upload kept (A-06-08)',
 };
