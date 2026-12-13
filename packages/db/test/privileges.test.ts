@@ -130,6 +130,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     payment_allocation: ['SELECT', 'INSERT'],
     receipt_print: ['SELECT', 'INSERT'],
     receipt_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-06-07: the credit ledger and commission rules append-only; plans and their rows updated by
+    // column only (below), never deleted
+    patient_credit_entry: ['SELECT', 'INSERT'],
+    installment_plan: ['SELECT', 'INSERT'],
+    installment: ['SELECT', 'INSERT'],
+    commission_rule: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -181,6 +187,15 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: reado
     ['display_name', 'status', 'last_active_at', 'updated_at', 'phone_e164', 'last_sign_in_on'],
   ],
   ['shifa_app', 'setup_link', 'UPDATE', ['replaced_at']],
+  // A-06-07: an installment is retired once (a trigger refuses anything else); a plan's version
+  // and down payment change in place
+  ['shifa_app', 'installment', 'UPDATE', ['retired_at']],
+  [
+    'shifa_app',
+    'installment_plan',
+    'UPDATE',
+    ['version', 'down_payment_minor', 'updated_by', 'updated_at'],
+  ],
   // A-02-06: the idle column and its grant are gone; the clinic writes nothing on its tenant row
   ['shifa_app', 'tenant', 'UPDATE', []],
   // A-02-04: a clinic changes its own unlocked value, never the lock (owner-approved column grant)

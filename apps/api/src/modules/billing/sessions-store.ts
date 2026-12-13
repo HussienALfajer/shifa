@@ -192,6 +192,7 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
     .where(inArray(receipt.sessionId, [...ids]))
     .groupBy(receipt.sessionId);
   for (const r of receipts) {
+    if (r.sessionId === null) continue;
     const facts = out.get(r.sessionId);
     if (!facts) continue;
     facts.receiptCount = r.n;

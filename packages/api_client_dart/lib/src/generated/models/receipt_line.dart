@@ -18,6 +18,7 @@ class ReceiptLine {
   const ReceiptLine({
     required this.amount,
     required this.baseEquivalent,
+    required this.credit,
     required this.currency,
     required this.direction,
     required this.how,
@@ -35,6 +36,7 @@ class ReceiptLine {
 
   final Money amount;
   final Money baseEquivalent;
+  final bool credit;
   final BillingCurrency currency;
   final ReceiptLineDirection direction;
   @JsonKey(includeIfNull: true)

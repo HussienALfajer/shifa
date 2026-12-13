@@ -8,7 +8,10 @@ import { type Currency, dec } from '@shifa/money';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { todayIn } from '../scheduling/index.ts';
+import { creditBalance } from './credit-store.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
+import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
 import { paymentsOf } from './receipts-store.ts';
@@ -31,6 +34,8 @@ export interface BranchMoney {
   enabled: Currency[];
   rates: Rates;
   zone: string;
+  /** The branch's day now, `YYYY-MM-DD`. */
+  today: string;
   sypDisplay: boolean;
 }
 
@@ -67,7 +72,14 @@ export async function moneyOf(
       };
     }
   }
-  return { base: values.base, enabled, rates, zone, sypDisplay: values.sypDisplay };
+  return {
+    base: values.base,
+    enabled,
+    rates,
+    zone,
+    today: todayIn(zone, clock),
+    sypDisplay: values.sypDisplay,
+  };
 }
 
 export async function findInvoice(tx: Tx, id: string): Promise<InvoiceRow | null> {
@@ -239,7 +251,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
     },
     equivalents: equivalentsWire(m, row.currency, balance),
     payments: (await paymentsOf(tx, [row.id])).get(row.id) ?? [],
-    plan: null,
+    plan: await planView(tx, row, m.today),
     voided:
       row.voidedAt === null || row.voidReasonCode === null
         ? null
@@ -252,7 +264,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
           },
     replacesId: row.replacesId,
     openBalanceElsewhere: await openElsewhere(tx, row),
-    patientCredit: null,
+    patientCredit: money(m.base, await creditBalance(tx, [row.patientId])),
     version: row.version,
     issuedAt: row.issuedAt?.toISOString() ?? null,
     issuedByName: row.issuedBy ? (users.get(row.issuedBy) ?? null) : null,

@@ -65,7 +65,13 @@ export const VOID_REASON_CODES = [
 export const LINE_SOURCES = ['appointment_type', 'price_list', 'frequent'] as const;
 export const PRICE_SOURCES = ['branch', 'clinic'] as const;
 export const CURRENCY_LOCKS = ['payment', 'deposit'] as const;
-export const BILLING_COMMAND_KINDS = ['invoice_open', 'invoice_issue', 'payment'] as const;
+export const BILLING_COMMAND_KINDS = [
+  'invoice_open',
+  'invoice_issue',
+  'payment',
+  'deposit',
+  'refund',
+] as const;
 
 const tenantId = () =>
   uuid('tenant_id')

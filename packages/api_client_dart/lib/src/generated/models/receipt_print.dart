@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'invoice_patient.dart';
 import 'money.dart';
+import 'next_installment.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
 import 'receipt_print_item.dart';
@@ -14,6 +15,7 @@ import 'receipt_print_offline.dart';
 import 'receipt_remaining.dart';
 import 'receipt_title.dart';
 import 'receipt_width.dart';
+import 'refund_reason_code.dart';
 
 part 'receipt_print.g.dart';
 
@@ -63,7 +65,7 @@ class ReceiptPrint {
   final List<String> invoiceNumbers;
   final List<ReceiptPrintItem> items;
   @JsonKey(includeIfNull: true)
-  final Money? nextInstallment;
+  final NextInstallment? nextInstallment;
   @JsonKey(includeIfNull: true)
   final String? number;
   @JsonKey(includeIfNull: true)
@@ -73,7 +75,7 @@ class ReceiptPrint {
   final int? provisionalNumber;
   final List<RatesFooterItem> ratesFooter;
   @JsonKey(includeIfNull: true)
-  final String? reasonCode;
+  final RefundReasonCode? reasonCode;
   @JsonKey(includeIfNull: true)
   final ReceiptRemaining? remaining;
   @JsonKey(includeIfNull: true)

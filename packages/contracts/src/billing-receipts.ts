@@ -8,6 +8,7 @@
 // string); rates are decimal strings (units per base unit). Routes: billing-receipt-routes.ts.
 import { z } from 'zod';
 import { Equivalents, InvoicePatient, PrintCopy, RatesFooterItem } from './billing-invoices.ts';
+import { NextInstallment } from './billing-plans.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 
 export const RECEIPT_RULES = {
@@ -17,11 +18,28 @@ export const RECEIPT_RULES = {
   referenceMax: 60,
 } as const;
 
-/** A payment (this slice), a deposit or a refund (A-06-07). */
+/** A payment (A-06-06), a deposit or a refund (A-06-07). */
 export const ReceiptKind = z.enum(['payment', 'deposit', 'refund']).meta({ id: 'ReceiptKind' });
 export type ReceiptKind = z.infer<typeof ReceiptKind>;
 
-/** `in` a note handed over; `out` change handed back. */
+/** Why money was given back (criterion 20, gap 26). */
+export const RefundReasonCode = z
+  .enum(['not_provided', 'wrong_charge', 'patient_request', 'other'])
+  .meta({ id: 'RefundReasonCode' });
+export type RefundReasonCode = z.infer<typeof RefundReasonCode>;
+
+/** What may still be given back (gap 22). */
+export const RefundCap = z
+  .object({
+    /** In the base currency: paid net of change, less earlier refunds. */
+    base: Money,
+    /** Per original tender currency, net of change and earlier refunds (each ≥ 0). */
+    perCurrency: z.array(Money),
+  })
+  .meta({ id: 'RefundCap' });
+export type RefundCap = z.infer<typeof RefundCap>;
+
+/** `in` a note handed over; `out` change handed back (or a refund given). */
 export const ReceiptLineDirection = z.enum(['in', 'out']).meta({ id: 'ReceiptLineDirection' });
 
 /** Tenders at the receive rate, change at the give rate (criterion 16). */
@@ -64,6 +82,11 @@ export const ReceiptLine = z
     /** «تحويل / محفظة»: an SYP tender outside the drawer's cash (criterion 21, gap 18). */
     nonCash: z.boolean(),
     reference: z.string().nullable(),
+    /**
+     * The patient's credit used as a tender (A-06-07): in the base currency, no cash moved
+     * (`nonCash`), converted at today's receive rate (A-06-01 gap 17).
+     */
+    credit: z.boolean(),
   })
   .meta({ id: 'ReceiptLine' });
 export type ReceiptLine = z.infer<typeof ReceiptLine>;
@@ -86,7 +109,8 @@ export const Receipt = z
     invoiceIds: z.array(z.uuid()),
     patientId: z.uuid(),
     branchId: z.uuid(),
-    sessionId: z.uuid(),
+    /** The cashier's session; null for a refund to the patient's credit (no cash moved). */
+    sessionId: z.uuid().nullable(),
     cashierName: z.string().nullable(),
     at: z.iso.datetime(),
     /** The currency the payment was worked out in: the oldest invoice's (OD-201). */
@@ -100,6 +124,10 @@ export const Receipt = z
     offline: z.boolean(),
     /** Printed before: the next print is a copy («نسخة»). */
     copy: z.boolean(),
+    /** A refund's reason; null on payments and deposits. */
+    reasonCode: RefundReasonCode.nullable(),
+    /** The receipt a refund gave back from, when it named one. */
+    refundsReceiptId: z.uuid().nullable(),
   })
   .meta({ id: 'Receipt' });
 export type Receipt = z.infer<typeof Receipt>;
@@ -122,6 +150,8 @@ export const PaymentPreview = z
     drawerShort: z.array(BillingCurrency),
     /** The rate ids used: send them back as `ratesSeen` (gap 19). */
     ratesSeen: z.array(z.uuid()),
+    /** The patient's credit before this payment, in the base currency (A-06-07). */
+    patientCredit: Money,
   })
   .meta({ id: 'PaymentPreview' });
 export type PaymentPreview = z.infer<typeof PaymentPreview>;
@@ -176,8 +206,8 @@ export const ReceiptPrint = z
     at: z.iso.datetime(),
     cashierName: z.string().nullable(),
     patient: InvoicePatient,
-    /** A refund's reason (A-06-07); null here. */
-    reasonCode: z.string().nullable(),
+    /** A refund's reason; null otherwise. */
+    reasonCode: RefundReasonCode.nullable(),
     items: z.array(ReceiptPrintItem),
     /** What the invoices owed before the payment, in the receipt's currency. */
     total: Money,
@@ -186,10 +216,10 @@ export const ReceiptPrint = z
     rounding: Money.nullable(),
     /** What is left after a part payment, with today's equivalents; null when paid. */
     remaining: ReceiptRemaining.nullable(),
-    /** The next installment (A-06-07); null until then. */
-    nextInstallment: Money.nullable(),
+    /** The next installment of a planned invoice still owed after this receipt, or null. */
+    nextInstallment: NextInstallment.nullable(),
     toCredit: Money.nullable(),
-    /** The patient's credit balance (A-06-07); null until then. */
+    /** The patient's credit balance after this receipt (base currency); null when none. */
     credit: Money.nullable(),
     ratesFooter: z.array(RatesFooterItem),
     /** An offline receipt's rates time (A-06-08); null online. */

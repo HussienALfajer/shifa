@@ -79,6 +79,7 @@ export function lineWire(row: ReceiptRow, l: ReceiptLineRow): ReceiptLine {
     how: l.how,
     nonCash: l.nonCash,
     reference: l.reference,
+    credit: l.credit,
   };
 }
 
@@ -128,6 +129,8 @@ export async function receiptView(tx: Tx, row: ReceiptRow): Promise<Receipt> {
     })),
     offline: row.offline,
     copy: await printedBefore(tx, row.id),
+    reasonCode: row.reasonCode,
+    refundsReceiptId: row.refundsReceiptId,
   };
 }
 

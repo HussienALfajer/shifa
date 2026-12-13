@@ -55,6 +55,12 @@ export const RATE_KINDS = ['receive', 'give'] as const;
 export const OVERRIDE_REASON_CODES = ['market_moved', 'agreed', 'other'] as const;
 export const CHANGE_HOWS = ['whole_units', 'nearest_unit'] as const;
 export const RECEIPT_WIDTHS = ['58', '80', 'a5'] as const;
+export const REFUND_REASON_CODES = [
+  'not_provided',
+  'wrong_charge',
+  'patient_request',
+  'other',
+] as const;
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -69,7 +75,8 @@ export const receipt = pgTable(
     tenantId: tenantId(),
     id: uuid('id').notNull().default(sql`uuidv7()`),
     branchId: uuid('branch_id').notNull(),
-    sessionId: uuid('session_id').notNull(),
+    /** Null only for a refund to the patient's credit (no cash moved; A-06-07). */
+    sessionId: uuid('session_id'),
     patientId: uuid('patient_id').notNull(),
     cashierMemberId: uuid('cashier_member_id').notNull(),
     kind: text('kind').$type<(typeof RECEIPT_KINDS)[number]>().notNull(),
@@ -83,6 +90,11 @@ export const receipt = pgTable(
     toCreditMinor: minor('to_credit_minor'),
     commandId: uuid('command_id').notNull(),
     offline: boolean('offline').notNull().default(false),
+    /** A refund's reason (A-06-07); its note stays here, never in audit data. */
+    reasonCode: text('reason_code').$type<(typeof REFUND_REASON_CODES)[number]>(),
+    note: text('note'),
+    /** The receipt a refund gave back from, when it named one. */
+    refundsReceiptId: uuid('refunds_receipt_id'),
     /** The user who took it (no foreign key). */
     createdBy: uuid('created_by').notNull(),
     createdAt: createdAt(),
@@ -113,6 +125,16 @@ export const receipt = pgTable(
       columns: [t.tenantId, t.cashierMemberId],
       foreignColumns: [membership.tenantId, membership.id],
     }),
+    foreignKey({
+      name: 'receipt_refunds_receipt_fk',
+      columns: [t.tenantId, t.refundsReceiptId],
+      foreignColumns: [t.tenantId, t.id],
+    }),
+    // A refund carries its reason (and alone may name a receipt, hold a note or no session).
+    check(
+      'receipt_refund_check',
+      sql`(${t.kind} = 'refund') = (${t.reasonCode} is not null) and (${t.reasonCode} is null or ${t.reasonCode} in (${words(REFUND_REASON_CODES)})) and (${t.kind} = 'refund' or (${t.refundsReceiptId} is null and ${t.note} is null and ${t.sessionId} is not null)) and (${t.note} is null or char_length(${t.note}) between 1 and 200)`,
+    ),
     check(
       'receipt_codes_check',
       sql`${t.kind} in (${words(RECEIPT_KINDS)}) and ${t.currency} in (${CURRENCY_CHECK}) and ${t.baseCurrency} in (${CURRENCY_CHECK})`,
@@ -152,6 +174,8 @@ export const receiptLine = pgTable(
     how: text('how').$type<(typeof CHANGE_HOWS)[number]>(),
     nonCash: boolean('non_cash').notNull().default(false),
     reference: text('reference'),
+    /** The patient's credit spent as a tender (A-06-07): base currency, no cash moved. */
+    credit: boolean('credit').notNull().default(false),
   },
   (t) => [
     primaryKey({ name: 'receipt_line_pkey', columns: [t.tenantId, t.id] }),
@@ -185,9 +209,11 @@ export const receiptLine = pgTable(
       'receipt_line_direction_check',
       sql`(${t.direction} = 'in') = (${t.rateKind} = 'receive') and (${t.direction} = 'out') = (${t.how} is not null)`,
     ),
+    // A transfer: an SYP tender with its reference. Credit: a non-cash tender with no reference,
+    // rate row or override (A-06-07).
     check(
       'receipt_line_non_cash_check',
-      sql`(${t.nonCash} = (${t.reference} is not null)) and (not ${t.nonCash} or (${t.currency} = 'SYP' and ${t.direction} = 'in' and ${t.overrideRate} is null)) and (${t.reference} is null or char_length(${t.reference}) between 1 and 60)`,
+      sql`(${t.credit} or ${t.nonCash} = (${t.reference} is not null)) and (not ${t.nonCash} or ${t.credit} or (${t.currency} = 'SYP' and ${t.direction} = 'in' and ${t.overrideRate} is null)) and (not ${t.credit} or (${t.nonCash} and ${t.direction} = 'in' and ${t.reference} is null and ${t.overrideRate} is null and ${t.rateId} is null)) and (${t.reference} is null or char_length(${t.reference}) between 1 and 60)`,
     ),
   ],
 );
@@ -234,7 +260,7 @@ export const paymentAllocation = pgTable(
     receiptId: uuid('receipt_id').notNull(),
     invoiceId: uuid('invoice_id').notNull(),
     invoiceLineId: uuid('invoice_line_id').notNull(),
-    /** In the invoice's currency. */
+    /** In the invoice's currency; negative for a refund (collections net of refunds, A-12). */
     amountMinor: minor('amount_minor').notNull(),
   },
   (t) => [
@@ -257,7 +283,7 @@ export const paymentAllocation = pgTable(
       columns: [t.tenantId, t.invoiceLineId],
       foreignColumns: [invoiceLine.tenantId, invoiceLine.id],
     }),
-    check('payment_allocation_amount_check', sql`${t.amountMinor} > 0`),
+    check('payment_allocation_amount_check', sql`${t.amountMinor} <> 0`),
   ],
 );
 

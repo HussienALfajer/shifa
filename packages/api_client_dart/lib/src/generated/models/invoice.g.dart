@@ -48,7 +48,7 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
       .toList(),
   plan: json['plan'] == null
       ? null
-      : InvoicePlanRef.fromJson(json['plan'] as Map<String, dynamic>),
+      : Plan.fromJson(json['plan'] as Map<String, dynamic>),
   provisionalNumber: (json['provisionalNumber'] as num?)?.toInt(),
   replacesId: json['replacesId'] as String?,
   state: $enumDecode(_$InvoiceStateEnumMap, json['state']),

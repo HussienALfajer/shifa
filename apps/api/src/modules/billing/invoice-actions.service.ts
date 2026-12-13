@@ -246,7 +246,7 @@ export class BillingInvoiceActionsService {
     });
   }
 
-  print(who: Who, id: string, copy: boolean): Promise<InvoicePrint> {
+  print(who: Who, id: string, copy: boolean, withPlan = false): Promise<InvoicePrint> {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await findInvoice(tx, id);
       if (!row) throw new NotFoundException();
@@ -279,7 +279,7 @@ export class BillingInvoiceActionsService {
         })),
         totals: view.totals,
         equivalents: view.equivalents,
-        plan: null,
+        plan: withPlan ? view.plan : null,
         ratesFooter: ratesFooter(m),
         sypDisplay: m.sypDisplay,
         copy: copy ? { printedAt: this.clock.now().toISOString() } : null,

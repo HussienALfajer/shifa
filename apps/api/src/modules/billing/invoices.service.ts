@@ -26,6 +26,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { findAppointment } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
+import { settleDeposits } from './deposit-issue.ts';
 import {
   assertChart,
   openReach,
@@ -319,9 +320,12 @@ export class BillingInvoicesService {
           .set({ firstPostingAt: at, lockedBase: values.base })
           .where(eq(billingSetup.tenantId, scope.tenantId));
       }
+      // A draft's deposits count now; what they held above the total becomes credit (OD-206).
+      const deposits = await settleDeposits(tx, scope, row, lines, m, at);
       const saved = await saveInvoice(tx, row, scope, at, {
         // Nothing to pay: a zero-total invoice is paid as it is issued (A-06-06, review N8).
-        state: row.totalMinor === 0n ? 'paid' : 'issued',
+        state: row.totalMinor === 0n ? 'paid' : (deposits?.state ?? 'issued'),
+        ...(deposits ? { paidMinor: deposits.paidMinor } : {}),
         numberYear: year,
         number,
         issuedAt: at,

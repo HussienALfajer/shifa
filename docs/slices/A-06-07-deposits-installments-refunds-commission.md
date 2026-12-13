@@ -1,6 +1,6 @@
 # A-06-07 Deposits, credit, installments, refunds, balance and commission rules
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-07-deposits-installments-refunds-commission` (a cloud session builds on its own `claude/…` branch)
+Status: In review · Tier: T0 · Branch: `feat/A-06-07-deposits-installments-refunds-commission` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 18–20, 29, 43–45, 53, 13 (void with payments), 31 and 47 (refund, deposit and part-payment print data), 33 (refund and plan edits audited) · Requirements: BIL-20 to BIL-22, BIL-32, BIL-35
 
 ## Goal
@@ -71,13 +71,27 @@ Re-planned 2026-12-13 (OD-204 to OD-206) against the code A-06-06 built: one sli
 Estimated hand-written lines: ~6,800 (budget ~4,000; above it by the owner's choice, OD-204). Re-estimated 2026-12-13 from A-06-06 (~5,400 planned; 12,000 lines changed with generated files).
 
 ## Stopped at
-Re-planned 2026-12-13; waits for A-06-06 to merge (#267).
+Built: five checkpoints committed, the reviewer's and security reviewer's blocking findings fixed; PR opened.
+
+## Locked test changes
+- `packages/db/test/credit-plan-guards.test.ts` (checkpoint 1, before its first commit): `receiptOf()` returns its `id` after the overrides so the type is a string (typecheck only; no assertion changed).
+- `apps/api/test/billing/deposits.test.ts` (checkpoint 2): a USD tender's `rate` is `'1'`, not `'130'`: A-06-06's `ReceiptLine.rate` is the tender currency's own receive rate against the base (the SYP equivalent stays asserted as 65,000).
+- `apps/api/test/billing/refunds.test.ts` (checkpoint 3): `goldenPaid()` returns the invoice as the payment left it; the void asserted `has_payments` with the pre-payment version, which the API answers `stale` first (the version check precedes it since A-06-04b).
+- `apps/api/test/billing/patient-balance.test.ts` (checkpoint 5): the cursor test made 18 movements yet asserted a first page of 30 (`MOVEMENTS_PAGE`), which no code can meet; it now makes 32 receipts (34 movements: 30, then 4), every assertion kept.
+- `apps/api/test/billing/payments.test.ts` (A-06-06, not locked): the test refusing `kind: deposit` now refuses `kind: refund`, deposits being this slice's.
+
+## Build decisions
+- Balance and movements reach (criterion 45): the branches where the chart has invoices, receipts or credit, or was registered (the whole clinic when none), and where the member holds `billing.view`; a doctor whose only role there is the doctor's counts a branch for own patients only. No branch answers 404. A merged chart answers 404 (read through the kept chart). Invoices and receipts are read in those branches; the credit is the chart group's whole balance (it is clinic-wide).
+- Movements are gathered per patient and ordered in the API by (time, kind rank, id, kind) newest first; the cursor is that key (base64url). A patient's movements are few; a SQL keyset over a union is the change if one grows large. A receipt's amount is its cash in less cash out in the base currency (credit spent is its own `credit_applied` movement).
+- `approxTotalBase` is null when nothing is owed or a currency owed has no rate today; never below zero.
+- Commission dates use the clinic's zone as `Asia/Damascus` (no clinic-level zone exists; every branch is in Syria). `joinedAt` is the membership's creation day; `specialty` is null (no per-doctor specialty is kept). A first rule may start on `joinedAt`, a later one on the first day of the current month or after. `collectedSinceJoin` sums allocations (refunds negative) on invoices whose doctor is the member, from receipts since the day they joined, per invoice currency; only while no rule is in force.
+- A merge moves the other chart's credit with a `merged_out` / `merged_in` pair per branch and base currency (`patient_credit_entry_patient_fk` merge step), so the ledger stays append-only.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
+- `pnpm verify` on the final tree (2026-12-13): format, instructions, lint-root, scripts-test (3 Docker suites left to `verify:full`), file-length, pub-get, drift and typecheck+lint+test all PASS (819 s; the API's db project ran in Docker here). Earlier runs on the way caught an unnamed exported schema, import order, the OpenAPI path order and the support matrix's sample ids, all fixed. CI's `verify (full)` is the merge gate.
+- Isolation suite: part of the db package's tests in `verify` (cross-tenant cases for `patient_credit_entry`, `installment_plan`, `installment`, `commission_rule`), PASS.
 - Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- Reviewer findings fixed: B1 / security H1 (a refund out of credit took no credit lock: `refundPlan` now takes `lockCredit`, and `patient_credit_guard` takes the same advisory lock before its sum, so no writer can overspend), B2 / security M2 (the merge step summed credit per branch and failed when credit was gained in one branch and spent in another: now one pair per base currency), N7 (a `useCredit` too small for one minor unit of the invoice's currency answered 500: now 400 `credit_over_due`); `credit-races.test.ts` covers B1 and B2. The support matrix gained the balance and movements reads (support read, review N5 in part). Deferred to `docs/backlog.md` (From A-06-07): review N1–N6, security L3–L5.
 
 ## Notes for the next session
 - Reuse A-06-06's `paymentPlan()`, `computePayment`, the session helpers, `billing_command` idempotency and the receipt print builder; A-06-05's expected balance for `drawerShort[]`.

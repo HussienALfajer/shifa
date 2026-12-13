@@ -19,12 +19,13 @@ import { sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
+import { writeCredit } from './credit-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
 import type { Plan } from './payments-plan.ts';
 import { markFirstPosting, saveSession } from './sessions-writes.ts';
 
 /** The clinic's next receipt number of `year`. */
-async function nextReceiptNumber(tx: Tx, tenantId: string, year: number): Promise<number> {
+export async function nextReceiptNumber(tx: Tx, tenantId: string, year: number): Promise<number> {
   const [row] = await tx
     .insert(receiptCounter)
     .values({ tenantId, year, lastNumber: 1 })
@@ -42,6 +43,7 @@ function drawerMoves(plan: Plan): { cash: Map<Currency, bigint>; nonCash: bigint
   const cash = new Map<Currency, bigint>();
   let nonCash = 0n;
   for (const l of plan.lines) {
+    if (l.credit) continue;
     if (l.nonCash) {
       nonCash += l.amount;
       continue;
@@ -67,8 +69,6 @@ export async function writePayment(
   clock: Clock,
 ): Promise<string> {
   const at = clock.now();
-  const first = plan.rows[0];
-  if (!first) throw new Error('payment without invoices');
   const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
   const number = await nextReceiptNumber(tx, scope.tenantId, year);
   const { rounding, toCredit } = plan.result;
@@ -76,11 +76,11 @@ export async function writePayment(
     .insert(receipt)
     .values({
       tenantId: scope.tenantId,
-      branchId: first.branchId,
+      branchId: plan.branchId,
       sessionId: plan.session.id,
-      patientId: first.patientId,
+      patientId: plan.patientId,
       cashierMemberId: plan.session.memberId,
-      kind: 'payment',
+      kind: plan.kind,
       numberYear: year,
       number,
       currency: plan.currency,
@@ -113,6 +113,7 @@ export async function writePayment(
       how: l.how,
       nonCash: l.nonCash,
       reference: l.reference,
+      credit: l.credit,
     });
   }
   for (const [position, row] of plan.rows.entries()) {
@@ -159,12 +160,17 @@ export async function writePayment(
     const applied = plan.parts[i]?.applied ?? 0n;
     if (applied === 0n) continue;
     const paid = row.paidMinor + applied;
+    const lock = row.currencyLock ?? (plan.kind === 'deposit' ? 'deposit' : 'payment');
+    // A draft holds its deposit until it is issued (A-06-07, OD-206).
+    const state = plan.draft ? 'draft' : paid === row.totalMinor ? 'paid' : 'partly_paid';
     await saveInvoice(tx, row, scope, at, {
       paidMinor: paid,
-      state: paid === row.totalMinor ? 'paid' : 'partly_paid',
-      currencyLock: row.currencyLock ?? 'payment',
+      state,
+      currencyLock: lock,
+      ...(plan.draft ? { currencyChosen: true } : {}),
     });
   }
+  await writeCreditMoves(tx, scope, plan, receiptId, at);
   for (const o of plan.overrides) {
     await tx.insert(auditEvent).values({
       tenantId: scope.tenantId,
@@ -182,10 +188,56 @@ export async function writePayment(
   await keepCommand(tx, scope, {
     commandId: input.commandId,
     deviceTime: input.deviceTime,
-    kind: 'payment',
+    kind: plan.kind,
     targetId: receiptId,
   });
   await markFirstPosting(tx, scope.tenantId, at);
   await saveSession(tx, plan.session, at, {});
   return receiptId;
+}
+
+/** The credit spent (`applied`) and the credit gained (`deposit`, `receipt_residue`). */
+async function writeCreditMoves(
+  tx: Tx,
+  scope: RequestScope,
+  plan: Plan,
+  receiptId: string,
+  at: Date,
+): Promise<void> {
+  const base = plan.money.base;
+  const invoiceId = plan.rows[0]?.id ?? null;
+  const spent = plan.lines.find((l) => l.credit);
+  if (spent) {
+    await writeCredit(tx, scope, {
+      patientId: plan.patientId,
+      branchId: plan.branchId,
+      source: 'applied',
+      amount: -spent.amount,
+      base,
+      receiptId,
+      invoiceId,
+      from: {
+        currency: plan.currency,
+        minor: spent.invoiceEquivalent,
+        rate: crossRate(plan.table, base, plan.currency, 'receive').toString(),
+      },
+      at,
+    });
+  }
+  const gained = plan.result.toCredit;
+  if (!gained || gained.minor <= 0n) return;
+  const tenders = plan.lines.filter((l) => l.direction === 'in' && !l.credit);
+  const only = tenders.length === 1 ? tenders[0] : undefined;
+  const deposit = plan.rows.length === 0;
+  await writeCredit(tx, scope, {
+    patientId: plan.patientId,
+    branchId: plan.branchId,
+    source: deposit ? 'deposit' : 'receipt_residue',
+    amount: gained.minor,
+    base,
+    receiptId,
+    invoiceId,
+    from: deposit && only ? { currency: only.currency, minor: only.amount, rate: only.rate } : null,
+    at,
+  });
 }

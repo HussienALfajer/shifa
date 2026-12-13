@@ -16,6 +16,12 @@ import {
 } from './billing.ts';
 import { branchCase } from './branch.ts';
 import { cashMovementCase, cashSessionCase, cashSessionCurrencyCase } from './cash-session.ts';
+import {
+  commissionRuleCase,
+  installmentCase,
+  installmentPlanCase,
+  patientCreditEntryCase,
+} from './credit-plans.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
@@ -142,4 +148,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   paymentAllocationCase,
   receiptPrintCase,
   receiptCounterCase,
+  patientCreditEntryCase,
+  installmentPlanCase,
+  installmentCase,
+  commissionRuleCase,
 ];

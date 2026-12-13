@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'allocation_input.dart';
 import 'billing_currency.dart';
+import 'credit_minor.dart';
 import 'payment_tender.dart';
 import 'receipt_kind.dart';
 import 'residue_choice.dart';
@@ -23,7 +24,9 @@ class PaymentRequest {
     required this.ratesSeen,
     required this.tenders,
     this.allocation,
+    this.patientId,
     this.residue,
+    this.useCredit,
   });
 
   factory PaymentRequest.fromJson(Map<String, Object?> json) =>
@@ -36,10 +39,14 @@ class PaymentRequest {
   final DateTime deviceTime;
   final List<String> invoiceIds;
   final ReceiptKind kind;
+  @JsonKey(includeIfNull: false)
+  final String? patientId;
   final List<String> ratesSeen;
   @JsonKey(includeIfNull: false)
   final ResidueChoice? residue;
   final List<PaymentTender> tenders;
+  @JsonKey(includeIfNull: false)
+  final CreditMinor? useCredit;
 
   Map<String, Object?> toJson() => _$PaymentRequestToJson(this);
 }

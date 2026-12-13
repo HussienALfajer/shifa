@@ -27,6 +27,12 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app announcement_dismissal.dismissed_at UPDATE',
   'shifa_app announcement_dismissal.updated_at UPDATE',
   'shifa_app announcement_dismissal.version UPDATE',
+  // A-06-07: an installment is retired once; a plan's version and down payment change in place
+  'shifa_app installment.retired_at UPDATE',
+  'shifa_app installment_plan.down_payment_minor UPDATE',
+  'shifa_app installment_plan.updated_at UPDATE',
+  'shifa_app installment_plan.updated_by UPDATE',
+  'shifa_app installment_plan.version UPDATE',
   'shifa_app membership.display_name UPDATE',
   'shifa_app membership.last_active_at UPDATE',
   // A-02-07: the day of the member's last sign-in (members signed in per day)

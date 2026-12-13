@@ -9,9 +9,10 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  firstPostingAt: json['firstPostingAt'] == null
+  existingName: json['existingName'] as String?,
+  cap: json['cap'] == null
       ? null
-      : DateTime.parse(json['firstPostingAt'] as String),
+      : RefundCap.fromJson(json['cap'] as Map<String, dynamic>),
   card: json['card'] == null
       ? null
       : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
@@ -24,11 +25,16 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
-  existingName: json['existingName'] as String?,
+  difference: json['difference'] == null
+      ? null
+      : Money.fromJson(json['difference'] as Map<String, dynamic>),
+  attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
+  firstPostingAt: json['firstPostingAt'] == null
+      ? null
+      : DateTime.parse(json['firstPostingAt'] as String),
   invoice: json['invoice'] == null
       ? null
       : Invoice.fromJson(json['invoice'] as Map<String, dynamic>),
@@ -78,12 +84,14 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'attemptsLeft': ?instance.attemptsLeft,
   'call': ?instance.call,
   'candidates': ?instance.candidates,
+  'cap': ?instance.cap,
   'card': ?instance.card,
   'changePct': ?instance.changePct,
   'code': instance.code,
   'confirmPct': ?instance.confirmPct,
   'currency': ?instance.currency,
   'details': ?instance.details,
+  'difference': ?instance.difference,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
@@ -259,6 +267,10 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.invoiceNotPayable: 'invoice_not_payable',
   ErrorCode.overpaidChoose: 'overpaid_choose',
   ErrorCode.ratesChanged: 'rates_changed',
+  ErrorCode.refundExceedsPaid: 'refund_exceeds_paid',
+  ErrorCode.notIssued: 'not_issued',
+  ErrorCode.paidInstallmentLocked: 'paid_installment_locked',
+  ErrorCode.noCredit: 'no_credit',
 };
 
 const _$BillingCurrencyEnumMap = {

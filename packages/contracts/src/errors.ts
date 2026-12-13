@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
 import { CurrencyLockReason, Invoice, InvoiceState } from './billing-invoices.ts';
 import { RatesNow } from './billing-rate-shapes.ts';
+import { RefundCap } from './billing-receipts.ts';
 import {
   LimitReached,
   PlaceKind,
@@ -220,6 +221,14 @@ export const ErrorCode = z
     'invoice_not_payable',
     'overpaid_choose',
     'rates_changed',
+    // deposits, credit, refunds and plans (A-06-07): a refund above what may still be given back
+    // (with `cap`); a plan on an invoice that is not issued or partly paid; a plan edit changing a
+    // paid installment or the paid down payment; a payment spending more credit than the patient
+    // holds
+    'refund_exceeds_paid',
+    'not_issued',
+    'paid_installment_locked',
+    'no_credit',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -319,6 +328,25 @@ export const ValidationIssueReason = z
     'change_currency',
     'override_non_cash',
     'transfer_over_due',
+    // deposits, credit, refunds, plans and commission (A-06-07): credit above what is due; a
+    // deposit's target (an invoice and a patient, neither, a voided or paid invoice, or credit
+    // spent in a deposit); a plan not adding up (with `difference`); a new due date before today;
+    // a refund line in a currency the branch or session lacks; a refund naming none or several
+    // of a receipt, an invoice and a patient (or a receipt of several invoices); a percentage
+    // outside 0–100 (the rule's or the lab's, or a lab percentage without `lab: percent`); a
+    // rule before the current month (or before joining); a member who is not a doctor; a second
+    // rule on the same date
+    'credit_over_due',
+    'deposit_target',
+    'plan_sum_mismatch',
+    'past_due_date',
+    'refund_currency',
+    'refund_target',
+    'pct_range',
+    'lab_pct_range',
+    'before_month_start',
+    'not_a_doctor',
+    'rule_date_taken',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -423,6 +451,10 @@ export const ErrorBody = z
     rates: RatesNow.optional(),
     /** The currency with no rate today: only with `no_rate_today` on a payment (A-06-06). */
     currency: BillingCurrency.optional(),
+    /** What may still be given back: only with `refund_exceeds_paid` (A-06-07, gap 22). */
+    cap: RefundCap.optional(),
+    /** The plan's sum less what it must add up to: only with `plan_sum_mismatch` (A-06-07). */
+    difference: Money.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

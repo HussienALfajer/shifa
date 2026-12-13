@@ -7,10 +7,10 @@ import 'package:json_annotation/json_annotation.dart';
 import 'equivalents.dart';
 import 'invoice_doctor.dart';
 import 'invoice_patient.dart';
-import 'invoice_plan_ref.dart';
 import 'invoice_print_line.dart';
 import 'invoice_state.dart';
 import 'invoice_totals.dart';
+import 'plan.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
 
@@ -53,7 +53,7 @@ class InvoicePrint {
   final String? number;
   final InvoicePatient patient;
   @JsonKey(includeIfNull: true)
-  final InvoicePlanRef? plan;
+  final Plan? plan;
   @JsonKey(includeIfNull: true)
   final int? provisionalNumber;
   final List<RatesFooterItem> ratesFooter;

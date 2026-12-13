@@ -21,7 +21,6 @@ import {
   CURRENCIES,
   type Currency,
   computePayment,
-  dec,
   majorToMinor,
   type PaymentResult,
   type RateTable,
@@ -30,6 +29,8 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { memberOfUser } from '../scheduling/index.ts';
+import { creditBalance, lockCredit } from './credit-store.ts';
+import { depositChart, depositInvoice } from './deposit-target.ts';
 import { type Who, writeReach } from './invoice-access.ts';
 import {
   type BranchMoney,
@@ -41,6 +42,7 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
+import { type Context, linesOfResult, tableFor } from './payment-table.ts';
 import {
   cashierAllocation,
   keptResidue,
@@ -57,13 +59,17 @@ import {
   type PlanInvoice,
   spreadOldestFirst,
 } from './payment-rules.ts';
-import type { BillingRatesService } from './rates.service.ts';
 import { assertCashier } from './session-access.ts';
 import { lockSession, type SessionRow, sessionPastDay, unclosedSession } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
 
 export interface PlanRequest {
+  kind?: 'payment' | 'deposit' | 'refund' | undefined;
   invoiceIds: readonly string[];
+  /** A deposit with no invoice (A-06-07). */
+  patientId?: string | undefined;
+  /** The patient's credit to spend, base minor units (A-06-07). */
+  useCredit?: string | undefined;
   tenders: readonly PaymentTender[];
   changeCurrencies: readonly Currency[];
   residue?: 'rounding' | 'credit' | undefined;
@@ -84,10 +90,21 @@ export interface PlanLine {
   how: 'whole_units' | 'nearest_unit' | null;
   nonCash: boolean;
   reference: string | null;
+  /** The patient's credit spent (A-06-07): no cash, no movement. */
+  credit: boolean;
 }
 
 export interface Plan {
+  kind: 'payment' | 'deposit';
+  /** No invoices for a deposit to credit. */
   rows: InvoiceRow[];
+  patientId: string;
+  branchId: string;
+  /** A deposit on a draft: everything is held, nothing allocated (A-06-07). */
+  draft: boolean;
+  /** The credit spent, base minor units, and the chart's credit before this receipt. */
+  credit: bigint;
+  creditBefore: bigint;
   session: SessionRow;
   money: BranchMoney;
   table: RateTable;
@@ -181,12 +198,6 @@ async function currenciesOn(
   }
 }
 
-const noRate = (currency: Currency): ApiError => {
-  const error = new ApiError(409, 'no_rate_today');
-  error.figures = { currency };
-  return error;
-};
-
 /** What earlier receipts gave each line of the invoices. */
 async function paidByLine(tx: Tx, invoiceIds: readonly string[]): Promise<Map<string, bigint>> {
   const rows = await tx
@@ -217,96 +228,26 @@ export function planInvoice(
   };
 }
 
-interface Context {
-  tx: Tx;
-  who: Who;
-  clock: Clock;
-  rates: BillingRatesService;
-}
-
-/** Today's rates, the overrides and (OD-202) the snapshot rate of the receipt's currency. */
-async function tableFor(ctx: Context, req: PlanRequest, rows: InvoiceRow[], m: BranchMoney) {
-  const first = rows[0];
-  if (!first) throw new NotFoundException();
-  const cur = first.currency;
-  const today = new Set<Currency>([m.base, ...(Object.keys(m.rates) as Currency[])]);
-  const others = new Set<Currency>([
-    ...req.tenders.map((t) => t.currency),
-    ...req.changeCurrencies,
-    ...rows.map((r) => r.currency),
-  ]);
-  others.delete(cur);
-  for (const c of CURRENCIES) {
-    if (!others.has(c)) continue;
-    if (!today.has(c)) throw noRate(c);
-    if (!today.has(cur)) throw noRate(cur);
-  }
-  const pairs: Partial<Record<Currency, { receive: string; give: string }>> = {};
-  for (const [c, r] of Object.entries(m.rates) as [
-    Currency,
-    NonNullable<BranchMoney['rates'][Currency]>,
-  ][]) {
-    pairs[c] = { receive: r.receive, give: r.give ?? r.receive };
-  }
-  if (!today.has(cur)) {
-    if (first.baseRate === null) throw noRate(cur);
-    pairs[cur] = { receive: first.baseRate, give: first.baseRate };
-  }
-  const overrides: Plan['overrides'] = [];
-  const chosen = new Map<Currency, RateOverride>();
-  const lowered = new Set<Currency>();
-  for (const [i, t] of req.tenders.entries()) {
-    if (!t.override) continue;
-    // A transfer is taken at the rate in force: never with the payment's own rate.
-    if (req.tenders.some((o) => o.currency === t.currency && o.nonCash === true)) {
-      throw invalid(`body.tenders.${String(i)}.override`, 'override_non_cash');
-    }
-    if (chosen.has(t.currency)) continue;
-    if (!ctx.who.permissions.holdsIn(ctx.who.principal, 'billing.rates.override', first.branchId)) {
-      throw new ApiError(403, 'forbidden');
-    }
-    await ctx.rates.checkOverride(ctx.tx, {
-      tenantId: ctx.who.scope.tenantId,
-      branchId: first.branchId,
-      currency: t.currency,
-      rate: t.override.rate,
-    });
-    const rate = t.override.rate;
-    const pair = pairs[t.currency];
-    const give = pair && dec(pair.give).lessThan(dec(rate)) ? pair.give : rate;
-    if (give === rate) lowered.add(t.currency);
-    pairs[t.currency] = { receive: rate, give };
-    chosen.set(t.currency, { rate: dec(rate).toString(), reasonCode: t.override.reasonCode });
-    overrides.push({
-      currency: t.currency,
-      reasonCode: t.override.reasonCode,
-      rateId: m.rates[t.currency]?.id ?? (t.currency === cur ? first.baseRateId : null),
-    });
-  }
-  const table: RateTable = { base: m.base, rates: pairs };
-  return { table, today, chosen, lowered, overrides };
-}
-
-/** The rate row behind a currency's line: today's, or the receipt currency's snapshot. */
-function rowIdOf(m: BranchMoney, first: InvoiceRow, c: Currency): string | null {
-  if (c === m.base) return null;
-  return m.rates[c]?.id ?? (c === first.currency ? first.baseRateId : null);
-}
-
 export async function paymentPlan(
   ctx: Context,
   req: PlanRequest,
   options: { lock: boolean; pay: boolean },
 ): Promise<Plan> {
   const { tx, who, clock } = ctx;
-  const rows = await payable(tx, who, req.invoiceIds, options.lock);
-  const first = rows[0];
-  if (!first) throw new NotFoundException();
-  const m = await moneyOf(tx, who.scope.tenantId, first.branchId, clock);
-  const session = await openSessionFor(tx, who, first.branchId, m.zone, clock, options.lock);
-  const cur = first.currency;
+  const kind = req.kind === 'deposit' ? 'deposit' : 'payment';
+  const target = await targetOf(tx, who, req, kind, options.lock);
+  const { rows, patientId, branchId } = target;
+  const first = rows[0] ?? null;
+  const draft = first?.state === 'draft';
+  const m = await moneyOf(tx, who.scope.tenantId, branchId, clock);
+  const session = await openSessionFor(tx, who, branchId, m.zone, clock, options.lock);
+  const cur = first?.currency ?? m.base;
   await currenciesOn(tx, req, m, session.id);
-  const { table, today, chosen, lowered, overrides } = await tableFor(ctx, req, rows, m);
+  const { table, today, chosen, lowered, overrides } = await tableFor(ctx, req, rows, m, branchId);
+  const credit = req.useCredit === undefined ? 0n : BigInt(req.useCredit);
+  if (options.lock && credit > 0n) await lockCredit(tx, who.scope.tenantId, patientId);
+  const creditBefore = await creditBalance(tx, [patientId]);
+  if (credit > creditBefore) throw new ApiError(409, 'no_credit');
   const lines = await linesOf(
     tx,
     rows.map((r) => r.id),
@@ -316,85 +257,81 @@ export async function paymentPlan(
     rows.map((r) => r.id),
   );
   const plans = rows.map((r) => planInvoice(r, lines, linePaid));
-  const due = plans.reduce((s, p) => s + balanceIn(p, cur, table), 0n);
   const values = await billingValues(tx, who.scope.tenantId);
-  const computed = computePayment({
-    invoiceCurrency: cur,
-    due,
-    tenders: req.tenders.map((t) => ({ currency: t.currency, minor: BigInt(t.amount) })),
-    rates: table,
-    enabled: CURRENCIES.filter(
-      (c) => m.enabled.includes(c) && (c === cur || (today.has(c) && today.has(cur))),
-    ),
-    cashUnits: {
-      SYP: majorToMinor('SYP', values.cashUnits.SYP),
-      TRY: majorToMinor('TRY', values.cashUnits.TRY),
-      USD: majorToMinor('USD', values.cashUnits.USD),
-    },
-    change: req.changeCurrencies,
-    residue: req.residue ?? 'rounding',
-  });
-  const result = keptResidue(computed);
+  const tenders = [
+    ...req.tenders.map((t) => ({ currency: t.currency, minor: BigInt(t.amount) })),
+    ...(credit > 0n ? [{ currency: m.base, minor: credit }] : []),
+  ];
+  const compute = (due: bigint, change: readonly Currency[], residue: 'rounding' | 'credit') =>
+    computePayment({
+      invoiceCurrency: cur,
+      due,
+      tenders,
+      rates: table,
+      enabled: CURRENCIES.filter(
+        (c) => m.enabled.includes(c) && (c === cur || (today.has(c) && today.has(cur))),
+      ),
+      cashUnits: {
+        SYP: majorToMinor('SYP', values.cashUnits.SYP),
+        TRY: majorToMinor('TRY', values.cashUnits.TRY),
+        USD: majorToMinor('USD', values.cashUnits.USD),
+      },
+      change,
+      residue,
+    });
+  // A deposit on a draft holds all it is given; a deposit with no invoice is all credit.
+  const due =
+    first === null
+      ? 0n
+      : draft
+        ? compute(0n, [], 'credit').paid
+        : plans.reduce((sum, p) => sum + balanceIn(p, cur, table), 0n);
+  const toCreditOnly = first === null;
+  const result = keptResidue(
+    toCreditOnly || draft
+      ? compute(due, [], 'credit')
+      : compute(due, req.changeCurrencies, req.residue ?? 'rounding'),
+  );
   transferWithinDue(req.tenders, result, due);
+  const creditLine = credit > 0n ? result.tenders.at(-1) : undefined;
+  // Credit too small to reach a minor unit of the invoice's currency would be spent for nothing.
+  if (creditLine && (creditLine.invoiceEquivalent > due || creditLine.invoiceEquivalent <= 0n)) {
+    throw invalid('body.useCredit', 'credit_over_due');
+  }
   if (
     options.pay &&
+    !toCreditOnly &&
     result.overpaid > 0n &&
     req.changeCurrencies.length === 0 &&
     req.residue !== 'credit'
   ) {
     throw new ApiError(409, 'overpaid_choose');
   }
-  const planLines: PlanLine[] = [
-    ...result.tenders.map((t, i): PlanLine => {
-      const input = req.tenders[i];
-      const override = chosen.get(t.currency) ?? null;
-      return {
-        direction: 'in',
-        currency: t.currency,
-        amount: t.minor,
-        rateId: override ? null : rowIdOf(m, first, t.currency),
-        override,
-        rate: t.rate,
-        rateKind: 'receive',
-        invoiceEquivalent: t.invoiceEquivalent,
-        baseEquivalent: t.baseEquivalent,
-        how: null,
-        nonCash: input?.nonCash === true,
-        reference: input?.reference ?? null,
-      };
-    }),
-    ...result.change.map(
-      (c): PlanLine => ({
-        direction: 'out',
-        currency: c.currency,
-        amount: c.minor,
-        // Change given at the payment's own rate when it was below the give side.
-        rateId: lowered.has(c.currency) ? null : rowIdOf(m, first, c.currency),
-        override: lowered.has(c.currency) ? (chosen.get(c.currency) ?? null) : null,
-        rate: c.rate,
-        rateKind: 'give',
-        invoiceEquivalent: c.invoiceEquivalent,
-        baseEquivalent: c.baseEquivalent,
-        how: c.how,
-        nonCash: false,
-        reference: null,
-      }),
-    ),
-  ];
-  const parts = spreadOldestFirst(plans, result.applied, cur, table);
-  const allocations = req.allocation
-    ? cashierAllocation(plans, parts, req.allocation)
-    : parts.flatMap((p, i) => {
-        const plan = plans[i];
-        if (!plan) return [];
-        return allocateToLines(plan, p.applied).map((a) => ({ invoiceId: p.invoiceId, ...a }));
-      });
+  const planLines = linesOfResult(result, req, m, first, chosen, lowered, credit > 0n);
+  const parts = draft
+    ? [{ invoiceId: first.id, appliedIn: result.applied, applied: result.applied }]
+    : spreadOldestFirst(plans, result.applied, cur, table);
+  const allocations = draft
+    ? []
+    : req.allocation
+      ? cashierAllocation(plans, parts, req.allocation)
+      : parts.flatMap((p, i) => {
+          const plan = plans[i];
+          if (!plan) return [];
+          return allocateToLines(plan, p.applied).map((a) => ({ invoiceId: p.invoiceId, ...a }));
+        });
   const seen = CURRENCIES.flatMap((c) => {
     const r = m.rates[c];
     return r && m.enabled.includes(c) ? [r.id] : [];
   });
   return {
+    kind,
     rows,
+    patientId,
+    branchId,
+    draft,
+    credit,
+    creditBefore,
     session,
     money: m,
     table,
@@ -407,4 +344,27 @@ export async function paymentPlan(
     seen,
     overrides,
   };
+}
+
+/** The invoices, chart and branch of a payment or a deposit. */
+async function targetOf(
+  tx: Tx,
+  who: Who,
+  req: PlanRequest,
+  kind: 'payment' | 'deposit',
+  lock: boolean,
+): Promise<{ rows: InvoiceRow[]; patientId: string; branchId: string }> {
+  if (kind === 'deposit') {
+    const id = req.invoiceIds[0];
+    if (id === undefined) {
+      const patientId = req.patientId ?? '';
+      return { rows: [], patientId, branchId: await depositChart(tx, who, patientId) };
+    }
+    const row = await depositInvoice(tx, who, id, lock);
+    return { rows: [row], patientId: row.patientId, branchId: row.branchId };
+  }
+  const rows = await payable(tx, who, req.invoiceIds, lock);
+  const first = rows[0];
+  if (!first) throw new NotFoundException();
+  return { rows, patientId: first.patientId, branchId: first.branchId };
 }

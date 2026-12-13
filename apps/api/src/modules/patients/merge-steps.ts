@@ -11,6 +11,7 @@ import {
   appointment,
   appointmentEvent,
   invoice,
+  patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
@@ -131,6 +132,39 @@ const keepFlags = (): Promise<void> => Promise.resolve();
  */
 const keepReceipts = (): Promise<void> => Promise.resolve();
 
+/**
+ * Credit (A-06-07): an append-only ledger, so the other chart's balance moves by one pair of rows
+ * per base currency, `merged_out` on the other chart and `merged_in` on the kept one, by the
+ * merging user. Credit is clinic-wide (gained in one branch, spent in another), so the pair is
+ * written in the branch of the chart's latest credit row. Billing reads both charts of a group, so
+ * the patient's credit stays whole.
+ */
+async function moveCredit(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId }: MergeContext,
+): Promise<void> {
+  const sums = await tx
+    .select({
+      base: patientCreditEntry.baseCurrency,
+      total: sql<string>`sum(${patientCreditEntry.amountMinor})`,
+      branchId: sql<string>`(array_agg(${patientCreditEntry.branchId} order by ${patientCreditEntry.createdAt} desc, ${patientCreditEntry.id} desc))[1]`,
+    })
+    .from(patientCreditEntry)
+    .where(
+      and(eq(patientCreditEntry.tenantId, tenantId), eq(patientCreditEntry.patientId, otherId)),
+    )
+    .groupBy(patientCreditEntry.baseCurrency);
+  for (const s of sums) {
+    const total = BigInt(s.total);
+    if (total <= 0n) continue;
+    const row = { tenantId, branchId: s.branchId, baseCurrency: s.base, createdBy: actorId };
+    await tx.insert(patientCreditEntry).values([
+      { ...row, patientId: otherId, source: 'merged_out', amountMinor: -total },
+      { ...row, patientId: keepId, source: 'merged_in', amountMinor: total },
+    ]);
+  }
+}
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -140,6 +174,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_duplicate_flag_patient_fk', run: keepFlags },
   { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
   { constraint: 'receipt_patient_fk', run: keepReceipts },
+  { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

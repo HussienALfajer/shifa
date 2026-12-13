@@ -13,12 +13,12 @@ import 'invoice_doctor.dart';
 import 'invoice_line.dart';
 import 'invoice_patient.dart';
 import 'invoice_payment.dart';
-import 'invoice_plan_ref.dart';
 import 'invoice_state.dart';
 import 'invoice_totals.dart';
 import 'invoice_voided.dart';
 import 'money.dart';
 import 'open_invoice_ref.dart';
+import 'plan.dart';
 
 part 'invoice.g.dart';
 
@@ -84,7 +84,7 @@ class Invoice {
   final Money? patientCredit;
   final List<InvoicePayment> payments;
   @JsonKey(includeIfNull: true)
-  final InvoicePlanRef? plan;
+  final Plan? plan;
   @JsonKey(includeIfNull: true)
   final int? provisionalNumber;
   @JsonKey(includeIfNull: true)

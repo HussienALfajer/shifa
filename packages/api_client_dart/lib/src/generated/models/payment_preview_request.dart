@@ -5,7 +5,9 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'billing_currency.dart';
+import 'credit_minor.dart';
 import 'payment_tender.dart';
+import 'receipt_kind.dart';
 import 'residue_choice.dart';
 
 part 'payment_preview_request.g.dart';
@@ -16,7 +18,10 @@ class PaymentPreviewRequest {
     required this.changeCurrencies,
     required this.invoiceIds,
     required this.tenders,
+    this.kind,
+    this.patientId,
     this.residue,
+    this.useCredit,
   });
 
   factory PaymentPreviewRequest.fromJson(Map<String, Object?> json) =>
@@ -25,8 +30,14 @@ class PaymentPreviewRequest {
   final List<BillingCurrency> changeCurrencies;
   final List<String> invoiceIds;
   @JsonKey(includeIfNull: false)
+  final ReceiptKind? kind;
+  @JsonKey(includeIfNull: false)
+  final String? patientId;
+  @JsonKey(includeIfNull: false)
   final ResidueChoice? residue;
   final List<PaymentTender> tenders;
+  @JsonKey(includeIfNull: false)
+  final CreditMinor? useCredit;
 
   Map<String, Object?> toJson() => _$PaymentPreviewRequestToJson(this);
 }

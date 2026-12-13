@@ -9,6 +9,7 @@ import 'money.dart';
 import 'receipt_allocation.dart';
 import 'receipt_kind.dart';
 import 'receipt_line.dart';
+import 'refund_reason_code.dart';
 
 part 'receipt.g.dart';
 
@@ -29,6 +30,8 @@ class Receipt {
     required this.offline,
     required this.patientId,
     required this.provisionalNumber,
+    required this.reasonCode,
+    required this.refundsReceiptId,
     required this.rounding,
     required this.sessionId,
     required this.toCredit,
@@ -55,8 +58,13 @@ class Receipt {
   @JsonKey(includeIfNull: true)
   final int? provisionalNumber;
   @JsonKey(includeIfNull: true)
+  final RefundReasonCode? reasonCode;
+  @JsonKey(includeIfNull: true)
+  final String? refundsReceiptId;
+  @JsonKey(includeIfNull: true)
   final Money? rounding;
-  final String sessionId;
+  @JsonKey(includeIfNull: true)
+  final String? sessionId;
   @JsonKey(includeIfNull: true)
   final Money? toCredit;
 
