@@ -19,6 +19,7 @@
 //   print is a copy («نسخة»).
 // A receipt or invoice a member may not reach answers 404, as if it did not exist.
 import { z } from 'zod';
+import { CreditMinor, checkTarget } from './billing-credit.ts';
 import { AmountMinor, Invoice } from './billing-invoices.ts';
 import {
   OverrideReasonCode,
@@ -30,7 +31,6 @@ import {
   ReceiptWidth,
   ResidueChoice,
 } from './billing-receipts.ts';
-import { checkTarget, CreditMinor } from './billing-credit.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BillingCurrency } from './money-shapes.ts';

@@ -52,7 +52,11 @@ const target = {
 
 /** Exactly one of `receiptId`, `invoiceId`, `patientId` (400 `refund_target`). */
 function oneTarget(
-  body: { receiptId?: string | undefined; invoiceId?: string | undefined; patientId?: string | undefined },
+  body: {
+    receiptId?: string | undefined;
+    invoiceId?: string | undefined;
+    patientId?: string | undefined;
+  },
   ctx: z.RefinementCtx,
 ): void {
   const n = [body.receiptId, body.invoiceId, body.patientId].filter((v) => v !== undefined).length;

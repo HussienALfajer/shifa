@@ -6,14 +6,9 @@
 // installment; an installment past its date and not paid is «متأخر» by the branch's day. The
 // route (`PUT /billing/invoices/:id/plan`) is in billing-invoice-routes.ts (it answers `Invoice`).
 import { z } from 'zod';
+import { RealDate } from './billing-dates.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
-
-/** A `YYYY-MM-DD` that exists (a date of the branch's zone). */
-export const RealDate = CalendarDate.refine((day) => {
-  const at = new Date(`${day}T00:00:00Z`);
-  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === day;
-});
 
 export const PLAN_RULES = {
   installmentsMax: 60,

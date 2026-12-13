@@ -48,12 +48,12 @@ export { exchangeRate } from './billing-rates.ts';
 export {
   paymentAllocation,
   RECEIPT_KINDS,
+  REFUND_REASON_CODES,
   receipt,
   receiptCounter,
   receiptInvoice,
   receiptLine,
   receiptPrint,
-  REFUND_REASON_CODES,
 } from './billing-receipts.ts';
 export {
   SERVICE_CHANGE_KINDS,

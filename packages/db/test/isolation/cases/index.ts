@@ -16,6 +16,12 @@ import {
 } from './billing.ts';
 import { branchCase } from './branch.ts';
 import { cashMovementCase, cashSessionCase, cashSessionCurrencyCase } from './cash-session.ts';
+import {
+  commissionRuleCase,
+  installmentCase,
+  installmentPlanCase,
+  patientCreditEntryCase,
+} from './credit-plans.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
@@ -45,12 +51,6 @@ import { queueScreenCase } from './queue-screens.ts';
 import { queueSettingCase } from './queue-settings.ts';
 import { queueTicketTokenCase } from './queue-tickets.ts';
 import { realtimeOutboxCase } from './realtime-outbox.ts';
-import {
-  commissionRuleCase,
-  installmentCase,
-  installmentPlanCase,
-  patientCreditEntryCase,
-} from './credit-plans.ts';
 import {
   paymentAllocationCase,
   receiptCase,

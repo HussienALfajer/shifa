@@ -7,9 +7,9 @@
 // on the day they joined. Rules are never edited: a new one from a later date replaces it. The
 // statement itself is A-12's. `billing.setup.manage` (support: read).
 import { z } from 'zod';
+import { RealDate } from './billing-dates.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { RealDate } from './billing-plans.ts';
 import { Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
 
