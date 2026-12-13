@@ -99,6 +99,7 @@ describe('POST /billing/payments: the spec’s 400 USD story (criteria 15, 16, 3
         how: null,
         nonCash: false,
         reference: null,
+        credit: false,
       },
       expect.objectContaining({
         direction: 'in',

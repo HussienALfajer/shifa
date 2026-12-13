@@ -20,6 +20,7 @@ class PaymentPreview {
     required this.drawerShort,
     required this.due,
     required this.lines,
+    required this.patientCredit,
     required this.ratesSeen,
     required this.remainder,
     required this.remainderIn,
@@ -36,6 +37,7 @@ class PaymentPreview {
   final List<BillingCurrency> drawerShort;
   final Money due;
   final List<ReceiptLine> lines;
+  final Money patientCredit;
   final List<String> ratesSeen;
   final Money remainder;
   final List<Money> remainderIn;

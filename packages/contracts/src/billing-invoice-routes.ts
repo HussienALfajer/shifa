@@ -11,7 +11,11 @@
 //   same lines when asked (improvement 12). Online only.
 // * `PUT /billing/invoices/:id/lines/:lineId/lab-cost`: after issue (gap 61).
 // * `GET /billing/invoices?branchId=&state=unpaid_today` (`billing.view`).
-// * `GET /billing/invoices/:id/print?copy=` (`billing.view`): the A5 print data.
+// * `GET /billing/invoices/:id/print?copy=&plan=` (`billing.view`): the A5 print data; `plan=true`
+//   adds the installment schedule (A-06-07, improvement 13).
+// * `PUT /billing/invoices/:id/plan` (`billing.charge`; A-06-07): the installment plan of an issued
+//   or partly paid invoice (409 `not_issued`, `paid_installment_locked`, `stale`; 400
+//   `plan_sum_mismatch` with `difference`, `past_due_date`); audited.
 // * `GET /billing/services/frequent?doctorMemberId=&branchId=` (`billing.charge`): the doctor's
 //   most used services of the last 30 days (improvement 6; OD-194).
 import { z } from 'zod';
@@ -27,6 +31,7 @@ import {
   UnpaidInvoiceList,
   VoidReasonCode,
 } from './billing-invoices.ts';
+import { PlanRequest } from './billing-plans.ts';
 import { BranchServiceList } from './billing-services.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -110,7 +115,7 @@ export const InvoiceListQuery = z
   .meta({ id: 'InvoiceListQuery' });
 
 export const InvoicePrintQuery = z
-  .object({ copy: z.stringbool().optional() })
+  .object({ copy: z.stringbool().optional(), plan: z.stringbool().optional() })
   .meta({ id: 'InvoicePrintQuery' });
 
 export const FrequentServicesQuery = z
@@ -214,4 +219,13 @@ export const billingFrequentServices = defineContract({
   summary: 'The doctor’s most used services of the last 30 days in a branch',
   request: { query: FrequentServicesQuery },
   responses: { 200: BranchServiceList, 404: ErrorEnvelope },
+});
+
+export const billingInvoicePlan = defineContract({
+  operationId: 'billingInvoicePlan',
+  method: 'PUT',
+  path: '/billing/invoices/:id/plan',
+  summary: 'Write the invoice’s installment plan (paid installments kept)',
+  request: { params: InvoiceIdParams, body: PlanRequest },
+  responses: { 200: Invoice, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

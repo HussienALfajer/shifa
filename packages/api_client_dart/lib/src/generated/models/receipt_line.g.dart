@@ -11,6 +11,7 @@ ReceiptLine _$ReceiptLineFromJson(Map<String, dynamic> json) => ReceiptLine(
   baseEquivalent: Money.fromJson(
     json['baseEquivalent'] as Map<String, dynamic>,
   ),
+  credit: json['credit'] as bool,
   currency: $enumDecode(_$BillingCurrencyEnumMap, json['currency']),
   direction: $enumDecode(_$ReceiptLineDirectionEnumMap, json['direction']),
   how: $enumDecodeNullable(_$ChangeHowEnumMap, json['how']),
@@ -31,6 +32,7 @@ Map<String, dynamic> _$ReceiptLineToJson(ReceiptLine instance) =>
     <String, dynamic>{
       'amount': instance.amount,
       'baseEquivalent': instance.baseEquivalent,
+      'credit': instance.credit,
       'currency': instance.currency,
       'direction': instance.direction,
       'how': instance.how,

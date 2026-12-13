@@ -28,7 +28,9 @@ ReceiptPrint _$ReceiptPrintFromJson(Map<String, dynamic> json) => ReceiptPrint(
       .toList(),
   nextInstallment: json['nextInstallment'] == null
       ? null
-      : Money.fromJson(json['nextInstallment'] as Map<String, dynamic>),
+      : NextInstallment.fromJson(
+          json['nextInstallment'] as Map<String, dynamic>,
+        ),
   number: json['number'] as String?,
   offline: json['offline'] == null
       ? null
@@ -38,7 +40,10 @@ ReceiptPrint _$ReceiptPrintFromJson(Map<String, dynamic> json) => ReceiptPrint(
   ratesFooter: (json['ratesFooter'] as List<dynamic>)
       .map((e) => RatesFooterItem.fromJson(e as Map<String, dynamic>))
       .toList(),
-  reasonCode: json['reasonCode'] as String?,
+  reasonCode: $enumDecodeNullable(
+    _$RefundReasonCodeEnumMap,
+    json['reasonCode'],
+  ),
   remaining: json['remaining'] == null
       ? null
       : ReceiptRemaining.fromJson(json['remaining'] as Map<String, dynamic>),
@@ -86,6 +91,13 @@ Map<String, dynamic> _$ReceiptPrintToJson(ReceiptPrint instance) =>
       'total': instance.total,
       'width': instance.width,
     };
+
+const _$RefundReasonCodeEnumMap = {
+  RefundReasonCode.notProvided: 'not_provided',
+  RefundReasonCode.wrongCharge: 'wrong_charge',
+  RefundReasonCode.patientRequest: 'patient_request',
+  RefundReasonCode.other: 'other',
+};
 
 const _$ReceiptTitleEnumMap = {
   ReceiptTitle.receipt: 'receipt',

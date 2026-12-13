@@ -6,6 +6,7 @@
 // issue. Money is `{ currency, minor }` with minor units as an integer string; rates and
 // percentages are decimal strings. Routes and requests: billing-invoice-routes.ts.
 import { z } from 'zod';
+import { Plan } from './billing-plans.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 
 export const INVOICE_RULES = {
@@ -131,15 +132,13 @@ export const InvoiceDoctor = z
   .object({ memberId: z.uuid(), name: z.string().nullable() })
   .meta({ id: 'InvoiceDoctor' });
 
-/** A payment on the invoice (A-06-06 and A-06-07 fill them; empty until then). */
+/**
+ * A receipt on the invoice: a payment, a deposit, a refund (its amount is what it took back), or a
+ * payment that used the patient's credit (A-06-06, A-06-07).
+ */
 export const InvoicePaymentKind = z
   .enum(['payment', 'deposit', 'refund', 'credit_applied'])
   .meta({ id: 'InvoicePaymentKind' });
-/**
- * An invoice's installment plan, by id: a placeholder A-06-07 extends with its fields (responses
- * are open, so clients accept them). Never sent before A-06-07: `plan` is null.
- */
-export const InvoicePlanRef = z.object({ id: z.uuid() }).meta({ id: 'InvoicePlanRef' });
 
 export const InvoicePayment = z
   .object({
@@ -191,13 +190,13 @@ export const Invoice = z
     /** Of the balance. */
     equivalents: Equivalents,
     payments: z.array(InvoicePayment),
-    /** The installment plan (A-06-07); always null until then. */
-    plan: InvoicePlanRef.nullable(),
+    /** The installment plan (A-06-07), or null. */
+    plan: Plan.nullable(),
     voided: InvoiceVoided.nullable(),
     /** The invoice this draft replaces, when opened by a void. */
     replacesId: z.uuid().nullable(),
     openBalanceElsewhere: z.array(OpenInvoiceRef),
-    /** The patient's credit in the base currency (A-06-07); null until then. */
+    /** The patient's credit in the base currency (A-06-07); null when none. */
     patientCredit: Money.nullable(),
     version: z.int().min(0),
     issuedAt: z.iso.datetime().nullable(),
@@ -276,8 +275,8 @@ export const InvoicePrint = z
     lines: z.array(InvoicePrintLine),
     totals: InvoiceTotals,
     equivalents: Equivalents,
-    /** The installment plan (A-06-07); always null until then. */
-    plan: InvoicePlanRef.nullable(),
+    /** The schedule, with `?plan=true` (A-06-07, improvement 13); null otherwise. */
+    plan: Plan.nullable(),
     ratesFooter: z.array(RatesFooterItem),
     sypDisplay: z.boolean(),
     /** Set when the client asked for a reprint («نسخة»). */

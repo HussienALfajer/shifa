@@ -38,4 +38,10 @@ export const BILLING_TABLES: TableClassification = {
   payment_allocation: { kind: 'tenant', access: 'append-only' },
   receipt_print: { kind: 'tenant', access: 'append-only' },
   receipt_counter: { kind: 'tenant' },
+  // A-06-07: the patient's credit ledger (append-only), installment plans (updated in place, never
+  // deleted) and their rows (retired once, never deleted), commission rules (append-only).
+  patient_credit_entry: { kind: 'tenant', access: 'append-only' },
+  installment_plan: { kind: 'tenant' },
+  installment: { kind: 'tenant' },
+  commission_rule: { kind: 'tenant', access: 'append-only' },
 };

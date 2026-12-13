@@ -71,7 +71,10 @@ Re-planned 2026-12-13 (OD-204 to OD-206) against the code A-06-06 built: one sli
 Estimated hand-written lines: ~6,800 (budget ~4,000; above it by the owner's choice, OD-204). Re-estimated 2026-12-13 from A-06-06 (~5,400 planned; 12,000 lines changed with generated files).
 
 ## Stopped at
-Re-planned 2026-12-13; waits for A-06-06 to merge (#267).
+Checkpoint 1 committed (contracts, the two migrations, isolation cases, privileges, locked tests red); next: checkpoint 2, deposits and credit. The route matrix and OpenAPI path rows of the new routes are written ahead and fail until their routes land (checkpoints 2–5).
+
+## Locked test changes
+- `packages/db/test/credit-plan-guards.test.ts` (checkpoint 1, before its first commit): `receiptOf()` returns its `id` after the overrides so the type is a string (typecheck only; no assertion changed).
 
 ## Evidence
 - `verify` (full): <summary line>

@@ -449,6 +449,7 @@ abstract class CoreClient {
   Future<InvoicePrint> billingInvoicePrint({
     @Path('id') required String id,
     @Query('copy') String? copy,
+    @Query('plan') String? plan,
   });
 
   /// Void an invoice with a reason, optionally reopening its lines as a new draft

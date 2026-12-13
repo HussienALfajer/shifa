@@ -134,4 +134,8 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   invoice_not_payable: 'This invoice cannot take a payment in its state',
   overpaid_choose: 'The tenders exceed what is owed; choose change or credit',
   rates_changed: 'The exchange rates changed since the payment was worked out',
+  refund_exceeds_paid: 'This refund is more than what may still be given back',
+  not_issued: 'Only an issued or partly paid invoice takes an installment plan',
+  paid_installment_locked: 'A paid installment or down payment cannot change',
+  no_credit: 'The patient does not hold this much credit',
 };

@@ -8354,6 +8354,10 @@
   "@errorsNoClinic": {
     "description": "errors.no_clinic"
   },
+  "errorsNoCredit": "رصيد المريض لا يكفي لهذا المبلغ.",
+  "@errorsNoCredit": {
+    "description": "errors.no_credit"
+  },
   "errorsNoOpenSession": "افتح صندوقك في هذا الفرع قبل قبض أي دفعة.",
   "@errorsNoOpenSession": {
     "description": "errors.no_open_session"
@@ -8397,6 +8401,10 @@
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
     "description": "errors.not_found"
+  },
+  "errorsNotIssued": "يُقسَّط ما صدر من الفواتير فقط.",
+  "@errorsNotIssued": {
+    "description": "errors.not_issued"
   },
   "errorsNotNotClosed": "هذا الصندوق ليس متروكًا مفتوحًا من يوم سابق.",
   "@errorsNotNotClosed": {
@@ -8461,6 +8469,10 @@
   "errorsOwnerSetupPending": "لم يُكمل مالك العيادة إعداد حسابه بعد.",
   "@errorsOwnerSetupPending": {
     "description": "errors.owner_setup_pending"
+  },
+  "errorsPaidInstallmentLocked": "لا يتغير قسط مدفوع ولا دفعة أولى مدفوعة.",
+  "@errorsPaidInstallmentLocked": {
+    "description": "errors.paid_installment_locked"
   },
   "errorsPasswordCommon": "كلمة المرور شائعة وسهلة التخمين. اختر غيرها.",
   "@errorsPasswordCommon": {
@@ -8553,6 +8565,10 @@
   "errorsRecallTooSoon": "نُودي الرقم قبل لحظة. انتظر قليلًا ثم أعد النداء.",
   "@errorsRecallTooSoon": {
     "description": "errors.recall_too_soon"
+  },
+  "errorsRefundExceedsPaid": "المبلغ أكثر مما يمكن ردّه للمريض.",
+  "@errorsRefundExceedsPaid": {
+    "description": "errors.refund_exceeds_paid"
   },
   "errorsRequestTimeout": "استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.",
   "@errorsRequestTimeout": {

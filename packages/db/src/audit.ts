@@ -231,6 +231,14 @@ export const TENANT_EVENTS = [
   // target; the currency, the reason code and the id of the rate it departed from; the values
   // stay on the receipt line); never a name or amount
   'billing.rate_override_applied',
+  // A-06-07 (criterion 33): a refund given (the receipt is the target; the reason code, cash or
+  // credit, the currencies and the invoice or receipt id it gave back from), an installment plan
+  // written (the invoice is the target; how many installments, new or edited) and a doctor's
+  // commission rule set (the member is the target; the lab mode, whether it starts in the past
+  // month's day of joining); never a name, note or amount
+  'billing.refund_issued',
+  'billing.plan_changed',
+  'billing.commission_rule_set',
 ] as const;
 
 export type AuditEventName =

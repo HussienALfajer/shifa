@@ -26,7 +26,7 @@ InvoicePrint _$InvoicePrintFromJson(Map<String, dynamic> json) => InvoicePrint(
   patient: InvoicePatient.fromJson(json['patient'] as Map<String, dynamic>),
   plan: json['plan'] == null
       ? null
-      : InvoicePlanRef.fromJson(json['plan'] as Map<String, dynamic>),
+      : Plan.fromJson(json['plan'] as Map<String, dynamic>),
   provisionalNumber: (json['provisionalNumber'] as num?)?.toInt(),
   ratesFooter: (json['ratesFooter'] as List<dynamic>)
       .map((e) => RatesFooterItem.fromJson(e as Map<String, dynamic>))

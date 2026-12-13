@@ -17,6 +17,7 @@ import 'place_kind.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
 import 'rates_now.dart';
+import 'refund_cap.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -30,16 +31,18 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.firstPostingAt,
+    this.existingName,
+    this.cap,
     this.card,
     this.changePct,
     this.call,
     this.confirmPct,
     this.currency,
     this.details,
-    this.existingName,
-    this.fieldKeys,
+    this.difference,
     this.attemptsLeft,
+    this.fieldKeys,
+    this.firstPostingAt,
     this.invoice,
     this.invoiceId,
     this.limitPct,
@@ -74,6 +77,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final List<DuplicateCandidate>? candidates;
   @JsonKey(includeIfNull: false)
+  final RefundCap? cap;
+  @JsonKey(includeIfNull: false)
   final QueueCard? card;
   @JsonKey(includeIfNull: false)
   final String? changePct;
@@ -84,6 +89,8 @@ class ErrorBody {
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
+  @JsonKey(includeIfNull: false)
+  final Money? difference;
   @JsonKey(includeIfNull: false)
   final String? existingName;
   @JsonKey(includeIfNull: false)

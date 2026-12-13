@@ -11,7 +11,9 @@
 //   (`override_out_of_bound` with `maxPct`, `transfer_currency`, `transfer_reference`,
 //   `allocation_sum`, `allocation_line`, `invoice_patient`, `invoice_branch`, `duplicate_invoice`,
 //   `change_currency`, `currency_off`, `override_non_cash`,
-//   `transfer_over_due`); a `kind` other than `payment` 400 (A-06-07).
+//   `transfer_over_due`, `credit_over_due`, `deposit_target`); `kind: refund` 400 (refunds have
+//   their own route). A-06-07: `kind: deposit` on one invoice (a draft included) or a `patientId`
+//   with no invoice; `useCredit` spends the patient's credit (409 `no_credit` above it).
 // * `GET /billing/receipts/:id` and `GET /billing/receipts/:id/print?width=` (`billing.view` in
 //   the receipt's branch; a doctor's own patients only): the receipt and its print data; a second
 //   print is a copy («نسخة»).
@@ -28,6 +30,7 @@ import {
   ReceiptWidth,
   ResidueChoice,
 } from './billing-receipts.ts';
+import { checkTarget, CreditMinor } from './billing-credit.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BillingCurrency } from './money-shapes.ts';
@@ -66,7 +69,6 @@ export type PaymentTender = z.infer<typeof PaymentTender>;
 
 const invoiceIds = z
   .array(z.uuid())
-  .min(1)
   .max(RECEIPT_RULES.invoicesMax)
   .refine(unique, { params: { reason: 'duplicate_invoice' } });
 
@@ -75,15 +77,26 @@ const changeCurrencies = z
   .max(3)
   .refine(unique, { params: { reason: 'change_currency' } });
 
+const depositFields = {
+  /** A deposit with no invoice: the patient whose credit it becomes (A-06-07, gap 27). */
+  patientId: z.uuid().optional(),
+  /** The patient's credit to spend, in base minor units (A-06-07, criterion 18). */
+  useCredit: CreditMinor.optional(),
+};
+
 export const PaymentPreviewRequest = z
   .strictObject({
-    /** Oldest first is the server's order whatever order they come in. */
+    /** `payment` (default) or `deposit` (A-06-07). */
+    kind: ReceiptKind.optional(),
+    /** Oldest first is the server's order whatever order they come in; empty for a deposit to credit. */
     invoiceIds,
-    tenders: z.array(PaymentTender).min(1).max(RECEIPT_RULES.tendersMax),
+    tenders: z.array(PaymentTender).max(RECEIPT_RULES.tendersMax),
     /** In the cashier's order; empty: an over-payment needs `residue: credit`. */
     changeCurrencies,
     residue: ResidueChoice.optional(),
+    ...depositFields,
   })
+  .superRefine(checkTarget)
   .meta({ id: 'PaymentPreviewRequest' });
 export type PaymentPreviewRequest = z.infer<typeof PaymentPreviewRequest>;
 
@@ -98,14 +111,17 @@ export const PaymentRequest = z
     deviceTime: z.iso.datetime(),
     kind: ReceiptKind,
     invoiceIds,
-    tenders: z.array(PaymentTender).min(1).max(RECEIPT_RULES.tendersMax),
+    /** Empty only when `useCredit` pays it all. */
+    tenders: z.array(PaymentTender).max(RECEIPT_RULES.tendersMax),
     changeCurrencies,
     residue: ResidueChoice.optional(),
     /** The rate ids the dialog used (gap 19). */
     ratesSeen: z.array(z.uuid()).max(6),
     /** The cashier's allocation (criterion 30); absent: oldest first, by line. */
     allocation: z.array(AllocationInput).min(1).max(RECEIPT_RULES.allocationsMax).optional(),
+    ...depositFields,
   })
+  .superRefine(checkTarget)
   .meta({ id: 'PaymentRequest' });
 export type PaymentRequest = z.infer<typeof PaymentRequest>;
 

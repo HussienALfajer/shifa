@@ -300,7 +300,15 @@ enum ErrorCode {
   @JsonValue('overpaid_choose')
   overpaidChoose('overpaid_choose'),
   @JsonValue('rates_changed')
-  ratesChanged('rates_changed');
+  ratesChanged('rates_changed'),
+  @JsonValue('refund_exceeds_paid')
+  refundExceedsPaid('refund_exceeds_paid'),
+  @JsonValue('not_issued')
+  notIssued('not_issued'),
+  @JsonValue('paid_installment_locked')
+  paidInstallmentLocked('paid_installment_locked'),
+  @JsonValue('no_credit')
+  noCredit('no_credit');
 
   const ErrorCode(this.json);
 

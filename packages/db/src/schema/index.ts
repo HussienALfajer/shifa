@@ -26,6 +26,14 @@ export {
   currencySetting,
   expenseCategory,
 } from './billing.ts';
+export { commissionRule, LAB_MODES } from './billing-commission.ts';
+export {
+  CREDIT_GAINS,
+  CREDIT_SOURCES,
+  CREDIT_SPENDS,
+  type CreditSource,
+  patientCreditEntry,
+} from './billing-credit.ts';
 export {
   BILLING_COMMAND_KINDS,
   billingCommand,
@@ -35,6 +43,7 @@ export {
   invoiceCounter,
   invoiceLine,
 } from './billing-invoices.ts';
+export { installment, installmentPlan } from './billing-plans.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
   paymentAllocation,
@@ -44,6 +53,7 @@ export {
   receiptInvoice,
   receiptLine,
   receiptPrint,
+  REFUND_REASON_CODES,
 } from './billing-receipts.ts';
 export {
   SERVICE_CHANGE_KINDS,

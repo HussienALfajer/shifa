@@ -50,6 +50,8 @@ export type ErrorFigures = Pick<
   | 'state'
   | 'rates'
   | 'currency'
+  | 'cap'
+  | 'difference'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

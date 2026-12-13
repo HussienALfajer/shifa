@@ -26,7 +26,9 @@ PaymentRequest _$PaymentRequestFromJson(Map<String, dynamic> json) =>
       allocation: (json['allocation'] as List<dynamic>?)
           ?.map((e) => AllocationInput.fromJson(e as Map<String, dynamic>))
           .toList(),
+      patientId: json['patientId'] as String?,
       residue: $enumDecodeNullable(_$ResidueChoiceEnumMap, json['residue']),
+      useCredit: json['useCredit'] as CreditMinor?,
     );
 
 Map<String, dynamic> _$PaymentRequestToJson(PaymentRequest instance) =>
@@ -37,9 +39,11 @@ Map<String, dynamic> _$PaymentRequestToJson(PaymentRequest instance) =>
       'deviceTime': instance.deviceTime.toIso8601String(),
       'invoiceIds': instance.invoiceIds,
       'kind': instance.kind,
+      'patientId': ?instance.patientId,
       'ratesSeen': instance.ratesSeen,
       'residue': ?instance.residue,
       'tenders': instance.tenders,
+      'useCredit': ?instance.useCredit,
     };
 
 const _$BillingCurrencyEnumMap = {

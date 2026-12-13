@@ -45,6 +45,7 @@ function lineWire(plan: Plan, l: PlanLine): ReceiptLine {
     how: l.how,
     nonCash: l.nonCash,
     reference: l.reference,
+    credit: false,
   };
 }
 
@@ -77,6 +78,7 @@ export class BillingPaymentsService {
         })),
         drawerShort: await this.#short(tx, plan),
         ratesSeen: plan.seen,
+        patientCredit: money(plan.money.base, 0n),
       };
     });
   }

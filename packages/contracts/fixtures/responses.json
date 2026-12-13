@@ -2694,6 +2694,50 @@
       }
     },
     {
+      "name": "error refund_exceeds_paid with the cap",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "refund_exceeds_paid",
+          "message": "This refund is more than what may still be given back",
+          "cap": {
+            "base": { "currency": "USD", "minor": "1153" },
+            "perCurrency": [
+              { "currency": "USD", "minor": "1000" },
+              { "currency": "SYP", "minor": "20000" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "error not_issued",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_issued",
+          "message": "Only an issued or partly paid invoice takes an installment plan"
+        }
+      }
+    },
+    {
+      "name": "error paid_installment_locked",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "paid_installment_locked",
+          "message": "A paid installment or down payment cannot change"
+        }
+      }
+    },
+    {
+      "name": "error no_credit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_credit", "message": "The patient does not hold this much credit" }
+      }
+    },
+    {
       "name": "a service with a branch price and its history",
       "schema": "ServiceDetail",
       "body": {
@@ -4548,7 +4592,8 @@
             "baseEquivalent": { "currency": "USD", "minor": "13846" },
             "how": null,
             "nonCash": false,
-            "reference": null
+            "reference": null,
+            "credit": false
           },
           {
             "direction": "out",
@@ -4562,7 +4607,8 @@
             "baseEquivalent": { "currency": "USD", "minor": "3800" },
             "how": "whole_units",
             "nonCash": false,
-            "reference": null
+            "reference": null,
+            "credit": false
           }
         ],
         "rounding": { "currency": "USD", "minor": "-1" },
@@ -4575,7 +4621,9 @@
           }
         ],
         "offline": false,
-        "copy": false
+        "copy": false,
+        "reasonCode": null,
+        "refundsReceiptId": null
       }
     },
     {
@@ -4597,7 +4645,8 @@
             "baseEquivalent": { "currency": "USD", "minor": "13846" },
             "how": null,
             "nonCash": false,
-            "reference": null
+            "reference": null,
+            "credit": false
           }
         ],
         "applied": { "currency": "USD", "minor": "13846" },
@@ -4617,7 +4666,8 @@
           }
         ],
         "drawerShort": ["USD"],
-        "ratesSeen": ["4c738495-a0b1-4c23-b4d5-e6f708192a3b"]
+        "ratesSeen": ["4c738495-a0b1-4c23-b4d5-e6f708192a3b"],
+        "patientCredit": { "currency": "USD", "minor": "0" }
       }
     },
     {

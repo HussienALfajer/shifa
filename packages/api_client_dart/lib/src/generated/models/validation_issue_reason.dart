@@ -97,7 +97,29 @@ enum ValidationIssueReason {
   @JsonValue('override_non_cash')
   overrideNonCash('override_non_cash'),
   @JsonValue('transfer_over_due')
-  transferOverDue('transfer_over_due');
+  transferOverDue('transfer_over_due'),
+  @JsonValue('credit_over_due')
+  creditOverDue('credit_over_due'),
+  @JsonValue('deposit_target')
+  depositTarget('deposit_target'),
+  @JsonValue('plan_sum_mismatch')
+  planSumMismatch('plan_sum_mismatch'),
+  @JsonValue('past_due_date')
+  pastDueDate('past_due_date'),
+  @JsonValue('refund_currency')
+  refundCurrency('refund_currency'),
+  @JsonValue('refund_target')
+  refundTarget('refund_target'),
+  @JsonValue('pct_range')
+  pctRange('pct_range'),
+  @JsonValue('lab_pct_range')
+  labPctRange('lab_pct_range'),
+  @JsonValue('before_month_start')
+  beforeMonthStart('before_month_start'),
+  @JsonValue('not_a_doctor')
+  notADoctor('not_a_doctor'),
+  @JsonValue('rule_date_taken')
+  ruleDateTaken('rule_date_taken');
 
   const ValidationIssueReason(this.json);
 

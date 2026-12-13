@@ -92,6 +92,16 @@ export const BILLING_ROWS: Matrix = {
   'POST /billing/payments': notFoundFor(billingViewers),
   'GET /billing/receipts/:id': notFoundFor(billingViewers),
   'GET /billing/receipts/:id/print': notFoundFor(billingViewers),
+  // A-06-07: refunds (billing.refund: the owner and the accountant), a plan (billing.charge), the
+  // patient's balance and movements (billing.view) and commission rules (billing.setup.manage).
+  // The samples name no invoice, chart or member of the clinic: whoever passes the guard reaches 404.
+  'POST /billing/refunds/preview': notFoundFor(rateManagers),
+  'POST /billing/refunds': notFoundFor(rateManagers),
+  'PUT /billing/invoices/:id/plan': notFoundFor(billingViewers),
+  'GET /billing/patients/:patientId/balance': notFoundFor(billingViewers),
+  'GET /billing/patients/:patientId/movements': notFoundFor(billingViewers),
+  'GET /billing/commission-rules': ownerOnly,
+  'POST /billing/commission-rules': notFoundFor(ownerOnly),
 };
 
 /** A fresh active service of the callers' clinic, written as the superuser. */
@@ -249,5 +259,32 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /billing/receipts/:id': () => ({ url: `/billing/receipts/${randomUUID()}` }),
   'GET /billing/receipts/:id/print': () => ({
     url: `/billing/receipts/${randomUUID()}/print?width=80`,
+  }),
+  'POST /billing/refunds/preview': () => ({ body: { invoiceId: randomUUID(), to: 'credit' } }),
+  'POST /billing/refunds': () => ({
+    body: {
+      commandId: randomUUID(),
+      deviceTime: new Date().toISOString(),
+      invoiceId: randomUUID(),
+      reasonCode: 'other',
+      to: 'credit',
+    },
+  }),
+  'PUT /billing/invoices/:id/plan': () => ({
+    url: `/billing/invoices/${randomUUID()}/plan`,
+    body: {
+      expectVersion: 1,
+      downPayment: '0',
+      installments: [{ dueDate: '2030-01-05', amount: '100' }],
+    },
+  }),
+  'GET /billing/patients/:patientId/balance': () => ({
+    url: `/billing/patients/${randomUUID()}/balance`,
+  }),
+  'GET /billing/patients/:patientId/movements': () => ({
+    url: `/billing/patients/${randomUUID()}/movements`,
+  }),
+  'POST /billing/commission-rules': () => ({
+    body: { memberId: randomUUID(), pct: '10', effectiveFrom: '2030-01-01', lab: 'off' },
   }),
 };

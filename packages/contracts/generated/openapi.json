@@ -4311,6 +4311,10 @@
         ],
         "type": "object"
       },
+      "CreditMinor": {
+        "pattern": "^[1-9]\\d{0,14}$",
+        "type": "string"
+      },
       "CurrencyLockReason": {
         "enum": [
           "payment",
@@ -4753,6 +4757,9 @@
             },
             "type": "array"
           },
+          "cap": {
+            "$ref": "#/components/schemas/RefundCap"
+          },
           "card": {
             "$ref": "#/components/schemas/QueueCard"
           },
@@ -4773,6 +4780,9 @@
               "$ref": "#/components/schemas/ValidationIssue"
             },
             "type": "array"
+          },
+          "difference": {
+            "$ref": "#/components/schemas/Money"
           },
           "existingName": {
             "type": "string"
@@ -5026,7 +5036,11 @@
           "session_past_day",
           "invoice_not_payable",
           "overpaid_choose",
-          "rates_changed"
+          "rates_changed",
+          "refund_exceeds_paid",
+          "not_issued",
+          "paid_installment_locked",
+          "no_credit"
         ],
         "type": "string"
       },
@@ -5482,6 +5496,51 @@
         ],
         "type": "number"
       },
+      "Installment": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dueDate": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "overdueDays": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InstallmentState"
+          }
+        },
+        "required": [
+          "id",
+          "dueDate",
+          "amount",
+          "state",
+          "overdueDays",
+          "paid"
+        ],
+        "type": "object"
+      },
+      "InstallmentState": {
+        "enum": [
+          "paid",
+          "due",
+          "overdue",
+          "upcoming"
+        ],
+        "type": "string"
+      },
       "InvitationRequest": {
         "properties": {
           "token": {
@@ -5672,7 +5731,7 @@
           "plan": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/InvoicePlanRef"
+                "$ref": "#/components/schemas/Plan"
               },
               {
                 "type": "null"
@@ -6045,19 +6104,6 @@
         ],
         "type": "string"
       },
-      "InvoicePlanRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "type": "object"
-      },
       "InvoicePrint": {
         "properties": {
           "branchName": {
@@ -6112,7 +6158,7 @@
           "plan": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/InvoicePlanRef"
+                "$ref": "#/components/schemas/Plan"
               },
               {
                 "type": "null"
@@ -7593,6 +7639,38 @@
           "fileNumber",
           "noShowCount",
           "contactPhone"
+        ],
+        "type": "object"
+      },
+      "NextInstallment": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dueDate": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "overdueDays": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InstallmentState"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "dueDate",
+          "amount",
+          "state",
+          "overdueDays"
         ],
         "type": "object"
       },
@@ -10638,6 +10716,9 @@
             },
             "type": "array"
           },
+          "patientCredit": {
+            "$ref": "#/components/schemas/Money"
+          },
           "ratesSeen": {
             "items": {
               "format": "uuid",
@@ -10687,7 +10768,8 @@
           "toCredit",
           "allocations",
           "drawerShort",
-          "ratesSeen"
+          "ratesSeen",
+          "patientCredit"
         ],
         "type": "object"
       },
@@ -10708,8 +10790,15 @@
               "type": "string"
             },
             "maxItems": 20,
-            "minItems": 1,
             "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReceiptKind"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
           },
           "residue": {
             "$ref": "#/components/schemas/ResidueChoice"
@@ -10719,8 +10808,10 @@
               "$ref": "#/components/schemas/PaymentTender"
             },
             "maxItems": 12,
-            "minItems": 1,
             "type": "array"
+          },
+          "useCredit": {
+            "$ref": "#/components/schemas/CreditMinor"
           }
         },
         "required": [
@@ -10765,11 +10856,15 @@
               "type": "string"
             },
             "maxItems": 20,
-            "minItems": 1,
             "type": "array"
           },
           "kind": {
             "$ref": "#/components/schemas/ReceiptKind"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
           },
           "ratesSeen": {
             "items": {
@@ -10788,8 +10883,10 @@
               "$ref": "#/components/schemas/PaymentTender"
             },
             "maxItems": 12,
-            "minItems": 1,
             "type": "array"
+          },
+          "useCredit": {
+            "$ref": "#/components/schemas/CreditMinor"
           }
         },
         "required": [
@@ -10939,6 +11036,64 @@
         },
         "required": [
           "name"
+        ],
+        "type": "object"
+      },
+      "Plan": {
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "downPayment": {
+            "$ref": "#/components/schemas/PlanDownPayment"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "installments": {
+            "items": {
+              "$ref": "#/components/schemas/Installment"
+            },
+            "type": "array"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "downPayment",
+          "installments",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PlanDownPayment": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paidReceiptId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "paidReceiptId"
         ],
         "type": "object"
       },
@@ -13584,6 +13739,28 @@
               }
             ]
           },
+          "reasonCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refundsReceiptId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "rounding": {
             "anyOf": [
               {
@@ -13595,9 +13772,16 @@
             ]
           },
           "sessionId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "toCredit": {
             "anyOf": [
@@ -13627,7 +13811,9 @@
           "toCredit",
           "allocations",
           "offline",
-          "copy"
+          "copy",
+          "reasonCode",
+          "refundsReceiptId"
         ],
         "type": "object"
       },
@@ -13669,6 +13855,9 @@
           },
           "baseEquivalent": {
             "$ref": "#/components/schemas/Money"
+          },
+          "credit": {
+            "type": "boolean"
           },
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
@@ -13739,7 +13928,8 @@
           "baseEquivalent",
           "how",
           "nonCash",
-          "reference"
+          "reference",
+          "credit"
         ],
         "type": "object"
       },
@@ -13810,7 +14000,7 @@
           "nextInstallment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money"
+                "$ref": "#/components/schemas/NextInstallment"
               },
               {
                 "type": "null"
@@ -13855,9 +14045,13 @@
             "type": "array"
           },
           "reasonCode": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundReasonCode"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "remaining": {
@@ -14142,6 +14336,33 @@
           "recoveryCodes"
         ],
         "type": "object"
+      },
+      "RefundCap": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "perCurrency": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "base",
+          "perCurrency"
+        ],
+        "type": "object"
+      },
+      "RefundReasonCode": {
+        "enum": [
+          "not_provided",
+          "wrong_charge",
+          "patient_request",
+          "other"
+        ],
+        "type": "string"
       },
       "RegisterDeviceRequest": {
         "additionalProperties": false,
@@ -18441,7 +18662,18 @@
           "duplicate_invoice",
           "change_currency",
           "override_non_cash",
-          "transfer_over_due"
+          "transfer_over_due",
+          "credit_over_due",
+          "deposit_target",
+          "plan_sum_mismatch",
+          "past_due_date",
+          "refund_currency",
+          "refund_target",
+          "pct_range",
+          "lab_pct_range",
+          "before_month_start",
+          "not_a_doctor",
+          "rule_date_taken"
         ],
         "type": "string"
       },
@@ -21010,6 +21242,14 @@
           {
             "in": "query",
             "name": "copy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plan",
             "required": false,
             "schema": {
               "type": "string"

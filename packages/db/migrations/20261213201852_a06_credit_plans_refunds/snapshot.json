@@ -1,0 +1,2035 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fbf2afe4-fc64-46bf-a8ed-900cf3d40db9",
+  "prevIds": [
+    "e071cc4a-1702-440b-9a29-c7086993dd64"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "commission_rule"
+      ],
+      "writes": [
+        "s|tbl|public.commission_rule",
+        "n|tbl|public.commission_rule",
+        "e|tbl|public.commission_rule",
+        "n|rel|public.commission_rule",
+        "n|type|public.commission_rule",
+        "n|rel|public.commission_rule_pkey",
+        "n|rel|public.commission_rule_member_id_effective_from_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment"
+      ],
+      "writes": [
+        "s|tbl|public.installment",
+        "n|tbl|public.installment",
+        "e|tbl|public.installment",
+        "n|rel|public.installment",
+        "n|type|public.installment",
+        "n|rel|public.installment_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_plan"
+      ],
+      "writes": [
+        "s|tbl|public.installment_plan",
+        "n|tbl|public.installment_plan",
+        "e|tbl|public.installment_plan",
+        "n|rel|public.installment_plan",
+        "n|type|public.installment_plan",
+        "n|rel|public.installment_plan_pkey",
+        "n|rel|public.installment_plan_tenant_id_invoice_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|tbl|public.patient_credit_entry",
+        "n|tbl|public.patient_credit_entry",
+        "e|tbl|public.patient_credit_entry",
+        "n|rel|public.patient_credit_entry",
+        "n|type|public.patient_credit_entry",
+        "n|rel|public.patient_credit_entry_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "reason_code"
+      ],
+      "writes": [
+        "s|col|public.receipt.reason_code",
+        "n|col|public.receipt.reason_code",
+        "e|col|public.receipt.reason_code"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "note"
+      ],
+      "writes": [
+        "s|col|public.receipt.note",
+        "n|col|public.receipt.note",
+        "e|col|public.receipt.note"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "refunds_receipt_id"
+      ],
+      "writes": [
+        "s|col|public.receipt.refunds_receipt_id",
+        "n|col|public.receipt.refunds_receipt_id",
+        "e|col|public.receipt.refunds_receipt_id"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt_line",
+        "credit"
+      ],
+      "writes": [
+        "s|col|public.receipt_line.credit",
+        "n|col|public.receipt_line.credit",
+        "e|col|public.receipt_line.credit"
+      ],
+      "reads": [
+        "n|tbl|public.receipt_line",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "session_id"
+      ],
+      "writes": [
+        "s|colprop|public.receipt.session_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.session_id"
+      ],
+      "sqlHash": "65b5e3418f76483d"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "installment",
+        "installment_tenant_id_plan_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.installment_tenant_id_plan_id_idx",
+        "n|idx|public.installment_tenant_id_plan_id_idx",
+        "e|idx|public.installment_tenant_id_plan_id_idx",
+        "n|rel|public.installment_tenant_id_plan_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.installment",
+        "n|sch|public",
+        "n|col|public.installment.tenant_id",
+        "n|col|public.installment.plan_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "installment",
+        "installment_tenant_id_plan_id_position_key"
+      ],
+      "writes": [
+        "s|idx|public.installment_tenant_id_plan_id_position_key",
+        "n|idx|public.installment_tenant_id_plan_id_position_key",
+        "e|idx|public.installment_tenant_id_plan_id_position_key",
+        "n|rel|public.installment_tenant_id_plan_id_position_key"
+      ],
+      "reads": [
+        "n|tbl|public.installment",
+        "n|sch|public",
+        "n|col|public.installment.tenant_id",
+        "n|col|public.installment.plan_id",
+        "n|col|public.installment.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_credit_entry",
+        "patient_credit_entry_tenant_id_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_credit_entry_tenant_id_patient_id_idx",
+        "n|idx|public.patient_credit_entry_tenant_id_patient_id_idx",
+        "e|idx|public.patient_credit_entry_tenant_id_patient_id_idx",
+        "n|rel|public.patient_credit_entry_tenant_id_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_credit_entry",
+        "patient_credit_entry_tenant_id_receipt_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_credit_entry_tenant_id_receipt_id_idx",
+        "n|idx|public.patient_credit_entry_tenant_id_receipt_id_idx",
+        "e|idx|public.patient_credit_entry_tenant_id_receipt_id_idx",
+        "n|rel|public.patient_credit_entry_tenant_id_receipt_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.receipt_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_credit_entry",
+        "patient_credit_entry_tenant_id_invoice_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_credit_entry_tenant_id_invoice_id_idx",
+        "n|idx|public.patient_credit_entry_tenant_id_invoice_id_idx",
+        "e|idx|public.patient_credit_entry_tenant_id_invoice_id_idx",
+        "n|rel|public.patient_credit_entry_tenant_id_invoice_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.invoice_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "commission_rule"
+      ],
+      "writes": [
+        "s|fk|public.commission_rule.commission_rule_tenant_id_tenant_id_fkey",
+        "n|fk|public.commission_rule.commission_rule_tenant_id_tenant_id_fkey",
+        "e|fk|public.commission_rule.commission_rule_tenant_id_tenant_id_fkey",
+        "n|con|public.commission_rule.commission_rule_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.commission_rule",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.commission_rule.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "commission_rule"
+      ],
+      "writes": [
+        "s|fk|public.commission_rule.commission_rule_member_fk",
+        "n|fk|public.commission_rule.commission_rule_member_fk",
+        "e|fk|public.commission_rule.commission_rule_member_fk",
+        "n|con|public.commission_rule.commission_rule_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.commission_rule",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.commission_rule.tenant_id",
+        "n|col|public.commission_rule.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment"
+      ],
+      "writes": [
+        "s|fk|public.installment.installment_tenant_id_tenant_id_fkey",
+        "n|fk|public.installment.installment_tenant_id_tenant_id_fkey",
+        "e|fk|public.installment.installment_tenant_id_tenant_id_fkey",
+        "n|con|public.installment.installment_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.installment",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.installment.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment"
+      ],
+      "writes": [
+        "s|fk|public.installment.installment_plan_fk",
+        "n|fk|public.installment.installment_plan_fk",
+        "e|fk|public.installment.installment_plan_fk",
+        "n|con|public.installment.installment_plan_fk"
+      ],
+      "reads": [
+        "n|tbl|public.installment",
+        "n|sch|public",
+        "n|tbl|public.installment_plan",
+        "n|sch|public",
+        "n|col|public.installment.tenant_id",
+        "n|col|public.installment.plan_id",
+        "n|col|public.installment_plan.tenant_id",
+        "n|col|public.installment_plan.id",
+        "e|uniqueness|public.installment_plan.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_plan"
+      ],
+      "writes": [
+        "s|fk|public.installment_plan.installment_plan_tenant_id_tenant_id_fkey",
+        "n|fk|public.installment_plan.installment_plan_tenant_id_tenant_id_fkey",
+        "e|fk|public.installment_plan.installment_plan_tenant_id_tenant_id_fkey",
+        "n|con|public.installment_plan.installment_plan_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.installment_plan",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.installment_plan.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_plan"
+      ],
+      "writes": [
+        "s|fk|public.installment_plan.installment_plan_invoice_fk",
+        "n|fk|public.installment_plan.installment_plan_invoice_fk",
+        "e|fk|public.installment_plan.installment_plan_invoice_fk",
+        "n|con|public.installment_plan.installment_plan_invoice_fk"
+      ],
+      "reads": [
+        "n|tbl|public.installment_plan",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.installment_plan.tenant_id",
+        "n|col|public.installment_plan.invoice_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|fk|public.patient_credit_entry.patient_credit_entry_tenant_id_tenant_id_fkey",
+        "n|fk|public.patient_credit_entry.patient_credit_entry_tenant_id_tenant_id_fkey",
+        "e|fk|public.patient_credit_entry.patient_credit_entry_tenant_id_tenant_id_fkey",
+        "n|con|public.patient_credit_entry.patient_credit_entry_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|fk|public.patient_credit_entry.patient_credit_entry_patient_fk",
+        "n|fk|public.patient_credit_entry.patient_credit_entry_patient_fk",
+        "e|fk|public.patient_credit_entry.patient_credit_entry_patient_fk",
+        "n|con|public.patient_credit_entry.patient_credit_entry_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|fk|public.patient_credit_entry.patient_credit_entry_branch_fk",
+        "n|fk|public.patient_credit_entry.patient_credit_entry_branch_fk",
+        "e|fk|public.patient_credit_entry.patient_credit_entry_branch_fk",
+        "n|con|public.patient_credit_entry.patient_credit_entry_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|fk|public.patient_credit_entry.patient_credit_entry_receipt_fk",
+        "n|fk|public.patient_credit_entry.patient_credit_entry_receipt_fk",
+        "e|fk|public.patient_credit_entry.patient_credit_entry_receipt_fk",
+        "n|con|public.patient_credit_entry.patient_credit_entry_receipt_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.receipt_id",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.id",
+        "e|uniqueness|public.receipt.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_credit_entry"
+      ],
+      "writes": [
+        "s|fk|public.patient_credit_entry.patient_credit_entry_invoice_fk",
+        "n|fk|public.patient_credit_entry.patient_credit_entry_invoice_fk",
+        "e|fk|public.patient_credit_entry.patient_credit_entry_invoice_fk",
+        "n|con|public.patient_credit_entry.patient_credit_entry_invoice_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_credit_entry",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.patient_credit_entry.tenant_id",
+        "n|col|public.patient_credit_entry.invoice_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt"
+      ],
+      "writes": [
+        "s|fk|public.receipt.receipt_refunds_receipt_fk",
+        "n|fk|public.receipt.receipt_refunds_receipt_fk",
+        "e|fk|public.receipt.receipt_refunds_receipt_fk",
+        "n|con|public.receipt.receipt_refunds_receipt_fk"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.refunds_receipt_id",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.id",
+        "e|uniqueness|public.receipt.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt"
+      ],
+      "writes": [
+        "s|ck|public.receipt.receipt_refund_check",
+        "n|ck|public.receipt.receipt_refund_check",
+        "e|ck|public.receipt.receipt_refund_check",
+        "n|con|public.receipt.receipt_refund_check"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.kind",
+        "n|col|public.receipt.reason_code",
+        "n|col|public.receipt.refunds_receipt_id",
+        "n|col|public.receipt.note",
+        "n|col|public.receipt.session_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_command"
+      ],
+      "writes": [
+        "s|ck|public.billing_command.billing_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.billing_command",
+        "n|sch|public",
+        "n|col|public.billing_command.kind",
+        "e|col|public.billing_command.kind"
+      ],
+      "sqlHash": "7056c5b7b316981f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_allocation"
+      ],
+      "writes": [
+        "s|ck|public.payment_allocation.payment_allocation_amount_check"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public",
+        "n|col|public.payment_allocation.amount_minor",
+        "e|col|public.payment_allocation.amount_minor"
+      ],
+      "sqlHash": "d729b6c2b87f48df"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt_line"
+      ],
+      "writes": [
+        "s|ck|public.receipt_line.receipt_line_non_cash_check"
+      ],
+      "reads": [
+        "n|tbl|public.receipt_line",
+        "n|sch|public",
+        "n|col|public.receipt_line.credit",
+        "n|col|public.receipt_line.non_cash",
+        "n|col|public.receipt_line.reference",
+        "n|col|public.receipt_line.currency",
+        "n|col|public.receipt_line.direction",
+        "n|col|public.receipt_line.override_rate",
+        "n|col|public.receipt_line.rate_id",
+        "e|col|public.receipt_line.non_cash",
+        "e|col|public.receipt_line.reference",
+        "e|col|public.receipt_line.currency",
+        "e|col|public.receipt_line.direction",
+        "e|col|public.receipt_line.override_rate"
+      ],
+      "sqlHash": "851b911d135cb46b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "commission_rule",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "installment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "installment_plan",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_credit_entry",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "pct",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "effective_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "lab_mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "lab_pct",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "plan_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "due_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "amount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "down_payment_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "paid_before_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "amount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "base_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "source_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "source_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "rate",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "reason_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "refunds_receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_line",
+        "name": "credit",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_tenant_id_plan_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_tenant_id_plan_id_position_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_tenant_id_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_tenant_id_receipt_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "receipt_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_tenant_id_invoice_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "commission_rule_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "commission_rule_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_plan_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "installment_plan",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "installment_plan_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "installment_plan_invoice_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_receipt_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "receipt",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_invoice_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_refunds_receipt_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "refunds_receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "receipt",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "commission_rule_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "installment_plan_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "commission_rule_member_id_effective_from_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id",
+          "effective_from"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "installment_plan_tenant_id_invoice_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "commission_rule",
+        "name": "commission_rule_check",
+        "value": "\"pct\" between 0 and 100 and \"lab_mode\" in ('off', 'full', 'percent') and ((\"lab_mode\" = 'percent') = (\"lab_pct\" is not null)) and (\"lab_pct\" is null or \"lab_pct\" between 0 and 100)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment",
+        "name": "installment_amounts_check",
+        "value": "\"position\" >= 0 and \"amount_minor\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_plan",
+        "name": "installment_plan_amounts_check",
+        "value": "\"version\" >= 1 and \"down_payment_minor\" >= 0 and \"paid_before_minor\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_codes_check",
+        "value": "\"source\" in ('receipt_residue', 'deposit', 'deposit_excess', 'refund_to_credit', 'merged_in', 'applied', 'refunded', 'merged_out') and \"base_currency\" in ('SYP', 'TRY', 'USD') and (\"source_currency\" is null or \"source_currency\" in ('SYP', 'TRY', 'USD'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_sign_check",
+        "value": "(\"source\" in ('receipt_residue', 'deposit', 'deposit_excess', 'refund_to_credit', 'merged_in') and \"amount_minor\" > 0) or (\"source\" in ('applied', 'refunded', 'merged_out') and \"amount_minor\" < 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_source_check",
+        "value": "(\"source_currency\" is null) = (\"source_minor\" is null) and (\"source_minor\" is null or \"source_minor\" > 0) and (\"rate\" is null or \"rate\" > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_credit_entry",
+        "name": "patient_credit_entry_receipt_check",
+        "value": "(\"source\" in ('merged_in', 'merged_out')) = (\"receipt_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_refund_check",
+        "value": "(\"kind\" = 'refund') = (\"reason_code\" is not null) and (\"reason_code\" is null or \"reason_code\" in ('not_provided', 'wrong_charge', 'patient_request', 'other')) and (\"kind\" = 'refund' or (\"refunds_receipt_id\" is null and \"note\" is null and \"session_id\" is not null)) and (\"note\" is null or char_length(\"note\") between 1 and 200)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"receipt\",\"session_id\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"billing_command\",\"billing_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"payment_allocation\",\"payment_allocation_amount_check\"]",
+      "set": {
+        "value": "\"amount_minor\" <> 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"receipt_line\",\"receipt_line_non_cash_check\"]",
+      "set": {
+        "value": "(\"credit\" or \"non_cash\" = (\"reference\" is not null)) and (not \"non_cash\" or \"credit\" or (\"currency\" = 'SYP' and \"direction\" = 'in' and \"override_rate\" is null)) and (not \"credit\" or (\"non_cash\" and \"direction\" = 'in' and \"reference\" is null and \"override_rate\" is null and \"rate_id\" is null)) and (\"reference\" is null or char_length(\"reference\") between 1 and 60)"
+      }
+    }
+  ]
+}

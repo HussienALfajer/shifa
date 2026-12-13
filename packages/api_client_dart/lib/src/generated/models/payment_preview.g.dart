@@ -20,6 +20,9 @@ PaymentPreview _$PaymentPreviewFromJson(Map<String, dynamic> json) =>
       lines: (json['lines'] as List<dynamic>)
           .map((e) => ReceiptLine.fromJson(e as Map<String, dynamic>))
           .toList(),
+      patientCredit: Money.fromJson(
+        json['patientCredit'] as Map<String, dynamic>,
+      ),
       ratesSeen: (json['ratesSeen'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -43,6 +46,7 @@ Map<String, dynamic> _$PaymentPreviewToJson(PaymentPreview instance) =>
       'drawerShort': instance.drawerShort,
       'due': instance.due,
       'lines': instance.lines,
+      'patientCredit': instance.patientCredit,
       'ratesSeen': instance.ratesSeen,
       'remainder': instance.remainder,
       'remainderIn': instance.remainderIn,

@@ -30,6 +30,11 @@ export const BILLING_OWNED: readonly string[] = [
   'paymentAllocation',
   'receiptPrint',
   'receiptCounter',
+  // A-06-07: the patient's credit ledger, installment plans and commission rules
+  'patientCreditEntry',
+  'installmentPlan',
+  'installment',
+  'commissionRule',
   'auditEvent',
 ];
 

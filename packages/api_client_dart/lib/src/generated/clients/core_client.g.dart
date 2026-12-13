@@ -964,9 +964,10 @@ class _CoreClient implements CoreClient {
   Future<InvoicePrint> billingInvoicePrint({
     required String id,
     String? copy,
+    String? plan,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'copy': copy};
+    final queryParameters = <String, dynamic>{r'copy': copy, r'plan': plan};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

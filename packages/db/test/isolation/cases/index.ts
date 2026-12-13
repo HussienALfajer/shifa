@@ -46,6 +46,12 @@ import { queueSettingCase } from './queue-settings.ts';
 import { queueTicketTokenCase } from './queue-tickets.ts';
 import { realtimeOutboxCase } from './realtime-outbox.ts';
 import {
+  commissionRuleCase,
+  installmentCase,
+  installmentPlanCase,
+  patientCreditEntryCase,
+} from './credit-plans.ts';
+import {
   paymentAllocationCase,
   receiptCase,
   receiptCounterCase,
@@ -142,4 +148,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   paymentAllocationCase,
   receiptPrintCase,
   receiptCounterCase,
+  patientCreditEntryCase,
+  installmentPlanCase,
+  installmentCase,
+  commissionRuleCase,
 ];

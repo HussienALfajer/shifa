@@ -27,10 +27,15 @@ Receipt _$ReceiptFromJson(Map<String, dynamic> json) => Receipt(
   offline: json['offline'] as bool,
   patientId: json['patientId'] as String,
   provisionalNumber: (json['provisionalNumber'] as num?)?.toInt(),
+  reasonCode: $enumDecodeNullable(
+    _$RefundReasonCodeEnumMap,
+    json['reasonCode'],
+  ),
+  refundsReceiptId: json['refundsReceiptId'] as String?,
   rounding: json['rounding'] == null
       ? null
       : Money.fromJson(json['rounding'] as Map<String, dynamic>),
-  sessionId: json['sessionId'] as String,
+  sessionId: json['sessionId'] as String?,
   toCredit: json['toCredit'] == null
       ? null
       : Money.fromJson(json['toCredit'] as Map<String, dynamic>),
@@ -51,6 +56,8 @@ Map<String, dynamic> _$ReceiptToJson(Receipt instance) => <String, dynamic>{
   'offline': instance.offline,
   'patientId': instance.patientId,
   'provisionalNumber': instance.provisionalNumber,
+  'reasonCode': instance.reasonCode,
+  'refundsReceiptId': instance.refundsReceiptId,
   'rounding': instance.rounding,
   'sessionId': instance.sessionId,
   'toCredit': instance.toCredit,
@@ -66,4 +73,11 @@ const _$ReceiptKindEnumMap = {
   ReceiptKind.payment: 'payment',
   ReceiptKind.deposit: 'deposit',
   ReceiptKind.refund: 'refund',
+};
+
+const _$RefundReasonCodeEnumMap = {
+  RefundReasonCode.notProvided: 'not_provided',
+  RefundReasonCode.wrongCharge: 'wrong_charge',
+  RefundReasonCode.patientRequest: 'patient_request',
+  RefundReasonCode.other: 'other',
 };
