@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d1629433-3b60-4870-b56e-6b2118727cb0",
+  "prevIds": [
+    "f7f586df-ce15-42a6-a9f5-9179a9c42b47"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "billing_device_counter",
+        "snapshot_rate_ids"
+      ],
+      "writes": [
+        "s|col|public.billing_device_counter.snapshot_rate_ids",
+        "n|col|public.billing_device_counter.snapshot_rate_ids",
+        "e|col|public.billing_device_counter.snapshot_rate_ids"
+      ],
+      "reads": [
+        "n|tbl|public.billing_device_counter",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "snapshot_rate_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

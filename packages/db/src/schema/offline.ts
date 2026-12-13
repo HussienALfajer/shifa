@@ -260,6 +260,8 @@ export const billingDeviceCounter = pgTable(
     nextReceipt: integer('next_receipt').notNull().default(1),
     /** When the device last took a snapshot with billing: the oldest rate it may still use. */
     snapshotAt: at('snapshot_at'),
+    /** The rate rows that snapshot gave the device: an offline payment may still use them. */
+    snapshotRateIds: uuid('snapshot_rate_ids').array().notNull().default(sql`'{}'::uuid[]`),
     updatedAt: updatedAt(),
   },
   (t) => [

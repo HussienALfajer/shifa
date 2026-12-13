@@ -93,22 +93,25 @@ async function creditOf(tx: Tx, patientIds: readonly string[]): Promise<Map<stri
 }
 
 /**
- * The device's next provisional numbers; marks its snapshot now. Without a device (a member
- * not on a reception device), numbers start at 1 and nothing is kept.
+ * The device's next provisional numbers; marks its snapshot now, with the rate rows it gave (an
+ * offline payment may use them, offline-rates.ts). Without a device (a member not on a
+ * reception device), numbers start at 1 and nothing is kept.
  */
 async function countersOf(
   tx: Tx,
   tenantId: string,
   deviceId: string | null,
   now: Date,
+  rates: OfflineBilling['rates'],
 ): Promise<OfflineBilling['counters']> {
   if (deviceId === null) return { nextInvoice: 1, nextReceipt: 1 };
+  const snapshotRateIds = rates.rates.flatMap((r) => (r.current ? [r.current.id] : []));
   const [row] = await tx
     .insert(billingDeviceCounter)
-    .values({ tenantId, deviceId, snapshotAt: now, updatedAt: now })
+    .values({ tenantId, deviceId, snapshotAt: now, snapshotRateIds, updatedAt: now })
     .onConflictDoUpdate({
       target: [billingDeviceCounter.tenantId, billingDeviceCounter.deviceId],
-      set: { snapshotAt: now, updatedAt: now },
+      set: { snapshotAt: now, snapshotRateIds, updatedAt: now },
     })
     .returning();
   return { nextInvoice: row?.nextInvoice ?? 1, nextReceipt: row?.nextReceipt ?? 1 };
@@ -159,8 +162,9 @@ export async function offlineBilling(
   const openInvoices = [];
   for (const row of open) openInvoices.push(await invoiceView(tx, row, m));
   const credit = await creditOf(tx, patientIds);
+  const rates = await offlineRates(tx, tenantId, branchId, zone, clock);
   return {
-    rates: await offlineRates(tx, tenantId, branchId, zone, clock),
+    rates,
     services: await branchServices(tx, branchId),
     context,
     session,
@@ -170,6 +174,6 @@ export async function offlineBilling(
       patientId,
       credit: money(m.base, credit.get(patientId) ?? 0n),
     })),
-    counters: await countersOf(tx, tenantId, input.deviceId, clock.now()),
+    counters: await countersOf(tx, tenantId, input.deviceId, clock.now(), rates),
   };
 }

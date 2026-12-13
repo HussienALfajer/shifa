@@ -59,6 +59,7 @@ import {
   type PlanInvoice,
   spreadOldestFirst,
 } from './payment-rules.ts';
+import { atRealDue, heldSession, type OfflinePlan } from './payments-offline.ts';
 import { assertCashier } from './session-access.ts';
 import { lockSession, type SessionRow, sessionPastDay, unclosedSession } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
@@ -111,6 +112,8 @@ export interface Plan {
   currency: Currency;
   due: bigint;
   result: PaymentResult;
+  /** Offline: what the device applied above what is due now, moved to credit (0 online). */
+  excess: bigint;
   lines: PlanLine[];
   parts: InvoicePart[];
   allocations: PlanAllocation[];
@@ -124,8 +127,11 @@ export interface Plan {
   }[];
 }
 
-/** The invoices of a payment, oldest first, checked and (when `lock`) locked in id order. */
-async function payable(tx: Tx, who: Who, ids: readonly string[], lock: boolean) {
+/**
+ * The invoices of a payment, oldest first, checked and (when `lock`) locked in id order. Offline
+ * (`settled`), a paid or voided invoice is taken too: what the device paid on it becomes credit.
+ */
+async function payable(tx: Tx, who: Who, ids: readonly string[], lock: boolean, settled: boolean) {
   const rows: InvoiceRow[] = [];
   for (const id of [...ids].sort()) {
     const row = lock ? await lockInvoice(tx, id) : await findInvoice(tx, id);
@@ -143,7 +149,8 @@ async function payable(tx: Tx, who: Who, ids: readonly string[], lock: boolean) 
   }
   assertCashier(who, first.branchId);
   for (const r of rows) {
-    if (r.state !== 'issued' && r.state !== 'partly_paid') {
+    const open = r.state === 'issued' || r.state === 'partly_paid';
+    if (!open && !(settled && (r.state === 'paid' || r.state === 'voided'))) {
       const error = new ApiError(409, 'invoice_not_payable');
       error.figures = { invoiceId: r.id, state: r.state };
       throw error;
@@ -231,19 +238,23 @@ export function planInvoice(
 export async function paymentPlan(
   ctx: Context,
   req: PlanRequest,
-  options: { lock: boolean; pay: boolean },
+  options: { lock: boolean; pay: boolean; offline?: OfflinePlan | undefined },
 ): Promise<Plan> {
   const { tx, who, clock } = ctx;
+  const { offline } = options;
   const kind = req.kind === 'deposit' ? 'deposit' : 'payment';
-  const target = await targetOf(tx, who, req, kind, options.lock);
+  const target = await targetOf(tx, who, req, kind, options.lock, offline !== undefined);
   const { rows, patientId, branchId } = target;
   const first = rows[0] ?? null;
   const draft = first?.state === 'draft';
-  const m = await moneyOf(tx, who.scope.tenantId, branchId, clock);
-  const session = await openSessionFor(tx, who, branchId, m.zone, clock, options.lock);
+  const today = await moneyOf(tx, who.scope.tenantId, branchId, clock);
+  const m = offline ? await offline.money(today, branchId) : today;
+  const session = offline
+    ? await heldSession(tx, who, branchId, offline.sessionId)
+    : await openSessionFor(tx, who, branchId, m.zone, clock, options.lock);
   const cur = first?.currency ?? m.base;
   await currenciesOn(tx, req, m, session.id);
-  const { table, today, chosen, lowered, overrides } = await tableFor(ctx, req, rows, m, branchId);
+  const { table, held, chosen, lowered, overrides } = await tableFor(ctx, req, rows, m, branchId);
   const credit = req.useCredit === undefined ? 0n : BigInt(req.useCredit);
   if (options.lock && credit > 0n) await lockCredit(tx, who.scope.tenantId, patientId);
   const creditBefore = await creditBalance(tx, [patientId]);
@@ -256,7 +267,11 @@ export async function paymentPlan(
     tx,
     rows.map((r) => r.id),
   );
-  const plans = rows.map((r) => planInvoice(r, lines, linePaid));
+  // A voided invoice owes nothing (offline only: a payment online refuses it).
+  const plans = rows.map((r) => {
+    const plan = planInvoice(r, lines, linePaid);
+    return r.state === 'voided' ? { ...plan, paid: plan.total } : plan;
+  });
   const values = await billingValues(tx, who.scope.tenantId);
   const tenders = [
     ...req.tenders.map((t) => ({ currency: t.currency, minor: BigInt(t.amount) })),
@@ -269,7 +284,7 @@ export async function paymentPlan(
       tenders,
       rates: table,
       enabled: CURRENCIES.filter(
-        (c) => m.enabled.includes(c) && (c === cur || (today.has(c) && today.has(cur))),
+        (c) => m.enabled.includes(c) && (c === cur || (held.has(c) && held.has(cur))),
       ),
       cashUnits: {
         SYP: majorToMinor('SYP', values.cashUnits.SYP),
@@ -287,11 +302,13 @@ export async function paymentPlan(
         ? compute(0n, [], 'credit').paid
         : plans.reduce((sum, p) => sum + balanceIn(p, cur, table), 0n);
   const toCreditOnly = first === null;
-  const result = keptResidue(
+  // Offline, worked out against what the device saw due; the excess over `due` is credit.
+  const worked = offline && !toCreditOnly && !draft ? offline.dueSeen : due;
+  const computed =
     toCreditOnly || draft
       ? compute(due, [], 'credit')
-      : compute(due, req.changeCurrencies, req.residue ?? 'rounding'),
-  );
+      : compute(worked, req.changeCurrencies, req.residue ?? 'rounding');
+  const result = keptResidue(offline ? atRealDue(computed, due, table, cur) : computed);
   transferWithinDue(req.tenders, result, due);
   const creditLine = credit > 0n ? result.tenders.at(-1) : undefined;
   // Credit too small to reach a minor unit of the invoice's currency would be spent for nothing.
@@ -300,6 +317,7 @@ export async function paymentPlan(
   }
   if (
     options.pay &&
+    !offline &&
     !toCreditOnly &&
     result.overpaid > 0n &&
     req.changeCurrencies.length === 0 &&
@@ -338,6 +356,7 @@ export async function paymentPlan(
     currency: cur,
     due,
     result,
+    excess: computed.applied - result.applied,
     lines: planLines,
     parts,
     allocations,
@@ -353,6 +372,7 @@ async function targetOf(
   req: PlanRequest,
   kind: 'payment' | 'deposit',
   lock: boolean,
+  settled: boolean,
 ): Promise<{ rows: InvoiceRow[]; patientId: string; branchId: string }> {
   if (kind === 'deposit') {
     const id = req.invoiceIds[0];
@@ -363,7 +383,7 @@ async function targetOf(
     const row = await depositInvoice(tx, who, id, lock);
     return { rows: [row], patientId: row.patientId, branchId: row.branchId };
   }
-  const rows = await payable(tx, who, req.invoiceIds, lock);
+  const rows = await payable(tx, who, req.invoiceIds, lock, settled);
   const first = rows[0];
   if (!first) throw new NotFoundException();
   return { rows, patientId: first.patientId, branchId: first.branchId };

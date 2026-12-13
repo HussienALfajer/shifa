@@ -79,17 +79,24 @@ Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's cho
 - `device_required` applies to the four online writes only for a member who holds `queue.offline` in the branch (owner, receptionist, assistant) and whose session has no device; accountants and doctors are not reception devices and are exempt.
 - One command id space: a cross-check under the command's advisory lock (`billing_command` ⇄ `queue_command` and `offline_command`), not a shared registry: the smaller change.
 - The web shell keeps compiling: its words gain the four types and the new codes (`@shifa/i18n` queue), and billing commands leave the queue day unchanged; the billing screens are A-06-13's.
+- Migration `20261213233758_a06_offline_snapshot_rates` (expand, generated): `billing_device_counter.snapshot_rate_ids` (uuid[], default empty), the rate rows the device's last snapshot gave. A seen rate is the device's when its last snapshot gave it, it is in force now, or it was entered after that snapshot (a change sent it); timestamps alone cannot order a snapshot and a rate entered in the same instant. Rollback: drop the column (contract step).
+- The billing cores run inside the queue's loop as plain functions of the billing module (`offlineIssue`, `offlinePay`), references resolved in the queue through the member's own stored results; a conflict met while the money is written (`invoice_voided_online`, `session_closed`, `session_past_day`) comes back as `kept` and is stored as the command's conflict with what it wrote (`created` answered under a conflict too). The offline-only rejections (`no_session`, `rate_unknown`) are an `OfflineRejection`, never an HTTP code; another billing 409 is `validation_failed`.
+- `issue_invoice` inserts the draft without its appointment and sets it at issue, so a draft of the same appointment opened online never blocks the sync (one open draft per appointment). A unit price stands when it is the service's price now or the `from` of a price change since the device's last snapshot; `allocated_oldest` marks a plan created or changed since that snapshot.
+- `pay` reuses `paymentPlan` with an offline part (payments-offline.ts): the held session in any state, the seen rates, the change worked out against `dueSeen`, and what it applied above what is due now moved to credit (`excess`); `writePayment` marks the receipt offline with its provisional number and writes `late` rows without touching a session that is not open.
 
 ## Locked test changes
 - `billing-snapshot.test.ts` (`device_required`): the test world's owner has a registered device (A-05's `dayWorld`), so the refusal is asked of a receptionist with none (`bareMember`); the assertions are unchanged.
 - `billing-snapshot.test.ts`: the online payments' tenders are `{ currency, amount }` (`PaymentRequest`), not `Money` (`minor`); the test sent the wrong shape and got 400.
 - `billing-conflicts.test.ts` (`invoice_voided_online`): a voided invoice's state is `voided` (A-06-04b's state name), not `void`.
+- `billing-conflicts.test.ts` (`session_closed`): the other desk's drawer also holds the first test's 150,000 SYP sale, so counting the float alone was over the threshold (`awaiting_approval`, not `closed`); it now counts 650,000 SYP. The assertions are unchanged.
+- `billing-conflicts.test.ts` (`session_past_day`): the visit was booked at 13:00, outside the doctor's slots (09:00–13:00, `outside_hours`); it is booked at 10:00.
+- `offline-billing-scenarios.test.ts`: the visits were booked after the clock moved to 09:00, so the 09:00 start was in the past (400 `past`); they are booked before the clock moves to 11:00 (the commands keep the clock's time as their device time).
 
 ## Test changes outside the locked set
 - `apps/api/test/billing/sessions-day.test.ts`: the day's exact objects gain `late` (zero there): the new field of `SessionDayCurrency` (OD-208).
 
 ## Stopped at
-Checkpoint 2 committed (the snapshot's billing block, billing changes, `device_required`, one command id space). Next: checkpoint 3 (`issue_invoice` and `pay` through the queue's `OfflineApply`).
+Checkpoint 3 committed (`issue_invoice` and `pay` applied at sync, with the kept conflicts `invoice_voided_online`, `session_closed`, `session_past_day`). Next: checkpoint 4 (`deposit`, `refund` with `refund_exceeds_paid`).
 
 ## Evidence
 - `verify` (full): <summary line>

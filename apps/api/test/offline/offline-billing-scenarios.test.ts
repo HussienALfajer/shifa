@@ -64,7 +64,7 @@ async function twoHours(times: readonly string[], desk?: Desk): Promise<Cmd[]> {
 beforeAll(async () => {
   w = await cashWorld(2026_12_146);
   other = await deskFor(w, (await w.day.member('receptionist')).cookie);
-  await moveTo(w.day, '09:00');
+  // The visits are booked before the clock moves (a start in the past is refused).
   deskCmds.push(...(await twoHours(['09:00', '09:10', '09:20', '09:30', '09:40'])));
   otherCmds.push(...(await twoHours(['10:00', '10:10', '10:20', '10:30', '10:40'], other)));
   await moveTo(w.day, '11:00');

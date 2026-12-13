@@ -5,6 +5,7 @@
 // transfers; the invoices' paid amount, state and currency lock; the override audit rows (ids and
 // codes only); the first posting lock and the session's signal.
 import {
+  allowLateMovement,
   auditEvent,
   cashMovement,
   paymentAllocation,
@@ -58,6 +59,12 @@ export interface WriteInput {
   commandId: string;
   deviceTime: string;
   requestId: string;
+  /**
+   * Taken offline (A-06-08): the number the device printed, and `late` on a session closed before
+   * the device synced (OD-208): the receipt and its movements are a difference for review, the
+   * session's approved count and version stay as they were.
+   */
+  offline?: { provisionalNumber: number; deviceId: string; late: boolean } | undefined;
 }
 
 /** Writes the receipt and everything it moves; returns the receipt id. */
@@ -69,6 +76,8 @@ export async function writePayment(
   clock: Clock,
 ): Promise<string> {
   const at = clock.now();
+  const late = input.offline?.late === true;
+  if (late) await tx.execute(allowLateMovement);
   const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
   const number = await nextReceiptNumber(tx, scope.tenantId, year);
   const { rounding, toCredit } = plan.result;
@@ -89,6 +98,14 @@ export async function writePayment(
       roundingBaseMinor: rounding?.baseEquivalent ?? null,
       toCreditMinor: toCredit && toCredit.minor > 0n ? toCredit.minor : null,
       commandId: input.commandId,
+      ...(input.offline
+        ? {
+            offline: true,
+            provisionalNumber: input.offline.provisionalNumber,
+            provisionalDeviceId: input.offline.deviceId,
+            late,
+          }
+        : {}),
       createdBy: scope.userId,
       createdAt: at,
     })
@@ -149,6 +166,7 @@ export async function writePayment(
       amountMinor,
       nonCash,
       receiptId,
+      late,
       createdBy: scope.userId,
       createdAt: at,
     });
@@ -192,7 +210,7 @@ export async function writePayment(
     targetId: receiptId,
   });
   await markFirstPosting(tx, scope.tenantId, at);
-  await saveSession(tx, plan.session, at, {});
+  if (!late) await saveSession(tx, plan.session, at, {});
   return receiptId;
 }
 

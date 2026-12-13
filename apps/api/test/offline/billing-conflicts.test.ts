@@ -197,14 +197,15 @@ const countsOf = (sessionId: string) =>
 describe('a session counted while the device was offline (OD-208)', () => {
   it('writes a late row outside the approved count, shown in the day view: session_closed', async () => {
     const { invoice } = await visitPaid('12:40');
-    // The other desk counts its float exactly from another device: the session closes.
+    // The other desk counts its drawer exactly (the float and the first test's 150,000 SYP sale)
+    // from another device: the session closes.
     const count = await post(
       w.day.world.app,
       `/billing/sessions/${other.session.id}/count`,
       {
         commandId: freshId(),
         counts: [
-          { currency: 'SYP', amount: '500000' },
+          { currency: 'SYP', amount: '650000' },
           { currency: 'TRY', amount: '100000' },
           { currency: 'USD', amount: '10000' },
         ],
@@ -269,7 +270,7 @@ describe('a session left open past its day', () => {
       session: { id: sessionId } as Desk['session'],
       snap,
     };
-    const { invoice } = await visitPaid('13:00');
+    const { invoice } = await visitPaid('10:00');
     const r = await oneFrom(
       w,
       desk,

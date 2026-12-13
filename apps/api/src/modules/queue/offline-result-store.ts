@@ -136,9 +136,14 @@ export async function answerResults(
 
 /**
  * What an applied registration or walk-in made (A-05-16): the chart, and the walk-in's
- * appointment; null for every other type, a conflict and a rejection.
+ * appointment; what a billing command wrote (A-06-08: the invoice and receipt, for the reprint),
+ * also under a conflict it kept; null for every other type and a rejection.
  */
 function createdOf(row: StoredRow): OfflineCommandResult['created'] {
+  const { invoiceId, receiptId } = row.result;
+  if (row.outcome !== 'rejected' && (invoiceId || receiptId)) {
+    return { ...(invoiceId ? { invoiceId } : {}), ...(receiptId ? { receiptId } : {}) };
+  }
   if (row.outcome !== 'applied' && row.outcome !== 'replayed') return null;
   const { patientId, appointmentId } = row.result;
   if (row.type === 'register_patient' && patientId) return { patientId };

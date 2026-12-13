@@ -31,6 +31,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError, describeError, errorClass, isTransientError } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
+import { OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
 import { callById, lastCalls } from './call-store.ts';
@@ -54,9 +55,16 @@ type Failure =
 
 const CONFLICTS: ReadonlySet<string> = new Set(OfflineConflictCode.options);
 
-/** What a core's error means for the command; null: not a command's failure (500). */
-export function failureOf(err: unknown): Failure | null {
+const BILLING_TYPES: ReadonlySet<string> = new Set(['issue_invoice', 'pay', 'deposit', 'refund']);
+
+/**
+ * What a core's error means for the command; null: not a command's failure (500). A billing
+ * core's other 409 (a draft named, no rate for a currency met) is the command's
+ * `validation_failed`: the device sent what the server cannot take.
+ */
+export function failureOf(err: unknown, billing = false): Failure | null {
   if (err instanceof DependsOnFailed) return { kind: 'rejected', code: 'depends_on_failed' };
+  if (err instanceof OfflineRejection) return { kind: 'rejected', code: err.code };
   if (isIdTaken(err) || isChartIdTaken(err)) return { kind: 'rejected', code: 'command_id_taken' };
   if (err instanceof ApiError) {
     const code =
@@ -66,6 +74,7 @@ export function failureOf(err: unknown): Failure | null {
     if (CONFLICTS.has(code)) {
       return { kind: 'conflict', code: code as OfflineConflictCode, error: err };
     }
+    if (code === 'discount_above_limit') return { kind: 'rejected', code };
     if (code === 'command_id_taken' || code === 'patient_id_taken') {
       return { kind: 'rejected', code: 'command_id_taken' };
     }
@@ -75,6 +84,7 @@ export function failureOf(err: unknown): Failure | null {
     if (status === 400) return { kind: 'rejected', code: 'validation_failed' };
     if (status === 403) return { kind: 'rejected', code: 'forbidden' };
     if (status === 404) return { kind: 'rejected', code: 'not_found' };
+    if (status === 409 && billing) return { kind: 'rejected', code: 'validation_failed' };
   }
   return null;
 }
@@ -197,12 +207,16 @@ export class OfflineCommandsService {
     const online = await keptOnline(tx, command.commandId);
     try {
       const applied = await tx.transaction((sp) =>
-        this.apply.apply({ tx: sp as unknown as Tx, who, requestId, dayAt, now }, command),
+        this.apply.apply(
+          { tx: sp as unknown as Tx, who, requestId, dayAt, now, deviceId },
+          command,
+        ),
       );
-      const result = { ...applied, conflict: null, rejected: null };
-      return await store(online ? 'replayed' : 'applied', result);
+      const { kept, ...written } = applied;
+      const result = { ...written, conflict: kept ?? null, rejected: null };
+      return await store(kept ? 'conflict' : online ? 'replayed' : 'applied', result);
     } catch (err) {
-      const failure = failureOf(err);
+      const failure = failureOf(err, BILLING_TYPES.has(command.type));
       if (!failure) {
         if (isTransientError(err)) throw err;
         // Would fail again on every retry: stored, so the outbox moves past it.
