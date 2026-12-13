@@ -71,7 +71,7 @@ Re-planned 2026-12-13 (OD-200 to OD-202): one slice by the owner's choice, ~5,40
 Estimated hand-written lines: ~5,400 (budget ~4,000; above it by the owner's choice, OD-200). Re-estimated 2026-12-13 from A-06-04b (~4,900 against ~3,100) and A-06-05 (~5,200).
 
 ## Stopped at
-Built 2026-12-13: checkpoint 1 (contracts, schema, locked tests red) committed; checkpoints 2–4 (plan, preview, pay, receipts, wiring) green and committed together; review and PR next.
+Built and reviewed 2026-12-13: checkpoints 1–4 committed, review findings fixed, evidence written; PR open.
 
 ## Build decisions (2026-12-13)
 - **`change` cash movement.** Change given back in a currency the receipt took more of than it gave is a negative `change` movement (receipt required) instead of a negative `sale`; a sale stays positive (A-06-05's check). The session's sales per currency are net of change.
@@ -102,10 +102,13 @@ Built 2026-12-13: checkpoint 1 (contracts, schema, locked tests red) committed; 
 - `packages/db/test/receipt-guards.test.ts`: the `PrintCopy` import moved down (import order; format only, reviewer B4).
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify:full` (2026-12-13, before the last fix): every step green but three. `typecheck+lint+test` and `ui-browser` failed on `packages/ui` `call-flash.review.test.tsx` (StrictMode case), and `e2e` failed on `clinic-web-a05-board.spec.ts` (2). Both passed when re-run alone on the same tree (1/1; 6/6), so they are flakes, logged in the backlog. `drift`, `build` and `boot` were green.
+- `pnpm verify` (fast, affected): the first run failed on `@shifa/api-client-dart` because the four receipt fixtures had no Dart decoder. They were added to `test/fixtures_test.dart` (290 passed). Final run: `verify (fast, affected since 318ce232e)` format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test PASS; "all green".
+- API billing suite: 25 files passed (`payments*`, `payment-rules`, `receipts`, `payments-guards` and the earlier billing files). Route, table-access, support and merge-step matrices pass.
+- Isolation and privileges suite (`packages/db`): 982 passed, including `receipt` and `invoice` isolation cases and `receipt-guards`.
+- Screenshots / recordings: none (API slice).
+- Reviewer and security-reviewer findings fixed: currency outside the branch or session (`currency_off`); override with a non-cash tender (`override_non_cash`); change at a lowered override recorded; session locked after the invoices; command id under an advisory lock (racing retries); a credit that rounds to 0 kept as rounding; transfer above what is due (`transfer_over_due`); override audit fallback rate id; receipt prints serialised; the `receipt_patient_fk` merge step; receipt-guards import order; preview contract row.
+- Deferred to the backlog: N5 (override with no rate today), N6 (print figures through the stored rate), receipts of merged charts, `session_not_open` untested, a paid invoice voidable at the database, the allocation unaudited. Open question: OD-203 (`drawerShort[]`).
 
 ## Notes for the next session
 - Reuse A-06-05's exports: the expected balance per currency (`drawerShort[]`), the past-day helper (`session_past_day`), the session state (`session_awaiting_approval`); `billing_command` for idempotency; A-06-03's `checkOverride` (check the permission first).

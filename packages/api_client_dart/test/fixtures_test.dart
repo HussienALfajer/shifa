@@ -148,6 +148,11 @@ final _decoders = <String, Object Function(_Json)>{
   'MySession': (json) => MySession.fromJson(json).toJson(),
   'SessionDay': (json) => SessionDay.fromJson(json).toJson(),
   'ZReport': (json) => ZReport.fromJson(json).toJson(),
+  // A-06-06: a payment preview, a receipt with its lines, the receipt print.
+  'PaymentPreview': (json) => PaymentPreview.fromJson(json).toJson(),
+  'Receipt': (json) => Receipt.fromJson(json).toJson(),
+  'ReceiptLine': (json) => ReceiptLine.fromJson(json).toJson(),
+  'ReceiptPrint': (json) => ReceiptPrint.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {
