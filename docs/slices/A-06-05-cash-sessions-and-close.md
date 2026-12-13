@@ -93,6 +93,9 @@ Estimated hand-written lines: ~5,200 (budget ~4,000; above it by the owner's cho
 - N3: on today, «الصناديق» also lists earlier-day sessions awaiting approval.
 - N5: opening a session takes the billing setup lock, so it cannot race a save turning a currency off.
 - N4, N6 and the `exceeds_drawer` probe note: `docs/backlog.md`.
+- Security review L2 (defence in depth): `cash_movement_closed_guard` takes movements only into an `open` session; `cash_session_currency_guard` (now on INSERT too) adds a currency only at the opening, uncounted, and writes a count only while the session is open or counting (the recount's clear while awaiting approval passes). A session the clinic cannot see is left to the tenant policy (the isolation runner's refusal).
+- Security review M1 (a recount after a send-back can close at the expected figure, and the first count is lost): an owner decision, OD-199; built as the locked tests assert until the owner answers.
+- Security review L1 (`exceeds_drawer` probing): `docs/backlog.md`.
 - `verify:full` caught missing Arabic error messages for the ten new codes: added to `packages/i18n` (`ar/errors.json`), for the owner to review the wording.
 
 ## Evidence

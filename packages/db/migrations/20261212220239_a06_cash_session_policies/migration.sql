@@ -63,9 +63,12 @@ CREATE FUNCTION public.cash_movement_closed_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, public
   AS $$
 BEGIN
+  -- Only an open session takes a movement (counted, awaiting approval or closed: never). A
+  -- session this clinic cannot see is left to the tenant policy and the foreign key.
   IF EXISTS (SELECT 1 FROM public.cash_session s
-             WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id AND s.state = 'closed') THEN
-    RAISE EXCEPTION 'a closed cash session takes no movement' USING ERRCODE = '42501';
+             WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id
+               AND s.state <> 'open') THEN
+    RAISE EXCEPTION 'only an open cash session takes a movement' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
 END;
@@ -107,7 +110,22 @@ CREATE TRIGGER cash_session_guard BEFORE UPDATE ON "cash_session"
 CREATE FUNCTION public.cash_session_currency_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, public
   AS $$
+DECLARE
+  parent text;
 BEGIN
+  SELECT s.state INTO parent FROM public.cash_session s
+   WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id;
+  -- A session this clinic cannot see is left to the tenant policy and the foreign key.
+  IF parent IS NULL THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    -- A currency joins a session only at its opening, uncounted.
+    IF parent <> 'open' OR NEW.counted_minor IS NOT NULL THEN
+      RAISE EXCEPTION 'a session currency is added only at the opening' USING ERRCODE = '42501';
+    END IF;
+    RETURN NEW;
+  END IF;
   IF NEW.session_id IS DISTINCT FROM OLD.session_id
      OR NEW.currency IS DISTINCT FROM OLD.currency
      OR NEW.float_minor IS DISTINCT FROM OLD.float_minor THEN
@@ -118,13 +136,18 @@ BEGIN
     RAISE EXCEPTION 'a frozen cash count is written once' USING ERRCODE = '42501';
   END IF;
   -- A closed session's count never changes, not even by clearing it first.
-  IF EXISTS (SELECT 1 FROM public.cash_session s
-             WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id AND s.state = 'closed') THEN
+  IF parent = 'closed' THEN
     RAISE EXCEPTION 'a closed cash session never changes' USING ERRCODE = '42501';
+  END IF;
+  -- A count is written only while the session is open or counting (never while awaiting
+  -- approval: clearing is the recount's, and the next count comes after it).
+  IF OLD.counted_minor IS NULL AND NEW.counted_minor IS NOT NULL
+     AND parent NOT IN ('open', 'counting') THEN
+    RAISE EXCEPTION 'a cash count is written only while counting' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
 END;
 $$;
 --> statement-breakpoint
-CREATE TRIGGER cash_session_currency_guard BEFORE UPDATE ON "cash_session_currency"
+CREATE TRIGGER cash_session_currency_guard BEFORE INSERT OR UPDATE ON "cash_session_currency"
   FOR EACH ROW EXECUTE FUNCTION public.cash_session_currency_guard();
