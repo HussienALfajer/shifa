@@ -8098,6 +8098,10 @@
   "@errorsAlreadyCalled": {
     "description": "errors.already_called"
   },
+  "errorsAlreadyCounted": "عُدّ هذا الصندوق، ولا يتغير العد.",
+  "@errorsAlreadyCounted": {
+    "description": "errors.already_counted"
+  },
   "errorsAnnouncementEnded": "انتهى هذا الإعلان.",
   "@errorsAnnouncementEnded": {
     "description": "errors.announcement_ended"
@@ -8178,6 +8182,10 @@
   "@errorsConflict": {
     "description": "errors.conflict"
   },
+  "errorsCurrencyInOpenSession": "صندوق مفتوح في هذا الفرع يحمل هذه العملة.",
+  "@errorsCurrencyInOpenSession": {
+    "description": "errors.currency_in_open_session"
+  },
   "errorsCurrencyLocked": "ثُبّتت عملة الفاتورة بدفعة أو عربون.",
   "@errorsCurrencyLocked": {
     "description": "errors.currency_locked"
@@ -8205,6 +8213,10 @@
   "errorsEmptyInvoice": "أضف بندًا واحدًا على الأقل قبل إصدار الفاتورة.",
   "@errorsEmptyInvoice": {
     "description": "errors.empty_invoice"
+  },
+  "errorsExceedsDrawer": "لا يكفي ما في الصندوق لهذا المبلغ.",
+  "@errorsExceedsDrawer": {
+    "description": "errors.exceeds_drawer"
   },
   "errorsExceptionOverlap": "توجد إجازة أو فترة إضافية للطبيب في هذا الوقت.",
   "@errorsExceptionOverlap": {
@@ -8362,6 +8374,14 @@
   "@errorsNotArchived": {
     "description": "errors.not_archived"
   },
+  "errorsNotAwaiting": "هذا الصندوق لا ينتظر الموافقة.",
+  "@errorsNotAwaiting": {
+    "description": "errors.not_awaiting"
+  },
+  "errorsNotClosed": "لم يُعدّ هذا الصندوق بعد.",
+  "@errorsNotClosed": {
+    "description": "errors.not_closed"
+  },
   "errorsNotDraft": "صدرت هذه الفاتورة، ولا تتغير إلا بإلغائها.",
   "@errorsNotDraft": {
     "description": "errors.not_draft"
@@ -8369,6 +8389,10 @@
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
     "description": "errors.not_found"
+  },
+  "errorsNotNotClosed": "هذا الصندوق ليس متروكًا مفتوحًا من يوم سابق.",
+  "@errorsNotNotClosed": {
+    "description": "errors.not_not_closed"
   },
   "errorsNotSynced": "لم تتم المزامنة بعد. أعد المحاولة بعد قليل.",
   "@errorsNotSynced": {
@@ -8405,6 +8429,10 @@
   "errorsOwnLine": "لا يحدد الطبيب تكلفة المخبر لبنده.",
   "@errorsOwnLine": {
     "description": "errors.own_line"
+  },
+  "errorsOwnSession": "لا يوافق أحد على فرق صندوقه.",
+  "@errorsOwnSession": {
+    "description": "errors.own_session"
   },
   "errorsOwnerAccountExists": "أنشأ مالك العيادة حسابه، فلا يُعدَّل رقمه من هنا.",
   "@errorsOwnerAccountExists": {
@@ -8494,6 +8522,10 @@
   "@errorsPreviousFileNumberTaken": {
     "description": "errors.previous_file_number_taken"
   },
+  "errorsPreviousNotClosed": "صندوقك من يوم سابق لم يُغلق بعد. أغلقه أولًا.",
+  "@errorsPreviousNotClosed": {
+    "description": "errors.previous_not_closed"
+  },
   "errorsRateLimited": "بحثت كثيرًا في وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
   "@errorsRateLimited": {
     "description": "errors.rate_limited"
@@ -8530,9 +8562,17 @@
   "@errorsServiceUnavailable": {
     "description": "errors.service_unavailable"
   },
+  "errorsSessionAlreadyOpen": "لديك صندوق مفتوح في هذا الفرع.",
+  "@errorsSessionAlreadyOpen": {
+    "description": "errors.session_already_open"
+  },
   "errorsSessionExpired": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
   "@errorsSessionExpired": {
     "description": "errors.session_expired"
+  },
+  "errorsSessionNotOpen": "هذا الصندوق ليس مفتوحًا.",
+  "@errorsSessionNotOpen": {
+    "description": "errors.session_not_open"
   },
   "errorsSettingLocked": "هذا الإعداد مقفل من الإدارة. لم يُحفظ شيء.",
   "@errorsSettingLocked": {

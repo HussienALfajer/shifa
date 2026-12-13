@@ -8,7 +8,8 @@
 //   subscription: a client cannot ask for another). A branch switch fetches a new token.
 // * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
 //   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
-//   A-06-03), `billing.invoice` (an invoice changed; A-06-04b). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   A-06-03), `billing.invoice` (an invoice changed; A-06-04b), `billing.session` (a cash session
+//   changed; A-06-05). `screen`, `call` and `test` go to a screen's own channel and are published by
 //   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -48,6 +49,11 @@ export const BillingInvoiceSignal = z
   })
   .strict()
   .meta({ id: 'BillingInvoiceSignal' });
+/** A cash session changed (A-06-05): «صندوقي» and «الصناديق» refetch what they may read. */
+export const BillingSessionSignal = z
+  .object({ kind: z.literal('billing.session'), sessionId: z.uuid(), version })
+  .strict()
+  .meta({ id: 'BillingSessionSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -60,6 +66,7 @@ export const RealtimeSignal = z
     ScreensSignal,
     BillingRatesSignal,
     BillingInvoiceSignal,
+    BillingSessionSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -74,6 +81,7 @@ export const StaffSignal = z
     ScreensSignal,
     BillingRatesSignal,
     BillingInvoiceSignal,
+    BillingSessionSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;

@@ -14,6 +14,10 @@ import { BillingInvoicesService } from './invoices.service.ts';
 import { BillingRatesService } from './rates.service.ts';
 import { BillingServicesController } from './services.controller.ts';
 import { BillingServicesService } from './services.service.ts';
+import { BillingSessionCloseService } from './session-close.service.ts';
+import { BillingSessionDayService } from './session-day.service.ts';
+import { BillingSessionsController } from './sessions.controller.ts';
+import { BillingSessionsService } from './sessions.service.ts';
 import { BillingSettingsService } from './settings.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -25,8 +29,16 @@ export class BillingModule {
     return {
       module: BillingModule,
       imports: [identity],
-      controllers: [BillingController, BillingServicesController, BillingInvoicesController],
+      controllers: [
+        BillingController,
+        BillingServicesController,
+        BillingInvoicesController,
+        BillingSessionsController,
+      ],
       providers: [
+        BillingSessionsService,
+        BillingSessionCloseService,
+        BillingSessionDayService,
         BillingInvoicesService,
         BillingInvoiceActionsService,
         BillingSettingsService,

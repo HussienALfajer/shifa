@@ -6,6 +6,7 @@ import { createRandom, PhoneRegistry } from '@shifa/testing';
 import type { PlatformTx } from '../src/platform.ts';
 import {
   branch,
+  cashMovement,
   membership,
   setupLink,
   type TenantType,
@@ -103,4 +104,35 @@ export async function insertSetupLink(
     tokenHash: row.tokenHashHex,
     expiresAt: new Date(Date.now() + 72 * 3_600_000),
   });
+}
+
+/**
+ * A sale or refund in a cash session, as A-06-06's receipts will write it (A-06-05 tests: no route
+ * writes them yet). Written as the superuser and committed at once; `amountMinor` is positive and
+ * signed here by the kind. Synthetic amounts only.
+ */
+export async function insertSaleMovement(row: {
+  tenantId: string;
+  sessionId: string;
+  kind: 'sale' | 'refund';
+  currency: 'SYP' | 'TRY' | 'USD';
+  amountMinor: bigint;
+  createdBy: string;
+  nonCash?: boolean;
+  receiptId?: string;
+}): Promise<void> {
+  const { superuserDb, workerDatabaseName } = await import('./index.ts');
+  const magnitude = row.amountMinor < 0n ? -row.amountMinor : row.amountMinor;
+  await superuserDb(workerDatabaseName())
+    .insert(cashMovement)
+    .values({
+      tenantId: row.tenantId,
+      sessionId: row.sessionId,
+      kind: row.kind,
+      currency: row.currency,
+      amountMinor: row.kind === 'sale' ? magnitude : -magnitude,
+      nonCash: row.nonCash ?? false,
+      receiptId: row.receiptId ?? null,
+      createdBy: row.createdBy,
+    });
 }

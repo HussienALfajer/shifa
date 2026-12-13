@@ -193,6 +193,22 @@ export const ErrorCode = z
     'has_payments',
     'own_line',
     'voided',
+    // cash sessions (A-06-05): a second open session of the member in the branch; the open one
+    // is past its branch day; a movement or count on a session that is not open; a deposit or
+    // adjustment above what the drawer holds (the figure is not given); a count saved twice; an
+    // approver's own session; an approval of a session not awaiting one; a Z report before the
+    // count; a reminder of a session that is not left open; a currency turned off while an open
+    // session holds it
+    'session_already_open',
+    'previous_not_closed',
+    'session_not_open',
+    'exceeds_drawer',
+    'already_counted',
+    'own_session',
+    'not_awaiting',
+    'not_closed',
+    'not_not_closed',
+    'currency_in_open_session',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -272,6 +288,12 @@ export const ValidationIssueReason = z
     // invoices (A-06-04b): a discount that is not a number of minor units or a percentage, or
     // takes off more than the line or the invoice holds
     'discount_value',
+    // cash sessions (A-06-05): an archived expense category; a count's currencies (one missing,
+    // twice, or not the session's) or a count with both or neither of amount and notes; a note
+    // value not among the currency's notes
+    'archived_category',
+    'count_currency',
+    'note_value',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -364,6 +386,10 @@ export const ErrorBody = z
     paid: Money.optional(),
     /** The invoice now: only with `stale` on an invoice write (A-06-04b, improvement 7). */
     invoice: Invoice.optional(),
+    /** The member's session past its day: only with `previous_not_closed` (A-06-05, gap 41). */
+    sessionId: z.uuid().optional(),
+    /** The open sessions holding the currency: only with `currency_in_open_session` (gap 55). */
+    sessionIds: z.array(z.uuid()).optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
@@ -391,122 +417,7 @@ export const STATUS_ERRORS: Readonly<Record<number, { code: ErrorCode; message: 
   503: { code: 'service_unavailable', message: 'Service unavailable' },
 };
 
-/** Fixed messages of the codes that are not a plain status (clients translate the code). */
-export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
-  invalid_credentials: 'Invalid phone or password',
-  phone_locked: 'Too many failed sign-ins for this phone',
-  ip_blocked: 'Too many failed sign-ins from this address',
-  session_expired: 'Session expired',
-  link_invalid: 'This link is no longer valid',
-  password_too_short: 'Password too short',
-  password_common: 'Password too common',
-  password_contains_phone: 'Password contains the phone number',
-  mfa_enrolment_required: 'Two-factor enrolment required',
-  mfa_challenge_required: 'Two-factor code required',
-  mfa_locked: 'Too many wrong codes',
-  invalid_code: 'Invalid code',
-  clock_skew: 'Code from a device whose clock is off',
-  owner_setup_pending: 'The clinic’s owner has not set up their account yet',
-  last_owner: 'The clinic must keep at least one active owner',
-  phone_in_team: 'This phone is already a member of this clinic',
-  account_shared: 'This account works in another clinic; recovery goes through the platform',
-  permission_not_sensitive: 'Only sensitive permissions can be switched per member',
-  last_branch: 'The clinic must keep at least one active branch',
-  branch_archived: 'This branch is archived',
-  clinic_suspended: 'This clinic account is suspended',
-  no_clinic: 'No clinic is available for this account',
-  branch_not_held: 'No role in this branch',
-  password_unchanged: 'The new password is the current one',
-  branch_required: 'Choose a branch',
-  owner_mfa_platform: 'An owner’s two-factor is reset through the platform',
-  mfa_already_enrolled: 'Two-factor is already enrolled',
-  mfa_not_started: 'Two-factor enrolment was not started',
-  mfa_not_owed: 'No two-factor code is due for this session',
-  mfa_not_enrolled: 'Two-factor is not enrolled',
-  owner_role_protected: 'Only the owner themselves or the platform removes an owner’s role',
-  owner_account_exists: 'The clinic’s owner already has an account',
-  member_deactivated: 'This member is deactivated',
-  member_not_deactivated: 'This member is not deactivated',
-  member_account_exists: 'This member has already accepted; their phone cannot change',
-  self_action: 'Not allowed on your own membership',
-  invitation_other_phone: 'This invitation was sent to another phone number',
-  branch_not_archived: 'This branch is not archived',
-  limit_reached: 'The clinic has reached a limit of its plan',
-  feature_unavailable: 'This feature is not available to this clinic',
-  setting_locked: 'This setting is locked by the platform',
-  setting_not_lockable: 'This setting cannot be locked for a clinic',
-  support_active: 'You already have open support access to this clinic',
-  support_ended: 'This support access has ended',
-  support_read_only: 'Support access is read-only',
-  place_name_taken: 'A place with this name already exists here',
-  place_archived: 'This place is archived',
-  place_not_archived: 'This place is not archived',
-  announcement_link: 'An announcement is plain text, without a link',
-  announcement_ended: 'This announcement has ended',
-  previous_file_number_taken: 'Another chart of this clinic has this previous file number',
-  patient_id_taken: 'This chart id holds another chart',
-  patient_archived: 'This chart is archived',
-  patient_not_archived: 'This chart is not archived',
-  patient_merged: 'This chart was merged into another',
-  stale: 'Someone else saved this record since you opened it',
-  rate_limited: 'Too many searches in a short time',
-  possible_duplicate: 'Charts like this one exist; acknowledge them to register anyway',
-  doctor_not_member: 'A treating doctor must be a doctor member of this clinic',
-  field_not_editable: 'Your roles may not edit one of these clinic fields',
-  patient_not_active: 'An archived or merged chart cannot be merged',
-  name_taken: 'Another active record here has this name',
-  types_exist: 'The clinic already has appointment types',
-  already_archived: 'This record is already archived',
-  not_archived: 'This record is not archived',
-  order_changed: 'The list changed since it was ordered',
-  shift_overlap: 'The doctor works in another branch at this time',
-  exception_overlap: 'The doctor already has a leave or extra shift at this time',
-  exception_past: 'An ended exception cannot change',
-  slot_taken: 'This time was just booked',
-  outside_hours: 'The doctor does not work at this time',
-  shift_full: 'This shift has no number left',
-  overbook_limit: 'The doctor’s extra bookings for this shift are used up',
-  appointment_id_taken: 'This appointment id holds another booking',
-  appointment_cancelled: 'This appointment is cancelled',
-  appointment_past: 'This appointment’s time has passed; it can only be cancelled',
-  invalid_transition: 'This appointment cannot make this move from its status',
-  not_today: 'This appointment is not today',
-  outside_arrival_window: 'The arrival window of this shift has closed',
-  device_mismatch: 'This device is not the one bound to the session',
-  device_required: 'Register this device before making reception changes',
-  label_taken: 'Another device of the clinic has this name',
-  command_id_taken: 'This command id holds another change',
-  no_shift_now: 'The doctor has no shift in progress now',
-  already_called: 'Another device called the next patient first',
-  nobody_waiting: 'Nobody is waiting or in the room',
-  nobody_in_room: 'Nobody is in the room',
-  occurrence_not_live: 'This shift has closed for calls',
-  undo_expired: 'This call can no longer be undone',
-  recall_too_soon: 'The last call was a moment ago',
-  realtime_unavailable: 'Live updates are not available; the screen refreshes on its own',
-  code_invalid: 'This pairing code is not valid',
-  code_expired: 'This pairing code has expired',
-  code_locked: 'Too many wrong pairing codes; try again later',
-  screen_revoked: 'This screen was removed from the clinic',
-  screen_offline: 'This screen is not connected now',
-  not_waiting: 'This patient is no longer waiting',
-  expired: 'This link has expired',
-  not_synced: 'This ticket has not reached the clinic yet',
-  cursor_too_old: 'These changes are no longer kept; take a fresh snapshot',
-  batch_too_large: 'Too many commands in one request; send them in chunks',
-  base_locked: 'The base currency is locked since the clinic’s first financial posting',
-  large_change: 'The rate changed more than the confirmation limit; confirm it with a reason',
-  no_branch_override: 'This branch has no rate of its own to end',
-  code_taken: 'Another service of the clinic has this code',
-  not_draft: 'This invoice is issued; only a void changes it',
-  currency_locked: 'A payment or a deposit fixed this invoice’s currency',
-  no_rate_today: 'No exchange rate was entered today for this currency',
-  discount_above_limit: 'This discount is above the clinic’s limit',
-  empty_invoice: 'An invoice needs at least one line to be issued',
-  has_payments: 'Refund or credit this invoice’s payments before voiding it',
-  own_line: 'A doctor does not set the lab cost of their own line',
-  voided: 'This invoice is voided',
-};
+export { CODE_MESSAGES } from './error-messages.ts';
 
 /** Message of a `validation_failed` error (same text as a plain 400). */
 export const VALIDATION_FAILED_MESSAGE = 'Bad request';

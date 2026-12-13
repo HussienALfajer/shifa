@@ -44,6 +44,16 @@ export {
   servicePriceEvent,
 } from './billing-services.ts';
 export {
+  CASH_MOVEMENT_KINDS,
+  CASH_SESSION_STATES,
+  type CashMovementKindName,
+  type CashSessionStateName,
+  type CountedNotes,
+  cashMovement,
+  cashSession,
+  cashSessionCurrency,
+} from './billing-sessions.ts';
+export {
   ADDON_MODES,
   type AddonMode,
   addon,

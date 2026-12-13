@@ -1,0 +1,39 @@
+// The billing module's tables and reads for table-access.test.ts (spec A-06; slice A-06-02
+// first), kept beside it as route-matrix.billing.ts is beside the route matrix.
+
+/** The tables the billing module owns. */
+export const BILLING_OWNED: readonly string[] = [
+  // A-06-02: billing setup, currency switches, expense categories, base changes (audited)
+  'billingSetup',
+  'currencySetting',
+  'expenseCategory',
+  'billingBaseChange',
+  // A-06-03: exchange rates (append-only; audited per entry)
+  'exchangeRate',
+  // A-06-04a: the price list (services, branch prices, price history; audited per save)
+  'service',
+  'serviceBranchPrice',
+  'servicePriceEvent',
+  // A-06-04b: invoices, lines, yearly numbers, kept command ids
+  'invoice',
+  'invoiceLine',
+  'invoiceCounter',
+  'billingCommand',
+  // A-06-05: cash sessions, their currencies and movements (audited per open, close, decision)
+  'cashSession',
+  'cashSessionCurrency',
+  'cashMovement',
+  'auditEvent',
+];
+
+/** Tables the billing module reads outside what it owns, each with its reason. */
+export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
+  branch:
+    'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print and the Z report name their branch (A-06-04b, A-06-05)',
+  tenant:
+    'read: the invoice print and the Z report show the clinic’s name (A-06 criteria 25, 31; A-06-04b, A-06-05)',
+  membership:
+    'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05)',
+  memberDevice:
+    'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05)',
+};

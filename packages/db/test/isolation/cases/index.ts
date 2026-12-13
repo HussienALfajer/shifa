@@ -15,6 +15,7 @@ import {
   expenseCategoryCase,
 } from './billing.ts';
 import { branchCase } from './branch.ts';
+import { cashMovementCase, cashSessionCase, cashSessionCurrencyCase } from './cash-session.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
@@ -124,4 +125,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   invoiceLineCase,
   invoiceCounterCase,
   billingCommandCase,
+  cashSessionCase,
+  cashSessionCurrencyCase,
+  cashMovementCase,
 ];

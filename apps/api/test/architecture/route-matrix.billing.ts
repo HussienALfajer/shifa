@@ -31,6 +31,9 @@ const billingViewers: MatrixRow = {
 /** `billing.rates.manage`: the owner and the accountant. */
 const rateManagers: MatrixRow = { ...ownerOnly, accountant: 200 };
 
+/** `billing.cash.session`: the owner, the receptionist and the accountant. */
+const cashiers: MatrixRow = { ...rateManagers, receptionist: 200 };
+
 /** `row` with 404 wherever it answers 200: the sample names nothing of the clinic. */
 const notFoundFor = (row: MatrixRow): MatrixRow =>
   Object.fromEntries(
@@ -68,6 +71,21 @@ export const BILLING_ROWS: Matrix = {
   'POST /billing/invoices/:id/void': notFoundFor(rateManagers),
   'PUT /billing/invoices/:id/lines/:lineId/lab-cost': notFoundFor(billingViewers),
   'GET /billing/invoices/:id/print': notFoundFor(billingViewers),
+  // A-06-05: cash sessions. The own session (billing.cash.session: the owner, reception and the
+  // accountant; a doctor's switch is off by default), accounts' side (billing.cash.approve: the
+  // owner and the accountant) and the Z report (billing.view, then the session in the service).
+  // The samples open nothing and name no session: whoever passes the guard reaches 404.
+  'GET /billing/sessions/mine': cashiers,
+  'POST /billing/sessions': notFoundFor(cashiers),
+  'POST /billing/sessions/:id/expenses': notFoundFor(cashiers),
+  'POST /billing/sessions/:id/safe-deposits': notFoundFor(cashiers),
+  'POST /billing/sessions/:id/float-adjustments': notFoundFor(cashiers),
+  'POST /billing/sessions/:id/count': notFoundFor(cashiers),
+  'POST /billing/sessions/:id/approve': notFoundFor(rateManagers),
+  'POST /billing/sessions/:id/recount': notFoundFor(rateManagers),
+  'GET /billing/sessions': rateManagers,
+  'POST /billing/sessions/:id/remind': notFoundFor(rateManagers),
+  'GET /billing/sessions/:id/z-report': notFoundFor(billingViewers),
 };
 
 /** A fresh active service of the callers' clinic, written as the superuser. */
@@ -165,4 +183,43 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
     body: { expectVersion: 0, amount: null },
   }),
   'GET /billing/invoices/:id/print': () => ({ url: `/billing/invoices/${randomUUID()}/print` }),
+  'GET /billing/sessions/mine': async (ctx) => ({
+    url: `/billing/sessions/mine?branchId=${await branchOf(ctx)}`,
+  }),
+  // A branch the clinic does not have: nothing opens.
+  'POST /billing/sessions': () => ({ body: { branchId: randomUUID(), float: [] } }),
+  'POST /billing/sessions/:id/expenses': () => ({
+    url: `/billing/sessions/${randomUUID()}/expenses`,
+    body: { currency: 'SYP', amount: '100', categoryId: randomUUID() },
+  }),
+  'POST /billing/sessions/:id/safe-deposits': () => ({
+    url: `/billing/sessions/${randomUUID()}/safe-deposits`,
+    body: { currency: 'SYP', amount: '100' },
+  }),
+  'POST /billing/sessions/:id/float-adjustments': () => ({
+    url: `/billing/sessions/${randomUUID()}/float-adjustments`,
+    body: { currency: 'SYP', amount: '-100', note: 'مصفوفة الصلاحيات' },
+  }),
+  'POST /billing/sessions/:id/count': () => ({
+    url: `/billing/sessions/${randomUUID()}/count`,
+    body: { commandId: randomUUID(), counts: [{ currency: 'SYP', amount: '0' }] },
+  }),
+  'POST /billing/sessions/:id/approve': () => ({
+    url: `/billing/sessions/${randomUUID()}/approve`,
+    body: { note: 'مصفوفة الصلاحيات' },
+  }),
+  'POST /billing/sessions/:id/recount': () => ({
+    url: `/billing/sessions/${randomUUID()}/recount`,
+    body: { note: 'مصفوفة الصلاحيات' },
+  }),
+  'GET /billing/sessions': async (ctx) => ({
+    url: `/billing/sessions?branchId=${await branchOf(ctx)}&date=2026-01-05`,
+  }),
+  'POST /billing/sessions/:id/remind': () => ({
+    url: `/billing/sessions/${randomUUID()}/remind`,
+    body: {},
+  }),
+  'GET /billing/sessions/:id/z-report': () => ({
+    url: `/billing/sessions/${randomUUID()}/z-report?width=80`,
+  }),
 };

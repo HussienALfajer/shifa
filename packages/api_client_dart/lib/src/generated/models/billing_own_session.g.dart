@@ -17,5 +17,7 @@ Map<String, dynamic> _$BillingOwnSessionToJson(BillingOwnSession instance) =>
 
 const _$BillingOwnSessionStateEnumMap = {
   BillingOwnSessionState.open: 'open',
+  BillingOwnSessionState.counting: 'counting',
   BillingOwnSessionState.awaitingApproval: 'awaiting_approval',
+  BillingOwnSessionState.notClosed: 'not_closed',
 };

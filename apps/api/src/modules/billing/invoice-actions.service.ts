@@ -306,7 +306,7 @@ export class BillingInvoiceActionsService {
 }
 
 /** The rates in force in the branch, by currency (the print's footer). */
-function ratesFooter(m: BranchMoney): InvoicePrint['ratesFooter'] {
+export function ratesFooter(m: BranchMoney): InvoicePrint['ratesFooter'] {
   return (['SYP', 'TRY', 'USD'] as const).flatMap((currency) => {
     const r = m.rates[currency];
     if (!r || !m.enabled.includes(currency)) return [];

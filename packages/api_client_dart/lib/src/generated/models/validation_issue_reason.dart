@@ -71,7 +71,13 @@ enum ValidationIssueReason {
   @JsonValue('appointment_type')
   appointmentType('appointment_type'),
   @JsonValue('discount_value')
-  discountValue('discount_value');
+  discountValue('discount_value'),
+  @JsonValue('archived_category')
+  archivedCategory('archived_category'),
+  @JsonValue('count_currency')
+  countCurrency('count_currency'),
+  @JsonValue('note_value')
+  noteValue('note_value');
 
   const ValidationIssueReason(this.json);
 

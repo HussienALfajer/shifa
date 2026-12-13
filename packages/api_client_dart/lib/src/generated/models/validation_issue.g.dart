@@ -72,4 +72,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.branch: 'branch',
   ValidationIssueReason.appointmentType: 'appointment_type',
   ValidationIssueReason.discountValue: 'discount_value',
+  ValidationIssueReason.archivedCategory: 'archived_category',
+  ValidationIssueReason.countCurrency: 'count_currency',
+  ValidationIssueReason.noteValue: 'note_value',
 };

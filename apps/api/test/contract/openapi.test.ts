@@ -16,6 +16,7 @@ import {
   TEST_ONLY_ROUTES,
 } from '../architecture/route-matrix.expected.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
+import { BILLING_PATHS } from './openapi.paths.billing.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -216,6 +217,7 @@ describe('OpenAPI document', () => {
     expect(sensitive.responses['403']).toBeDefined();
   });
 
+  // Builds a second app and two whole documents: past 5 s on a busy CI runner as routes grow.
   it('serialises byte-stably with sorted keys and a trailing newline', async () => {
     const again = await buildTestApp({ db: offlineDb() });
     try {
@@ -228,7 +230,7 @@ describe('OpenAPI document', () => {
     } finally {
       await again.app.close();
     }
-  });
+  }, 30_000);
 
   it('the production document lists only production routes', () => {
     const prod = buildOpenApiDocument(production.app);
@@ -258,22 +260,7 @@ describe('OpenAPI document', () => {
       '/auth/sign-out',
       '/auth/support/end',
       '/auth/support/session',
-      '/billing/context',
-      '/billing/invoices',
-      '/billing/invoices/{id}',
-      '/billing/invoices/{id}/currency',
-      '/billing/invoices/{id}/issue',
-      '/billing/invoices/{id}/lines/{lineId}/lab-cost',
-      '/billing/invoices/{id}/print',
-      '/billing/invoices/{id}/void',
-      '/billing/rates',
-      '/billing/rates/now',
-      '/billing/services',
-      '/billing/services/frequent',
-      '/billing/services/search',
-      '/billing/services/{id}',
-      '/billing/settings',
-      '/billing/settings/base',
+      ...BILLING_PATHS,
       '/branches',
       '/branches/{id}',
       '/branches/{id}/archive',

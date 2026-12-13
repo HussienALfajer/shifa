@@ -1,6 +1,6 @@
 # A-06-05 Cash sessions, movements and the blind close
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-05-cash-sessions-and-close` (a cloud session builds on its own `claude/…` branch)
+Status: In review · Tier: T0 · Branch: `feat/A-06-05-cash-sessions-and-close` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 22–24, 26, 46, 49, 33 (session opened and closed, close approved); the Z report data for criterion 25 · Requirements: BIL-24 to BIL-29, BIL-36 (daily close only), PLT-03 (cash boxes per branch)
 
 ## Goal
@@ -68,13 +68,44 @@ Re-planned 2026-12-12 (OD-196 to OD-198): one slice by the owner's choice, ~5,20
 Estimated hand-written lines: ~5,200 (budget ~4,000; above it by the owner's choice, OD-198). Re-estimated 2026-12-12 from A-06-04b's actual size (~4,900 against ~3,100 planned).
 
 ## Stopped at
-Planned 2026-12-12 (re-plan: OD-196 to OD-198); ready to build (A-06-04b merged, #263).
+2026-12-12: checkpoints 1–4 built and green (contracts, schema, API: every route, route matrix, drift); next: `verify`, reviewer and security reviewer, PR.
+
+## Build decisions (2026-12-12; contract rows updated in this slice)
+- `exceeds_drawer` also refuses an expense larger than the drawer holds, not only safe deposits and float adjustments.
+- Answers: an expense returns `{ session, movement }`; a safe deposit and a float adjustment return the `Session`.
+- `roundingTotal` is money in the clinic's base currency (zero until A-06-06).
+- The Z report is printable once counted (awaiting approval or closed); before the count 409 `not_closed`.
+- The day view on today also lists sessions left open from earlier days («لم يُغلق»); `closedExpected`, `counted` and `difference` sum the counted sessions, `openNow` the uncounted ones.
+- An approver sees the full view of every session in the branch, their own too; only approving and sending back their own is refused.
+- Movements need state `open` on its own branch day (409 `session_not_open` otherwise); the count is allowed while `open` or `counting`, also past the day, so a session left open closes by its count.
+- `lockedOn[]` and `currency_in_open_session` count sessions on their branch day and counted sessions awaiting approval; a session left open past its day takes no movement and keeps its own currencies for the count, so it locks none.
+- A count may name at most 10 entries; a currency twice is 400 `count_currency` (the contract's array limit no longer pre-empts the reason).
+- Dates (`branchDay`, `date`) use the shared `CalendarDate` pattern, as the other contracts, so the Dart client keeps them as strings.
+- The send-back note is required but not stored (the approval columns hold only the closing approval; audit rows carry no notes): logged as a backlog item.
+- Movements are listed in the order written (uuidv7 ids), not by `createdAt`, so the test clock does not reorder them.
+
+## Locked test changes
+- None.
+
+## Review fixes (2026-12-13)
+- Reviewer B1 (blocking): `cash_session_currency_guard` now refuses any change to a closed session's currencies (clearing a frozen count and writing it again passed before); `cash_movement_closed_guard` refuses a movement into a closed session. New test `packages/db/test/cash-session-closed.test.ts`.
+- N2: `GET /billing/sessions?date=` refuses a date that does not exist (400, was a 500 from PostgreSQL).
+- N3: on today, «الصناديق» also lists earlier-day sessions awaiting approval.
+- N5: opening a session takes the billing setup lock, so it cannot race a save turning a currency off.
+- N4, N6 and the `exceeds_drawer` probe note: `docs/backlog.md`.
+- Security review L2 (defence in depth): `cash_movement_closed_guard` takes movements only into an `open` session; `cash_session_currency_guard` (now on INSERT too) adds a currency only at the opening, uncounted, and writes a count only while the session is open or counting (the recount's clear while awaiting approval passes). A session the clinic cannot see is left to the tenant policy (the isolation runner's refusal).
+- Security review M1 (a recount after a send-back can close at the expected figure, and the first count is lost): an owner decision, OD-199; built as the locked tests assert until the owner answers.
+- Security review L1 (`exceeds_drawer` probing): `docs/backlog.md`.
+- `verify:full` caught missing Arabic error messages for the ten new codes: added to `packages/i18n` (`ar/errors.json`), for the owner to review the wording.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify:full` on 9eff6a7: 14 of 15 steps PASS (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots, e2e); `typecheck+lint+test` failed on one `@shifa/db` test (`schema-keys`: `cash_session_currency` had a non-uuid primary key). Fixed with migration `20261213015202_a06_cash_session_currency_key`, then: `pnpm --filter @shifa/db test` 75 files, 958 tests passed; `@shifa/api` `test/billing` + `test/architecture` 22 files, 175 tests passed; `turbo run typecheck lint --affected` 32/32; `check-drift --full` clean (Dart client 280 tests passed). CI's `verify (full)` is the final gate.
+- Isolation suite: `cash_session`, `cash_session_currency`, `cash_movement` direct and pooled, passed (within the 958).
+- Screenshots / recordings: none (API slice).
+- Reviewer findings fixed: B1 (closed-session count rewrite), N2 (non-existent date 500), N3 (earlier-day awaiting sessions on today), N5 (open racing a currency turn-off); security L2 (guards on movements and counts by state). Deferred to backlog: N4 (count retry after send-back), N6 (Z report rates footer), L1 (`exceeds_drawer` probing). Owner decision: OD-199 (security M1).
+
+## Migrations
+- `20261212220233_a06_cash_sessions` (expand: three new tables), `20261212220239_a06_cash_session_policies` (custom: RLS, grants, guard triggers), `20261213015202_a06_cash_session_currency_key` (expand: uuid key on `cash_session_currency`, the currency unique per session). Rollback: the tables are new and hold no data before A-06-05 ships; drop them in reverse order.
 
 ## Notes for the next session
 - A-06-06 depends on three exports of this slice: the expected balance per currency (`drawerShort[]`), the past-day helper (`session_past_day`) and the session state (`session_awaiting_approval`).

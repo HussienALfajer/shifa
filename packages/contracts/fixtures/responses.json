@@ -1,6 +1,139 @@
 {
   "valid": [
     {
+      "name": "my cash session, blind before the count",
+      "schema": "MySession",
+      "body": {
+        "session": {
+          "id": "0193a4c2-7d1e-7a00-8000-000000000501",
+          "member": { "memberId": "0193a4c2-7d1e-7a00-8000-000000000502", "name": "سلمى" },
+          "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+          "deviceLabel": "مكتب الاستقبال 1",
+          "openedAt": "2026-12-12T07:00:00.000Z",
+          "branchDay": "2026-12-12",
+          "closedAt": null,
+          "countedAt": null,
+          "state": "open",
+          "perCurrency": [
+            {
+              "currency": "SYP",
+              "float": { "currency": "SYP", "minor": "500000" },
+              "saleCount": 2,
+              "refundCount": 0,
+              "expenses": { "currency": "SYP", "minor": "5000" },
+              "safeDeposits": { "currency": "SYP", "minor": "0" },
+              "floatAdjustments": { "currency": "SYP", "minor": "0" },
+              "counted": null
+            }
+          ],
+          "roundingTotal": { "currency": "USD", "minor": "0" },
+          "receiptCount": 2,
+          "approval": null,
+          "remindedAt": null,
+          "version": 3
+        },
+        "movements": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000504",
+            "at": "2026-12-12T08:00:00.000Z",
+            "kind": "sale",
+            "currency": "SYP",
+            "nonCash": false,
+            "ref": null,
+            "categoryId": null,
+            "note": null,
+            "byName": "سلمى"
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000505",
+            "at": "2026-12-12T09:00:00.000Z",
+            "kind": "expense",
+            "currency": "SYP",
+            "amount": { "currency": "SYP", "minor": "-5000" },
+            "nonCash": false,
+            "ref": null,
+            "categoryId": "0193a4c2-7d1e-7a00-8000-000000000506",
+            "note": null,
+            "byName": "سلمى"
+          }
+        ],
+        "lastClose": {
+          "sessionId": "0193a4c2-7d1e-7a00-8000-000000000507",
+          "at": "2026-12-11T17:00:00.000Z",
+          "counted": [{ "currency": "SYP", "minor": "500000" }]
+        }
+      }
+    },
+    {
+      "name": "no cash session",
+      "schema": "MySession",
+      "body": { "session": null, "movements": [], "lastClose": null }
+    },
+    {
+      "name": "a branch day of cash sessions",
+      "schema": "SessionDay",
+      "body": {
+        "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+        "date": "2026-12-12",
+        "timeZone": "Asia/Damascus",
+        "day": [
+          {
+            "currency": "SYP",
+            "closedExpected": { "currency": "SYP", "minor": "120000" },
+            "counted": { "currency": "SYP", "minor": "120000" },
+            "difference": { "currency": "SYP", "minor": "0" },
+            "openNow": { "currency": "SYP", "minor": "30000" },
+            "safeDeposits": { "currency": "SYP", "minor": "30000" },
+            "closedCount": 1,
+            "sessionCount": 2
+          }
+        ],
+        "roundingTotal": { "currency": "USD", "minor": "0" },
+        "nonCash": { "currency": "SYP", "minor": "0" },
+        "sessions": []
+      }
+    },
+    {
+      "name": "a Z report with its approval",
+      "schema": "ZReport",
+      "body": {
+        "width": "80",
+        "clinicName": "عيادة الشفاء",
+        "branchName": "فرع اعزاز",
+        "cashierName": "سلمى",
+        "timeZone": "Asia/Damascus",
+        "sessionId": "0193a4c2-7d1e-7a00-8000-000000000501",
+        "state": "closed",
+        "openedAt": "2026-12-12T07:00:00.000Z",
+        "countedAt": "2026-12-12T17:00:00.000Z",
+        "closedAt": "2026-12-12T17:30:00.000Z",
+        "perCurrency": [
+          {
+            "currency": "USD",
+            "float": { "currency": "USD", "minor": "10000" },
+            "sales": { "currency": "USD", "minor": "0" },
+            "refunds": { "currency": "USD", "minor": "0" },
+            "expenses": { "currency": "USD", "minor": "0" },
+            "safeDeposits": { "currency": "USD", "minor": "0" },
+            "floatAdjustments": { "currency": "USD", "minor": "0" },
+            "expected": { "currency": "USD", "minor": "10000" },
+            "counted": { "currency": "USD", "minor": "0" },
+            "difference": { "currency": "USD", "minor": "-10000" }
+          }
+        ],
+        "approval": {
+          "byName": "مها",
+          "at": "2026-12-12T17:30:00.000Z",
+          "note": "عجز بالدولار",
+          "currencies": ["USD"]
+        },
+        "roundingTotal": { "currency": "USD", "minor": "0" },
+        "nonCash": { "currency": "SYP", "minor": "0" },
+        "receiptCount": 0,
+        "ratesFooter": []
+      }
+    },
+    {
       "name": "health ok",
       "schema": "HealthStatus",
       "body": {
@@ -2459,6 +2592,93 @@
           "code": "discount_above_limit",
           "message": "This discount is above the clinic’s limit",
           "limitPct": "10"
+        }
+      }
+    },
+    {
+      "name": "error session_already_open",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "session_already_open",
+          "message": "You already have an open cash session in this branch"
+        }
+      }
+    },
+    {
+      "name": "error previous_not_closed with the session",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "previous_not_closed",
+          "message": "Your cash session of an earlier day is not closed",
+          "sessionId": "0193a4c2-7d1e-7a00-8000-000000000501"
+        }
+      }
+    },
+    {
+      "name": "error session_not_open",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "session_not_open", "message": "This cash session is not open" }
+      }
+    },
+    {
+      "name": "error exceeds_drawer without the figure",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "exceeds_drawer", "message": "The drawer does not hold this much" }
+      }
+    },
+    {
+      "name": "error already_counted",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "already_counted",
+          "message": "This cash session is already counted; the count cannot change"
+        }
+      }
+    },
+    {
+      "name": "error own_session",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "own_session", "message": "Nobody approves their own cash session" }
+      }
+    },
+    {
+      "name": "error not_awaiting",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_awaiting", "message": "This cash session is not awaiting approval" }
+      }
+    },
+    {
+      "name": "error not_closed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_closed", "message": "This cash session is not counted yet" }
+      }
+    },
+    {
+      "name": "error not_not_closed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_not_closed",
+          "message": "This cash session is not left open past its day"
+        }
+      }
+    },
+    {
+      "name": "error currency_in_open_session with the sessions",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "currency_in_open_session",
+          "message": "An open cash session in this branch holds this currency",
+          "sessionIds": ["0193a4c2-7d1e-7a00-8000-000000000501"]
         }
       }
     },

@@ -40,6 +40,7 @@ import {
   CASH_UNIT_KEYS,
   enabledByBranch,
   expenseCategories,
+  lockedCurrencies,
   lockSetup,
   nameOfUser,
   type SetupRow,
@@ -60,7 +61,7 @@ export class BillingSettingsService {
   ) {}
 
   read(scope: RequestScope): Promise<BillingSettings> {
-    return this.tenants.run(scope, (tx) => settingsView(tx, scope.tenantId));
+    return this.tenants.run(scope, (tx) => settingsView(tx, scope.tenantId, this.clock.now()));
   }
 
   update(
@@ -86,7 +87,7 @@ export class BillingSettingsService {
           data: changed,
         });
       }
-      return settingsView(tx, scope.tenantId);
+      return settingsView(tx, scope.tenantId, this.clock.now());
     });
   }
 
@@ -124,7 +125,7 @@ export class BillingSettingsService {
           data: { from: base, to: body.currency },
         });
       }
-      return settingsView(tx, scope.tenantId);
+      return settingsView(tx, scope.tenantId, this.clock.now());
     });
   }
 
@@ -175,6 +176,21 @@ export class BillingSettingsService {
       tx,
       body.branches.map((b) => b.branchId),
     );
+    // A-06-05: a currency held by a session that is not closed cannot be turned off in its
+    // branch (gap 55): 409 `currency_in_open_session` with those sessions, before any write.
+    const locked = await lockedCurrencies(tx, this.clock.now());
+    const holding = new Set<string>();
+    for (const b of body.branches) {
+      const want = new Set<Currency>(b.enabled);
+      for (const [currency, ids] of locked.get(b.branchId) ?? []) {
+        if (!want.has(currency)) for (const id of ids) holding.add(id);
+      }
+    }
+    if (holding.size > 0) {
+      const error = new ApiError(409, 'currency_in_open_session');
+      error.figures = { sessionIds: [...holding] };
+      throw error;
+    }
     const touched: string[] = [];
     for (const b of body.branches) {
       const want = new Set<Currency>(b.enabled);
@@ -183,7 +199,6 @@ export class BillingSettingsService {
       // A branch sent twice: the later entry is compared with what the earlier one left, so
       // the last entry wins and the branch keeps at least one currency.
       now.set(b.branchId, [...want]);
-      // A-06-05: a currency held by an open session in the branch is refused here (gap 55).
       for (const currency of flips) {
         const enabled = want.has(currency);
         await tx

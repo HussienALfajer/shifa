@@ -268,7 +268,27 @@ enum ErrorCode {
   @JsonValue('own_line')
   ownLine('own_line'),
   @JsonValue('voided')
-  voided('voided');
+  voided('voided'),
+  @JsonValue('session_already_open')
+  sessionAlreadyOpen('session_already_open'),
+  @JsonValue('previous_not_closed')
+  previousNotClosed('previous_not_closed'),
+  @JsonValue('session_not_open')
+  sessionNotOpen('session_not_open'),
+  @JsonValue('exceeds_drawer')
+  exceedsDrawer('exceeds_drawer'),
+  @JsonValue('already_counted')
+  alreadyCounted('already_counted'),
+  @JsonValue('own_session')
+  ownSession('own_session'),
+  @JsonValue('not_awaiting')
+  notAwaiting('not_awaiting'),
+  @JsonValue('not_closed')
+  notClosed('not_closed'),
+  @JsonValue('not_not_closed')
+  notNotClosed('not_not_closed'),
+  @JsonValue('currency_in_open_session')
+  currencyInOpenSession('currency_in_open_session');
 
   const ErrorCode(this.json);
 

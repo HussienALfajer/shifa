@@ -118,6 +118,11 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     invoice_line: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
     invoice_counter: ['SELECT', 'INSERT', 'UPDATE'],
     billing_command: ['SELECT', 'INSERT'],
+    // A-06-05: cash sessions closed (never deleted), their currencies counted in place, the
+    // drawer's movements append-only
+    cash_session: ['SELECT', 'INSERT', 'UPDATE'],
+    cash_session_currency: ['SELECT', 'INSERT', 'UPDATE'],
+    cash_movement: ['SELECT', 'INSERT'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

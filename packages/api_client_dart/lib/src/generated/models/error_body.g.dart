@@ -51,6 +51,10 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
   serviceCode: json['serviceCode'] as String?,
   serviceId: json['serviceId'] as String?,
+  sessionId: json['sessionId'] as String?,
+  sessionIds: (json['sessionIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   shiftOverlap: json['shiftOverlap'] == null
       ? null
       : ShiftOverlap.fromJson(json['shiftOverlap'] as Map<String, dynamic>),
@@ -88,6 +92,8 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'reason': ?instance.reason,
   'serviceCode': ?instance.serviceCode,
   'serviceId': ?instance.serviceId,
+  'sessionId': ?instance.sessionId,
+  'sessionIds': ?instance.sessionIds,
   'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
   'status': ?instance.status,
@@ -227,6 +233,16 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.hasPayments: 'has_payments',
   ErrorCode.ownLine: 'own_line',
   ErrorCode.voided: 'voided',
+  ErrorCode.sessionAlreadyOpen: 'session_already_open',
+  ErrorCode.previousNotClosed: 'previous_not_closed',
+  ErrorCode.sessionNotOpen: 'session_not_open',
+  ErrorCode.exceedsDrawer: 'exceeds_drawer',
+  ErrorCode.alreadyCounted: 'already_counted',
+  ErrorCode.ownSession: 'own_session',
+  ErrorCode.notAwaiting: 'not_awaiting',
+  ErrorCode.notClosed: 'not_closed',
+  ErrorCode.notNotClosed: 'not_not_closed',
+  ErrorCode.currencyInOpenSession: 'currency_in_open_session',
 };
 
 const _$CurrencyLockReasonEnumMap = {

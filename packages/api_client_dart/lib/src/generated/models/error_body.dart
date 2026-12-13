@@ -48,6 +48,8 @@ class ErrorBody {
     this.reason,
     this.serviceCode,
     this.serviceId,
+    this.sessionId,
+    this.sessionIds,
     this.shiftOverlap,
     this.stale,
     this.status,
@@ -102,6 +104,10 @@ class ErrorBody {
   final String? serviceCode;
   @JsonKey(includeIfNull: false)
   final String? serviceId;
+  @JsonKey(includeIfNull: false)
+  final String? sessionId;
+  @JsonKey(includeIfNull: false)
+  final List<String>? sessionIds;
   @JsonKey(includeIfNull: false)
   final ShiftOverlap? shiftOverlap;
   @JsonKey(includeIfNull: false)

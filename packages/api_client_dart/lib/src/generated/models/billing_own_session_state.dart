@@ -8,8 +8,12 @@ import 'package:json_annotation/json_annotation.dart';
 enum BillingOwnSessionState {
   @JsonValue('open')
   open('open'),
+  @JsonValue('counting')
+  counting('counting'),
   @JsonValue('awaiting_approval')
-  awaitingApproval('awaiting_approval');
+  awaitingApproval('awaiting_approval'),
+  @JsonValue('not_closed')
+  notClosed('not_closed');
 
   const BillingOwnSessionState(this.json);
 
