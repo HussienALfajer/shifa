@@ -30,6 +30,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -133,6 +134,7 @@ export const cashSessionCurrency = pgTable(
   'cash_session_currency',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     sessionId: uuid('session_id').notNull(),
     currency: text('currency').$type<BillingCurrency>().notNull(),
     floatMinor: minor('float_minor').notNull(),
@@ -145,10 +147,9 @@ export const cashSessionCurrency = pgTable(
     thresholdMinor: minor('threshold_minor'),
   },
   (t) => [
-    primaryKey({
-      name: 'cash_session_currency_pkey',
-      columns: [t.tenantId, t.sessionId, t.currency],
-    }),
+    // Keys are uuids (schema-keys test); one row per currency of a session.
+    primaryKey({ name: 'cash_session_currency_pkey', columns: [t.tenantId, t.id] }),
+    unique('cash_session_currency_session_currency_key').on(t.tenantId, t.sessionId, t.currency),
     foreignKey({
       name: 'cash_session_currency_session_fk',
       columns: [t.tenantId, t.sessionId],

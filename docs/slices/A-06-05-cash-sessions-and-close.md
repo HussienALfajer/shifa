@@ -99,10 +99,13 @@ Estimated hand-written lines: ~5,200 (budget ~4,000; above it by the owner's cho
 - `verify:full` caught missing Arabic error messages for the ten new codes: added to `packages/i18n` (`ar/errors.json`), for the owner to review the wording.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify:full` on 9eff6a7: 14 of 15 steps PASS (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, build, boot, ui-browser, ui-storybook, ui-storybook-build, ui-screenshots, e2e); `typecheck+lint+test` failed on one `@shifa/db` test (`schema-keys`: `cash_session_currency` had a non-uuid primary key). Fixed with migration `20261213015202_a06_cash_session_currency_key`, then: `pnpm --filter @shifa/db test` 75 files, 958 tests passed; `@shifa/api` `test/billing` + `test/architecture` 22 files, 175 tests passed; `turbo run typecheck lint --affected` 32/32; `check-drift --full` clean (Dart client 280 tests passed). CI's `verify (full)` is the final gate.
+- Isolation suite: `cash_session`, `cash_session_currency`, `cash_movement` direct and pooled, passed (within the 958).
+- Screenshots / recordings: none (API slice).
+- Reviewer findings fixed: B1 (closed-session count rewrite), N2 (non-existent date 500), N3 (earlier-day awaiting sessions on today), N5 (open racing a currency turn-off); security L2 (guards on movements and counts by state). Deferred to backlog: N4 (count retry after send-back), N6 (Z report rates footer), L1 (`exceeds_drawer` probing). Owner decision: OD-199 (security M1).
+
+## Migrations
+- `20261212220233_a06_cash_sessions` (expand: three new tables), `20261212220239_a06_cash_session_policies` (custom: RLS, grants, guard triggers), `20261213015202_a06_cash_session_currency_key` (expand: uuid key on `cash_session_currency`, the currency unique per session). Rollback: the tables are new and hold no data before A-06-05 ships; drop them in reverse order.
 
 ## Notes for the next session
 - A-06-06 depends on three exports of this slice: the expected balance per currency (`drawerShort[]`), the past-day helper (`session_past_day`) and the session state (`session_awaiting_approval`).

@@ -1,0 +1,116 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "bd259dcb-85ac-4ff1-9870-dab5e2456d01",
+  "prevIds": [
+    "6a6c0b01-e14e-408c-9556-5c4aa60a3b1b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_session_currency",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.cash_session_currency.id",
+        "n|col|public.cash_session_currency.id",
+        "e|col|public.cash_session_currency.id"
+      ],
+      "reads": [
+        "n|tbl|public.cash_session_currency",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_session_currency"
+      ],
+      "writes": [
+        "s|pk|public.cash_session_currency"
+      ],
+      "reads": [
+        "n|tbl|public.cash_session_currency",
+        "n|sch|public",
+        "n|col|public.cash_session_currency.tenant_id",
+        "n|col|public.cash_session_currency.id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.cash_session_currency.currency.session_id.tenant_id"
+      ],
+      "sqlHash": "85d9025e5584f33d"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_session_currency"
+      ],
+      "writes": [
+        "s|uq|public.cash_session_currency.cash_session_currency_session_currency_key",
+        "n|uq|public.cash_session_currency.cash_session_currency_session_currency_key",
+        "e|uq|public.cash_session_currency.cash_session_currency_session_currency_key",
+        "n|con|public.cash_session_currency.cash_session_currency_session_currency_key",
+        "n|rel|public.cash_session_currency_session_currency_key"
+      ],
+      "reads": [
+        "n|tbl|public.cash_session_currency",
+        "n|sch|public",
+        "n|col|public.cash_session_currency.tenant_id",
+        "n|col|public.cash_session_currency.session_id",
+        "n|col|public.cash_session_currency.currency"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_session_currency",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_session_currency",
+        "name": "cash_session_currency_session_currency_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "session_id",
+          "currency"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"cash_session_currency\",\"cash_session_currency_pkey\"]",
+      "set": {
+        "columns": [
+          "tenant_id",
+          "id"
+        ]
+      }
+    }
+  ]
+}
