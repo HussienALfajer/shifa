@@ -99,8 +99,10 @@ export class BillingSessionDayService {
       };
       for (const c of enabled) sumOf(c);
       let nonCash = 0n;
+      let rounding = 0n;
       for (const f of facts.values()) {
         nonCash += f.nonCash;
+        rounding += f.rounding;
         const live = expectedIn(f);
         for (const c of f.currencies) {
           const s = sumOf(c.currency);
@@ -134,7 +136,7 @@ export class BillingSessionDayService {
             sessionCount: s.sessionCount,
           };
         }),
-        roundingTotal: money(base, 0n),
+        roundingTotal: money(base, rounding),
         nonCash: money('SYP', nonCash),
         sessions: await viewsFor(tx, who, null, rows, this.clock),
       };

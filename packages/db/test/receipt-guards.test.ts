@@ -21,11 +21,11 @@ import {
   receiptPrint,
 } from '../src/schema/index.ts';
 import { createTestTenants, fixtureId, ownerDb, rawAppDb, testDb } from '../test-harness/index.ts';
-import type { PrepareContext } from './isolation/define.ts';
 import { INVOICE } from './isolation/cases/invoice.ts';
 import { parentsOf } from './isolation/cases/parents.ts';
 import { chartId } from './isolation/cases/patients.ts';
 import { LINE, prepareReceipt, RECEIPT, SESSION } from './isolation/cases/receipt.ts';
+import type { PrepareContext } from './isolation/define.ts';
 
 const TENANT = fixtureId('receipt guard tenant');
 const OTHER = fixtureId('receipt guard other tenant');

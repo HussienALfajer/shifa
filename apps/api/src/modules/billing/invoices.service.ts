@@ -320,7 +320,8 @@ export class BillingInvoicesService {
           .where(eq(billingSetup.tenantId, scope.tenantId));
       }
       const saved = await saveInvoice(tx, row, scope, at, {
-        state: 'issued',
+        // Nothing to pay: a zero-total invoice is paid as it is issued (A-06-06, review N8).
+        state: row.totalMinor === 0n ? 'paid' : 'issued',
         numberYear: year,
         number,
         issuedAt: at,

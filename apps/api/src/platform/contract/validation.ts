@@ -46,6 +46,10 @@ export type ErrorFigures = Pick<
   | 'invoice'
   | 'sessionId'
   | 'sessionIds'
+  | 'invoiceId'
+  | 'state'
+  | 'rates'
+  | 'currency'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

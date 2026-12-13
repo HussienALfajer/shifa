@@ -4519,6 +4519,226 @@
           }
         ]
       }
+    },
+    {
+      "name": "a receipt of 18,000 SYP for a USD invoice, 38 USD change and a cent of rounding",
+      "schema": "Receipt",
+      "body": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5",
+        "number": "2026-000001",
+        "provisionalNumber": null,
+        "kind": "payment",
+        "invoiceIds": ["8d2e3f40-5b6c-4d7e-9f80-91a2b3c4d5e6"],
+        "patientId": "2a516273-8e9f-4a01-92b3-c4d5e6f70819",
+        "branchId": "3b627384-9fa0-4b12-a3c4-d5e6f708192a",
+        "sessionId": "1f405162-7d8e-4f90-81a2-b3c4d5e6f708",
+        "cashierName": "موظف تجريبي",
+        "at": "2026-12-13T07:30:00.000Z",
+        "currency": "USD",
+        "lines": [
+          {
+            "direction": "in",
+            "currency": "SYP",
+            "amount": { "currency": "SYP", "minor": "1800000" },
+            "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+            "override": null,
+            "rate": "130",
+            "rateKind": "receive",
+            "invoiceEquivalent": { "currency": "USD", "minor": "13846" },
+            "baseEquivalent": { "currency": "USD", "minor": "13846" },
+            "how": null,
+            "nonCash": false,
+            "reference": null
+          },
+          {
+            "direction": "out",
+            "currency": "USD",
+            "amount": { "currency": "USD", "minor": "3800" },
+            "rateId": null,
+            "override": null,
+            "rate": "1",
+            "rateKind": "give",
+            "invoiceEquivalent": { "currency": "USD", "minor": "3800" },
+            "baseEquivalent": { "currency": "USD", "minor": "3800" },
+            "how": "whole_units",
+            "nonCash": false,
+            "reference": null
+          }
+        ],
+        "rounding": { "currency": "USD", "minor": "-1" },
+        "toCredit": null,
+        "allocations": [
+          {
+            "invoiceId": "8d2e3f40-5b6c-4d7e-9f80-91a2b3c4d5e6",
+            "lineId": "9e3f4051-6c7d-4e8f-8091-a2b3c4d5e6f7",
+            "amount": { "currency": "USD", "minor": "10000" }
+          }
+        ],
+        "offline": false,
+        "copy": false
+      }
+    },
+    {
+      "name": "a payment preview with the drawer short of USD",
+      "schema": "PaymentPreview",
+      "body": {
+        "currency": "USD",
+        "due": { "currency": "USD", "minor": "40000" },
+        "lines": [
+          {
+            "direction": "in",
+            "currency": "SYP",
+            "amount": { "currency": "SYP", "minor": "1800000" },
+            "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+            "override": null,
+            "rate": "130",
+            "rateKind": "receive",
+            "invoiceEquivalent": { "currency": "USD", "minor": "13846" },
+            "baseEquivalent": { "currency": "USD", "minor": "13846" },
+            "how": null,
+            "nonCash": false,
+            "reference": null
+          }
+        ],
+        "applied": { "currency": "USD", "minor": "13846" },
+        "remainder": { "currency": "USD", "minor": "26154" },
+        "remainderIn": [
+          { "currency": "SYP", "minor": "3400020" },
+          { "currency": "TRY", "minor": "1046160" },
+          { "currency": "USD", "minor": "26154" }
+        ],
+        "rounding": null,
+        "toCredit": null,
+        "allocations": [
+          {
+            "invoiceId": "8d2e3f40-5b6c-4d7e-9f80-91a2b3c4d5e6",
+            "lineId": "9e3f4051-6c7d-4e8f-8091-a2b3c4d5e6f7",
+            "amount": { "currency": "USD", "minor": "13846" }
+          }
+        ],
+        "drawerShort": ["USD"],
+        "ratesSeen": ["4c738495-a0b1-4c23-b4d5-e6f708192a3b"]
+      }
+    },
+    {
+      "name": "a part payment receipt printed at 80 mm, a copy",
+      "schema": "ReceiptPrint",
+      "body": {
+        "width": "80",
+        "clinicName": "عيادة تجريبية",
+        "branchName": "الفرع الرئيسي",
+        "timeZone": "Asia/Damascus",
+        "title": "receipt",
+        "number": "2026-000001",
+        "provisionalNumber": null,
+        "invoiceNumbers": ["2026-000184"],
+        "at": "2026-12-13T07:30:00.000Z",
+        "cashierName": "موظف تجريبي",
+        "patient": {
+          "id": "2a516273-8e9f-4a01-92b3-c4d5e6f70819",
+          "displayName": "مريض تجريبي",
+          "fileNumber": 42
+        },
+        "reasonCode": null,
+        "items": [
+          { "name": "زرعة", "amount": { "currency": "USD", "minor": "5000" }, "converted": null }
+        ],
+        "total": { "currency": "USD", "minor": "5000" },
+        "tenders": [
+          {
+            "currency": "SYP",
+            "amount": { "currency": "SYP", "minor": "1800000" },
+            "rate": "130",
+            "rateKind": "receive",
+            "invoiceEquivalent": { "currency": "USD", "minor": "13846" },
+            "nonCash": false,
+            "reference": null
+          }
+        ],
+        "change": [],
+        "rounding": null,
+        "remaining": {
+          "amount": { "currency": "USD", "minor": "2000" },
+          "equivalents": {
+            "items": [
+              { "currency": "SYP", "minor": "260000" },
+              { "currency": "TRY", "minor": "80000" }
+            ],
+            "ratesAt": "2026-12-13T06:00:00.000Z"
+          }
+        },
+        "nextInstallment": null,
+        "toCredit": null,
+        "credit": null,
+        "ratesFooter": [
+          { "currency": "SYP", "receive": "130", "give": "128", "at": "2026-12-13T06:00:00.000Z" }
+        ],
+        "offline": null,
+        "copy": { "printedAt": "2026-12-13T07:35:00.000Z" },
+        "sypDisplay": false
+      }
+    },
+    {
+      "name": "no open cash session",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_open_session",
+          "message": "Open your cash session in this branch before taking a payment"
+        }
+      }
+    },
+    {
+      "name": "a cash session awaiting approval",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "session_awaiting_approval",
+          "message": "Your cash session awaits approval of its difference"
+        }
+      }
+    },
+    {
+      "name": "a cash session open past its day",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "session_past_day",
+          "message": "Your cash session is open past its day; close it first"
+        }
+      }
+    },
+    {
+      "name": "an invoice already paid",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "invoice_not_payable",
+          "message": "This invoice cannot take a payment in its state",
+          "invoiceId": "8d2e3f40-5b6c-4d7e-9f80-91a2b3c4d5e6",
+          "state": "paid"
+        }
+      }
+    },
+    {
+      "name": "an over-payment with neither change nor credit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "overpaid_choose",
+          "message": "The tenders exceed what is owed; choose change or credit"
+        }
+      }
+    },
+    {
+      "name": "rates entered while the payment dialog was open",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "rates_changed",
+          "message": "The exchange rates changed since the payment was worked out"
+        }
+      }
     }
   ],
   "invalid": [
@@ -4901,6 +5121,24 @@
             "rejected": null
           }
         ]
+      }
+    },
+    {
+      "name": "a receipt line in an unknown direction",
+      "schema": "ReceiptLine",
+      "body": {
+        "direction": "sideways",
+        "currency": "SYP",
+        "amount": { "currency": "SYP", "minor": "1800000" },
+        "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+        "override": null,
+        "rate": "130",
+        "rateKind": "receive",
+        "invoiceEquivalent": { "currency": "USD", "minor": "13846" },
+        "baseEquivalent": { "currency": "USD", "minor": "13846" },
+        "how": null,
+        "nonCash": false,
+        "reference": null
       }
     }
   ]

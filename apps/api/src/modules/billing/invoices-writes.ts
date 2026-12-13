@@ -34,7 +34,7 @@ export function invalid(path: string, reason: ValidationIssueReason): RequestVal
   return new RequestValidationError([{ path, code: 'custom', reason }]);
 }
 
-export type CommandKind = 'invoice_open' | 'invoice_issue';
+export type CommandKind = 'invoice_open' | 'invoice_issue' | 'payment';
 
 /**
  * The invoice a kept command id acted on: null when the id is new; 409 `command_id_taken` when

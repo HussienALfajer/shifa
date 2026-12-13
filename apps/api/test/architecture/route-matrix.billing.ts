@@ -86,6 +86,12 @@ export const BILLING_ROWS: Matrix = {
   'GET /billing/sessions': rateManagers,
   'POST /billing/sessions/:id/remind': notFoundFor(rateManagers),
   'GET /billing/sessions/:id/z-report': notFoundFor(billingViewers),
+  // A-06-06: payments (billing.charge; then billing.cash.session and the own session in the
+  // service) and receipts (billing.view). The samples name no invoice or receipt: 404.
+  'POST /billing/payments/preview': notFoundFor(billingViewers),
+  'POST /billing/payments': notFoundFor(billingViewers),
+  'GET /billing/receipts/:id': notFoundFor(billingViewers),
+  'GET /billing/receipts/:id/print': notFoundFor(billingViewers),
 };
 
 /** A fresh active service of the callers' clinic, written as the superuser. */
@@ -221,5 +227,27 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'GET /billing/sessions/:id/z-report': () => ({
     url: `/billing/sessions/${randomUUID()}/z-report?width=80`,
+  }),
+  'POST /billing/payments/preview': () => ({
+    body: {
+      invoiceIds: [randomUUID()],
+      tenders: [{ currency: 'SYP', amount: '100' }],
+      changeCurrencies: [],
+    },
+  }),
+  'POST /billing/payments': () => ({
+    body: {
+      commandId: randomUUID(),
+      deviceTime: new Date().toISOString(),
+      kind: 'payment',
+      invoiceIds: [randomUUID()],
+      tenders: [{ currency: 'SYP', amount: '100' }],
+      changeCurrencies: [],
+      ratesSeen: [],
+    },
+  }),
+  'GET /billing/receipts/:id': () => ({ url: `/billing/receipts/${randomUUID()}` }),
+  'GET /billing/receipts/:id/print': () => ({
+    url: `/billing/receipts/${randomUUID()}/print?width=80`,
   }),
 };

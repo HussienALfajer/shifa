@@ -1,8 +1,8 @@
 // The billing bounded context (spec A-06; slice A-06-02 first): billing settings (currencies per
 // branch, cash units, base currency and its lock, limits, expense categories) and the branch's
 // billing context; exchange rates (A-06-03); the price list (A-06-04a; the appointment type's
-// default service through the scheduling module's surface); money through @shifa/money. Later
-// slices add invoices, cash sessions, receipts and offline cash. It owns the billing tables; the scalar
+// default service through the scheduling module's surface); money through @shifa/money. Invoices
+// (A-06-04b), cash sessions (A-06-05), payments and receipts (A-06-06); offline cash later. It owns the billing tables; the scalar
 // settings live in the settings cascade, reached through the settings module's public surface.
 // Tenant work through TenantDb (the guard's scope); the clock from identity.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
@@ -11,7 +11,10 @@ import { BillingContextService } from './context.service.ts';
 import { BillingInvoiceActionsService } from './invoice-actions.service.ts';
 import { BillingInvoicesController } from './invoices.controller.ts';
 import { BillingInvoicesService } from './invoices.service.ts';
+import { BillingPaymentsController } from './payments.controller.ts';
+import { BillingPaymentsService } from './payments.service.ts';
 import { BillingRatesService } from './rates.service.ts';
+import { BillingReceiptsService } from './receipts.service.ts';
 import { BillingServicesController } from './services.controller.ts';
 import { BillingServicesService } from './services.service.ts';
 import { BillingSessionCloseService } from './session-close.service.ts';
@@ -34,6 +37,7 @@ export class BillingModule {
         BillingServicesController,
         BillingInvoicesController,
         BillingSessionsController,
+        BillingPaymentsController,
       ],
       providers: [
         BillingSessionsService,
@@ -41,6 +45,8 @@ export class BillingModule {
         BillingSessionDayService,
         BillingInvoicesService,
         BillingInvoiceActionsService,
+        BillingPaymentsService,
+        BillingReceiptsService,
         BillingSettingsService,
         BillingContextService,
         BillingRatesService,

@@ -201,6 +201,8 @@ beforeAll(async () => {
     'GET /billing/sessions/:id/z-report',
     `/billing/sessions/${ANY_ID}/z-report?width=80`,
   );
+  // A-06-06: a receipt's print data (no receipt: 404, as for the owner).
+  samples.set('GET /billing/receipts/:id/print', `/billing/receipts/${ANY_ID}/print?width=80`);
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

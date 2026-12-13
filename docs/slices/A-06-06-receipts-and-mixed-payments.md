@@ -1,6 +1,6 @@
 # A-06-06 Receipts, mixed payments, change, rounding and allocation
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
+Status: Built (in review) · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 15–17, 21, 30, 39–41, 47 (receipt print data), 8 (override applied to a payment), 33 (override audited) · Requirements: BIL-18, BIL-19, BIL-23, BIL-29, BIL-32, BIL-33
 
 ## Goal
@@ -71,7 +71,31 @@ Re-planned 2026-12-13 (OD-200 to OD-202): one slice by the owner's choice, ~5,40
 Estimated hand-written lines: ~5,400 (budget ~4,000; above it by the owner's choice, OD-200). Re-estimated 2026-12-13 from A-06-04b (~4,900 against ~3,100) and A-06-05 (~5,200).
 
 ## Stopped at
-Re-planned 2026-12-13; ready to build (A-06-05 merged, #265).
+Built 2026-12-13: checkpoint 1 (contracts, schema, locked tests red) committed; checkpoints 2–4 (plan, preview, pay, receipts, wiring) green and committed together; review and PR next.
+
+## Build decisions (2026-12-13)
+- **`change` cash movement.** Change given back in a currency the receipt took more of than it gave is a negative `change` movement (receipt required) instead of a negative `sale`; a sale stays positive (A-06-05's check). The session's sales per currency are net of change.
+- **Receipt counts and rounding** come from the `receipt` table (count and Σ `rounding_base_minor`), no longer from distinct movement receipt ids: a fully non-cash or zero-net receipt still counts.
+- **Two tables beyond the plan's four:** `receipt_print` (append-only; any print after the first is a copy) and `receipt_counter` (yearly numbers `YYYY-NNNNNN` per clinic, as invoices).
+- **`cash_movement.receipt_id` foreign key** is declared in the custom migration (the sessions schema cannot import the receipts schema without a cycle).
+- **Payment needs `billing.cash.session` too.** The routes take `billing.charge`; the service also needs `billing.cash.session` in the invoices' branch (a payment goes into the member's own drawer). A doctor holds `billing.charge` but not the drawer key by default: 403.
+- **Session states:** `counting` answers 409 `session_not_open`; `awaiting_approval` `session_awaiting_approval`; open or counting on an earlier branch day `session_past_day`.
+- **Preview never raises `overpaid_choose`** (only the payment does); it shows the over-payment as credit.
+- **`ratesSeen[]`** is compared with every rate in force in the branch for an enabled currency (the ids the preview returns); any missing id is 409 `rates_changed`.
+- **Override:** the payment's own rate replaces the receive side of that currency for every tender in it; the give side becomes the lower of its give and the override. Audit `billing.rate_override_applied` carries `{ currency, reasonCode, rateId }` (today's rate row it replaced).
+- **No rate today (OD-202):** only the receipt's own currency may be taken at the invoice's snapshot rate; `remainderIn` lists the invoice currency, plus other enabled currencies only when both have a rate today.
+- **Rate shapes moved** to `billing-rate-shapes.ts` (errors.ts ↔ billing-rates.ts cycle); new validation reason `change_currency` (a change currency listed twice).
+- **Receipt contract** adds `patientId`, `branchId`, `currency`; `copy: boolean`. Print items are each paid invoice's lines (another currency converted at the receipt's stored rate); `total` is what the invoices owed before the receipt, `remaining` what is left after it.
+- **Zero-total invoice:** issued straight to `paid` (the invoice guard allows draft → paid at total 0).
+- **Support sessions** read and print receipts without recording a print.
+- Azaz and Aleppo zones are not tested separately for `session_past_day` (A-06-05's helper is zone-aware and tested there).
+
+## Migrations
+- `20261213034714_a06_receipts` (generated): the six receipt tables, `cash_movement` kind `change` and its checks, `billing_command` kind `payment`. Rollback: drop the six tables; restore the two checks.
+- `20261213034715_a06_receipt_policies` (custom): ENABLE + FORCE RLS and policies, grants (SELECT, INSERT; counter also UPDATE), the append-only trigger on five tables, `cash_movement_receipt_fk`, and `invoice_guard()` replaced (paid amount rises only, states move forward with the paid amount, the currency lock written once). Rollback: drop the trigger and the foreign key, restore A-06-04b's `invoice_guard()`.
+
+## Locked test changes
+- None.
 
 ## Evidence
 - `verify` (full): <summary line>

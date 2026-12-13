@@ -1,0 +1,191 @@
+// Writes of one payment (spec A-06 criteria 15, 16, 21, 30, 33; slice A-06-06), inside the payment
+// transaction once the plan is checked: the receipt numbered from the clinic's yearly counter, its
+// lines, the invoices it paid and the allocation to their lines; one cash movement per currency
+// net of change (a `sale` above zero, a `change` below, none at zero) and one non-cash `sale` for
+// transfers; the invoices' paid amount, state and currency lock; the override audit rows (ids and
+// codes only); the first posting lock and the session's signal.
+import {
+  auditEvent,
+  cashMovement,
+  paymentAllocation,
+  receipt,
+  receiptCounter,
+  receiptInvoice,
+  receiptLine,
+  type Tx,
+} from '@shifa/db';
+import { type Currency, crossRate } from '@shifa/money';
+import { sql } from 'drizzle-orm';
+import type { RequestScope } from '../../access/index.ts';
+import type { Clock } from '../../platform/clock.ts';
+import { todayIn } from '../scheduling/index.ts';
+import { keepCommand, saveInvoice } from './invoices-writes.ts';
+import type { Plan } from './payments-plan.ts';
+import { markFirstPosting, saveSession } from './sessions-writes.ts';
+
+/** The clinic's next receipt number of `year`. */
+async function nextReceiptNumber(tx: Tx, tenantId: string, year: number): Promise<number> {
+  const [row] = await tx
+    .insert(receiptCounter)
+    .values({ tenantId, year, lastNumber: 1 })
+    .onConflictDoUpdate({
+      target: [receiptCounter.tenantId, receiptCounter.year],
+      set: { lastNumber: sql`${receiptCounter.lastNumber} + 1` },
+    })
+    .returning({ n: receiptCounter.lastNumber });
+  if (!row) throw new Error('receipt counter not written');
+  return row.n;
+}
+
+/** Each currency's cash moved (tenders less change) and the non-cash total. */
+function drawerMoves(plan: Plan): { cash: Map<Currency, bigint>; nonCash: bigint } {
+  const cash = new Map<Currency, bigint>();
+  let nonCash = 0n;
+  for (const l of plan.lines) {
+    if (l.nonCash) {
+      nonCash += l.amount;
+      continue;
+    }
+    const signed = l.direction === 'in' ? l.amount : -l.amount;
+    cash.set(l.currency, (cash.get(l.currency) ?? 0n) + signed);
+  }
+  return { cash, nonCash };
+}
+
+export interface WriteInput {
+  commandId: string;
+  deviceTime: string;
+  requestId: string;
+}
+
+/** Writes the receipt and everything it moves; returns the receipt id. */
+export async function writePayment(
+  tx: Tx,
+  scope: RequestScope,
+  plan: Plan,
+  input: WriteInput,
+  clock: Clock,
+): Promise<string> {
+  const at = clock.now();
+  const first = plan.rows[0];
+  if (!first) throw new Error('payment without invoices');
+  const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
+  const number = await nextReceiptNumber(tx, scope.tenantId, year);
+  const { rounding, toCredit } = plan.result;
+  const [saved] = await tx
+    .insert(receipt)
+    .values({
+      tenantId: scope.tenantId,
+      branchId: first.branchId,
+      sessionId: plan.session.id,
+      patientId: first.patientId,
+      cashierMemberId: plan.session.memberId,
+      kind: 'payment',
+      numberYear: year,
+      number,
+      currency: plan.currency,
+      baseCurrency: plan.money.base,
+      roundingMinor: rounding?.minor ?? null,
+      roundingBaseMinor: rounding?.baseEquivalent ?? null,
+      toCreditMinor: toCredit && toCredit.minor > 0n ? toCredit.minor : null,
+      commandId: input.commandId,
+      createdBy: scope.userId,
+      createdAt: at,
+    })
+    .returning({ id: receipt.id });
+  if (!saved) throw new Error('receipt not written');
+  const receiptId = saved.id;
+  for (const [position, l] of plan.lines.entries()) {
+    await tx.insert(receiptLine).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      position,
+      direction: l.direction,
+      currency: l.currency,
+      amountMinor: l.amount,
+      rateId: l.rateId,
+      overrideRate: l.override?.rate ?? null,
+      overrideReasonCode: l.override?.reasonCode ?? null,
+      rate: l.rate,
+      rateKind: l.rateKind,
+      invoiceEquivalentMinor: l.invoiceEquivalent,
+      baseEquivalentMinor: l.baseEquivalent,
+      how: l.how,
+      nonCash: l.nonCash,
+      reference: l.reference,
+    });
+  }
+  for (const [position, row] of plan.rows.entries()) {
+    const part = plan.parts[position];
+    await tx.insert(receiptInvoice).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      invoiceId: row.id,
+      position,
+      appliedMinor: part?.applied ?? 0n,
+      rate:
+        row.currency === plan.currency
+          ? null
+          : crossRate(plan.table, row.currency, plan.currency, 'receive').toString(),
+    });
+  }
+  for (const a of plan.allocations) {
+    await tx.insert(paymentAllocation).values({
+      tenantId: scope.tenantId,
+      receiptId,
+      invoiceId: a.invoiceId,
+      invoiceLineId: a.lineId,
+      amountMinor: a.amount,
+    });
+  }
+  const moves = drawerMoves(plan);
+  const movement = (currency: Currency, amountMinor: bigint, nonCash: boolean) =>
+    tx.insert(cashMovement).values({
+      tenantId: scope.tenantId,
+      sessionId: plan.session.id,
+      kind: amountMinor > 0n ? 'sale' : 'change',
+      currency,
+      amountMinor,
+      nonCash,
+      receiptId,
+      createdBy: scope.userId,
+      createdAt: at,
+    });
+  for (const [currency, amount] of moves.cash) {
+    if (amount !== 0n) await movement(currency, amount, false);
+  }
+  if (moves.nonCash > 0n) await movement('SYP', moves.nonCash, true);
+  for (const [i, row] of plan.rows.entries()) {
+    const applied = plan.parts[i]?.applied ?? 0n;
+    if (applied === 0n) continue;
+    const paid = row.paidMinor + applied;
+    await saveInvoice(tx, row, scope, at, {
+      paidMinor: paid,
+      state: paid === row.totalMinor ? 'paid' : 'partly_paid',
+      currencyLock: row.currencyLock ?? 'payment',
+    });
+  }
+  for (const o of plan.overrides) {
+    await tx.insert(auditEvent).values({
+      tenantId: scope.tenantId,
+      actorId: scope.userId,
+      targetId: receiptId,
+      event: 'billing.rate_override_applied',
+      requestId: input.requestId,
+      data: {
+        currency: o.currency,
+        reasonCode: o.reasonCode,
+        ...(o.rateId ? { rateId: o.rateId } : {}),
+      },
+    });
+  }
+  await keepCommand(tx, scope, {
+    commandId: input.commandId,
+    deviceTime: input.deviceTime,
+    kind: 'payment',
+    targetId: receiptId,
+  });
+  await markFirstPosting(tx, scope.tenantId, at);
+  await saveSession(tx, plan.session, at, {});
+  return receiptId;
+}
