@@ -371,12 +371,12 @@ describe('POST /billing/payments: what can be paid', () => {
     expect(payError(again)).toMatchObject({ code: 'invoice_not_payable', state: 'paid' });
   });
 
-  it('refuses a kind other than payment (deposits and refunds are A-06-07’s)', async () => {
+  it('refuses kind refund (refunds have their own route, A-06-07)', async () => {
     const { invoice } = await issued(w, '10:40', [{ serviceId: w.services.visit }]);
     const res = await payOf(w, {
       invoiceIds: [invoice.id],
       tenders: [{ currency: 'SYP', amount: '150000' }],
-      kind: 'deposit',
+      kind: 'refund',
     });
     expect(res.statusCode).toBe(400);
     expect(payError(res).code).toBe('validation_failed');

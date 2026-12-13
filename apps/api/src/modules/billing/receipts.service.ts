@@ -4,6 +4,7 @@
 // receipt's rate), what was owed before, the tenders, change, rounding or credit, what is left with
 // today's equivalents, and the rates footer. Each print is recorded (not a support session's);
 // any print after the first is a copy («نسخة»).
+
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Receipt, ReceiptPrint, ReceiptWidth } from '@shifa/contracts';
 import { branch, receipt, receiptInvoice, receiptPrint, type Tx, tenant } from '@shifa/db';
@@ -12,6 +13,7 @@ import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { creditAsOf } from './credit-store.ts';
 import { readReach, type Who } from './invoice-access.ts';
 import { ratesFooter } from './invoice-actions.service.ts';
 import {
@@ -110,7 +112,7 @@ export class BillingReceiptsService {
           displayName: chart?.displayName ?? '',
           fileNumber: chart?.fileNumber ?? 0,
         },
-        reasonCode: null,
+        reasonCode: row.reasonCode,
         items: paid.flatMap((p) =>
           lines
             .filter((l) => l.invoiceId === p.invoice.id)
@@ -136,7 +138,7 @@ export class BillingReceiptsService {
             : null,
         nextInstallment: null,
         toCredit: view.toCredit,
-        credit: null,
+        credit: await creditAsOf(tx, row),
         ratesFooter: ratesFooter(m),
         offline: null,
         copy,

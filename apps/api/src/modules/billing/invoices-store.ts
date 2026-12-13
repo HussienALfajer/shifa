@@ -8,6 +8,7 @@ import { type Currency, dec } from '@shifa/money';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { creditBalance } from './credit-store.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
@@ -252,7 +253,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
           },
     replacesId: row.replacesId,
     openBalanceElsewhere: await openElsewhere(tx, row),
-    patientCredit: null,
+    patientCredit: money(m.base, await creditBalance(tx, [row.patientId])),
     version: row.version,
     issuedAt: row.issuedAt?.toISOString() ?? null,
     issuedByName: row.issuedBy ? (users.get(row.issuedBy) ?? null) : null,

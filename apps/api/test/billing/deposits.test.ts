@@ -65,7 +65,7 @@ describe('POST /billing/payments kind deposit on a draft', () => {
         direction: 'in',
         currency: 'USD',
         amount: money('USD', '500'),
-        rate: '130',
+        rate: '1',
         invoiceEquivalent: money('SYP', '65000'),
         baseEquivalent: money('USD', '500'),
         credit: false,

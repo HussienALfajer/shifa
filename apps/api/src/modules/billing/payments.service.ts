@@ -45,7 +45,7 @@ function lineWire(plan: Plan, l: PlanLine): ReceiptLine {
     how: l.how,
     nonCash: l.nonCash,
     reference: l.reference,
-    credit: false,
+    credit: l.credit,
   };
 }
 
@@ -78,7 +78,7 @@ export class BillingPaymentsService {
         })),
         drawerShort: await this.#short(tx, plan),
         ratesSeen: plan.seen,
-        patientCredit: money(plan.money.base, 0n),
+        patientCredit: money(plan.money.base, plan.creditBefore),
       };
     });
   }
@@ -86,21 +86,20 @@ export class BillingPaymentsService {
   pay(who: Who, body: PaymentRequest, requestId: string): Promise<PaymentResult> {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
-      if (body.kind !== 'payment') {
+      const kind = body.kind;
+      if (kind === 'refund') {
         throw new RequestValidationError([{ path: 'body.kind', code: 'invalid_value' }]);
       }
       // A retry racing the first request waits for it, then answers its receipt (gap 20).
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtext(${scope.tenantId}), hashtext(${body.commandId}))`,
       );
-      const prior = await replayOf(tx, scope, body.commandId, 'payment');
+      const prior = await replayOf(tx, scope, body.commandId, kind);
       if (prior) return this.#result(tx, prior);
       const plan = await paymentPlan(this.#ctx(tx, who), body, { lock: true, pay: true });
       if (plan.seen.some((id) => !body.ratesSeen.includes(id))) {
-        const first = plan.rows[0];
         const error = new ApiError(409, 'rates_changed');
-        if (first)
-          error.figures = { rates: await this.rates.nowIn(tx, scope.tenantId, first.branchId) };
+        error.figures = { rates: await this.rates.nowIn(tx, scope.tenantId, plan.branchId) };
         throw error;
       }
       const id = await writePayment(
