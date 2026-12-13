@@ -28,7 +28,7 @@ import { eq } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { memberOfUser } from '../scheduling/index.ts';
-import { creditBalance } from './credit-store.ts';
+import { creditBalance, lockCredit } from './credit-store.ts';
 import { depositChart } from './deposit-target.ts';
 import { readReach, type Who } from './invoice-access.ts';
 import {
@@ -168,6 +168,8 @@ export async function refundPlan(ctx: Context, body: Body, lock: boolean): Promi
   else if (whole) cap = whole;
   else cap = { base: 0n, perCurrency: new Map() };
   if (!invoice) {
+    // The credit is spent: hold it as a payment spending credit does (one spender at a time).
+    if (lock) await lockCredit(tx, who.scope.tenantId, patientId);
     const balance = await creditBalance(tx, [patientId]);
     cap = {
       base: cap.base > 0n && cap.base < balance ? cap.base : balance,

@@ -203,6 +203,12 @@ beforeAll(async () => {
   );
   // A-06-06: a receipt's print data (no receipt: 404, as for the owner).
   samples.set('GET /billing/receipts/:id/print', `/billing/receipts/${ANY_ID}/print?width=80`);
+  // A-06-07: a patient's balance card and movements (no such chart: 404, as for the owner).
+  samples.set('GET /billing/patients/:patientId/balance', `/billing/patients/${ANY_ID}/balance`);
+  samples.set(
+    'GET /billing/patients/:patientId/movements',
+    `/billing/patients/${ANY_ID}/movements`,
+  );
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).

@@ -3,7 +3,8 @@
 // balance is the sum of a chart's rows; a merge moves it to the kept chart (merge step), so the
 // balance is always the kept chart's own rows. A write that spends credit first takes a
 // per-chart transaction lock (rows of an append-only table cannot be locked FOR UPDATE), so two
-// payments never spend the same credit; the database trigger still refuses a balance below zero.
+// writers never spend the same credit; the database trigger takes the same lock before it refuses
+// a balance below zero, so a writer that forgets the lock still cannot overspend.
 
 import type { Money } from '@shifa/contracts';
 import { type CreditSource, patientCreditEntry, type Tx } from '@shifa/db';

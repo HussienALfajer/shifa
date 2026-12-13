@@ -294,7 +294,8 @@ export async function paymentPlan(
   );
   transferWithinDue(req.tenders, result, due);
   const creditLine = credit > 0n ? result.tenders.at(-1) : undefined;
-  if (creditLine && creditLine.invoiceEquivalent > due) {
+  // Credit too small to reach a minor unit of the invoice's currency would be spent for nothing.
+  if (creditLine && (creditLine.invoiceEquivalent > due || creditLine.invoiceEquivalent <= 0n)) {
     throw invalid('body.useCredit', 'credit_over_due');
   }
   if (

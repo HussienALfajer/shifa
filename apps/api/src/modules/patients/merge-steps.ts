@@ -133,9 +133,11 @@ const keepFlags = (): Promise<void> => Promise.resolve();
 const keepReceipts = (): Promise<void> => Promise.resolve();
 
 /**
- * Credit (A-06-07): an append-only ledger, so the other chart's balance moves by a pair of rows per
- * branch and base currency, `merged_out` on the other chart and `merged_in` on the kept one, by
- * the merging user. Billing reads both charts of a group, so the patient's credit stays whole.
+ * Credit (A-06-07): an append-only ledger, so the other chart's balance moves by one pair of rows
+ * per base currency, `merged_out` on the other chart and `merged_in` on the kept one, by the
+ * merging user. Credit is clinic-wide (gained in one branch, spent in another), so the pair is
+ * written in the branch of the chart's latest credit row. Billing reads both charts of a group, so
+ * the patient's credit stays whole.
  */
 async function moveCredit(
   tx: Tx,
@@ -143,18 +145,18 @@ async function moveCredit(
 ): Promise<void> {
   const sums = await tx
     .select({
-      branchId: patientCreditEntry.branchId,
       base: patientCreditEntry.baseCurrency,
       total: sql<string>`sum(${patientCreditEntry.amountMinor})`,
+      branchId: sql<string>`(array_agg(${patientCreditEntry.branchId} order by ${patientCreditEntry.createdAt} desc, ${patientCreditEntry.id} desc))[1]`,
     })
     .from(patientCreditEntry)
     .where(
       and(eq(patientCreditEntry.tenantId, tenantId), eq(patientCreditEntry.patientId, otherId)),
     )
-    .groupBy(patientCreditEntry.branchId, patientCreditEntry.baseCurrency);
+    .groupBy(patientCreditEntry.baseCurrency);
   for (const s of sums) {
     const total = BigInt(s.total);
-    if (total === 0n) continue;
+    if (total <= 0n) continue;
     const row = { tenantId, branchId: s.branchId, baseCurrency: s.base, createdBy: actorId };
     await tx.insert(patientCreditEntry).values([
       { ...row, patientId: otherId, source: 'merged_out', amountMinor: -total },

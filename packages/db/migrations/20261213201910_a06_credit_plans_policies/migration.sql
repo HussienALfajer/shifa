@@ -93,6 +93,10 @@ DECLARE
   held bigint;
 BEGIN
   IF NEW.amount_minor < 0 THEN
+    -- One spender per chart at a time, on the API's own key (lockCredit), so two transactions
+    -- never both see the same balance; the sum below then reads every committed spend.
+    PERFORM pg_advisory_xact_lock(hashtext(NEW.tenant_id::text),
+      hashtext('credit:' || NEW.patient_id::text));
     SELECT coalesce(sum(e.amount_minor), 0) INTO held FROM public.patient_credit_entry e
      WHERE e.tenant_id = NEW.tenant_id AND e.patient_id = NEW.patient_id;
     IF held + NEW.amount_minor < 0 THEN
