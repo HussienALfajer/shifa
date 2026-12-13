@@ -18439,7 +18439,9 @@
           "invoice_patient",
           "invoice_branch",
           "duplicate_invoice",
-          "change_currency"
+          "change_currency",
+          "override_non_cash",
+          "transfer_over_due"
         ],
         "type": "string"
       },

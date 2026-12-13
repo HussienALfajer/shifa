@@ -83,4 +83,6 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.invoiceBranch: 'invoice_branch',
   ValidationIssueReason.duplicateInvoice: 'duplicate_invoice',
   ValidationIssueReason.changeCurrency: 'change_currency',
+  ValidationIssueReason.overrideNonCash: 'override_non_cash',
+  ValidationIssueReason.transferOverDue: 'transfer_over_due',
 };

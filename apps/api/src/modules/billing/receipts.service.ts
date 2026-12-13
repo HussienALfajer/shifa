@@ -50,6 +50,10 @@ export class BillingReceiptsService {
   print(who: Who, id: string, width: ReceiptWidth): Promise<ReceiptPrint> {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await this.#reach(tx, who, id);
+      // One print at a time per receipt: only the first is the original.
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${row.tenantId}), hashtext(${row.id}))`,
+      );
       const view = await receiptView(tx, row);
       const m = await moneyOf(tx, row.tenantId, row.branchId, this.clock);
       const [names] = await tx

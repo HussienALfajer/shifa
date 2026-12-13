@@ -93,7 +93,11 @@ enum ValidationIssueReason {
   @JsonValue('duplicate_invoice')
   duplicateInvoice('duplicate_invoice'),
   @JsonValue('change_currency')
-  changeCurrency('change_currency');
+  changeCurrency('change_currency'),
+  @JsonValue('override_non_cash')
+  overrideNonCash('override_non_cash'),
+  @JsonValue('transfer_over_due')
+  transferOverDue('transfer_over_due');
 
   const ValidationIssueReason(this.json);
 

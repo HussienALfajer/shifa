@@ -16,7 +16,7 @@ type AllocationInput = NonNullable<PaymentRequest['allocation']>[number];
 type RateOverride = NonNullable<ReceiptLine['override']>;
 
 import { NotFoundException } from '@nestjs/common';
-import { paymentAllocation, type Tx } from '@shifa/db';
+import { cashSessionCurrency, paymentAllocation, type Tx } from '@shifa/db';
 import {
   CURRENCIES,
   type Currency,
@@ -26,7 +26,7 @@ import {
   type PaymentResult,
   type RateTable,
 } from '@shifa/money';
-import { inArray, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { memberOfUser } from '../scheduling/index.ts';
@@ -42,17 +42,24 @@ import {
 } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
 import {
+  cashierAllocation,
+  keptResidue,
+  type PlanAllocation,
+  transferWithinDue,
+} from './payments-checks.ts';
+
+export type { PlanAllocation };
+
+import {
   allocateToLines,
   balanceIn,
   type InvoicePart,
-  type LinePart,
-  netOfLines,
   type PlanInvoice,
   spreadOldestFirst,
 } from './payment-rules.ts';
 import type { BillingRatesService } from './rates.service.ts';
 import { assertCashier } from './session-access.ts';
-import { type SessionRow, sessionPastDay, unclosedSession } from './sessions-store.ts';
+import { lockSession, type SessionRow, sessionPastDay, unclosedSession } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
 
 export interface PlanRequest {
@@ -77,10 +84,6 @@ export interface PlanLine {
   how: 'whole_units' | 'nearest_unit' | null;
   nonCash: boolean;
   reference: string | null;
-}
-
-export interface PlanAllocation extends LinePart {
-  invoiceId: string;
 }
 
 export interface Plan {
@@ -145,14 +148,37 @@ export async function openSessionFor(
   branchId: string,
   zone: string,
   clock: Clock,
+  lock: boolean,
 ): Promise<SessionRow> {
   const me = await memberOfUser(tx, who.scope.userId);
-  const row = me === null ? null : await unclosedSession(tx, me, branchId);
+  const found = me === null ? null : await unclosedSession(tx, me, branchId);
+  // A payment holds the session (after its invoices) so a count waits for it, or it sees the count.
+  const row = found && lock ? await lockSession(tx, found.id) : found;
   if (!row) throw new ApiError(409, 'no_open_session');
   if (row.state === 'awaiting_approval') throw new ApiError(409, 'session_awaiting_approval');
   if (sessionPastDay(row, zone, clock)) throw new ApiError(409, 'session_past_day');
   if (row.state !== 'open') throw new ApiError(409, 'session_not_open');
   return row;
+}
+
+/** 400 `currency_off` for a tender or change currency the branch or the session does not hold. */
+async function currenciesOn(
+  tx: Tx,
+  req: PlanRequest,
+  m: BranchMoney,
+  sessionId: string,
+): Promise<void> {
+  const rows = await tx
+    .select({ currency: cashSessionCurrency.currency })
+    .from(cashSessionCurrency)
+    .where(eq(cashSessionCurrency.sessionId, sessionId));
+  const held = new Set(rows.map((r) => r.currency).filter((c) => m.enabled.includes(c)));
+  for (const [i, t] of req.tenders.entries()) {
+    if (!held.has(t.currency)) throw invalid(`body.tenders.${String(i)}.currency`, 'currency_off');
+  }
+  for (const [i, c] of req.changeCurrencies.entries()) {
+    if (!held.has(c)) throw invalid(`body.changeCurrencies.${String(i)}`, 'currency_off');
+  }
 }
 
 const noRate = (currency: Currency): ApiError => {
@@ -228,8 +254,14 @@ async function tableFor(ctx: Context, req: PlanRequest, rows: InvoiceRow[], m: B
   }
   const overrides: Plan['overrides'] = [];
   const chosen = new Map<Currency, RateOverride>();
-  for (const t of req.tenders) {
-    if (!t.override || chosen.has(t.currency)) continue;
+  const lowered = new Set<Currency>();
+  for (const [i, t] of req.tenders.entries()) {
+    if (!t.override) continue;
+    // A transfer is taken at the rate in force: never with the payment's own rate.
+    if (req.tenders.some((o) => o.currency === t.currency && o.nonCash === true)) {
+      throw invalid(`body.tenders.${String(i)}.override`, 'override_non_cash');
+    }
+    if (chosen.has(t.currency)) continue;
     if (!ctx.who.permissions.holdsIn(ctx.who.principal, 'billing.rates.override', first.branchId)) {
       throw new ApiError(403, 'forbidden');
     }
@@ -242,16 +274,17 @@ async function tableFor(ctx: Context, req: PlanRequest, rows: InvoiceRow[], m: B
     const rate = t.override.rate;
     const pair = pairs[t.currency];
     const give = pair && dec(pair.give).lessThan(dec(rate)) ? pair.give : rate;
+    if (give === rate) lowered.add(t.currency);
     pairs[t.currency] = { receive: rate, give };
     chosen.set(t.currency, { rate: dec(rate).toString(), reasonCode: t.override.reasonCode });
     overrides.push({
       currency: t.currency,
       reasonCode: t.override.reasonCode,
-      rateId: m.rates[t.currency]?.id ?? null,
+      rateId: m.rates[t.currency]?.id ?? (t.currency === cur ? first.baseRateId : null),
     });
   }
   const table: RateTable = { base: m.base, rates: pairs };
-  return { table, today, chosen, overrides };
+  return { table, today, chosen, lowered, overrides };
 }
 
 /** The rate row behind a currency's line: today's, or the receipt currency's snapshot. */
@@ -270,9 +303,10 @@ export async function paymentPlan(
   const first = rows[0];
   if (!first) throw new NotFoundException();
   const m = await moneyOf(tx, who.scope.tenantId, first.branchId, clock);
-  const session = await openSessionFor(tx, who, first.branchId, m.zone, clock);
+  const session = await openSessionFor(tx, who, first.branchId, m.zone, clock, options.lock);
   const cur = first.currency;
-  const { table, today, chosen, overrides } = await tableFor(ctx, req, rows, m);
+  await currenciesOn(tx, req, m, session.id);
+  const { table, today, chosen, lowered, overrides } = await tableFor(ctx, req, rows, m);
   const lines = await linesOf(
     tx,
     rows.map((r) => r.id),
@@ -284,7 +318,7 @@ export async function paymentPlan(
   const plans = rows.map((r) => planInvoice(r, lines, linePaid));
   const due = plans.reduce((s, p) => s + balanceIn(p, cur, table), 0n);
   const values = await billingValues(tx, who.scope.tenantId);
-  const result = computePayment({
+  const computed = computePayment({
     invoiceCurrency: cur,
     due,
     tenders: req.tenders.map((t) => ({ currency: t.currency, minor: BigInt(t.amount) })),
@@ -300,6 +334,8 @@ export async function paymentPlan(
     change: req.changeCurrencies,
     residue: req.residue ?? 'rounding',
   });
+  const result = keptResidue(computed);
+  transferWithinDue(req.tenders, result, due);
   if (
     options.pay &&
     result.overpaid > 0n &&
@@ -332,8 +368,9 @@ export async function paymentPlan(
         direction: 'out',
         currency: c.currency,
         amount: c.minor,
-        rateId: rowIdOf(m, first, c.currency),
-        override: null,
+        // Change given at the payment's own rate when it was below the give side.
+        rateId: lowered.has(c.currency) ? null : rowIdOf(m, first, c.currency),
+        override: lowered.has(c.currency) ? (chosen.get(c.currency) ?? null) : null,
         rate: c.rate,
         rateKind: 'give',
         invoiceEquivalent: c.invoiceEquivalent,
@@ -370,32 +407,4 @@ export async function paymentPlan(
     seen,
     overrides,
   };
-}
-
-/** The cashier's allocation, checked against the lines and the amount applied to each invoice. */
-function cashierAllocation(
-  plans: readonly PlanInvoice[],
-  parts: readonly InvoicePart[],
-  given: readonly AllocationInput[],
-): PlanAllocation[] {
-  const sums = new Map<string, bigint>();
-  const used = new Map<string, bigint>();
-  const out = given.map((a, i): PlanAllocation => {
-    const plan = plans.find((p) => p.id === a.invoiceId);
-    const line = plan?.lines.find((l) => l.id === a.lineId);
-    const path = `body.allocation.${String(i)}.lineId`;
-    if (!plan || !line) throw invalid(path, 'allocation_line');
-    const amount = BigInt(a.amount);
-    const taken = (used.get(line.id) ?? 0n) + amount;
-    const owed = (netOfLines(plan).get(line.id) ?? 0n) - (plan.linePaid.get(line.id) ?? 0n);
-    if (taken > owed) throw invalid(path, 'allocation_line');
-    used.set(line.id, taken);
-    sums.set(plan.id, (sums.get(plan.id) ?? 0n) + amount);
-    return { invoiceId: plan.id, lineId: line.id, amount };
-  });
-  for (const p of parts) {
-    if ((sums.get(p.invoiceId) ?? 0n) !== p.applied)
-      throw invalid('body.allocation', 'allocation_sum');
-  }
-  return out.filter((a) => a.amount > 0n);
 }

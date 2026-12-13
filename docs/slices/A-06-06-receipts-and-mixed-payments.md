@@ -88,6 +88,10 @@ Built 2026-12-13: checkpoint 1 (contracts, schema, locked tests red) committed; 
 - **Receipt contract** adds `patientId`, `branchId`, `currency`; `copy: boolean`. Print items are each paid invoice's lines (another currency converted at the receipt's stored rate); `total` is what the invoices owed before the receipt, `remaining` what is left after it.
 - **Zero-total invoice:** issued straight to `paid` (the invoice guard allows draft → paid at total 0).
 - **Support sessions** read and print receipts without recording a print.
+- **After review:** a tender or change currency outside the branch's enabled currencies or the session's is 400 `currency_off`; an override in a currency that also has a non-cash tender is 400 `override_non_cash` (new reason); change given at an override below the give side records the override (no rate row); the payment locks the cashier's session after its invoices, so a count waits for it; a command id is held by a transaction advisory lock, so a racing retry answers the first receipt; a credit that rounds to 0 in the base stays as the rounding line; a transfer's part may not exceed what is due (400 `transfer_over_due`, new reason), so change, rounding and credit only come from cash; the override audit falls back to the invoice's snapshot rate id; a receipt's prints run one at a time (transaction advisory lock), so only the first is the original. Open question OD-203: `drawerShort[]` lets a cashier bisect the own expected balance (security review N1).
+- **The cashier's allocation** redistributes within each invoice's oldest-first share; it does not move money between invoices (pick the invoices instead). Recorded (reviewer N3).
+- **Chart merge:** receipts stay on the chart that took them (append-only; merge step `receipt_patient_fk` keeps them); their invoices move with `invoice_patient_fk`.
+- **Preview** takes no `ratesSeen` and never answers `rates_changed`; the contract row says so (reviewer N7).
 - Azaz and Aleppo zones are not tested separately for `session_past_day` (A-06-05's helper is zone-aware and tested there).
 
 ## Migrations
@@ -95,7 +99,7 @@ Built 2026-12-13: checkpoint 1 (contracts, schema, locked tests red) committed; 
 - `20261213034715_a06_receipt_policies` (custom): ENABLE + FORCE RLS and policies, grants (SELECT, INSERT; counter also UPDATE), the append-only trigger on five tables, `cash_movement_receipt_fk`, and `invoice_guard()` replaced (paid amount rises only, states move forward with the paid amount, the currency lock written once). Rollback: drop the trigger and the foreign key, restore A-06-04b's `invoice_guard()`.
 
 ## Locked test changes
-- None.
+- `packages/db/test/receipt-guards.test.ts`: the `PrintCopy` import moved down (import order; format only, reviewer B4).
 
 ## Evidence
 - `verify` (full): <summary line>

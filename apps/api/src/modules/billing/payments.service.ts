@@ -17,6 +17,7 @@ import type {
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
+import { sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
@@ -86,6 +87,10 @@ export class BillingPaymentsService {
       if (body.kind !== 'payment') {
         throw new RequestValidationError([{ path: 'body.kind', code: 'invalid_value' }]);
       }
+      // A retry racing the first request waits for it, then answers its receipt (gap 20).
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${scope.tenantId}), hashtext(${body.commandId}))`,
+      );
       const prior = await replayOf(tx, scope, body.commandId, 'payment');
       if (prior) return this.#result(tx, prior);
       const plan = await paymentPlan(this.#ctx(tx, who), body, { lock: true, pay: true });

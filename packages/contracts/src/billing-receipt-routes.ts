@@ -10,7 +10,8 @@
 //   403 for an override without `billing.rates.override` in the branch; 400 `validation_failed`
 //   (`override_out_of_bound` with `maxPct`, `transfer_currency`, `transfer_reference`,
 //   `allocation_sum`, `allocation_line`, `invoice_patient`, `invoice_branch`, `duplicate_invoice`,
-//   `change_currency`, `currency_off`); a `kind` other than `payment` 400 (A-06-07).
+//   `change_currency`, `currency_off`, `override_non_cash`,
+//   `transfer_over_due`); a `kind` other than `payment` 400 (A-06-07).
 // * `GET /billing/receipts/:id` and `GET /billing/receipts/:id/print?width=` (`billing.view` in
 //   the receipt's branch; a doctor's own patients only): the receipt and its print data; a second
 //   print is a copy («نسخة»).

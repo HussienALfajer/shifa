@@ -457,3 +457,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Z report rates footer** (review N6): the footer shows the rates in force at print time, so a reprint of an earlier day's Z report shows today's rates. Owner decision: the rates at `countedAt`, or documented as «rates now».
 - **`exceeds_drawer` as an oracle** (review, informational): a refused take-out writes nothing, so a cashier can probe the hidden expected balance with smaller amounts. The contract accepts it; consider auditing refused attempts.
 - **Dart client size budget**: raised to 1,300 files and 52,000 lines for the rest of A-06 (A-06-05 took it to 1,004 files and 39,838 lines).
+
+## From A-06-06 (receipts and mixed payments)
+- **Override with no rate today** (review N5): an override on a currency other than the invoice's, with no rate today, is refused `no_rate_today` before the override is read; the contract row «سعر آخر» measures the bound from the last rate before today. Confirm with the owner whether an override may stand in for a missing rate.
+- **Print figures through the stored cross rate** (review N6): `total` and `remaining` on a receipt print convert at the stored, rounded cross rate and can differ by one minor unit from the payment's own figures; two first prints at the same instant both answer non-copies. Store the receipt's `due` on the receipt if a reviewer of A-06-12 needs exact figures.
+- **Receipts of a merged chart**: a receipt stays on the chart that took it; a doctor whose treating row moved to the kept chart no longer reaches the old chart's receipts (404). A-06-07 (credit) should read both charts of a merge.
+- **`session_not_open` untested**: a session in `counting` cannot be reached through today's routes; add a test when a route leaves a session counting.
+- **A paid invoice voided at the database** (security review N3): `invoice_guard()` lets `partly_paid` or `paid` move to `voided` with `paid_minor > 0`; only the API's `has_payments` check stops it. Add the guard clause with A-06-07's guard revision (refunds).
+- **The cashier's allocation unaudited** (security review N6): the chosen allocation steers which doctor's lines collect (A-12 commissions); the rows are append-only and carry the creator. Consider an audit row (ids only) when A-12 reads them.
+

@@ -317,6 +317,8 @@ export const ValidationIssueReason = z
     'invoice_branch',
     'duplicate_invoice',
     'change_currency',
+    'override_non_cash',
+    'transfer_over_due',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
