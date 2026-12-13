@@ -194,6 +194,13 @@ beforeAll(async () => {
     `/billing/services/frequent?doctorMemberId=${doctorId}&branchId=${branchId}`,
   );
   samples.set('GET /billing/invoices', `/billing/invoices?branchId=${branchId}&state=unpaid_today`);
+  // A-06-05: the own cash session, the branch day (a past date) and a Z report of no session.
+  samples.set('GET /billing/sessions/mine', `/billing/sessions/mine?branchId=${branchId}`);
+  samples.set('GET /billing/sessions', `/billing/sessions?branchId=${branchId}&date=2026-01-05`);
+  samples.set(
+    'GET /billing/sessions/:id/z-report',
+    `/billing/sessions/${ANY_ID}/z-report?width=80`,
+  );
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
