@@ -49,6 +49,9 @@ import '../models/clinic_settings.dart';
 import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
+import '../models/commission_doctor.dart';
+import '../models/commission_rule_request.dart';
+import '../models/commission_rules.dart';
 import '../models/confirm_appointment_request.dart';
 import '../models/count_request.dart';
 import '../models/create_announcement_request.dart';
@@ -119,6 +122,7 @@ import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
+import '../models/patient_balance.dart';
 import '../models/patient_chart.dart';
 import '../models/patient_count.dart';
 import '../models/patient_doctors.dart';
@@ -132,6 +136,7 @@ import '../models/patient_form_fields.dart';
 import '../models/patient_merge_preview.dart';
 import '../models/patient_merge_request.dart';
 import '../models/patient_merge_result.dart';
+import '../models/patient_movements.dart';
 import '../models/patient_search_request.dart';
 import '../models/patient_search_results.dart';
 import '../models/patient_state_change_request.dart';
@@ -141,6 +146,7 @@ import '../models/payment_request.dart';
 import '../models/payment_result.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
+import '../models/plan_request.dart';
 import '../models/platform_support_grants.dart';
 import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
@@ -176,6 +182,10 @@ import '../models/receipt_print.dart';
 import '../models/receipt_width.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
+import '../models/refund_preview.dart';
+import '../models/refund_preview_request.dart';
+import '../models/refund_request.dart';
+import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/reschedule_appointment_request.dart';
@@ -392,6 +402,16 @@ abstract class CoreClient {
     @Body() required SupportHandoffRequest body,
   });
 
+  /// Each doctor’s commission rule and its history
+  @GET('/billing/commission-rules')
+  Future<CommissionRules> billingCommissionRules();
+
+  /// Set a doctor’s commission rule from a date
+  @POST('/billing/commission-rules')
+  Future<CommissionDoctor> billingCommissionRuleCreate({
+    @Body() required CommissionRuleRequest body,
+  });
+
   /// What a billing screen of the branch needs: currencies, units, limits, own session
   @GET('/billing/context')
   Future<BillingContext> billingContext({
@@ -444,6 +464,13 @@ abstract class CoreClient {
     @Body() required LabCostRequest body,
   });
 
+  /// Write the invoice’s installment plan (paid installments kept)
+  @PUT('/billing/invoices/{id}/plan')
+  Future<Invoice> billingInvoicePlan({
+    @Path('id') required String id,
+    @Body() required PlanRequest body,
+  });
+
   /// The invoice’s A5 print data
   @GET('/billing/invoices/{id}/print')
   Future<InvoicePrint> billingInvoicePrint({
@@ -457,6 +484,19 @@ abstract class CoreClient {
   Future<InvoiceVoidResult> billingInvoiceVoid({
     @Path('id') required String id,
     @Body() required VoidInvoiceRequest body,
+  });
+
+  /// The patient’s balance card: owed per currency, credit and the next installment
+  @GET('/billing/patients/{patientId}/balance')
+  Future<PatientBalance> billingPatientBalance({
+    @Path('patientId') required String patientId,
+  });
+
+  /// The patient’s billing movements, newest first
+  @GET('/billing/patients/{patientId}/movements')
+  Future<PatientMovements> billingPatientMovements({
+    @Path('patientId') required String patientId,
+    @Query('cursor') String? cursor,
   });
 
   /// Take a payment in any mix of currencies on one receipt, oldest invoice first
@@ -500,6 +540,16 @@ abstract class CoreClient {
   Future<ReceiptPrint> billingReceiptPrint({
     @Path('id') required String id,
     @Query('width') required ReceiptWidth width,
+  });
+
+  /// Give money back to cash or credit within what the patient paid
+  @POST('/billing/refunds')
+  Future<RefundResult> billingRefund({@Body() required RefundRequest body});
+
+  /// The cap of a refund, its lines at give rates and the currencies the drawer lacks
+  @POST('/billing/refunds/preview')
+  Future<RefundPreview> billingRefundPreview({
+    @Body() required RefundPreviewRequest body,
   });
 
   /// The active services with the branch’s prices applied

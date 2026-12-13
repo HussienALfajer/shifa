@@ -4789,6 +4789,245 @@
           "message": "The exchange rates changed since the payment was worked out"
         }
       }
+    },
+    {
+      "name": "a balance owing in two currencies with credit and an overdue installment",
+      "schema": "PatientBalance",
+      "body": {
+        "patientId": "01960000-0000-7000-8000-000000000a01",
+        "owes": [
+          {
+            "amount": {
+              "currency": "SYP",
+              "minor": "150000"
+            },
+            "equivalents": {
+              "items": [
+                {
+                  "currency": "USD",
+                  "minor": "1154"
+                }
+              ],
+              "ratesAt": "2026-12-13T06:00:00.000Z"
+            }
+          },
+          {
+            "amount": {
+              "currency": "USD",
+              "minor": "5000"
+            },
+            "equivalents": {
+              "items": [
+                {
+                  "currency": "SYP",
+                  "minor": "650000"
+                }
+              ],
+              "ratesAt": "2026-12-13T06:00:00.000Z"
+            }
+          }
+        ],
+        "credit": {
+          "amount": {
+            "currency": "USD",
+            "minor": "2000"
+          },
+          "equivalents": {
+            "items": [
+              {
+                "currency": "SYP",
+                "minor": "260000"
+              }
+            ],
+            "ratesAt": "2026-12-13T06:00:00.000Z"
+          },
+          "since": "2026-12-10T08:15:00.000Z"
+        },
+        "nextInstallment": {
+          "invoiceId": "01960000-0000-7000-8000-000000000b02",
+          "dueDate": "2026-12-11",
+          "amount": {
+            "currency": "USD",
+            "minor": "2500"
+          },
+          "state": "overdue",
+          "overdueDays": 2
+        },
+        "approxTotalBase": {
+          "currency": "USD",
+          "minor": "4154"
+        },
+        "openInvoices": [
+          {
+            "id": "01960000-0000-7000-8000-000000000b01",
+            "number": "2026-000184",
+            "issuedAt": "2026-12-01T09:00:00.000Z",
+            "doctor": {
+              "name": "د. سامر"
+            },
+            "total": {
+              "currency": "SYP",
+              "minor": "150000"
+            },
+            "balance": {
+              "currency": "SYP",
+              "minor": "150000"
+            },
+            "state": "issued"
+          },
+          {
+            "id": "01960000-0000-7000-8000-000000000b02",
+            "number": "2026-000190",
+            "issuedAt": "2026-12-05T10:30:00.000Z",
+            "doctor": {
+              "name": null
+            },
+            "total": {
+              "currency": "USD",
+              "minor": "10000"
+            },
+            "balance": {
+              "currency": "USD",
+              "minor": "5000"
+            },
+            "state": "partly_paid"
+          }
+        ],
+        "hasInvoices": true
+      }
+    },
+    {
+      "name": "a page of movements with the cursor of the next",
+      "schema": "PatientMovements",
+      "body": {
+        "items": [
+          {
+            "at": "2026-12-13T09:00:00.000Z",
+            "kind": "deposit",
+            "number": "2026-000031",
+            "amount": {
+              "currency": "USD",
+              "minor": "2000"
+            },
+            "byName": "ريم",
+            "ref": "01960000-0000-7000-8000-000000000c01"
+          },
+          {
+            "at": "2026-12-12T11:00:00.000Z",
+            "kind": "credit_applied",
+            "number": null,
+            "amount": {
+              "currency": "USD",
+              "minor": "500"
+            },
+            "byName": "ريم",
+            "ref": "01960000-0000-7000-8000-000000000c02"
+          },
+          {
+            "at": "2026-12-05T10:30:00.000Z",
+            "kind": "invoice",
+            "number": "2026-000190",
+            "amount": {
+              "currency": "USD",
+              "minor": "10000"
+            },
+            "byName": null,
+            "ref": "01960000-0000-7000-8000-000000000b02"
+          }
+        ],
+        "nextCursor": "WyIyMDI2LTEyLTA1VDEwOjMwOjAwLjAwMFoiXQ"
+      }
+    },
+    {
+      "name": "a refund to credit previewed within the cap",
+      "schema": "RefundPreview",
+      "body": {
+        "cap": {
+          "base": {
+            "currency": "USD",
+            "minor": "1530"
+          },
+          "perCurrency": [
+            {
+              "currency": "USD",
+              "minor": "1000"
+            },
+            {
+              "currency": "SYP",
+              "minor": "77000"
+            }
+          ]
+        },
+        "to": "credit",
+        "lines": [],
+        "total": {
+          "currency": "USD",
+          "minor": "1530"
+        },
+        "toCredit": {
+          "currency": "USD",
+          "minor": "1530"
+        },
+        "drawerShort": [],
+        "sypOffer": null
+      }
+    },
+    {
+      "name": "two doctors, one with a rule and its history, one with none and what was collected",
+      "schema": "CommissionRules",
+      "body": {
+        "doctors": [
+          {
+            "memberId": "01960000-0000-7000-8000-000000000d01",
+            "name": "د. سامر",
+            "specialty": null,
+            "branchNames": ["حلب", "اعزاز"],
+            "joinedAt": "2026-01-04",
+            "current": {
+              "pct": "40",
+              "effectiveFrom": "2026-01-04",
+              "lab": "percent",
+              "labPct": "50",
+              "byName": "المالك",
+              "at": "2026-01-04T08:00:00.000Z"
+            },
+            "history": [
+              {
+                "pct": "45.5",
+                "effectiveFrom": "2027-01-01",
+                "lab": "full",
+                "labPct": null,
+                "byName": "المالك",
+                "at": "2026-12-13T08:00:00.000Z"
+              },
+              {
+                "pct": "40",
+                "effectiveFrom": "2026-01-04",
+                "lab": "percent",
+                "labPct": "50",
+                "byName": "المالك",
+                "at": "2026-01-04T08:00:00.000Z"
+              }
+            ],
+            "collectedSinceJoin": []
+          },
+          {
+            "memberId": "01960000-0000-7000-8000-000000000d02",
+            "name": "د. لينا",
+            "specialty": null,
+            "branchNames": ["حلب"],
+            "joinedAt": "2026-12-01",
+            "current": null,
+            "history": [],
+            "collectedSinceJoin": [
+              {
+                "currency": "SYP",
+                "minor": "85009"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "invalid": [

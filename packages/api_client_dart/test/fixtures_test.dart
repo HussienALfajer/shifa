@@ -153,6 +153,12 @@ final _decoders = <String, Object Function(_Json)>{
   'Receipt': (json) => Receipt.fromJson(json).toJson(),
   'ReceiptLine': (json) => ReceiptLine.fromJson(json).toJson(),
   'ReceiptPrint': (json) => ReceiptPrint.fromJson(json).toJson(),
+  // A-06-07: the patient's balance and movements, a refund preview,
+  // commission rules.
+  'PatientBalance': (json) => PatientBalance.fromJson(json).toJson(),
+  'PatientMovements': (json) => PatientMovements.fromJson(json).toJson(),
+  'RefundPreview': (json) => RefundPreview.fromJson(json).toJson(),
+  'CommissionRules': (json) => CommissionRules.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

@@ -45,7 +45,9 @@ export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
   tenant:
     'read: the invoice print, the Z report and the receipt print show the clinic’s name (A-06 criteria 25, 31, 47; A-06-04b, A-06-05, A-06-06)',
   membership:
-    'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05); a receipt names its cashier (A-06-06)',
+    'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05); a receipt names its cashier (A-06-06); the commission rules list doctors by name and the day they joined (A-06-07)',
+  roleAssignment:
+    'read: the commission rules list the members holding a doctor role and their branches (A-06-07 criterion 29)',
   memberDevice:
     'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05)',
 };

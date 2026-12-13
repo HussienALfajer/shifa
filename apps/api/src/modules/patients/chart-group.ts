@@ -10,12 +10,18 @@ export interface ChartGroup {
   state: (typeof patient.$inferSelect)['state'];
   /** The chart and every chart merged into it, directly or through another merge. */
   ids: string[];
+  /** Where the chart asked for was registered (null when unknown). */
+  registeredBranchId: string | null;
 }
 
 /** The group of chart `id`, or null when the clinic has no such chart. */
 export async function chartGroup(tx: Tx, id: string): Promise<ChartGroup | null> {
   const [row] = await tx
-    .select({ id: patient.id, state: patient.state })
+    .select({
+      id: patient.id,
+      state: patient.state,
+      registeredBranchId: patient.registeredBranchId,
+    })
     .from(patient)
     .where(inArray(patient.id, [id]));
   if (!row) return null;
@@ -30,5 +36,5 @@ export async function chartGroup(tx: Tx, id: string): Promise<ChartGroup | null>
     frontier = next.map((r) => r.id).filter((c) => !ids.includes(c));
     ids.push(...frontier);
   }
-  return { id: row.id, state: row.state, ids };
+  return { id: row.id, state: row.state, ids, registeredBranchId: row.registeredBranchId };
 }

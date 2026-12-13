@@ -11,6 +11,7 @@ import {
   appointment,
   appointmentEvent,
   invoice,
+  patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
@@ -131,6 +132,37 @@ const keepFlags = (): Promise<void> => Promise.resolve();
  */
 const keepReceipts = (): Promise<void> => Promise.resolve();
 
+/**
+ * Credit (A-06-07): an append-only ledger, so the other chart's balance moves by a pair of rows per
+ * branch and base currency, `merged_out` on the other chart and `merged_in` on the kept one, by
+ * the merging user. Billing reads both charts of a group, so the patient's credit stays whole.
+ */
+async function moveCredit(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId }: MergeContext,
+): Promise<void> {
+  const sums = await tx
+    .select({
+      branchId: patientCreditEntry.branchId,
+      base: patientCreditEntry.baseCurrency,
+      total: sql<string>`sum(${patientCreditEntry.amountMinor})`,
+    })
+    .from(patientCreditEntry)
+    .where(
+      and(eq(patientCreditEntry.tenantId, tenantId), eq(patientCreditEntry.patientId, otherId)),
+    )
+    .groupBy(patientCreditEntry.branchId, patientCreditEntry.baseCurrency);
+  for (const s of sums) {
+    const total = BigInt(s.total);
+    if (total === 0n) continue;
+    const row = { tenantId, branchId: s.branchId, baseCurrency: s.base, createdBy: actorId };
+    await tx.insert(patientCreditEntry).values([
+      { ...row, patientId: otherId, source: 'merged_out', amountMinor: -total },
+      { ...row, patientId: keepId, source: 'merged_in', amountMinor: total },
+    ]);
+  }
+}
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -140,6 +172,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_duplicate_flag_patient_fk', run: keepFlags },
   { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
   { constraint: 'receipt_patient_fk', run: keepReceipts },
+  { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

@@ -71,13 +71,21 @@ Re-planned 2026-12-13 (OD-204 to OD-206) against the code A-06-06 built: one sli
 Estimated hand-written lines: ~6,800 (budget ~4,000; above it by the owner's choice, OD-204). Re-estimated 2026-12-13 from A-06-06 (~5,400 planned; 12,000 lines changed with generated files).
 
 ## Stopped at
-Checkpoint 4 committed (installment plans: save with the sum, kept-row and past-date checks, the waterfall of payments into rows, «متأخر», the plan on the invoice and its print, the next installment on the receipt; `plans.test.ts` green); next: checkpoint 5, the patient balance and movements, credit moved on a merge, and commission rules. The route matrix and OpenAPI path rows of the checkpoint-5 routes fail until they land.
+Checkpoint 5 committed (the patient balance card and movements over merged charts, credit moved by the merge step, commission rules; every A-06-07 test green); next: `pnpm verify`, the reviewer and security reviewer, then the PR.
 
 ## Locked test changes
 - `packages/db/test/credit-plan-guards.test.ts` (checkpoint 1, before its first commit): `receiptOf()` returns its `id` after the overrides so the type is a string (typecheck only; no assertion changed).
 - `apps/api/test/billing/deposits.test.ts` (checkpoint 2): a USD tender's `rate` is `'1'`, not `'130'`: A-06-06's `ReceiptLine.rate` is the tender currency's own receive rate against the base (the SYP equivalent stays asserted as 65,000).
 - `apps/api/test/billing/refunds.test.ts` (checkpoint 3): `goldenPaid()` returns the invoice as the payment left it; the void asserted `has_payments` with the pre-payment version, which the API answers `stale` first (the version check precedes it since A-06-04b).
+- `apps/api/test/billing/patient-balance.test.ts` (checkpoint 5): the cursor test made 18 movements yet asserted a first page of 30 (`MOVEMENTS_PAGE`), which no code can meet; it now makes 32 receipts (34 movements: 30, then 4), every assertion kept.
 - `apps/api/test/billing/payments.test.ts` (A-06-06, not locked): the test refusing `kind: deposit` now refuses `kind: refund`, deposits being this slice's.
+
+## Build decisions
+- Balance and movements reach (criterion 45): the branches where the chart has invoices, receipts or credit, or was registered (the whole clinic when none), and where the member holds `billing.view`; a doctor whose only role there is the doctor's counts a branch for own patients only. No branch answers 404. A merged chart answers 404 (read through the kept chart). Invoices and receipts are read in those branches; the credit is the chart group's whole balance (it is clinic-wide).
+- Movements are gathered per patient and ordered in the API by (time, kind rank, id, kind) newest first; the cursor is that key (base64url). A patient's movements are few; a SQL keyset over a union is the change if one grows large. A receipt's amount is its cash in less cash out in the base currency (credit spent is its own `credit_applied` movement).
+- `approxTotalBase` is null when nothing is owed or a currency owed has no rate today; never below zero.
+- Commission dates use the clinic's zone as `Asia/Damascus` (no clinic-level zone exists; every branch is in Syria). `joinedAt` is the membership's creation day; `specialty` is null (no per-doctor specialty is kept). A first rule may start on `joinedAt`, a later one on the first day of the current month or after. `collectedSinceJoin` sums allocations (refunds negative) on invoices whose doctor is the member, from receipts since the day they joined, per invoice currency; only while no rule is in force.
+- A merge moves the other chart's credit with a `merged_out` / `merged_in` pair per branch and base currency (`patient_credit_entry_patient_fk` merge step), so the ledger stays append-only.
 
 ## Evidence
 - `verify` (full): <summary line>

@@ -131,7 +131,7 @@ describe('GET /billing/patients/:patientId/balance: every drawn state', () => {
 describe('GET /billing/patients/:patientId/movements', () => {
   it('lists newest first by a keyset cursor', async () => {
     const { patientId, invoice } = await issued(w, '09:40', [{ serviceId: w.services.implant }]);
-    for (let i = 0; i < 16; i += 1) {
+    for (let i = 0; i < 32; i += 1) {
       paid(
         await payOf(w, { invoiceIds: [invoice.id], tenders: [{ currency: 'USD', amount: '100' }] }),
       );
@@ -142,8 +142,8 @@ describe('GET /billing/patients/:patientId/movements', () => {
     expect(first.items[0]?.kind).toBe('deposit');
     expect(first.nextCursor).toEqual(expect.any(String));
     const rest = movementsBody(await movementsOfPatient(w, patientId, first.nextCursor ?? ''));
-    // One invoice, 16 receipts and a deposit.
-    expect(rest.items.length + first.items.length).toBe(18);
+    // One invoice, 32 receipts and a deposit.
+    expect(rest.items.length + first.items.length).toBe(34);
     expect(rest.items.at(-1)).toMatchObject({ kind: 'invoice', ref: invoice.id });
     expect(rest.nextCursor).toBeNull();
     const all = [...first.items, ...rest.items].map((m) => m.at);

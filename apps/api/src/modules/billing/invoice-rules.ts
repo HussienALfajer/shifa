@@ -111,7 +111,7 @@ const shareOf = (off: Decimal, of: Decimal): Decimal =>
  * Converts `minor` of `from` into `to` at receive rates through the base; the rate shown on the
  * line is the one that is not the base (the pricing currency's, else the invoice currency's).
  */
-function converted(
+export function converted(
   base: Currency,
   rates: Rates,
   from: Currency,

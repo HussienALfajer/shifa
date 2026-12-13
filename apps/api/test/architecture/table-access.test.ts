@@ -176,6 +176,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     appointmentEvent:
       'a merge writes a `moved_chart` line in each moved appointment’s history (A-04-05)',
     invoice: 'a merge moves the other chart’s invoices to the kept chart (A-03 criterion 8)',
+    patientCreditEntry:
+      'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
   },
   appointments: {
     membership:
@@ -223,6 +225,8 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',
     appointmentEvent: 'the merge step writes a `moved_chart` line per moved appointment (A-04-05)',
     invoice: 'the merge step of `invoice_patient_fk` moves them to the kept chart (A-03-08)',
+    patientCreditEntry:
+      'the merge step of `patient_credit_entry_patient_fk` writes the `merged_out` and `merged_in` rows (A-06-07)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

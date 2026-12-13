@@ -429,6 +429,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/commission-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Each doctor’s commission rule and its history */
+        get: operations["billingCommissionRules"];
+        put?: never;
+        /** Set a doctor’s commission rule from a date */
+        post: operations["billingCommissionRuleCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/context": {
         parameters: {
             query?: never;
@@ -533,6 +551,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/invoices/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write the invoice’s installment plan (paid installments kept) */
+        put: operations["billingInvoicePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/invoices/{id}/print": {
         parameters: {
             query?: never;
@@ -561,6 +596,40 @@ export interface paths {
         put?: never;
         /** Void an invoice with a reason, optionally reopening its lines as a new draft */
         post: operations["billingInvoiceVoid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/patients/{patientId}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patient’s balance card: owed per currency, credit and the next installment */
+        get: operations["billingPatientBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/patients/{patientId}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patient’s billing movements, newest first */
+        get: operations["billingPatientMovements"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -664,6 +733,40 @@ export interface paths {
         get: operations["billingReceiptPrint"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give money back to cash or credit within what the patient paid */
+        post: operations["billingRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/refunds/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The cap of a refund, its lines at give rates and the currencies the drawer lacks */
+        post: operations["billingRefundPreview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4133,6 +4236,37 @@ export interface components {
             today: string;
             todayCounts: components["schemas"]["UsageTodayCounts"];
         };
+        CommissionDoctor: {
+            branchNames: string[];
+            collectedSinceJoin: components["schemas"]["Money"][];
+            current: components["schemas"]["CommissionRule"] | null;
+            history: components["schemas"]["CommissionRule"][];
+            joinedAt: string;
+            /** Format: uuid */
+            memberId: string;
+            name: string;
+            specialty: string | null;
+        };
+        CommissionRule: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            effectiveFrom: string;
+            lab: components["schemas"]["LabMode"];
+            labPct: string | null;
+            pct: string;
+        };
+        CommissionRuleRequest: {
+            effectiveFrom: string;
+            lab: components["schemas"]["LabMode"];
+            labPct?: string;
+            /** Format: uuid */
+            memberId: string;
+            pct: string;
+        };
+        CommissionRules: {
+            doctors: components["schemas"]["CommissionDoctor"][];
+        };
         ConfirmAppointmentRequest: {
             channel: components["schemas"]["ConfirmChannel"];
             /** Format: date-time */
@@ -4693,6 +4827,8 @@ export interface components {
             amount: components["schemas"]["AmountMinor"] | null;
             expectVersion: number;
         };
+        /** @enum {string} */
+        LabMode: "off" | "full" | "percent";
         LastTypeIdByDoctor: {
             [key: string]: string;
         };
@@ -5166,6 +5302,19 @@ export interface components {
             id: string;
             name: string;
         };
+        OpenInvoiceDoctor: {
+            name: string | null;
+        };
+        OpenInvoiceItem: {
+            balance: components["schemas"]["Money"];
+            doctor: components["schemas"]["OpenInvoiceDoctor"];
+            /** Format: uuid */
+            id: string;
+            issuedAt: string | null;
+            number: string | null;
+            state: components["schemas"]["InvoiceState"];
+            total: components["schemas"]["Money"];
+        };
         OpenInvoiceRef: {
             balance: components["schemas"]["Money"];
             /** Format: uuid */
@@ -5230,6 +5379,10 @@ export interface components {
             expiresAt: string | null;
             value: number | boolean;
         };
+        OwedAmount: {
+            amount: components["schemas"]["Money"];
+            equivalents: components["schemas"]["Equivalents"];
+        };
         OwnerPhoneRequest: {
             phone: string;
         };
@@ -5274,6 +5427,16 @@ export interface components {
             items: components["schemas"]["PatientAppointmentRow"][];
             page: number;
             total: number;
+        };
+        PatientBalance: {
+            approxTotalBase: components["schemas"]["Money"] | null;
+            credit: components["schemas"]["PatientCredit"];
+            hasInvoices: boolean;
+            nextInstallment: components["schemas"]["NextInstallment"] | null;
+            openInvoices: components["schemas"]["OpenInvoiceItem"][];
+            owes: components["schemas"]["OwedAmount"][];
+            /** Format: uuid */
+            patientId: string;
         };
         PatientBranch: {
             /** Format: uuid */
@@ -5343,6 +5506,11 @@ export interface components {
             active: number;
             archived: number;
             limitedToMyPatients: boolean;
+        };
+        PatientCredit: {
+            amount: components["schemas"]["Money"];
+            equivalents: components["schemas"]["Equivalents"];
+            since: string | null;
         };
         PatientDoctors: {
             doctors: components["schemas"]["TreatingDoctor"][];
@@ -5523,6 +5691,22 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        PatientMovement: {
+            amount: components["schemas"]["Money"];
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            kind: components["schemas"]["PatientMovementKind"];
+            number: string | null;
+            /** Format: uuid */
+            ref: string;
+        };
+        /** @enum {string} */
+        PatientMovementKind: "invoice" | "receipt" | "deposit" | "refund" | "void" | "credit_applied";
+        PatientMovements: {
+            items: components["schemas"]["PatientMovement"][];
+            nextCursor: string | null;
+        };
         /** @enum {string} */
         PatientRelation: "holder" | "son" | "daughter" | "husband" | "wife" | "father" | "mother" | "brother" | "sister" | "other";
         PatientSearchRequest: {
@@ -5648,6 +5832,15 @@ export interface components {
         PlanDownPayment: {
             amount: components["schemas"]["Money"];
             paidReceiptId: string | null;
+        };
+        PlanInstallmentInput: {
+            amount: string;
+            dueDate: string;
+        };
+        PlanRequest: {
+            downPayment: string;
+            expectVersion: number;
+            installments: components["schemas"]["PlanInstallmentInput"][];
         };
         PlatformSupportGrants: {
             grants: components["schemas"]["SupportGrantView"][];
@@ -6306,8 +6499,53 @@ export interface components {
             base: components["schemas"]["Money"];
             perCurrency: components["schemas"]["Money"][];
         };
+        RefundLineInput: {
+            amount: string;
+            currency: components["schemas"]["BillingCurrency"];
+        };
+        RefundPreview: {
+            cap: components["schemas"]["RefundCap"];
+            drawerShort: components["schemas"]["BillingCurrency"][];
+            lines: components["schemas"]["ReceiptLine"][];
+            sypOffer: components["schemas"]["Money"] | null;
+            to: components["schemas"]["RefundTo"];
+            toCredit: components["schemas"]["Money"] | null;
+            total: components["schemas"]["Money"];
+        };
+        RefundPreviewRequest: {
+            /** Format: uuid */
+            invoiceId?: string;
+            lines?: components["schemas"]["RefundLineInput"][];
+            /** Format: uuid */
+            patientId?: string;
+            /** Format: uuid */
+            receiptId?: string;
+            to: components["schemas"]["RefundTo"];
+        };
         /** @enum {string} */
         RefundReasonCode: "not_provided" | "wrong_charge" | "patient_request" | "other";
+        RefundRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            deviceTime: string;
+            /** Format: uuid */
+            invoiceId?: string;
+            lines?: components["schemas"]["RefundLineInput"][];
+            note?: string;
+            /** Format: uuid */
+            patientId?: string;
+            reasonCode: components["schemas"]["RefundReasonCode"];
+            /** Format: uuid */
+            receiptId?: string;
+            to: components["schemas"]["RefundTo"];
+        };
+        RefundResult: {
+            invoice: components["schemas"]["Invoice"] | null;
+            receipt: components["schemas"]["Receipt"];
+        };
+        /** @enum {string} */
+        RefundTo: "cash" | "credit";
         RegisterDeviceRequest: {
             /** Format: uuid */
             deviceId?: string;
@@ -8598,6 +8836,104 @@ export interface operations {
             };
         };
     };
+    billingCommissionRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionRules"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingCommissionRuleCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionDoctor"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingContext: {
         parameters: {
             query: {
@@ -9127,6 +9463,77 @@ export interface operations {
             };
         };
     };
+    billingInvoicePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingInvoicePrint: {
         parameters: {
             query?: {
@@ -9250,6 +9657,124 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingPatientBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientBalance"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingPatientMovements: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientMovements"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9695,6 +10220,144 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingRefundPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundPreview"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
