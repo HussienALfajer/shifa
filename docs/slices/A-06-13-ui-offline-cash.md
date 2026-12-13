@@ -35,4 +35,4 @@ Planned 2026-12-11; waits for A-06-01.
 - Reviewer findings fixed: <list>; deferred to backlog: <list>
 
 ## Notes for the next session
-<only what is needed to resume>
+- A-06-08's plan (2026-12-14) adds conflict `session_closed` (OD-208: a late receipt on a session closed from another device, shown with the conflicts' row shape and «فتح صندوقي») and notice `service_inactive`; neither was drawn at A-06-01.

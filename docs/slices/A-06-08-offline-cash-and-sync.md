@@ -1,38 +1,87 @@
 # A-06-08 Offline cash on A-05's outbox
 
 Status: Planned · Tier: T0 · Branch: `feat/A-06-08-offline-cash-and-sync`
-Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28 and the edge case of two devices paying one invoice · Requirements: SCH-31
+Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28, 48 and the edge case of two devices paying one invoice; criterion 49 (a session past its day) for offline receipts · Requirements: SCH-31
 
 ## Goal
-On a reception device offline, a member with an open session issues invoices and takes receipts and refunds at the last synced rate; at sync numbers become final and remaps are listed.
+On a reception device offline, a member with an open session issues invoices and takes receipts, deposits and refunds at the last synced rate; at sync each command is applied by its online core, numbers become final, remaps are listed, and a double payment, a refund already made, a rate entered meanwhile, an invoice voided online and a session past its day or closed meanwhile come back as notices or conflicts, never dropped.
 
 ## Plan
-1. Contracts — snapshot additions (today's branch prices, rates with their time, own session without its expected balance), offline billing commands and results.
-2. Database — provisional numbers and remaps on invoices and receipts; command results stored as in A-05-09.
-3. API — A-05's snapshot and changes feed extended; offline commands (`issue_invoice`, `pay`, `deposit`, `refund`) on the A-05-09 cores with replay, savepoints and the device as lock; the stored rate kept; final numbers; a double payment turned to credit and listed; online-only actions refused with their code.
-4. Web — none (A-06-13).
-5. Flutter — none.
-6. End-to-end — the S1 offline suite extended server-side with sale, refund, double payment and remaps.
+Re-planned 2026-12-14 (OD-207, OD-208) against the code A-06-07 built: one slice by the owner's choice, ~5,800 hand-written lines (above the ~4,000 budget, ADR-0032), built in five checkpoints, each committed green before the next. Schema and contract changes stay in this slice; the UI is A-06-13's.
 
-The "From A-06-01" section below lists the contract rows, criteria and components.
+1. **Contracts** (`packages/contracts/src/offline-billing.ts` for the snapshot block and changes, `offline-billing-commands.ts` for the payloads and codes; `offline.ts` and `offline-commands.ts` extended, each under 400 lines):
+   - `OfflineSnapshot.billing` (null when the member lacks `billing.charge` in the branch or billing is not set up): `rates` (`RatesNow` with `syncedAt`), `services[]` (today's branch prices, active only), `context` (units, notes, limits as `BillingContext`), `session` (own open session without `expected`, or null), `drawerCash[]` (currency and amount of the own session, kept on the device and never shown; gap 30), `openInvoices[]` (today's patients' draft, issued and partly paid invoices as `Invoice`), `patientCredit[]` (today's patients, base `Money`), `counters` (`nextInvoice`, `nextReceipt`: this device's next provisional numbers).
+   - `OfflineChangeEntity` gains `invoice`, `receipt`, `rate`, `service`, `session` with their `data` (`Invoice`, `Receipt`, `RatesNow`, a branch price, the own session view); a member without `billing.charge` gets none of them.
+   - `OfflineCommandType` gains `issue_invoice`, `pay`, `deposit`, `refund`; payloads as the contract's command table: `issue_invoice` (`patientRef`, `doctorMemberId`, `appointmentId`, `lines[]` (`serviceId`, `quantity`, `unitPrice` as stored), `discount`, `currency`, `provisionalNumber`, `ratesSeen[]`); `pay` and `deposit` (`PaymentRequest`'s fields with `invoiceRefs[]` (an invoice id or an `issue_invoice` command id), `provisionalNumber`, `ratesSeen[]` (`rateId`, `receive`, `give`)); `refund` (`RefundRequest`'s fields with `receiptRef` (a receipt id or a `pay`/`deposit` command id), `provisionalNumber`, `ratesSeen[]`). The single named `OfflineCommandPayload` gains these fields (optional; the generated clients hold no unions).
+   - `OfflineRemaps` gains `invoiceNumber` and `receiptNumber` (`from` the provisional integer, `to` the final `2026-000184` string); `OfflineCreated` gains `invoiceId`, `receiptId`; `OfflineConflictCode` gains `refund_exceeds_paid`, `invoice_voided_online`, `session_past_day`, `session_closed` (OD-208); `OfflineNoticeCode` gains `overpaid_to_credit` (with the credit `Money`), `allocated_oldest`, `rate_superseded`, `service_inactive`; `OfflineRejectedCode` gains `discount_above_limit`, `no_session`, `rate_unknown`.
+   - Billing writes that can be made offline (`POST /billing/invoices`, `…/issue`, `/billing/payments`, `/billing/refunds`) answer 403 `device_required` from a session with no registered reception device (OD-180; backlog A-06-04b).
+2. **Database** (`packages/db/src/schema/offline.ts`, `billing-invoices.ts`, `billing-receipts.ts`, `billing-sessions.ts`; `/db-migration`, `/rls-policy`):
+   - `invoice.provisional_number` and `receipt.provisional_number` (columns exist) filled with the minting device (`provisional_device_id`); unique per device and number; `billing_device_counter` (device, next invoice, next receipt) read into the snapshot and advanced at sync past the highest number the device used.
+   - One command id space: `billing_command` and `queue_command` ids are checked against each other and `offline_command` (a shared `command_id` registry or a cross-check under the same advisory lock; the build picks the smaller change) so a `commandId` names one write anywhere (backlog A-06-04b).
+   - Deferred change-counter triggers (A-05-08) on `invoice`, `receipt`, `exchange_rate`, `service_branch_price` and `cash_session`, with entities in `OFFLINE_CHANGE_ENTITIES` (backlog A-06-04b: invoice writes now reach the feed).
+   - `OFFLINE_COMMAND_TYPES` gains the four types.
+   - `cash_movement` and `receipt` on a closed session: refused, except a `late` row written by the sync path (session variable, as A-06-07's refund flag), counted in «الصناديق» as a difference and never changing the approved count (OD-208).
+   - Classification, isolation cases and privilege pins for every new table and column.
+3. **API** (`apps/api/src/modules/billing/offline-snapshot.ts`, `offline-changes.ts`, `offline-billing-apply.ts`, `offline-rates.ts`, `offline-numbers.ts`; the queue module's `OfflineApply` dispatches the billing types to them; each under 400 lines):
+   - Snapshot: the `billing` block built in the billing module and added by A-05's snapshot service; `drawerCash` from A-06-05's expected balance (never sent through any other route).
+   - Changes: billing entities read per change with the member's reach; a member who loses `billing.charge` gets `delete` for billing rows.
+   - Commands, each on its A-06-04b/06/07 core in A-05-09's loop (device lock, stored result, savepoint, `too_old`):
+     - `issue_invoice`: open, set lines and issue in one savepoint at the stored unit prices (a service made inactive since: applied with notice `service_inactive`); the final yearly number; remap `invoiceNumber`; `discount_above_limit` and `validation_failed` rejected.
+     - `pay` and `deposit`: `invoiceRefs[]` resolved through earlier commands' stored `invoiceId` (`depends_on_failed`); the rates the device saw (`ratesSeen[]`) are checked to be the branch's rate rows with those values, current at or after the device's last snapshot (`rate_unknown` otherwise), and kept on the receipt (criterion 28); a newer rate entered since → notice `rate_superseded`; the invoice already paid by another device → the payment applied and the excess to patient credit, notice `overpaid_to_credit` (gap 37); a plan changed online → allocated to the oldest installment, notice `allocated_oldest` (gap 38); the invoice voided online → the payment written as credit, conflict `invoice_voided_online`; the session past its day → the receipt kept in that session, conflict `session_past_day` (criterion 49); the session closed meanwhile → a late receipt on it, conflict `session_closed` (OD-208); no own session at all → rejected `no_session`.
+     - `refund`: `receiptRef` resolved as above; the cap read on the server; already refunded → nothing saved, conflict `refund_exceeds_paid` (the cash left the drawer twice → «فتح صندوقي»); give rates from `ratesSeen[]` as for `pay`; session conflicts as for `pay`.
+     - Final receipt numbers from A-06-06's sequence; remap `receiptNumber`; `created` with the invoice and receipt ids for the reprint.
+   - A conflict that keeps money (`invoice_voided_online`, `session_past_day`, `session_closed`) answers `conflict` with `created` and `remaps` filled: recorded, and listed for review. `refund_exceeds_paid` records nothing.
+   - Online-only actions have no offline type (criterion 27): open, count, close, expense, safe deposit, float adjustment, rate, override, void, settings, prices, rules; an unknown type is `validation_failed`.
+   - `device_required` on the four online billing writes; the `billing.invoice` and session signals after each applied command; the upload's audit row gains billing counts (ids and counts only).
+4. **Web** — none (A-06-13).
+5. **Flutter** — none (the Dart client regenerates; fixtures get Dart decoders).
+6. **End-to-end** — the S1 scenario suite (`apps/api/test/offline/offline-scenarios.test.ts`) extended server-side: two devices offline 2 h selling and paying one invoice, a refund on both, a rate entered meanwhile, a sync after midnight and a close from another device.
 
-Tests written first: offline command tests (replay, order, conflicts never dropped, stored rate kept, remaps, double payment to credit); online-only refusals; isolation cases.
-Estimated hand-written lines: ~4,000 (budget ~4,000; re-estimated at A-06-01 checkpoint 3, 2026-12-11).
+### Checkpoints
+1. **Contracts and schema** (~1,500): contracts and codes, provisional numbers and the device counter, one command id space, billing change triggers, late movements, classification, isolation, privileges; drift and OpenAPI regenerated; locked tests red.
+2. **Snapshot and changes** (~900): the billing block, `drawerCash`, counters, billing changes with reach, `device_required`.
+3. **Issue and pay offline** (~1,500): `issue_invoice`, `pay`, references to earlier commands, `ratesSeen` checks and the stored rate, final numbers and remaps, double payment to credit, oldest installment, rate superseded.
+4. **Deposit, refund and session conflicts** (~1,100): `deposit`, `refund` with `refund_exceeds_paid`, `invoice_voided_online`, `session_past_day`, `session_closed` with late rows (OD-208).
+5. **S1 suite and review** (~800): the scenario suite, route matrix and contract tests for every row; reviewer and security reviewer.
 
 ## From A-06-01 (checkpoint 3, 2026-12-11)
-- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): the snapshot's `billing` block (rates with `syncedAt`, today's branch prices, context, own session without `expected`, `drawerCash` kept on the device, provisional counters, credit), changes for billing entities, the commands `issue_invoice`, `pay`, `deposit`, `refund` with their remaps (`invoiceNumber`, `receiptNumber`), conflicts (`refund_exceeds_paid`, `invoice_voided_online`) and notices (`overpaid_to_credit`, `allocated_oldest`, `rate_superseded`); a payment after an offline invoice refers to the invoice's command as A-05's `patientRef`.
+- Contract rows ([contract](../specs/billing/A-06-screen-contract.md)): the snapshot's `billing` block (rates with `syncedAt`, today's branch prices, context, own session without `expected`, `drawerCash` kept on the device, provisional counters, credit), changes for billing entities, the commands `issue_invoice`, `pay`, `deposit`, `refund` with their remaps (`invoiceNumber`, `receiptNumber`), conflicts (`refund_exceeds_paid`, `invoice_voided_online`, `session_past_day`) and notices (`overpaid_to_credit`, `allocated_oldest`, `rate_superseded`); a payment after an offline invoice refers to the invoice's command as A-05's `patientRef`.
 - Spec criteria added and changed: 27 (provisional numbers as words, «فاتورة مؤقتة 12»), 48 (gaps 37–39).
 - `invoice_voided_online` was not drawn; its row uses the drawn conflicts' shape (the payment kept as credit). Told to the owner at A-06-01's close.
 - Components: none.
 
+## Plan decisions (2026-12-14)
+- OD-207: one slice above the budget, five checkpoints.
+- OD-208: a payment whose session was closed online before sync is a late movement on the closed session, a difference for review in «الصناديق», conflict `session_closed`; the cash is never dropped. The contract gains the code (A-06-13 shows it with the conflicts' row shape).
+- A conflict that keeps money answers `conflict` with the receipt it recorded; A-05's rule "a conflict is never applied later" holds (nothing is re-applied).
+- The device's rates are trusted only as rate rows of the branch with matching values, current at or after its last snapshot; a device cannot bring its own rate.
+- Backlog taken in: `device_required` and one command id space (A-06-04b, OD-180), invoice changes in the feed (A-06-04b).
+- Left in the backlog: A-06-07 review N1–N6 and security L3–L5, OD-199, OD-203.
+- The T0 second-session critique is waived for A-06 plans (owner, 2026-12-11).
+
+## Tests written first (locked at checkpoint 1)
+| Criteria | Test |
+|---|---|
+| 27 | Snapshot `billing` block: rates with `syncedAt`, active branch prices, own session without `expected`, `drawerCash` only here, counters per device, open invoices and credit of today's patients; null without `billing.charge`; billing changes in commit order, `delete` on lost reach; no offline type for any online-only action; 403 `device_required` on the four online writes |
+| 27, 28 | `issue_invoice` then `pay` referring to it: final numbers, remaps `invoiceNumber` and `receiptNumber`, `created` ids; replay answers the same result; upload order kept; `depends_on_failed` when the invoice command was rejected; `service_inactive` notice at the stored price; `discount_above_limit` rejected |
+| 28 | The stored rate kept with notice `rate_superseded`; a forged or unknown rate `rate_unknown`; a rate older than the device's last snapshot refused |
+| 48 | Two devices pay one invoice: both kept, the excess to credit with `overpaid_to_credit`; a refund already made on the server: nothing saved, `refund_exceeds_paid`; a plan changed online: `allocated_oldest`; every row stored and replayed unchanged |
+| 49, OD-208 | `session_past_day`: kept in that session and listed; `session_closed`: a late row, the approved count unchanged, the difference in the day's view; `invoice_voided_online`: the payment as credit; `no_session` rejected |
+| Ids | A `commandId` used by a queue write answers `command_id_taken` for a billing write and the reverse |
+| Isolation | Cross-tenant cases for `billing_device_counter` and late rows; billing changes never show another clinic's or branch's rows; route matrix rows unchanged in access, `device_required` added |
+| S1 | Two devices 2 h offline with sales, refunds and a double payment; sync after midnight; a close from another device; tenant scoping |
+
+Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's choice, OD-207). Re-estimated 2026-12-14 from A-06-07 (~6,800 planned) and A-05-09's offline loop.
+
 ## Stopped at
-Planned 2026-12-11; waits for A-06-01.
+Re-planned 2026-12-14; ready to build after A-06-07 (merged in #269).
 
 ## Evidence
 - `verify` (full): <summary line>
 - Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
+- Screenshots / recordings: none (API slice)
 - Reviewer findings fixed: <list>; deferred to backlog: <list>
 
 ## Notes for the next session
-<only what is needed to resume>
+- Reuse A-05-09's `OfflineApply`, `failureOf`, stored results and device lock; A-06-04b's invoice cores, A-06-06's `paymentPlan()` and A-06-07's `refundPlan`, `lockCredit` and credit ledger.
+- `apps/api/src/modules/queue/offline.service.ts` is at 316 lines: put the billing block in the billing module and call it.
