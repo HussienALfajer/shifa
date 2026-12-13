@@ -1,7 +1,7 @@
 // Accounts' side of cash sessions and the Z report (spec A-06 criteria 25, 26, 46, 49; slice
 // A-06-05; contract rows «الصناديق» The day, Left open, Remind the cashier; the Z report data):
 // * `day`: `billing.cash.approve` in the branch (404 otherwise, as if it did not exist); the
-//   sessions opened on the date (on today, also earlier ones left open) and the day per currency,
+//   sessions opened on the date (on today, also earlier ones left open or awaiting approval) and the day per currency,
 //   never netted: the counted sessions' expected, counted and difference, what the uncounted ones
 //   hold now, and the safe deposits; a future date is refused;
 // * `remind`: only a session past its day (409 `not_not_closed`), stored and signalled;
@@ -68,7 +68,8 @@ export class BillingSessionDayService {
                   onDate,
                   and(
                     lt(cashSession.branchDay, date),
-                    inArray(cashSession.state, ['open', 'counting']),
+                    // Left open, or counted over the threshold and waiting for an approver.
+                    inArray(cashSession.state, ['open', 'counting', 'awaiting_approval']),
                   ),
                 )
               : onDate,

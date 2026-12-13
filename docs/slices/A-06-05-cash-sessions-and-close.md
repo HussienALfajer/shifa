@@ -87,6 +87,14 @@ Estimated hand-written lines: ~5,200 (budget ~4,000; above it by the owner's cho
 ## Locked test changes
 - None.
 
+## Review fixes (2026-12-13)
+- Reviewer B1 (blocking): `cash_session_currency_guard` now refuses any change to a closed session's currencies (clearing a frozen count and writing it again passed before); `cash_movement_closed_guard` refuses a movement into a closed session. New test `packages/db/test/cash-session-closed.test.ts`.
+- N2: `GET /billing/sessions?date=` refuses a date that does not exist (400, was a 500 from PostgreSQL).
+- N3: on today, «الصناديق» also lists earlier-day sessions awaiting approval.
+- N5: opening a session takes the billing setup lock, so it cannot race a save turning a currency off.
+- N4, N6 and the `exceeds_drawer` probe note: `docs/backlog.md`.
+- `verify:full` caught missing Arabic error messages for the ten new codes: added to `packages/i18n` (`ar/errors.json`), for the owner to review the wording.
+
 ## Evidence
 - `verify` (full): <summary line>
 - Isolation suite: <summary line>

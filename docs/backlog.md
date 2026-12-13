@@ -450,3 +450,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-06-05 plan (cash sessions)
 - **The expense photo** (OD-196): spec A-06 criterion 23 and BIL-28 keep an optional photo on an expense, deferred because no product upload route exists. The slice that brings file storage (Garage, per-tenant bucket, ADR-0035) adds `photoUploadId` to `POST /billing/sessions/:id/expenses`, the photo's read on «صندوقي» and «الصناديق», and its isolation case.
 - **«صندوقي» cards before the count** (OD-197): the approved drawing `A06Drawer` shows sales and refund amounts before the count; A-06-12 redraws those cards as counts (owner approval on the drawing) before coding.
+
+## From A-06-05 build (cash sessions)
+- **The send-back note is not kept**: `POST /billing/sessions/:id/recount` requires a note, but only the closing approval's note has a column and audit rows carry no free text; the cashier does not see why the count came back. Add a `sent_back_note` (or a decisions table) when A-06-12 draws where «صندوقي» shows it.
+- **A count retried after a send-back** (review N4): a recount clears `count_command_id`, so the client's original count retried with the same `commandId` after the send-back is saved as a new count. Keep used count command ids (in `billing_command`) and answer `already_counted`, or replay them.
+- **Z report rates footer** (review N6): the footer shows the rates in force at print time, so a reprint of an earlier day's Z report shows today's rates. Owner decision: the rates at `countedAt`, or documented as «rates now».
+- **`exceeds_drawer` as an oracle** (review, informational): a refused take-out writes nothing, so a cashier can probe the hidden expected balance with smaller amounts. The contract accepts it; consider auditing refused attempts.
+- **Dart client size budget**: raised to 1,300 files and 52,000 lines for the rest of A-06 (A-06-05 took it to 1,004 files and 39,838 lines).

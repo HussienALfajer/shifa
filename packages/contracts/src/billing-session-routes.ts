@@ -35,6 +35,12 @@ import { BillingCurrency } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
 
 const note = z.string().trim().min(1).max(SESSION_RULES.noteMax);
+/** A date that exists (2026-02-30 is 400, never a database error). */
+const realDate = (day: string): boolean => {
+  const [y = 0, m = 0, d = 0] = day.split('-').map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d;
+};
 /** A positive amount in minor units. */
 const positive = AmountMinor.refine((s) => s !== '0');
 
@@ -120,7 +126,7 @@ export type ApprovalRequest = z.infer<typeof ApprovalRequest>;
 export const CashSessionIdParams = z.object({ id: z.uuid() }).meta({ id: 'CashSessionIdParams' });
 export const MySessionQuery = z.object({ branchId: z.uuid() }).meta({ id: 'MySessionQuery' });
 export const SessionDayQuery = z
-  .object({ branchId: z.uuid(), date: CalendarDate })
+  .object({ branchId: z.uuid(), date: CalendarDate.refine(realDate) })
   .meta({ id: 'SessionDayQuery' });
 export const ZReportQuery = z.object({ width: ZReportWidth }).meta({ id: 'ZReportQuery' });
 

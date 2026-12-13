@@ -59,6 +59,21 @@ $$;
 CREATE TRIGGER cash_movement_guard BEFORE UPDATE OR DELETE ON "cash_movement"
   FOR EACH ROW EXECUTE FUNCTION public.cash_movement_guard();
 --> statement-breakpoint
+CREATE FUNCTION public.cash_movement_closed_guard() RETURNS trigger
+  LANGUAGE plpgsql SET search_path = pg_catalog, public
+  AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.cash_session s
+             WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id AND s.state = 'closed') THEN
+    RAISE EXCEPTION 'a closed cash session takes no movement' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER cash_movement_closed_guard BEFORE INSERT ON "cash_movement"
+  FOR EACH ROW EXECUTE FUNCTION public.cash_movement_closed_guard();
+--> statement-breakpoint
 CREATE FUNCTION public.cash_session_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, public
   AS $$
@@ -101,6 +116,11 @@ BEGIN
   IF OLD.counted_minor IS NOT NULL AND NEW.counted_minor IS NOT NULL
      AND (to_jsonb(NEW) - 'tenant_id') <> (to_jsonb(OLD) - 'tenant_id') THEN
     RAISE EXCEPTION 'a frozen cash count is written once' USING ERRCODE = '42501';
+  END IF;
+  -- A closed session's count never changes, not even by clearing it first.
+  IF EXISTS (SELECT 1 FROM public.cash_session s
+             WHERE s.tenant_id = NEW.tenant_id AND s.id = NEW.session_id AND s.state = 'closed') THEN
+    RAISE EXCEPTION 'a closed cash session never changes' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
 END;

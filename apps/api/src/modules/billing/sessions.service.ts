@@ -61,7 +61,7 @@ import {
   saveSession,
   signalSession,
 } from './sessions-writes.ts';
-import { enabledByBranch, nameOfUser } from './settings-store.ts';
+import { enabledByBranch, lockSetup, nameOfUser } from './settings-store.ts';
 
 interface MovementInput {
   kind: Exclude<CashMovementKindName, 'sale' | 'refund'>;
@@ -117,6 +117,8 @@ export class BillingSessionsService {
       assertCashier(who, body.branchId);
       const me = await memberOfUser(tx, scope.userId);
       if (me === null) throw new ApiError(403, 'forbidden');
+      // The settings row lock orders this open after (or before) a save turning a currency off.
+      await lockSetup(tx, scope.tenantId);
       const enabled = (await enabledByBranch(tx, [body.branchId])).get(body.branchId) ?? [];
       const floats = new Map<Currency, bigint>();
       body.float.forEach((f, i) => {
