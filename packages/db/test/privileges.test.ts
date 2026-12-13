@@ -123,6 +123,13 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     cash_session: ['SELECT', 'INSERT', 'UPDATE'],
     cash_session_currency: ['SELECT', 'INSERT', 'UPDATE'],
     cash_movement: ['SELECT', 'INSERT'],
+    // A-06-06: receipts and everything under them append-only; the receipt counter raised in place
+    receipt: ['SELECT', 'INSERT'],
+    receipt_line: ['SELECT', 'INSERT'],
+    receipt_invoice: ['SELECT', 'INSERT'],
+    payment_allocation: ['SELECT', 'INSERT'],
+    receipt_print: ['SELECT', 'INSERT'],
+    receipt_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

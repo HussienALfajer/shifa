@@ -288,7 +288,19 @@ enum ErrorCode {
   @JsonValue('not_not_closed')
   notNotClosed('not_not_closed'),
   @JsonValue('currency_in_open_session')
-  currencyInOpenSession('currency_in_open_session');
+  currencyInOpenSession('currency_in_open_session'),
+  @JsonValue('no_open_session')
+  noOpenSession('no_open_session'),
+  @JsonValue('session_awaiting_approval')
+  sessionAwaitingApproval('session_awaiting_approval'),
+  @JsonValue('session_past_day')
+  sessionPastDay('session_past_day'),
+  @JsonValue('invoice_not_payable')
+  invoiceNotPayable('invoice_not_payable'),
+  @JsonValue('overpaid_choose')
+  overpaidChoose('overpaid_choose'),
+  @JsonValue('rates_changed')
+  ratesChanged('rates_changed');
 
   const ErrorCode(this.json);
 

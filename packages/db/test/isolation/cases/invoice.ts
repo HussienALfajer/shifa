@@ -16,8 +16,8 @@ import { parentsOf, prepareBranches, prepareMemberships } from './parents.ts';
 import { chartId, prepareCharts } from './patients.ts';
 
 const ACTOR = fixtureId('isolation invoice author');
-const SERVICE = fixtureId('isolation invoice service');
-const INVOICE = fixtureId('isolation invoice');
+export const SERVICE = fixtureId('isolation invoice service');
+export const INVOICE = fixtureId('isolation invoice');
 const LINE = fixtureId('isolation invoice line');
 const COMMAND = fixtureId('isolation billing command');
 
@@ -56,7 +56,8 @@ async function prepareParents(ctx: PrepareContext): Promise<void> {
   }
 }
 
-async function prepareInvoice(ctx: PrepareContext): Promise<void> {
+/** A draft invoice of 1,500.00 SYP in each clinic (receipts reuse it). */
+export async function prepareInvoice(ctx: PrepareContext): Promise<void> {
   await prepareParents(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => tx.insert(invoice).values(invoiceRow(tenantId)));

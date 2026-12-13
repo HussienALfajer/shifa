@@ -77,7 +77,23 @@ enum ValidationIssueReason {
   @JsonValue('count_currency')
   countCurrency('count_currency'),
   @JsonValue('note_value')
-  noteValue('note_value');
+  noteValue('note_value'),
+  @JsonValue('transfer_currency')
+  transferCurrency('transfer_currency'),
+  @JsonValue('transfer_reference')
+  transferReference('transfer_reference'),
+  @JsonValue('allocation_sum')
+  allocationSum('allocation_sum'),
+  @JsonValue('allocation_line')
+  allocationLine('allocation_line'),
+  @JsonValue('invoice_patient')
+  invoicePatient('invoice_patient'),
+  @JsonValue('invoice_branch')
+  invoiceBranch('invoice_branch'),
+  @JsonValue('duplicate_invoice')
+  duplicateInvoice('duplicate_invoice'),
+  @JsonValue('change_currency')
+  changeCurrency('change_currency');
 
   const ValidationIssueReason(this.json);
 

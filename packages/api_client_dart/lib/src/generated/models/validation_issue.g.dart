@@ -75,4 +75,12 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.archivedCategory: 'archived_category',
   ValidationIssueReason.countCurrency: 'count_currency',
   ValidationIssueReason.noteValue: 'note_value',
+  ValidationIssueReason.transferCurrency: 'transfer_currency',
+  ValidationIssueReason.transferReference: 'transfer_reference',
+  ValidationIssueReason.allocationSum: 'allocation_sum',
+  ValidationIssueReason.allocationLine: 'allocation_line',
+  ValidationIssueReason.invoicePatient: 'invoice_patient',
+  ValidationIssueReason.invoiceBranch: 'invoice_branch',
+  ValidationIssueReason.duplicateInvoice: 'duplicate_invoice',
+  ValidationIssueReason.changeCurrency: 'change_currency',
 };

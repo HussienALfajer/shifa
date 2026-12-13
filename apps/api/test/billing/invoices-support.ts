@@ -229,10 +229,17 @@ export async function invoiceSignals(tenantId: string) {
   return rows.map((r) => r.payload).filter((p) => p['kind'] === 'billing.invoice');
 }
 
-/** Sets what A-06-06 and A-06-07 will write: a payment's amount and the currency lock. */
+/**
+ * Sets what A-06-06 and A-06-07 write: a part payment's amount (the state moves to partly paid
+ * with it, as the invoice guard requires) and the currency lock.
+ */
 export async function markPaid(
   id: string,
   set: { paidMinor?: bigint; currencyLock?: 'payment' | 'deposit' },
 ): Promise<void> {
-  await db().update(invoice).set(set).where(eq(invoice.id, id));
+  const state = set.paidMinor === undefined ? {} : { state: 'partly_paid' as const };
+  await db()
+    .update(invoice)
+    .set({ ...set, ...state })
+    .where(eq(invoice.id, id));
 }

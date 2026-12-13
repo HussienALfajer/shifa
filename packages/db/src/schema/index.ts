@@ -37,6 +37,15 @@ export {
 } from './billing-invoices.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
+  paymentAllocation,
+  RECEIPT_KINDS,
+  receipt,
+  receiptCounter,
+  receiptInvoice,
+  receiptLine,
+  receiptPrint,
+} from './billing-receipts.ts';
+export {
   SERVICE_CHANGE_KINDS,
   type ServiceChangeKind,
   service,

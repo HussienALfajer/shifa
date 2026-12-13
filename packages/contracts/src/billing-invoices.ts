@@ -258,6 +258,9 @@ export const InvoicePrintLine = z
   })
   .meta({ id: 'InvoicePrintLine' });
 
+/** A reprint («نسخة») and when it was printed. */
+export const PrintCopy = z.object({ printedAt: z.iso.datetime() }).meta({ id: 'PrintCopy' });
+
 /** The invoice on A5 (gap 36, improvement 13; criterion 31). */
 export const InvoicePrint = z
   .object({
@@ -278,7 +281,7 @@ export const InvoicePrint = z
     ratesFooter: z.array(RatesFooterItem),
     sypDisplay: z.boolean(),
     /** Set when the client asked for a reprint («نسخة»). */
-    copy: z.object({ printedAt: z.iso.datetime() }).meta({ id: 'PrintCopy' }).nullable(),
+    copy: PrintCopy.nullable(),
   })
   .meta({ id: 'InvoicePrint' });
 export type InvoicePrint = z.infer<typeof InvoicePrint>;

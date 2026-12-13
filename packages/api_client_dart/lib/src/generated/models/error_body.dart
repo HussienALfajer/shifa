@@ -5,15 +5,18 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_status.dart';
+import 'billing_currency.dart';
 import 'currency_lock_reason.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'invoice.dart';
+import 'invoice_state.dart';
 import 'limit_reached.dart';
 import 'money.dart';
 import 'place_kind.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
+import 'rates_now.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -25,26 +28,29 @@ part 'error_body.g.dart';
 @JsonSerializable()
 class ErrorBody {
   const ErrorBody({
-    required this.code,
     required this.message,
-    this.attemptsLeft,
-    this.call,
-    this.candidates,
+    required this.code,
+    this.firstPostingAt,
     this.card,
     this.changePct,
+    this.call,
     this.confirmPct,
+    this.currency,
     this.details,
     this.existingName,
     this.fieldKeys,
-    this.firstPostingAt,
+    this.attemptsLeft,
     this.invoice,
+    this.invoiceId,
     this.limitPct,
     this.limitReached,
     this.lockReason,
     this.maxPct,
+    this.candidates,
     this.paid,
     this.place,
-    this.previous,
+    this.until,
+    this.rates,
     this.reason,
     this.serviceCode,
     this.serviceId,
@@ -52,9 +58,10 @@ class ErrorBody {
     this.sessionIds,
     this.shiftOverlap,
     this.stale,
+    this.state,
     this.status,
     this.supportEnded,
-    this.until,
+    this.previous,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -74,6 +81,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final String? confirmPct;
   @JsonKey(includeIfNull: false)
+  final BillingCurrency? currency;
+  @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
   final String? existingName;
@@ -83,6 +92,8 @@ class ErrorBody {
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
   final Invoice? invoice;
+  @JsonKey(includeIfNull: false)
+  final String? invoiceId;
   @JsonKey(includeIfNull: false)
   final String? limitPct;
   @JsonKey(includeIfNull: false)
@@ -99,6 +110,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final String? previous;
   @JsonKey(includeIfNull: false)
+  final RatesNow? rates;
+  @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
   @JsonKey(includeIfNull: false)
   final String? serviceCode;
@@ -112,6 +125,8 @@ class ErrorBody {
   final ShiftOverlap? shiftOverlap;
   @JsonKey(includeIfNull: false)
   final StaleChange? stale;
+  @JsonKey(includeIfNull: false)
+  final InvoiceState? state;
   @JsonKey(includeIfNull: false)
   final AppointmentStatus? status;
   @JsonKey(includeIfNull: false)

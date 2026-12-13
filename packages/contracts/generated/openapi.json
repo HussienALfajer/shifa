@@ -4734,6 +4734,9 @@
           "confirmPct": {
             "type": "string"
           },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
           "details": {
             "items": {
               "$ref": "#/components/schemas/ValidationIssue"
@@ -4756,6 +4759,11 @@
           },
           "invoice": {
             "$ref": "#/components/schemas/Invoice"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
           },
           "limitPct": {
             "type": "string"
@@ -4780,6 +4788,9 @@
           },
           "previous": {
             "type": "string"
+          },
+          "rates": {
+            "$ref": "#/components/schemas/RatesNow"
           },
           "reason": {
             "$ref": "#/components/schemas/SessionEndReason"
@@ -4813,6 +4824,9 @@
           },
           "stale": {
             "$ref": "#/components/schemas/StaleChange"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InvoiceState"
           },
           "status": {
             "$ref": "#/components/schemas/AppointmentStatus"
@@ -4975,7 +4989,13 @@
           "not_awaiting",
           "not_closed",
           "not_not_closed",
-          "currency_in_open_session"
+          "currency_in_open_session",
+          "no_open_session",
+          "session_awaiting_approval",
+          "session_past_day",
+          "invoice_not_payable",
+          "overpaid_choose",
+          "rates_changed"
         ],
         "type": "string"
       },
@@ -15306,7 +15326,8 @@
           "refund",
           "expense",
           "safe_deposit",
-          "float_adjustment"
+          "float_adjustment",
+          "change"
         ],
         "type": "string"
       },
@@ -17528,7 +17549,15 @@
           "discount_value",
           "archived_category",
           "count_currency",
-          "note_value"
+          "note_value",
+          "transfer_currency",
+          "transfer_reference",
+          "allocation_sum",
+          "allocation_line",
+          "invoice_patient",
+          "invoice_branch",
+          "duplicate_invoice",
+          "change_currency"
         ],
         "type": "string"
       },

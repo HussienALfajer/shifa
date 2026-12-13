@@ -6,6 +6,8 @@ export * from './billing.ts';
 export * from './billing-invoice-routes.ts';
 export * from './billing-invoices.ts';
 export * from './billing-rates.ts';
+export * from './billing-receipt-routes.ts';
+export * from './billing-receipts.ts';
 export * from './billing-services.ts';
 export * from './billing-session-routes.ts';
 export * from './billing-sessions.ts';
