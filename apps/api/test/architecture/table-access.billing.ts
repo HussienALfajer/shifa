@@ -23,17 +23,24 @@ export const BILLING_OWNED: readonly string[] = [
   'cashSession',
   'cashSessionCurrency',
   'cashMovement',
+  // A-06-06: receipts, their lines, invoices, allocation, prints and yearly numbers
+  'receipt',
+  'receiptLine',
+  'receiptInvoice',
+  'paymentAllocation',
+  'receiptPrint',
+  'receiptCounter',
   'auditEvent',
 ];
 
 /** Tables the billing module reads outside what it owns, each with its reason. */
 export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
   branch:
-    'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print and the Z report name their branch (A-06-04b, A-06-05)',
+    'read: the settings list the clinic’s active branches; the context checks its branch and zone (A-06 criterion 1); the invoice print, the Z report and the receipt print name their branch (A-06-04b, A-06-05, A-06-06)',
   tenant:
-    'read: the invoice print and the Z report show the clinic’s name (A-06 criteria 25, 31; A-06-04b, A-06-05)',
+    'read: the invoice print, the Z report and the receipt print show the clinic’s name (A-06 criteria 25, 31, 47; A-06-04b, A-06-05, A-06-06)',
   membership:
-    'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05)',
+    'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05); a receipt names its cashier (A-06-06)',
   memberDevice:
     'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05)',
 };

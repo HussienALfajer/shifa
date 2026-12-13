@@ -11,6 +11,7 @@ import { bookedCharts } from '../patients/index.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
+import { paymentsOf } from './receipts-store.ts';
 import { activeBranches, billingValues, enabledByBranch } from './settings-store.ts';
 
 export type InvoiceRow = typeof invoice.$inferSelect;
@@ -237,7 +238,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
       baseTotal: row.baseTotalMinor === null ? null : money(row.baseCurrency, row.baseTotalMinor),
     },
     equivalents: equivalentsWire(m, row.currency, balance),
-    payments: [],
+    payments: (await paymentsOf(tx, [row.id])).get(row.id) ?? [],
     plan: null,
     voided:
       row.voidedAt === null || row.voidReasonCode === null

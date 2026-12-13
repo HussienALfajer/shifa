@@ -8266,6 +8266,10 @@
   "@errorsInvitationOtherPhone": {
     "description": "errors.invitation_other_phone"
   },
+  "errorsInvoiceNotPayable": "لا تقبل هذه الفاتورة دفعة في حالتها الحالية.",
+  "@errorsInvoiceNotPayable": {
+    "description": "errors.invoice_not_payable"
+  },
   "errorsIpBlocked": "محاولات دخول خاطئة كثيرة من هذا الجهاز أو الشبكة. أُوقف الدخول مؤقتًا.",
   "@errorsIpBlocked": {
     "description": "errors.ip_blocked"
@@ -8350,6 +8354,10 @@
   "@errorsNoClinic": {
     "description": "errors.no_clinic"
   },
+  "errorsNoOpenSession": "افتح صندوقك في هذا الفرع قبل قبض أي دفعة.",
+  "@errorsNoOpenSession": {
+    "description": "errors.no_open_session"
+  },
   "errorsNoRateToday": "لم يُدخل سعر صرف اليوم لهذه العملة.",
   "@errorsNoRateToday": {
     "description": "errors.no_rate_today"
@@ -8425,6 +8433,10 @@
   "errorsOverbookLimit": "بلغ الطبيب الحد الأقصى للحجز الإضافي في هذه الفترة.",
   "@errorsOverbookLimit": {
     "description": "errors.overbook_limit"
+  },
+  "errorsOverpaidChoose": "المبلغ المدفوع أكثر من المطلوب؛ اختر عملة الباقي أو الرصيد.",
+  "@errorsOverpaidChoose": {
+    "description": "errors.overpaid_choose"
   },
   "errorsOwnLine": "لا يحدد الطبيب تكلفة المخبر لبنده.",
   "@errorsOwnLine": {
@@ -8530,6 +8542,10 @@
   "@errorsRateLimited": {
     "description": "errors.rate_limited"
   },
+  "errorsRatesChanged": "تغيّرت أسعار الصرف منذ حساب الدفعة؛ راجع الأرقام الجديدة.",
+  "@errorsRatesChanged": {
+    "description": "errors.rates_changed"
+  },
   "errorsRealtimeUnavailable": "التحديث الفوري غير متاح الآن، وستتحدث الشاشة وحدها كل بضع ثوانٍ.",
   "@errorsRealtimeUnavailable": {
     "description": "errors.realtime_unavailable"
@@ -8566,6 +8582,10 @@
   "@errorsSessionAlreadyOpen": {
     "description": "errors.session_already_open"
   },
+  "errorsSessionAwaitingApproval": "صندوقك بانتظار موافقة المحاسبة على الفرق، فلا تُقبض دفعات.",
+  "@errorsSessionAwaitingApproval": {
+    "description": "errors.session_awaiting_approval"
+  },
   "errorsSessionExpired": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
   "@errorsSessionExpired": {
     "description": "errors.session_expired"
@@ -8573,6 +8593,10 @@
   "errorsSessionNotOpen": "هذا الصندوق ليس مفتوحًا.",
   "@errorsSessionNotOpen": {
     "description": "errors.session_not_open"
+  },
+  "errorsSessionPastDay": "صندوقك مفتوح من يوم سابق؛ أغلقه أولًا.",
+  "@errorsSessionPastDay": {
+    "description": "errors.session_past_day"
   },
   "errorsSettingLocked": "هذا الإعداد مقفل من الإدارة. لم يُحفظ شيء.",
   "@errorsSettingLocked": {

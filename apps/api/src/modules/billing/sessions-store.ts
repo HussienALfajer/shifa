@@ -20,10 +20,11 @@ import {
   cashSession,
   cashSessionCurrency,
   membership,
+  receipt,
   type Tx,
 } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { and, asc, count, countDistinct, desc, eq, inArray, ne, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, ne, sum } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
 
@@ -136,6 +137,8 @@ export interface SessionFacts {
   currencies: CurrencyRow[];
   totals: Map<Currency, Totals>;
   receiptCount: number;
+  /** Σ of the receipts' rounding lines in the base currency, signed (A-06-06). */
+  rounding: bigint;
   /** Non-cash lines (SYP), signed. */
   nonCash: bigint;
 }
@@ -145,7 +148,7 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
   const out = new Map<string, SessionFacts>();
   if (ids.length === 0) return out;
   for (const id of ids) {
-    out.set(id, { currencies: [], totals: new Map(), receiptCount: 0, nonCash: 0n });
+    out.set(id, { currencies: [], totals: new Map(), receiptCount: 0, rounding: 0n, nonCash: 0n });
   }
   const currencies = await tx
     .select()
@@ -180,13 +183,19 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
     add(t, facts, r.kind, r.nonCash, BigInt(r.total ?? '0'), r.n);
   }
   const receipts = await tx
-    .select({ sessionId: cashMovement.sessionId, n: countDistinct(cashMovement.receiptId) })
-    .from(cashMovement)
-    .where(inArray(cashMovement.sessionId, [...ids]))
-    .groupBy(cashMovement.sessionId);
+    .select({
+      sessionId: receipt.sessionId,
+      n: count(),
+      rounding: sum(receipt.roundingBaseMinor),
+    })
+    .from(receipt)
+    .where(inArray(receipt.sessionId, [...ids]))
+    .groupBy(receipt.sessionId);
   for (const r of receipts) {
     const facts = out.get(r.sessionId);
-    if (facts) facts.receiptCount = r.n;
+    if (!facts) continue;
+    facts.receiptCount = r.n;
+    facts.rounding = BigInt(r.rounding ?? '0');
   }
   return out;
 }
@@ -206,7 +215,8 @@ function add(
     return;
   }
   t.cash += total;
-  if (kind === 'sale') t.sales += total;
+  // Change given back on a receipt (A-06-06) is negative and nets the currency's sales.
+  if (kind === 'sale' || kind === 'change') t.sales += total;
   else if (kind === 'refund') t.refunds -= total;
   else if (kind === 'expense') t.expenses -= total;
   else if (kind === 'safe_deposit') t.safeDeposits -= total;
@@ -286,6 +296,7 @@ export async function sessionViews(
       currencies: [],
       totals: new Map<Currency, Totals>(),
       receiptCount: 0,
+      rounding: 0n,
       nonCash: 0n,
     };
     const full = ctx.modeOf(row) === 'full';
@@ -304,7 +315,7 @@ export async function sessionViews(
         currencyView(c, f.totals.get(c.currency) ?? zero(), expected.get(c.currency) ?? 0n, full),
       ),
       ...(full ? { nonCash: money('SYP', f.nonCash) } : {}),
-      roundingTotal: money(ctx.base, 0n),
+      roundingTotal: money(ctx.base, f.rounding),
       receiptCount: f.receiptCount,
       approval:
         row.approvedAt && row.approvalNote !== null

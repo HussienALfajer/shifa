@@ -2,7 +2,8 @@
 // the web apps and the patient app. Codes are stable: clients translate them, never `message`.
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
-import { CurrencyLockReason, Invoice } from './billing-invoices.ts';
+import { CurrencyLockReason, Invoice, InvoiceState } from './billing-invoices.ts';
+import { RatesNow } from './billing-rate-shapes.ts';
 import {
   LimitReached,
   PlaceKind,
@@ -11,7 +12,7 @@ import {
   StaleChange,
   SupportEnded,
 } from './error-shapes.ts';
-import { Money } from './money-shapes.ts';
+import { BillingCurrency, Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
 
@@ -209,6 +210,16 @@ export const ErrorCode = z
     'not_closed',
     'not_not_closed',
     'currency_in_open_session',
+    // receipts and payments (A-06-06): no open own session in the branch; the own session awaits
+    // approval of its difference; the own session is open past its branch day; an invoice that is
+    // a draft, voided or paid; an over-payment with neither change nor credit chosen; rates
+    // entered since the dialog read them
+    'no_open_session',
+    'session_awaiting_approval',
+    'session_past_day',
+    'invoice_not_payable',
+    'overpaid_choose',
+    'rates_changed',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -294,6 +305,20 @@ export const ValidationIssueReason = z
     'archived_category',
     'count_currency',
     'note_value',
+    // payments (A-06-06): a transfer not in SYP, or without its reference (or a reference on
+    // cash); the cashier's allocation not summing to what the payment applied, or naming a line
+    // not of the paid invoices (or above its due); invoices of different patients or branches; an
+    // invoice or a change currency twice
+    'transfer_currency',
+    'transfer_reference',
+    'allocation_sum',
+    'allocation_line',
+    'invoice_patient',
+    'invoice_branch',
+    'duplicate_invoice',
+    'change_currency',
+    'override_non_cash',
+    'transfer_over_due',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -390,6 +415,14 @@ export const ErrorBody = z
     sessionId: z.uuid().optional(),
     /** The open sessions holding the currency: only with `currency_in_open_session` (gap 55). */
     sessionIds: z.array(z.uuid()).optional(),
+    /** The invoice that cannot be paid: only with `invoice_not_payable` (A-06-06). */
+    invoiceId: z.uuid().optional(),
+    /** Its state: only with `invoice_not_payable` (A-06-06). */
+    state: InvoiceState.optional(),
+    /** The rates in force now: only with `rates_changed` (A-06-06, gap 19). */
+    rates: RatesNow.optional(),
+    /** The currency with no rate today: only with `no_rate_today` on a payment (A-06-06). */
+    currency: BillingCurrency.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

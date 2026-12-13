@@ -189,6 +189,30 @@
         ],
         "type": "string"
       },
+      "AllocationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/AmountMinor"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lineId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "lineId",
+          "amount"
+        ],
+        "type": "object"
+      },
       "AmountMinor": {
         "pattern": "^(0|[1-9]\\d{0,14})$",
         "type": "string"
@@ -2799,6 +2823,13 @@
         ],
         "type": "object"
       },
+      "ChangeHow": {
+        "enum": [
+          "whole_units",
+          "nearest_unit"
+        ],
+        "type": "string"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "currentPassword": {
@@ -4734,6 +4765,9 @@
           "confirmPct": {
             "type": "string"
           },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
           "details": {
             "items": {
               "$ref": "#/components/schemas/ValidationIssue"
@@ -4756,6 +4790,11 @@
           },
           "invoice": {
             "$ref": "#/components/schemas/Invoice"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
           },
           "limitPct": {
             "type": "string"
@@ -4780,6 +4819,9 @@
           },
           "previous": {
             "type": "string"
+          },
+          "rates": {
+            "$ref": "#/components/schemas/RatesNow"
           },
           "reason": {
             "$ref": "#/components/schemas/SessionEndReason"
@@ -4813,6 +4855,9 @@
           },
           "stale": {
             "$ref": "#/components/schemas/StaleChange"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InvoiceState"
           },
           "status": {
             "$ref": "#/components/schemas/AppointmentStatus"
@@ -4975,7 +5020,13 @@
           "not_awaiting",
           "not_closed",
           "not_not_closed",
-          "currency_in_open_session"
+          "currency_in_open_session",
+          "no_open_session",
+          "session_awaiting_approval",
+          "session_past_day",
+          "invoice_not_payable",
+          "overpaid_choose",
+          "rates_changed"
         ],
         "type": "string"
       },
@@ -8708,6 +8759,14 @@
         ],
         "type": "object"
       },
+      "OverrideReasonCode": {
+        "enum": [
+          "market_moved",
+          "agreed",
+          "other"
+        ],
+        "type": "string"
+      },
       "OverrideState": {
         "properties": {
           "expiresAt": {
@@ -10547,6 +10606,245 @@
         },
         "required": [
           "expectedUpdatedAt"
+        ],
+        "type": "object"
+      },
+      "PaymentPreview": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptAllocation"
+            },
+            "type": "array"
+          },
+          "applied": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "drawerShort": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "type": "array"
+          },
+          "ratesSeen": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "remainder": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "remainderIn": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "type": "array"
+          },
+          "rounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCredit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "due",
+          "lines",
+          "applied",
+          "remainder",
+          "remainderIn",
+          "rounding",
+          "toCredit",
+          "allocations",
+          "drawerShort",
+          "ratesSeen"
+        ],
+        "type": "object"
+      },
+      "PaymentPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "changeCurrencies": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "invoiceIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "residue": {
+            "$ref": "#/components/schemas/ResidueChoice"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentTender"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoiceIds",
+          "tenders",
+          "changeCurrencies"
+        ],
+        "type": "object"
+      },
+      "PaymentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allocation": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationInput"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
+          },
+          "changeCurrencies": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "invoiceIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReceiptKind"
+          },
+          "ratesSeen": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "residue": {
+            "$ref": "#/components/schemas/ResidueChoice"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentTender"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "deviceTime",
+          "kind",
+          "invoiceIds",
+          "tenders",
+          "changeCurrencies",
+          "ratesSeen"
+        ],
+        "type": "object"
+      },
+      "PaymentResult": {
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            },
+            "type": "array"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt",
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "PaymentTender": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/AmountMinor"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "nonCash": {
+            "type": "boolean"
+          },
+          "override": {
+            "$ref": "#/components/schemas/RateOverrideInput"
+          },
+          "reference": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
         ],
         "type": "object"
       },
@@ -12988,6 +13286,13 @@
         ],
         "type": "object"
       },
+      "RateKind": {
+        "enum": [
+          "receive",
+          "give"
+        ],
+        "type": "string"
+      },
       "RateNow": {
         "properties": {
           "clinicRate": {
@@ -13033,6 +13338,38 @@
           "current",
           "clinicRate",
           "lastRateBeforeToday"
+        ],
+        "type": "object"
+      },
+      "RateOverride": {
+        "properties": {
+          "rate": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "$ref": "#/components/schemas/OverrideReasonCode"
+          }
+        },
+        "required": [
+          "rate",
+          "reasonCode"
+        ],
+        "type": "object"
+      },
+      "RateOverrideInput": {
+        "additionalProperties": false,
+        "properties": {
+          "rate": {
+            "maxLength": 24,
+            "type": "string"
+          },
+          "reasonCode": {
+            "$ref": "#/components/schemas/OverrideReasonCode"
+          }
+        },
+        "required": [
+          "rate",
+          "reasonCode"
         ],
         "type": "object"
       },
@@ -13168,6 +13505,564 @@
           "url"
         ],
         "type": "object"
+      },
+      "Receipt": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptAllocation"
+            },
+            "type": "array"
+          },
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "cashierName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copy": {
+            "type": "boolean"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "invoiceIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReceiptKind"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "type": "array"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "provisionalNumber": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "toCredit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "provisionalNumber",
+          "kind",
+          "invoiceIds",
+          "patientId",
+          "branchId",
+          "sessionId",
+          "cashierName",
+          "at",
+          "currency",
+          "lines",
+          "rounding",
+          "toCredit",
+          "allocations",
+          "offline",
+          "copy"
+        ],
+        "type": "object"
+      },
+      "ReceiptAllocation": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lineId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "lineId",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ReceiptKind": {
+        "enum": [
+          "payment",
+          "deposit",
+          "refund"
+        ],
+        "type": "string"
+      },
+      "ReceiptLine": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "baseEquivalent": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ReceiptLineDirection"
+          },
+          "how": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeHow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoiceEquivalent": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "nonCash": {
+            "type": "boolean"
+          },
+          "override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateOverride"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate": {
+            "type": "string"
+          },
+          "rateId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rateKind": {
+            "$ref": "#/components/schemas/RateKind"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "direction",
+          "currency",
+          "amount",
+          "rateId",
+          "override",
+          "rate",
+          "rateKind",
+          "invoiceEquivalent",
+          "baseEquivalent",
+          "how",
+          "nonCash",
+          "reference"
+        ],
+        "type": "object"
+      },
+      "ReceiptLineDirection": {
+        "enum": [
+          "in",
+          "out"
+        ],
+        "type": "string"
+      },
+      "ReceiptPrint": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "cashierName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPrintLine"
+            },
+            "type": "array"
+          },
+          "clinicName": {
+            "type": "string"
+          },
+          "copy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoiceNumbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPrintItem"
+            },
+            "type": "array"
+          },
+          "nextInstallment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptPrintOffline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/InvoicePatient"
+          },
+          "provisionalNumber": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ratesFooter": {
+            "items": {
+              "$ref": "#/components/schemas/RatesFooterItem"
+            },
+            "type": "array"
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptRemaining"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sypDisplay": {
+            "type": "boolean"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPrintLine"
+            },
+            "type": "array"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/ReceiptTitle"
+          },
+          "toCredit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "width": {
+            "$ref": "#/components/schemas/ReceiptWidth"
+          }
+        },
+        "required": [
+          "width",
+          "clinicName",
+          "branchName",
+          "timeZone",
+          "title",
+          "number",
+          "provisionalNumber",
+          "invoiceNumbers",
+          "at",
+          "cashierName",
+          "patient",
+          "reasonCode",
+          "items",
+          "total",
+          "tenders",
+          "change",
+          "rounding",
+          "remaining",
+          "nextInstallment",
+          "toCredit",
+          "credit",
+          "ratesFooter",
+          "offline",
+          "copy",
+          "sypDisplay"
+        ],
+        "type": "object"
+      },
+      "ReceiptPrintConverted": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "rate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "rate"
+        ],
+        "type": "object"
+      },
+      "ReceiptPrintItem": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "converted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptPrintConverted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount",
+          "converted"
+        ],
+        "type": "object"
+      },
+      "ReceiptPrintLine": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "invoiceEquivalent": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "nonCash": {
+            "type": "boolean"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "rateKind": {
+            "$ref": "#/components/schemas/RateKind"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "amount",
+          "rate",
+          "rateKind",
+          "invoiceEquivalent",
+          "nonCash",
+          "reference"
+        ],
+        "type": "object"
+      },
+      "ReceiptPrintOffline": {
+        "properties": {
+          "ratesAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ratesAt"
+        ],
+        "type": "object"
+      },
+      "ReceiptRemaining": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "equivalents": {
+            "$ref": "#/components/schemas/Equivalents"
+          }
+        },
+        "required": [
+          "amount",
+          "equivalents"
+        ],
+        "type": "object"
+      },
+      "ReceiptTitle": {
+        "enum": [
+          "receipt",
+          "refund",
+          "deposit"
+        ],
+        "type": "string"
+      },
+      "ReceiptWidth": {
+        "enum": [
+          "58",
+          "80",
+          "a5"
+        ],
+        "type": "string"
       },
       "RecentPatient": {
         "properties": {
@@ -13343,6 +14238,13 @@
           "expectedUpdatedAt"
         ],
         "type": "object"
+      },
+      "ResidueChoice": {
+        "enum": [
+          "rounding",
+          "credit"
+        ],
+        "type": "string"
       },
       "ResolvedShift": {
         "properties": {
@@ -15306,7 +16208,8 @@
           "refund",
           "expense",
           "safe_deposit",
-          "float_adjustment"
+          "float_adjustment",
+          "change"
         ],
         "type": "string"
       },
@@ -17528,7 +18431,17 @@
           "discount_value",
           "archived_category",
           "count_currency",
-          "note_value"
+          "note_value",
+          "transfer_currency",
+          "transfer_reference",
+          "allocation_sum",
+          "allocation_line",
+          "invoice_patient",
+          "invoice_branch",
+          "duplicate_invoice",
+          "change_currency",
+          "override_non_cash",
+          "transfer_over_due"
         ],
         "type": "string"
       },
@@ -20250,6 +21163,164 @@
         "x-permission": "billing.void"
       }
     },
+    "/billing/payments": {
+      "post": {
+        "operationId": "billingPayment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Take a payment in any mix of currencies on one receipt, oldest invoice first",
+        "x-permission": "billing.charge"
+      }
+    },
+    "/billing/payments/preview": {
+      "post": {
+        "operationId": "billingPaymentPreview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "The server’s lines of a payment and the change the drawer cannot cover",
+        "x-permission": "billing.charge"
+      }
+    },
     "/billing/rates": {
       "get": {
         "operationId": "billingRateHistory",
@@ -20502,6 +21573,156 @@
           }
         },
         "summary": "The rates in force in the branch, their states and the rates later today",
+        "x-permission": "billing.view"
+      }
+    },
+    "/billing/receipts/{id}": {
+      "get": {
+        "operationId": "billingReceipt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "A receipt with its lines and allocation",
+        "x-permission": "billing.view"
+      }
+    },
+    "/billing/receipts/{id}/print": {
+      "get": {
+        "operationId": "billingReceiptPrint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "width",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReceiptWidth"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPrint"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "A receipt’s print data at 58 mm, 80 mm or A5; a second print is a copy",
         "x-permission": "billing.view"
       }
     },

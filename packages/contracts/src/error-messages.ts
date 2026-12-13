@@ -128,4 +128,10 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_closed: 'This cash session is not counted yet',
   not_not_closed: 'This cash session is not left open past its day',
   currency_in_open_session: 'An open cash session in this branch holds this currency',
+  no_open_session: 'Open your cash session in this branch before taking a payment',
+  session_awaiting_approval: 'Your cash session awaits approval of its difference',
+  session_past_day: 'Your cash session is open past its day; close it first',
+  invoice_not_payable: 'This invoice cannot take a payment in its state',
+  overpaid_choose: 'The tenders exceed what is owed; choose change or credit',
+  rates_changed: 'The exchange rates changed since the payment was worked out',
 };

@@ -4,7 +4,7 @@
 // locked and before the other chart becomes merged (the database then refuses new rows of it:
 // `patient_merged_child_guard`). The start-up check (`assertMergeStepsRegistered`, main.ts) reads
 // the catalog's chart foreign keys (`chartForeignKeys` of @shifa/db) and refuses to start on one
-// without a step, so a later table (A-04 appointments, A-05 queue, A-06 invoices, A-07 visits)
+// without a step, so a later table (A-04 appointments, A-05 queue, A-06 invoices and receipts, A-07 visits)
 // cannot forget its own.
 import type { ChartForeignKey } from '@shifa/db';
 import {
@@ -124,6 +124,13 @@ async function moveInvoices(
  */
 const keepFlags = (): Promise<void> => Promise.resolve();
 
+/**
+ * Receipts (A-06-06): append-only money records, kept on the chart that took them; the invoices
+ * they paid move to the kept chart with `invoice_patient_fk`, and a receipt is read through its
+ * invoices from there (A-06-07 reads the credit of both charts).
+ */
+const keepReceipts = (): Promise<void> => Promise.resolve();
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -132,6 +139,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'invoice_patient_fk', run: moveInvoices },
   { constraint: 'patient_duplicate_flag_patient_fk', run: keepFlags },
   { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
+  { constraint: 'receipt_patient_fk', run: keepReceipts },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

@@ -135,6 +135,10 @@ import '../models/patient_merge_result.dart';
 import '../models/patient_search_request.dart';
 import '../models/patient_search_results.dart';
 import '../models/patient_state_change_request.dart';
+import '../models/payment_preview.dart';
+import '../models/payment_preview_request.dart';
+import '../models/payment_request.dart';
+import '../models/payment_result.dart';
 import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/platform_support_grants.dart';
@@ -167,6 +171,9 @@ import '../models/rate_history.dart';
 import '../models/rate_scope.dart';
 import '../models/rates_now.dart';
 import '../models/realtime_token.dart';
+import '../models/receipt.dart';
+import '../models/receipt_print.dart';
+import '../models/receipt_width.dart';
 import '../models/recent_patients.dart';
 import '../models/recovery_codes.dart';
 import '../models/register_device_request.dart';
@@ -451,6 +458,16 @@ abstract class CoreClient {
     @Body() required VoidInvoiceRequest body,
   });
 
+  /// Take a payment in any mix of currencies on one receipt, oldest invoice first
+  @POST('/billing/payments')
+  Future<PaymentResult> billingPayment({@Body() required PaymentRequest body});
+
+  /// The server’s lines of a payment and the change the drawer cannot cover
+  @POST('/billing/payments/preview')
+  Future<PaymentPreview> billingPaymentPreview({
+    @Body() required PaymentPreviewRequest body,
+  });
+
   /// One scope’s rates, newest first, with each change from the previous one
   @GET('/billing/rates')
   Future<RateHistory> billingRateHistory({
@@ -471,6 +488,17 @@ abstract class CoreClient {
   @GET('/billing/rates/now')
   Future<RatesNow> billingRatesNow({
     @Query('branchId') required String branchId,
+  });
+
+  /// A receipt with its lines and allocation
+  @GET('/billing/receipts/{id}')
+  Future<Receipt> billingReceipt({@Path('id') required String id});
+
+  /// A receipt’s print data at 58 mm, 80 mm or A5; a second print is a copy
+  @GET('/billing/receipts/{id}/print')
+  Future<ReceiptPrint> billingReceiptPrint({
+    @Path('id') required String id,
+    @Query('width') required ReceiptWidth width,
   });
 
   /// The active services with the branch’s prices applied

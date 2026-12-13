@@ -1,4 +1,4 @@
-// The billing tables of the classification (spec A-06; slices A-06-02 to A-06-05), apart from
+// The billing tables of the classification (spec A-06; slices A-06-02 to A-06-06), apart from
 // classification.ts to keep that file within the length limit; it spreads them in. Every one is a
 // tenant table (money is always tenant data).
 import type { TableClassification } from './classification.ts';
@@ -29,4 +29,13 @@ export const BILLING_TABLES: TableClassification = {
   cash_session: { kind: 'tenant' },
   cash_session_currency: { kind: 'tenant' },
   cash_movement: { kind: 'tenant', access: 'append-only' },
+  // A-06-06: receipts, their lines, the invoices they paid, the allocation to invoice lines and
+  // each print (append-only: a receipt is corrected by a refund, never edited), and the yearly
+  // receipt number counter (updated in place).
+  receipt: { kind: 'tenant', access: 'append-only' },
+  receipt_line: { kind: 'tenant', access: 'append-only' },
+  receipt_invoice: { kind: 'tenant', access: 'append-only' },
+  payment_allocation: { kind: 'tenant', access: 'append-only' },
+  receipt_print: { kind: 'tenant', access: 'append-only' },
+  receipt_counter: { kind: 'tenant' },
 };

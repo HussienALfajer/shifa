@@ -234,6 +234,11 @@ export class BillingRatesService {
     return { reference: verdict.reference, maxPct: values.overrideMaxPct };
   }
 
+  /** Today's rates in `branchId` (A-06-06: the fresh rates of `rates_changed`). */
+  async nowIn(tx: Tx, tenantId: string, branchId: string): Promise<RatesNow> {
+    return this.#ratesNow(tx, tenantId, await this.#branch(tx, branchId));
+  }
+
   async #ratesNow(
     tx: Tx,
     tenantId: string,

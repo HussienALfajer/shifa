@@ -227,6 +227,10 @@ export const TENANT_EVENTS = [
   'billing.session_closed',
   'billing.close_approved',
   'billing.close_sent_back',
+  // A-06-06 (criteria 8, 33): a payment took its own rate for a currency (the receipt is the
+  // target; the currency, the reason code and the id of the rate it departed from; the values
+  // stay on the receipt line); never a name or amount
+  'billing.rate_override_applied',
 ] as const;
 
 export type AuditEventName =

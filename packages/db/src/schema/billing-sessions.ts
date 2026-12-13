@@ -13,8 +13,10 @@
 //   recount; a trigger).
 // * cash_movement: append-only (SELECT and INSERT only; a trigger refuses UPDATE and DELETE):
 //   sales and refunds (A-06-06 writes them, with their receipt), expenses (with a category),
-//   safe deposits and float adjustments, each signed by its effect on the drawer. A non-cash sale
-//   or refund (a transfer, SYP) stays outside the drawer's cash.
+//   safe deposits and float adjustments, each signed by its effect on the drawer. A receipt moves
+//   each currency once, net of its change: a `sale`, or a `change` (negative) where it gave more
+//   than it took (A-06-06); `receipt_id` references the receipt (custom migration). A non-cash
+//   sale or refund (a transfer, SYP) stays outside the drawer's cash.
 // Notes are the clinic's own text: never in audit data, logs or errors.
 import { sql } from 'drizzle-orm';
 import {
@@ -50,6 +52,7 @@ export const CASH_MOVEMENT_KINDS = [
   'expense',
   'safe_deposit',
   'float_adjustment',
+  'change',
 ] as const;
 export type CashMovementKindName = (typeof CASH_MOVEMENT_KINDS)[number];
 
@@ -203,7 +206,7 @@ export const cashMovement = pgTable(
     ),
     check(
       'cash_movement_amount_check',
-      sql`(${t.kind} = 'sale' and ${t.amountMinor} > 0) or (${t.kind} in ('refund', 'expense', 'safe_deposit') and ${t.amountMinor} < 0) or (${t.kind} = 'float_adjustment' and ${t.amountMinor} <> 0)`,
+      sql`(${t.kind} = 'sale' and ${t.amountMinor} > 0) or (${t.kind} = 'change' and ${t.amountMinor} < 0) or (${t.kind} in ('refund', 'expense', 'safe_deposit') and ${t.amountMinor} < 0) or (${t.kind} = 'float_adjustment' and ${t.amountMinor} <> 0)`,
     ),
     check(
       'cash_movement_category_check',
@@ -215,7 +218,7 @@ export const cashMovement = pgTable(
     ),
     check(
       'cash_movement_receipt_check',
-      sql`${t.receiptId} is null or ${t.kind} in ('sale', 'refund')`,
+      sql`(${t.receiptId} is null or ${t.kind} in ('sale', 'refund', 'change')) and (${t.kind} <> 'change' or ${t.receiptId} is not null)`,
     ),
     check(
       'cash_movement_note_check',

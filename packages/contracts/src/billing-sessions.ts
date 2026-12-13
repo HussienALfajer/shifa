@@ -24,9 +24,9 @@ export const SessionState = z
   .meta({ id: 'SessionState' });
 export type SessionState = z.infer<typeof SessionState>;
 
-/** What a movement is; its amount is signed by its effect on the drawer. */
+/** What a movement is; its amount is signed by its effect on the drawer (`change`: a receipt's change in a currency it took less of, A-06-06). */
 export const SessionMovementKind = z
-  .enum(['sale', 'refund', 'expense', 'safe_deposit', 'float_adjustment'])
+  .enum(['sale', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'change'])
   .meta({ id: 'SessionMovementKind' });
 export type SessionMovementKind = z.infer<typeof SessionMovementKind>;
 

@@ -1,6 +1,6 @@
 # A-06-06 Receipts, mixed payments, change, rounding and allocation
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
+Status: Built (in review) · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 15–17, 21, 30, 39–41, 47 (receipt print data), 8 (override applied to a payment), 33 (override audited) · Requirements: BIL-18, BIL-19, BIL-23, BIL-29, BIL-32, BIL-33
 
 ## Goal
@@ -71,13 +71,44 @@ Re-planned 2026-12-13 (OD-200 to OD-202): one slice by the owner's choice, ~5,40
 Estimated hand-written lines: ~5,400 (budget ~4,000; above it by the owner's choice, OD-200). Re-estimated 2026-12-13 from A-06-04b (~4,900 against ~3,100) and A-06-05 (~5,200).
 
 ## Stopped at
-Re-planned 2026-12-13; ready to build (A-06-05 merged, #265).
+Built and reviewed 2026-12-13: checkpoints 1–4 committed, review findings fixed, evidence written; PR open.
+
+## Build decisions (2026-12-13)
+- **`change` cash movement.** Change given back in a currency the receipt took more of than it gave is a negative `change` movement (receipt required) instead of a negative `sale`; a sale stays positive (A-06-05's check). The session's sales per currency are net of change.
+- **Receipt counts and rounding** come from the `receipt` table (count and Σ `rounding_base_minor`), no longer from distinct movement receipt ids: a fully non-cash or zero-net receipt still counts.
+- **Two tables beyond the plan's four:** `receipt_print` (append-only; any print after the first is a copy) and `receipt_counter` (yearly numbers `YYYY-NNNNNN` per clinic, as invoices).
+- **`cash_movement.receipt_id` foreign key** is declared in the custom migration (the sessions schema cannot import the receipts schema without a cycle).
+- **Payment needs `billing.cash.session` too.** The routes take `billing.charge`; the service also needs `billing.cash.session` in the invoices' branch (a payment goes into the member's own drawer). A doctor holds `billing.charge` but not the drawer key by default: 403.
+- **Session states:** `counting` answers 409 `session_not_open`; `awaiting_approval` `session_awaiting_approval`; open or counting on an earlier branch day `session_past_day`.
+- **Preview never raises `overpaid_choose`** (only the payment does); it shows the over-payment as credit.
+- **`ratesSeen[]`** is compared with every rate in force in the branch for an enabled currency (the ids the preview returns); any missing id is 409 `rates_changed`.
+- **Override:** the payment's own rate replaces the receive side of that currency for every tender in it; the give side becomes the lower of its give and the override. Audit `billing.rate_override_applied` carries `{ currency, reasonCode, rateId }` (today's rate row it replaced).
+- **No rate today (OD-202):** only the receipt's own currency may be taken at the invoice's snapshot rate; `remainderIn` lists the invoice currency, plus other enabled currencies only when both have a rate today.
+- **Rate shapes moved** to `billing-rate-shapes.ts` (errors.ts ↔ billing-rates.ts cycle); new validation reason `change_currency` (a change currency listed twice).
+- **Receipt contract** adds `patientId`, `branchId`, `currency`; `copy: boolean`. Print items are each paid invoice's lines (another currency converted at the receipt's stored rate); `total` is what the invoices owed before the receipt, `remaining` what is left after it.
+- **Zero-total invoice:** issued straight to `paid` (the invoice guard allows draft → paid at total 0).
+- **Support sessions** read and print receipts without recording a print.
+- **After review:** a tender or change currency outside the branch's enabled currencies or the session's is 400 `currency_off`; an override in a currency that also has a non-cash tender is 400 `override_non_cash` (new reason); change given at an override below the give side records the override (no rate row); the payment locks the cashier's session after its invoices, so a count waits for it; a command id is held by a transaction advisory lock, so a racing retry answers the first receipt; a credit that rounds to 0 in the base stays as the rounding line; a transfer's part may not exceed what is due (400 `transfer_over_due`, new reason), so change, rounding and credit only come from cash; the override audit falls back to the invoice's snapshot rate id; a receipt's prints run one at a time (transaction advisory lock), so only the first is the original. Open question OD-203: `drawerShort[]` lets a cashier bisect the own expected balance (security review N1).
+- **The cashier's allocation** redistributes within each invoice's oldest-first share; it does not move money between invoices (pick the invoices instead). Recorded (reviewer N3).
+- **Chart merge:** receipts stay on the chart that took them (append-only; merge step `receipt_patient_fk` keeps them); their invoices move with `invoice_patient_fk`.
+- **Preview** takes no `ratesSeen` and never answers `rates_changed`; the contract row says so (reviewer N7).
+- Azaz and Aleppo zones are not tested separately for `session_past_day` (A-06-05's helper is zone-aware and tested there).
+
+## Migrations
+- `20261213034714_a06_receipts` (generated): the six receipt tables, `cash_movement` kind `change` and its checks, `billing_command` kind `payment`. Rollback: drop the six tables; restore the two checks.
+- `20261213034715_a06_receipt_policies` (custom): ENABLE + FORCE RLS and policies, grants (SELECT, INSERT; counter also UPDATE), the append-only trigger on five tables, `cash_movement_receipt_fk`, and `invoice_guard()` replaced (paid amount rises only, states move forward with the paid amount, the currency lock written once). Rollback: drop the trigger and the foreign key, restore A-06-04b's `invoice_guard()`.
+
+## Locked test changes
+- `packages/db/test/receipt-guards.test.ts`: the `PrintCopy` import moved down (import order; format only, reviewer B4).
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify:full` (2026-12-13, before the last fix): every step green but three. `typecheck+lint+test` and `ui-browser` failed on `packages/ui` `call-flash.review.test.tsx` (StrictMode case), and `e2e` failed on `clinic-web-a05-board.spec.ts` (2). Both passed when re-run alone on the same tree (1/1; 6/6), so they are flakes, logged in the backlog. `drift`, `build` and `boot` were green.
+- `pnpm verify` (fast, affected): the first run failed on `@shifa/api-client-dart` because the four receipt fixtures had no Dart decoder. They were added to `test/fixtures_test.dart` (290 passed). Final run: `verify (fast, affected since 318ce232e)` format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test PASS; "all green".
+- API billing suite: 25 files passed (`payments*`, `payment-rules`, `receipts`, `payments-guards` and the earlier billing files). Route, table-access, support and merge-step matrices pass.
+- Isolation and privileges suite (`packages/db`): 982 passed, including `receipt` and `invoice` isolation cases and `receipt-guards`.
+- Screenshots / recordings: none (API slice).
+- Reviewer and security-reviewer findings fixed: currency outside the branch or session (`currency_off`); override with a non-cash tender (`override_non_cash`); change at a lowered override recorded; session locked after the invoices; command id under an advisory lock (racing retries); a credit that rounds to 0 kept as rounding; transfer above what is due (`transfer_over_due`); override audit fallback rate id; receipt prints serialised; the `receipt_patient_fk` merge step; receipt-guards import order; preview contract row.
+- Deferred to the backlog: N5 (override with no rate today), N6 (print figures through the stored rate), receipts of merged charts, `session_not_open` untested, a paid invoice voidable at the database, the allocation unaudited. Open question: OD-203 (`drawerShort[]`).
 
 ## Notes for the next session
 - Reuse A-06-05's exports: the expected balance per currency (`drawerShort[]`), the past-day helper (`session_past_day`), the session state (`session_awaiting_approval`); `billing_command` for idempotency; A-06-03's `checkOverride` (check the permission first).
