@@ -96,10 +96,13 @@ Checked 2026-12-14 against the built routes, their contract tests and `fixtures/
 Checkpoints 1–4 done: «عمولة الأطباء» (test `a06-commission` first and locked), the five journeys, screenshots compared, the reviewer's blocking findings fixed. Next: the PR's CI and merge.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify:e2e` (fast + journeys) on the final tree, 2026-12-14: `format`, `instructions`, `lint-root`, `scripts-test`, `file-length`, `pub-get`, `drift`, `typecheck+lint+test` PASS; `e2e` 71 passed, 1 failed: `clinic-web-a05-board.spec.ts` › "(2) a walk-in, then an emergency goes first" (a journey this slice does not touch; it passed on the two runs before on the same code, logged as a flake in `docs/backlog.md`). The five A-06-10 journeys (`clinic-web-a06-setup.spec.ts`) passed on every run of the final code.
+- Earlier runs on this branch: `pnpm verify` failed on `instructions` only (`e2e/CLAUDE.md` 4,140 bytes; shortened to 3,999); a `verify:e2e` run caught the rates page's loading box (`aria-prohibited-attr`, now `SkeletonGroup`) and a phone repeated by a shared seed (409 on consume; the journeys now have their own seed); `clinic-web-a05-after-sync` › "(2) the A4 day list" failed once (flake, logged).
+- Page tests: `pnpm --filter @shifa/web-shell exec vitest run test/a06` 10 files, 95 tests passed (with `a06-parse`); the web-shell suite 1273/1273 at checkpoint 4's commit.
+- Isolation suite: not touched (no table, route or policy added; the API change `inactive_with_types` is covered by `apps/api/test/billing/services-inactive.test.ts`).
+- Screenshots (Arabic RTL, light and dark, 1440 px, real backend): `a06-rates-first`, `a06-rates-large-change`, `a06-board-strip`, `a06-billing-home`, `a06-settings`, `a06-services-new`, `a06-services`, `a06-commission`, `a06-base-change`, compared with `A06Rates`, `A06RateAdmin`, `A06Settings`, `A06PriceList`, `A06Commission` and the RateCard sheet; differences fixed (the worked example's rows, the price list's wrapping cells) or explained under "Plan deviations". Kept outside the repository (`E2E_SHOTS`).
+- Design system: `pnpm design-system:build` written for RateCard (OD-210); the publish to the Shifa Design System waits for the owner to start it (`docs/process/ui-screenshots.md`).
+- Reviewer findings fixed: B1 (who saved read from `error.stale`), B2 (support sessions: branches from `GET /branches`, the clinic's name from the grant), B3 (an emptied cash unit no longer crashes «إعدادات الفوترة»; units compared as decimals), N1 (a typed «15,000» is fifteen thousand, never 15; `a06-parse`). Deferred to backlog: N2–N7.
 
 ## Notes for the next session
-<only what is needed to resume>
+None: the slice is complete; A-06-11a reuses `src/billing/` (data layer, errors, frame, i18n namespace).
