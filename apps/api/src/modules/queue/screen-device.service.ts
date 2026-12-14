@@ -31,32 +31,38 @@ export class ScreenDeviceService {
     @Inject(ScreenChannels) private readonly channels: ScreenChannels,
   ) {}
 
-  /** The screen's numbers; the TV counts as seen now. */
-  state(token: string | undefined, live: boolean): Promise<ScreenState> {
-    return this.#run(token, async (tx, scope, row) => {
-      const now = this.clock.now();
-      const stale = !row.lastSeenAt || now.getTime() - row.lastSeenAt.getTime() >= SEEN_EVERY_MS;
-      if (stale || row.lastSeenLive !== live) {
+  /**
+   * The screen's numbers; the TV counts as seen now. The mark is written in its own transaction,
+   * then the numbers are read in one snapshot (a card's entries and calls from the same moment):
+   * an update in a snapshot meeting a concurrent one (the screen edited or revoked) fails 40001.
+   */
+  async state(token: string | undefined, live: boolean): Promise<ScreenState> {
+    const screen = await this.#screen(token);
+    const now = this.clock.now();
+    const seen = screen.row.lastSeenAt;
+    const stale = !seen || now.getTime() - seen.getTime() >= SEEN_EVERY_MS;
+    if (stale || screen.row.lastSeenLive !== live) {
+      await this.#within(screen, 'run', async (tx, _scope, row) => {
         await tx
           .update(queueScreen)
           .set({ lastSeenAt: now, lastSeenLive: live })
           .where(eq(queueScreen.id, row.id));
-      }
-      return readScreen(tx, scope.tenantId, row, now);
-    });
+      });
+    }
+    return this.#within(screen, 'read', (tx, scope, row) =>
+      readScreen(tx, scope.tenantId, row, now),
+    );
   }
 
   /** The screen's channel token (503 without Centrifugo). */
-  realtimeToken(token: string | undefined): Promise<ScreenRealtimeToken> {
-    return this.#run(token, (_tx, scope, row) =>
+  async realtimeToken(token: string | undefined): Promise<ScreenRealtimeToken> {
+    return this.#within(await this.#screen(token), 'run', (_tx, scope, row) =>
       Promise.resolve(this.channels.token(scope.tenantId, row.id)),
     );
   }
 
-  async #run<T>(
-    token: string | undefined,
-    fn: (tx: Tx, scope: RequestScope, row: ScreenRow) => Promise<T>,
-  ): Promise<T> {
+  /** The token's live screen, else 401. */
+  async #screen(token: string | undefined): Promise<CheckedScreen> {
     const verified = token === undefined ? null : this.devices.verify(token);
     if (!verified) throw new UnauthorizedException();
     const lookup = deviceScope({ tenantId: verified.tenantId, branchId: null });
@@ -65,13 +71,31 @@ export class ScreenDeviceService {
       throw new ApiError(401, 'screen_revoked');
     }
     const scope = deviceScope({ tenantId: verified.tenantId, branchId: row.branchId });
-    return this.tenants.run(scope, async (tx) => {
+    return { secretHash: verified.secretHash, scope, row };
+  }
+
+  /** `fn` in the screen's scope (`read`: one snapshot), the token checked again first. */
+  #within<T>(
+    screen: CheckedScreen,
+    mode: 'run' | 'read',
+    fn: (tx: Tx, scope: RequestScope, row: ScreenRow) => Promise<T>,
+  ): Promise<T> {
+    const work = async (tx: Tx) => {
       // Checked again inside the work's transaction: a revoke that committed meanwhile wins.
-      const again = await liveScreen(tx, row.id);
-      if (!again?.tokenHash || !sameHash(again.tokenHash, verified.secretHash)) {
+      const again = await liveScreen(tx, screen.row.id);
+      if (!again?.tokenHash || !sameHash(again.tokenHash, screen.secretHash)) {
         throw new ApiError(401, 'screen_revoked');
       }
-      return fn(tx, scope, again);
-    });
+      return fn(tx, screen.scope, again);
+    };
+    return mode === 'read'
+      ? this.tenants.read(screen.scope, work)
+      : this.tenants.run(screen.scope, work);
   }
+}
+
+interface CheckedScreen {
+  secretHash: string;
+  scope: RequestScope;
+  row: ScreenRow;
 }

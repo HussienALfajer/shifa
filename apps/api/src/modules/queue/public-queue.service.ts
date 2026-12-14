@@ -70,6 +70,7 @@ export class PublicQueueService {
     if (past >= TICKET_GRACE_MS) return miss(new NotFoundException());
     if (past >= 0) return miss(new ApiError(410, 'expired'));
     const scope = ticketScope({ tenantId: found.tenantId });
-    return this.tenants.run(scope, (tx) => readPublicQueue(tx, found, now));
+    // One snapshot: the card and the ticket's entry from the same moment (the read writes nothing).
+    return this.tenants.read(scope, (tx) => readPublicQueue(tx, found, now));
   }
 }

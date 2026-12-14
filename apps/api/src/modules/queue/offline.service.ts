@@ -2,10 +2,11 @@
 // the device" and "Changes since"). `queue.offline` in the branch (403 `forbidden`, or
 // `branch_not_held` when held in another branch only; a branch the clinic does not hold 404), never
 // in a support session. Both first apply the automatic no-show (its writes are then in the answer).
-// * The snapshot prunes changes older than 36 h in its own transaction, then reads the counter's
-//   value first: every change up to it is visible to the reads that follow, and a change after it
-//   is answered again by the next changes (an upsert of the state then). One audit row
-//   `queue.offline_snapshot` (the branch, how many appointments and charts).
+// * The snapshot prunes changes older than 36 h in its own transaction, then reads the counter
+//   and the day in one snapshot (REPEATABLE READ): the state sent is the counter's moment, and a
+//   change after it is answered by the next changes. Then, in a transaction of their own, one
+//   audit row `queue.offline_snapshot` (the branch, how many appointments and charts) and the
+//   device's billing mark (a write in the snapshot meeting the device's sync would fail 40001).
 // * The changes after a cursor: 410 `cursor_too_old` for a cursor of another day or branch, below
 //   the pruned number or above the counter; else the changed rows up to the counter, turned into
 //   what a fresh snapshot shows of each entity they touch: a doctor's card and counters (an
@@ -33,6 +34,7 @@ import { occurrencesById, ruleAt } from '../appointments/index.ts';
 import {
   chargesIn,
   isBillingChange,
+  markDeviceSnapshot,
   offlineBilling,
   offlineBillingChanges,
 } from '../billing/index.ts';
@@ -108,10 +110,12 @@ export class OfflineService {
     await this.tenants.run(who.scope, (tx) => offlineReach(tx, who, branchId));
     await this.#sweep(who, branchId, requestId);
     await this.tenants.run(who.scope, (tx) => pruneChanges(tx, this.clock.now()));
-    return this.tenants.run(who.scope, async (tx) => {
+    const now = this.clock.now();
+    // One snapshot: the counter, the cards and their entries from the same moment. It reads only:
+    // the audit row and the device's billing mark follow in a transaction of their own.
+    const read = await this.tenants.read(who.scope, async (tx) => {
       const counter = await counterOf(tx);
       const reach = await offlineReach(tx, who, branchId);
-      const now = this.clock.now();
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       const { day } = built;
       await attachInvoices(tx, who, branchId, built.entries);
@@ -120,18 +124,6 @@ export class OfflineService {
         QUEUE_TICKET_LABEL_KEY,
       ]);
       const device = await sessionDevice(tx, who.principal.sessionId);
-      await tx.insert(auditEvent).values({
-        tenantId: who.scope.tenantId,
-        actorId: who.scope.userId,
-        targetId: branchId,
-        event: 'queue.offline_snapshot',
-        requestId,
-        data: {
-          appointments: built.appointments.length,
-          patients: built.patients.length,
-          deviceId: device?.id ?? null,
-        },
-      });
       const billing = await offlineBilling(
         tx,
         who,
@@ -142,7 +134,7 @@ export class OfflineService {
         },
         this.clock,
       );
-      return {
+      const answer: Omit<OfflineSnapshot, 'billing'> = {
         cursor: formatCursor({
           date: day.today,
           branchId,
@@ -172,9 +164,30 @@ export class OfflineService {
           ),
         },
         counters: built.counters,
-        billing,
+      };
+      return { answer, billing };
+    });
+    const billing = await this.tenants.run(who.scope, async (tx) => {
+      await tx.insert(auditEvent).values({
+        tenantId: who.scope.tenantId,
+        actorId: who.scope.userId,
+        targetId: branchId,
+        event: 'queue.offline_snapshot',
+        requestId,
+        data: {
+          appointments: read.answer.appointments.length,
+          patients: read.answer.patients.length,
+          deviceId: read.answer.deviceId,
+        },
+      });
+      if (read.billing === null) return null;
+      const { billing: block, mark } = read.billing;
+      return {
+        ...block,
+        counters: await markDeviceSnapshot(tx, who.scope.tenantId, mark, now),
       };
     });
+    return { ...read.answer, billing };
   }
 
   async changes(
@@ -187,7 +200,9 @@ export class OfflineService {
     const cursor = parseCursor(since);
     await this.#sweep(who, branchId, requestId);
     await this.tenants.run(who.scope, (tx) => pruneChanges(tx, this.clock.now()));
-    return this.tenants.run(who.scope, async (tx) => {
+    // One snapshot: the counter, the changed rows and the state sent for them from the same
+    // moment. It reads only: the audit row follows in a transaction of its own.
+    const answer = await this.tenants.read(who.scope, async (tx) => {
       const counter = await counterOf(tx);
       const reach = await offlineReach(tx, who, branchId);
       const now = this.clock.now();
@@ -211,7 +226,7 @@ export class OfflineService {
         billing: cursor.billing,
       });
       if (read.rows.length === 0) {
-        return { cursor: next, now: now.toISOString(), changes: [], more: read.more };
+        return { cursor: next, now: now.toISOString(), changes: [], more: read.more, device: null };
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       await attachInvoices(tx, who, branchId, built.entries);
@@ -226,21 +241,25 @@ export class OfflineService {
           this.clock,
         )),
       ];
-      // Charts sent to a device are audited as the snapshot is (counts only, never a name).
-      const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
-      if (charts > 0) {
-        const device = await sessionDevice(tx, who.principal.sessionId);
-        await tx.insert(auditEvent).values({
+      const device = await sessionDevice(tx, who.principal.sessionId);
+      return { cursor: next, now: now.toISOString(), changes, more: read.more, device };
+    });
+    const { device, ...sent } = answer;
+    // Charts sent to a device are audited as the snapshot is (counts only, never a name).
+    const charts = sent.changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
+    if (charts > 0) {
+      await this.tenants.run(who.scope, (tx) =>
+        tx.insert(auditEvent).values({
           tenantId: who.scope.tenantId,
           actorId: who.scope.userId,
           targetId: branchId,
           event: 'queue.offline_changes',
           requestId,
           data: { patients: charts, deviceId: device?.id ?? null },
-        });
-      }
-      return { cursor: next, now: now.toISOString(), changes, more: read.more };
-    });
+        }),
+      );
+    }
+    return sent;
   }
 
   async #sweep(who: Who, branchId: string, requestId: string): Promise<void> {

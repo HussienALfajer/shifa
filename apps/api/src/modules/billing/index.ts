@@ -13,5 +13,10 @@ export {
   offlineBillingChanges,
 } from './offline-changes.ts';
 export { OfflineRejection } from './offline-rejection.ts';
-export { chargesIn, offlineBilling } from './offline-snapshot.ts';
+export {
+  type BillingSnapshotRead,
+  chargesIn,
+  markDeviceSnapshot,
+  offlineBilling,
+} from './offline-snapshot.ts';
 export { appointmentInvoices } from './queue-invoices.ts';
