@@ -27,8 +27,15 @@ import type { BillingContext } from '../data.ts';
  */
 export function minorOf(currency: Currency, value: number | null | undefined): bigint | null {
   if (value === null || value === undefined || !Number.isFinite(value) || value <= 0) return null;
-  const minor = majorToMinor(currency, value.toFixed(MINOR_DIGITS[currency]));
-  return minor > 0n ? minor : null;
+  // Past the integers a number holds exactly, the field no longer shows what was typed (and
+  // `toFixed` writes an exponent from 1e21): such an amount is not taken (security review N3).
+  if (value > Number.MAX_SAFE_INTEGER) return null;
+  try {
+    const minor = majorToMinor(currency, value.toFixed(MINOR_DIGITS[currency]));
+    return minor > 0n ? minor : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Minor units as the number a field shows (display only: never computed with). */

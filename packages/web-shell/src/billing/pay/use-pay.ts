@@ -15,13 +15,12 @@ import {
   toMinor,
 } from '@shifa/money';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { type BillingContext, billingKey, type RatesNow } from '../data.ts';
 import { type BillingFailure, figure } from '../errors.ts';
 import { rateTable } from '../format.ts';
 import {
-  type Command,
   type Invoice,
   invoiceKey,
   invoiceWrites,
@@ -32,6 +31,7 @@ import {
   type PaymentTender,
 } from '../invoice-data.ts';
 import { cashUnits, creditIn, livePayment, wireMinor } from './amounts.ts';
+import { dropPayment, keepPayment, pendingKey, pendingPayment } from './pending.ts';
 
 export type ChangeChoice = Currency | 'mix';
 export type OverrideReason = 'market_moved' | 'agreed' | 'other';
@@ -90,10 +90,13 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   const [useCredit, setUseCredit] = useState(false);
   const [overrides, setOverrides] = useState<Partial<Record<Currency, Override>>>({});
   const [preview, setPreview] = useState<PaymentPreview | null>(null);
-  const [problem, setProblem] = useState<PayProblem | null>(null);
+  const keptKey = pendingKey(tenantId, mode, [...together.map((o) => o.id), inv.id]);
+  // A dialog reopened over a payment whose answer was lost says so at once.
+  const [problem, setProblem] = useState<PayProblem | null>(() =>
+    pendingPayment(keptKey) === undefined ? null : { kind: 'offline' },
+  );
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<PaymentResult | null>(null);
-  const command = useRef<Command | null>(null);
 
   const table: RateTable = useMemo(() => {
     const t = rateTable(now);
@@ -216,13 +219,18 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   const ratesSeen = now.rates.flatMap((r) => (r.current === null ? [] : [r.current.id]));
 
   const pay = async () => {
-    command.current ??= newCommand();
+    // A payment whose answer was lost goes again as it was sent, whatever the fields say now,
+    // with the same command: the server finds it or records it once (security review B1, N1).
+    const request: PaymentRequest = pendingPayment(keptKey) ?? {
+      ...newCommand(),
+      ...body,
+      ratesSeen,
+    };
     setBusy(true);
-    const request: PaymentRequest = { ...command.current, ...body, ratesSeen };
     const outcome = await writes.pay(request);
     setBusy(false);
     if (outcome.ok) {
-      command.current = null;
+      dropPayment(keptKey);
       setProblem(null);
       for (const fresh of outcome.data.invoices) {
         queryClient.setQueryData(invoiceKey(tenantId, fresh.id), fresh);
@@ -231,8 +239,12 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
       setSaved(outcome.data);
       return;
     }
-    // Only a lost answer keeps the command: the retry is the same payment.
-    if (outcome.failure.kind !== 'offline') command.current = null;
+    // Only a lost answer keeps the request: the retry is the same payment. The payment may have
+    // been recorded, so the invoice is read again for when the dialog is reopened.
+    if (outcome.failure.kind === 'offline') {
+      keepPayment(keptKey, request);
+      void queryClient.invalidateQueries({ queryKey: invoiceKey(tenantId, inv.id) });
+    } else dropPayment(keptKey);
     const next = payProblemOf(outcome.failure);
     if (next.kind === 'ratesChanged') {
       await queryClient.invalidateQueries({ queryKey: [...billingKey(tenantId), 'rates'] });

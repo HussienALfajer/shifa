@@ -65,11 +65,45 @@ describe('the dialog', () => {
     await flush(50);
     await click(buttonNamed(open(), 'قبض'));
     await flush(50);
-    expect(open().textContent).toContain('لم يُسجَّل شيء');
+    expect(open().textContent).toContain('لم يصل رد الخادم');
     await click(buttonNamed(open(), 'إعادة المحاولة'));
     await flush(50);
     const [one, two] = sent(api);
     expect(two?.commandId).toBe(one?.commandId);
+  });
+
+  it('after a lost answer, a closed and reopened dialog sends the same payment again (security B1)', async () => {
+    const api = invoiceApi('receptionist', { inv: invoice({ state: 'partly_paid' }) });
+    let first = true;
+    const answer = api.answers['/api/billing/payments'];
+    api.answers['/api/billing/payments'] = (body, url) => {
+      if (first) {
+        first = false;
+        return json(504, 'Gateway Timeout');
+      }
+      if (!answer) throw new Error('no answer');
+      return answer(body, url);
+    };
+    await openFromDueList(api, '2026-000181');
+    await type(amountOf('SYP'), '1000');
+    await flush(50);
+    await click(buttonNamed(open(), 'قبض'));
+    await flush(50);
+    await click(buttonNamed(open(), 'إلغاء'));
+    await flush(50);
+    expect(dialog()).toBeNull();
+    await click(buttonNamed(drawer(), 'دفع الباقي'));
+    await flush(100);
+    // Reopened: it says the answer was lost, and whatever is typed now, the retry is the first one.
+    expect(open().textContent).toContain('لم يصل رد الخادم');
+    await type(amountOf('SYP'), '500');
+    await flush(50);
+    await click(buttonNamed(open(), 'إعادة المحاولة'));
+    await flush(50);
+    const [one, two] = sent(api) as (Sent & { tenders: unknown[] })[];
+    expect(two?.commandId).toBe(one?.commandId);
+    expect(two?.tenders).toEqual(one?.tenders);
+    expect(document.querySelector('[data-testid="pay-saved"]')).not.toBeNull();
   });
 
   it('sends credit above what is due in whole base units below the balance (review B1)', async () => {

@@ -86,6 +86,8 @@ function Loaded({
   }
   return (
     <InvoiceBody
+      // Another invoice («الفاتورة البديلة») starts with its own commands (security review N2).
+      key={inv.id}
       tenantId={tenantId}
       session={session}
       inv={inv}

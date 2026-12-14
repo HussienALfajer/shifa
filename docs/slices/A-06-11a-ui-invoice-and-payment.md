@@ -1,6 +1,6 @@
 # A-06-11a UI code 2a: the invoice drawer and the payment dialog
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-11a-ui-invoice-and-payment` (a cloud session builds on its own `claude/…` branch)
+Status: In review · Tier: T0 · Branch: `feat/A-06-11a-ui-invoice-and-payment` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 7, 8, 10–18 (deposit on a draft, credit), 21, 35–42 on screen; improvements 5–10; the payment dialog uses `@shifa/money` with the server authoritative · Requirements: BIL-13 to BIL-23
 
 After A-06-02 to A-06-08 (the routes), A-06-09 (TenderRow, icons) and A-06-10 (the billing data layer, errors, frame and `billing` i18n namespace in `packages/web-shell/src/billing/`), all merged. A-06-11b starts after it (its dialogs open from this drawer's footer).
@@ -72,7 +72,7 @@ Re-planned 2026-12-14 (OD-215 to OD-218) against the built API: one slice by the
 Estimated hand-written lines: ~4,900 (budget ~4,000; above it by the owner's choice, OD-215). Re-estimated 2026-12-14 against the built API: shared ground and entry points ~700, the drawer ~1,300, the dialog ~1,200, API fixes ~250, page tests and journeys ~1,450 (planned ~3,300 at A-06-01; A-06-10 planned ~6,200 for five pages).
 
 ## Stopped at
-Checkpoints 1–3 built (2026-12-14): the API fixes (OD-217, OD-218), the shared ground, the drawer and its entry points (appointment detail, chart, «بانتظار الدفع اليوم»), the payment dialog, and their page tests. Next: checkpoint 4 (journeys, screenshots, reviews).
+All four checkpoints built (2026-12-14): the API fixes (OD-217, OD-218), the shared ground, the drawer and its entry points (appointment detail, chart, «بانتظار الدفع اليوم»), the payment dialog, their page tests, four journeys (`e2e/tests/clinic-web-a06-pay.spec.ts`, the fourteenth seeded clinic) and the reviews' fixes. Next: the PR.
 
 ## Contract check (checkpoint 1)
 - `OpenInvoiceRef` had no branch: `branchId` and `branchName` added (OD-218), with its contract fixture and test.
@@ -82,7 +82,9 @@ Checkpoints 1–3 built (2026-12-14): the API fixes (OD-217, OD-218), the shared
 - Opening from an appointment whose invoice is already issued makes a new draft (`AppointmentDetail` has no invoice): reported as a finding.
 
 ## Locked test changes
-- None so far. The page tests were written with the code, not red first (reported).
+- None. The page tests were written with the code, not red first (reported). The review's tests (`test/a06-pay-review.test.tsx`) were added after the review; the one for the due-list drawer was checked red against the code before its fix.
+- `test/a06-pay.test.tsx` (OD-148, wrong behaviour): the lost-answer title read «لم يُسجَّل شيء»; since a 5xx after a commit is also a lost answer (review B3), the payment may have been recorded, so the title is now «لم يصل رد الخادم، لا تُعطِ الباقي بعد» (security review B1). Only the expected text changed.
+- Journey (4) was planned as "a rate changed while the dialog is open is asked once". On the real backend the rates signal refetches the rates while the dialog is open, so the dialog sends the new rate and the server has nothing to ask; the journey now checks the new rate reaching the dialog, and the 409 `rates_changed` question (the signal missed) stays a page test.
 
 ## Evidence
 - `verify` (full): <summary line>

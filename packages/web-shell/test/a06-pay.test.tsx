@@ -111,7 +111,7 @@ describe('paying an issued invoice', () => {
     await payExample();
     await click(buttonNamed(open(), 'قبض'));
     await flush(50);
-    expect(open().textContent).toContain('لم يُسجَّل شيء، لا تُعطِ الباقي بعد');
+    expect(open().textContent).toContain('لم يصل رد الخادم، لا تُعطِ الباقي بعد');
     await click(buttonNamed(open(), 'إعادة المحاولة'));
     await flush(50);
     const [one, two] = sent(api);
