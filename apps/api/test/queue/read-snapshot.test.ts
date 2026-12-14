@@ -5,10 +5,10 @@
 // this pins that the reads ask for it.
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/tenant-db.ts';
-import type { Clock } from '../../src/platform/clock.ts';
 import type { Who } from '../../src/modules/queue/access.ts';
 import type { QueueMovesService } from '../../src/modules/queue/moves.service.ts';
 import { QueueReadsService } from '../../src/modules/queue/reads.service.ts';
+import type { Clock } from '../../src/platform/clock.ts';
 
 const BRANCH = '0b4c1c62-4c39-4d39-9a43-6f1b8d1a0a01';
 const QUEUE = '7e2f5d10-93a4-4b8e-8f6c-2c4f1d9b0b02';
