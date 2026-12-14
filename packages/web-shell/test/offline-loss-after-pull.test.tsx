@@ -5,6 +5,7 @@
 // sync's last step turned that `offline` into `synced` because the pull before the cut succeeded.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as Store from '../src/offline/store.ts';
 import { deleteStore } from '../src/offline/store.ts';
 import { closeBoard, openBoard } from './a05-board-bench.tsx';
 import { atFixtureTime, banner, offlineApi, until } from './a05o-bench.tsx';
@@ -12,13 +13,16 @@ import { KEY } from './a05o-support.ts';
 import { flush } from './render.tsx';
 
 /** When armed, the next read of the stored day first loses the link (the e2e journey's `cut()`). */
-const loss = vi.hoisted(() => ({ armed: false, cut: () => undefined as void }));
+const loss = vi.hoisted(() => ({
+  armed: false,
+  cut: (): undefined => undefined,
+}));
 
 vi.mock('../src/offline/store.ts', async (actual) => {
-  const real = await actual<typeof import('../src/offline/store.ts')>();
+  const real = await actual<typeof Store>();
   return {
     ...real,
-    readStored: (...args: Parameters<typeof real.readStored>) => {
+    readStored: (...args: Parameters<typeof Store.readStored>) => {
       if (loss.armed) {
         loss.armed = false;
         loss.cut();
@@ -47,6 +51,7 @@ describe('a link lost while the store is read after a pull', () => {
     loss.cut = () => {
       bench.net.cut = true;
       window.dispatchEvent(new Event('offline'));
+      return undefined;
     };
     // The pull's answer arms the loss: it lands after `pull()` returned, inside `refresh()`.
     bench.api.answers['/api/offline/snapshot'] = (...args) => {

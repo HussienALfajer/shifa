@@ -133,7 +133,7 @@ export async function drawerNames(
   if (wanted.size === 0) return found;
   try {
     const context = await queryClient
-      .fetchQuery(contextQuery(shell.api, tenantId, branchId, true))
+      .query(contextQuery(shell.api, tenantId, branchId, true))
       .catch(() => null);
     const date = todayIn(context?.timeZone ?? DEFAULT_TIME_ZONE);
     const { data } = await shell.api.GET('/billing/sessions', {
