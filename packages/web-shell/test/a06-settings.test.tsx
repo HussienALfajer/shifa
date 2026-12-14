@@ -195,8 +195,7 @@ describe('saving', () => {
             error: {
               code: 'stale',
               message: 'Error',
-              updatedAt: '2026-12-02T07:20:00.000Z',
-              updatedByName: OWNER,
+              stale: { updatedAt: '2026-12-02T07:20:00.000Z', updatedByName: OWNER },
             },
           });
     const root = await openPage(api, SETTINGS);

@@ -20,7 +20,7 @@ import {
 } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { useShell } from '../../providers.tsx';
-import { type BillingRefusal, figure, sendBilling } from '../errors.ts';
+import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
 import { formatPrice, timeIn } from '../format.ts';
 import { fullDay } from '../settings/side-cards.tsx';
 import type { ServiceDetail, ServiceSaved } from '../setup-data.ts';
@@ -99,8 +99,7 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
       return;
     }
     if (f.code === 'stale') {
-      const at = figure(f, 'updatedAt');
-      const by = figure(f, 'updatedByName');
+      const { at, by } = staleOf(f);
       const time = at === null ? '' : timeIn(at, DEFAULT_TIME_ZONE);
       setNotice(
         <Callout

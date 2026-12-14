@@ -26,7 +26,7 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
 import { todayIn } from '../../scheduling/format.ts';
 import { billingKey } from '../data.ts';
-import { type BillingRefusal, figure, sendBilling } from '../errors.ts';
+import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import {
@@ -161,8 +161,7 @@ function SettingsForm({ place, read, reload }: FormProps) {
 
   async function refused(f: BillingRefusal): Promise<void> {
     if (f.code === 'stale') {
-      const at = figure(f, 'updatedAt');
-      const by = figure(f, 'updatedByName');
+      const { at, by } = staleOf(f);
       const time = at === null ? '' : timeIn(at, DEFAULT_TIME_ZONE);
       setNotice(
         <Callout

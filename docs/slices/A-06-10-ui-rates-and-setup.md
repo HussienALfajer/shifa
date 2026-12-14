@@ -1,6 +1,6 @@
 # A-06-10 UI code 1: rates and the owner's billing setup
 
-Status: Planned · Tier: T1 · Branch: `feat/A-06-10-ui-rates-and-setup` (a cloud session builds on its own `claude/…` branch)
+Status: In review · Tier: T1 · Branch: `feat/A-06-10-ui-rates-and-setup` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–8, 10, 29, 32, 34, 50–53 on screen; improvements 1, 2, 3 (toast), 19, 20 · Requirements: BIL-02 to BIL-09, BIL-12, BIL-31, BIL-32, SCH-05
 
 After A-06-02, A-06-03, A-06-04a, A-06-04b, A-06-05, A-06-07 (the routes these screens read) and A-06-09 (RateCard, icons), all merged. May run beside A-06-08's review; A-06-11a starts after it (it reuses the billing data layer and i18n namespace built here).
@@ -81,13 +81,19 @@ Checked 2026-12-14 against the built routes, their contract tests and `fixtures/
 - «إعدادات الفوترة»: the save button reads «حفظ» at every count; the unsaved-changes notice names the changed parts (the drawing counts them in the button, «حفظ التغييرين»). A cash unit refused (`cash_unit`) is shown under that currency's field.
 - «الأسعار والخدمات»: deactivating a service with types sends `active: false` alone (the API unlinks its types, OD-211); the types field is off with «تُفكّ أنواعها عند الحفظ». The list keeps the previous results while a new search answers (250 ms after typing stops).
 - The type form's service line shows a deactivated service's name with «خدمة غير فعّالة»; it reads `GET /billing/services/:id` only with `billing.setup.manage`.
+- «عمولة الأطباء»: the date rule («تبدأ من يوم انضمامه أو بعده» / «من أول الشهر الحالي أو بعده») is a caption under «يسري من», since the DatePicker's hint gives way to the chosen date's confirmation. The doctors' list is a plain table (no sort or selection), each name a button that opens its rule; the worked example is a list of rows that wrap at narrow widths.
+- Card titles are level-2 headings under the page's h1 (axe `heading-order` in the journeys); the drawings draw them at the same size.
+- The price list's cells do not wrap (the table scrolls sideways beside the open form at 1440 px); the drawing's table is wider without the form.
+- A support session has no branch and no membership: the billing frame reads the clinic's active branches (`GET /branches`) and the clinic's name from the grant (review B2); the branch a clinic-wide session picks is kept per clinic and person (or grant).
+- The thirteenth seeded clinic is the journeys' (`e2e/scripts/seed.ts`); its doctor accepts the invitation in `beforeAll`, since commission lists active doctors only.
 
 ## Locked test changes
 - `packages/ui/src/rate-card/rate-card-tiles.test.tsx`: `el.dataset.state` read through a `stateOf()` helper (`getAttribute('data-state')`): a type-check fix only (TS4111), no assertion changed (OD-148).
 - `packages/web-shell/test/a06-rates.test.tsx` «asks about the old pound»: the fake answer now has the API's shape (`details[0]` with `code: custom`, `reason: old_pound`; `previous` at the envelope's top level, as `rates.service.ts` and its contract test send it); it had put the reason in `code` and `previous` inside the issue. No assertion changed (OD-148).
+- `packages/web-shell/test/a06-settings.test.tsx` and `a06-services.test.tsx` «stale»: the fake 409 now nests who saved in `error.stale` (`{ updatedAt, updatedByName }`), as `ApiError.stale` sends it (`apps/api/src/platform/errors.ts`); it had put them at the envelope's top level, so the pages read the wrong place (review B1). No assertion changed (OD-148).
 
 ## Stopped at
-Checkpoint 1 done (contract check, `inactive_with_types`, RateCard OD-210, shared ground, locked tests); checkpoint 2 built and green («الحسابات», the board's strip, «أسعار الصرف»); checkpoint 3 built and green («إعدادات الفوترة», «الأسعار والخدمات», the type form's service; tests `a06-settings`, `a06-services`, `a06-type-service` written first and locked). Next: checkpoint 4 («عمولة الأطباء», the journeys, screenshots, the reviewer), its page tests first.
+Checkpoints 1–4 done: «عمولة الأطباء» (test `a06-commission` first and locked), the five journeys, screenshots compared, the reviewer's blocking findings fixed. Next: the PR's CI and merge.
 
 ## Evidence
 - `verify` (full): <summary line>

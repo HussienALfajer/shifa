@@ -1,7 +1,7 @@
 // What a billing write answered (slice A-06-10; screen contract A-06): the error envelope read
 // into its code, the first issue's path and reason, and the figures some codes carry at the top
 // level (`previous` with `old_pound`, `changePct` and `confirmPct` with `large_change`,
-// `sessionIds` with `currency_in_open_session`, who saved with `stale`). A request that never
+// `sessionIds` with `currency_in_open_session`; who saved sits in `stale`, read by `staleOf`). A request that never
 // answered, or offline before sending, is `offline`; nothing retries by itself.
 import { errorFacts } from '../client.ts';
 
@@ -45,6 +45,16 @@ export const figure = (f: BillingRefusal, name: string): string | null => {
   const value = f.figures[name];
   return typeof value === 'string' ? value : null;
 };
+
+/** Who saved meanwhile, from `stale`'s nested `{ updatedAt, updatedByName }`. */
+export function staleOf(f: BillingRefusal): { at: string | null; by: string | null } {
+  const stale = f.figures['stale'];
+  const facts =
+    typeof stale === 'object' && stale !== null ? (stale as Record<string, unknown>) : {};
+  const at = facts['updatedAt'];
+  const by = facts['updatedByName'];
+  return { at: typeof at === 'string' ? at : null, by: typeof by === 'string' ? by : null };
+}
 
 interface Answer<T> {
   data?: T;

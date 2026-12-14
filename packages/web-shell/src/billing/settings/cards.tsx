@@ -6,7 +6,7 @@ import { CURRENCIES, type Currency } from '@shifa/money';
 import { Card, CardBody, CardHeader, EditableList, NumberInput, Switch } from '@shifa/ui';
 import type { BillingSettings } from '../setup-data.ts';
 import { CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
-import type { CategoryDraft, SettingsDraft } from './draft.ts';
+import { type CategoryDraft, type SettingsDraft, unitChanged, unitOf } from './draft.ts';
 
 const UNIT_LABEL = {
   SYP: 'unitLabelSYP',
@@ -96,14 +96,14 @@ export function UnitsCard({
       <CardHeader headingLevel={2} title={text('unitsTitle')} description={text('unitsSub')} />
       <CardBody className="grid gap-4 sm:grid-cols-3">
         {read.cashUnits.map((u) => {
-          const value = draft.units[u.currency] ?? u.unit;
-          const changed = value !== u.unit;
+          const typed = draft.units[u.currency] ?? u.unit;
+          const changed = unitChanged(unitOf(draft, u.currency, u.unit), u.unit);
           return (
             <NumberInput
               key={u.currency}
               label={text(UNIT_LABEL[u.currency])}
               unit={text(CURRENCY_SYMBOL[u.currency])}
-              value={Number(value)}
+              value={typed === '' ? null : Number(typed)}
               min={0}
               step={0.01}
               steppers={false}

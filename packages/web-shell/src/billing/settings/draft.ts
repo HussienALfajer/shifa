@@ -70,6 +70,15 @@ const samePct = (a: string, b: string) => {
   }
 };
 
+/** The cash unit typed for a currency, or the saved one while its field is empty. */
+export const unitOf = (draft: SettingsDraft, currency: Currency, saved: string): string => {
+  const typed = draft.units[currency];
+  return typed === undefined || typed === '' ? saved : typed;
+};
+
+/** Whether a typed unit differs from the saved one (compared as decimals). */
+export const unitChanged = (typed: string, saved: string): boolean => !samePct(typed, saved);
+
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
@@ -88,8 +97,8 @@ export function changesOf(
     parts.push('currencies');
   }
   const units = read.cashUnits
-    .filter((u) => draft.units[u.currency] !== undefined && draft.units[u.currency] !== u.unit)
-    .map((u) => ({ currency: u.currency, unit: draft.units[u.currency] ?? u.unit }));
+    .filter((u) => unitChanged(unitOf(draft, u.currency, u.unit), u.unit))
+    .map((u) => ({ currency: u.currency, unit: unitOf(draft, u.currency, u.unit) }));
   if (units.length > 0) {
     body.cashUnits = units;
     parts.push('units');

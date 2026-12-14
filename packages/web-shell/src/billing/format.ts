@@ -72,14 +72,20 @@ export function crossText(now: RatesNow, from: Currency, to: Currency): string |
   return group(crossRate(table, from, to, 'receive').toDecimalPlaces(2).toFixed(2));
 }
 
-/** A typed amount (Western or Arabic-Indic digits, `.` or `٫`) as a decimal string, or null. */
+/**
+ * A typed amount (Western or Arabic-Indic digits, `.` or `٫` as the decimal mark) as a decimal
+ * string, or null. `,` and `٬` group thousands, as the screens show amounts («15,000.00»): they
+ * are dropped between digit groups of three and refused anywhere else, never read as a decimal mark.
+ */
 export function parseAmount(text: string): string | null {
   const western = text
     .trim()
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٫,]/g, '.');
-  return /^\d+(\.\d+)?$/.test(western) ? western : null;
+    .replace(/٫/g, '.')
+    .replace(/٬/g, ',');
+  if (!/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/.test(western)) return null;
+  return western.replace(/,/g, '');
 }
 
 /**

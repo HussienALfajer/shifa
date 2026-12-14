@@ -4,13 +4,16 @@
 // `billing.setup.manage`); without `billing.view` the member goes home. The branch is the
 // session's; a clinic-wide session (the owner on «كل الفروع») picks one here.
 import { Select, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
+import { useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
+import { isSupport } from '../guard.ts';
+import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
-import { type BillingAccess, billingAccess } from './data.ts';
+import { type BillingAccess, billingAccess, billingKey, QUIET } from './data.ts';
 import { useBillingText } from './text.ts';
 
 export type BillingTab = 'home' | 'rates' | 'settings' | 'services' | 'commission';
@@ -33,7 +36,31 @@ export interface BillingPlace {
   clinicName: string;
 }
 
-/** The branch a clinic-wide session chose, per clinic, while the app runs. */
+/**
+ * A support session has no branch and is no member (GET /me/clinics omits the clinic): its
+ * branches are the clinic's active ones (GET /branches, a read the session may make).
+ */
+function useSupportBranches(
+  session: SessionView | undefined,
+  noClinic: boolean,
+): readonly { id: string; name: string }[] | undefined {
+  const { shell } = useShell();
+  const enabled = noClinic && isSupport(session) && session?.branchId === null;
+  const query = useQuery({
+    queryKey: [...billingKey(session?.tenantId ?? ''), 'support-branches'],
+    queryFn: async () => {
+      const { data } = await shell.api.GET('/branches');
+      if (!data) throw new Error('GET /branches failed');
+      return data.active.map((b) => ({ id: b.id, name: b.name }));
+    },
+    enabled,
+    staleTime: Number.POSITIVE_INFINITY,
+    ...QUIET,
+  });
+  return enabled ? query.data : undefined;
+}
+
+/** The branch a clinic-wide session chose, per clinic and person, while the app runs. */
 const chosen = new Map<string, string>();
 
 interface Props {
@@ -51,11 +78,15 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
   const session = useSignedIn();
   const clinic = useActiveClinic(session);
   const tenantId = session?.tenantId ?? null;
-  const [picked, setPicked] = useState(() => (tenantId ? chosen.get(tenantId) : undefined));
+  // Per clinic and person; a support grant is its own choice.
+  const choiceKey =
+    tenantId === null ? null : `${tenantId}:${session?.support?.grantId ?? session?.userId ?? ''}`;
+  const [picked, setPicked] = useState(() => (choiceKey ? chosen.get(choiceKey) : undefined));
+  const supported = useSupportBranches(session, clinic === undefined);
   if (!session || tenantId === null) return null;
   const access = billingAccess(session);
   if (!access.view) return <Navigate to="/" replace />;
-  const branches = clinic?.branches ?? [];
+  const branches = clinic?.branches ?? supported ?? [];
   const branchId =
     session.branchId ??
     (branches.some((b) => b.id === picked) ? picked : undefined) ??
@@ -68,7 +99,7 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
     branchId,
     branchName: branches.find((b) => b.id === branchId)?.name ?? '',
     branches,
-    clinicName: clinic?.name ?? '',
+    clinicName: clinic?.name ?? session.support?.clinicName ?? '',
   };
   const pick = pickBranch && session.branchId === null && branches.length > 1;
   const tabs: { value: BillingTab; label: string }[] = [
@@ -100,7 +131,7 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
             items={branches.map((b) => ({ value: b.id, label: b.name }))}
             onValueChange={(value) => {
               if (value === null) return;
-              chosen.set(tenantId, value);
+              if (choiceKey !== null) chosen.set(choiceKey, value);
               setPicked(value);
             }}
           />

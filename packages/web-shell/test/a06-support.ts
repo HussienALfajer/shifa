@@ -348,8 +348,12 @@ export const QUEUE = '/queue';
 
 /** The routes' default answers for a member; tests override `api.answers` per case. */
 export function billingApi(role: Role = 'accountant', branchId: string | null = SHAHBA): FakeApi {
-  const api = fakeApi(sessionAs(role, branchId));
-  api.answers['/api/me/clinics'] = () => json(200, MY_CLINICS);
+  // A support session, as the API gives it: no branch, and no membership in GET /me/clinics.
+  const support = role === 'support';
+  const api = fakeApi(sessionAs(role, support ? null : branchId));
+  api.answers['/api/me/clinics'] = () => json(200, support ? { clinics: [] } : MY_CLINICS);
+  api.answers['/api/branches'] = () =>
+    json(200, { active: MY_CLINICS.clinics[0]?.branches ?? [], archived: [] });
   api.answers['/api/billing/context'] = (_b, url) =>
     json(200, context(url.searchParams.get('branchId') ?? SHAHBA));
   api.answers['/api/billing/rates/now'] = (_b, url) =>

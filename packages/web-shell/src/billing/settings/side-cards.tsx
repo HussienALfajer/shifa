@@ -22,7 +22,7 @@ import { useState } from 'react';
 import { dayIn } from '../format.ts';
 import type { BillingSettings } from '../setup-data.ts';
 import { CURRENCY_DEFINITE, CURRENCY_SHORT, useBillingText } from '../text.ts';
-import { pctText, type SettingsDraft, type SettingsPart } from './draft.ts';
+import { pctText, type SettingsDraft, type SettingsPart, unitOf } from './draft.ts';
 
 /** `01/09/2026`: an instant's day in the clinic's zone. */
 export function fullDay(iso: string): string {
@@ -156,7 +156,7 @@ export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps
   const close = draft.closeThresholdUnits ?? read.closeThresholdUnits;
   const each = new Intl.ListFormat('ar', { style: 'narrow', type: 'unit' }).format(
     enabled.map((c) => {
-      const unit = draft.units[c] ?? read.cashUnits.find((u) => u.currency === c)?.unit ?? '1';
+      const unit = unitOf(draft, c, read.cashUnits.find((u) => u.currency === c)?.unit ?? '1');
       return `${text(CURRENCY_SHORT[c])} ${dec(unit).times(close).toString()}`;
     }),
   );
