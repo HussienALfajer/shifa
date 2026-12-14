@@ -37,6 +37,9 @@ export interface ClinicPages {
   queueScreenAdd?: ComponentType;
   /** «العمل دون اتصال»: what works offline, the pending changes, the storage (A-05-13). */
   queueOffline?: ComponentType;
+  /** «الحسابات» and «أسعار الصرف» (A-06-10, `billing.view`; the rates for their key). */
+  billingHome?: ComponentType;
+  billingRates?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -63,6 +66,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/screens', 'queueScreens'],
   ['/settings/screens/add', 'queueScreenAdd'],
   ['/queue/offline', 'queueOffline'],
+  ['/billing', 'billingHome'],
+  ['/billing/rates', 'billingRates'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

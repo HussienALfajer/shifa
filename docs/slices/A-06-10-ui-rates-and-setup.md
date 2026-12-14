@@ -62,10 +62,29 @@ Re-planned 2026-12-14 (OD-209 to OD-211) against the built API: one slice by the
 Estimated hand-written lines: ~6,200 (budget ~4,000; above it by the owner's choice, OD-209). Re-estimated 2026-12-14 against the built API: shared ground ~700, home and strip ~600, «أسعار الصرف» ~800, «إعدادات الفوترة» ~800, «الأسعار والخدمات» ~850, «عمولة الأطباء» ~450, page tests and journeys ~1,750, RateCard and the API fix ~250 (A-04-08, the nearest settings slice, built ~4,900 for four pages).
 
 ## Contract check
-<filled at checkpoint 1>
+Checked 2026-12-14 against the built routes, their contract tests and `fixtures/responses.json`; every row of `A06Rates`, `A06RateAdmin`, `A06Settings`, `A06PriceList` and `A06Commission` matches, with these notes:
+- **Fixed in the API:** `POST` and `PUT /billing/services` refuse `active: false` with appointment types: 400 `validation_failed`, `body.appointmentTypeIds`, `reason: inactive_with_types` (OD-211; `apps/api/test/billing/services-inactive.test.ts`, contract fixture, Dart enum).
+- `RatesNow.rates[]` carries `state`, `current`, `clinicRate`, `lastRateBeforeToday`; `next[]` holds the rates later today (A-06-03).
+- `old_pound` names the previous rate at the envelope's top level (`error.previous`), not in the issue; `large_change` carries `changePct` and `confirmPct` at the top level too.
+- `ServiceChange` also has `branchId` (an extra field; the screen may ignore it).
+- `PUT /billing/settings` can also answer 409 `setting_locked` (the settings cascade's `writeClinicValue`), not listed in its row: the screen maps it like the A-02 settings.
+- «صندوقي»'s last receipt time is the newest `sale` movement of `GET /billing/sessions/mine` (no separate field).
+- `UnpaidInvoiceItem.patient.fileNumber` is an integer.
+- `currency_in_open_session` gives `sessionIds` only; the cashiers' names come from `GET /billing/sessions?branchId&date` (`billing.cash.approve`, which the owner holds).
+
+## Plan deviations
+- English words are not added: `@shifa/i18n` holds `ar` only in Release 1 (OD-16); the `billing` namespace is Arabic.
+- The history and «بانتظار الدفع اليوم» are plain tables, not DataTable: short lists with no sort, selection or column menu; the drawing's look is kept with tokens.
+- The page tests for «إعدادات الفوترة», «الأسعار والخدمات» and «عمولة الأطباء» are written test-first at their own checkpoints (3, 4), each red before its page.
+- The session's branch is `claude/confident-mayer-w57qj3` (cloud session), not `feat/A-06-10-…`.
+- RateCard sheet `A06SheetRateCard` (mixed day, mixed none, clinic rate, dark) approved by the owner on 2026-12-14.
+
+## Locked test changes
+- `packages/ui/src/rate-card/rate-card-tiles.test.tsx`: `el.dataset.state` read through a `stateOf()` helper (`getAttribute('data-state')`): a type-check fix only (TS4111), no assertion changed (OD-148).
+- `packages/web-shell/test/a06-rates.test.tsx` «asks about the old pound»: the fake answer now has the API's shape (`details[0]` with `code: custom`, `reason: old_pound`; `previous` at the envelope's top level, as `rates.service.ts` and its contract test send it); it had put the reason in `code` and `previous` inside the issue. No assertion changed (OD-148).
 
 ## Stopped at
-Re-planned 2026-12-14 (OD-209 to OD-211); waits for the owner's approval and A-06-08's merge.
+Checkpoint 1 done (contract check, `inactive_with_types`, RateCard OD-210, shared ground, locked tests); checkpoint 2 built and green («الحسابات», the board's strip, «أسعار الصرف»). Next: checkpoint 3 («إعدادات الفوترة», «الأسعار والخدمات», the type form's service), its page tests first.
 
 ## Evidence
 - `verify` (full): <summary line>

@@ -1152,5 +1152,6 @@
   "navNeedsMoving": "تحتاج نقلاً",
   "navAppointments": "المواعيد",
   "navQueue": "الدور اليوم",
-  "navMyQueue": "دوري"
+  "navMyQueue": "دوري",
+  "navBilling": "الحسابات"
 }

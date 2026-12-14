@@ -2,6 +2,7 @@
 // The messages themselves are the JSON files under src/locales (exported as ./locales/*).
 export type {
   AppointmentsKey,
+  BillingKey,
   CommonKey,
   ErrorsKey,
   MessageKeys,

@@ -6,6 +6,8 @@ import ICU from 'i18next-icu';
 import type { CommonKey, Namespace } from '../generated/keys.ts';
 // A-04-07: the appointment screens' words.
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
+// A-06-10: the billing screens' words.
+import billing from './locales/ar/billing.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
@@ -29,6 +31,7 @@ export const FORMAT_LOCALE = 'ar-SY-u-nu-latn';
 const RESOURCES = {
   ar: {
     appointments,
+    billing,
     common,
     errors,
     myQueue,
@@ -83,6 +86,7 @@ export function createI18n(): i18n {
     supportedLngs: ['ar'],
     ns: [
       'appointments',
+      'billing',
       'common',
       'errors',
       'myQueue',

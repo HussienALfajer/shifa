@@ -12,6 +12,7 @@ import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import type { BookPatient } from '../appointments/book/book-appointment.tsx';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
+import { RatesStrip } from '../billing/rates-strip.tsx';
 import { isSupport } from '../guard.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
 import type { DeviceState } from '../offline/device.ts';
@@ -251,6 +252,7 @@ function BoardBody({
   return (
     <div className="flex flex-col gap-4">
       <OfflineBanner />
+      <RatesStrip tenantId={tenantId} branchId={branchId} branchName={place.branchName} />
       <div className="flex flex-wrap items-center gap-3">
         <Summary day={day} />
         {manage && (

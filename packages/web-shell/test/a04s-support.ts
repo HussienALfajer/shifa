@@ -277,14 +277,30 @@ export const callsTo = (api: FakeApi, method: string, path: string): number =>
 
 /** Types digits into a Time Input labelled `label` inside `root`, the way a person does. */
 export async function typeTime(root: ParentNode, label: string, digits: string): Promise<void> {
+  // Named by `aria-label`, or by the field's label through `aria-labelledby`.
+  const named = (g: HTMLElement) =>
+    (g.getAttribute('aria-labelledby') ?? '')
+      .split(' ')
+      .some((id) => id !== '' && document.getElementById(id)?.textContent.trim() === label);
   const groups = [...root.querySelectorAll<HTMLElement>('[role="group"]')].filter(
-    (g) => g.getAttribute('aria-label') === label || g.textContent.trim().startsWith(label),
+    (g) =>
+      g.getAttribute('aria-label') === label || named(g) || g.textContent.trim().startsWith(label),
   );
   const hour = must(groups[0]?.querySelector<HTMLElement>('[role="spinbutton"]'), label);
   await act(async () => {
     hour.focus();
+    // A segment is an input (the UI SDK reads `beforeinput`): a key press, then the text it types.
     for (const key of digits) {
-      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      const target = document.activeElement;
+      target?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      target?.dispatchEvent(
+        new InputEvent('beforeinput', {
+          data: key,
+          inputType: 'insertText',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
       await Promise.resolve();
     }
   });

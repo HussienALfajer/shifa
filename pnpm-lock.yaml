@@ -863,6 +863,9 @@ importers:
       '@shifa/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@shifa/money':
+        specifier: workspace:*
+        version: link:../money
       '@shifa/ui':
         specifier: workspace:*
         version: link:../ui
