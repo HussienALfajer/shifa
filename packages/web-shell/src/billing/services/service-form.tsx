@@ -176,7 +176,7 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
     read === null ? text('addService') : priced ? text('saveNewPrice') : text('saveService');
   return (
     <Card>
-      <CardHeader title={read?.name ?? text('newService')} description={sub} />
+      <CardHeader headingLevel={2} title={read?.name ?? text('newService')} description={sub} />
       <CardBody>
         <form
           data-testid="service-form"

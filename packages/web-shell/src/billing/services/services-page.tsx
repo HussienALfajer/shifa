@@ -251,7 +251,11 @@ function ServicesBody({ place }: { place: BillingPlace }) {
       {tools}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="min-w-0 flex-1">
-          <CardHeader title={text('servicesCard')} description={text('servicesCardSub')} />
+          <CardHeader
+            headingLevel={2}
+            title={text('servicesCard')}
+            description={text('servicesCardSub')}
+          />
           <CardBody className="flex flex-col gap-3">{body}</CardBody>
         </Card>
         {form && <div className="lg:w-(--shifa-width-120)">{form}</div>}

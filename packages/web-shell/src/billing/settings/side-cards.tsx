@@ -62,7 +62,7 @@ export function BaseCard({ read, readOnly, onChange }: BaseProps) {
   }
   return (
     <Card>
-      <CardHeader title={text('baseTitle')} description={text('baseSub')} />
+      <CardHeader headingLevel={2} title={text('baseTitle')} description={text('baseSub')} />
       <CardBody className="flex flex-col gap-3">
         <Select
           label={text('baseTitle')}
@@ -129,7 +129,7 @@ export function DisplayCard({ draft, readOnly, change }: Omit<DraftProps, 'read'
   const text = useBillingText();
   return (
     <Card>
-      <CardHeader title={text('displayTitle')} />
+      <CardHeader headingLevel={2} title={text('displayTitle')} />
       <CardBody>
         <Switch
           checked={draft.sypDisplay}
@@ -181,7 +181,7 @@ export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps
   );
   return (
     <Card>
-      <CardHeader title={text('limitsTitle')} description={text('limitsSub')} />
+      <CardHeader headingLevel={2} title={text('limitsTitle')} description={text('limitsSub')} />
       <CardBody className="flex flex-col gap-4">
         <NumberInput
           label={text('limitStale')}

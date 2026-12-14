@@ -114,7 +114,11 @@ function CommissionBody({ place }: { place: BillingPlace }) {
       {chosen?.current === null && <NoRuleNotice doctor={chosen} />}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="min-w-0 flex-1">
-          <CardHeader title={text('doctorsTitle')} description={text('doctorsSub')} />
+          <CardHeader
+            headingLevel={2}
+            title={text('doctorsTitle')}
+            description={text('doctorsSub')}
+          />
           <CardBody>
             <DoctorTable doctors={doctors} onOpen={setPicked} />
           </CardBody>
@@ -235,7 +239,11 @@ function EarlierRules({ history }: { history: readonly CommissionRule[] }) {
   const lab = useLabWords();
   return (
     <Card>
-      <CardHeader title={text('rulesEarlier')} description={text('rulesEarlierSub')} />
+      <CardHeader
+        headingLevel={2}
+        title={text('rulesEarlier')}
+        description={text('rulesEarlierSub')}
+      />
       <CardBody>
         <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 text-data">
           {history.map((r) => (

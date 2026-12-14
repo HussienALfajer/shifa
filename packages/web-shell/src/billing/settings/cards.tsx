@@ -38,7 +38,11 @@ export function CurrenciesCard({
   };
   return (
     <Card>
-      <CardHeader title={text('currenciesTitle')} description={text('currenciesSub')} />
+      <CardHeader
+        headingLevel={2}
+        title={text('currenciesTitle')}
+        description={text('currenciesSub')}
+      />
       <CardBody className="flex flex-col gap-4">
         {read.branches.map((b) => {
           const on = draft.branches[b.branchId] ?? b.enabled;
@@ -49,7 +53,7 @@ export function CurrenciesCard({
               aria-label={branchName(b.branchId)}
               className="flex flex-col gap-2 border-b border-border-default pb-4 last:border-b-0"
             >
-              <h4 className="m-0 text-body font-semibold">{branchName(b.branchId)}</h4>
+              <h3 className="m-0 text-body font-semibold">{branchName(b.branchId)}</h3>
               <div className="flex flex-wrap gap-5">
                 {CURRENCIES.map((c) => {
                   const checked = on.includes(c);
@@ -89,7 +93,7 @@ export function UnitsCard({
   const text = useBillingText();
   return (
     <Card>
-      <CardHeader title={text('unitsTitle')} description={text('unitsSub')} />
+      <CardHeader headingLevel={2} title={text('unitsTitle')} description={text('unitsSub')} />
       <CardBody className="grid gap-4 sm:grid-cols-3">
         {read.cashUnits.map((u) => {
           const value = draft.units[u.currency] ?? u.unit;
@@ -135,7 +139,11 @@ export function CategoriesCard({
   };
   return (
     <Card>
-      <CardHeader title={text('categoriesTitle')} description={text('categoriesSub')} />
+      <CardHeader
+        headingLevel={2}
+        title={text('categoriesTitle')}
+        description={text('categoriesSub')}
+      />
       <CardBody>
         <EditableList
           label={text('categoriesTitle')}

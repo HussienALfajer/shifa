@@ -135,6 +135,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
     <section data-testid="commission-form" aria-label={doctor.name}>
       <Card>
         <CardHeader
+          headingLevel={2}
           title={text(current === null ? 'ruleFormNew' : 'ruleFormNext', { name: doctor.name })}
           description={
             current === null
