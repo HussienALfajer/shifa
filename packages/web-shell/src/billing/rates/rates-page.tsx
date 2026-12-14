@@ -17,6 +17,7 @@ import {
   billingKey,
   rateHistoryKey,
   useBillingContext,
+  useBranchContexts,
   useRateHistory,
   useRatesNow,
 } from '../data.ts';
@@ -29,6 +30,28 @@ import { RateHistoryCard } from './history.tsx';
 import { RateForm } from './rate-form.tsx';
 
 const CLINIC = 'clinic';
+
+interface ContextRead {
+  data?: { enabled: readonly Currency[] } | undefined;
+  isPending: boolean;
+  isError: boolean;
+}
+
+/**
+ * The currencies a scope can take a rate in (backlog A-06-03 N3, owner 2026-12-14): a branch's
+ * enabled ones; for the clinic, those enabled in at least one branch (the clinic's rate serves
+ * them). Never the base. null while the base or a scope's currencies are loading; a branch whose
+ * read failed offers every currency, and the server still refuses one off there (`currency_off`).
+ */
+export function rateChoices(
+  base: Currency | undefined,
+  reads: readonly ContextRead[],
+): Currency[] | null {
+  if (base === undefined || reads.some((r) => r.isPending && !r.isError)) return null;
+  const on = new Set<Currency>();
+  for (const r of reads) for (const c of r.data?.enabled ?? CURRENCIES) on.add(c);
+  return CURRENCIES.filter((c) => c !== base && on.has(c));
+}
 
 export function BillingRatesPage() {
   const text = useBillingText();
@@ -61,14 +84,26 @@ function RatesAdmin({ place }: { place: BillingPlace }) {
   const queryClient = useQueryClient();
   const { shell } = useShell();
   const context = useBillingContext(place.tenantId, place.branchId);
+  const contexts = useBranchContexts(
+    place.tenantId,
+    place.branches.map((b) => b.id),
+  );
   const now = useRatesNow(place.tenantId, place.branchId);
   const base = context.data?.base ?? 'USD';
-  const choices = CURRENCIES.filter((c) => c !== base);
-  const [picked, setPicked] = useState<Currency | null>(null);
-  const currency = picked !== null && picked !== base ? picked : (choices[0] ?? 'SYP');
   const [where, setWhere] = useState<string>(CLINIC);
   const branchId = where === CLINIC ? null : where;
-  const history = useRateHistory(place.tenantId, { currency, branchId });
+  const choices = rateChoices(
+    context.data?.base,
+    branchId === null ? contexts : contexts.filter((_, i) => place.branches[i]?.id === branchId),
+  );
+  const [picked, setPicked] = useState<Currency | null>(null);
+  const currency =
+    picked !== null && choices?.includes(picked) === true ? picked : (choices?.[0] ?? 'SYP');
+  const history = useRateHistory(
+    place.tenantId,
+    { currency, branchId },
+    choices !== null && choices.length > 0,
+  );
   const zone = context.data?.timeZone ?? 'Asia/Damascus';
   const today = now.data ? dayIn(now.data.serverTime, zone) : todayIn(zone);
   const rows: BillingRate[] = history.data?.pages.flatMap((p) => p.items) ?? [];
@@ -104,14 +139,16 @@ function RatesAdmin({ place }: { place: BillingPlace }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end gap-4">
-        <SegmentedControl
-          aria-label={text('currency')}
-          items={choices.map((c) => ({ value: c, label: text(CURRENCY_SHORT[c]) }))}
-          value={currency}
-          onValueChange={(v) => {
-            setPicked(v as Currency);
-          }}
-        />
+        {choices !== null && choices.length > 0 && (
+          <SegmentedControl
+            aria-label={text('currency')}
+            items={choices.map((c) => ({ value: c, label: text(CURRENCY_SHORT[c]) }))}
+            value={currency}
+            onValueChange={(v) => {
+              setPicked(v as Currency);
+            }}
+          />
+        )}
         <Select
           className="w-(--shifa-width-60)"
           label={text('scope')}
@@ -151,49 +188,58 @@ function RatesAdmin({ place }: { place: BillingPlace }) {
           {text('firstText')}
         </Callout>
       )}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <RateHistoryCard
-          view={{
-            rows,
-            pending: history.isPending,
-            failed: history.isError,
-            more: history.hasNextPage,
-            loadingMore: history.isFetchingNextPage,
-            onMore: () => void history.fetchNextPage(),
-            onRetry: () => void history.refetch(),
-          }}
-          currency={currency}
-          zone={zone}
-          today={today}
-          branchName={branchName}
+      {choices?.length === 0 ? (
+        <EmptyState
+          icon="info"
+          title={text('noRateCurrencyTitle')}
+          description={text('noRateCurrencyText', { branch: whereName })}
         />
-        <div className="flex flex-col gap-5 lg:w-(--shifa-width-100)">
-          {place.access.support ? (
-            <Callout tone="info" title={text('supportTitle')}>
-              {text('supportRatesText')}
-            </Callout>
-          ) : !online ? (
-            <Callout tone="warning" icon="wifi-slash" title={text('offlineEntryTitle')}>
-              {text('offlineEntryText')}
-            </Callout>
-          ) : (
-            manage && (
-              <RateForm
-                key={`${currency}:${where}`}
-                currency={currency}
-                base={base}
-                branchId={branchId}
-                branchName={whereName}
-                zone={zone}
-                today={today}
-                current={current}
-                onSaved={refresh}
-              />
-            )
-          )}
-          <GuardsCard context={context.data} />
+      ) : (
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <RateHistoryCard
+            view={{
+              rows,
+              pending: history.isPending,
+              failed: history.isError,
+              more: history.hasNextPage,
+              loadingMore: history.isFetchingNextPage,
+              onMore: () => void history.fetchNextPage(),
+              onRetry: () => void history.refetch(),
+            }}
+            currency={currency}
+            zone={zone}
+            today={today}
+            branchName={branchName}
+          />
+          <div className="flex flex-col gap-5 lg:w-(--shifa-width-100)">
+            {place.access.support ? (
+              <Callout tone="info" title={text('supportTitle')}>
+                {text('supportRatesText')}
+              </Callout>
+            ) : !online ? (
+              <Callout tone="warning" icon="wifi-slash" title={text('offlineEntryTitle')}>
+                {text('offlineEntryText')}
+              </Callout>
+            ) : (
+              manage &&
+              choices !== null && (
+                <RateForm
+                  key={`${currency}:${where}`}
+                  currency={currency}
+                  base={base}
+                  branchId={branchId}
+                  branchName={whereName}
+                  zone={zone}
+                  today={today}
+                  current={current}
+                  onSaved={refresh}
+                />
+              )
+            )}
+            <GuardsCard context={context.data} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

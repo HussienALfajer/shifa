@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { chooseOption, radioNamed } from './a04-book-support.tsx';
 import { goOffline, typeTime } from './a04s-support.ts';
+import { until } from './a05o-bench.tsx';
 import {
   ACCOUNTANT,
   AZAZ,
@@ -14,16 +15,18 @@ import {
   bodiesOf,
   buttonNamed,
   closePage,
+  context,
   hasButton,
   openPage,
   RATES,
   rate,
   ratesNow,
   requestsTo,
+  SHAHBA,
   SYP_RATE,
 } from './a06-support.ts';
 import { click, field, flush, type } from './render.tsx';
-import { errorAnswer, json } from './support.ts';
+import { errorAnswer, type FakeApi, json } from './support.ts';
 
 afterEach(closePage);
 
@@ -37,6 +40,20 @@ const checkbox = (root: HTMLElement, name: string) => {
   return found;
 };
 
+/**
+ * Opens «أسعار الصرف» and waits for the scope's currencies: each branch's context comes before
+ * the history read, so the history renders a round later than the page.
+ */
+async function openRates(api: FakeApi): Promise<HTMLElement> {
+  const root = await openPage(api, RATES);
+  const ready = () =>
+    root.querySelector('[aria-label="العملة"]') !== null ||
+    root.textContent.includes('لا عملة تحتاج سعرًا هنا');
+  await until(ready, 'the scope’s currencies');
+  await flush(40);
+  return root;
+}
+
 async function enter(root: HTMLElement, receive: string): Promise<void> {
   await type(field(root, 'نقبض'), receive);
   await flush(20);
@@ -45,11 +62,12 @@ async function enter(root: HTMLElement, receive: string): Promise<void> {
 describe('the history', () => {
   it('reads the clinic’s pound rates, newest first, with each change and who entered it', async () => {
     const api = billingApi();
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     expect(root.querySelector('h1')?.textContent).toBe('أسعار الصرف');
     expect(requestsTo(api, '/billing/rates')).toEqual([
       '/api/billing/rates?currency=SYP&scope=clinic',
     ]);
+    await until(() => rows(root).length > 0, 'the history');
     const [first, second] = rows(root);
     expect(first?.textContent).toContain('145.25');
     expect(first?.textContent).toContain('144.50');
@@ -61,7 +79,7 @@ describe('the history', () => {
 
   it('reads another currency and a branch’s own rates when chosen', async () => {
     const api = billingApi('owner');
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await click(radioNamed(root, 'ليرة تركية'));
     await flush(60);
     expect(requestsTo(api, '/billing/rates').at(-1)).toBe(
@@ -73,8 +91,42 @@ describe('the history', () => {
     );
   });
 
+  it('offers a branch its enabled currencies only, the clinic those of any branch', async () => {
+    const api = billingApi('owner');
+    const root = await openRates(api);
+    const offered = () =>
+      [
+        ...(root
+          .querySelector('[aria-label="العملة"]')
+          ?.querySelectorAll<HTMLElement>('[role=radio]') ?? []),
+      ].map((r) => r.textContent.trim());
+    expect(offered()).toEqual(['ليرة سورية', 'ليرة تركية']);
+    // Azaz has turned the pound off: its scope offers the lira alone, and the pick follows.
+    await chooseOption(root, 'أين', 'فرع اعزاز');
+    expect(offered()).toEqual(['ليرة تركية']);
+    expect(requestsTo(api, '/billing/rates').at(-1)).toBe(
+      `/api/billing/rates?currency=TRY&scope=branch&branchId=${AZAZ}`,
+    );
+    expect(requestsTo(api, '/billing/rates')).not.toContain(
+      `/api/billing/rates?currency=SYP&scope=branch&branchId=${AZAZ}`,
+    );
+  });
+
+  it('says so when a branch has no currency but the base, and reads no history there', async () => {
+    const api = billingApi('owner');
+    api.answers['/api/billing/context'] = (_b, url) => {
+      const id = url.searchParams.get('branchId') ?? SHAHBA;
+      return json(200, context(id, id === AZAZ ? { enabled: ['USD'] } : {}));
+    };
+    const root = await openRates(api);
+    await chooseOption(root, 'أين', 'فرع اعزاز');
+    expect(root.textContent).toContain('لا عملة تحتاج سعرًا هنا');
+    expect(hasButton(root, 'حفظ السعر')).toBe(false);
+    expect(requestsTo(api, '/billing/rates').some((u) => u.includes(AZAZ))).toBe(false);
+  });
+
   it('shows the guards from the clinic’s settings', async () => {
-    const root = await openPage(billingApi(), RATES);
+    const root = await openRates(billingApi());
     const text = root.textContent;
     expect(text).toContain('الحمايات');
     expect(text).toContain('8 ساعات');
@@ -88,7 +140,7 @@ describe('the history', () => {
       body === undefined
         ? json(200, { items: [], nextCursor: null, total: 0, current: null })
         : json(201, { rate: rate(9), now: ratesNow() });
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     expect(root.textContent).toContain('لا سعر لـليرة سورية جديدة بعد:');
     expect(root.textContent).toContain('أول سعر: لا مقارنة بسعر سابق.');
   });
@@ -97,7 +149,7 @@ describe('the history', () => {
 describe('a new rate', () => {
   it('saves one value for both sides, now, and reads the history again', async () => {
     const api = billingApi();
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '146');
     await click(buttonNamed(root, 'حفظ السعر'));
     await flush(80);
@@ -110,7 +162,7 @@ describe('a new rate', () => {
 
   it('accepts Arabic-Indic digits and saves them as Western', async () => {
     const api = billingApi();
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '١٤٦٫٥');
     await click(buttonNamed(root, 'حفظ السعر'));
     await flush(80);
@@ -121,7 +173,7 @@ describe('a new rate', () => {
 
   it('saves a split rate, and refuses a give side above the receive side', async () => {
     const api = billingApi();
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '146');
     await click(checkbox(root, 'سعر بيع مختلف'));
     await type(field(root, 'نعطي'), '146.20');
@@ -139,7 +191,7 @@ describe('a new rate', () => {
 
   it('starts later today at the time chosen, in the branch’s zone', async () => {
     const api = billingApi();
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '146');
     await click(radioNamed(root, 'لاحقًا اليوم'));
     await typeTime(root, 'الساعة اليوم', '1230');
@@ -159,7 +211,7 @@ describe('a new rate', () => {
             details: [{ path: 'body.receive', code: 'custom', reason: 'old_pound' }],
             previous: '145.25',
           });
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '14525');
     await click(buttonNamed(root, 'حفظ السعر'));
     await flush(80);
@@ -180,7 +232,7 @@ describe('a new rate', () => {
         ? errorAnswer(409, 'large_change', { changePct: '12.22', confirmPct: '10' })
         : json(201, { rate: rate(9, { receive: '163.00', give: '163.00' }), now: ratesNow() });
     };
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '163');
     await click(buttonNamed(root, 'حفظ السعر'));
     await flush(80);
@@ -209,7 +261,7 @@ describe('a new rate', () => {
       body === undefined
         ? json(200, { items: [SYP_RATE], nextCursor: null, total: 1, current: SYP_RATE })
         : errorAnswer(409, 'large_change', { changePct: '12.22', confirmPct: '10' });
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await enter(root, '163');
     await click(buttonNamed(root, 'حفظ السعر'));
     await flush(80);
@@ -238,7 +290,7 @@ describe('a branch rate', () => {
       body === undefined
         ? json(200, { items: [branchRate], nextCursor: null, total: 1, current: branchRate })
         : json(201, { rate: rate(9), now: null });
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
     await click(radioNamed(root, 'ليرة تركية'));
     await flush(40);
     await chooseOption(root, 'أين', 'فرع اعزاز');
@@ -253,7 +305,7 @@ describe('a branch rate', () => {
 
 describe('who may enter rates', () => {
   it('hides the entry offline, so two devices never work with two rates', async () => {
-    const root = await openPage(billingApi(), RATES);
+    const root = await openRates(billingApi());
     const back = await goOffline();
     await flush(40);
     expect(root.textContent).toContain('إدخال الأسعار يحتاج اتصالًا:');
@@ -263,7 +315,8 @@ describe('who may enter rates', () => {
 
   it('shows a support session the history only', async () => {
     const api = billingApi('support');
-    const root = await openPage(api, RATES);
+    const root = await openRates(api);
+    await until(() => rows(root).length > 0, 'the history');
     expect(rows(root)).toHaveLength(2);
     expect(root.textContent).toContain('لا يُدخل الدعم الفني سعرًا للعيادة.');
     expect(hasButton(root, 'حفظ السعر')).toBe(false);

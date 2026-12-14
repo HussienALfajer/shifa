@@ -3413,6 +3413,19 @@
       }
     }
   },
+  "billingNoRateCurrencyText": "لم تُفعَّل في {branch} عملة غير العملة الأساسية؛ فعّل عملة من «إعدادات الفوترة» ثم أدخل سعرها.",
+  "@billingNoRateCurrencyText": {
+    "description": "billing.noRateCurrencyText",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoRateCurrencyTitle": "لا عملة تحتاج سعرًا هنا",
+  "@billingNoRateCurrencyTitle": {
+    "description": "billing.noRateCurrencyTitle"
+  },
   "billingNoRule": "بلا قاعدة",
   "@billingNoRule": {
     "description": "billing.noRule"

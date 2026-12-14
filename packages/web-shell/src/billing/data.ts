@@ -3,7 +3,8 @@
 // `billing`; never retried or refetched by themselves (every request is activity to the server).
 // A signal refetches the rates (`live.ts`); writes go through `send` (scheduling/outcome.ts).
 import type { Schemas } from '@shifa/api-client-ts';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import type { ShellClient } from '../client.ts';
 import { isSupport } from '../guard.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
@@ -54,12 +55,16 @@ export function billingAccess(session: SessionView | null | undefined): BillingA
 }
 
 /** GET /billing/context?branchId=: the branch's currencies, units and limits. */
-export function useBillingContext(tenantId: string, branchId: string, enabled = true) {
-  const { shell } = useShell();
-  return useQuery({
+function contextQuery(
+  api: ShellClient['api'],
+  tenantId: string,
+  branchId: string,
+  enabled: boolean,
+) {
+  return {
     queryKey: contextKey(tenantId, branchId),
     queryFn: async (): Promise<BillingContext> => {
-      const { data } = await shell.api.GET('/billing/context', {
+      const { data } = await api.GET('/billing/context', {
         params: { query: { branchId } },
       });
       if (!data) throw new Error('GET /billing/context failed');
@@ -68,6 +73,19 @@ export function useBillingContext(tenantId: string, branchId: string, enabled = 
     enabled,
     staleTime: 60_000,
     ...QUIET,
+  };
+}
+
+export function useBillingContext(tenantId: string, branchId: string, enabled = true) {
+  const { shell } = useShell();
+  return useQuery(contextQuery(shell.api, tenantId, branchId, enabled));
+}
+
+/** The context of each branch, in order (the currencies each has turned on). */
+export function useBranchContexts(tenantId: string, branchIds: readonly string[], enabled = true) {
+  const { shell } = useShell();
+  return useQueries({
+    queries: branchIds.map((id) => contextQuery(shell.api, tenantId, id, enabled)),
   });
 }
 
