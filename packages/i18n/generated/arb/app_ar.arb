@@ -2785,6 +2785,10 @@
   "@billingDrawerTitle": {
     "description": "billing.drawerTitle"
   },
+  "billingDueAction": "فتح الفاتورة",
+  "@billingDueAction": {
+    "description": "billing.dueAction"
+  },
   "billingDueAmount": "المبلغ",
   "@billingDueAmount": {
     "description": "billing.dueAmount"
@@ -3126,6 +3130,692 @@
   "billingHomeTitle": "الحسابات",
   "@billingHomeTitle": {
     "description": "billing.homeTitle"
+  },
+  "billingInvAddService": "أضف خدمة",
+  "@billingInvAddService": {
+    "description": "billing.invAddService"
+  },
+  "billingInvAddServiceHint": "اكتبي اسم الخدمة",
+  "@billingInvAddServiceHint": {
+    "description": "billing.invAddServiceHint"
+  },
+  "billingInvAddServiceNone": "لا خدمة بهذا الاسم",
+  "@billingInvAddServiceNone": {
+    "description": "billing.invAddServiceNone"
+  },
+  "billingInvApply": "تطبيق",
+  "@billingInvApply": {
+    "description": "billing.invApply"
+  },
+  "billingInvBalance": "الباقي",
+  "@billingInvBalance": {
+    "description": "billing.invBalance"
+  },
+  "billingInvBalanceAtIssue": "الباقي عند الإصدار",
+  "@billingInvBalanceAtIssue": {
+    "description": "billing.invBalanceAtIssue"
+  },
+  "billingInvCancel": "إلغاء",
+  "@billingInvCancel": {
+    "description": "billing.invCancel"
+  },
+  "billingInvChangeCurrency": "تغيير العملة",
+  "@billingInvChangeCurrency": {
+    "description": "billing.invChangeCurrency"
+  },
+  "billingInvChooseDoctor": "الطبيب",
+  "@billingInvChooseDoctor": {
+    "description": "billing.invChooseDoctor"
+  },
+  "billingInvChooseDoctorHint": "اختر الطبيب",
+  "@billingInvChooseDoctorHint": {
+    "description": "billing.invChooseDoctorHint"
+  },
+  "billingInvClose": "إغلاق",
+  "@billingInvClose": {
+    "description": "billing.invClose"
+  },
+  "billingInvConverted": "يعادل {price} بسعر القبض {rate} {symbol} لكل {unit}",
+  "@billingInvConverted": {
+    "description": "billing.invConverted",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvConvertedPlain": "يعادل {price} بسعر القبض {rate}",
+  "@billingInvConvertedPlain": {
+    "description": "billing.invConvertedPlain",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvCreditText": "يمكن استعماله عند الدفع.",
+  "@billingInvCreditText": {
+    "description": "billing.invCreditText"
+  },
+  "billingInvCreditTitle": "للمريض رصيد {amount}",
+  "@billingInvCreditTitle": {
+    "description": "billing.invCreditTitle",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvCurrencyAndDiscount": "العملة والخصم",
+  "@billingInvCurrencyAndDiscount": {
+    "description": "billing.invCurrencyAndDiscount"
+  },
+  "billingInvCurrencyIs": "عملة الفاتورة: {currency}",
+  "@billingInvCurrencyIs": {
+    "description": "billing.invCurrencyIs",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvCurrencyLockedText": "لا تتغيّر العملة بعد قبض مبلغ على الفاتورة.",
+  "@billingInvCurrencyLockedText": {
+    "description": "billing.invCurrencyLockedText"
+  },
+  "billingInvDepositOnDraft": "عربون على المسودة",
+  "@billingInvDepositOnDraft": {
+    "description": "billing.invDepositOnDraft"
+  },
+  "billingInvDiscountAboveLimit": "الخصم أعلى من الحد المسموح ({limit}٪). اطلبي من المحاسبة أو المالك.",
+  "@billingInvDiscountAboveLimit": {
+    "description": "billing.invDiscountAboveLimit",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvDiscountAdd": "إضافة خصم",
+  "@billingInvDiscountAdd": {
+    "description": "billing.invDiscountAdd"
+  },
+  "billingInvDiscountAmount": "مبلغ",
+  "@billingInvDiscountAmount": {
+    "description": "billing.invDiscountAmount"
+  },
+  "billingInvDiscountKind": "نوع الخصم",
+  "@billingInvDiscountKind": {
+    "description": "billing.invDiscountKind"
+  },
+  "billingInvDiscountLabel": "الخصم",
+  "@billingInvDiscountLabel": {
+    "description": "billing.invDiscountLabel"
+  },
+  "billingInvDiscountOverHint": "أعلى من حدّ الخصم {limit}٪: يلزم سبب.",
+  "@billingInvDiscountOverHint": {
+    "description": "billing.invDiscountOverHint",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvDiscountPercent": "نسبة",
+  "@billingInvDiscountPercent": {
+    "description": "billing.invDiscountPercent"
+  },
+  "billingInvDiscountReason": "سبب الخصم",
+  "@billingInvDiscountReason": {
+    "description": "billing.invDiscountReason"
+  },
+  "billingInvDiscountReasonNeeded": "اختاري سبب الخصم.",
+  "@billingInvDiscountReasonNeeded": {
+    "description": "billing.invDiscountReasonNeeded"
+  },
+  "billingInvDiscountSaved": "خصم {amount}",
+  "@billingInvDiscountSaved": {
+    "description": "billing.invDiscountSaved",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvDiscountTotal": "الخصم",
+  "@billingInvDiscountTotal": {
+    "description": "billing.invDiscountTotal"
+  },
+  "billingInvDiscountWithin": "{pct}٪ من المجموع؛ الحد {limit}٪.",
+  "@billingInvDiscountWithin": {
+    "description": "billing.invDiscountWithin",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvEmpty": "أضيفي خدمة واحدة على الأقل قبل الإصدار.",
+  "@billingInvEmpty": {
+    "description": "billing.invEmpty"
+  },
+  "billingInvEntry": "فاتورة",
+  "@billingInvEntry": {
+    "description": "billing.invEntry"
+  },
+  "billingInvEquivalents": "يعادل الآن {amounts} · بأسعار الساعة {time}",
+  "@billingInvEquivalents": {
+    "description": "billing.invEquivalents",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvFailed": "تعذّر الحفظ. حاولي مرة أخرى.",
+  "@billingInvFailed": {
+    "description": "billing.invFailed"
+  },
+  "billingInvFile": "ملف {number}",
+  "@billingInvFile": {
+    "description": "billing.invFile",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvFrequent": "الأكثر استعمالًا عند {doctor}",
+  "@billingInvFrequent": {
+    "description": "billing.invFrequent",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvFrequentGroup": "الخدمات الأكثر استعمالًا",
+  "@billingInvFrequentGroup": {
+    "description": "billing.invFrequentGroup"
+  },
+  "billingInvInstallment": "قسط {date}",
+  "@billingInvInstallment": {
+    "description": "billing.invInstallment",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvInstallmentOverdue": "قسط {date} · متأخر {days} يوم",
+  "@billingInvInstallmentOverdue": {
+    "description": "billing.invInstallmentOverdue",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvIssueAndPay": "إصدار ودفع",
+  "@billingInvIssueAndPay": {
+    "description": "billing.invIssueAndPay"
+  },
+  "billingInvIssueOnly": "إصدار دون دفع",
+  "@billingInvIssueOnly": {
+    "description": "billing.invIssueOnly"
+  },
+  "billingInvIssuedBy": "أصدرها {name}",
+  "@billingInvIssuedBy": {
+    "description": "billing.invIssuedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvIssuedLocked": "صدرت الفاتورة: الخدمات والخصم لا تتغيّر.",
+  "@billingInvIssuedLocked": {
+    "description": "billing.invIssuedLocked"
+  },
+  "billingInvLabCost": "كلفة المخبر {amount}",
+  "@billingInvLabCost": {
+    "description": "billing.invLabCost",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvLabCostAction": "كلفة المخبر",
+  "@billingInvLabCostAction": {
+    "description": "billing.invLabCostAction"
+  },
+  "billingInvLabCostHint": "ما يدفعه الطبيب للمخبر عن هذا السطر.",
+  "@billingInvLabCostHint": {
+    "description": "billing.invLabCostHint"
+  },
+  "billingInvLineDiscount": "خصم السطر",
+  "@billingInvLineDiscount": {
+    "description": "billing.invLineDiscount"
+  },
+  "billingInvLineDiscountAction": "خصم على السطر",
+  "@billingInvLineDiscountAction": {
+    "description": "billing.invLineDiscountAction"
+  },
+  "billingInvLineFromType": "من نوع الموعد",
+  "@billingInvLineFromType": {
+    "description": "billing.invLineFromType"
+  },
+  "billingInvLineMenu": "خيارات السطر {n}",
+  "@billingInvLineMenu": {
+    "description": "billing.invLineMenu",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvLinePricedIn": "مسعّرة بال{unit}",
+  "@billingInvLinePricedIn": {
+    "description": "billing.invLinePricedIn",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvLines": "الخدمات",
+  "@billingInvLines": {
+    "description": "billing.invLines"
+  },
+  "billingInvLoading": "جارٍ تحميل الفاتورة",
+  "@billingInvLoading": {
+    "description": "billing.invLoading"
+  },
+  "billingInvLockedDeposit": "العملة مقفلة: على المسودة عربون.",
+  "@billingInvLockedDeposit": {
+    "description": "billing.invLockedDeposit"
+  },
+  "billingInvLockedPayment": "العملة مقفلة: عليها دفعة.",
+  "@billingInvLockedPayment": {
+    "description": "billing.invLockedPayment"
+  },
+  "billingInvMoreActions": "المزيد",
+  "@billingInvMoreActions": {
+    "description": "billing.invMoreActions"
+  },
+  "billingInvNew": "فاتورة جديدة",
+  "@billingInvNew": {
+    "description": "billing.invNew"
+  },
+  "billingInvNoBranchPrice": "لا سعر خاص بالفرع",
+  "@billingInvNoBranchPrice": {
+    "description": "billing.invNoBranchPrice"
+  },
+  "billingInvNoLines": "لا خدمات بعد. أضيفي خدمة من القائمة.",
+  "@billingInvNoLines": {
+    "description": "billing.invNoLines"
+  },
+  "billingInvNoRateText": "لا سعر لهذه العملة اليوم. أدخلي السعر أولًا.",
+  "@billingInvNoRateText": {
+    "description": "billing.invNoRateText"
+  },
+  "billingInvNoRateTitle": "لا سعر اليوم",
+  "@billingInvNoRateTitle": {
+    "description": "billing.invNoRateTitle"
+  },
+  "billingInvNotDraftText": "صدرت هذه الفاتورة أو أُلغيت على جهاز آخر.",
+  "@billingInvNotDraftText": {
+    "description": "billing.invNotDraftText"
+  },
+  "billingInvNotDraftTitle": "صدرت الفاتورة",
+  "@billingInvNotDraftTitle": {
+    "description": "billing.invNotDraftTitle"
+  },
+  "billingInvNotFound": "لم نجد هذه الفاتورة.",
+  "@billingInvNotFound": {
+    "description": "billing.invNotFound"
+  },
+  "billingInvNumbered": "فاتورة {number}",
+  "@billingInvNumbered": {
+    "description": "billing.invNumbered",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvOfflineText": "لم يُحفظ التغيير. تحقّقي من الاتصال ثم أعيدي المحاولة.",
+  "@billingInvOfflineText": {
+    "description": "billing.invOfflineText"
+  },
+  "billingInvOfflineTitle": "لا اتصال",
+  "@billingInvOfflineTitle": {
+    "description": "billing.invOfflineTitle"
+  },
+  "billingInvOpenDraft": "فتح الفاتورة",
+  "@billingInvOpenDraft": {
+    "description": "billing.invOpenDraft"
+  },
+  "billingInvOpenDrawerFirst": "افتح صندوقك أولًا",
+  "@billingInvOpenDrawerFirst": {
+    "description": "billing.invOpenDrawerFirst"
+  },
+  "billingInvOpenFailed": "تعذّر فتح الفاتورة",
+  "@billingInvOpenFailed": {
+    "description": "billing.invOpenFailed"
+  },
+  "billingInvOpenFailedText": "لم تُفتح الفاتورة. حاولي مرة أخرى.",
+  "@billingInvOpenFailedText": {
+    "description": "billing.invOpenFailedText"
+  },
+  "billingInvOpenHereText": "تُعرض مع «إصدار ودفع»، الأقدم أولًا.",
+  "@billingInvOpenHereText": {
+    "description": "billing.invOpenHereText"
+  },
+  "billingInvOpenHereTitle": "{count, plural, zero {لا فواتير مفتوحة} one {فاتورة مفتوحة سابقة في هذا الفرع} two {فاتورتان مفتوحتان سابقتان في هذا الفرع} few {{count} فواتير مفتوحة سابقة في هذا الفرع} many {{count} فاتورة مفتوحة سابقة في هذا الفرع} other {{count} فاتورة مفتوحة سابقة في هذا الفرع}}",
+  "@billingInvOpenHereTitle": {
+    "description": "billing.invOpenHereTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingInvOpenRef": "فاتورة {number} بباقٍ {amount}",
+  "@billingInvOpenRef": {
+    "description": "billing.invOpenRef",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvOpenReplacement": "فتح الفاتورة البديلة",
+  "@billingInvOpenReplacement": {
+    "description": "billing.invOpenReplacement"
+  },
+  "billingInvOpenThereRef": "{ref} في {branch}",
+  "@billingInvOpenThereRef": {
+    "description": "billing.invOpenThereRef",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvOpenThereTitle": "{count, plural, zero {لا فواتير مفتوحة} one {فاتورة مفتوحة في فرع آخر} two {فاتورتان مفتوحتان في فرع آخر} few {{count} فواتير مفتوحة في فروع أخرى} many {{count} فاتورة مفتوحة في فروع أخرى} other {{count} فاتورة مفتوحة في فروع أخرى}}",
+  "@billingInvOpenThereTitle": {
+    "description": "billing.invOpenThereTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingInvOwnLine": "لا يُدخل الطبيب كلفة المخبر على سطره.",
+  "@billingInvOwnLine": {
+    "description": "billing.invOwnLine"
+  },
+  "billingInvPaid": "المدفوع",
+  "@billingInvPaid": {
+    "description": "billing.invPaid"
+  },
+  "billingInvPaidDeposit": "العربون",
+  "@billingInvPaidDeposit": {
+    "description": "billing.invPaidDeposit"
+  },
+  "billingInvPay": "دفع",
+  "@billingInvPay": {
+    "description": "billing.invPay"
+  },
+  "billingInvPayCredit": "من رصيد المريض {number} · {time}",
+  "@billingInvPayCredit": {
+    "description": "billing.invPayCredit",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvPayDeposit": "عربون {number} · {time}",
+  "@billingInvPayDeposit": {
+    "description": "billing.invPayDeposit",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvPayPayment": "دفعة {number} · {time}",
+  "@billingInvPayPayment": {
+    "description": "billing.invPayPayment",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvPayRefund": "استرداد {number} · {time}",
+  "@billingInvPayRefund": {
+    "description": "billing.invPayRefund",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvPayRest": "دفع الباقي",
+  "@billingInvPayRest": {
+    "description": "billing.invPayRest"
+  },
+  "billingInvPayments": "الدفعات",
+  "@billingInvPayments": {
+    "description": "billing.invPayments"
+  },
+  "billingInvPercentUnit": "بالمئة",
+  "@billingInvPercentUnit": {
+    "description": "billing.invPercentUnit"
+  },
+  "billingInvPlanNote": "خطة تقسيط بال{symbol}.",
+  "@billingInvPlanNote": {
+    "description": "billing.invPlanNote",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvPriceBranch": "سعر الفرع",
+  "@billingInvPriceBranch": {
+    "description": "billing.invPriceBranch"
+  },
+  "billingInvPriceClinic": "سعر العيادة",
+  "@billingInvPriceClinic": {
+    "description": "billing.invPriceClinic"
+  },
+  "billingInvQuantity": "العدد {count}",
+  "@billingInvQuantity": {
+    "description": "billing.invQuantity",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvReadFailed": "تعذّر تحميل الفاتورة. حاولي مرة أخرى.",
+  "@billingInvReadFailed": {
+    "description": "billing.invReadFailed"
+  },
+  "billingInvReadOnly": "للقراءة فقط.",
+  "@billingInvReadOnly": {
+    "description": "billing.invReadOnly"
+  },
+  "billingInvReasonCorrection": "تصحيح سعر",
+  "@billingInvReasonCorrection": {
+    "description": "billing.invReasonCorrection"
+  },
+  "billingInvReasonHumanitarian": "حالة إنسانية",
+  "@billingInvReasonHumanitarian": {
+    "description": "billing.invReasonHumanitarian"
+  },
+  "billingInvReasonOther": "سبب آخر",
+  "@billingInvReasonOther": {
+    "description": "billing.invReasonOther"
+  },
+  "billingInvReasonRelative": "قريب أو موظف",
+  "@billingInvReasonRelative": {
+    "description": "billing.invReasonRelative"
+  },
+  "billingInvRemoveDiscount": "إزالة الخصم",
+  "@billingInvRemoveDiscount": {
+    "description": "billing.invRemoveDiscount"
+  },
+  "billingInvRemoveLabCost": "إزالة الكلفة",
+  "@billingInvRemoveLabCost": {
+    "description": "billing.invRemoveLabCost"
+  },
+  "billingInvRemoveLine": "حذف السطر",
+  "@billingInvRemoveLine": {
+    "description": "billing.invRemoveLine"
+  },
+  "billingInvRetry": "إعادة المحاولة",
+  "@billingInvRetry": {
+    "description": "billing.invRetry"
+  },
+  "billingInvSaveDraft": "حفظ مسودة",
+  "@billingInvSaveDraft": {
+    "description": "billing.invSaveDraft"
+  },
+  "billingInvServiceClinicPrice": "{price} · سعر العيادة",
+  "@billingInvServiceClinicPrice": {
+    "description": "billing.invServiceClinicPrice",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvShowCurrent": "فتح النسخة الحالية",
+  "@billingInvShowCurrent": {
+    "description": "billing.invShowCurrent"
+  },
+  "billingInvStaleText": "{by, select, none {نعرض النسخة الحالية.} other {عدّلها {by}. نعرض النسخة الحالية.}}",
+  "@billingInvStaleText": {
+    "description": "billing.invStaleText",
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvStaleTitle": "تغيّرت الفاتورة على جهاز آخر",
+  "@billingInvStaleTitle": {
+    "description": "billing.invStaleTitle"
+  },
+  "billingInvSubtotal": "المجموع قبل الخصم",
+  "@billingInvSubtotal": {
+    "description": "billing.invSubtotal"
+  },
+  "billingInvSupportReadOnly": "جلسة دعم: الفاتورة للقراءة فقط.",
+  "@billingInvSupportReadOnly": {
+    "description": "billing.invSupportReadOnly"
+  },
+  "billingInvTitle": "الفاتورة",
+  "@billingInvTitle": {
+    "description": "billing.invTitle"
+  },
+  "billingInvTotal": "الإجمالي",
+  "@billingInvTotal": {
+    "description": "billing.invTotal"
+  },
+  "billingInvTotalVoided": "الإجمالي (ملغاة)",
+  "@billingInvTotalVoided": {
+    "description": "billing.invTotalVoided"
+  },
+  "billingInvTotals": "المجموع",
+  "@billingInvTotals": {
+    "description": "billing.invTotals"
+  },
+  "billingInvVoidDuplicate": "فاتورة مكرّرة",
+  "@billingInvVoidDuplicate": {
+    "description": "billing.invVoidDuplicate"
+  },
+  "billingInvVoidOther": "سبب آخر",
+  "@billingInvVoidOther": {
+    "description": "billing.invVoidOther"
+  },
+  "billingInvVoidReason": "السبب: {reason}",
+  "@billingInvVoidReason": {
+    "description": "billing.invVoidReason",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvVoidWrongDoctor": "طبيب خاطئ",
+  "@billingInvVoidWrongDoctor": {
+    "description": "billing.invVoidWrongDoctor"
+  },
+  "billingInvVoidWrongPatient": "مريض خاطئ",
+  "@billingInvVoidWrongPatient": {
+    "description": "billing.invVoidWrongPatient"
+  },
+  "billingInvVoidWrongService": "خدمة خاطئة",
+  "@billingInvVoidWrongService": {
+    "description": "billing.invVoidWrongService"
+  },
+  "billingInvVoidedAt": "أُلغيت الساعة {time} بيد {name}",
+  "@billingInvVoidedAt": {
+    "description": "billing.invVoidedAt",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "billingInvalidField": "قيمة غير صالحة.",
   "@billingInvalidField": {
@@ -3614,6 +4304,297 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayAtNewRate": "قبض بالسعر الجديد",
+  "@billingPayAtNewRate": {
+    "description": "billing.payAtNewRate"
+  },
+  "billingPayBlockedNoRate": "موقوف: لا سعر لليوم.",
+  "@billingPayBlockedNoRate": {
+    "description": "billing.payBlockedNoRate"
+  },
+  "billingPayChangeIn": "الباقي بعملة",
+  "@billingPayChangeIn": {
+    "description": "billing.payChangeIn"
+  },
+  "billingPayChangeMix": "مختلط",
+  "@billingPayChangeMix": {
+    "description": "billing.payChangeMix"
+  },
+  "billingPayChangeTitle": "الباقي للمريض",
+  "@billingPayChangeTitle": {
+    "description": "billing.payChangeTitle"
+  },
+  "billingPayCommandTaken": "سُجّلت هذه العملية من قبل.",
+  "@billingPayCommandTaken": {
+    "description": "billing.payCommandTaken"
+  },
+  "billingPayCurrencyOff": "هذه العملة غير مفعّلة في الفرع.",
+  "@billingPayCurrencyOff": {
+    "description": "billing.payCurrencyOff"
+  },
+  "billingPayDepositText": "يُقبض العربون على الفاتورة المسودة وتُقفل عملتها. ما زاد عن الإجمالي يصير رصيدًا للمريض.",
+  "@billingPayDepositText": {
+    "description": "billing.payDepositText"
+  },
+  "billingPayDepositTitle": "عربون على المسودة",
+  "@billingPayDepositTitle": {
+    "description": "billing.payDepositTitle"
+  },
+  "billingPayDone": "تم",
+  "@billingPayDone": {
+    "description": "billing.payDone"
+  },
+  "billingPayDrawerShort": "لا يكفي في الصندوق من {currencies}. أعطي الباقي بعملة أخرى.",
+  "@billingPayDrawerShort": {
+    "description": "billing.payDrawerShort",
+    "placeholders": {
+      "currencies": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayDue": "المطلوب {amount}",
+  "@billingPayDue": {
+    "description": "billing.payDue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayDueTogether": "المطلوب {amount} عن {count, plural, zero {لا فواتير} one {فاتورة واحدة} two {فاتورتين} few {{count} فواتير} many {{count} فاتورة} other {{count} فاتورة}}، الأقدم أولًا",
+  "@billingPayDueTogether": {
+    "description": "billing.payDueTogether",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingPayEquivalent": "يعادل {amount} {symbol}",
+  "@billingPayEquivalent": {
+    "description": "billing.payEquivalent",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayHowNearest": "لأقرب وحدة",
+  "@billingPayHowNearest": {
+    "description": "billing.payHowNearest"
+  },
+  "billingPayHowWhole": "بالوحدات الكاملة",
+  "@billingPayHowWhole": {
+    "description": "billing.payHowWhole"
+  },
+  "billingPayInvoiceCurrency": "عملة الفاتورة",
+  "@billingPayInvoiceCurrency": {
+    "description": "billing.payInvoiceCurrency"
+  },
+  "billingPayLiveNoRate": "لا سعر اليوم لإحدى العملات: لا يمكن حساب الباقي بها.",
+  "@billingPayLiveNoRate": {
+    "description": "billing.payLiveNoRate"
+  },
+  "billingPayLostText": "انقطع الاتصال قبل الرد. أعيدي المحاولة: لن تُسجَّل الدفعة مرتين.",
+  "@billingPayLostText": {
+    "description": "billing.payLostText"
+  },
+  "billingPayLostTitle": "لم يُسجَّل شيء، لا تُعطِ الباقي بعد",
+  "@billingPayLostTitle": {
+    "description": "billing.payLostTitle"
+  },
+  "billingPayNoCredit": "رصيد المريض أقل من المطلوب استعماله.",
+  "@billingPayNoCredit": {
+    "description": "billing.payNoCredit"
+  },
+  "billingPayNoRate": "لا سعر اليوم",
+  "@billingPayNoRate": {
+    "description": "billing.payNoRate"
+  },
+  "billingPayNoSession": "لا صندوق مفتوح لك. افتح صندوقك أولًا.",
+  "@billingPayNoSession": {
+    "description": "billing.payNoSession"
+  },
+  "billingPayNotPayable": "لم تعد الفاتورة قابلة للدفع (دُفعت أو أُلغيت).",
+  "@billingPayNotPayable": {
+    "description": "billing.payNotPayable"
+  },
+  "billingPayOverpaidChoose": "المقبوض أكثر من المطلوب: اختاري عملة الباقي أو رصيدًا للمريض.",
+  "@billingPayOverpaidChoose": {
+    "description": "billing.payOverpaidChoose"
+  },
+  "billingPayOverrideBound": "السعر أبعد من الحد المسموح ({maxPct}٪) عن سعر اليوم.",
+  "@billingPayOverrideBound": {
+    "description": "billing.payOverrideBound",
+    "placeholders": {
+      "maxPct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayOverrideReason": "اختاري سبب السعر الآخر.",
+  "@billingPayOverrideReason": {
+    "description": "billing.payOverrideReason"
+  },
+  "billingPayRate": "نقبض {rate} {symbol} لكل {unit}",
+  "@billingPayRate": {
+    "description": "billing.payRate",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayRateStale": "نقبض {rate} {symbol} لكل {unit} · سعر قديم",
+  "@billingPayRateStale": {
+    "description": "billing.payRateStale",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayRateUnit": "{symbol} لكل {unit}",
+  "@billingPayRateUnit": {
+    "description": "billing.payRateUnit",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayRatesChangedText": "أُدخل سعر جديد أثناء الدفع. راجعي الأرقام ثم اقبضي بالسعر الجديد.",
+  "@billingPayRatesChangedText": {
+    "description": "billing.payRatesChangedText"
+  },
+  "billingPayRatesChangedTitle": "تغيّر السعر الآن",
+  "@billingPayRatesChangedTitle": {
+    "description": "billing.payRatesChangedTitle"
+  },
+  "billingPayRemainderTitle": "الباقي على المريض",
+  "@billingPayRemainderTitle": {
+    "description": "billing.payRemainderTitle"
+  },
+  "billingPayResidue": "فرق التقريب {amount}",
+  "@billingPayResidue": {
+    "description": "billing.payResidue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayResidueCredit": "رصيد للمريض",
+  "@billingPayResidueCredit": {
+    "description": "billing.payResidueCredit"
+  },
+  "billingPayResidueRounding": "فرق تقريب",
+  "@billingPayResidueRounding": {
+    "description": "billing.payResidueRounding"
+  },
+  "billingPayRetry": "إعادة المحاولة",
+  "@billingPayRetry": {
+    "description": "billing.payRetry"
+  },
+  "billingPaySaved": "تم القبض · إيصال {number}",
+  "@billingPaySaved": {
+    "description": "billing.paySaved",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPaySavedDeposit": "تم قبض العربون · إيصال {number}",
+  "@billingPaySavedDeposit": {
+    "description": "billing.paySavedDeposit",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPaySavedGiveChange": "أعطي المريض الباقي:",
+  "@billingPaySavedGiveChange": {
+    "description": "billing.paySavedGiveChange"
+  },
+  "billingPaySavedNoChange": "لا باقي للمريض.",
+  "@billingPaySavedNoChange": {
+    "description": "billing.paySavedNoChange"
+  },
+  "billingPaySessionAwaiting": "صندوقك بانتظار الاعتماد: لا قبض قبل فتح صندوق جديد.",
+  "@billingPaySessionAwaiting": {
+    "description": "billing.paySessionAwaiting"
+  },
+  "billingPaySessionPastDay": "صندوقك من يوم سابق. أغلقيه وافتحي صندوق اليوم.",
+  "@billingPaySessionPastDay": {
+    "description": "billing.paySessionPastDay"
+  },
+  "billingPayTake": "قبض",
+  "@billingPayTake": {
+    "description": "billing.payTake"
+  },
+  "billingPayTitle": "دفع الفاتورة {number}",
+  "@billingPayTitle": {
+    "description": "billing.payTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayToCredit": "يُضاف لرصيد المريض {amount}",
+  "@billingPayToCredit": {
+    "description": "billing.payToCredit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayTransfer": "تحويل / محفظة",
+  "@billingPayTransfer": {
+    "description": "billing.payTransfer"
+  },
+  "billingPayTransferNoRef": "اكتبي رقم العملية أو اسم المحفظة.",
+  "@billingPayTransferNoRef": {
+    "description": "billing.payTransferNoRef"
+  },
+  "billingPayTransferText": "بالليرة، خارج نقد الصندوق",
+  "@billingPayTransferText": {
+    "description": "billing.payTransferText"
+  },
+  "billingPayUseCredit": "استعمال رصيد المريض ({amount})",
+  "@billingPayUseCredit": {
+    "description": "billing.payUseCredit",
+    "placeholders": {
+      "amount": {
         "type": "String"
       }
     }

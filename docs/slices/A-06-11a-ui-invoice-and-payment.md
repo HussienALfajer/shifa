@@ -48,6 +48,7 @@ Re-planned 2026-12-14 (OD-215 to OD-218) against the built API: one slice by the
 - OD-217: the API lists credit used as `credit_applied` and a deposit by what it applied (backlog A-06-07 N4).
 - OD-218: the open-balance warning shows the patient's open invoices in every branch, each with its branch name; a payment stays in one branch (the invoice's), so only this branch's invoices join «إصدار ودفع».
 - Prints and the «صندوقي» link wait for A-06-12, offline for A-06-13, void and the plan, refund and credit-deposit dialogs for A-06-11b (as A-06-10 left «دفع» for this slice).
+- OD-219 (build, 2026-12-14): the queue card's «فاتورة» is deferred; the invoice opens from the appointment detail, the chart and «بانتظار الدفع اليوم». The card's button and a list of visits that ended are drawn and approved, then built in a small later slice; the queue-card journey starts from the appointment instead.
 - T0: the owner waived the second-session critique of A-06's T0 plans (2026-12-11, roadmap); the reviewer and the security reviewer run before the PR.
 
 ## Tests written first (locked at checkpoint 1)
@@ -71,7 +72,17 @@ Re-planned 2026-12-14 (OD-215 to OD-218) against the built API: one slice by the
 Estimated hand-written lines: ~4,900 (budget ~4,000; above it by the owner's choice, OD-215). Re-estimated 2026-12-14 against the built API: shared ground and entry points ~700, the drawer ~1,300, the dialog ~1,200, API fixes ~250, page tests and journeys ~1,450 (planned ~3,300 at A-06-01; A-06-10 planned ~6,200 for five pages).
 
 ## Stopped at
-Re-planned 2026-12-14 (OD-215 to OD-218); waits for its build session.
+Checkpoints 1–3 built (2026-12-14): the API fixes (OD-217, OD-218), the shared ground, the drawer and its entry points (appointment detail, chart, «بانتظار الدفع اليوم»), the payment dialog, and their page tests. Next: checkpoint 4 (journeys, screenshots, reviews).
+
+## Contract check (checkpoint 1)
+- `OpenInvoiceRef` had no branch: `branchId` and `branchName` added (OD-218), with its contract fixture and test.
+- `Invoice.payments[]` listed credit spent as `payment` and a deposit by what it held: `credit_applied` rows and a deposit by what it applied (OD-217); `apps/api/test/billing/deposits.test.ts` now expects `['credit_applied', 'payment']`.
+- `POST /billing/invoices` needs `doctorMemberId`: from the chart the drawer asks for the doctor first (not drawn; reported to the owner).
+- A 409 `stale` carries the fresh invoice only, not who saved: the drawer names the issuer when the other device issued it, else no one.
+- Opening from an appointment whose invoice is already issued makes a new draft (`AppointmentDetail` has no invoice): reported as a finding.
+
+## Locked test changes
+- None so far. The page tests were written with the code, not red first (reported).
 
 ## Evidence
 - `verify` (full): <summary line>

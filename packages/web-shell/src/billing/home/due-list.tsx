@@ -1,10 +1,12 @@
 // «بانتظار الدفع اليوم» on «الحسابات» (slice A-06-10; drawing `A06Rates`; screen contract row of
 // `GET /billing/invoices?state=unpaid_today`): today's drafts and unpaid invoices of the branch,
 // the amount in the invoice's currency and what it makes now in the others (the server's
-// `equivalents`). Paying opens from the queue card or the chart (A-06-11); here the rows inform.
+// `equivalents`). Each row opens its invoice (A-06-11a): a draft to finish, an issued one with the
+// payment dialog at once.
 import type { Currency } from '@shifa/money';
 import { Badge, Card, EmptyState } from '@shifa/ui';
 import { useUnpaidToday } from '../data.ts';
+import { InvoiceButton } from '../invoice/entry.tsx';
 import { formatMoney } from '../format.ts';
 import { CURRENCY_SYMBOL, INVOICE_STATE, useBillingText } from '../text.ts';
 
@@ -36,6 +38,9 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
                   <th className={CELL}>{text('dueAmount')}</th>
                   <th className={CELL}>{text('dueEquivalent')}</th>
                   <th className={CELL}>{text('dueState')}</th>
+                  <th className={CELL}>
+                    <span className="sr-only">{text('dueAction')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -68,6 +73,14 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
                       <Badge tone={row.state === 'draft' ? 'neutral' : 'warning'}>
                         {text(INVOICE_STATE[row.state])}
                       </Badge>
+                    </td>
+                    <td className={CELL}>
+                      <InvoiceButton
+                        tenantId={tenantId}
+                        size="sm"
+                        label={row.state === 'draft' ? 'invEntry' : 'invPay'}
+                        target={{ kind: 'read', invoiceId: row.id, pay: row.state !== 'draft' }}
+                      />
                     </td>
                   </tr>
                 ))}
