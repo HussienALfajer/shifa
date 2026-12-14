@@ -18,6 +18,7 @@ export function withScope<T>(
   db: ShifaDb,
   scope: RequestScope,
   fn: (tx: Tx) => Promise<T>,
+  { snapshot = false }: { snapshot?: boolean } = {},
 ): Promise<T> {
   if (!isIssuedScope(scope)) return Promise.reject(new ScopeBindingError());
   return db.withTenant(
@@ -27,6 +28,7 @@ export function withScope<T>(
       userId: scope.userId,
       // A support session's scope: the second wall behind the guard (A-02 criterion 12).
       ...(scope.readOnly === true ? { readOnly: true } : {}),
+      ...(snapshot ? { snapshot: true } : {}),
     },
     fn,
   );
@@ -52,6 +54,16 @@ export class TenantDb {
 
   run<T>(scope: RequestScope, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return withScope(this.db, scope, fn);
+  }
+
+  /**
+   * `run()` in one snapshot (REPEATABLE READ): for a read built from several statements whose
+   * parts must agree, such as a queue card's version and its entries (a write committing between
+   * them otherwise gives a version newer than the entries, and a client holding it ignores that
+   * write's signal). Reads only: a write meeting a concurrent update fails with 40001.
+   */
+  read<T>(scope: RequestScope, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return withScope(this.db, scope, fn, { snapshot: true });
   }
 
   /**

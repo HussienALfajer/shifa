@@ -70,7 +70,10 @@ export class QueueReadsService {
 
   async today(who: Who, branchId: string, requestId: string): Promise<QueueToday> {
     await this.#sweep(who, branchId, requestId);
-    return this.tenants.run(who.scope, async (tx) => {
+    // One snapshot: a card's version and its entries come from the same moment, or a write
+    // committing between their statements gives a version the entries lack, and a board holding
+    // it ignores that write's signal (the walk-in missing in clinic-web-a05-board (2)).
+    return this.tenants.read(who.scope, async (tx) => {
       const reach = await viewReach(tx, who, branchId);
       const now = this.clock.now();
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, now);
@@ -91,7 +94,7 @@ export class QueueReadsService {
 
   async search(who: Who, input: QueueSearchRequest, requestId: string): Promise<QueueSearchResult> {
     await this.#sweep(who, input.branchId, requestId);
-    return this.tenants.run(who.scope, async (tx) => {
+    return this.tenants.read(who.scope, async (tx) => {
       const reach = await viewReach(tx, who, input.branchId);
       const now = this.clock.now();
       const day = await loadDay(tx, who.scope.tenantId, input.branchId, reach, now);
@@ -166,7 +169,7 @@ export class QueueReadsService {
     const branchId = written ?? who.scope.branchId;
     if (branchId === null) throw new NotFoundException();
     await this.#sweep(who, branchId, requestId);
-    return this.tenants.run(who.scope, async (tx) => {
+    return this.tenants.read(who.scope, async (tx) => {
       const reach = await viewReach(tx, who, branchId);
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, this.clock.now());
       const occurrence = [...day.occurrences.values()].flat().find((o) => o.queueId === queueId);

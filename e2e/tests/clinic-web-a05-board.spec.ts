@@ -155,8 +155,10 @@ test('(2) a walk-in, then an emergency goes first with its reason', async () => 
   const head = now.waiting[0];
   if (!last || !head || last.ticketNumber === null) throw new Error('nobody waiting');
   // A precondition, not criterion 33's proof (a press reaching the other browser: (1) and the
-  // emergency below): the walk-in came through the API after a burst of arrivals, whose signals
-  // the board coalesces into refetches, and this wait failed alone in CI at 2 s (A-06-04a run 1).
+  // emergency below). Its failures (at 2 s, then at 10 s) were the server's read, not the relay:
+  // `GET /queue/today` read the entries, the walk-in committed, then it read the card's version,
+  // so the board held the walk-in's version without the walk-in and ignored its signal. The read
+  // is now one snapshot (`TenantDb.read`).
   await expect(card(owner).getByText(last.patient.displayName)).toBeVisible({ timeout: 10_000 });
   await look(owner, 'a05-board-waiting');
 
