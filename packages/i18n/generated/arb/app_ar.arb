@@ -2529,7 +2529,11 @@
   "@billingColCurrency": {
     "description": "billing.colCurrency"
   },
-  "billingColFrom": "من",
+  "billingColDoctor": "الطبيب",
+  "@billingColDoctor": {
+    "description": "billing.colDoctor"
+  },
+  "billingColFrom": "يسري",
   "@billingColFrom": {
     "description": "billing.colFrom"
   },
@@ -2537,9 +2541,17 @@
   "@billingColGive": {
     "description": "billing.colGive"
   },
+  "billingColLab": "المخبر",
+  "@billingColLab": {
+    "description": "billing.colLab"
+  },
   "billingColNote": "ملاحظة",
   "@billingColNote": {
     "description": "billing.colNote"
+  },
+  "billingColPct": "النسبة",
+  "@billingColPct": {
+    "description": "billing.colPct"
   },
   "billingColPrice": "السعر",
   "@billingColPrice": {
@@ -2564,6 +2576,18 @@
   "billingColWhere": "أين",
   "@billingColWhere": {
     "description": "billing.colWhere"
+  },
+  "billingCommissionSubtitle": "{clinic} · {count, plural, zero {لا أطباء} one {طبيب واحد} two {طبيبان} few {{count} أطباء} many {{count} طبيبًا} other {{count} طبيب}}",
+  "@billingCommissionSubtitle": {
+    "description": "billing.commissionSubtitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "billingCommissionTitle": "عمولة الأطباء",
   "@billingCommissionTitle": {
@@ -2652,6 +2676,14 @@
   "@billingDefiniteUSD": {
     "description": "billing.definiteUSD"
   },
+  "billingDeniedCommissionText": "يضع المالك قاعدة كل طبيب. كشف العمولة يأتي مع التقارير.",
+  "@billingDeniedCommissionText": {
+    "description": "billing.deniedCommissionText"
+  },
+  "billingDeniedCommissionTitle": "عمولة الأطباء للمالك",
+  "@billingDeniedCommissionTitle": {
+    "description": "billing.deniedCommissionTitle"
+  },
   "billingDeniedRatesText": "سعر اليوم ظاهر لك في «أسعار اليوم» على لوحة الدور.",
   "@billingDeniedRatesText": {
     "description": "billing.deniedRatesText"
@@ -2692,6 +2724,14 @@
   "billingDisplayTitle": "العرض",
   "@billingDisplayTitle": {
     "description": "billing.displayTitle"
+  },
+  "billingDoctorsSub": "نسبة من المقبوض فعلًا على خدمات الطبيب، بعد الاسترداد.",
+  "@billingDoctorsSub": {
+    "description": "billing.doctorsSub"
+  },
+  "billingDoctorsTitle": "الأطباء",
+  "@billingDoctorsTitle": {
+    "description": "billing.doctorsTitle"
   },
   "billingDraftsKeep": "يُطبّق على الفواتير الجديدة. {count, plural, zero {لا فواتير مسودة تبقى} one {فاتورة مسودة واحدة تبقى} two {فاتورتا مسودة تبقيان} few {{count} فواتير مسودة تبقى} many {{count} فاتورة مسودة تبقى} other {{count} فاتورة مسودة تبقى}} بـ {price} حتى تُعدَّل.",
   "@billingDraftsKeep": {
@@ -2810,6 +2850,46 @@
   "billingEndsOverride": "العودة إلى سعر العيادة",
   "@billingEndsOverride": {
     "description": "billing.endsOverride"
+  },
+  "billingExampleAfterPct": "تُحسب بعد إدخال النسبة",
+  "@billingExampleAfterPct": {
+    "description": "billing.exampleAfterPct"
+  },
+  "billingExampleAmount": "{amount} دولار",
+  "@billingExampleAmount": {
+    "description": "billing.exampleAmount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingExampleCollected": "مثال: قُبض على خدمات الطبيب",
+  "@billingExampleCollected": {
+    "description": "billing.exampleCollected"
+  },
+  "billingExampleLab": "تكلفة المخبر",
+  "@billingExampleLab": {
+    "description": "billing.exampleLab"
+  },
+  "billingExampleShare": "حصة الطبيب",
+  "@billingExampleShare": {
+    "description": "billing.exampleShare"
+  },
+  "billingExampleShareOf": "{amount} دولار ({pct} بالمئة من {base})",
+  "@billingExampleShareOf": {
+    "description": "billing.exampleShareOf",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
   },
   "billingFieldCategories": "فئات المصروف",
   "@billingFieldCategories": {
@@ -3051,6 +3131,15 @@
   "@billingInvalidField": {
     "description": "billing.invalidField"
   },
+  "billingJoinedOn": "انضم {date}",
+  "@billingJoinedOn": {
+    "description": "billing.joinedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "billingJumpEdit": "تعديل السعر",
   "@billingJumpEdit": {
     "description": "billing.jumpEdit"
@@ -3093,6 +3182,40 @@
   "billingJumpTitle": "تغيّر السعر {pct} بالمئة",
   "@billingJumpTitle": {
     "description": "billing.jumpTitle",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingLabFull": "المخبر: يُخصم كاملًا",
+  "@billingLabFull": {
+    "description": "billing.labFull"
+  },
+  "billingLabFullShort": "المخبر يُخصم كاملًا",
+  "@billingLabFullShort": {
+    "description": "billing.labFullShort"
+  },
+  "billingLabOff": "المخبر: لا يُخصم",
+  "@billingLabOff": {
+    "description": "billing.labOff"
+  },
+  "billingLabOffShort": "المخبر لا يُخصم",
+  "@billingLabOffShort": {
+    "description": "billing.labOffShort"
+  },
+  "billingLabPart": "المخبر: يُخصم {pct} بالمئة",
+  "@billingLabPart": {
+    "description": "billing.labPart",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingLabPartShort": "المخبر يُخصم {pct} بالمئة",
+  "@billingLabPartShort": {
+    "description": "billing.labPartShort",
     "placeholders": {
       "pct": {
         "type": "String"
@@ -3177,6 +3300,10 @@
   "@billingLoadingRates": {
     "description": "billing.loadingRates"
   },
+  "billingLoadingRules": "جارٍ تحميل القواعد",
+  "@billingLoadingRules": {
+    "description": "billing.loadingRules"
+  },
   "billingLoadingServices": "جارٍ تحميل الأسعار",
   "@billingLoadingServices": {
     "description": "billing.loadingServices"
@@ -3257,6 +3384,14 @@
   "@billingNoBranchOverride": {
     "description": "billing.noBranchOverride"
   },
+  "billingNoDoctorsText": "يُضاف الأطباء من «الفريق»، ثم توضع لكل طبيب قاعدة عمولته هنا.",
+  "@billingNoDoctorsText": {
+    "description": "billing.noDoctorsText"
+  },
+  "billingNoDoctorsTitle": "لا أطباء في العيادة بعد",
+  "@billingNoDoctorsTitle": {
+    "description": "billing.noDoctorsTitle"
+  },
   "billingNoHistory": "لا تغيير بعد.",
   "@billingNoHistory": {
     "description": "billing.noHistory"
@@ -3274,6 +3409,40 @@
     "description": "billing.noMatch",
     "placeholders": {
       "text": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoRule": "بلا قاعدة",
+  "@billingNoRule": {
+    "description": "billing.noRule"
+  },
+  "billingNoRuleNothing": "لم يُقبض على خدماته شيء منذ {date}. ضع قاعدته لتدخل في الكشف.",
+  "@billingNoRuleNothing": {
+    "description": "billing.noRuleNothing",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoRuleText": "قُبض على خدماته {amounts} منذ {date}. ضع قاعدته لتدخل في الكشف.",
+  "@billingNoRuleText": {
+    "description": "billing.noRuleText",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoRuleTitle": "{name} بلا قاعدة عمولة:",
+  "@billingNoRuleTitle": {
+    "description": "billing.noRuleTitle",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -3334,6 +3503,14 @@
         "type": "String"
       }
     }
+  },
+  "billingOfflineCommissionText": "تظهر كما وصلت في آخر مزامنة.",
+  "@billingOfflineCommissionText": {
+    "description": "billing.offlineCommissionText"
+  },
+  "billingOfflineCommissionTitle": "القواعد تحتاج اتصالًا:",
+  "@billingOfflineCommissionTitle": {
+    "description": "billing.offlineCommissionTitle"
   },
   "billingOfflineEntryText": "حتى لا يعمل جهازان بسعرين مختلفين.",
   "@billingOfflineEntryText": {
@@ -3424,6 +3601,15 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPctValue": "{pct} بالمئة",
+  "@billingPctValue": {
+    "description": "billing.pctValue",
+    "placeholders": {
+      "pct": {
         "type": "String"
       }
     }
@@ -3546,6 +3732,190 @@
   "billingRetry": "إعادة المحاولة",
   "@billingRetry": {
     "description": "billing.retry"
+  },
+  "billingRuleBeforeJoin": "لا تسري قاعدة قبل يوم انضمامه ({date}).",
+  "@billingRuleBeforeJoin": {
+    "description": "billing.ruleBeforeJoin",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleBeforeMonth": "لا تسري قاعدة قبل بداية هذا الشهر ({date})؛ ما قبله قد دخل في كشف.",
+  "@billingRuleBeforeMonth": {
+    "description": "billing.ruleBeforeMonth",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleDateTaken": "لهذا الطبيب قاعدة بهذا التاريخ؛ اختر تاريخًا آخر.",
+  "@billingRuleDateTaken": {
+    "description": "billing.ruleDateTaken"
+  },
+  "billingRuleFormCurrentSub": "المعمول بها: {pct} بالمئة من {date}، {lab}.",
+  "@billingRuleFormCurrentSub": {
+    "description": "billing.ruleFormCurrentSub",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "lab": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleFormNew": "قاعدة لـ {name}",
+  "@billingRuleFormNew": {
+    "description": "billing.ruleFormNew",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleFormNext": "قاعدة جديدة لـ {name}",
+  "@billingRuleFormNext": {
+    "description": "billing.ruleFormNext",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleFormNoneSub": "لا قاعدة بعد: يُحسب ما قُبض على خدماته منذ انضمامه، وحصته صفر حتى توضع قاعدة.",
+  "@billingRuleFormNoneSub": {
+    "description": "billing.ruleFormNoneSub"
+  },
+  "billingRuleFrom": "من {date}",
+  "@billingRuleFrom": {
+    "description": "billing.ruleFrom",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleFrom2": "يسري من",
+  "@billingRuleFrom2": {
+    "description": "billing.ruleFrom2"
+  },
+  "billingRuleFromJoin": "تبدأ من يوم انضمامه أو بعده.",
+  "@billingRuleFromJoin": {
+    "description": "billing.ruleFromJoin"
+  },
+  "billingRuleFromMonth": "من بداية هذا الشهر أو بعدها.",
+  "@billingRuleFromMonth": {
+    "description": "billing.ruleFromMonth"
+  },
+  "billingRuleLab": "تكلفة المخبر",
+  "@billingRuleLab": {
+    "description": "billing.ruleLab"
+  },
+  "billingRuleLabFull": "تُخصم كاملة",
+  "@billingRuleLabFull": {
+    "description": "billing.ruleLabFull"
+  },
+  "billingRuleLabOff": "لا تُخصم",
+  "@billingRuleLabOff": {
+    "description": "billing.ruleLabOff"
+  },
+  "billingRuleLabPart": "يُخصم جزء منها",
+  "@billingRuleLabPart": {
+    "description": "billing.ruleLabPart"
+  },
+  "billingRuleLabPct": "يُخصم من المقبوض قبل النسبة",
+  "@billingRuleLabPct": {
+    "description": "billing.ruleLabPct"
+  },
+  "billingRuleLabPctUnit": "بالمئة من تكلفة المخبر",
+  "@billingRuleLabPctUnit": {
+    "description": "billing.ruleLabPctUnit"
+  },
+  "billingRuleNotDoctor": "هذا العضو ليس طبيبًا في العيادة.",
+  "@billingRuleNotDoctor": {
+    "description": "billing.ruleNotDoctor"
+  },
+  "billingRulePct": "النسبة من المقبوض",
+  "@billingRulePct": {
+    "description": "billing.rulePct"
+  },
+  "billingRulePctError": "النسبة من {min} إلى {max}.",
+  "@billingRulePctError": {
+    "description": "billing.rulePctError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRulePctHint": "لا قيمة مسبقة؛ يضعها المالك لكل طبيب.",
+  "@billingRulePctHint": {
+    "description": "billing.rulePctHint"
+  },
+  "billingRuleSave": "حفظ القاعدة",
+  "@billingRuleSave": {
+    "description": "billing.ruleSave"
+  },
+  "billingRuleSaved": "حُفظت القاعدة",
+  "@billingRuleSaved": {
+    "description": "billing.ruleSaved"
+  },
+  "billingRuleUntil": "تبقى {old} بالمئة حتى {end}، ثم {pct} بالمئة.",
+  "@billingRuleUntil": {
+    "description": "billing.ruleUntil",
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleWhen": "من {date} · {name}",
+  "@billingRuleWhen": {
+    "description": "billing.ruleWhen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRuleWhenNoName": "من {date}",
+  "@billingRuleWhenNoName": {
+    "description": "billing.ruleWhenNoName",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRulesEarlier": "قواعد سابقة",
+  "@billingRulesEarlier": {
+    "description": "billing.rulesEarlier"
+  },
+  "billingRulesEarlierSub": "لا تُحذف قاعدة؛ تحلّ محلها قاعدة بتاريخ أحدث.",
+  "@billingRulesEarlierSub": {
+    "description": "billing.rulesEarlierSub"
+  },
+  "billingRulesFailedTitle": "تعذّر تحميل القواعد",
+  "@billingRulesFailedTitle": {
+    "description": "billing.rulesFailedTitle"
   },
   "billingSameAsClinic": "كالعيادة",
   "@billingSameAsClinic": {
@@ -3969,6 +4339,10 @@
         "type": "String"
       }
     }
+  },
+  "billingSupportCommissionText": "لا يغيّر الدعم الفني قواعد العمولة.",
+  "@billingSupportCommissionText": {
+    "description": "billing.supportCommissionText"
   },
   "billingSupportRatesText": "لا يُدخل الدعم الفني سعرًا للعيادة.",
   "@billingSupportRatesText": {

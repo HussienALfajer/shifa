@@ -85,6 +85,27 @@ export function useService(tenantId: string, id: string | null) {
   });
 }
 
+export type CommissionDoctor = Schemas['CommissionDoctor'];
+export type CommissionRule = Schemas['CommissionRule'];
+export type CommissionRuleRequest = Schemas['CommissionRuleRequest'];
+export const commissionKey = (tenantId: string) => [...billingKey(tenantId), 'commission'] as const;
+
+/** GET /billing/commission-rules: every doctor with the rule in force and the earlier ones. */
+export function useCommissionRules(tenantId: string, enabled = true) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: commissionKey(tenantId),
+    queryFn: async (): Promise<CommissionDoctor[]> => {
+      const { data } = await shell.api.GET('/billing/commission-rules');
+      if (!data) throw new Error('GET /billing/commission-rules failed');
+      return data.doctors;
+    },
+    enabled,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
 /** GET /billing/sessions?branchId&date: the day's drawers, for their cashiers' names. */
 export async function drawerNames(
   shell: ReturnType<typeof useShell>['shell'],

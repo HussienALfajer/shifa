@@ -43,6 +43,8 @@ export interface ClinicPages {
   /** «إعدادات الفوترة» and «الأسعار والخدمات» (A-06-10, `billing.setup.manage`). */
   billingSettings?: ComponentType;
   billingServices?: ComponentType;
+  /** «عمولة الأطباء» (A-06-10, `billing.setup.manage`). */
+  billingCommission?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -73,6 +75,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/billing/rates', 'billingRates'],
   ['/billing/settings', 'billingSettings'],
   ['/billing/services', 'billingServices'],
+  ['/billing/commission', 'billingCommission'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

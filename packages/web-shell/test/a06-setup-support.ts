@@ -192,5 +192,63 @@ export function setupApi(role: Parameters<typeof billingApi>[0] = 'owner'): Fake
     json(201, { ...service(9, { name: 'تنظيف أسنان' }), moved: [] });
   api.answers['/api/scheduling/appointment-types'] = () =>
     json(200, { items: TYPES, counts: { active: TYPES.length, archived: 0 } });
+  api.answers['/api/billing/commission-rules'] = (body) => {
+    if (body === undefined) return json(200, { doctors: DOCTORS });
+    const sent = body as { memberId: string; pct: string; effectiveFrom: string; lab: LabMode };
+    const doctor = DOCTORS.find((d) => d.memberId === sent.memberId) ?? SAMER;
+    const rule = commissionRule(sent.pct, sent.effectiveFrom, sent.lab);
+    return json(201, { ...doctor, current: rule, history: [rule, ...doctor.history] });
+  };
   return api;
 }
+
+// «عمولة الأطباء» (drawing `A06Commission`): three doctors with rules, one without.
+export type CommissionDoctor = Schemas['CommissionDoctor'];
+type LabMode = Schemas['CommissionRule']['lab'];
+export const COMMISSION = '/billing/commission';
+
+export function commissionRule(
+  pct: string,
+  effectiveFrom: string,
+  lab: LabMode = 'off',
+  labPct: string | null = null,
+): Schemas['CommissionRule'] {
+  return { pct, effectiveFrom, lab, labPct, byName: OWNER, at: `${effectiveFrom}T06:00:00.000Z` };
+}
+
+function doctor(n: number, extra: Partial<CommissionDoctor>): CommissionDoctor {
+  return {
+    memberId: ID(80 + n),
+    name: `د. ${name(n % 2 === 0 ? 'female' : 'male')}`,
+    specialty: null,
+    branchNames: ['فرع الشهباء'],
+    joinedAt: '2026-01-10',
+    current: null,
+    history: [],
+    collectedSinceJoin: [],
+    ...extra,
+  };
+}
+
+const SAMER_RULE = commissionRule('40', '2026-09-01');
+export const SAMER = doctor(1, {
+  specialty: 'طب عام',
+  current: SAMER_RULE,
+  history: [SAMER_RULE, commissionRule('35', '2026-06-01')],
+});
+const BASEL_RULE = commissionRule('35', '2026-11-01', 'full');
+export const BASEL = doctor(3, { specialty: 'أسنان', current: BASEL_RULE, history: [BASEL_RULE] });
+const HALA_RULE = commissionRule('30', '2026-10-01', 'percent', '50');
+export const HALA = doctor(2, {
+  specialty: 'أسنان',
+  branchNames: ['فرع اعزاز'],
+  current: HALA_RULE,
+  history: [HALA_RULE],
+});
+export const YAZAN = doctor(5, {
+  specialty: 'أطفال',
+  branchNames: ['فرع الشهباء', 'فرع اعزاز'],
+  joinedAt: '2026-11-20',
+  collectedSinceJoin: [{ currency: 'USD', minor: '62000' }],
+});
+export const DOCTORS = [SAMER, BASEL, HALA, YAZAN];

@@ -21,6 +21,7 @@ import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
 import { MfaPage } from './auth/mfa.tsx';
 import { SetupLinkPage } from './auth/setup-link.tsx';
 import { SignInPage } from './auth/sign-in.tsx';
+import { BillingCommissionPage } from './billing/commission/commission-page.tsx';
 import { BillingHomePage } from './billing/home/home-page.tsx';
 import { BillingRatesPage } from './billing/rates/rates-page.tsx';
 import { BillingServicesPage } from './billing/services/services-page.tsx';
@@ -224,6 +225,7 @@ export const shellPages: ShellPages = {
   billingRates: BillingRatesPage,
   billingSettings: BillingSettingsPage,
   billingServices: BillingServicesPage,
+  billingCommission: BillingCommissionPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,
