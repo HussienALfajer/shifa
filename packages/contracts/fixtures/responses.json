@@ -2433,7 +2433,9 @@
             {
               "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d12",
               "number": "2026-000150",
-              "balance": { "currency": "USD", "minor": "200" }
+              "balance": { "currency": "USD", "minor": "200" },
+              "branchId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d31",
+              "branchName": "فرع الجميلية"
             }
           ],
           "patientCredit": null,

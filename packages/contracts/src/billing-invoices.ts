@@ -133,8 +133,9 @@ export const InvoiceDoctor = z
   .meta({ id: 'InvoiceDoctor' });
 
 /**
- * A receipt on the invoice: a payment, a deposit, a refund (its amount is what it took back), or a
- * payment that used the patient's credit (A-06-06, A-06-07).
+ * A receipt on the invoice: a payment, a deposit (what it applied to the invoice once issued; the
+ * whole amount held while a draft), a refund (its amount is what it took back), or the part of a
+ * receipt paid from the patient's credit (`credit_applied`, its cash part a `payment`; OD-217).
  */
 export const InvoicePaymentKind = z
   .enum(['payment', 'deposit', 'refund', 'credit_applied'])
@@ -161,9 +162,18 @@ export const InvoiceVoided = z
   })
   .meta({ id: 'InvoiceVoided' });
 
-/** Another open invoice of the patient (gap 11): oldest first. */
+/**
+ * Another open invoice of the patient (gap 11), in any branch, oldest first: each names its branch
+ * (OD-218), since a payment takes only the invoices of its own branch.
+ */
 export const OpenInvoiceRef = z
-  .object({ id: z.uuid(), number: z.string().nullable(), balance: Money })
+  .object({
+    id: z.uuid(),
+    number: z.string().nullable(),
+    balance: Money,
+    branchId: z.uuid(),
+    branchName: z.string(),
+  })
   .meta({ id: 'OpenInvoiceRef' });
 
 export const Invoice = z
