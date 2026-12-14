@@ -6,6 +6,8 @@
 // reconnect whose history recovery failed tells them to refetch everything. `live` is false while
 // disconnected (or when the server runs without Centrifugo: the token answers 503), and the hooks
 // then poll. The token is fetched again whenever the client asks (refresh before expiry).
+// `off` (a session with no branch: an owner on «كل الفروع») fetches no token at all, since the
+// token names the session's branch and would answer 404; the hooks poll.
 import { type RealtimeToken, StaffSignal } from '@shifa/contracts';
 import { Centrifuge } from 'centrifuge';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
@@ -65,6 +67,7 @@ export function RealtimeProvider({
   fetchToken,
   createClient = defaultClient,
   origin,
+  off = false,
 }: {
   children: ReactNode;
   /** The staff token, or null when realtime is unavailable (`useShellRealtimeToken()`). */
@@ -72,11 +75,14 @@ export function RealtimeProvider({
   createClient?: RealtimeClientFactory;
   /** The page's origin; `location.origin` by default (tests pass one). */
   origin?: string;
+  /** No token fetch and no connection (the session has no branch); the hooks poll. */
+  off?: boolean;
 }) {
   const [live, setLive] = useState(false);
   const [listeners] = useState(() => new Set<(event: RealtimeEvent) => void>());
 
   useEffect(() => {
+    if (off) return;
     let cancelled = false;
     let client: RealtimeClientLike | undefined;
     const emit = (event: RealtimeEvent) => {
@@ -137,7 +143,7 @@ export function RealtimeProvider({
       if (retry) clearTimeout(retry);
       client?.disconnect();
     };
-  }, [fetchToken, createClient, origin, listeners]);
+  }, [fetchToken, createClient, origin, listeners, off]);
 
   const value = useMemo<RealtimeContextValue>(
     () => ({

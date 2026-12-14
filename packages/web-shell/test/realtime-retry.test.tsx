@@ -69,4 +69,33 @@ describe('the first token fetch', () => {
       await Promise.resolve();
     });
   });
+
+  it('is never made when the session has no branch (`off`, backlog: token without a branch)', async () => {
+    vi.useFakeTimers();
+    const fetchToken = vi.fn(() => Promise.resolve(TOKEN));
+    const createClient = vi.fn();
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <RealtimeProvider
+            off
+            fetchToken={fetchToken}
+            origin="https://clinic.test"
+            createClient={createClient}
+          >
+            {null}
+          </RealtimeProvider>
+        </QueryClientProvider>,
+      );
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(fetchToken).not.toHaveBeenCalled();
+    expect(createClient).not.toHaveBeenCalled();
+    await act(async () => {
+      root.unmount();
+      await Promise.resolve();
+    });
+  });
 });

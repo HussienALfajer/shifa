@@ -64,7 +64,7 @@ export function QueueBoardPage() {
   return (
     <AppFrame current="queue" title={text('boardTitle')} description={text('boardDescription')}>
       {session && branchId !== null ? (
-        <RealtimeProvider key={branchId} fetchToken={fetchToken}>
+        <RealtimeProvider key={branchId} fetchToken={fetchToken} off={session.branchId === null}>
           <Desk session={session} branchId={branchId} askAtOnce>
             {(device) => (
               <BoardBody
