@@ -73,7 +73,11 @@ export function MyQueuePage() {
   return (
     <AppFrame current="myQueue" title="" description="">
       {session ? (
-        <RealtimeProvider key={branchId ?? 'active'} fetchToken={fetchToken}>
+        <RealtimeProvider
+          key={branchId ?? 'active'}
+          fetchToken={fetchToken}
+          off={session.branchId === null}
+        >
           <MyQueueBody tenantId={tenantId} branchId={branchId} />
         </RealtimeProvider>
       ) : (

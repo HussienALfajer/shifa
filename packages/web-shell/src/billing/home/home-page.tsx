@@ -3,6 +3,7 @@
 // and toasts «سعر جديد»), «صندوقي» for a member with a cash session key, and «بانتظار الدفع
 // اليوم». Times are the branch's (`BillingContext.timeZone`).
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
+import { useSignedIn } from '../../account/data.ts';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
 import { longDate, todayIn } from '../../scheduling/format.ts';
 import { useBillingContext, useRatesNow } from '../data.ts';
@@ -46,9 +47,10 @@ function HomeSubtitle({ place }: { place: BillingPlace }) {
 }
 
 function Home({ place }: { place: BillingPlace }) {
+  const session = useSignedIn();
   const fetchToken = useShellRealtimeToken();
   return (
-    <RealtimeProvider fetchToken={fetchToken}>
+    <RealtimeProvider fetchToken={fetchToken} off={(session?.branchId ?? null) === null}>
       <HomeBody place={place} />
     </RealtimeProvider>
   );
