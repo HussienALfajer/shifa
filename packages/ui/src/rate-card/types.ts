@@ -27,7 +27,17 @@ export interface RateCardRate {
   branchRate?: boolean | undefined;
   /** Not usable today (no rate today): the number is struck through. */
   unusable?: boolean | undefined;
+  /**
+   * This currency's own state (OD-210): a tile that is not fresh says so on itself, and `none`
+   * strikes its number through. The card's state is the worst of its tiles unless `state` is set.
+   */
+  state?: RateTileState | undefined;
+  /** The clinic's rate beside a branch rate in force, formatted («41.80»; gap 7). */
+  clinicRate?: string | undefined;
 }
+
+/** A currency's state, as the server's `RateNow.state` (`none_today` → `none`). */
+export type RateTileState = 'fresh' | 'stale' | 'none';
 
 export interface RateConvertResult {
   value: string;
@@ -51,6 +61,7 @@ export interface RateConvert {
 export interface RateCardProps {
   /** card (default): the full card on «الحسابات»; strip: one line on «الدور اليوم». */
   variant?: 'card' | 'strip' | undefined;
+  /** The card's state; absent: the worst of the tiles' states (OD-210), fresh when none is set. */
   state?: RateCardState | undefined;
   branch: string;
   /** The base currency's name («دولار أمريكي»). */

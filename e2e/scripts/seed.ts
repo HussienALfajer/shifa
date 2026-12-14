@@ -108,7 +108,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // calls from «دوري» and its owner sets the queue and pairs a screen (A-05-15,
     // clinic-web-a05-doctor.spec.ts). The eleventh runs the queue offline on two reception
     // devices (A-05-13, clinic-web-a05-offline.spec.ts). The twelfth prints offline and reviews
-    // «بعد المزامنة» (A-05-16, clinic-web-a05-after-sync.spec.ts).
+    // «بعد المزامنة» (A-05-16, clinic-web-a05-after-sync.spec.ts). The thirteenth's owner sets
+    // rates, billing settings, prices and commission in two branches (A-06-10,
+    // clinic-web-a06-setup.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -117,6 +119,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات العاشرة': 'multi_doctor',
       'عيادة الرحلات الحادية عشرة': 'multi_doctor',
       'عيادة رحلات ما بعد المزامنة': 'multi_doctor',
+      'عيادة رحلات الحسابات': 'multi_branch',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -131,6 +134,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة الرحلات العاشرة',
       'عيادة الرحلات الحادية عشرة',
       'عيادة رحلات ما بعد المزامنة',
+      'عيادة رحلات الحسابات',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

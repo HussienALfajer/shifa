@@ -72,6 +72,13 @@ function taken(code: 'name_taken' | 'code_taken', holder: ServiceRow): ApiError 
   return error;
 }
 
+/** An inactive service never starts a type: 400 when one comes with types (OD-211). */
+function noTypesWhenInactive(typeIds: readonly string[] | undefined): void {
+  if (typeIds !== undefined && typeIds.length > 0) {
+    throw invalid('body.appointmentTypeIds', 'inactive_with_types');
+  }
+}
+
 type Change = ServiceChangeKind | 'name' | 'code' | 'types';
 
 @Injectable()
@@ -154,6 +161,7 @@ export class BillingServicesService {
     return this.tenants.run(scope, async (tx) => {
       await lockSetup(tx, scope.tenantId);
       const active = body.active ?? true;
+      if (!active) noTypesWhenInactive(body.appointmentTypeIds);
       const nameKey = serviceNameKey(body.name);
       const prices = await checkedBranchPrices(tx, body.branchPrices ?? [], body.currency);
       const typeIds = active ? await this.#types(tx, body.appointmentTypeIds ?? []) : [];
@@ -216,6 +224,7 @@ export class BillingServicesService {
       }
       const price = body.price === undefined ? row.priceMinor : BigInt(body.price);
       const active = body.active ?? row.active;
+      if (!active) noTypesWhenInactive(body.appointmentTypeIds);
       const name = body.name ?? row.name;
       const nameKey = body.name === undefined ? row.nameKey : serviceNameKey(name);
       const code = body.code === undefined ? row.code : body.code;

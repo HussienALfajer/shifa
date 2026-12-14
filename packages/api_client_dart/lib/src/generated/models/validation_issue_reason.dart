@@ -70,6 +70,8 @@ enum ValidationIssueReason {
   branch('branch'),
   @JsonValue('appointment_type')
   appointmentType('appointment_type'),
+  @JsonValue('inactive_with_types')
+  inactiveWithTypes('inactive_with_types'),
   @JsonValue('discount_value')
   discountValue('discount_value'),
   @JsonValue('archived_category')

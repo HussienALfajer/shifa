@@ -19,7 +19,13 @@ import { cn } from '../lib/cn.ts';
 import { NumberInput } from '../number-input/number-input.tsx';
 import { useDirection } from '../providers/direction-provider.tsx';
 import { Select } from '../select/select.tsx';
-import type { RateCardProps, RateCardRate, RateCardState, RateConvert } from './types.ts';
+import type {
+  RateCardProps,
+  RateCardRate,
+  RateCardState,
+  RateConvert,
+  RateTileState,
+} from './types.ts';
 import { RATE_WORDS, type RateCardWords } from './words.ts';
 
 export type {
@@ -28,6 +34,7 @@ export type {
   RateCardState,
   RateConvert,
   RateConvertResult,
+  RateTileState,
 } from './types.ts';
 
 const BADGE: Record<RateCardState, BadgeTone> = {
@@ -58,8 +65,27 @@ function Num({ children, className }: { children: string; className?: string }) 
   );
 }
 
+const RANK: Record<RateTileState, number> = { fresh: 0, stale: 1, none: 2 };
+
+/** A tile's number cannot be used today: marked so, or no rate today (OD-210). */
+const unusableTile = (r: RateCardRate) => r.unusable === true || r.state === 'none';
+
+/** The state the screen named, else the worst of the tiles' (OD-210), fresh when none is set. */
+function cardState(state: RateCardState | undefined, rates: readonly RateCardRate[]) {
+  if (state !== undefined) return state;
+  return rates.reduce<RateTileState>((worst, r) => {
+    const s = r.state ?? 'fresh';
+    return RANK[s] > RANK[worst] ? s : worst;
+  }, 'fresh');
+}
+
 export function RateCard(props: RateCardProps) {
-  return props.variant === 'strip' ? <RateStrip {...props} /> : <RateCardFull {...props} />;
+  const state = cardState(props.state, props.rates);
+  return props.variant === 'strip' ? (
+    <RateStrip {...props} state={state} />
+  ) : (
+    <RateCardFull {...props} state={state} />
+  );
 }
 
 function RateStrip({
@@ -95,7 +121,7 @@ function RateStrip({
       <span className="text-text-muted">{words.stripPer(baseUnit)}</span>
       {rates.map((r) => (
         <span key={r.currency} className="inline-flex items-baseline gap-1">
-          {r.unusable === true ? (
+          {unusableTile(r) ? (
             <s dir="ltr" className="text-text-muted tabular-nums">
               {r.receive}
             </s>
@@ -237,12 +263,14 @@ function RateTile({
   baseUnit: string;
   pad: string;
 }) {
-  const off = rate.unusable === true;
+  const off = unusableTile(rate);
+  const tileState = rate.state ?? 'fresh';
   const split = !off && rate.receive !== rate.give;
   return (
     <div
       data-slot="rate-tile"
       data-currency={rate.currency}
+      data-state={tileState}
       className={cn(
         'flex min-w-0 flex-col gap-2 border-t border-border-default py-4 first:border-t-0 in-data-[density=compact]:gap-1 in-data-[density=compact]:py-3',
         '@sm:border-t-0 @sm:border-s @sm:first:border-s-0',
@@ -253,7 +281,13 @@ function RateTile({
       <div className="flex flex-wrap items-center gap-2 text-data font-medium">
         <span>{rate.name}</span>
         <span className="flex-1" />
+        {tileState !== 'fresh' && <Badge tone={BADGE[tileState]}>{words.state[tileState]}</Badge>}
         {rate.branchRate === true && <Badge tone="brand">{words.branchRate}</Badge>}
+        {rate.clinicRate !== undefined && (
+          <span data-slot="rate-clinic" className="text-caption font-normal text-text-muted">
+            {words.clinicRate} <Num className="font-semibold">{rate.clinicRate}</Num>
+          </span>
+        )}
       </div>
       <div className="flex flex-wrap items-baseline gap-2">
         {off ? (

@@ -143,9 +143,31 @@ export const BranchRate: Story = {
         receive: '41.50',
         give: '41.30',
         branchRate: true,
-        since: 'سعر خاص بالفرع من 08:50 · سعر العيادة 41.80',
+        clinicRate: '41.80',
+        since: `سعر خاص بالفرع من 08:50 · ${BY}`,
       },
     ],
+  },
+};
+
+/** A mixed day (OD-210): the pound fresh, the lira old; the card takes the worst tile. */
+export const MixedDay: Story = {
+  args: {
+    ...FRESH,
+    asOf: 'الآن 17:20',
+    notice: { title: 'سعر الليرة التركية قديم:', text: 'آخر سعر منذ 9 ساعات.' },
+    rates: [SYP, { ...TRY, state: 'stale', since: `من 08:10 اليوم · ${BY}` }],
+  },
+};
+
+/** A mixed day (OD-210): no lira rate today, the pound usable. */
+export const MixedNone: Story = {
+  args: {
+    ...FRESH,
+    cross: undefined,
+    notice: { title: 'لا سعر لليوم بعد:', text: 'القبض بالليرة التركية موقوف حتى يُدخَل سعرها.' },
+    rates: [SYP, { ...TRY, state: 'none', since: 'آخر سعر: أمس 17:40 · لا يُستعمل اليوم' }],
+    onManage: () => undefined,
   },
 };
 

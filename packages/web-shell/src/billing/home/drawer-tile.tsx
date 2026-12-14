@@ -1,0 +1,91 @@
+// «صندوقي» on «الحسابات» (slice A-06-10; drawing `A06Rates`; screen contract row «صندوقي»): the
+// member's drawer in the branch, its state, since when, today's receipts and the last one's time
+// (the newest `sale` movement); no amounts on this page. A support session has no drawer.
+import { Badge, Card } from '@shifa/ui';
+import type { ReactNode } from 'react';
+import { useMySession } from '../data.ts';
+import { timeIn } from '../format.ts';
+import { SESSION_STATE, useBillingText } from '../text.ts';
+
+function Tile({ children }: { children: ReactNode }) {
+  const text = useBillingText();
+  return (
+    <section aria-labelledby="billing-drawer" className="flex flex-col">
+      <Card>
+        <div className="flex flex-col gap-3 p-5">
+          <h2 id="billing-drawer" className="m-0 text-heading-sm leading-heading font-semibold">
+            {text('drawerTitle')}
+          </h2>
+          {children}
+        </div>
+      </Card>
+    </section>
+  );
+}
+
+export function DrawerTile({
+  tenantId,
+  branchId,
+  branchName,
+  zone,
+  support,
+}: {
+  tenantId: string;
+  branchId: string;
+  branchName: string;
+  zone: string;
+  support: boolean;
+}) {
+  const text = useBillingText();
+  const mine = useMySession(tenantId, branchId, !support);
+  if (support) {
+    return (
+      <Tile>
+        <p className="m-0 text-data text-text-muted">{text('drawerSupport')}</p>
+      </Tile>
+    );
+  }
+  const session = mine.data?.session ?? null;
+  if (mine.isPending) {
+    return (
+      <Tile>
+        <p aria-busy="true" className="m-0 text-data text-text-muted">
+          {text('loadingDrawer')}
+        </p>
+      </Tile>
+    );
+  }
+  if (session === null) {
+    return (
+      <Tile>
+        <p className="m-0 text-data text-text-muted">{text('drawerNone')}</p>
+      </Tile>
+    );
+  }
+  const last = mine.data?.movements.find((m) => m.kind === 'sale');
+  return (
+    <Tile>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={session.state === 'open' ? 'success' : 'warning'}>
+          {text(SESSION_STATE[session.state])}
+        </Badge>
+        <span className="text-data text-text-muted">
+          {text('drawerOpenSince', { time: timeIn(session.openedAt, zone), branch: branchName })}
+        </span>
+      </div>
+      <dl className="m-0 grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <dt className="text-caption text-text-muted">{text('drawerReceipts')}</dt>
+          <dd className="m-0 text-heading-sm font-semibold tabular-nums">{session.receiptCount}</dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-caption text-text-muted">{text('drawerLastReceipt')}</dt>
+          <dd className="m-0 text-heading-sm font-semibold tabular-nums">
+            {last ? timeIn(last.at, zone) : '—'}
+          </dd>
+        </div>
+      </dl>
+      <p className="m-0 text-caption text-text-muted">{text('drawerSoon')}</p>
+    </Tile>
+  );
+}
