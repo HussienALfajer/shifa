@@ -3,7 +3,7 @@
 // version it was read at; every save answer on its place (`override_max_bound`, `percent`,
 // `cash_unit` on the field; `last_currency`, `currency_in_open_session` with the drawers' cashiers,
 // `stale` with who saved, offline as a notice; `name_taken`, `max_categories` on the categories);
-// leaving with changes asks first. For `billing.setup.manage`; support reads; offline reads what
+// leaving with changes asks first; a base change keeps the unsaved changes. For `billing.setup.manage`; support reads; offline reads what
 // was read and saves nothing; the accountant gets the denied page and reads nothing.
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import type { Currency } from '@shifa/money';
@@ -74,9 +74,16 @@ function Subtitle({ place }: { place: BillingPlace }) {
   });
 }
 
+/** An unsaved draft kept through a base change, for the version that change answered. */
+interface Carried {
+  version: number;
+  draft: SettingsDraft;
+}
+
 function SettingsBody({ place }: { place: BillingPlace }) {
   const text = useBillingText();
   const query = useBillingSettings(place.tenantId);
+  const [carried, setCarried] = useState<Carried | null>(null);
   if (query.isPending) {
     return (
       <SkeletonGroup label={text('loadingSettings')}>
@@ -104,6 +111,8 @@ function SettingsBody({ place }: { place: BillingPlace }) {
       key={query.data.version}
       place={place}
       read={query.data}
+      carried={carried?.version === query.data.version ? carried.draft : undefined}
+      onCarry={setCarried}
       reload={async () => (await query.refetch()).data}
     />
   );
@@ -124,16 +133,19 @@ const PART_WORD: Record<SettingsPart, Parameters<BillingText>[0]> = {
 interface FormProps {
   place: BillingPlace;
   read: BillingSettings;
+  /** The draft a base change kept: the form is keyed on the version, so it remounts then. */
+  carried: SettingsDraft | undefined;
+  onCarry: (c: Carried) => void;
   reload: () => Promise<BillingSettings | undefined>;
 }
 
-function SettingsForm({ place, read, reload }: FormProps) {
+function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
   const text = useBillingText();
   const toast = useToast();
   const online = useOnline();
   const { shell } = useShell();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<SettingsDraft>(() => draftOf(read));
+  const [draft, setDraft] = useState<SettingsDraft>(() => carried ?? draftOf(read));
   const [errors, setErrors] = useState<Map<SettingsPart, string>>(new Map());
   const [unitErrors, setUnitErrors] = useState<Partial<Record<Currency, string>>>({});
   const [notice, setNotice] = useState<ReactNode>(null);
@@ -287,6 +299,9 @@ function SettingsForm({ place, read, reload }: FormProps) {
         type: 'success',
         title: text('baseChanged', { currency: text(CURRENCY_DEFINITE[currency]) }),
       });
+      // The change was checked against `read` and moves only the base and the version, so the
+      // unsaved draft stays valid against the answer (backlog A-06-10 N4).
+      if (dirty) onCarry({ version: outcome.data.version, draft });
       stored(outcome.data);
       return null;
     }

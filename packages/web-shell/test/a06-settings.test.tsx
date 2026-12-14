@@ -248,6 +248,31 @@ describe('the base currency', () => {
     ]);
   });
 
+  it('keeps the unsaved changes through a base change (backlog A-06-10 N4)', async () => {
+    const api = setupApi();
+    api.answers['/api/billing/settings'] = (body) =>
+      json(200, body === undefined ? UNLOCKED : settings({ version: 6 }));
+    api.answers['/api/billing/settings/base'] = () =>
+      json(
+        200,
+        settings({ version: 5, base: { currency: 'SYP', locked: false, firstPostingAt: null } }),
+      );
+    const root = await openPage(api, SETTINGS);
+    await type(field(root, 'وحدة الليرة السورية'), '25');
+    await chooseOption(root, 'العملة الأساسية', 'ليرة سورية');
+    const box = must(dialog(), 'dialog');
+    await type(field(box, 'سبب التغيير'), 'الأسعار المحلية بالليرة');
+    await click(buttonNamed(box, 'تغيير إلى الليرة السورية'));
+    await flush(60);
+    expect(field(root, 'وحدة الليرة السورية').value).toBe('25');
+    expect(root.textContent).toContain('تغييرات غير محفوظة');
+    await saved(root);
+    expect(bodiesOf(api, SETTINGS).at(-1)).toEqual({
+      expectVersion: 5,
+      cashUnits: [{ currency: 'SYP', unit: '25' }],
+    });
+  });
+
   it('says the base locked meanwhile', async () => {
     const api = setupApi();
     api.answers['/api/billing/settings'] = () => json(200, UNLOCKED);
