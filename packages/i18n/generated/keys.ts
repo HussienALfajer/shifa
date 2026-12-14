@@ -600,6 +600,8 @@ export type BillingKey =
   | 'noHistoryText'
   | 'noHistoryTitle'
   | 'noMatch'
+  | 'noRateCurrencyText'
+  | 'noRateCurrencyTitle'
   | 'noRule'
   | 'noRuleNothing'
   | 'noRuleText'

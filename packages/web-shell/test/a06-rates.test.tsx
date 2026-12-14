@@ -14,12 +14,14 @@ import {
   bodiesOf,
   buttonNamed,
   closePage,
+  context,
   hasButton,
   openPage,
   RATES,
   rate,
   ratesNow,
   requestsTo,
+  SHAHBA,
   SYP_RATE,
 } from './a06-support.ts';
 import { click, field, flush, type } from './render.tsx';
@@ -71,6 +73,40 @@ describe('the history', () => {
     expect(requestsTo(api, '/billing/rates').at(-1)).toBe(
       `/api/billing/rates?currency=TRY&scope=branch&branchId=${AZAZ}`,
     );
+  });
+
+  it('offers a branch its enabled currencies only, the clinic those of any branch', async () => {
+    const api = billingApi('owner');
+    const root = await openPage(api, RATES);
+    const offered = () =>
+      [
+        ...(root
+          .querySelector('[aria-label="العملة"]')
+          ?.querySelectorAll<HTMLElement>('[role=radio]') ?? []),
+      ].map((r) => r.textContent.trim());
+    expect(offered()).toEqual(['ليرة سورية', 'ليرة تركية']);
+    // Azaz has turned the pound off: its scope offers the lira alone, and the pick follows.
+    await chooseOption(root, 'أين', 'فرع اعزاز');
+    expect(offered()).toEqual(['ليرة تركية']);
+    expect(requestsTo(api, '/billing/rates').at(-1)).toBe(
+      `/api/billing/rates?currency=TRY&scope=branch&branchId=${AZAZ}`,
+    );
+    expect(requestsTo(api, '/billing/rates')).not.toContain(
+      `/api/billing/rates?currency=SYP&scope=branch&branchId=${AZAZ}`,
+    );
+  });
+
+  it('says so when a branch has no currency but the base, and reads no history there', async () => {
+    const api = billingApi('owner');
+    api.answers['/api/billing/context'] = (_b, url) => {
+      const id = url.searchParams.get('branchId') ?? SHAHBA;
+      return json(200, context(id, id === AZAZ ? { enabled: ['USD'] } : {}));
+    };
+    const root = await openPage(api, RATES);
+    await chooseOption(root, 'أين', 'فرع اعزاز');
+    expect(root.textContent).toContain('لا عملة تحتاج سعرًا هنا');
+    expect(hasButton(root, 'حفظ السعر')).toBe(false);
+    expect(requestsTo(api, '/billing/rates').some((u) => u.includes(AZAZ))).toBe(false);
   });
 
   it('shows the guards from the clinic’s settings', async () => {
