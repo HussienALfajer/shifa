@@ -3,9 +3,7 @@
 // gave a version newer than the entries, and the board ignored that write's signal (the
 // clinic-web-a05-board (2) flake). The database side is pinned in packages/db with-tenant.test.ts;
 // this pins that the reads ask for it.
-import type { Tx } from '@shifa/db';
 import { describe, expect, it } from 'vitest';
-import type { RequestScope } from '../../src/access/index.ts';
 import type { TenantDb } from '../../src/access/tenant-db.ts';
 import type { Clock } from '../../src/platform/clock.ts';
 import type { Who } from '../../src/modules/queue/access.ts';
@@ -20,17 +18,17 @@ function service() {
   const calls: string[] = [];
   const tenants = {
     // `list` resolves the occurrence's branch first (null: the session's branch).
-    run: (_scope: RequestScope, _fn: (tx: Tx) => Promise<unknown>) => {
+    run: () => {
       calls.push('run');
       return Promise.resolve(null);
     },
-    read: (_scope: RequestScope, _fn: (tx: Tx) => Promise<unknown>) => {
+    read: () => {
       calls.push('read');
       return Promise.reject(STOP);
     },
   } as unknown as TenantDb;
   const moves = { sweep: () => Promise.resolve() } as unknown as QueueMovesService;
-  const clock: Clock = { now: () => new Date('2026-12-14T08:00:00Z') } as Clock;
+  const clock: Clock = { now: () => new Date('2026-12-14T08:00:00Z') };
   return { calls, reads: new QueueReadsService(tenants, clock, moves) };
 }
 
