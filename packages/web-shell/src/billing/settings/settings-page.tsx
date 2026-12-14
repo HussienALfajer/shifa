@@ -24,7 +24,6 @@ import { useBlocker } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
-import { todayIn } from '../../scheduling/format.ts';
 import { billingKey } from '../data.ts';
 import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
 import { timeIn } from '../format.ts';
@@ -193,17 +192,24 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
     if (f.code === 'currency_in_open_session') {
       const held = f.figures['sessionIds'];
       const ids = Array.isArray(held) ? held.filter((x): x is string => typeof x === 'string') : [];
-      const names = new Set<string>();
+      // By the refusal's ids, branch by branch, until each is named (review N5).
+      const named = new Map<string, string>();
       for (const b of body.branches ?? []) {
-        const known = await drawerNames(shell, b.branchId, todayIn(DEFAULT_TIME_ZONE));
-        for (const id of ids) {
-          const n = known.get(id);
-          if (n !== undefined) names.add(n);
-        }
+        const left = ids.filter((id) => !named.has(id));
+        if (left.length === 0) break;
+        for (const [id, n] of await drawerNames(
+          shell,
+          queryClient,
+          place.tenantId,
+          b.branchId,
+          left,
+        ))
+          named.set(id, n);
       }
+      const names = [...new Set(named.values())];
       const list =
-        names.size > 0
-          ? new Intl.ListFormat('ar', { type: 'conjunction' }).format([...names])
+        names.length > 0
+          ? new Intl.ListFormat('ar', { type: 'conjunction' }).format(names)
           : text('openSessionNoNames');
       setNotice(
         <Callout tone="danger" title={text('openSessionTitle')}>

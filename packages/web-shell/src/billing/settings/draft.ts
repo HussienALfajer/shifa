@@ -3,6 +3,7 @@
 // percentages travel as decimal text, compared as decimals; categories go as the whole list in
 // its order when any changed.
 import { CURRENCIES, type Currency, dec } from '@shifa/money';
+import { decimalText } from '../format.ts';
 import type { BillingSettings, UpdateBillingSettingsRequest } from '../setup-data.ts';
 
 export interface CategoryDraft {
@@ -142,8 +143,8 @@ export function changesOf(
   return { body, parts };
 }
 
-/** A number typed into a percentage field as the contract's text (`12.5`). */
-export const pctText = (n: number | null): string => (n === null ? '' : String(n));
+/** A number typed into a percentage field as the contract's text (`12.5`), never `1e-7`. */
+export const pctText = (n: number | null): string => decimalText(n);
 
 /** The draft part a `validation_failed` path names (`body.cashUnits.0.unit`). */
 export function partOfPath(path: string | null): SettingsPart | null {

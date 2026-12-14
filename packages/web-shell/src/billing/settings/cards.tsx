@@ -4,6 +4,7 @@
 // rename, move, archive, restore; never deleted; at most 20).
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { Card, CardBody, CardHeader, EditableList, NumberInput, Switch } from '@shifa/ui';
+import { decimalText } from '../format.ts';
 import type { BillingSettings } from '../setup-data.ts';
 import { CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
 import { type CategoryDraft, type SettingsDraft, unitChanged, unitOf } from './draft.ts';
@@ -111,7 +112,7 @@ export function UnitsCard({
               hint={changed ? text('unitWas', { value: u.unit }) : undefined}
               error={errors[u.currency]}
               onValueChange={(n) => {
-                change({ units: { ...draft.units, [u.currency]: n === null ? '' : String(n) } });
+                change({ units: { ...draft.units, [u.currency]: decimalText(n) } });
               }}
             />
           );

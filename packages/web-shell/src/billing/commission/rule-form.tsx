@@ -19,6 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { sendBilling } from '../errors.ts';
+import { decimalText } from '../format.ts';
 import { type CommissionDoctor, commissionKey } from '../setup-data.ts';
 import { useBillingText } from '../text.ts';
 import { dayBefore, dayText, example, type Lab } from './example.ts';
@@ -85,10 +86,10 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
       shell.api.POST('/billing/commission-rules', {
         body: {
           memberId: doctor.memberId,
-          pct: String(pct),
+          pct: decimalText(pct),
           effectiveFrom: from,
           lab,
-          ...(lab === 'percent' ? { labPct: String(labPct ?? 0) } : {}),
+          ...(lab === 'percent' ? { labPct: decimalText(labPct ?? 0) } : {}),
         },
       }),
     );
@@ -232,7 +233,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                       ? text('exampleAmount', { amount: shown.share })
                       : text('exampleShareOf', {
                           amount: shown.share,
-                          pct: String(pct),
+                          pct: decimalText(pct),
                           base: shown.base,
                         })}
                 </dd>
@@ -243,7 +244,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                 {text('ruleUntil', {
                   old: current.pct,
                   end: dayText(dayBefore(from)),
-                  pct: String(pct),
+                  pct: decimalText(pct),
                 })}
               </p>
             )}

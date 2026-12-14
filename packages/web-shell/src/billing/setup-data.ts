@@ -1,11 +1,19 @@
 // The owner's billing setup reads (slice A-06-10 checkpoint 3; screen contract rows of
 // `A06Settings`, `A06PriceList`): the settings, the price list searched with the words in the
-// body (never the URL), one service with its history, a branch day's drawers (the names a 409
-// `currency_in_open_session` needs). Keyed under the clinic's `billing`, never retried.
+// body (never the URL), one service with its history, the cashiers a 409
+// `currency_in_open_session` names by its `sessionIds`. Keyed under the clinic's `billing`, never
+// retried.
 import type { Schemas } from '@shifa/api-client-ts';
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
+import {
+  keepPreviousData,
+  type QueryClient,
+  useInfiniteQuery,
+  useQuery,
+} from '@tanstack/react-query';
 import { useShell } from '../providers.tsx';
-import { billingKey, QUIET } from './data.ts';
+import { todayIn } from '../scheduling/format.ts';
+import { billingKey, contextQuery, QUIET } from './data.ts';
 
 export type BillingSettings = Schemas['BillingSettings'];
 export type UpdateBillingSettingsRequest = Schemas['UpdateBillingSettingsRequest'];
@@ -106,22 +114,36 @@ export function useCommissionRules(tenantId: string, enabled = true) {
   });
 }
 
-/** GET /billing/sessions?branchId&date: the day's drawers, for their cashiers' names. */
+/**
+ * The cashiers of the drawers a 409 `currency_in_open_session` names, by its `sessionIds` (A-06-10
+ * review N5). GET /billing/sessions?branchId&date on the branch's today lists the drawers opened
+ * that day and those left from an earlier day (open, counting, awaiting approval), so it is asked
+ * on the branch's own today: its zone from the billing context (cached), never Damascus's day for
+ * a branch elsewhere. Only the ids asked for are named; a failed read names none.
+ */
 export async function drawerNames(
   shell: ReturnType<typeof useShell>['shell'],
+  queryClient: QueryClient,
+  tenantId: string,
   branchId: string,
-  date: string,
+  ids: readonly string[],
 ): Promise<Map<string, string>> {
+  const wanted = new Set(ids);
+  const found = new Map<string, string>();
+  if (wanted.size === 0) return found;
   try {
+    const context = await queryClient
+      .query(contextQuery(shell.api, tenantId, branchId, true))
+      .catch(() => null);
+    const date = todayIn(context?.timeZone ?? DEFAULT_TIME_ZONE);
     const { data } = await shell.api.GET('/billing/sessions', {
       params: { query: { branchId, date } },
     });
-    return new Map(
-      (data?.sessions ?? []).flatMap((s) =>
-        s.member.name === null ? [] : [[s.id, s.member.name] as const],
-      ),
-    );
+    for (const s of data?.sessions ?? []) {
+      if (wanted.has(s.id) && s.member.name !== null) found.set(s.id, s.member.name);
+    }
   } catch {
-    return new Map();
+    // The names are a courtesy: the refusal is said without them.
   }
+  return found;
 }

@@ -146,6 +146,16 @@ export function shortDay(iso: string): string {
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 }
 
+/**
+ * A number typed into a `NumberInput` as the contract's decimal text (`12.5`, `0.0000001`), never
+ * exponent form (`String(1e-7)` reads `1e-7`; A-06-10 review N6). Empty for no number or one that
+ * is not finite.
+ */
+export function decimalText(n: number | null): string {
+  if (n === null || !Number.isFinite(n)) return '';
+  return new Decimal(n).toFixed();
+}
+
 /** Whole hours between two instants. */
 export function hoursBetween(from: string, to: string): number {
   return Math.floor((Date.parse(to) - Date.parse(from)) / 3_600_000);

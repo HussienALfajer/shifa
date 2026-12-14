@@ -55,7 +55,7 @@ export function billingAccess(session: SessionView | null | undefined): BillingA
 }
 
 /** GET /billing/context?branchId=: the branch's currencies, units and limits. */
-function contextQuery(
+export function contextQuery(
   api: ShellClient['api'],
   tenantId: string,
   branchId: string,
