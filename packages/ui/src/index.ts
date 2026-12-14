@@ -249,6 +249,7 @@ export {
   type RateCardState,
   type RateConvert,
   type RateConvertResult,
+  type RateTileState,
 } from './rate-card/rate-card.tsx';
 export {
   Receipt,

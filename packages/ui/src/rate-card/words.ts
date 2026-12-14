@@ -10,6 +10,7 @@ export interface RateCardWords {
   give: string;
   same: string;
   branchRate: string;
+  clinicRate: string;
   convert: string;
   amount: string;
   currency: string;
@@ -29,6 +30,7 @@ export const RATE_WORDS: Record<'rtl' | 'ltr', RateCardWords> = {
     give: 'نعطي الباقي بـ',
     same: 'سعر واحد للقبض وللباقي',
     branchRate: 'سعر الفرع',
+    clinicRate: 'سعر العيادة',
     convert: 'تحويل سريع',
     amount: 'المبلغ',
     currency: 'العملة',
@@ -46,6 +48,7 @@ export const RATE_WORDS: Record<'rtl' | 'ltr', RateCardWords> = {
     give: 'We give change at',
     same: 'One rate to receive and give',
     branchRate: 'Branch rate',
+    clinicRate: 'Clinic rate',
     convert: 'Quick convert',
     amount: 'Amount',
     currency: 'Currency',
