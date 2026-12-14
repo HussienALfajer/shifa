@@ -90,13 +90,14 @@ async function assertApplicationRole(client: PoolClient, role: ApplicationRole):
 /**
  * Runs `setup` then `fn` in one transaction as `role`; the handle dies when it ends. `readOnly`
  * opens it `READ ONLY` (a support session, A-02-05): PostgreSQL refuses every write in it.
+ * `snapshot` opens it `REPEATABLE READ`: one snapshot for every statement of a read.
  */
 export async function runScoped<T>(
   pool: Pool,
   role: ApplicationRole,
   setup: SQL,
   fn: (tx: Tx) => Promise<T>,
-  { readOnly = false }: { readOnly?: boolean } = {},
+  { readOnly = false, snapshot = false }: { readOnly?: boolean; snapshot?: boolean } = {},
 ): Promise<T> {
   const client = await pool.connect();
   let broken: unknown;
@@ -114,7 +115,12 @@ export async function runScoped<T>(
           await tx.execute(setup);
           return fn(tx as unknown as Tx);
         },
-        readOnly ? { accessMode: 'read only' } : undefined,
+        readOnly || snapshot
+          ? {
+              ...(readOnly ? { accessMode: 'read only' as const } : {}),
+              ...(snapshot ? { isolationLevel: 'repeatable read' as const } : {}),
+            }
+          : undefined,
       ),
     );
   } catch (err) {

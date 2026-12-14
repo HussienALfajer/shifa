@@ -132,4 +132,15 @@ describe('scope binding', () => {
     ).rejects.toThrow(/scope/);
     expect(db.contexts).toEqual([]);
   });
+
+  it('TenantDb.read opens the scope as a snapshot, and refuses a scope it did not issue', async () => {
+    const db = recordingDb();
+    const tenants = new TenantDb(db);
+    await expect(
+      tenants.read({ tenantId: TENANT_A, branchId: null, userId: 'u-1' }, () => Promise.resolve(1)),
+    ).rejects.toThrow(/scope/);
+    expect(db.contexts).toEqual([]);
+    await tenants.read(linkScope({ tenantId: TENANT_A, userId: 'u-1' }), () => Promise.resolve(1));
+    expect(db.contexts).toEqual([{ tenantId: TENANT_A, userId: 'u-1', snapshot: true }]);
+  });
 });

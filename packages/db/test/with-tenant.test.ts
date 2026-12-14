@@ -3,7 +3,7 @@
 import { sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDb, TenantContextError } from '../src/index.ts';
-import { ownerDb, rawAppDb, testDb, withoutTenant } from '../test-harness/index.ts';
+import { ownerDb, pooledTestDb, rawAppDb, testDb, withoutTenant } from '../test-harness/index.ts';
 
 const A = '0b4c1c62-4c39-4d39-9a43-6f1b8d1a0a01';
 const B = '7e2f5d10-93a4-4b8e-8f6c-2c4f1d9b0b02';
@@ -100,6 +100,63 @@ describe('withTenant', () => {
       }),
     ).rejects.toThrow('boom');
     expect(await labelsFor(A)).toEqual(['a1']);
+  });
+
+  it('snapshot: every statement sees the first one’s snapshot (a commit in between is not seen)', async () => {
+    // The queue board's read (fix of the clinic-web-a05-board flake): two statements of one read,
+    // and a write commits between them. READ COMMITTED sees it in the second only; a snapshot
+    // sees it in neither, so a card's version and its entries agree.
+    const seen = async (snapshot: boolean) =>
+      testDb().withTenant({ tenantId: A, userId: USER, snapshot }, async (tx) => {
+        const count = async () =>
+          (await tx.execute<{ n: number }>(sql`select count(*)::integer as n from rls_probe`))
+            .rows[0]?.n;
+        const before = await count();
+        await testDb().withTenant({ tenantId: A, userId: USER }, (other) =>
+          other.execute(sql`insert into rls_probe (tenant_id, label) values (${A}, 'between')`),
+        );
+        return [before, await count()];
+      });
+    expect(await seen(false)).toEqual([1, 2]);
+    expect(await seen(true)).toEqual([2, 2]);
+    const { rows } = await testDb().withTenant(
+      { tenantId: A, userId: USER, snapshot: true },
+      (tx) =>
+        tx.execute<{ level: string }>(
+          sql`select current_setting('transaction_isolation') as level`,
+        ),
+    );
+    expect(rows[0]?.level).toBe('repeatable read');
+  });
+
+  it('snapshot keeps a support session READ ONLY', async () => {
+    const { rows } = await testDb().withTenant(
+      { tenantId: A, userId: USER, snapshot: true, readOnly: true },
+      (tx) =>
+        tx.execute<{ level: string; ro: string }>(
+          sql`select current_setting('transaction_isolation') as level,
+                     current_setting('transaction_read_only') as ro`,
+        ),
+    );
+    expect(rows[0]).toEqual({ level: 'repeatable read', ro: 'on' });
+  });
+
+  it('snapshot leaves nothing on a PgBouncer server connection for the next transaction', async () => {
+    const db = pooledTestDb();
+    for (let i = 0; i < 6; i++) {
+      await db.withTenant({ tenantId: A, userId: USER, readOnly: true, snapshot: true }, (tx) =>
+        tx.execute(sql`select 1`),
+      );
+      const { rows } = await db.withTenant({ tenantId: B, userId: USER }, (tx) =>
+        tx.execute<{ level: string; ro: string; t: string; n: number }>(
+          sql`select current_setting('transaction_isolation') as level,
+                     current_setting('transaction_read_only') as ro,
+                     current_setting('app.tenant_id') as t,
+                     (select count(*)::integer from rls_probe) as n`,
+        ),
+      );
+      expect(rows[0]).toEqual({ level: 'read committed', ro: 'off', t: B, n: 1 });
+    }
   });
 
   it('rejects invalid IDs before any SQL is sent', async () => {

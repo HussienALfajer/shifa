@@ -13,6 +13,13 @@ export interface TenantContext {
    * its owner, and the database refuses every write, the second wall behind the guard).
    */
   readOnly?: boolean;
+  /**
+   * Open the transaction REPEATABLE READ: every statement sees the one snapshot taken at the
+   * first, so a read built from several statements never mixes in a write that committed between
+   * them (the queue board's card version against its entries). For reads: a write in it that
+   * meets a concurrent update fails with 40001.
+   */
+  snapshot?: boolean;
 }
 
 /**
@@ -33,5 +40,8 @@ export async function runWithTenant<T>(
     branchId: ctx.branchId,
     userId: ctx.userId,
   });
-  return runScoped(pool, 'shifa_app', setup, fn, { readOnly: ctx.readOnly === true });
+  return runScoped(pool, 'shifa_app', setup, fn, {
+    readOnly: ctx.readOnly === true,
+    snapshot: ctx.snapshot === true,
+  });
 }
