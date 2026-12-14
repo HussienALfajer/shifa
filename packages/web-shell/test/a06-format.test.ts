@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   convertAll,
   crossText,
+  decimalText,
   formatMoney,
   formatRate,
   newRates,
@@ -28,6 +29,24 @@ describe('amounts and rates', () => {
     expect(formatRate('41.8')).toBe('41.80');
     expect(formatRate('0.0345')).toBe('0.0345');
     expect(formatRate('14525.5')).toBe('14,525.50');
+  });
+});
+
+describe('a typed number as decimal text (review N6)', () => {
+  it('writes plain decimals, never exponent form', () => {
+    expect(decimalText(1e-7)).toBe('0.0000001');
+    expect(String(1e-7)).toBe('1e-7');
+    expect(decimalText(12.5)).toBe('12.5');
+    expect(decimalText(25)).toBe('25');
+    expect(decimalText(0)).toBe('0');
+    expect(decimalText(1e21)).toBe('1000000000000000000000');
+    expect(decimalText(0.000_012_5)).toBe('0.0000125');
+  });
+
+  it('is empty for no number or one that is not finite', () => {
+    expect(decimalText(null)).toBe('');
+    expect(decimalText(Number.NaN)).toBe('');
+    expect(decimalText(Number.POSITIVE_INFINITY)).toBe('');
   });
 });
 

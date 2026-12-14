@@ -278,9 +278,12 @@ function Enabled({
       else goOnline();
       await refresh();
       const left = live.current.pending;
+      // Lost while the store was read: `goOffline()` set `offline`, which the answer before the
+      // loss must not turn into `synced` (the a05-after-sync (2) flake, 2026-12-14).
+      const lostSince = live.current.losses !== losses;
       if (pulled === 'expired') setStatus('expired');
       else if (live.current.refused && left > 0) setStatus('refused');
-      else if (pulled === 'noAnswer') setStatus('offline');
+      else if (pulled === 'noAnswer' || lostSince) setStatus('offline');
       else if (left > 0) setStatus('syncing');
       else if (sent) setStatus('synced');
       else

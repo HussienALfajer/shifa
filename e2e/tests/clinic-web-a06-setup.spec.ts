@@ -2,7 +2,7 @@
 // real database (spec A-06 criteria 1–8, 29, 34, 53 as seen on screen; screen contract rows of
 // `A06Rates`, `A06RateAdmin`, `A06Settings`, `A06PriceList`, `A06Commission`). The thirteenth
 // seeded clinic's owner, in order: (1) enters today's pound rate, is asked about the old pound,
-// confirms a large change with a reason, and a receptionist on «الدور اليوم» sees the strip and
+// confirms a large change with a reason, enters a split rate, and a receptionist on «الدور اليوم» sees the strip and
 // the «سعر جديد» toast within 2 s; (2) turns a currency off in the second branch and changes a cash
 // unit; (3) prices a service with a branch price and a type, and sees it on the type form;
 // (4) sets a doctor's first commission rule with the worked example; (5) changes the base before
@@ -146,9 +146,19 @@ test('(1) a rate, the old pound, a large change; the board’s strip and toast w
   await expect(receptionPage.getByText('175.00').first()).toBeVisible({ timeout: 2_000 });
   await look(receptionPage, 'a06-board-strip');
 
+  // A split rate (A-06-10 review N7): «نعطي» below «نقبض», both on the new history row.
+  await receive.fill('176');
+  await page.getByRole('checkbox', { name: 'سعر بيع مختلف' }).click();
+  await page.getByLabel('نعطي', { exact: true }).fill('175.50');
+  await page.getByRole('button', { name: 'حفظ السعر' }).click();
+  await expect(
+    page.getByRole('row').filter({ hasText: '176.00' }).filter({ hasText: '175.50' }).first(),
+  ).toBeVisible();
+  await expect(receptionPage.getByText('176.00').first()).toBeVisible({ timeout: 2_000 });
+
   await page.goto(`${urls().clinic}/billing`);
   await expect(page.getByRole('heading', { name: 'الحسابات', level: 1 })).toBeVisible();
-  await expect(page.getByText('175.00').first()).toBeVisible();
+  await expect(page.getByText('176.00').first()).toBeVisible();
   await look(page, 'a06-billing-home');
 });
 

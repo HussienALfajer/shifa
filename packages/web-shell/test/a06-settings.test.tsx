@@ -12,6 +12,7 @@ import {
   OWNER,
   SECOND_CASHIER,
   SETTINGS,
+  sessionDay,
   settings,
   setupApi,
   UNLOCKED,
@@ -23,6 +24,7 @@ import {
   buttonNamed,
   CASHIER,
   closePage,
+  context,
   hasButton,
   ID,
   must,
@@ -114,6 +116,21 @@ describe('saving', () => {
     expect(root.textContent).not.toContain('تغييرات غير محفوظة');
   });
 
+  it('sends a tiny percentage and cash unit as plain decimals, never exponent form', async () => {
+    // Review N6: `String(1e-7)` reads `1e-7`; the body carries the contract's decimal text.
+    const api = setupApi();
+    const root = await openPage(api, SETTINGS);
+    await type(field(root, 'وحدة الدولار'), '0.0000001');
+    await type(field(root, 'خصم دون صلاحية إضافية، حتى'), '0.0000001');
+    await saved(root);
+    const body = bodiesOf(api, SETTINGS).at(-1);
+    expect(body).toMatchObject({
+      cashUnits: [{ currency: 'USD', unit: '0.0000001' }],
+      discountLimitPct: '0.0000001',
+    });
+    expect(JSON.stringify(body)).not.toMatch(/\de-/);
+  });
+
   it('adds an expense category and sends the whole list in its order', async () => {
     const api = setupApi();
     const root = await openPage(api, SETTINGS);
@@ -184,6 +201,49 @@ describe('saving', () => {
     expect(text).toContain('في صناديق مفتوحة');
     expect(text).toContain(CASHIER);
     expect(text).toContain(SECOND_CASHIER);
+  });
+
+  it('names a drawer left from before today by the refusal ids, on the branch day', async () => {
+    // Review N5: the names come by `sessionIds`, from the branch day asked on the branch's own
+    // today (its zone, not Damascus's), which also lists a drawer left from an earlier day.
+    const api = setupApi();
+    const zone = 'Pacific/Kiritimati';
+    api.answers['/api/billing/context'] = (_b, url) =>
+      json(200, context(url.searchParams.get('branchId') ?? SHAHBA, { timeZone: zone }));
+    const day = sessionDay();
+    const [first, second] = day.sessions;
+    if (!first || !second) throw new Error('no sessions');
+    api.answers['/api/billing/sessions'] = () =>
+      json(200, {
+        ...day,
+        sessions: [
+          first,
+          { ...second, branchDay: '2026-12-01', state: 'awaiting_approval' },
+          { ...second, id: ID(46), member: { memberId: ID(47), name: OWNER } },
+        ],
+      });
+    api.answers['/api/billing/settings'] = (body) =>
+      body === undefined
+        ? json(
+            200,
+            settings({
+              branches: [
+                { branchId: SHAHBA, enabled: ['SYP', 'TRY', 'USD'], lockedOn: [] },
+                { branchId: AZAZ, enabled: ['TRY', 'USD'], lockedOn: [] },
+              ],
+            }),
+          )
+        : json(409, {
+            error: { code: 'currency_in_open_session', message: 'Error', sessionIds: [ID(44)] },
+          });
+    const root = await openPage(api, SETTINGS);
+    await click(switchIn(group(root, SHAHBA_NAME), 'ليرة تركية'));
+    await saved(root);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(Date.now());
+    expect(requestsTo(api, '/billing/sessions').at(-1)).toContain(`date=${today}`);
+    const notice = root.textContent;
+    expect(notice).toContain(SECOND_CASHIER);
+    expect(notice).not.toContain(CASHIER);
   });
 
   it('says who saved first on a stale save, and reloads', async () => {
