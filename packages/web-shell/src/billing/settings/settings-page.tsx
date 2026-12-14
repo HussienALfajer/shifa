@@ -16,6 +16,7 @@ import {
   Callout,
   EmptyState,
   Skeleton,
+  SkeletonGroup,
   useToast,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
@@ -78,10 +79,10 @@ function SettingsBody({ place }: { place: BillingPlace }) {
   const query = useBillingSettings(place.tenantId);
   if (query.isPending) {
     return (
-      <div aria-busy="true" aria-label={text('loadingSettings')} className="flex flex-col gap-3">
+      <SkeletonGroup label={text('loadingSettings')}>
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </SkeletonGroup>
     );
   }
   if (query.isError) {

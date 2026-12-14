@@ -3,7 +3,7 @@
 // edit action for `billing.rates.manage` (never in support), «سعر جديد» toasts from the signal, a
 // skeleton while loading and an EmptyState with retry when the read failed.
 import type { Currency } from '@shifa/money';
-import { Button, EmptyState, RateCard, Skeleton } from '@shifa/ui';
+import { Button, EmptyState, RateCard, Skeleton, SkeletonGroup } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import type { RatesNow } from '../data.ts';
 import { convertAll } from '../format.ts';
@@ -39,10 +39,10 @@ export function RatesCard({ read, zone, branchName, manage }: Props) {
   const now = read.data;
   if (!now) {
     return (
-      <div aria-busy="true" aria-label={text('loadingRates')} className="flex flex-col gap-3">
+      <SkeletonGroup label={text('loadingRates')}>
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </SkeletonGroup>
     );
   }
   const currencies = now.enabled;

@@ -14,6 +14,7 @@ import {
   Input,
   SegmentedControl,
   Skeleton,
+  SkeletonGroup,
   useToast,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
@@ -141,10 +142,10 @@ function ServicesBody({ place }: { place: BillingPlace }) {
   let body;
   if (list.isPending) {
     body = (
-      <div aria-busy="true" aria-label={text('loadingServices')} className="flex flex-col gap-3">
+      <SkeletonGroup label={text('loadingServices')}>
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </SkeletonGroup>
     );
   } else if (list.isError) {
     body = (

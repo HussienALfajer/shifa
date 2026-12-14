@@ -208,31 +208,35 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                 }}
               />
             )}
-            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1 rounded-control bg-bg-app p-3 text-data">
-              <dt>{text('exampleCollected')}</dt>
-              <dd className="m-0 font-semibold tabular-nums">
-                {text('exampleAmount', { amount: example(0, 'off', null)?.collected ?? '' })}
-              </dd>
+            <dl className="m-0 flex flex-col gap-1 rounded-control bg-bg-app p-3 text-data">
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>{text('exampleCollected')}</dt>
+                <dd className="m-0 font-semibold tabular-nums">
+                  {text('exampleAmount', { amount: example(0, 'off', null)?.collected ?? '' })}
+                </dd>
+              </div>
               {typeof shown?.labCost === 'string' && (
-                <>
+                <div className="flex flex-wrap justify-between gap-x-4">
                   <dt>{text('exampleLab')}</dt>
                   <dd className="m-0 font-semibold tabular-nums">
                     {text('exampleAmount', { amount: shown.labCost })}
                   </dd>
-                </>
+                </div>
               )}
-              <dt>{text('exampleShare')}</dt>
-              <dd className="m-0 font-semibold tabular-nums">
-                {shown === null
-                  ? text('exampleAfterPct')
-                  : lab === 'off'
-                    ? text('exampleAmount', { amount: shown.share })
-                    : text('exampleShareOf', {
-                        amount: shown.share,
-                        pct: String(pct),
-                        base: shown.base,
-                      })}
-              </dd>
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>{text('exampleShare')}</dt>
+                <dd className="m-0 font-semibold tabular-nums">
+                  {shown === null
+                    ? text('exampleAfterPct')
+                    : lab === 'off'
+                      ? text('exampleAmount', { amount: shown.share })
+                      : text('exampleShareOf', {
+                          amount: shown.share,
+                          pct: String(pct),
+                          base: shown.base,
+                        })}
+                </dd>
+              </div>
             </dl>
             {later && (
               <p className="m-0 text-caption text-text-muted">

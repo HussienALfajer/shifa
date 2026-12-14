@@ -13,6 +13,7 @@ import {
   CardHeader,
   EmptyState,
   Skeleton,
+  SkeletonGroup,
 } from '@shifa/ui';
 import { useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
@@ -65,10 +66,10 @@ function CommissionBody({ place }: { place: BillingPlace }) {
   const [picked, setPicked] = useState<string | null>(null);
   if (query.isPending) {
     return (
-      <div aria-busy="true" aria-label={text('loadingRules')} className="flex flex-col gap-3">
+      <SkeletonGroup label={text('loadingRules')}>
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </SkeletonGroup>
     );
   }
   if (query.isError) {

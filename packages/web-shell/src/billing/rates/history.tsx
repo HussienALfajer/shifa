@@ -3,7 +3,7 @@
 // from the previous one, where it applies, who entered it and the note or the large change's
 // reason; append-only, «عرض المزيد» reads the next page. Times in the branch's zone.
 import type { Currency } from '@shifa/money';
-import { Button, Card, EmptyState, Skeleton } from '@shifa/ui';
+import { Button, Card, EmptyState, Skeleton, SkeletonGroup } from '@shifa/ui';
 import type { BillingRate } from '../data.ts';
 import { dayIn, formatRate, shortDay, timeIn } from '../format.ts';
 import { type BillingText, CURRENCY_NAME, useBillingText } from '../text.ts';
@@ -73,9 +73,9 @@ export function RateHistoryCard({
               }
             />
           ) : view.pending ? (
-            <div aria-busy="true" aria-label={text('loadingAdmin')}>
+            <SkeletonGroup label={text('loadingAdmin')}>
               <Skeleton className="h-16 w-full" />
-            </div>
+            </SkeletonGroup>
           ) : view.rows.length === 0 ? (
             <EmptyState
               art="star"

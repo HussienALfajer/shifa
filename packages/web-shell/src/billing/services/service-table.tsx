@@ -10,7 +10,7 @@ import type { Service, ServiceChange } from '../setup-data.ts';
 import { CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
 
 const LIST = new Intl.ListFormat('ar', { type: 'unit', style: 'narrow' });
-const cell = 'border-b border-border-default px-3 py-2 text-start align-top';
+const cell = 'border-b border-border-default px-3 py-2 text-start align-top whitespace-nowrap';
 
 interface TableProps {
   items: readonly Service[];
