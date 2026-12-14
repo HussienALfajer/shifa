@@ -498,3 +498,4 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Open drawers from before today** (review N5): `currency_in_open_session` names cashiers from today's drawers only; a drawer still open from yesterday falls back to «openSessionNoNames». Read the names by `sessionIds`.
 - **Percentages and cash units through `number`** (review N6, B3): `NumberInput` gives a JS number, sent with `String(n)`; a tiny value would read `1e-7`. A decimal text field in `@shifa/ui` would remove it.
 - **Split rate in the journeys** (review N7): journey (1) enters no split rate; the page test `a06-rates` covers it. Add it when the journey is next touched.
+- **`verify:e2e` flake** (2026-12-14, A-06-10 build): `clinic-web-a05-after-sync.spec.ts` › "(2) the A4 day list prints from the device" saw `offline-banner` at `synced`, not `offline` (5.4 s); it passed on the run before on the same journeys.

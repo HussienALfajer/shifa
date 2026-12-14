@@ -30,7 +30,8 @@ import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
 const PASSWORD = 'جملة-سرية-لرحلة-الحسابات';
-const random = createRandom(2026_12_15);
+// A seed no other journey or seed script uses: equal seeds give equal phones (409 on consume).
+const random = createRandom(2026_12_20);
 const person = (sex: 'male' | 'female') => {
   const n = generatePersonName(random, { sex, adult: true, region: 'aleppo' });
   return `${n.given} ${n.family}`;
