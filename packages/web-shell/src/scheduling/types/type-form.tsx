@@ -22,6 +22,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { TypeService } from '../../billing/type-service.tsx';
 import { useShell } from '../../providers.tsx';
 import { schedulingKey } from '../data.ts';
 import { FailureNotice } from '../notices.tsx';
@@ -243,6 +244,7 @@ export function TypeForm(props: Props) {
                 {text('durationKept', { count: editing.futureCount })}
               </Callout>
             )}
+            {editing && <TypeService tenantId={tenantId} serviceId={editing.defaultServiceId} />}
           </section>
           <section className={section} aria-label={text('sectionColour')}>
             <h3 className="m-0 text-heading-xs font-semibold">{text('sectionColour')}</h3>

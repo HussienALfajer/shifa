@@ -78,13 +78,16 @@ Checked 2026-12-14 against the built routes, their contract tests and `fixtures/
 - The page tests for «إعدادات الفوترة», «الأسعار والخدمات» and «عمولة الأطباء» are written test-first at their own checkpoints (3, 4), each red before its page.
 - The session's branch is `claude/confident-mayer-w57qj3` (cloud session), not `feat/A-06-10-…`.
 - RateCard sheet `A06SheetRateCard` (mixed day, mixed none, clinic rate, dark) approved by the owner on 2026-12-14.
+- «إعدادات الفوترة»: the save button reads «حفظ» at every count; the unsaved-changes notice names the changed parts (the drawing counts them in the button, «حفظ التغييرين»). A cash unit refused (`cash_unit`) is shown under that currency's field.
+- «الأسعار والخدمات»: deactivating a service with types sends `active: false` alone (the API unlinks its types, OD-211); the types field is off with «تُفكّ أنواعها عند الحفظ». The list keeps the previous results while a new search answers (250 ms after typing stops).
+- The type form's service line shows a deactivated service's name with «خدمة غير فعّالة»; it reads `GET /billing/services/:id` only with `billing.setup.manage`.
 
 ## Locked test changes
 - `packages/ui/src/rate-card/rate-card-tiles.test.tsx`: `el.dataset.state` read through a `stateOf()` helper (`getAttribute('data-state')`): a type-check fix only (TS4111), no assertion changed (OD-148).
 - `packages/web-shell/test/a06-rates.test.tsx` «asks about the old pound»: the fake answer now has the API's shape (`details[0]` with `code: custom`, `reason: old_pound`; `previous` at the envelope's top level, as `rates.service.ts` and its contract test send it); it had put the reason in `code` and `previous` inside the issue. No assertion changed (OD-148).
 
 ## Stopped at
-Checkpoint 1 done (contract check, `inactive_with_types`, RateCard OD-210, shared ground, locked tests); checkpoint 2 built and green («الحسابات», the board's strip, «أسعار الصرف»). Next: checkpoint 3 («إعدادات الفوترة», «الأسعار والخدمات», the type form's service), its page tests first.
+Checkpoint 1 done (contract check, `inactive_with_types`, RateCard OD-210, shared ground, locked tests); checkpoint 2 built and green («الحسابات», the board's strip, «أسعار الصرف»); checkpoint 3 built and green («إعدادات الفوترة», «الأسعار والخدمات», the type form's service; tests `a06-settings`, `a06-services`, `a06-type-service` written first and locked). Next: checkpoint 4 («عمولة الأطباء», the journeys, screenshots, the reviewer), its page tests first.
 
 ## Evidence
 - `verify` (full): <summary line>

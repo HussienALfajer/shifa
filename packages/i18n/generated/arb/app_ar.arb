@@ -2167,6 +2167,10 @@
   "@appointmentsZoneDamascus": {
     "description": "appointments.zoneDamascus"
   },
+  "billingAddService": "إضافة",
+  "@billingAddService": {
+    "description": "billing.addService"
+  },
   "billingAdminFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
   "@billingAdminFailedText": {
     "description": "billing.adminFailedText"
@@ -2209,6 +2213,24 @@
       }
     }
   },
+  "billingBaseChange": "تغيير إلى {currency}",
+  "@billingBaseChange": {
+    "description": "billing.baseChange",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBaseChanged": "صارت العملة الأساسية {currency}",
+  "@billingBaseChanged": {
+    "description": "billing.baseChanged",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "billingBaseCurrency": "العملة الأساسية: {name}",
   "@billingBaseCurrency": {
     "description": "billing.baseCurrency",
@@ -2218,6 +2240,66 @@
       }
     }
   },
+  "billingBaseDialogText": "تُقفل العملة الأساسية مع أول فاتورة. الأسعار المدخلة بالعملة السابقة لا تُحوَّل؛ أدخل أسعار اليوم من جديد.",
+  "@billingBaseDialogText": {
+    "description": "billing.baseDialogText"
+  },
+  "billingBaseDialogTitle": "تغيير العملة الأساسية إلى {currency}؟",
+  "@billingBaseDialogTitle": {
+    "description": "billing.baseDialogTitle",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBaseKeep": "إبقاء {currency}",
+  "@billingBaseKeep": {
+    "description": "billing.baseKeep",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBaseLocked": "مقفلة منذ أول فاتورة {date}، لأن كل قيد محسوب بها.",
+  "@billingBaseLocked": {
+    "description": "billing.baseLocked",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBaseLockedNow": "أُقفلت العملة الأساسية منذ أول فاتورة {date}.",
+  "@billingBaseLockedNow": {
+    "description": "billing.baseLockedNow",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBaseOpen": "تتغيّر حتى أول فاتورة أو إيصال أو حركة صندوق، ثم تُقفل.",
+  "@billingBaseOpen": {
+    "description": "billing.baseOpen"
+  },
+  "billingBaseReason": "سبب التغيير",
+  "@billingBaseReason": {
+    "description": "billing.baseReason"
+  },
+  "billingBaseReasonRequired": "اكتب السبب.",
+  "@billingBaseReasonRequired": {
+    "description": "billing.baseReasonRequired"
+  },
+  "billingBaseSub": "بها تُحسب الأسعار وتُجمع التقارير.",
+  "@billingBaseSub": {
+    "description": "billing.baseSub"
+  },
+  "billingBaseTitle": "العملة الأساسية",
+  "@billingBaseTitle": {
+    "description": "billing.baseTitle"
+  },
   "billingBranch": "الفرع",
   "@billingBranch": {
     "description": "billing.branch"
@@ -2225,6 +2307,149 @@
   "billingBranchNotHeld": "لا تدير الأسعار في هذا الفرع.",
   "@billingBranchNotHeld": {
     "description": "billing.branchNotHeld"
+  },
+  "billingBranchPriceCurrency": "سعر الفرع بعملة الخدمة.",
+  "@billingBranchPriceCurrency": {
+    "description": "billing.branchPriceCurrency"
+  },
+  "billingBranchPriceGroup": "سعر الفرع",
+  "@billingBranchPriceGroup": {
+    "description": "billing.branchPriceGroup"
+  },
+  "billingBranchPriceIn": "السعر في {branch}",
+  "@billingBranchPriceIn": {
+    "description": "billing.branchPriceIn",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBranchPriceOwn": "سعر خاص في {branch}",
+  "@billingBranchPriceOwn": {
+    "description": "billing.branchPriceOwn",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingBranchPriceSame": "كسعر العيادة",
+  "@billingBranchPriceSame": {
+    "description": "billing.branchPriceSame"
+  },
+  "billingCancel": "إلغاء",
+  "@billingCancel": {
+    "description": "billing.cancel"
+  },
+  "billingCashUnitError": "وحدة لا تصلح لهذه العملة؛ اختر فئة متداولة.",
+  "@billingCashUnitError": {
+    "description": "billing.cashUnitError"
+  },
+  "billingCategoriesFull": "وصلت إلى {max} فئة. أرشف فئة لا تُستعمل لتضيف غيرها.",
+  "@billingCategoriesFull": {
+    "description": "billing.categoriesFull",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "billingCategoriesSub": "تظهر في «صندوقي» حين يُسجَّل مصروف.",
+  "@billingCategoriesSub": {
+    "description": "billing.categoriesSub"
+  },
+  "billingCategoriesTitle": "فئات المصروف",
+  "@billingCategoriesTitle": {
+    "description": "billing.categoriesTitle"
+  },
+  "billingCategoryTaken": "«{name}» موجودة؛ لا تتكرر فئة.",
+  "@billingCategoryTaken": {
+    "description": "billing.categoryTaken",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingCategoryUse": "{count, plural, zero {لم تُستعمل} one {في مصروف واحد} two {في مصروفين} few {في {count} مصروفات} many {في {count} مصروفًا} other {في {count} مصروف}}",
+  "@billingCategoryUse": {
+    "description": "billing.categoryUse",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingChangeBranch": "سعر {branch}: من {from} إلى {to} {symbol}",
+  "@billingChangeBranch": {
+    "description": "billing.changeBranch",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeBranchEnd": "سعر {branch}: كسعر العيادة",
+  "@billingChangeBranchEnd": {
+    "description": "billing.changeBranchEnd",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeBranchSet": "سعر {branch}: {to} {symbol}",
+  "@billingChangeBranchSet": {
+    "description": "billing.changeBranchSet",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeCreated": "أُضيفت بـ {to} {symbol}",
+  "@billingChangeCreated": {
+    "description": "billing.changeCreated",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeCurrency": "العملة من {from} إلى {to}",
+  "@billingChangeCurrency": {
+    "description": "billing.changeCurrency",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeDeactivated": "أُوقفت",
+  "@billingChangeDeactivated": {
+    "description": "billing.changeDeactivated"
   },
   "billingChangeDown": "انخفض {pct} بالمئة",
   "@billingChangeDown": {
@@ -2243,6 +2468,25 @@
   "@billingChangeNone": {
     "description": "billing.changeNone"
   },
+  "billingChangePrice": "من {from} إلى {to} {symbol}",
+  "@billingChangePrice": {
+    "description": "billing.changePrice",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingChangeReactivated": "أُعيد تفعيلها",
+  "@billingChangeReactivated": {
+    "description": "billing.changeReactivated"
+  },
   "billingChangeUp": "ارتفع {pct} بالمئة",
   "@billingChangeUp": {
     "description": "billing.changeUp",
@@ -2252,6 +2496,23 @@
       }
     }
   },
+  "billingCloseEach": "لكل عملة وحدها: {list}.",
+  "@billingCloseEach": {
+    "description": "billing.closeEach",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "billingCodeTaken": "هذا الرمز لخدمة أخرى. غيّر الرمز أو عدّل تلك الخدمة.",
+  "@billingCodeTaken": {
+    "description": "billing.codeTaken"
+  },
+  "billingColBranchPrice": "سعر الفرع",
+  "@billingColBranchPrice": {
+    "description": "billing.colBranchPrice"
+  },
   "billingColBy": "من أدخله",
   "@billingColBy": {
     "description": "billing.colBy"
@@ -2259,6 +2520,14 @@
   "billingColChange": "التغيّر",
   "@billingColChange": {
     "description": "billing.colChange"
+  },
+  "billingColCode": "الرمز",
+  "@billingColCode": {
+    "description": "billing.colCode"
+  },
+  "billingColCurrency": "العملة",
+  "@billingColCurrency": {
+    "description": "billing.colCurrency"
   },
   "billingColFrom": "من",
   "@billingColFrom": {
@@ -2272,9 +2541,25 @@
   "@billingColNote": {
     "description": "billing.colNote"
   },
+  "billingColPrice": "السعر",
+  "@billingColPrice": {
+    "description": "billing.colPrice"
+  },
   "billingColReceive": "نقبض",
   "@billingColReceive": {
     "description": "billing.colReceive"
+  },
+  "billingColService": "الخدمة",
+  "@billingColService": {
+    "description": "billing.colService"
+  },
+  "billingColState": "الحالة",
+  "@billingColState": {
+    "description": "billing.colState"
+  },
+  "billingColTypes": "أنواع المواعيد",
+  "@billingColTypes": {
+    "description": "billing.colTypes"
   },
   "billingColWhere": "أين",
   "@billingColWhere": {
@@ -2310,6 +2595,14 @@
   "@billingCrumbBilling": {
     "description": "billing.crumbBilling"
   },
+  "billingCurrenciesSub": "عملة واحدة على الأقل في كل فرع.",
+  "@billingCurrenciesSub": {
+    "description": "billing.currenciesSub"
+  },
+  "billingCurrenciesTitle": "العملات في كل فرع",
+  "@billingCurrenciesTitle": {
+    "description": "billing.currenciesTitle"
+  },
   "billingCurrency": "العملة",
   "@billingCurrency": {
     "description": "billing.currency"
@@ -2330,6 +2623,15 @@
   "@billingCurrencyUSD": {
     "description": "billing.currencyUSD"
   },
+  "billingCurrencyWas": "كانت بـ{currency}.",
+  "@billingCurrencyWas": {
+    "description": "billing.currencyWas",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "billingCurrentSince": "منذ",
   "@billingCurrentSince": {
     "description": "billing.currentSince"
@@ -2338,6 +2640,18 @@
   "@billingCurrentTitle": {
     "description": "billing.currentTitle"
   },
+  "billingDefiniteSYP": "الليرة السورية",
+  "@billingDefiniteSYP": {
+    "description": "billing.definiteSYP"
+  },
+  "billingDefiniteTRY": "الليرة التركية",
+  "@billingDefiniteTRY": {
+    "description": "billing.definiteTRY"
+  },
+  "billingDefiniteUSD": "الدولار",
+  "@billingDefiniteUSD": {
+    "description": "billing.definiteUSD"
+  },
   "billingDeniedRatesText": "سعر اليوم ظاهر لك في «أسعار اليوم» على لوحة الدور.",
   "@billingDeniedRatesText": {
     "description": "billing.deniedRatesText"
@@ -2345,6 +2659,51 @@
   "billingDeniedRatesTitle": "إدخال الأسعار للمحاسبة والمالك",
   "@billingDeniedRatesTitle": {
     "description": "billing.deniedRatesTitle"
+  },
+  "billingDeniedServicesText": "يضيف المالك الخدمات ويغيّر أسعارها؛ ترى أنت الأسعار حين تفتح فاتورة.",
+  "@billingDeniedServicesText": {
+    "description": "billing.deniedServicesText"
+  },
+  "billingDeniedServicesTitle": "الأسعار والخدمات للمالك",
+  "@billingDeniedServicesTitle": {
+    "description": "billing.deniedServicesTitle"
+  },
+  "billingDeniedSettingsText": "تعمل المحاسبة بهذه الإعدادات ولا تغيّرها. اطلب أي تغيير من المالك.",
+  "@billingDeniedSettingsText": {
+    "description": "billing.deniedSettingsText"
+  },
+  "billingDeniedSettingsTitle": "إعدادات الفوترة للمالك",
+  "@billingDeniedSettingsTitle": {
+    "description": "billing.deniedSettingsTitle"
+  },
+  "billingDirtyText": "{list}. احفظها أو تراجع عنها قبل مغادرة الصفحة.",
+  "@billingDirtyText": {
+    "description": "billing.dirtyText",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDirtyTitle": "تغييرات غير محفوظة:",
+  "@billingDirtyTitle": {
+    "description": "billing.dirtyTitle"
+  },
+  "billingDisplayTitle": "العرض",
+  "@billingDisplayTitle": {
+    "description": "billing.displayTitle"
+  },
+  "billingDraftsKeep": "يُطبّق على الفواتير الجديدة. {count, plural, zero {لا فواتير مسودة تبقى} one {فاتورة مسودة واحدة تبقى} two {فاتورتا مسودة تبقيان} few {{count} فواتير مسودة تبقى} many {{count} فاتورة مسودة تبقى} other {{count} فاتورة مسودة تبقى}} بـ {price} حتى تُعدَّل.",
+  "@billingDraftsKeep": {
+    "description": "billing.draftsKeep",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
   },
   "billingDrawerLastReceipt": "آخر إيصال",
   "@billingDrawerLastReceipt": {
@@ -2452,6 +2811,58 @@
   "@billingEndsOverride": {
     "description": "billing.endsOverride"
   },
+  "billingFieldCategories": "فئات المصروف",
+  "@billingFieldCategories": {
+    "description": "billing.fieldCategories"
+  },
+  "billingFieldClose": "فرق الإغلاق",
+  "@billingFieldClose": {
+    "description": "billing.fieldClose"
+  },
+  "billingFieldConfirm": "حد التأكيد",
+  "@billingFieldConfirm": {
+    "description": "billing.fieldConfirm"
+  },
+  "billingFieldCurrencies": "العملات",
+  "@billingFieldCurrencies": {
+    "description": "billing.fieldCurrencies"
+  },
+  "billingFieldDiscount": "حد الخصم",
+  "@billingFieldDiscount": {
+    "description": "billing.fieldDiscount"
+  },
+  "billingFieldDisplay": "العرض",
+  "@billingFieldDisplay": {
+    "description": "billing.fieldDisplay"
+  },
+  "billingFieldOverride": "سعر الدفعة",
+  "@billingFieldOverride": {
+    "description": "billing.fieldOverride"
+  },
+  "billingFieldStaleHours": "مدة قِدم السعر",
+  "@billingFieldStaleHours": {
+    "description": "billing.fieldStaleHours"
+  },
+  "billingFieldUnits": "وحدة النقد",
+  "@billingFieldUnits": {
+    "description": "billing.fieldUnits"
+  },
+  "billingFilterActive": "فعّالة",
+  "@billingFilterActive": {
+    "description": "billing.filterActive"
+  },
+  "billingFilterAll": "الكل",
+  "@billingFilterAll": {
+    "description": "billing.filterAll"
+  },
+  "billingFilterInactive": "موقوفة",
+  "@billingFilterInactive": {
+    "description": "billing.filterInactive"
+  },
+  "billingFilterState": "الحالة",
+  "@billingFilterState": {
+    "description": "billing.filterState"
+  },
   "billingFirstText": "حتى يُدخل أول سعر يُقبض بعملة الفاتورة فقط. الحمايات تبدأ من السعر الثاني.",
   "@billingFirstText": {
     "description": "billing.firstText"
@@ -2468,6 +2879,31 @@
   "billingFootnote": "تُدخلها المحاسبة يدويًا، عدة مرات في اليوم إن لزم. الباقي يُعطى بسعر «نعطي».",
   "@billingFootnote": {
     "description": "billing.footnote"
+  },
+  "billingFormEditSub": "آخر تعديل {date} · {name}",
+  "@billingFormEditSub": {
+    "description": "billing.formEditSub",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingFormEditSubNoName": "آخر تعديل {date}",
+  "@billingFormEditSubNoName": {
+    "description": "billing.formEditSubNoName",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingFormNewSub": "تُضاف للعيادة كلها؛ لكل فرع سعر خاص إن أردت.",
+  "@billingFormNewSub": {
+    "description": "billing.formNewSub"
   },
   "billingFormSubBranch": "يُعمل به في {branch} بدل سعر العيادة",
   "@billingFormSubBranch": {
@@ -2567,6 +3003,10 @@
   "@billingGuardsTitle": {
     "description": "billing.guardsTitle"
   },
+  "billingHistoryCardSub": "الفواتير الصادرة تبقى بسعرها.",
+  "@billingHistoryCardSub": {
+    "description": "billing.historyCardSub"
+  },
   "billingHistoryMore": "عرض المزيد",
   "@billingHistoryMore": {
     "description": "billing.historyMore"
@@ -2584,7 +3024,7 @@
   "@billingHistoryTable": {
     "description": "billing.historyTable"
   },
-  "billingHistoryTitle": "السجل",
+  "billingHistoryTitle": "تغييرات السعر",
   "@billingHistoryTitle": {
     "description": "billing.historyTitle"
   },
@@ -2606,6 +3046,10 @@
   "billingHomeTitle": "الحسابات",
   "@billingHomeTitle": {
     "description": "billing.homeTitle"
+  },
+  "billingInvalidField": "قيمة غير صالحة.",
+  "@billingInvalidField": {
+    "description": "billing.invalidField"
   },
   "billingJumpEdit": "تعديل السعر",
   "@billingJumpEdit": {
@@ -2664,6 +3108,63 @@
       }
     }
   },
+  "billingLastCurrencyText": "فعّل عملة أخرى قبل إيقاف آخر عملة فيه.",
+  "@billingLastCurrencyText": {
+    "description": "billing.lastCurrencyText"
+  },
+  "billingLastCurrencyTitle": "لا يبقى {branch} بلا عملة:",
+  "@billingLastCurrencyTitle": {
+    "description": "billing.lastCurrencyTitle",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingLeaveGo": "مغادرة",
+  "@billingLeaveGo": {
+    "description": "billing.leaveGo"
+  },
+  "billingLeaveStay": "البقاء",
+  "@billingLeaveStay": {
+    "description": "billing.leaveStay"
+  },
+  "billingLeaveText": "التغييرات غير المحفوظة تضيع.",
+  "@billingLeaveText": {
+    "description": "billing.leaveText"
+  },
+  "billingLeaveTitle": "مغادرة دون حفظ؟",
+  "@billingLeaveTitle": {
+    "description": "billing.leaveTitle"
+  },
+  "billingLimitClose": "فرق الإغلاق دون موافقة، حتى",
+  "@billingLimitClose": {
+    "description": "billing.limitClose"
+  },
+  "billingLimitConfirm": "يُطلب تأكيد إذا تغيّر السعر أكثر من",
+  "@billingLimitConfirm": {
+    "description": "billing.limitConfirm"
+  },
+  "billingLimitDiscount": "خصم دون صلاحية إضافية، حتى",
+  "@billingLimitDiscount": {
+    "description": "billing.limitDiscount"
+  },
+  "billingLimitOverride": "سعر آخر للدفعة، حتى",
+  "@billingLimitOverride": {
+    "description": "billing.limitOverride"
+  },
+  "billingLimitStale": "يُعدّ السعر قديمًا بعد",
+  "@billingLimitStale": {
+    "description": "billing.limitStale"
+  },
+  "billingLimitsSub": "تنطبق على العيادة كلها.",
+  "@billingLimitsSub": {
+    "description": "billing.limitsSub"
+  },
+  "billingLimitsTitle": "الحدود",
+  "@billingLimitsTitle": {
+    "description": "billing.limitsTitle"
+  },
   "billingLoadingAdmin": "جارٍ تحميل الأسعار",
   "@billingLoadingAdmin": {
     "description": "billing.loadingAdmin"
@@ -2676,6 +3177,39 @@
   "@billingLoadingRates": {
     "description": "billing.loadingRates"
   },
+  "billingLoadingServices": "جارٍ تحميل الأسعار",
+  "@billingLoadingServices": {
+    "description": "billing.loadingServices"
+  },
+  "billingLoadingSettings": "جارٍ تحميل الإعدادات",
+  "@billingLoadingSettings": {
+    "description": "billing.loadingSettings"
+  },
+  "billingLockedLast": "آخر عملة في الفرع",
+  "@billingLockedLast": {
+    "description": "billing.lockedLast"
+  },
+  "billingLockedOpen": "في صندوق مفتوح",
+  "@billingLockedOpen": {
+    "description": "billing.lockedOpen"
+  },
+  "billingNameRequired": "اكتب اسم الخدمة.",
+  "@billingNameRequired": {
+    "description": "billing.nameRequired"
+  },
+  "billingNameTaken": "في القائمة خدمة بهذا الاسم ({code}). غيّر الاسم أو عدّل تلك الخدمة.",
+  "@billingNameTaken": {
+    "description": "billing.nameTaken",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNameTakenNoCode": "في القائمة خدمة بهذا الاسم. غيّر الاسم أو عدّل تلك الخدمة.",
+  "@billingNameTakenNoCode": {
+    "description": "billing.nameTakenNoCode"
+  },
   "billingNavBilling": "الحسابات",
   "@billingNavBilling": {
     "description": "billing.navBilling"
@@ -2683,6 +3217,14 @@
   "billingNeedsConnection": "يحتاج اتصالًا",
   "@billingNeedsConnection": {
     "description": "billing.needsConnection"
+  },
+  "billingNewOnly": "يُطبّق على الفواتير الجديدة؛ الفواتير الصادرة تبقى بسعرها.",
+  "@billingNewOnly": {
+    "description": "billing.newOnly"
+  },
+  "billingNewService": "خدمة جديدة",
+  "@billingNewService": {
+    "description": "billing.newService"
   },
   "billingNextRate": "سعر جديد من الساعة {time}، نقبض {receive} ونعطي {give}",
   "@billingNextRate": {
@@ -2715,6 +3257,10 @@
   "@billingNoBranchOverride": {
     "description": "billing.noBranchOverride"
   },
+  "billingNoHistory": "لا تغيير بعد.",
+  "@billingNoHistory": {
+    "description": "billing.noHistory"
+  },
   "billingNoHistoryText": "أول سعر يُدخل هنا؛ حتى ذلك الحين يُقبض بعملة الفاتورة فقط.",
   "@billingNoHistoryText": {
     "description": "billing.noHistoryText"
@@ -2722,6 +3268,27 @@
   "billingNoHistoryTitle": "لا سعر بعد",
   "@billingNoHistoryTitle": {
     "description": "billing.noHistoryTitle"
+  },
+  "billingNoMatch": "لا خدمة باسم «{text}» أو رمزه. أضفها بـ «خدمة جديدة».",
+  "@billingNoMatch": {
+    "description": "billing.noMatch",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNoServicesText": "أضف أول خدمة بسعرها وعملتها؛ بعدها تُفتح الفواتير منها، ويُربط كل نوع موعد بخدمته.",
+  "@billingNoServicesText": {
+    "description": "billing.noServicesText"
+  },
+  "billingNoServicesTitle": "لا خدمات بعد",
+  "@billingNoServicesTitle": {
+    "description": "billing.noServicesTitle"
+  },
+  "billingNoTypes": "لا شيء",
+  "@billingNoTypes": {
+    "description": "billing.noTypes"
   },
   "billingNoneAskManage": "أدخل سعر اليوم.",
   "@billingNoneAskManage": {
@@ -2776,6 +3343,30 @@
   "@billingOfflineEntryTitle": {
     "description": "billing.offlineEntryTitle"
   },
+  "billingOfflineSaveText": "لم يُحفظ شيء. أعد المحاولة حين يعود الاتصال.",
+  "@billingOfflineSaveText": {
+    "description": "billing.offlineSaveText"
+  },
+  "billingOfflineSaveTitle": "لا اتصال:",
+  "@billingOfflineSaveTitle": {
+    "description": "billing.offlineSaveTitle"
+  },
+  "billingOfflineServicesText": "القائمة من آخر مزامنة، وهي ما تستعمله الفواتير على هذا الجهاز.",
+  "@billingOfflineServicesText": {
+    "description": "billing.offlineServicesText"
+  },
+  "billingOfflineServicesTitle": "تعديل الأسعار يحتاج اتصالًا:",
+  "@billingOfflineServicesTitle": {
+    "description": "billing.offlineServicesTitle"
+  },
+  "billingOfflineSettingsText": "تظهر كما وصلت في آخر مزامنة.",
+  "@billingOfflineSettingsText": {
+    "description": "billing.offlineSettingsText"
+  },
+  "billingOfflineSettingsTitle": "الإعدادات تحتاج اتصالًا:",
+  "@billingOfflineSettingsTitle": {
+    "description": "billing.offlineSettingsTitle"
+  },
   "billingOldPound": "هل أدخلت السعر بالليرة القديمة؟ {value} تعادل نحو {hundred} ضعف السعر الحالي ({previous}) أو جزءًا من {hundred} منه. الليرة الجديدة: اقسم على {hundred}.",
   "@billingOldPound": {
     "description": "billing.oldPound",
@@ -2787,6 +3378,36 @@
         "type": "String"
       },
       "value": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOpenService": "فتح الخدمة",
+  "@billingOpenService": {
+    "description": "billing.openService"
+  },
+  "billingOpenSessionNoNames": "صناديق لم تُغلق بعد",
+  "@billingOpenSessionNoNames": {
+    "description": "billing.openSessionNoNames"
+  },
+  "billingOpenSessionText": "{names}. تُوقف بعد إغلاقها؛ الفواتير المفتوحة بها تبقى وتُقبض بعملة أخرى.",
+  "@billingOpenSessionText": {
+    "description": "billing.openSessionText",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOpenSessionTitle": "العملة في صناديق مفتوحة:",
+  "@billingOpenSessionTitle": {
+    "description": "billing.openSessionTitle"
+  },
+  "billingOverrideBound": "الحد الأعلى {max} بالمئة؛ أبعد من ذلك سعر جديد يُدخل في «أسعار الصرف».",
+  "@billingOverrideBound": {
+    "description": "billing.overrideBound",
+    "placeholders": {
+      "max": {
         "type": "String"
       }
     }
@@ -2807,6 +3428,10 @@
       }
     }
   },
+  "billingPercentError": "نسبة بين صفر ومئة، برقمين عشريين على الأكثر.",
+  "@billingPercentError": {
+    "description": "billing.percentError"
+  },
   "billingPreviewLater": "يبقى {rate} معمولًا به حتى {time}.",
   "@billingPreviewLater": {
     "description": "billing.previewLater",
@@ -2824,6 +3449,35 @@
     "description": "billing.previewNow",
     "placeholders": {
       "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPriceInvalid": "أدخل سعرًا، صفرًا أو أكثر.",
+  "@billingPriceInvalid": {
+    "description": "billing.priceInvalid"
+  },
+  "billingPriceRequired": "أدخل السعر بالعملة الجديدة؛ لا يُحوَّل تلقائيًا.",
+  "@billingPriceRequired": {
+    "description": "billing.priceRequired"
+  },
+  "billingPriceWas": "كان {price}.",
+  "@billingPriceWas": {
+    "description": "billing.priceWas",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRangeError": "قيمة بين {min} و{max}.",
+  "@billingRangeError": {
+    "description": "billing.rangeError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
         "type": "String"
       }
     }
@@ -2885,9 +3539,17 @@
   "@billingReceiveHintFirst": {
     "description": "billing.receiveHintFirst"
   },
+  "billingReload": "إعادة التحميل",
+  "@billingReload": {
+    "description": "billing.reload"
+  },
   "billingRetry": "إعادة المحاولة",
   "@billingRetry": {
     "description": "billing.retry"
+  },
+  "billingSameAsClinic": "كالعيادة",
+  "@billingSameAsClinic": {
+    "description": "billing.sameAsClinic"
   },
   "billingSave": "حفظ السعر",
   "@billingSave": {
@@ -2905,6 +3567,18 @@
   "billingSaveFailed": "تعذّر الحفظ. أعد المحاولة بعد قليل.",
   "@billingSaveFailed": {
     "description": "billing.saveFailed"
+  },
+  "billingSaveNewPrice": "حفظ السعر الجديد",
+  "@billingSaveNewPrice": {
+    "description": "billing.saveNewPrice"
+  },
+  "billingSaveService": "حفظ",
+  "@billingSaveService": {
+    "description": "billing.saveService"
+  },
+  "billingSaveSettings": "حفظ",
+  "@billingSaveSettings": {
+    "description": "billing.saveSettings"
   },
   "billingSaved": "حُفظ السعر",
   "@billingSaved": {
@@ -2932,6 +3606,82 @@
   "billingScopeClinic": "العيادة كلها",
   "@billingScopeClinic": {
     "description": "billing.scopeClinic"
+  },
+  "billingSearch": "بحث",
+  "@billingSearch": {
+    "description": "billing.search"
+  },
+  "billingSearchHint": "بالاسم أو الرمز",
+  "@billingSearchHint": {
+    "description": "billing.searchHint"
+  },
+  "billingServiceActive": "فعّالة",
+  "@billingServiceActive": {
+    "description": "billing.serviceActive"
+  },
+  "billingServiceActiveHint": "الموقوفة لا تظهر في فاتورة جديدة، وتبقى في الفواتير القديمة.",
+  "@billingServiceActiveHint": {
+    "description": "billing.serviceActiveHint"
+  },
+  "billingServiceAdded": "أُضيفت الخدمة",
+  "@billingServiceAdded": {
+    "description": "billing.serviceAdded"
+  },
+  "billingServiceCode": "الرمز (اختياري)",
+  "@billingServiceCode": {
+    "description": "billing.serviceCode"
+  },
+  "billingServiceName": "اسم الخدمة",
+  "@billingServiceName": {
+    "description": "billing.serviceName"
+  },
+  "billingServicePrice": "السعر",
+  "@billingServicePrice": {
+    "description": "billing.servicePrice"
+  },
+  "billingServiceSaved": "حُفظت الخدمة",
+  "@billingServiceSaved": {
+    "description": "billing.serviceSaved"
+  },
+  "billingServiceTypes": "أنواع المواعيد التي تبدأ بها",
+  "@billingServiceTypes": {
+    "description": "billing.serviceTypes"
+  },
+  "billingServiceTypesEmpty": "لا نوع بهذا الاسم",
+  "@billingServiceTypesEmpty": {
+    "description": "billing.serviceTypesEmpty"
+  },
+  "billingServiceTypesHint": "تُضاف أولًا إلى فاتورة الموعد من هذا النوع.",
+  "@billingServiceTypesHint": {
+    "description": "billing.serviceTypesHint"
+  },
+  "billingServiceTypesInactive": "الخدمة الموقوفة لا تبدأ بها أنواع مواعيد؛ تُفكّ أنواعها عند الحفظ.",
+  "@billingServiceTypesInactive": {
+    "description": "billing.serviceTypesInactive"
+  },
+  "billingServicesCard": "الخدمات",
+  "@billingServicesCard": {
+    "description": "billing.servicesCard"
+  },
+  "billingServicesCardSub": "السعر بعملة الخدمة؛ الفاتورة تحوّله بسعر القبض.",
+  "@billingServicesCardSub": {
+    "description": "billing.servicesCardSub"
+  },
+  "billingServicesFailedTitle": "تعذّر تحميل الأسعار",
+  "@billingServicesFailedTitle": {
+    "description": "billing.servicesFailedTitle"
+  },
+  "billingServicesSubtitle": "{clinic} · {count, plural, zero {لا خدمات} one {خدمة واحدة} two {خدمتان} few {{count} خدمات} many {{count} خدمة} other {{count} خدمة}}",
+  "@billingServicesSubtitle": {
+    "description": "billing.servicesSubtitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "billingServicesTitle": "الأسعار والخدمات",
   "@billingServicesTitle": {
@@ -2961,6 +3711,38 @@
   "@billingSessionOpen": {
     "description": "billing.sessionOpen"
   },
+  "billingSettingsFailedTitle": "تعذّر تحميل الإعدادات",
+  "@billingSettingsFailedTitle": {
+    "description": "billing.settingsFailedTitle"
+  },
+  "billingSettingsSaved": "حُفظت الإعدادات",
+  "@billingSettingsSaved": {
+    "description": "billing.settingsSaved"
+  },
+  "billingSettingsSubtitle": "{clinic} · آخر حفظ {date} · {name}",
+  "@billingSettingsSubtitle": {
+    "description": "billing.settingsSubtitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSettingsSubtitleNever": "{clinic} · لم تُحفظ بعد",
+  "@billingSettingsSubtitleNever": {
+    "description": "billing.settingsSubtitleNever",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
   "billingSettingsTitle": "إعدادات الفوترة",
   "@billingSettingsTitle": {
     "description": "billing.settingsTitle"
@@ -2976,6 +3758,10 @@
   "billingShortUSD": "دولار",
   "@billingShortUSD": {
     "description": "billing.shortUSD"
+  },
+  "billingShowMore": "عرض المزيد",
+  "@billingShowMore": {
+    "description": "billing.showMore"
   },
   "billingSinceBranch": "سعر خاص بالفرع من {time} · {name}",
   "@billingSinceBranch": {
@@ -3017,6 +3803,31 @@
   "billingSplitHint": "الباقي يُعطى بسعر «نعطي»، ولا يكون أعلى من «نقبض».",
   "@billingSplitHint": {
     "description": "billing.splitHint"
+  },
+  "billingStaleBy": "حفظ {name} الساعة {time}. أعد التحميل ثم أعد تغييرك.",
+  "@billingStaleBy": {
+    "description": "billing.staleBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingStaleByNoName": "حُفظ على جهاز آخر الساعة {time}. أعد التحميل ثم أعد تغييرك.",
+  "@billingStaleByNoName": {
+    "description": "billing.staleByNoName",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingStaleSaveTitle": "حفظ غيرك قبلك:",
+  "@billingStaleSaveTitle": {
+    "description": "billing.staleSaveTitle"
   },
   "billingStaleSaved": "غيّر {name} هذا قبل لحظات ({time}). عرضنا ما حُفظ؛ راجع ثم احفظ.",
   "@billingStaleSaved": {
@@ -3163,6 +3974,14 @@
   "@billingSupportRatesText": {
     "description": "billing.supportRatesText"
   },
+  "billingSupportServicesText": "لا يغيّر الدعم الفني أسعار العيادة.",
+  "@billingSupportServicesText": {
+    "description": "billing.supportServicesText"
+  },
+  "billingSupportSettingsText": "لا يغيّر الدعم الفني إعدادات العيادة.",
+  "@billingSupportSettingsText": {
+    "description": "billing.supportSettingsText"
+  },
   "billingSupportTitle": "جلسة دعم: قراءة فقط",
   "@billingSupportTitle": {
     "description": "billing.supportTitle"
@@ -3178,6 +3997,14 @@
   "billingSymbolUSD": "دولار",
   "@billingSymbolUSD": {
     "description": "billing.symbolUSD"
+  },
+  "billingSypDisplay": "عرض بالليرة السورية",
+  "@billingSypDisplay": {
+    "description": "billing.sypDisplay"
+  },
+  "billingSypDisplayText": "الأسعار والفواتير والإيصالات بالليرة السورية أولًا، وعملة التسعير بعدها. الحساب لا يتغيّر.",
+  "@billingSypDisplayText": {
+    "description": "billing.sypDisplayText"
   },
   "billingTabs": "صفحات الحسابات",
   "@billingTabs": {
@@ -3244,6 +4071,39 @@
   "@billingTypeServiceUnknown": {
     "description": "billing.typeServiceUnknown"
   },
+  "billingTypesMoved": "{count, plural, zero {لم يُنقل نوع} one {نُقل نوع موعد واحد} two {نُقل نوعا موعد} few {نُقل {count} أنواع مواعيد} many {نُقل {count} نوع موعد} other {نُقل {count} نوع موعد}} من خدمة أخرى إلى هذه.",
+  "@billingTypesMoved": {
+    "description": "billing.typesMoved",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingUnitCash": "وحدة نقد",
+  "@billingUnitCash": {
+    "description": "billing.unitCash"
+  },
+  "billingUnitHour": "ساعة",
+  "@billingUnitHour": {
+    "description": "billing.unitHour"
+  },
+  "billingUnitLabelSYP": "وحدة الليرة السورية",
+  "@billingUnitLabelSYP": {
+    "description": "billing.unitLabelSYP"
+  },
+  "billingUnitLabelTRY": "وحدة الليرة التركية",
+  "@billingUnitLabelTRY": {
+    "description": "billing.unitLabelTRY"
+  },
+  "billingUnitLabelUSD": "وحدة الدولار",
+  "@billingUnitLabelUSD": {
+    "description": "billing.unitLabelUSD"
+  },
+  "billingUnitPct": "بالمئة",
+  "@billingUnitPct": {
+    "description": "billing.unitPct"
+  },
   "billingUnitSYP": "ليرة",
   "@billingUnitSYP": {
     "description": "billing.unitSYP"
@@ -3255,6 +4115,23 @@
   "billingUnitUSD": "دولار",
   "@billingUnitUSD": {
     "description": "billing.unitUSD"
+  },
+  "billingUnitWas": "كانت {value}. تنطبق على الإيصالات من الحفظ؛ الإيصالات السابقة لا تتغيّر.",
+  "@billingUnitWas": {
+    "description": "billing.unitWas",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "billingUnitsSub": "أصغر ما يُعطى باقيًا بكل عملة. التقريب إلى الأقرب، والتعادل لصالح المريض.",
+  "@billingUnitsSub": {
+    "description": "billing.unitsSub"
+  },
+  "billingUnitsTitle": "وحدة النقد والتقريب",
+  "@billingUnitsTitle": {
+    "description": "billing.unitsTitle"
   },
   "billingYesterday": "أمس {time}",
   "@billingYesterday": {

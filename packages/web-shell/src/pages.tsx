@@ -23,6 +23,8 @@ import { SetupLinkPage } from './auth/setup-link.tsx';
 import { SignInPage } from './auth/sign-in.tsx';
 import { BillingHomePage } from './billing/home/home-page.tsx';
 import { BillingRatesPage } from './billing/rates/rates-page.tsx';
+import { BillingServicesPage } from './billing/services/services-page.tsx';
+import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
@@ -220,6 +222,8 @@ export const shellPages: ShellPages = {
   queueOffline: QueueOfflinePage,
   billingHome: BillingHomePage,
   billingRates: BillingRatesPage,
+  billingSettings: BillingSettingsPage,
+  billingServices: BillingServicesPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

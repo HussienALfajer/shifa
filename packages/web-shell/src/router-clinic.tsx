@@ -40,6 +40,9 @@ export interface ClinicPages {
   /** «الحسابات» and «أسعار الصرف» (A-06-10, `billing.view`; the rates for their key). */
   billingHome?: ComponentType;
   billingRates?: ComponentType;
+  /** «إعدادات الفوترة» and «الأسعار والخدمات» (A-06-10, `billing.setup.manage`). */
+  billingSettings?: ComponentType;
+  billingServices?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -68,6 +71,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/queue/offline', 'queueOffline'],
   ['/billing', 'billingHome'],
   ['/billing/rates', 'billingRates'],
+  ['/billing/settings', 'billingSettings'],
+  ['/billing/services', 'billingServices'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

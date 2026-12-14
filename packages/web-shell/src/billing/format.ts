@@ -38,6 +38,12 @@ export function formatMoney(m: WireMoney): string {
   return group(major.isInteger() ? major.toFixed(0) : major.toFixed(digits));
 }
 
+/** A price on the price list: grouped, always with its currency's decimals (`1,500.00`). */
+export function formatPrice(m: WireMoney): string {
+  const digits = isCurrency(m.currency) ? MINOR_DIGITS[m.currency] : 2;
+  return group(dec(m.minor).dividedBy(new Decimal(10).pow(digits)).toFixed(digits));
+}
+
 /** A rate as entered, with two decimals at least («146» → «146.00»), grouped. */
 export function formatRate(rate: string): string {
   const d = dec(rate);

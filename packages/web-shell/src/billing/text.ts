@@ -28,6 +28,13 @@ export const CURRENCY_SHORT = {
   USD: 'shortUSD',
 } as const satisfies Record<Currency, BillingKey>;
 
+/** «الليرة السورية»: the definite name after «إلى» or «إبقاء». */
+export const CURRENCY_DEFINITE = {
+  SYP: 'definiteSYP',
+  TRY: 'definiteTRY',
+  USD: 'definiteUSD',
+} as const satisfies Record<Currency, BillingKey>;
+
 /** «ل.س» beside an amount. */
 export const CURRENCY_SYMBOL = {
   SYP: 'symbolSYP',
