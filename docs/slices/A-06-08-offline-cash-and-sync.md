@@ -1,6 +1,6 @@
 # A-06-08 Offline cash on A-05's outbox
 
-Status: Planned · Tier: T0 · Branch: `feat/A-06-08-offline-cash-and-sync`
+Status: In review · Tier: T0 · Branch: `feat/A-06-08-offline-cash-and-sync`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28, 48 and the edge case of two devices paying one invoice; criterion 49 (a session past its day) for offline receipts · Requirements: SCH-31
 
 ## Goal
@@ -112,10 +112,11 @@ Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's cho
 Checkpoint 5: review findings fixed and committed. Next: `pnpm verify`, evidence, PR.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: none (API slice)
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify` (2026-12-14, final tree `79e54476`): format, instructions, lint-root, scripts-test, file-length, pub-get, drift PASS; typecheck+lint+test 41/43 tasks green. `@shifa/db#test` failed only on PostgreSQL connection exhaustion on this machine (`53300 remaining connection slots are reserved`, `too many clients`; no assertion failure). Re-run alone: `pnpm --filter @shifa/db exec vitest run --maxWorkers=4` → Test Files 78 passed, Tests 1010 passed. CI's `verify (full)` is the gate.
+- By path: `test/offline` 23 files, 109 tests passed; `test/billing` 29 files, 236 passed; `test/queue` + `test/architecture` 36 files, 313 passed. Typecheck and lint (`turbo run typecheck lint --affected`) 32/32; drift clean (api-client-dart skipped locally, run in CI).
+- Isolation suite: in the `@shifa/db` run above (`billing_device_counter` has its case).
+- Screenshots / recordings: none (API slice).
+- Reviewer findings fixed: B2 (deposit branch, deposit on a settled invoice, credit spent meanwhile), B3 (`next` rates), B4 and N2 (ids used online), B5 (billing cursor), N3 (late receipts out of a session's counts); B1 was a lost working-copy section, restored. Security findings fixed: H1 (held session only), M2 (snapshot window for rates, prices and sessions), L1, L2. Deferred to `docs/backlog.md`: M1 (owner decision on `drawerCash`), N1, M2's price notice, N4/L4 audit, N5, N6, N7, N8/L3, the `verify` flake.
 
 ## Notes for the next session
 - Reuse A-05-09's `OfflineApply`, `failureOf`, stored results and device lock; A-06-04b's invoice cores, A-06-06's `paymentPlan()` and A-06-07's `refundPlan`, `lockCredit` and credit ledger.
