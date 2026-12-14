@@ -211,7 +211,7 @@ export async function offlineIssue(
   const { scope } = who;
   await assertParties(tx, who, p);
   const now = clock.now();
-  const since = (await snapshotAtOf(tx, ctx.deviceId)) ?? now;
+  const since = await snapshotAtOf(tx, ctx.deviceId, now);
   const today = await moneyOf(tx, scope.tenantId, p.branchId, clock);
   const seen = await seenRates(
     tx,

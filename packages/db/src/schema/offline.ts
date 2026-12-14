@@ -262,6 +262,11 @@ export const billingDeviceCounter = pgTable(
     snapshotAt: at('snapshot_at'),
     /** The rate rows that snapshot gave the device: an offline payment may still use them. */
     snapshotRateIds: uuid('snapshot_rate_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    /**
+     * The member's session that snapshot gave the device: the only session not open any more that
+     * an offline payment may still write into (as `late` rows, OD-208).
+     */
+    snapshotSessionId: uuid('snapshot_session_id'),
     updatedAt: updatedAt(),
   },
   (t) => [

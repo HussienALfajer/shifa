@@ -39,7 +39,8 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
-import { heldSession, OfflineRejection } from './payments-offline.ts';
+import { OfflineRejection } from './offline-rejection.ts';
+import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
 import { type Cap, invoiceCap, receiptCap } from './refunds-cap.ts';
 import type { SessionRow } from './sessions-store.ts';
@@ -155,6 +156,7 @@ function defaultLines(cap: Cap, base: Currency, units: Record<Currency, bigint>,
 /** The offline part of a refund plan: the session the device held, the rates it saw. */
 export interface OfflineRefund {
   sessionId?: string | undefined;
+  snapshot: HeldSnapshot;
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }
 
@@ -169,7 +171,7 @@ async function sessionOf(
   if (body.to !== 'cash') return null;
   if (!offline) return openSessionFor(ctx.tx, ctx.who, branchId, m.zone, ctx.clock, lock);
   if (offline.sessionId === undefined) throw new OfflineRejection('no_session');
-  return heldSession(ctx.tx, ctx.who, branchId, offline.sessionId);
+  return heldSession(ctx.tx, ctx.who, branchId, offline.sessionId, offline.snapshot);
 }
 
 export async function refundPlan(

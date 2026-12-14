@@ -15,7 +15,7 @@ import {
   type OfflineBillingResult,
   sessionConflict,
 } from './offline-billing-apply.ts';
-import { seenRates, snapshotAtOf } from './offline-rates.ts';
+import { seenRates, snapshotOf } from './offline-rates.ts';
 import { paymentPlan } from './payments-plan.ts';
 import { writePayment } from './payments-writes.ts';
 import { findReceipt, receiptNumber } from './receipts-store.ts';
@@ -39,6 +39,7 @@ export async function offlineReceive(
   const { tx, who, clock } = ctx;
   // Set by the rates check inside the plan.
   const rates = { superseded: false };
+  const snapshot = await snapshotOf(tx, ctx.deviceId, clock.now());
   const plan = await paymentPlan(
     { tx, who, clock },
     {
@@ -54,6 +55,7 @@ export async function offlineReceive(
       pay: true,
       offline: {
         sessionId: p.sessionId,
+        snapshot,
         ...(p.kind === 'payment' ? { dueSeen: BigInt(p.dueSeen) } : {}),
         money: async (m, branchId) => {
           const seen = await seenRates(
@@ -92,7 +94,7 @@ export async function offlineReceive(
         deviceId: null,
       }
     : sessionConflict(session, plan.money.zone, clock);
-  const since = (await snapshotAtOf(tx, ctx.deviceId)) ?? clock.now();
+  const since = snapshot.at;
   const ids = plan.rows.map((r) => r.id);
   const replanned =
     ids.length === 0

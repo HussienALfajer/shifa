@@ -6,7 +6,6 @@
 // * the payment is worked out against what the device saw due, so the change it gave is the
 //   receipt's; what it applied above what is due now (another device paid, the invoice was
 //   voided) becomes the patient's credit in the base currency.
-import type { OFFLINE_BILLING_REJECTIONS } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
   type Currency,
@@ -19,43 +18,48 @@ import {
 import { memberOfUser } from '../scheduling/index.ts';
 import type { Who } from './invoice-access.ts';
 import type { BranchMoney } from './invoices-store.ts';
+import { OfflineRejection } from './offline-rejection.ts';
 import { lockSession, type SessionRow } from './sessions-store.ts';
 
-/**
- * A billing command the sync rejects with one of the offline codes (never an HTTP answer: the
- * online routes have no such code). The queue's upload stores it `rejected` with its code.
- */
-export class OfflineRejection extends Error {
-  constructor(readonly code: OfflineBillingRejection) {
-    super(code);
-  }
+/** The offline part of a payment plan. */
+/** The device's last snapshot as far as it still counts (offline-rates.ts `snapshotOf`). */
+export interface HeldSnapshot {
+  at: Date;
+  sessionId: string | null;
 }
 
-/** The offline part of a payment plan. */
 export interface OfflinePlan {
   sessionId: string;
+  snapshot: HeldSnapshot;
   /** What the device saw due, in the oldest invoice's currency (a payment's; none for a deposit). */
   dueSeen?: bigint | undefined;
   /** The branch's money with the rates the device saw (checked) in place of today's. */
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }
 
-/** The member's own session in the branch that the device held, locked; 409 `no_session`. */
+/**
+ * The member's own session in the branch that the device held, locked; rejected `no_session`.
+ * A session that is not open any more takes the command (as late rows) only when it is the one the
+ * device's last snapshot gave it, or it was counted or closed after that snapshot: never an old
+ * session a device names that it could not have held.
+ */
 export async function heldSession(
   tx: Tx,
   who: Who,
   branchId: string,
   sessionId: string,
+  snapshot: HeldSnapshot,
 ): Promise<SessionRow> {
   const me = await memberOfUser(tx, who.scope.userId);
   const row = await lockSession(tx, sessionId);
   if (!row || me === null || row.memberId !== me || row.branchId !== branchId) {
     throw new OfflineRejection('no_session');
   }
+  if (row.state === 'open' || row.id === snapshot.sessionId) return row;
+  const ended = row.countedAt ?? row.closedAt;
+  if (!ended || ended < snapshot.at) throw new OfflineRejection('no_session');
   return row;
 }
-
-type OfflineBillingRejection = (typeof OFFLINE_BILLING_REJECTIONS)[number];
 
 const RECEIVE = { from: 'receive', to: 'receive' } as const;
 

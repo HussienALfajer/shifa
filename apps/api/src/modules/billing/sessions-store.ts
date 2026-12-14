@@ -190,7 +190,8 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
       rounding: sum(receipt.roundingBaseMinor),
     })
     .from(receipt)
-    .where(inArray(receipt.sessionId, [...ids]))
+    // A late receipt (A-06-08) is outside the session's count, as its movements are.
+    .where(and(inArray(receipt.sessionId, [...ids]), eq(receipt.late, false)))
     .groupBy(receipt.sessionId);
   for (const r of receipts) {
     if (r.sessionId === null) continue;

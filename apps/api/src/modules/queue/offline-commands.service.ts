@@ -31,7 +31,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError, describeError, errorClass, isTransientError } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
-import { OfflineRejection } from '../billing/index.ts';
+import { heldBillingCommand, OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
 import { callById, lastCalls } from './call-store.ts';
@@ -87,6 +87,37 @@ export function failureOf(err: unknown, billing = false): Failure | null {
     if (status === 409 && billing) return { kind: 'rejected', code: 'validation_failed' };
   }
   return null;
+}
+
+/** The online billing write a billing command's kind is the twin of. */
+const KINDS: Record<string, readonly string[]> = {
+  issue_invoice: ['invoice_issue', 'invoice_open'],
+  pay: ['payment'],
+  deposit: ['deposit'],
+  refund: ['refund'],
+};
+
+/**
+ * A billing command whose id a write already used online (A-06-08): the same member's write of
+ * its kind answers `replayed` with what it wrote; another member's or kind's, or a queue write's,
+ * is `command_id_taken`. Null: the id is new.
+ */
+async function keptBilling(
+  tx: Tx,
+  command: OfflineCommand,
+  userId: string,
+  queue: boolean,
+): Promise<{ outcome: OfflineOutcome; result: OfflineStoredResult } | null> {
+  const taken = {
+    outcome: 'rejected' as const,
+    result: { ...EMPTY_RESULT, rejected: { code: 'command_id_taken' } },
+  };
+  if (queue) return taken;
+  const held = await heldBillingCommand(tx, command.commandId);
+  if (!held) return null;
+  if (held.userId !== userId || !KINDS[command.type]?.includes(held.kind)) return taken;
+  const field = command.type === 'issue_invoice' ? 'invoiceId' : 'receiptId';
+  return { outcome: 'replayed', result: { ...EMPTY_RESULT, [field]: held.targetId } };
 }
 
 @Injectable()
@@ -205,6 +236,10 @@ export class OfflineCommandsService {
       return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'too_old' } });
     }
     const online = await keptOnline(tx, command.commandId);
+    if (BILLING_TYPES.has(command.type)) {
+      const kept = await keptBilling(tx, command, userId, online);
+      if (kept) return store(kept.outcome, kept.result);
+    }
     try {
       const applied = await tx.transaction((sp) =>
         this.apply.apply(

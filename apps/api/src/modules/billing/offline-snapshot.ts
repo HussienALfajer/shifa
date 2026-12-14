@@ -103,15 +103,27 @@ async function countersOf(
   deviceId: string | null,
   now: Date,
   rates: OfflineBilling['rates'],
+  snapshotSessionId: string | null,
 ): Promise<OfflineBilling['counters']> {
   if (deviceId === null) return { nextInvoice: 1, nextReceipt: 1 };
-  const snapshotRateIds = rates.rates.flatMap((r) => (r.current ? [r.current.id] : []));
+  // In force now, and later today (a `next` rate the device takes when its time comes).
+  const snapshotRateIds = [
+    ...rates.rates.flatMap((r) => (r.current ? [r.current.id] : [])),
+    ...rates.next.map((r) => r.id),
+  ];
   const [row] = await tx
     .insert(billingDeviceCounter)
-    .values({ tenantId, deviceId, snapshotAt: now, snapshotRateIds, updatedAt: now })
+    .values({
+      tenantId,
+      deviceId,
+      snapshotAt: now,
+      snapshotRateIds,
+      snapshotSessionId,
+      updatedAt: now,
+    })
     .onConflictDoUpdate({
       target: [billingDeviceCounter.tenantId, billingDeviceCounter.deviceId],
-      set: { snapshotAt: now, snapshotRateIds, updatedAt: now },
+      set: { snapshotAt: now, snapshotRateIds, snapshotSessionId, updatedAt: now },
     })
     .returning();
   return { nextInvoice: row?.nextInvoice ?? 1, nextReceipt: row?.nextReceipt ?? 1 };
@@ -174,6 +186,6 @@ export async function offlineBilling(
       patientId,
       credit: money(m.base, credit.get(patientId) ?? 0n),
     })),
-    counters: await countersOf(tx, tenantId, input.deviceId, clock.now(), rates),
+    counters: await countersOf(tx, tenantId, input.deviceId, clock.now(), rates, own?.id ?? null),
   };
 }

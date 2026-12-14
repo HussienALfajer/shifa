@@ -85,3 +85,38 @@ Estimated hand-written lines: ~5,800 (budget ~4,000; above it by the owner's cho
 - `pay` reuses `paymentPlan` with an offline part (payments-offline.ts): the held session in any state, the seen rates, the change worked out against `dueSeen`, and what it applied above what is due now moved to credit (`excess`); `writePayment` marks the receipt offline with its provisional number and writes `late` rows without touching a session that is not open.
 - `deposit` goes through the same offline receive (`offlineReceive`, kind `deposit`); `refund` reuses `refundPlan` with the held session and the seen give rates, and `writeRefund` marks it offline as a payment is; the cap is read at sync, so a refund already made online is the conflict `refund_exceeds_paid` with nothing saved.
 - Migration `20261213235235_a06_offline_refund_guard` (expand, custom): `invoice_guard()` took a fall in what an invoice has paid only from a refund row whose `xmin` is the top-level transaction, which a savepoint's rows never are. The refund write now names its receipt in `app.refund_receipt` (`markRefund`, transaction-local, cleared by every wrapper's `contextSetup()`), and the guard also takes that refund. Rollback: restore A-06-07's `invoice_guard()`.
+
+- Review fixes (reviewer and security-reviewer, 2026-12-14):
+  - Migration `20261214000614_a06_offline_snapshot_session` (expand, generated): `billing_device_counter.snapshot_session_id`, the member's session the last snapshot gave the device. A session that is not open takes an offline command (late rows) only when it is that session or it was counted or closed after the snapshot; an older session is `no_session` (security H1). Rollback: drop the column.
+  - The snapshot's rate ids include today's `next` rates (review B3); the snapshot, its rates, prices and session count for no longer than `maxAgeHours` (A-05's `too_old`, security M2).
+  - A billing command whose id an online billing write of the same member and kind used answers `replayed` with that write's invoice or receipt; another member's, another kind's or a queue write's id is `command_id_taken` (review B4, N2, security L2).
+  - Offline, a deposit with no invoice takes the branch of the held session, and a deposit on an invoice paid or voided meanwhile is taken as a payment would be (credit, `invoice_voided_online`); credit spent meanwhile is not refused: the credit left is used and the invoice owes the rest (review B2, security L1).
+  - A snapshot that carried billing marks its cursor (`.b`); the changes route answers 410 `cursor_too_old` to such a cursor when the member no longer holds `billing.charge`, so the device re-snapshots without billing (review B5).
+  - A late receipt is left out of a session's receipt count and rounding, as its movements are (review N3).
+  - Not changed (review B1): the "Locked test changes" section was dropped from the working copy during checkpoint 4 and restored before the review fixes; every change is listed below. The rest go to `docs/backlog.md`.
+
+## Locked test changes
+- `billing-snapshot.test.ts` (`device_required`): the test world's owner has a registered device (A-05's `dayWorld`), so the refusal is asked of a receptionist with none (`bareMember`); the assertions are unchanged.
+- `billing-snapshot.test.ts`: the online payments' tenders are `{ currency, amount }` (`PaymentRequest`), not `Money` (`minor`); the test sent the wrong shape and got 400.
+- `billing-conflicts.test.ts` (`invoice_voided_online`): a voided invoice's state is `voided` (A-06-04b's state name), not `void`.
+- `billing-conflicts.test.ts` (`session_closed`): the other desk's drawer also holds the first test's 150,000 SYP sale, so counting the float alone was over the threshold (`awaiting_approval`, not `closed`); it now counts 650,000 SYP. The assertions are unchanged.
+- `billing-conflicts.test.ts` (`session_past_day`): the visit was booked at 13:00, outside the doctor's slots (09:00–13:00, `outside_hours`); it is booked at 10:00.
+- `offline-billing-scenarios.test.ts`: the visits were booked after the clock moved to 09:00, so the 09:00 start was in the past (400 `past`); they are booked before the clock moves to 11:00 (the commands keep the clock's time as their device time).
+
+## Test changes outside the locked set
+- `apps/api/test/offline/billing-sync-guards.test.ts` (new): the review fixes (replay of an online id, a queue id, an older session, a deposit on a session closed meanwhile, the billing cursor).
+- `apps/api/test/offline/billing-deposit-refund.test.ts` (new): a deposit and a refund applied offline (the locked tests cover only the refund's conflict).
+- `apps/api/test/billing/sessions-day.test.ts`: the day's exact objects gain `late` (zero there): the new field of `SessionDayCurrency` (OD-208).
+
+## Stopped at
+Checkpoint 5: review findings fixed and committed. Next: `pnpm verify`, evidence, PR.
+
+## Evidence
+- `verify` (full): <summary line>
+- Isolation suite: <summary line>
+- Screenshots / recordings: none (API slice)
+- Reviewer findings fixed: <list>; deferred to backlog: <list>
+
+## Notes for the next session
+- Reuse A-05-09's `OfflineApply`, `failureOf`, stored results and device lock; A-06-04b's invoice cores, A-06-06's `paymentPlan()` and A-06-07's `refundPlan`, `lockCredit` and credit ledger.
+- `apps/api/src/modules/queue/offline.service.ts` is at 316 lines: put the billing block in the billing module and call it.

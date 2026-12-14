@@ -80,6 +80,25 @@ export async function replayOf(
   return held.targetId;
 }
 
+/**
+ * What an online billing write kept under `commandId` (A-06-08): an offline command sent online
+ * first, its answer lost, then queued, answers that write (the same member's, the same kind).
+ */
+export async function heldBillingCommand(
+  tx: Tx,
+  commandId: string,
+): Promise<{ kind: CommandKind; targetId: string; userId: string } | null> {
+  const [held] = await tx
+    .select({
+      kind: billingCommand.kind,
+      targetId: billingCommand.targetId,
+      userId: billingCommand.userId,
+    })
+    .from(billingCommand)
+    .where(eq(billingCommand.id, commandId));
+  return held ?? null;
+}
+
 export async function keepCommand(
   tx: Tx,
   scope: RequestScope,

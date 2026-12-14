@@ -11,7 +11,7 @@ import {
   type OfflineBillingResult,
   sessionConflict,
 } from './offline-billing-apply.ts';
-import { seenRates } from './offline-rates.ts';
+import { seenRates, snapshotOf } from './offline-rates.ts';
 import { findReceipt, receiptNumber } from './receipts-store.ts';
 import { refundPlan } from './refunds-plan.ts';
 import { writeRefund } from './refunds-writes.ts';
@@ -30,6 +30,7 @@ export async function offlineRefund(
 ): Promise<OfflineBillingResult> {
   const { tx, who, clock } = ctx;
   const rates = { superseded: false };
+  const snapshot = await snapshotOf(tx, ctx.deviceId, clock.now());
   const plan = await refundPlan(
     { tx, who, clock },
     {
@@ -42,6 +43,7 @@ export async function offlineRefund(
     true,
     {
       sessionId: p.sessionId,
+      snapshot,
       money: async (m, branchId) => {
         const seen = await seenRates(
           tx,

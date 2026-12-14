@@ -5,13 +5,13 @@
 // its own rate nor one older than it was last given). A seen rate no longer in force now is kept,
 // with notice `rate_superseded`. The table the command is worked with holds the seen rates only:
 // a currency the device had no rate for has none.
-import type { OfflineRateSeen } from '@shifa/contracts';
+import { OFFLINE_COMMAND_RULES, type OfflineRateSeen } from '@shifa/contracts';
 import { billingDeviceCounter, type Tx } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
 import { eq } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import type { BranchMoney } from './invoices-store.ts';
-import { OfflineRejection } from './payments-offline.ts';
+import { OfflineRejection } from './offline-rejection.ts';
 import { chooseRate, type RateRow } from './rate-rules.ts';
 import { rowsForBranch } from './rates-store.ts';
 
@@ -36,21 +36,33 @@ function inForceAt(rows: readonly RateRow[], currency: Currency, branchId: strin
   return chosen.current;
 }
 
-/** When the device last took a snapshot with billing (null: never), and the rate rows it gave. */
+/**
+ * The device's last snapshot with billing, as far as an offline command may still lean on it: no
+ * further back than a command may be (`maxAgeHours`, A-05's `too_old`), so an old snapshot's
+ * rates, prices and session no longer count. `at`: since when (now, without a snapshot).
+ */
 export async function snapshotOf(
   tx: Tx,
   deviceId: string,
-): Promise<{ at: Date | null; rateIds: string[] }> {
+  now: Date,
+): Promise<{ at: Date; rateIds: string[]; sessionId: string | null }> {
   const [row] = await tx
-    .select({ at: billingDeviceCounter.snapshotAt, rateIds: billingDeviceCounter.snapshotRateIds })
+    .select({
+      at: billingDeviceCounter.snapshotAt,
+      rateIds: billingDeviceCounter.snapshotRateIds,
+      sessionId: billingDeviceCounter.snapshotSessionId,
+    })
     .from(billingDeviceCounter)
     .where(eq(billingDeviceCounter.deviceId, deviceId));
-  return { at: row?.at ?? null, rateIds: row?.rateIds ?? [] };
+  const oldest = new Date(now.getTime() - OFFLINE_COMMAND_RULES.maxAgeHours * 3_600_000);
+  if (!row?.at || row.at < oldest)
+    return { at: row?.at && row.at > now ? now : oldest, rateIds: [], sessionId: null };
+  return { at: row.at, rateIds: row.rateIds, sessionId: row.sessionId };
 }
 
-/** When the device last took a snapshot with billing (null: never). */
-export async function snapshotAtOf(tx: Tx, deviceId: string): Promise<Date | null> {
-  return (await snapshotOf(tx, deviceId)).at;
+/** Since when the device's snapshot counts (see `snapshotOf`). */
+export async function snapshotAtOf(tx: Tx, deviceId: string, now: Date): Promise<Date> {
+  return (await snapshotOf(tx, deviceId, now)).at;
 }
 
 export async function seenRates(
@@ -65,8 +77,8 @@ export async function seenRates(
 ): Promise<SeenRates> {
   const { money: m, branchId } = input;
   const now = clock.now();
-  const snap = await snapshotOf(tx, input.deviceId);
-  const since = snap.at ?? now;
+  const snap = await snapshotOf(tx, input.deviceId, now);
+  const since = snap.at;
   const rows = await rowsForBranch(tx, m.base, branchId, EPOCH);
   const rates: BranchMoney['rates'] = {};
   let superseded = false;
