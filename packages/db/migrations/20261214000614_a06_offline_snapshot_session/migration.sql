@@ -1,0 +1,1 @@
+ALTER TABLE "billing_device_counter" ADD COLUMN "snapshot_session_id" uuid;

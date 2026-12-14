@@ -1,7 +1,11 @@
 // The `app.*` settings every policy may read, and the one statement that sets them. Every wrapper
 // (withTenant, the auth wrappers, withPlatformAdmin, ping) sets or clears all of them with
 // `set_config(..., true)`, so a session-level value left on a pooled connection never applies
-// and nothing outlives the transaction (ADR-0030).
+// and nothing outlives the transaction (ADR-0030). `app.late_movement` (A-06-08, OD-208) is always
+// cleared here: only the offline sync turns it on, inside its own transaction (`allowLateMovement`),
+// to write a late receipt on a session closed meanwhile. `app.refund_receipt` (A-06-08) is cleared
+// here too: a refund write names its receipt so the invoice guard takes the fall in what the
+// invoice has paid even when the refund is written in a savepoint (`markRefund`).
 import { type SQL, sql } from 'drizzle-orm';
 
 export interface AppSettings {
@@ -37,11 +41,29 @@ export function assertTokenHash(value: unknown): asserts value is string {
   }
 }
 
+/**
+ * The statement the offline sync runs before it writes a late receipt and its movements (OD-208):
+ * the receipt and cash movement guards then let a `late` row onto a session that is not open. The
+ * setting ends with the transaction (or the savepoint it was set in).
+ */
+export const allowLateMovement: SQL = sql`select set_config('app.late_movement', 'on', true)`;
+
+/**
+ * The statement a refund write runs before it lowers what the invoice has paid: invoice_guard()
+ * takes the refund it names as written in this transaction, savepoints included.
+ */
+export const markRefund = (receiptId: string): SQL => {
+  assertUuid('receiptId', receiptId);
+  return sql`select set_config('app.refund_receipt', ${receiptId}, true)`;
+};
+
 /** One statement setting every `app.*` setting for this transaction ('' = unset). */
 export function contextSetup(s: AppSettings): SQL {
   return sql`select set_config('app.tenant_id', ${s.tenantId ?? ''}, true),
                     set_config('app.branch_id', ${s.branchId ?? ''}, true),
                     set_config('app.user_id', ${s.userId ?? ''}, true),
                     set_config('app.admin_reason', ${s.adminReason ?? ''}, true),
-                    set_config('app.link_token_hash', ${s.linkTokenHash ?? ''}, true)`;
+                    set_config('app.link_token_hash', ${s.linkTokenHash ?? ''}, true),
+                    set_config('app.late_movement', '', true),
+                    set_config('app.refund_receipt', '', true)`;
 }

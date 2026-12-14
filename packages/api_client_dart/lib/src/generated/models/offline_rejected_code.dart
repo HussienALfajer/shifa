@@ -19,7 +19,13 @@ enum OfflineRejectedCode {
   @JsonValue('too_old')
   tooOld('too_old'),
   @JsonValue('server_error')
-  serverError('server_error');
+  serverError('server_error'),
+  @JsonValue('discount_above_limit')
+  discountAboveLimit('discount_above_limit'),
+  @JsonValue('no_session')
+  noSession('no_session'),
+  @JsonValue('rate_unknown')
+  rateUnknown('rate_unknown');
 
   const OfflineRejectedCode(this.json);
 

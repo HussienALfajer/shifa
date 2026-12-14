@@ -4,7 +4,8 @@
 // * invoice: one chart, branch and doctor, optionally an appointment (one open draft per
 //   appointment). Its currency is its first line's; totals are stored in it with the base total at
 //   the receive rate (null without a rate). `number` comes at issue from invoice_counter (one clinic
-//   sequence per year, never reused); `provisional_number` is A-06-08's. Voided with a reason,
+//   sequence per year, never reused); `provisional_number` is the number a reception device gave it
+//   offline, with that device (A-06-08; unique per device). Voided with a reason,
 //   never deleted (no DELETE grant); `replaced_by_id` names the draft a void opened. `paid_minor`
 //   and `currency_lock` are written by A-06-06 and A-06-07. `version` is the drawer's
 //   `expectVersion`.
@@ -34,7 +35,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { appointment } from './appointments.ts';
+import { appointment, memberDevice } from './appointments.ts';
 import { BILLING_CURRENCIES, type BillingCurrency } from './billing.ts';
 import { exchangeRate } from './billing-rates.ts';
 import { service } from './billing-services.ts';
@@ -98,6 +99,8 @@ export const invoice = pgTable(
     numberYear: integer('number_year'),
     number: integer('number'),
     provisionalNumber: integer('provisional_number'),
+    /** The reception device that minted `provisional_number` offline (A-06-08). */
+    provisionalDeviceId: uuid('provisional_device_id'),
     discountKind: text('discount_kind').$type<(typeof DISCOUNT_KINDS)[number]>(),
     discountValue: numeric('discount_value'),
     discountReasonCode:
@@ -142,6 +145,18 @@ export const invoice = pgTable(
     index('invoice_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
     index('invoice_tenant_id_branch_id_created_at_idx').on(t.tenantId, t.branchId, t.createdAt),
     index('invoice_tenant_id_appointment_id_idx').on(t.tenantId, t.appointmentId),
+    uniqueIndex('invoice_tenant_id_provisional_key')
+      .on(t.tenantId, t.provisionalDeviceId, t.provisionalNumber)
+      .where(sql`${t.provisionalNumber} is not null`),
+    foreignKey({
+      name: 'invoice_provisional_device_fk',
+      columns: [t.tenantId, t.provisionalDeviceId],
+      foreignColumns: [memberDevice.tenantId, memberDevice.id],
+    }),
+    check(
+      'invoice_provisional_check',
+      sql`(${t.provisionalNumber} is null) = (${t.provisionalDeviceId} is null) and (${t.provisionalNumber} is null or ${t.provisionalNumber} > 0)`,
+    ),
     foreignKey({
       name: 'invoice_patient_fk',
       columns: [t.tenantId, t.patientId],

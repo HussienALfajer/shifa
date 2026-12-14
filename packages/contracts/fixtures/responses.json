@@ -85,7 +85,8 @@
             "openNow": { "currency": "SYP", "minor": "30000" },
             "safeDeposits": { "currency": "SYP", "minor": "30000" },
             "closedCount": 1,
-            "sessionCount": 2
+            "sessionCount": 2,
+            "late": { "currency": "SYP", "minor": "15000" }
           }
         ],
         "roundingTotal": { "currency": "USD", "minor": "0" },
@@ -4483,6 +4484,58 @@
           }
         ],
         "more": false
+      }
+    },
+    {
+      "name": "offline billing results: an invoice and a payment with final numbers, a late payment on a closed session",
+      "schema": "OfflineCommandsResult",
+      "body": {
+        "serverTime": "2026-12-14T09:30:00.000Z",
+        "results": [
+          {
+            "commandId": "4a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "applied",
+            "remaps": { "invoiceNumber": { "from": 3, "to": "2026-000412" } },
+            "conflict": null,
+            "notice": { "code": "service_inactive" },
+            "duplicateOf": [],
+            "rejected": null,
+            "created": { "invoiceId": "7b3c4d5e-6f70-4a81-9b2c-3d4e5f607182" }
+          },
+          {
+            "commandId": "5a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "applied",
+            "remaps": { "receiptNumber": { "from": 5, "to": "2026-000977" } },
+            "conflict": null,
+            "notice": {
+              "code": "overpaid_to_credit",
+              "credit": { "currency": "USD", "minor": "1154" }
+            },
+            "duplicateOf": [],
+            "rejected": null,
+            "created": {
+              "invoiceId": "7b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+              "receiptId": "8b3c4d5e-6f70-4a81-9b2c-3d4e5f607182"
+            }
+          },
+          {
+            "commandId": "6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+            "outcome": "conflict",
+            "remaps": { "receiptNumber": { "from": 6, "to": "2026-000978" } },
+            "conflict": {
+              "code": "session_closed",
+              "detail": {
+                "byName": "موظف تجريبي",
+                "at": "2026-12-14T09:00:00.000Z",
+                "deviceLabel": null
+              }
+            },
+            "notice": null,
+            "duplicateOf": [],
+            "rejected": null,
+            "created": { "receiptId": "9b3c4d5e-6f70-4a81-9b2c-3d4e5f607182" }
+          }
+        ]
       }
     },
     {

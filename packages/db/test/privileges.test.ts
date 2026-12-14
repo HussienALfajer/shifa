@@ -136,6 +136,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     installment_plan: ['SELECT', 'INSERT'],
     installment: ['SELECT', 'INSERT'],
     commission_rule: ['SELECT', 'INSERT'],
+    // A-06-08: a device's provisional counters and last billing snapshot, raised in place
+    billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

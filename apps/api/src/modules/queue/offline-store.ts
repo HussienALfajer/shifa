@@ -14,6 +14,8 @@ export interface Cursor {
   date: string;
   branchId: string;
   seq: number;
+  /** The snapshot carried a billing block (A-06-08): `.b` at the end. */
+  billing?: boolean | undefined;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -21,15 +23,22 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const cursorTooOld = () => new ApiError(410, 'cursor_too_old');
 
-export const formatCursor = (c: Cursor): string => `${c.date}.${c.branchId}.${String(c.seq)}`;
+export const formatCursor = (c: Cursor): string =>
+  `${c.date}.${c.branchId}.${String(c.seq)}${c.billing ? '.b' : ''}`;
 
 /** The cursor's parts, or 410 for anything the server never wrote. */
 export function parseCursor(value: string): Cursor {
-  const [date = '', branchId = '', seq = '', ...rest] = value.split('.');
-  if (rest.length > 0 || !DATE.test(date) || !UUID.test(branchId) || !/^\d{1,15}$/.test(seq)) {
+  const [date = '', branchId = '', seq = '', flag, ...rest] = value.split('.');
+  if (
+    rest.length > 0 ||
+    (flag !== undefined && flag !== 'b') ||
+    !DATE.test(date) ||
+    !UUID.test(branchId) ||
+    !/^\d{1,15}$/.test(seq)
+  ) {
     throw cursorTooOld();
   }
-  return { date, branchId, seq: Number(seq) };
+  return { date, branchId, seq: Number(seq), billing: flag === 'b' };
 }
 
 /** The clinic's counter: the last number given and the highest pruned (0 and 0 before any). */

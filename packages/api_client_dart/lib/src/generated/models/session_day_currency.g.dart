@@ -15,6 +15,7 @@ SessionDayCurrency _$SessionDayCurrencyFromJson(Map<String, dynamic> json) =>
       counted: Money.fromJson(json['counted'] as Map<String, dynamic>),
       currency: $enumDecode(_$BillingCurrencyEnumMap, json['currency']),
       difference: Money.fromJson(json['difference'] as Map<String, dynamic>),
+      lateValue: Money.fromJson(json['late'] as Map<String, dynamic>),
       openNow: Money.fromJson(json['openNow'] as Map<String, dynamic>),
       safeDeposits: Money.fromJson(
         json['safeDeposits'] as Map<String, dynamic>,
@@ -29,6 +30,7 @@ Map<String, dynamic> _$SessionDayCurrencyToJson(SessionDayCurrency instance) =>
       'counted': instance.counted,
       'currency': instance.currency,
       'difference': instance.difference,
+      'late': instance.lateValue,
       'openNow': instance.openNow,
       'safeDeposits': instance.safeDeposits,
       'sessionCount': instance.sessionCount,

@@ -14,6 +14,7 @@ import {
   currencySettingCase,
   expenseCategoryCase,
 } from './billing.ts';
+import { billingDeviceCounterCase } from './billing-device-counter.ts';
 import { branchCase } from './branch.ts';
 import { cashMovementCase, cashSessionCase, cashSessionCurrencyCase } from './cash-session.ts';
 import {
@@ -139,6 +140,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   invoiceLineCase,
   invoiceCounterCase,
   billingCommandCase,
+  billingDeviceCounterCase,
   cashSessionCase,
   cashSessionCurrencyCase,
   cashMovementCase,

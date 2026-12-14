@@ -98,6 +98,7 @@ export {
   verification,
 } from './identity.ts';
 export {
+  billingDeviceCounter,
   OFFLINE_CHANGE_ENTITIES,
   OFFLINE_COMMAND_TYPES,
   OFFLINE_OUTCOMES,

@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'offline_appointment.dart';
+import 'offline_billing.dart';
 import 'offline_counter.dart';
 import 'offline_cursor.dart';
 import 'offline_patient.dart';
@@ -20,6 +21,7 @@ part 'offline_snapshot.g.dart';
 class OfflineSnapshot {
   const OfflineSnapshot({
     required this.appointments,
+    required this.billing,
     required this.cards,
     required this.counters,
     required this.cursor,
@@ -38,6 +40,8 @@ class OfflineSnapshot {
       _$OfflineSnapshotFromJson(json);
 
   final List<OfflineAppointment> appointments;
+  @JsonKey(includeIfNull: true)
+  final OfflineBilling? billing;
   final List<QueueCard> cards;
   final List<OfflineCounter> counters;
   final OfflineCursor cursor;

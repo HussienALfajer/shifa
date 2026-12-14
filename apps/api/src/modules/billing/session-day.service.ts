@@ -3,16 +3,17 @@
 // * `day`: `billing.cash.approve` in the branch (404 otherwise, as if it did not exist); the
 //   sessions opened on the date (on today, also earlier ones left open or awaiting approval) and the day per currency,
 //   never netted: the counted sessions' expected, counted and difference, what the uncounted ones
-//   hold now, and the safe deposits; a future date is refused;
+//   hold now, the safe deposits, and late cash the offline sync wrote after a count (A-06-08);
+//   a future date is refused;
 // * `remind`: only a session past its day (409 `not_not_closed`), stored and signalled;
 // * `zReport`: the own session or one in a branch the reader approves in, once counted (409
 //   `not_closed` before), with the frozen figures, the approval and its currencies, and the rates
 //   in force.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { SessionDay, ZReport } from '@shifa/contracts';
-import { branch, cashSession, tenant } from '@shifa/db';
+import { branch, cashMovement, cashSession, tenant } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { and, asc, eq, inArray, lt, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, or, sum } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -41,6 +42,7 @@ interface DaySums {
   safeDeposits: bigint;
   closedCount: number;
   sessionCount: number;
+  late: bigint;
 }
 
 @Injectable()
@@ -93,6 +95,7 @@ export class BillingSessionDayService {
           safeDeposits: 0n,
           closedCount: 0,
           sessionCount: 0,
+          late: 0n,
         };
         sums.set(c, fresh);
         return fresh;
@@ -118,6 +121,24 @@ export class BillingSessionDayService {
           s.difference += c.differenceMinor ?? 0n;
         }
       }
+      // Cash the offline sync wrote after a count (A-06-08, OD-208), for review.
+      const late =
+        rows.length === 0
+          ? []
+          : await tx
+              .select({ currency: cashMovement.currency, total: sum(cashMovement.amountMinor) })
+              .from(cashMovement)
+              .where(
+                and(
+                  inArray(
+                    cashMovement.sessionId,
+                    rows.map((r) => r.id),
+                  ),
+                  eq(cashMovement.late, true),
+                ),
+              )
+              .groupBy(cashMovement.currency);
+      for (const l of late) sumOf(l.currency).late += BigInt(l.total ?? '0');
       const { base } = await billingValues(tx, who.scope.tenantId);
       return {
         branchId,
@@ -134,6 +155,7 @@ export class BillingSessionDayService {
             safeDeposits: money(c, s.safeDeposits),
             closedCount: s.closedCount,
             sessionCount: s.sessionCount,
+            late: money(c, s.late),
           };
         }),
         roundingTotal: money(base, rounding),

@@ -4,18 +4,21 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'money.dart';
 import 'offline_notice_code.dart';
 
 part 'offline_notice.g.dart';
 
 @JsonSerializable()
 class OfflineNotice {
-  const OfflineNotice({required this.code});
+  const OfflineNotice({required this.code, this.credit});
 
   factory OfflineNotice.fromJson(Map<String, Object?> json) =>
       _$OfflineNoticeFromJson(json);
 
   final OfflineNoticeCode code;
+  @JsonKey(includeIfNull: false)
+  final Money? credit;
 
   Map<String, Object?> toJson() => _$OfflineNoticeToJson(this);
 }

@@ -34,6 +34,17 @@ const rateManagers: MatrixRow = { ...ownerOnly, accountant: 200 };
 /** `billing.cash.session`: the owner, the receptionist and the accountant. */
 const cashiers: MatrixRow = { ...rateManagers, receptionist: 200 };
 
+/**
+ * OD-180 (A-06-08): the four billing writes a reception device can repeat offline answer 403
+ * `device_required` to a reception role (`queue.offline`: owner, receptionist) whose session has
+ * no registered device, as the probe's sessions have none; before the sample's 404.
+ */
+const deviceFirst = (row: MatrixRow): MatrixRow => ({
+  ...row,
+  ...(row.owner === 404 ? { owner: 403 } : {}),
+  ...(row.receptionist === 404 ? { receptionist: 403 } : {}),
+});
+
 /** `row` with 404 wherever it answers 200: the sample names nothing of the clinic. */
 const notFoundFor = (row: MatrixRow): MatrixRow =>
   Object.fromEntries(
@@ -61,7 +72,7 @@ export const BILLING_ROWS: Matrix = {
   // A-06-04b: a doctor's frequent services (billing.charge) and invoices. The samples name no
   // invoice, chart or line of the clinic: whoever passes the guard reaches 404 and changes nothing.
   'GET /billing/services/frequent': billingViewers,
-  'POST /billing/invoices': notFoundFor(billingViewers),
+  'POST /billing/invoices': deviceFirst(notFoundFor(billingViewers)),
   'GET /billing/invoices': billingViewers,
   'GET /billing/invoices/:id': notFoundFor(billingViewers),
   'PUT /billing/invoices/:id': notFoundFor(billingViewers),
@@ -89,14 +100,14 @@ export const BILLING_ROWS: Matrix = {
   // A-06-06: payments (billing.charge; then billing.cash.session and the own session in the
   // service) and receipts (billing.view). The samples name no invoice or receipt: 404.
   'POST /billing/payments/preview': notFoundFor(billingViewers),
-  'POST /billing/payments': notFoundFor(billingViewers),
+  'POST /billing/payments': deviceFirst(notFoundFor(billingViewers)),
   'GET /billing/receipts/:id': notFoundFor(billingViewers),
   'GET /billing/receipts/:id/print': notFoundFor(billingViewers),
   // A-06-07: refunds (billing.refund: the owner and the accountant), a plan (billing.charge), the
   // patient's balance and movements (billing.view) and commission rules (billing.setup.manage).
   // The samples name no invoice, chart or member of the clinic: whoever passes the guard reaches 404.
   'POST /billing/refunds/preview': notFoundFor(rateManagers),
-  'POST /billing/refunds': notFoundFor(rateManagers),
+  'POST /billing/refunds': deviceFirst(notFoundFor(rateManagers)),
   'PUT /billing/invoices/:id/plan': notFoundFor(billingViewers),
   'GET /billing/patients/:patientId/balance': notFoundFor(billingViewers),
   'GET /billing/patients/:patientId/movements': notFoundFor(billingViewers),

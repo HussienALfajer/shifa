@@ -12,7 +12,9 @@
 //   appointment, its occurrence, its room or its chart's no-show count changed), an appointment,
 //   a chart of today's (an appointment moving out of today also deletes its chart when no other
 //   appointment of today holds it). An entity gone from today, or out of the member's reach, is
-//   `delete`. Each entity once, in the order its first change was committed.
+//   `delete`. Each entity once, in the order its first change was committed. Billing entities
+//   (A-06-08) follow, built by the billing module for a member holding `billing.charge`; the
+//   snapshot's `billing` block too.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   OfflineChange,
@@ -28,6 +30,12 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, ruleAt } from '../appointments/index.ts';
+import {
+  chargesIn,
+  isBillingChange,
+  offlineBilling,
+  offlineBillingChanges,
+} from '../billing/index.ts';
 import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
@@ -124,8 +132,23 @@ export class OfflineService {
           deviceId: device?.id ?? null,
         },
       });
+      const billing = await offlineBilling(
+        tx,
+        who,
+        {
+          branchId,
+          patientIds: built.patients.map((p) => p.id),
+          deviceId: device?.id ?? null,
+        },
+        this.clock,
+      );
       return {
-        cursor: formatCursor({ date: day.today, branchId, seq: counter.value }),
+        cursor: formatCursor({
+          date: day.today,
+          branchId,
+          seq: counter.value,
+          billing: billing !== null,
+        }),
         timeZone: day.zone,
         date: day.today,
         now: now.toISOString(),
@@ -149,6 +172,7 @@ export class OfflineService {
           ),
         },
         counters: built.counters,
+        billing,
       };
     });
   }
@@ -172,18 +196,36 @@ export class OfflineService {
         cursor.date !== today ||
         cursor.branchId !== branchId ||
         cursor.seq < counter.prunedThrough ||
-        cursor.seq > counter.value
+        cursor.seq > counter.value ||
+        // A device that holds billing rows for a member who lost `billing.charge` takes a new
+        // snapshot (with none): its invoices, credit, drawer and session go with the old one.
+        (cursor.billing && !chargesIn(who, branchId))
       ) {
         throw cursorTooOld();
       }
       const read = await changesAfter(tx, branchId, today, cursor.seq, counter.value);
-      const next = formatCursor({ date: today, branchId, seq: read.last });
+      const next = formatCursor({
+        date: today,
+        branchId,
+        seq: read.last,
+        billing: cursor.billing,
+      });
       if (read.rows.length === 0) {
         return { cursor: next, now: now.toISOString(), changes: [], more: read.more };
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       await attachInvoices(tx, who, branchId, built.entries);
-      const changes = await changeSet(tx, read.rows, built, reach);
+      const queueRows = read.rows.filter((r) => !isBillingChange(r));
+      const changes: OfflineChange[] = [
+        ...(await changeSet(tx, queueRows, built, reach)),
+        ...(await offlineBillingChanges(
+          tx,
+          who,
+          read.rows.filter(isBillingChange),
+          { branchId, patientIds: new Set(built.patients.map((p) => p.id)) },
+          this.clock,
+        )),
+      ];
       // Charts sent to a device are audited as the snapshot is (counts only, never a name).
       const charts = changes.filter((c) => c.entity === 'patient' && c.op === 'upsert').length;
       if (charts > 0) {

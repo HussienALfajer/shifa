@@ -81,7 +81,8 @@ export function apply(store: Store, changes: OfflineChangesBody['changes']): Sto
         if (change.data.card) store.cards.set(change.id, change.data.card);
         for (const c of change.data.counters) store.counters.set(c.queueId, c);
       }
-    } else {
+    } else if (change.entity === 'appointment' || change.entity === 'patient') {
+      // Billing entities (A-06-08) are another store; these tests compare the queue's.
       const map = change.entity === 'appointment' ? store.appointments : store.patients;
       if (change.op === 'delete') map.delete(change.id);
       else map.set(change.id, change.data);

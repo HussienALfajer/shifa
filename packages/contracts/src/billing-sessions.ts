@@ -151,6 +151,11 @@ export const SessionDayCurrency = z
     safeDeposits: Money,
     closedCount: z.int().min(0),
     sessionCount: z.int().min(0),
+    /**
+     * Cash the offline sync wrote on the day's sessions after their count (A-06-08, OD-208):
+     * outside the counted and expected amounts, a difference for review (signed, never netted).
+     */
+    late: Money,
   })
   .meta({ id: 'SessionDayCurrency' });
 

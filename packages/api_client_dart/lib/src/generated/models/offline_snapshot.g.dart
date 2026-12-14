@@ -11,6 +11,9 @@ OfflineSnapshot _$OfflineSnapshotFromJson(Map<String, dynamic> json) =>
       appointments: (json['appointments'] as List<dynamic>)
           .map((e) => OfflineAppointment.fromJson(e as Map<String, dynamic>))
           .toList(),
+      billing: json['billing'] == null
+          ? null
+          : OfflineBilling.fromJson(json['billing'] as Map<String, dynamic>),
       cards: (json['cards'] as List<dynamic>)
           .map((e) => QueueCard.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -42,6 +45,7 @@ OfflineSnapshot _$OfflineSnapshotFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$OfflineSnapshotToJson(OfflineSnapshot instance) =>
     <String, dynamic>{
       'appointments': instance.appointments,
+      'billing': instance.billing,
       'cards': instance.cards,
       'counters': instance.counters,
       'cursor': instance.cursor,

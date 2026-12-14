@@ -17,6 +17,7 @@ class SessionDayCurrency {
     required this.counted,
     required this.currency,
     required this.difference,
+    required this.lateValue,
     required this.openNow,
     required this.safeDeposits,
     required this.sessionCount,
@@ -30,6 +31,10 @@ class SessionDayCurrency {
   final Money counted;
   final BillingCurrency currency;
   final Money difference;
+
+  /// The name has been replaced because it contains a keyword. Original name: `late`.
+  @JsonKey(name: 'late')
+  final Money lateValue;
   final Money openNow;
   final Money safeDeposits;
   final int sessionCount;

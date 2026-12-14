@@ -7932,6 +7932,83 @@
         ],
         "type": "object"
       },
+      "OfflineBilling": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/BillingContext"
+          },
+          "counters": {
+            "$ref": "#/components/schemas/OfflineBillingCounters"
+          },
+          "drawerCash": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "type": "array"
+          },
+          "openInvoices": {
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            },
+            "type": "array"
+          },
+          "patientCredit": {
+            "items": {
+              "$ref": "#/components/schemas/OfflinePatientCredit"
+            },
+            "type": "array"
+          },
+          "rates": {
+            "$ref": "#/components/schemas/OfflineRates"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/BranchService"
+            },
+            "type": "array"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rates",
+          "services",
+          "context",
+          "session",
+          "drawerCash",
+          "openInvoices",
+          "patientCredit",
+          "counters"
+        ],
+        "type": "object"
+      },
+      "OfflineBillingCounters": {
+        "properties": {
+          "nextInvoice": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "nextReceipt": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nextInvoice",
+          "nextReceipt"
+        ],
+        "type": "object"
+      },
       "OfflineChange": {
         "properties": {
           "data": {
@@ -7946,6 +8023,21 @@
                   },
                   {
                     "$ref": "#/components/schemas/OfflinePatient"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Invoice"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Receipt"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OfflineRates"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BranchService"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OfflineSession"
                   }
                 ]
               },
@@ -7978,7 +8070,12 @@
         "enum": [
           "doctor",
           "appointment",
-          "patient"
+          "patient",
+          "invoice",
+          "receipt",
+          "rate",
+          "service",
+          "session"
         ],
         "type": "string"
       },
@@ -8070,6 +8167,21 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "changeCurrencies": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountInput"
+          },
+          "discountReasonCode": {
+            "$ref": "#/components/schemas/DiscountReasonCode"
+          },
           "doctorMemberId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -8087,13 +8199,44 @@
               }
             ]
           },
+          "dueSeen": {
+            "pattern": "^(0|[1-9]\\d{0,14})$",
+            "type": "string"
+          },
+          "invoiceRef": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "invoiceRefs": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineInvoiceLine"
+            },
+            "type": "array"
+          },
           "minutes": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
           },
+          "note": {
+            "type": "string"
+          },
           "patient": {
             "$ref": "#/components/schemas/CreatePatientRequest"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
           },
           "patientRef": {
             "format": "uuid",
@@ -8102,6 +8245,11 @@
           },
           "provisionalFileNumber": {
             "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "provisionalNumber": {
+            "maximum": 999999,
             "minimum": 1,
             "type": "integer"
           },
@@ -8118,8 +8266,35 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "ratesSeen": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineRateSeen"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
           "reason": {
             "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "receiptRef": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "refundLines": {
+            "items": {
+              "$ref": "#/components/schemas/RefundLineInput"
+            },
+            "type": "array"
+          },
+          "refundTo": {
+            "$ref": "#/components/schemas/RefundTo"
+          },
+          "residue": {
+            "$ref": "#/components/schemas/ResidueChoice"
           },
           "roomId": {
             "anyOf": [
@@ -8133,9 +8308,20 @@
               }
             ]
           },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "started": {
             "const": true,
             "type": "boolean"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineTender"
+            },
+            "type": "array"
           },
           "to": {
             "$ref": "#/components/schemas/QueueMoveTo"
@@ -8143,6 +8329,10 @@
           "typeId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "useCredit": {
+            "pattern": "^[1-9]\\d{0,14}$",
             "type": "string"
           }
         },
@@ -8238,7 +8428,11 @@
           "move",
           "delay",
           "clear_delay",
-          "room"
+          "room",
+          "issue_invoice",
+          "pay",
+          "deposit",
+          "refund"
         ],
         "type": "string"
       },
@@ -8312,7 +8506,11 @@
           "recall_too_soon",
           "occurrence_not_live",
           "stale",
-          "no_shift_now"
+          "no_shift_now",
+          "refund_exceeds_paid",
+          "invoice_voided_online",
+          "session_past_day",
+          "session_closed"
         ],
         "type": "string"
       },
@@ -8382,7 +8580,17 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "receiptId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
@@ -8457,10 +8665,41 @@
         ],
         "type": "object"
       },
+      "OfflineInvoiceLine": {
+        "additionalProperties": false,
+        "properties": {
+          "discount": {
+            "$ref": "#/components/schemas/DiscountInput"
+          },
+          "quantity": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "unitPrice": {
+            "pattern": "^(0|[1-9]\\d{0,14})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serviceId",
+          "quantity",
+          "unitPrice"
+        ],
+        "type": "object"
+      },
       "OfflineNotice": {
         "properties": {
           "code": {
             "$ref": "#/components/schemas/OfflineNoticeCode"
+          },
+          "credit": {
+            "$ref": "#/components/schemas/Money"
           }
         },
         "required": [
@@ -8470,7 +8709,11 @@
       },
       "OfflineNoticeCode": {
         "enum": [
-          "auto_no_show_undone"
+          "auto_no_show_undone",
+          "overpaid_to_credit",
+          "allocated_oldest",
+          "rate_superseded",
+          "service_inactive"
         ],
         "type": "string"
       },
@@ -8526,6 +8769,103 @@
         ],
         "type": "object"
       },
+      "OfflinePatientCredit": {
+        "properties": {
+          "credit": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patientId",
+          "credit"
+        ],
+        "type": "object"
+      },
+      "OfflineRateSeen": {
+        "additionalProperties": false,
+        "properties": {
+          "give": {
+            "maxLength": 24,
+            "type": "string"
+          },
+          "rateId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "receive": {
+            "maxLength": 24,
+            "type": "string"
+          }
+        },
+        "required": [
+          "rateId",
+          "receive",
+          "give"
+        ],
+        "type": "object"
+      },
+      "OfflineRates": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "enabled": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "next": {
+            "items": {
+              "$ref": "#/components/schemas/BillingRate"
+            },
+            "type": "array"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateNow"
+            },
+            "type": "array"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "staleHours": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "syncedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "base",
+          "enabled",
+          "rates",
+          "next",
+          "staleHours",
+          "serverTime",
+          "syncedAt"
+        ],
+        "type": "object"
+      },
       "OfflineRejected": {
         "properties": {
           "code": {
@@ -8545,9 +8885,29 @@
           "command_id_taken",
           "depends_on_failed",
           "too_old",
-          "server_error"
+          "server_error",
+          "discount_above_limit",
+          "no_session",
+          "rate_unknown"
         ],
         "type": "string"
+      },
+      "OfflineRemapFinal": {
+        "properties": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
       },
       "OfflineRemapNumber": {
         "properties": {
@@ -8588,8 +8948,14 @@
           "fileNumber": {
             "$ref": "#/components/schemas/OfflineRemapNumber"
           },
+          "invoiceNumber": {
+            "$ref": "#/components/schemas/OfflineRemapFinal"
+          },
           "publicToken": {
             "$ref": "#/components/schemas/OfflineRemapToken"
+          },
+          "receiptNumber": {
+            "$ref": "#/components/schemas/OfflineRemapFinal"
           },
           "ticketNumber": {
             "$ref": "#/components/schemas/OfflineRemapNumber"
@@ -8611,6 +8977,47 @@
         "required": [
           "id",
           "name"
+        ],
+        "type": "object"
+      },
+      "OfflineSession": {
+        "properties": {
+          "branchDay": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SessionState"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "branchId",
+          "branchDay",
+          "openedAt",
+          "currencies"
         ],
         "type": "object"
       },
@@ -8639,6 +9046,16 @@
               "$ref": "#/components/schemas/OfflineAppointment"
             },
             "type": "array"
+          },
+          "billing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfflineBilling"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "cards": {
             "items": {
@@ -8720,7 +9137,25 @@
           "rooms",
           "types",
           "settings",
-          "counters"
+          "counters",
+          "billing"
+        ],
+        "type": "object"
+      },
+      "OfflineTender": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "pattern": "^[1-9]\\d{0,14}$",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
         ],
         "type": "object"
       },
@@ -16860,6 +17295,9 @@
           "difference": {
             "$ref": "#/components/schemas/Money"
           },
+          "late": {
+            "$ref": "#/components/schemas/Money"
+          },
           "openNow": {
             "$ref": "#/components/schemas/Money"
           },
@@ -16880,7 +17318,8 @@
           "openNow",
           "safeDeposits",
           "closedCount",
-          "sessionCount"
+          "sessionCount",
+          "late"
         ],
         "type": "object"
       },

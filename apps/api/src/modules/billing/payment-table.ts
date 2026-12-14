@@ -26,7 +26,8 @@ export interface Context {
   tx: Tx;
   who: Who;
   clock: Clock;
-  rates: BillingRatesService;
+  /** Absent offline, where a payment's own rate is never taken. */
+  rates?: BillingRatesService | undefined;
 }
 
 /** Today's rates, the overrides and (OD-202) the snapshot rate of the receipt's currency. */
@@ -72,7 +73,10 @@ export async function tableFor(
       throw invalid(`body.tenders.${String(i)}.override`, 'override_non_cash');
     }
     if (chosen.has(t.currency)) continue;
-    if (!ctx.who.permissions.holdsIn(ctx.who.principal, 'billing.rates.override', branchId)) {
+    if (
+      !ctx.rates ||
+      !ctx.who.permissions.holdsIn(ctx.who.principal, 'billing.rates.override', branchId)
+    ) {
       throw new ApiError(403, 'forbidden');
     }
     await ctx.rates.checkOverride(ctx.tx, {
@@ -94,7 +98,7 @@ export async function tableFor(
     });
   }
   const table: RateTable = { base: m.base, rates: pairs };
-  return { table, today, chosen, lowered, overrides };
+  return { table, held: today, chosen, lowered, overrides };
 }
 
 /** The rate row behind a currency's line: today's, or the receipt currency's snapshot. */

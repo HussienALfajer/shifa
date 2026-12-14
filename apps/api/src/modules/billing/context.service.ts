@@ -25,6 +25,52 @@ export interface Who {
   principal: Principal;
 }
 
+/** The branch's billing context for `userId` (the own session too), in `tx`; null for no branch. */
+export async function contextIn(
+  tx: Tx,
+  tenantId: string,
+  userId: string,
+  branchId: string,
+  clock: Clock,
+): Promise<BillingContext | null> {
+  const branch = (await activeBranches(tx)).find((b) => b.id === branchId);
+  if (!branch) return null;
+  const values = await billingValues(tx, tenantId);
+  const enabled = (await enabledByBranch(tx, [branchId])).get(branchId) ?? [];
+  const paper = await branchValues(tx, tenantId, branchId, [QUEUE_TICKET_WIDTH_KEY]);
+  return {
+    branchId,
+    timeZone: branch.timeZone,
+    enabled,
+    base: values.base,
+    cashUnits: cashUnitsOf(values),
+    rounding: 'nearest_patient_favour',
+    sypDisplay: values.sypDisplay,
+    staleHours: values.staleHours,
+    confirmChangePct: values.confirmChangePct,
+    overrideMaxPct: values.overrideMaxPct,
+    discountLimitPct: values.discountLimitPct,
+    closeThresholdUnits: values.closeThresholdUnits,
+    receiptWidth: paper.values.get(QUEUE_TICKET_WIDTH_KEY) === '58' ? '58' : '80',
+    session: await ownSessionState(tx, userId, branchId, branch.timeZone, clock),
+  };
+}
+
+/** The member's own session in the branch that is not closed (A-06-05), or null. */
+async function ownSessionState(
+  tx: Tx,
+  userId: string,
+  branchId: string,
+  zone: string,
+  clock: Clock,
+): Promise<BillingContext['session']> {
+  const me = await memberOfUser(tx, userId);
+  const row = me === null ? null : await unclosedSession(tx, me, branchId);
+  if (!row) return null;
+  const state = stateOf(row, zone, clock);
+  return state === 'closed' ? null : { id: row.id, state };
+}
+
 @Injectable()
 export class BillingContextService {
   constructor(
@@ -34,47 +80,24 @@ export class BillingContextService {
 
   read(who: Who, branchId: string): Promise<BillingContext> {
     return this.tenants.run(who.scope, async (tx) => {
-      const branch = (await activeBranches(tx)).find((b) => b.id === branchId);
-      if (!branch) throw new NotFoundException();
+      if (!(await activeBranches(tx)).some((b) => b.id === branchId)) {
+        throw new NotFoundException();
+      }
       const { here, elsewhere } = who.permissions.rolesGranting(
         who.principal,
         'billing.view',
         branchId,
       );
       if (here.length === 0) throw new ApiError(403, elsewhere ? 'branch_not_held' : 'forbidden');
-      const values = await billingValues(tx, who.scope.tenantId);
-      const enabled = (await enabledByBranch(tx, [branchId])).get(branchId) ?? [];
-      const paper = await branchValues(tx, who.scope.tenantId, branchId, [QUEUE_TICKET_WIDTH_KEY]);
-      return {
+      const context = await contextIn(
+        tx,
+        who.scope.tenantId,
+        who.scope.userId,
         branchId,
-        timeZone: branch.timeZone,
-        enabled,
-        base: values.base,
-        cashUnits: cashUnitsOf(values),
-        rounding: 'nearest_patient_favour',
-        sypDisplay: values.sypDisplay,
-        staleHours: values.staleHours,
-        confirmChangePct: values.confirmChangePct,
-        overrideMaxPct: values.overrideMaxPct,
-        discountLimitPct: values.discountLimitPct,
-        closeThresholdUnits: values.closeThresholdUnits,
-        receiptWidth: paper.values.get(QUEUE_TICKET_WIDTH_KEY) === '58' ? '58' : '80',
-        session: await this.#session(tx, who, branchId, branch.timeZone),
-      };
+        this.clock,
+      );
+      if (!context) throw new NotFoundException();
+      return context;
     });
-  }
-
-  /** The member's own session in the branch that is not closed (A-06-05), or null. */
-  async #session(
-    tx: Tx,
-    who: Who,
-    branchId: string,
-    zone: string,
-  ): Promise<BillingContext['session']> {
-    const me = await memberOfUser(tx, who.scope.userId);
-    const row = me === null ? null : await unclosedSession(tx, me, branchId);
-    if (!row) return null;
-    const state = stateOf(row, zone, this.clock);
-    return state === 'closed' ? null : { id: row.id, state };
   }
 }

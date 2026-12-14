@@ -22,7 +22,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import type { Who } from './invoice-access.ts';
+import { assertBillingDevice, type Who } from './invoice-access.ts';
 import { findInvoice, invoiceView, money, moneyOf } from './invoices-store.ts';
 import { replayOf } from './invoices-writes.ts';
 import { type Plan, type PlanLine, paymentPlan } from './payments-plan.ts';
@@ -90,6 +90,7 @@ export class BillingPaymentsService {
       if (kind === 'refund') {
         throw new RequestValidationError([{ path: 'body.kind', code: 'invalid_value' }]);
       }
+      await assertBillingDevice(tx, who);
       // A retry racing the first request waits for it, then answers its receipt (gap 20).
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtext(${scope.tenantId}), hashtext(${body.commandId}))`,

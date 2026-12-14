@@ -9,6 +9,10 @@
 //   the server's state without the card's version (a move `after` a patient gone: `stale`).
 // * `delay`, `clear_delay` and `room`: last write wins, the history keeps both.
 // * `register_patient` and `add_walk_in` (part 2): the chart and the walk-in.
+// * `issue_invoice`, `pay`, `deposit` and `refund` (A-06-08): the billing module's offline cores, each reference to an
+//   earlier command of the same member resolved through its stored result (`depends_on_failed`
+//   when it did not write what is named); a conflict the core met while writing the money is kept
+//   (`kept`) and stored as the command's conflict, with what it wrote.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   OFFLINE_COMMAND_RULES,
@@ -19,21 +23,29 @@ import {
 import type { OfflineStoredResult, Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
 import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
+import {
+  type OfflineBillingResult,
+  offlineIssue,
+  offlineReceive,
+  offlineRefund,
+} from '../billing/index.ts';
 import { TicketLinks } from '../identity/index.ts';
 import { assertManage, type Who } from './access.ts';
 import { QueueCallsService } from './calls.service.ts';
 import { branchZone } from './day.ts';
 import { QueueDayService } from './day-queue.service.ts';
 import { QueueMovesService } from './moves.service.ts';
-import { OfflineRegistration } from './offline-registration.ts';
-import { keptOnline } from './offline-result-store.ts';
+import { DependsOnFailed, OfflineRegistration } from './offline-registration.ts';
+import { keptOnline, storedResult } from './offline-result-store.ts';
 import { QueueOrderService } from './order.service.ts';
 import { findOccurrence } from './queue-command.ts';
 import { ticketToken } from './ticket-token.ts';
 import { registerProvisionalToken } from './tickets.ts';
 
-/** What an applied command answers besides `applied`. */
-export type Applied = Omit<OfflineStoredResult, 'conflict' | 'rejected'>;
+/** What an applied command answers besides `applied`; `kept`: a conflict met, the money written. */
+export type Applied = Omit<OfflineStoredResult, 'conflict' | 'rejected'> & {
+  kept?: OfflineStoredResult['conflict'];
+};
 
 export interface ApplyContext {
   tx: Tx;
@@ -43,6 +55,8 @@ export interface ApplyContext {
   dayAt: Date;
   /** The server's time of the upload. */
   now: Date;
+  /** The uploading device (the session's). */
+  deviceId: string;
 }
 
 const plain = (): Applied => ({ remaps: {}, notice: null, duplicateOf: [] });
@@ -51,8 +65,11 @@ const plain = (): Applied => ({ remaps: {}, notice: null, duplicateOf: [] });
 export function targetOf(c: OfflineCommand): { appointmentId?: string; queueId?: string } {
   switch (c.type) {
     case 'register_patient':
-      return {};
     case 'add_walk_in':
+    case 'issue_invoice':
+    case 'pay':
+    case 'deposit':
+    case 'refund':
       return {};
     case 'next':
       return c.payload.appointmentId
@@ -170,6 +187,48 @@ export class OfflineApply {
           dayAt,
         );
         return plain();
+      case 'issue_invoice': {
+        const patientId = await resolvedRef(
+          ctx,
+          c.payload.patientRef,
+          'register_patient',
+          'patientId',
+        );
+        return billingApplied(await offlineIssue(billingCtx(ctx, c), { ...c.payload, patientId }));
+      }
+      case 'pay': {
+        const { invoiceRefs, ...rest } = c.payload;
+        const invoiceIds: string[] = [];
+        for (const ref of invoiceRefs) {
+          invoiceIds.push(await resolvedRef(ctx, ref, 'issue_invoice', 'invoiceId'));
+        }
+        const pay = { kind: 'payment' as const, ...rest, invoiceIds };
+        return billingApplied(await offlineReceive(billingCtx(ctx, c), pay));
+      }
+      case 'deposit': {
+        const { invoiceRefs, patientRef, ...rest } = c.payload;
+        const invoiceIds: string[] = [];
+        for (const ref of invoiceRefs) {
+          invoiceIds.push(await resolvedRef(ctx, ref, 'issue_invoice', 'invoiceId'));
+        }
+        const patientId =
+          patientRef === undefined
+            ? undefined
+            : await resolvedRef(ctx, patientRef, 'register_patient', 'patientId');
+        const deposit = { kind: 'deposit' as const, ...rest, invoiceIds, patientId };
+        return billingApplied(await offlineReceive(billingCtx(ctx, c), deposit));
+      }
+      case 'refund': {
+        const { receiptRef, invoiceRef, ...rest } = c.payload;
+        const receiptId = receiptRef === undefined ? undefined : await receiptOf(ctx, receiptRef);
+        const invoiceId =
+          invoiceRef === undefined
+            ? undefined
+            : await resolvedRef(ctx, invoiceRef, 'issue_invoice', 'invoiceId');
+        return billingApplied(
+          await offlineRefund(billingCtx(ctx, c), { ...rest, receiptId, invoiceId }),
+        );
+      }
     }
   }
 
@@ -246,6 +305,57 @@ export class OfflineApply {
     remaps.publicToken = { from: token, to: server };
     return remaps;
   }
+}
+
+const billingCtx = (ctx: ApplyContext, c: OfflineCommand) => ({
+  tx: ctx.tx,
+  who: ctx.who,
+  clock: { now: () => ctx.now },
+  requestId: ctx.requestId,
+  deviceId: ctx.deviceId,
+  commandId: c.commandId,
+  deviceTime: c.deviceTime,
+});
+
+function billingApplied(r: OfflineBillingResult): Applied {
+  return {
+    remaps: r.remaps,
+    notice: r.notice,
+    duplicateOf: [],
+    kept: r.kept,
+    ...(r.invoiceId ? { invoiceId: r.invoiceId } : {}),
+    ...(r.receiptId ? { receiptId: r.receiptId } : {}),
+  };
+}
+
+/**
+ * An id, or what an earlier command of the outbox wrote (its stored result): only the same
+ * member's command of `type` that wrote `field` (a command id is no capability).
+ */
+async function resolvedRef(
+  ctx: ApplyContext,
+  ref: string,
+  type: OfflineCommand['type'],
+  field: 'patientId' | 'invoiceId' | 'receiptId',
+): Promise<string> {
+  const stored = await storedResult(ctx.tx, ref);
+  if (!stored) return ref;
+  const id = stored.result[field];
+  if (
+    stored.type !== type ||
+    stored.userId !== ctx.who.scope.userId ||
+    stored.outcome === 'rejected' ||
+    id === undefined
+  ) {
+    throw new DependsOnFailed();
+  }
+  return id;
+}
+
+/** A receipt id, or the receipt an earlier `pay` or `deposit` of the member wrote. */
+async function receiptOf(ctx: ApplyContext, ref: string): Promise<string> {
+  const stored = await storedResult(ctx.tx, ref);
+  return resolvedRef(ctx, ref, stored?.type === 'deposit' ? 'deposit' : 'pay', 'receiptId');
 }
 
 /** Device time bounded: later than the server's is the server's; older than 36 h is too old. */

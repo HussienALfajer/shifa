@@ -32,6 +32,7 @@ export {
   ownerLinkExpiry,
   registerPlatformAdmin,
 } from './clinic.ts';
+export { allowLateMovement, markRefund } from './context.ts';
 export {
   clinicCustomFieldCount,
   clinicUsageCounts,

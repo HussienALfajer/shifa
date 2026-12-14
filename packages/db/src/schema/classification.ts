@@ -307,6 +307,9 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   // deleted after 7 days) and the probable duplicates found at sync (ids only; append-only).
   offline_command: { kind: 'tenant' },
   patient_duplicate_flag: { kind: 'tenant', access: 'append-only' },
+  // A-06-08: a reception device's next provisional invoice and receipt numbers and its last
+  // billing snapshot (numbers and a time; updated in place, never deleted).
+  billing_device_counter: { kind: 'tenant' },
   // A-06-02 to A-06-05: billing (classification-billing.ts)
   ...BILLING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)

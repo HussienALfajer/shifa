@@ -1,0 +1,714 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4be27744-b1b5-4a64-bd02-79642f67f24f",
+  "prevIds": [
+    "285eeb7c-fef7-47fa-bb03-527e059970c1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_device_counter"
+      ],
+      "writes": [
+        "s|tbl|public.billing_device_counter",
+        "n|tbl|public.billing_device_counter",
+        "e|tbl|public.billing_device_counter",
+        "n|rel|public.billing_device_counter",
+        "n|type|public.billing_device_counter",
+        "n|rel|public.billing_device_counter_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_movement",
+        "late"
+      ],
+      "writes": [
+        "s|col|public.cash_movement.late",
+        "n|col|public.cash_movement.late",
+        "e|col|public.cash_movement.late"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice",
+        "provisional_device_id"
+      ],
+      "writes": [
+        "s|col|public.invoice.provisional_device_id",
+        "n|col|public.invoice.provisional_device_id",
+        "e|col|public.invoice.provisional_device_id"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "provisional_device_id"
+      ],
+      "writes": [
+        "s|col|public.receipt.provisional_device_id",
+        "n|col|public.receipt.provisional_device_id",
+        "e|col|public.receipt.provisional_device_id"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "late"
+      ],
+      "writes": [
+        "s|col|public.receipt.late",
+        "n|col|public.receipt.late",
+        "e|col|public.receipt.late"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_provisional_key"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_provisional_key",
+        "n|idx|public.invoice_tenant_id_provisional_key",
+        "e|idx|public.invoice_tenant_id_provisional_key",
+        "n|rel|public.invoice_tenant_id_provisional_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.provisional_device_id",
+        "n|col|public.invoice.provisional_number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "receipt",
+        "receipt_tenant_id_provisional_key"
+      ],
+      "writes": [
+        "s|idx|public.receipt_tenant_id_provisional_key",
+        "n|idx|public.receipt_tenant_id_provisional_key",
+        "e|idx|public.receipt_tenant_id_provisional_key",
+        "n|rel|public.receipt_tenant_id_provisional_key"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.provisional_device_id",
+        "n|col|public.receipt.provisional_number"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_device_counter"
+      ],
+      "writes": [
+        "s|fk|public.billing_device_counter.billing_device_counter_tenant_id_tenant_id_fkey",
+        "n|fk|public.billing_device_counter.billing_device_counter_tenant_id_tenant_id_fkey",
+        "e|fk|public.billing_device_counter.billing_device_counter_tenant_id_tenant_id_fkey",
+        "n|con|public.billing_device_counter.billing_device_counter_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.billing_device_counter",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.billing_device_counter.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_device_counter"
+      ],
+      "writes": [
+        "s|fk|public.billing_device_counter.billing_device_counter_device_fk",
+        "n|fk|public.billing_device_counter.billing_device_counter_device_fk",
+        "e|fk|public.billing_device_counter.billing_device_counter_device_fk",
+        "n|con|public.billing_device_counter.billing_device_counter_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.billing_device_counter",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.billing_device_counter.tenant_id",
+        "n|col|public.billing_device_counter.device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_provisional_device_fk",
+        "n|fk|public.invoice.invoice_provisional_device_fk",
+        "e|fk|public.invoice.invoice_provisional_device_fk",
+        "n|con|public.invoice.invoice_provisional_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.provisional_device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt"
+      ],
+      "writes": [
+        "s|fk|public.receipt.receipt_provisional_device_fk",
+        "n|fk|public.receipt.receipt_provisional_device_fk",
+        "e|fk|public.receipt.receipt_provisional_device_fk",
+        "n|con|public.receipt.receipt_provisional_device_fk"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|tbl|public.member_device",
+        "n|sch|public",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.provisional_device_id",
+        "n|col|public.member_device.tenant_id",
+        "n|col|public.member_device.id",
+        "e|uniqueness|public.member_device.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|ck|public.invoice.invoice_provisional_check",
+        "n|ck|public.invoice.invoice_provisional_check",
+        "e|ck|public.invoice.invoice_provisional_check",
+        "n|con|public.invoice.invoice_provisional_check"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.provisional_number",
+        "n|col|public.invoice.provisional_device_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt"
+      ],
+      "writes": [
+        "s|ck|public.receipt.receipt_provisional_check",
+        "n|ck|public.receipt.receipt_provisional_check",
+        "e|ck|public.receipt.receipt_provisional_check",
+        "n|con|public.receipt.receipt_provisional_check"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.provisional_number",
+        "n|col|public.receipt.provisional_device_id",
+        "n|col|public.receipt.late",
+        "n|col|public.receipt.offline",
+        "n|col|public.receipt.session_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offline_change"
+      ],
+      "writes": [
+        "s|ck|public.offline_change.offline_change_entity_check"
+      ],
+      "reads": [
+        "n|tbl|public.offline_change",
+        "n|sch|public",
+        "n|col|public.offline_change.entity",
+        "e|col|public.offline_change.entity"
+      ],
+      "sqlHash": "88ea24673a5eb895"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offline_command"
+      ],
+      "writes": [
+        "s|ck|public.offline_command.offline_command_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.offline_command",
+        "n|sch|public",
+        "n|col|public.offline_command.type",
+        "e|col|public.offline_command.type"
+      ],
+      "sqlHash": "e5f9c62a0adaf98a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "billing_device_counter",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "next_invoice",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "next_receipt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "snapshot_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement",
+        "name": "late",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "provisional_device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "provisional_device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "late",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_provisional_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provisional_device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provisional_number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"provisional_number\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_tenant_id_provisional_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provisional_device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provisional_number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"provisional_number\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "billing_device_counter_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "billing_device_counter_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_provisional_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "provisional_device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_provisional_device_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "provisional_device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_device",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "billing_device_counter_pkey",
+        "columns": [
+          "tenant_id",
+          "device_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "billing_device_counter",
+        "name": "billing_device_counter_check",
+        "value": "\"next_invoice\" between 1 and 1000000 and \"next_receipt\" between 1 and 1000000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_provisional_check",
+        "value": "(\"provisional_number\" is null) = (\"provisional_device_id\" is null) and (\"provisional_number\" is null or \"provisional_number\" > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_provisional_check",
+        "value": "(\"provisional_number\" is null) = (\"provisional_device_id\" is null) and (not \"late\" or (\"offline\" and \"session_id\" is not null))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"offline_change\",\"offline_change_entity_check\"]",
+      "set": {
+        "value": "\"entity\" in ('appointment', 'queue', 'patient', 'doctor_day', 'invoice', 'receipt', 'rate', 'service', 'session')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"offline_command\",\"offline_command_type_check\"]",
+      "set": {
+        "value": "\"type\" in ('register_patient', 'add_walk_in', 'arrive', 'no_show', 'undo_no_show', 'next', 'recall', 'call', 'back_to_waiting', 'reopen', 'emergency', 'move', 'delay', 'clear_delay', 'room', 'issue_invoice', 'pay', 'deposit', 'refund')"
+      }
+    }
+  ]
+}

@@ -78,6 +78,7 @@ describe('GET /billing/sessions', () => {
         safeDeposits: money('SYP', '30000'),
         closedCount: 1,
         sessionCount: 3,
+        late: money('SYP', '0'),
       },
       {
         currency: 'TRY',
@@ -88,6 +89,7 @@ describe('GET /billing/sessions', () => {
         safeDeposits: money('TRY', '0'),
         closedCount: 1,
         sessionCount: 3,
+        late: money('TRY', '0'),
       },
       {
         currency: 'USD',
@@ -98,6 +100,7 @@ describe('GET /billing/sessions', () => {
         safeDeposits: money('USD', '0'),
         closedCount: 1,
         sessionCount: 3,
+        late: money('USD', '0'),
       },
     ]);
     expect(day.roundingTotal).toEqual(money('USD', '0'));

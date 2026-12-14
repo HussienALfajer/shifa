@@ -199,6 +199,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     room: 'read: a screen’s rooms are named in «الشاشات», its calls and its columns (A-05-06)',
     tenant: 'read: the waiting-room screen shows the clinic’s name (A-05 criterion 17; A-05-06)',
     branch: 'read: the waiting-room screen shows its branch’s name (A-05 criterion 17; A-05-06)',
+    billingCommand:
+      'read: one command id space, so a queue write refuses an id a billing write kept (A-06-08, backlog A-06-04b)',
   },
   billing: BILLING_EXCEPTIONS,
   places: {

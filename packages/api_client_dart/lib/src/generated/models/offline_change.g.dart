@@ -30,6 +30,11 @@ const _$OfflineChangeEntityEnumMap = {
   OfflineChangeEntity.doctor: 'doctor',
   OfflineChangeEntity.appointment: 'appointment',
   OfflineChangeEntity.patient: 'patient',
+  OfflineChangeEntity.invoice: 'invoice',
+  OfflineChangeEntity.receipt: 'receipt',
+  OfflineChangeEntity.rate: 'rate',
+  OfflineChangeEntity.service: 'service',
+  OfflineChangeEntity.session: 'session',
 };
 
 const _$OfflineChangeOpEnumMap = {

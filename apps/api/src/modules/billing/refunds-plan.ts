@@ -4,7 +4,7 @@
 //   or a refund), or the patient's credit (cash only); `billing.view` reach in its branch (404),
 //   then `billing.refund` there (403);
 // * to cash: the member's own open session in that branch (A-06-06's session errors); to credit:
-//   none;
+//   none; offline (A-06-08), the session the device held (payments-offline.ts) and the rates it saw;
 // * the lines at today's give rates: the cashier's, or by default each original currency's net
 //   in the order it was paid, the rest of the cap rounded down to the cash unit; their worth in
 //   base must stay within the cap (409 `refund_exceeds_paid` with `cap`);
@@ -39,6 +39,8 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
+import { OfflineRejection } from './offline-rejection.ts';
+import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
 import { type Cap, invoiceCap, receiptCap } from './refunds-cap.ts';
 import type { SessionRow } from './sessions-store.ts';
@@ -151,15 +153,41 @@ function defaultLines(cap: Cap, base: Currency, units: Record<Currency, bigint>,
   return out;
 }
 
-export async function refundPlan(ctx: Context, body: Body, lock: boolean): Promise<RefundPlan> {
-  const { tx, who, clock } = ctx;
+/** The offline part of a refund plan: the session the device held, the rates it saw. */
+export interface OfflineRefund {
+  sessionId?: string | undefined;
+  snapshot: HeldSnapshot;
+  money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
+}
+
+async function sessionOf(
+  ctx: Context,
+  body: Body,
+  m: BranchMoney,
+  branchId: string,
+  lock: boolean,
+  offline: OfflineRefund | undefined,
+): Promise<SessionRow | null> {
+  if (body.to !== 'cash') return null;
+  if (!offline) return openSessionFor(ctx.tx, ctx.who, branchId, m.zone, ctx.clock, lock);
+  if (offline.sessionId === undefined) throw new OfflineRejection('no_session');
+  return heldSession(ctx.tx, ctx.who, branchId, offline.sessionId, offline.snapshot);
+}
+
+export async function refundPlan(
+  ctx: Context,
+  body: Body,
+  lock: boolean,
+  offline?: OfflineRefund,
+): Promise<RefundPlan> {
+  const { tx, who } = ctx;
   const { invoice, patientId, branchId, fromReceipt } = await targetOf(ctx, body, lock);
   if (!who.permissions.holdsIn(who.principal, 'billing.refund', branchId)) {
     throw new ApiError(403, 'forbidden');
   }
-  const m = await moneyOf(tx, who.scope.tenantId, branchId, clock);
-  const session =
-    body.to === 'cash' ? await openSessionFor(tx, who, branchId, m.zone, clock, lock) : null;
+  const today = await moneyOf(tx, who.scope.tenantId, branchId, ctx.clock);
+  const m = offline ? await offline.money(today, branchId) : today;
+  const session = await sessionOf(ctx, body, m, branchId, lock, offline);
   const memberId = session?.memberId ?? (await memberOfUser(tx, who.scope.userId));
   if (memberId === null) throw new ApiError(403, 'forbidden');
   const whole = invoice ? await invoiceCap(tx, invoice.id) : null;

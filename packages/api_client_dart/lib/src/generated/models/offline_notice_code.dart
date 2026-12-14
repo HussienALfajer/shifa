@@ -7,7 +7,15 @@ import 'package:json_annotation/json_annotation.dart';
 @JsonEnum()
 enum OfflineNoticeCode {
   @JsonValue('auto_no_show_undone')
-  autoNoShowUndone('auto_no_show_undone');
+  autoNoShowUndone('auto_no_show_undone'),
+  @JsonValue('overpaid_to_credit')
+  overpaidToCredit('overpaid_to_credit'),
+  @JsonValue('allocated_oldest')
+  allocatedOldest('allocated_oldest'),
+  @JsonValue('rate_superseded')
+  rateSuperseded('rate_superseded'),
+  @JsonValue('service_inactive')
+  serviceInactive('service_inactive');
 
   const OfflineNoticeCode(this.json);
 
