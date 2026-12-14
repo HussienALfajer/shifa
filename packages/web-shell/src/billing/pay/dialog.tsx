@@ -140,6 +140,7 @@ function PayBody({
           {text('invCancel')}
         </Button>
         <Button
+          variant="primary"
           disabled={!pay.canPay}
           onClick={() => {
             void pay.pay();
@@ -255,8 +256,10 @@ const PROBLEM_TEXT: Record<string, Parameters<ReturnType<typeof useBillingText>>
   currency_off: 'payCurrencyOff',
   command_id_taken: 'payCommandTaken',
   no_credit: 'payNoCredit',
+  credit_over_due: 'payCreditOverDue',
   no_rate_today: 'payBlockedNoRate',
   transfer_reference: 'payTransferNoRef',
+  device_required: 'invDeviceText',
 };
 
 function PayProblemNote({ problem }: { problem: PayProblem }) {

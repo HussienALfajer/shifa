@@ -30,6 +30,8 @@ export type Problem =
   | { kind: 'currencyLocked'; reason: string }
   | { kind: 'noRate' }
   | { kind: 'ownLine' }
+  /** OD-180: reception takes money from a registered device only (403 `device_required`). */
+  | { kind: 'device' }
   | { kind: 'offline' }
   | { kind: 'failed' };
 
@@ -52,6 +54,8 @@ export function problemOf(f: BillingFailure): Problem {
       return { kind: 'noRate' };
     case 'own_line':
       return { kind: 'ownLine' };
+    case 'device_required':
+      return { kind: 'device' };
     case 'validation_failed':
       if (f.reason === 'reason_required') return { kind: 'reasonRequired' };
       return { kind: 'failed' };

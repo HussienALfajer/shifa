@@ -3,7 +3,7 @@
 // opens the draft first (`opening.tsx`); opened for an invoice it reads it. Every edit saves at once; a change on another device is
 // drawn at once with who made it (improvement 7). Paying opens the payment dialog over it.
 import { Badge, Button, Callout } from '@shifa/ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SessionView } from '../../session.ts';
 import { useBillingContext } from '../data.ts';
 import {
@@ -121,7 +121,15 @@ function InvoiceBody({
   const frequent = useFrequent(tenantId, inv.branchId, inv.doctor.memberId, editable).data ?? [];
   const canPay = ctx?.session?.state === 'open';
   const payable = inv.state === 'issued' || inv.state === 'partly_paid';
-  const [paying, setPaying] = useState<PayMode | null>(payFirst && payable ? 'pay' : null);
+  const [paying, setPaying] = useState<PayMode | null>(null);
+  // «دفع» from «بانتظار الدفع اليوم» opens the dialog once the context says the drawer is open;
+  // without one the drawer shows «افتح صندوقك أولًا» instead (review N1).
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || !payFirst || ctx === undefined) return;
+    asked.current = true;
+    if (payable && canPay) setPaying('pay');
+  }, [payFirst, ctx, payable, canPay]);
   const timeZone = ctx?.timeZone ?? 'Asia/Damascus';
 
   const description = [
@@ -213,6 +221,7 @@ const PROBLEM_WORDS = {
   currencyLocked: [null, 'invCurrencyLockedText'],
   noRate: ['invNoRateTitle', 'invNoRateText'],
   ownLine: [null, 'invOwnLine'],
+  device: ['invDeviceTitle', 'invDeviceText'],
   offline: ['invOfflineTitle', 'invOfflineText'],
   failed: [null, 'invFailed'],
 } as const;

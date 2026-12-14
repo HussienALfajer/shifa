@@ -5,7 +5,10 @@
 // payment dialog at once.
 import type { Currency } from '@shifa/money';
 import { Badge, Card, EmptyState } from '@shifa/ui';
+import { useState } from 'react';
+import { useSignedIn } from '../../account/data.ts';
 import { useUnpaidToday } from '../data.ts';
+import { InvoiceDrawer, type InvoiceTarget } from '../invoice/drawer.tsx';
 import { InvoiceButton } from '../invoice/entry.tsx';
 import { formatMoney } from '../format.ts';
 import { CURRENCY_SYMBOL, INVOICE_STATE, useBillingText } from '../text.ts';
@@ -15,6 +18,10 @@ const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';
 export function DueList({ tenantId, branchId }: { tenantId: string; branchId: string }) {
   const text = useBillingText();
   const due = useUnpaidToday(tenantId, branchId);
+  const session = useSignedIn();
+  // One drawer for the list, outside its rows: a row paid in full leaves the list while the drawer
+  // still shows the change to hand back.
+  const [opened, setOpened] = useState<InvoiceTarget | null>(null);
   const amount = (m: { currency: string; minor: string }) =>
     `${formatMoney(m)} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
   const rows = due.data ?? [];
@@ -80,6 +87,7 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
                         size="sm"
                         label={row.state === 'draft' ? 'invEntry' : 'invPay'}
                         target={{ kind: 'read', invoiceId: row.id, pay: row.state !== 'draft' }}
+                        onOpen={setOpened}
                       />
                     </td>
                   </tr>
@@ -89,6 +97,16 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
           )}
         </div>
       </Card>
+      {opened !== null && session !== undefined && (
+        <InvoiceDrawer
+          tenantId={tenantId}
+          session={session}
+          target={opened}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
+      )}
     </section>
   );
 }

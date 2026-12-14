@@ -39,7 +39,9 @@ export function PaySaved({ result, onClose }: { result: PaymentResult; onClose: 
         </span>
       )}
       <DialogActions>
-        <Button onClick={onClose}>{text('payDone')}</Button>
+        <Button variant="primary" onClick={onClose}>
+          {text('payDone')}
+        </Button>
       </DialogActions>
     </div>
   );

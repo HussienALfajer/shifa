@@ -70,6 +70,12 @@ export function Frame({
   );
 }
 
+const OPEN_FAILED = {
+  offline: ['invOfflineTitle', 'invOfflineText'],
+  refused: ['invOpenFailed', 'invOpenFailedText'],
+  device: ['invDeviceTitle', 'invDeviceText'],
+} as const;
+
 export function Opening({
   tenantId,
   target,
@@ -85,7 +91,7 @@ export function Opening({
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const [doctor, setDoctor] = useState<string | null>(target.doctorMemberId);
-  const [failed, setFailed] = useState<'offline' | 'refused' | null>(null);
+  const [failed, setFailed] = useState<keyof typeof OPEN_FAILED | null>(null);
   const command = useRef<Command | null>(null);
   const sent = useRef(false);
 
@@ -106,7 +112,11 @@ export function Opening({
     }
     // A lost answer keeps the command, so the retry finds the draft it may have made.
     if (outcome.failure.kind !== 'offline') command.current = null;
-    setFailed(outcome.failure.kind);
+    setFailed(
+      outcome.failure.kind === 'refused' && outcome.failure.code === 'device_required'
+        ? 'device'
+        : outcome.failure.kind,
+    );
   };
 
   useEffect(() => {
@@ -125,7 +135,7 @@ export function Opening({
           tone="danger"
           {...(failed === 'offline' ? { icon: 'wifi-slash' as const } : {})}
           data-kind={failed}
-          title={text(failed === 'offline' ? 'invOfflineTitle' : 'invOpenFailed')}
+          title={text(OPEN_FAILED[failed][0])}
           action={
             doctor === null ? undefined : (
               <Button
@@ -140,7 +150,7 @@ export function Opening({
             )
           }
         >
-          {text(failed === 'offline' ? 'invOfflineText' : 'invOpenFailedText')}
+          {text(OPEN_FAILED[failed][1])}
         </Callout>
       )}
       {choosing ? (
@@ -150,13 +160,18 @@ export function Opening({
             placeholder={text('invChooseDoctorHint')}
             items={doctors.map((d) => ({ value: d.memberId, label: d.name }))}
             value={doctor}
-            onValueChange={setDoctor}
+            onValueChange={(next) => {
+              // Another doctor is another draft: a kept command would replay the first (N7).
+              if (next !== doctor) command.current = null;
+              setDoctor(next);
+            }}
           />
           <DrawerActions>
             <Button variant="secondary" onClick={onClose}>
               {text('invCancel')}
             </Button>
             <Button
+              variant="primary"
               disabled={doctor === null}
               onClick={() => {
                 if (doctor !== null) void open(doctor);

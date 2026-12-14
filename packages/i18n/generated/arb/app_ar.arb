@@ -3239,6 +3239,14 @@
   "@billingInvDepositOnDraft": {
     "description": "billing.invDepositOnDraft"
   },
+  "billingInvDeviceText": "يُقبض المال من جهاز استقبال مسجّل. افتحي «الدور اليوم» على هذا الجهاز ثم أعيدي المحاولة.",
+  "@billingInvDeviceText": {
+    "description": "billing.invDeviceText"
+  },
+  "billingInvDeviceTitle": "هذا الجهاز غير مسجّل للاستقبال",
+  "@billingInvDeviceTitle": {
+    "description": "billing.invDeviceTitle"
+  },
   "billingInvDiscountAboveLimit": "الخصم أعلى من الحد المسموح ({limit}٪). اطلبي من المحاسبة أو المالك.",
   "@billingInvDiscountAboveLimit": {
     "description": "billing.invDiscountAboveLimit",
@@ -4331,6 +4339,10 @@
   "billingPayCommandTaken": "سُجّلت هذه العملية من قبل.",
   "@billingPayCommandTaken": {
     "description": "billing.payCommandTaken"
+  },
+  "billingPayCreditOverDue": "الرصيد المستعمل أكبر من الباقي على الفاتورة. أعد فتح الدفع ليُحسب من جديد.",
+  "@billingPayCreditOverDue": {
+    "description": "billing.payCreditOverDue"
   },
   "billingPayCurrencyOff": "هذه العملة غير مفعّلة في الفرع.",
   "@billingPayCurrencyOff": {

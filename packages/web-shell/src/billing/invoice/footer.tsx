@@ -71,6 +71,7 @@ export function InvoiceFooter({
             {text('invIssueOnly')}
           </Button>
           <Button
+            variant="primary"
             disabled={blocked || busy || !canPay || inv.lines.length === 0}
             onClick={() => {
               onIssue(true);
@@ -85,6 +86,7 @@ export function InvoiceFooter({
             {text('invClose')}
           </Button>
           <Button
+            variant="primary"
             disabled={!canPay || busy}
             onClick={() => {
               onPay('pay');

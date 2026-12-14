@@ -5,7 +5,15 @@
 // (debounced; `drawerShort[]`) and the payment itself. Its `commandId` is kept until the server
 // answers, so a retry after a lost answer is the same payment; a new rate while the dialog is open
 // (409 `rates_changed`) is asked once (gap 19).
-import { type Currency, convert, dec, isCurrency, type RateTable, toMinor } from '@shifa/money';
+import {
+  type Currency,
+  convert,
+  Decimal,
+  dec,
+  isCurrency,
+  type RateTable,
+  toMinor,
+} from '@shifa/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
@@ -121,13 +129,25 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
 
   const creditBase = wireMinor(inv.patientCredit?.minor ?? '0');
   const creditAll = creditIn(table, currency, creditBase) ?? 0n;
-  const creditUsed = useCredit && mode === 'pay' ? (creditAll < due ? creditAll : due) : 0n;
-  const creditSent =
-    creditUsed === 0n
+  // The credit is sent in base minor units. Part of it is taken down to a whole base minor unit,
+  // so the server's conversion back never comes above what is due (`credit_over_due`; review B1);
+  // what that leaves owed shows in the remainder, as the server will count it.
+  const spend = useCredit && mode === 'pay' && creditBase > 0n;
+  const creditSent = !spend
+    ? 0n
+    : creditAll <= due
+      ? creditBase
+      : BigInt(
+          convert(table, currency, base, dec(due), SIDES)
+            .toDecimalPlaces(0, Decimal.ROUND_FLOOR)
+            .toFixed(0),
+        );
+  const creditUsed =
+    creditSent === 0n
       ? 0n
-      : creditUsed === creditAll
-        ? creditBase
-        : toMinor(convert(table, currency, base, dec(creditUsed), SIDES));
+      : creditSent === creditBase
+        ? creditAll
+        : (creditIn(table, currency, creditSent) ?? 0n);
 
   const tenders: PaymentTender[] = [];
   for (const c of enabled) {

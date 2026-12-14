@@ -45,12 +45,18 @@ export function InvoiceButton({
   label = 'invEntry',
   variant = 'secondary',
   size,
+  onOpen,
 }: {
   tenantId: string;
   target: InvoiceTarget;
   label?: 'invEntry' | 'invPay';
   variant?: ButtonVariant;
   size?: 'sm' | 'md';
+  /**
+   * A list whose rows leave it once paid hosts the drawer itself, outside the row, so paying the
+   * whole balance does not take the drawer (and the change to hand back) away with the row.
+   */
+  onOpen?: (target: InvoiceTarget) => void;
 }) {
   const text = useBillingText();
   const session = useSignedIn();
@@ -63,7 +69,8 @@ export function InvoiceButton({
         {...(size === undefined ? {} : { size })}
         startIcon="wallet-money"
         onClick={() => {
-          setOpen(true);
+          if (onOpen === undefined) setOpen(true);
+          else onOpen(target);
         }}
       >
         {text(label)}
