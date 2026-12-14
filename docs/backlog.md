@@ -419,13 +419,13 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Base currency off in a branch** (A-06-02 N7): A-06-03 refuses a rate for the base (`base_currency`) and for a currency off in the target branch (`currency_off`); a branch that turned the base off is still not checked.
 
 ## From A-06-09 (billing components)
-- **RateCard's state is one value for the card** (review N4): `RatesNow.state` is per currency, so a mixed day (SYP stale, TRY fresh; offline with no rate today) is said only in `notice`, and the clinic's rate beside «سعر الفرع» (gap 7) only fits in `since`. Before A-06-10 codes the card, decide whether to add a per-tile `state` and a `clinicRate` field (a component change: sheet first, ADR-0040).
+- **Taken into A-06-10 (OD-210):** RateCard's state is one value for the card (review N4): `RatesNow.state` is per currency, so a mixed day (SYP stale, TRY fresh; offline with no rate today) is said only in `notice`, and the clinic's rate beside «سعر الفرع» (gap 7) only fits in `since`. Before A-06-10 codes the card, decide whether to add a per-tile `state` and a `clinicRate` field (a component change: sheet first, ADR-0040).
 - **Tests-first not shown for A-06-09** (review N7): the component tests were written beside the code in one commit, with no red run and no locked-test list.
 
 ## From A-06-04a (price list)
 - **A type moved between services** (review N4, security review N2): `linkServiceTypes` moves a type from service S1 to S2, but only S2 gets an audit row (`changes: ['types']`) and S1's `version` stays the same, so a stale S1 form can pull the type back without a 409 (the response's `moved[]` still shows the move). Fix: add `{typeId, fromServiceId}` to the audit data, and/or write a `billing.service_changed` row for S1 and raise its version.
 - **Done in A-06-04b:** ~~Database cap on prices~~ (security review N1): both `price_minor` checks are `between 0 and 999999999999999`. Original note: the API now refuses a branch price past 15 digits (the `PriceMinor` cap of the service price), but the two `price_minor` columns only check `>= 0`. Add `price_minor <= 999999999999999` checks in a new migration before A-06-04b multiplies prices.
-- **An inactive service created with types** (review N6): on create, `active: false` with `appointmentTypeIds` links nothing, because deactivation clears the links, and the request does not say so. Say it in the screen contract, or refuse the combination, when A-06-10 codes the form.
+- **Taken into A-06-10 (OD-211):** an inactive service created with types (review N6): on create, `active: false` with `appointmentTypeIds` links nothing, because deactivation clears the links, and the request does not say so. Say it in the screen contract, or refuse the combination, when A-06-10 codes the form.
 - **Toggle cases for the branch list** (security review N3): no test shows `GET /billing/services` refusing a member whose `billing.charge` switch is off, or allowing a member whose switch is on in that branch. The guard handles this generically; add the cases with A-06-04b's charge tests.
 
 ## From 0.2-10 (faster slice loop, OD-195)
