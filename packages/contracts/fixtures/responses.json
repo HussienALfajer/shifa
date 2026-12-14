@@ -181,6 +181,23 @@
       }
     },
     {
+      "name": "error validation_failed inactive_with_types (OD-211)",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Validation failed",
+          "details": [
+            {
+              "path": "body.appointmentTypeIds",
+              "code": "custom",
+              "reason": "inactive_with_types"
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "error validation_failed with no details",
       "schema": "ErrorEnvelope",
       "body": {

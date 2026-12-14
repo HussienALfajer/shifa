@@ -19717,6 +19717,7 @@
           "price_required",
           "branch",
           "appointment_type",
+          "inactive_with_types",
           "discount_value",
           "archived_category",
           "count_currency",

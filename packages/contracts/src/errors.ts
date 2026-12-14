@@ -305,6 +305,8 @@ export const ValidationIssueReason = z
     'price_required',
     'branch',
     'appointment_type',
+    // an inactive service sent with appointment types (A-06-10, OD-211)
+    'inactive_with_types',
     // invoices (A-06-04b): a discount that is not a number of minor units or a percentage, or
     // takes off more than the line or the invoice holds
     'discount_value',

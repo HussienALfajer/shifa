@@ -71,6 +71,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.priceRequired: 'price_required',
   ValidationIssueReason.branch: 'branch',
   ValidationIssueReason.appointmentType: 'appointment_type',
+  ValidationIssueReason.inactiveWithTypes: 'inactive_with_types',
   ValidationIssueReason.discountValue: 'discount_value',
   ValidationIssueReason.archivedCategory: 'archived_category',
   ValidationIssueReason.countCurrency: 'count_currency',
