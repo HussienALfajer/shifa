@@ -141,7 +141,9 @@ export class QueueDayService {
   }
 
   mine(who: Who, branchId: string | undefined): Promise<QueueMine> {
-    return this.tenants.run(who.scope, async (tx) => {
+    // One snapshot: the card's version and its entries from the same moment (the read writes
+    // nothing), or the page holds a version newer than its entries and ignores that write's signal.
+    return this.tenants.read(who.scope, async (tx) => {
       const me = await memberOfUser(tx, who.scope.userId);
       const branches = branchId
         ? [branchId]

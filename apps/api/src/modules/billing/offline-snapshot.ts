@@ -1,5 +1,6 @@
 // The snapshot's billing block (spec A-06 criterion 27; slice A-06-08; contract row "Keep today's
-// billing on the device"), built in the snapshot's transaction for A-05's offline snapshot. Only
+// billing on the device"), read in the snapshot's one snapshot for A-05's offline snapshot, then
+// the device's numbers marked in a transaction of their own (`markDeviceSnapshot`). Only
 // for a member holding `billing.charge` in the branch (null otherwise, and in a support session):
 // the branch's rates with the time they were taken, today's active branch prices, the billing
 // context, the own session without its expected balance, what its drawer holds (`drawerCash`,
@@ -92,20 +93,29 @@ async function creditOf(tx: Tx, patientIds: readonly string[]): Promise<Map<stri
   return out;
 }
 
+/** What a snapshot marks on its device: the rate rows and the session it gave. */
+export interface DeviceSnapshotMark {
+  deviceId: string | null;
+  rates: OfflineBilling['rates'];
+  sessionId: string | null;
+}
+
 /**
  * The device's next provisional numbers; marks its snapshot now, with the rate rows it gave (an
  * offline payment may use them, offline-rates.ts). Without a device (a member not on a
- * reception device), numbers start at 1 and nothing is kept.
+ * reception device), numbers start at 1 and nothing is kept. A write: run it in its own
+ * transaction after the snapshot's read (an upsert in a snapshot meeting the device's sync
+ * fails 40001).
  */
-async function countersOf(
+export async function markDeviceSnapshot(
   tx: Tx,
   tenantId: string,
-  deviceId: string | null,
+  mark: DeviceSnapshotMark,
   now: Date,
-  rates: OfflineBilling['rates'],
-  snapshotSessionId: string | null,
 ): Promise<OfflineBilling['counters']> {
+  const { deviceId, rates } = mark;
   if (deviceId === null) return { nextInvoice: 1, nextReceipt: 1 };
+  const snapshotSessionId = mark.sessionId;
   // In force now, and later today (a `next` rate the device takes when its time comes).
   const snapshotRateIds = [
     ...rates.rates.flatMap((r) => (r.current ? [r.current.id] : [])),
@@ -136,13 +146,22 @@ export interface BillingSnapshotInput {
   deviceId: string | null;
 }
 
-/** The billing block, or null when the member may not take money in the branch. */
+/** The snapshot's billing block but the device's numbers, and what to mark on the device. */
+export interface BillingSnapshotRead {
+  billing: Omit<OfflineBilling, 'counters'>;
+  mark: DeviceSnapshotMark;
+}
+
+/**
+ * The billing block without the device's numbers (a read only, for the snapshot's one snapshot),
+ * or null when the member may not take money in the branch; `markDeviceSnapshot` completes it.
+ */
 export async function offlineBilling(
   tx: Tx,
   who: Who,
   input: BillingSnapshotInput,
   clock: Clock,
-): Promise<OfflineBilling | null> {
+): Promise<BillingSnapshotRead | null> {
   const { branchId, patientIds } = input;
   if (!chargesIn(who, branchId)) return null;
   const { tenantId, userId } = who.scope;
@@ -176,16 +195,18 @@ export async function offlineBilling(
   const credit = await creditOf(tx, patientIds);
   const rates = await offlineRates(tx, tenantId, branchId, zone, clock);
   return {
-    rates,
-    services: await branchServices(tx, branchId),
-    context,
-    session,
-    drawerCash,
-    openInvoices,
-    patientCredit: patientIds.map((patientId) => ({
-      patientId,
-      credit: money(m.base, credit.get(patientId) ?? 0n),
-    })),
-    counters: await countersOf(tx, tenantId, input.deviceId, clock.now(), rates, own?.id ?? null),
+    billing: {
+      rates,
+      services: await branchServices(tx, branchId),
+      context,
+      session,
+      drawerCash,
+      openInvoices,
+      patientCredit: patientIds.map((patientId) => ({
+        patientId,
+        credit: money(m.base, credit.get(patientId) ?? 0n),
+      })),
+    },
+    mark: { deviceId: input.deviceId, rates, sessionId: own?.id ?? null },
   };
 }
