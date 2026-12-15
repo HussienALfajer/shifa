@@ -149,7 +149,11 @@ function PlanEditor({
       return;
     }
     const fresh = staleInvoice(outcome.failure);
-    if (fresh) queryClient.setQueryData(invoiceKey(tenantId, inv.id), fresh);
+    if (fresh) {
+      // The fresh plan is drawn at once (improvement 7): a second save never sends the old rows.
+      queryClient.setQueryData(invoiceKey(tenantId, inv.id), fresh);
+      setRows(startRows(fresh, today));
+    }
     setProblem(accountProblemOf(outcome.failure));
   };
 

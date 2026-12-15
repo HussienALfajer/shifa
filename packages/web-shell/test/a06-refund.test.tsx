@@ -56,7 +56,7 @@ describe('a refund to cash (refundFull, refundPart)', () => {
     expect(refund().textContent).toContain('15.30');
   });
 
-  it('sends the lines in minor units, the reason, the invoice and a command id', async () => {
+  it('sends the reason, the invoice and a command id; untouched lines are the whole refund', async () => {
     const api = await openRefund();
     await click(buttonNamed(refund(), 'استرداد'));
     await flush(50);
@@ -64,10 +64,9 @@ describe('a refund to cash (refundFull, refundPart)', () => {
     expect(body?.invoiceId).toBe(INVOICE_ID);
     expect(body?.to).toBe('cash');
     expect(body?.reasonCode).toBe('not_provided');
-    expect(body?.lines).toEqual([
-      { currency: 'USD', amount: '1000' },
-      { currency: 'SYP', amount: '77000' },
-    ]);
+    // Explicit lines are a part refund on the server (floored to cash units, the invoice stays
+    // partly paid); the preview's own lines are what it gives back without them (review B1).
+    expect(body?.lines).toBeUndefined();
     expect(body?.commandId).toMatch(/^[0-9a-f-]{36}$/);
     expect(document.querySelector('[data-testid="refund-saved"]')?.textContent).toContain(
       '2026-000186',

@@ -2,11 +2,14 @@
 // `refundCredit`, `refundDrawer`; criteria 20, 44; gaps 22–24): the reason, cash or credit, the
 // lines per currency (minor units from the field's edge, OD-216), the server's preview (the cap,
 // the lines at give rates, the total, `drawerShort[]` and the SYP offer), filled into the fields
-// until the cashier changes one, and the refund itself. Its request is kept until the server
-// answers, so a retry after a lost answer is the same refund with the same `commandId`.
+// until the cashier changes one, and the refund itself. Untouched lines are not sent: the server
+// then gives back all that is left (explicit lines are a part refund, review B1). Its request is
+// kept outside the dialog until the server answers (`pay/pending.ts`), so a retry after a lost
+// answer, even from a reopened dialog, is the same refund with the same `commandId`; while it is
+// kept the fields are locked, since the retry sends what was kept.
 import { type Currency, isCurrency } from '@shifa/money';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import {
   accountWrites,
@@ -17,8 +20,9 @@ import {
   settleInvoices,
 } from '../account-data.ts';
 import { type AccountProblem, accountProblemOf } from '../account-problem.tsx';
-import { type Invoice, newCommand } from '../invoice-data.ts';
+import { type Invoice, invoiceKey, newCommand } from '../invoice-data.ts';
 import { wireMinor } from '../pay/amounts.ts';
+import { dropRefund, keepRefund, pendingKey, pendingRefund } from '../pay/pending.ts';
 
 export type RefundTo = 'cash' | 'credit';
 type Lines = Partial<Record<Currency, bigint | null>>;
@@ -33,15 +37,21 @@ export function useRefund(
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const writes = accountWrites(shell.api);
-  const [reason, setReason] = useState<RefundReasonCode>('not_provided');
-  const [to, setTo] = useState<RefundTo>(opts.to);
+  const keptKey = pendingKey(tenantId, 'refund', [inv.id]);
+  const [kept, setKept] = useState<RefundRequest | null>(() => pendingRefund(keptKey) ?? null);
+  const [reason, setReason] = useState<RefundReasonCode>(kept?.reasonCode ?? 'not_provided');
+  const [to, setTo] = useState<RefundTo>(kept?.to ?? opts.to);
   const [lines, setLines] = useState<Lines>({});
   const [touched, setTouched] = useState(false);
   const [preview, setPreview] = useState<RefundPreview | null>(null);
-  const [problem, setProblem] = useState<AccountProblem | null>(null);
+  // A reopened dialog over a kept refund says at once that its answer was lost.
+  const [problem, setProblem] = useState<AccountProblem | null>(() =>
+    kept === null ? null : { kind: 'offline', amount: null },
+  );
+  // A refusal of the preview (no open drawer for cash, a past day): the reason, not a dead end.
+  const [previewProblem, setPreviewProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<RefundResult | null>(null);
-  const kept = useRef<RefundRequest | null>(null);
 
   const sent = Object.entries(lines).flatMap(([currency, minor]) =>
     isCurrency(currency) && typeof minor === 'bigint' && minor > 0n
@@ -67,8 +77,12 @@ export function useRefund(
         if (!live) return;
         if (!outcome.ok) {
           setPreview(null);
+          setPreviewProblem(
+            outcome.failure.kind === 'refused' ? accountProblemOf(outcome.failure) : null,
+          );
           return;
         }
+        setPreviewProblem(null);
         setPreview(outcome.data);
         // The cap in the tender currencies fills the fields until the cashier changes one.
         if (!touched && outcome.data.to === 'cash') {
@@ -88,17 +102,13 @@ export function useRefund(
   }, [bodyKey, saved, opts.allowed]);
 
   const refund = async () => {
-    const request: RefundRequest = kept.current ?? {
-      ...newCommand(),
-      ...body,
-      ...(to === 'cash' && !touched && sent.length > 0 ? { lines: sent } : {}),
-      reasonCode: reason,
-    };
+    const request: RefundRequest = kept ?? { ...newCommand(), ...body, reasonCode: reason };
     setBusy(true);
     const outcome = await writes.refund(request);
     setBusy(false);
     if (outcome.ok) {
-      kept.current = null;
+      dropRefund(keptKey);
+      setKept(null);
       setProblem(null);
       settleInvoices(
         queryClient,
@@ -108,7 +118,16 @@ export function useRefund(
       setSaved(outcome.data);
       return outcome.data;
     }
-    kept.current = outcome.failure.kind === 'offline' ? request : null;
+    // Only a lost answer keeps the request. The refund may have been recorded, so the invoice is
+    // read again.
+    if (outcome.failure.kind === 'offline') {
+      keepRefund(keptKey, request);
+      setKept(request);
+      void queryClient.invalidateQueries({ queryKey: invoiceKey(tenantId, inv.id) });
+    } else {
+      dropRefund(keptKey);
+      setKept(null);
+    }
     setProblem(accountProblemOf(outcome.failure));
     return null;
   };
@@ -135,12 +154,16 @@ export function useRefund(
       setLines({ SYP: wireMinor(preview.sypOffer.minor) });
     },
     preview,
-    problem,
+    problem: problem ?? previewProblem,
+    /** A kept refund: the retry sends it as it was, so nothing may change. */
+    locked: kept !== null,
     busy,
     saved,
     lost: problem?.kind === 'offline',
     canRefund:
-      opts.allowed && !busy && (to === 'credit' || sent.length > 0 || kept.current !== null),
+      opts.allowed &&
+      !busy &&
+      (kept !== null || (preview !== null && (to === 'credit' || sent.length > 0))),
     refund,
   };
 }

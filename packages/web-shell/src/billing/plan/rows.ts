@@ -13,7 +13,7 @@ export interface PlanRow {
   dueDate: string;
   /** Null: the field is empty or zero. */
   minor: bigint | null;
-  /** Paid: sent back unchanged, never edited. */
+  /** Reached by a payment, even in part: sent back unchanged, never edited (as the server keeps it). */
   locked: boolean;
 }
 
@@ -43,20 +43,24 @@ export function planTarget(inv: Invoice): bigint {
 export function startRows(inv: Invoice, today: string): PlanRow[] {
   const plan = inv.plan;
   if (plan !== null) {
+    // Payments since the plan was made fill the down payment first: what was paid before it is
+    // the invoice's total less the plan's.
+    const paidSince =
+      wireMinor(inv.totals.paid.minor) - (wireMinor(inv.totals.total.minor) - planTarget(inv));
     return [
       {
         key: key(),
         kind: 'down',
         dueDate: today,
         minor: wireMinor(plan.downPayment.amount.minor),
-        locked: plan.downPayment.paidReceiptId !== null,
+        locked: plan.downPayment.paidReceiptId !== null || paidSince > 0n,
       },
       ...plan.installments.map((i) => ({
         key: key(),
         kind: 'installment' as const,
         dueDate: i.dueDate,
         minor: wireMinor(i.amount.minor),
-        locked: i.state === 'paid',
+        locked: i.state === 'paid' || wireMinor(i.paid.minor) > 0n,
       })),
     ];
   }

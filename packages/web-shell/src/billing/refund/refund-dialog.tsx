@@ -125,13 +125,13 @@ function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: bool
         onValueChange={(v) => {
           if (v !== null) r.setReason(v as RefundReasonCode);
         }}
-        disabled={!allowed}
+        disabled={!allowed || r.locked}
       />
       <RadioGroup
         label={text('refundHow')}
         orientation="horizontal"
         value={r.to}
-        disabled={!allowed}
+        disabled={!allowed || r.locked}
         onValueChange={(v) => {
           r.setTo(v === 'credit' ? 'credit' : 'cash');
         }}
@@ -149,6 +149,7 @@ function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: bool
                 label={text('refundGiven')}
                 unit={text(CURRENCY_SYMBOL[c])}
                 min={0}
+                disabled={r.locked}
                 value={(() => {
                   const minor = r.lines[c];
                   return minor === undefined || minor === null ? null : fieldOf(c, minor);
@@ -168,7 +169,7 @@ function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: bool
           title={text('refundShortTitle')}
           action={
             preview.sypOffer === null ? undefined : (
-              <Button size="sm" variant="secondary" onClick={r.takeSyp}>
+              <Button size="sm" variant="secondary" disabled={r.locked} onClick={r.takeSyp}>
                 {text('refundAllSyp', { amount: amountText(text, preview.sypOffer) })}
               </Button>
             )

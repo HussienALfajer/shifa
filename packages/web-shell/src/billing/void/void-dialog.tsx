@@ -41,6 +41,7 @@ export function VoidDialog({
   inv,
   allowed,
   refundAllowed,
+  canCharge,
   onVoided,
   onClose,
 }: {
@@ -49,6 +50,8 @@ export function VoidDialog({
   /** `billing.void`, not a support session. */
   allowed: boolean;
   refundAllowed: boolean;
+  /** `billing.charge`: the server opens a new draft only for a member who may charge. */
+  canCharge: boolean;
   /** The voided invoice, and the new draft when one was opened. */
   onVoided: (replacementId: string | null) => void;
   onClose: () => void;
@@ -58,7 +61,7 @@ export function VoidDialog({
   const queryClient = useQueryClient();
   const [reason, setReason] = useState<VoidReasonCode>('wrong_service');
   const [note, setNote] = useState('');
-  const [reopen, setReopen] = useState(true);
+  const [reopen, setReopen] = useState(canCharge);
   const [problem, setProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [refunding, setRefunding] = useState<RefundTo | null>(null);
@@ -168,6 +171,7 @@ export function VoidDialog({
               />
               <Checkbox
                 checked={reopen}
+                disabled={!canCharge}
                 onCheckedChange={(v) => {
                   setReopen(v);
                 }}

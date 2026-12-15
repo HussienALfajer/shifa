@@ -3,7 +3,16 @@
 // what is left of the total, the next installment), each opening the invoice drawer for
 // `billing.charge`; and the movements newest first (time in the branch's zone, kind, number,
 // amount, who), a page at a time. Both read with `billing.view` and draw nothing on a 404.
-import { Badge, Button, Card, CardBody, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import {
+  Badge,
+  Button,
+  Callout,
+  Card,
+  CardBody,
+  EmptyState,
+  SkeletonGroup,
+  SkeletonText,
+} from '@shifa/ui';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import {
@@ -151,6 +160,11 @@ export function MovementsCard({ tenantId, patientId }: { tenantId: string; patie
             <SkeletonGroup label={text('balLoading')}>
               <SkeletonText lines={3} />
             </SkeletonGroup>
+          ) : query.isError && items.length === 0 ? (
+            // A failed read is not "no movements".
+            <Callout tone="danger" data-kind="movements-failed" title={text('balFailedTitle')}>
+              {text('balFailedText')}
+            </Callout>
           ) : items.length === 0 ? (
             <EmptyState
               icon="file-text"

@@ -237,6 +237,7 @@ function InvoiceBody({
           inv={inv}
           allowed={accountAccess(session).void}
           refundAllowed={accountAccess(session).refund}
+          canCharge={access.charge}
           onVoided={(replacement) => {
             setActing(null);
             if (replacement !== null) onOpen(replacement);
