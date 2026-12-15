@@ -65,7 +65,7 @@ export function problemOf(f: BillingFailure): Problem {
 }
 
 /** The fresh invoice a 409 `stale` carries. */
-function staleInvoice(f: BillingFailure): Invoice | null {
+export function staleInvoice(f: BillingFailure): Invoice | null {
   if (f.kind !== 'refused' || f.code !== 'stale') return null;
   const inv = f.figures['invoice'];
   return typeof inv === 'object' && inv !== null ? (inv as Invoice) : null;

@@ -23,6 +23,8 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
+import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
+import { BalanceCard } from '../../billing/balance/balance-card.tsx';
 import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
@@ -270,18 +272,23 @@ function Chart({ id }: { id: string }) {
               onOpen={open}
             />
             <FieldsCard chart={data} muted={archived || merged} />
+            <OpenInvoicesCard tenantId={tenantId} patientId={id} />
+            <MovementsCard tenantId={tenantId} patientId={id} />
           </div>
-          <DoctorsCard
-            chart={data}
-            muted={archived || merged}
-            onChange={
-              allowed.edit
-                ? () => {
-                    setForm({ kind: 'edit', chart: data });
-                  }
-                : null
-            }
-          />
+          <div className="flex min-w-0 flex-col gap-5">
+            <BalanceCard tenantId={tenantId} patientId={id} />
+            <DoctorsCard
+              chart={data}
+              muted={archived || merged}
+              onChange={
+                allowed.edit
+                  ? () => {
+                      setForm({ kind: 'edit', chart: data });
+                    }
+                  : null
+              }
+            />
+          </div>
         </div>
         {allowed.readLog && <ReadsCard id={id} page={reads.data} loading={reads.isPending} />}
         {asking && (
