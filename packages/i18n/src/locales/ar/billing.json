@@ -807,6 +807,7 @@
   "countHintText": "لا يظهر المتوقع ولا الفرق حتى تحفظ العدّ، ثم لا يتغيّر العدّ.",
   "countByNotes": "عدّ {currency} بالفئات",
   "countNote": "فئة {note}",
+  "countNotesCurrency": "عملة الفئات",
   "countFromNotes": "من العدّ بالفئات.",
   "countGo": "حفظ العدّ",
   "resultTitle": "إغلاق الصندوق: النتيجة",

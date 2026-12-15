@@ -39,6 +39,28 @@ export const isZero = (m: WireMoney) => /^-?0$/.test(m.minor);
 export const RULE: ReceiptLine = { kind: 'rule' };
 
 /** «أسعار الساعة 09:05: دولار، نقبض 145.25 ونعطي 144.50؛ …»; nothing without rates. */
+/**
+ * An amount owed with today's equivalents. With the SYP display (criterion 32; «عرض بالليرة
+ * السورية») and a Syrian pound equivalent, the pound comes first and the amount's own currency
+ * after it; the other equivalents follow as they came.
+ */
+export function owedWithEquivalents(
+  text: BillingText,
+  amount: WireMoney,
+  equivalents: readonly WireMoney[],
+  sypDisplay: boolean,
+): { value: string; others: WireMoney[] } {
+  const syp =
+    sypDisplay && amount.currency !== 'SYP'
+      ? equivalents.find((m) => m.currency === 'SYP')
+      : undefined;
+  if (syp === undefined) return { value: amountText(text, amount), others: [...equivalents] };
+  return {
+    value: `${amountText(text, syp)} · ${amountText(text, amount)}`,
+    others: equivalents.filter((m) => m !== syp),
+  };
+}
+
 export function ratesLine(text: BillingText, rates: RatesFooter, timeZone: string): ReceiptLine[] {
   if (rates.length === 0) return [];
   const newest =
@@ -104,6 +126,12 @@ export function receiptDoc(text: BillingText, p: ReceiptPrint): PrintDoc {
   const zone = p.timeZone;
   const refund = p.title === 'refund';
   const base = p.total.currency;
+  const remaining = owedWithEquivalents(
+    text,
+    p.remaining?.amount ?? p.total,
+    p.remaining?.equivalents.items ?? [],
+    p.sypDisplay,
+  );
   const head: ReceiptLine[] = [
     ...(p.invoiceNumbers.length > 0
       ? [{ kind: 'row' as const, label: text('prtInvoice'), value: p.invoiceNumbers.join('، ') }]
@@ -193,18 +221,16 @@ export function receiptDoc(text: BillingText, p: ReceiptPrint): PrintDoc {
             {
               kind: 'row' as const,
               label: text('prtRemaining'),
-              value: amountText(text, p.remaining.amount),
+              value: remaining.value,
               strong: true,
             },
-            ...(p.remaining.equivalents.items.length === 0
+            ...(remaining.others.length === 0
               ? []
               : [
                   {
                     kind: 'detail' as const,
                     text: text('prtEquivalentNow', {
-                      amounts: p.remaining.equivalents.items
-                        .map((m) => amountText(text, m))
-                        .join(' · '),
+                      amounts: remaining.others.map((m) => amountText(text, m)).join(' · '),
                     }),
                   },
                 ]),
@@ -258,6 +284,7 @@ export function invoiceDoc(text: BillingText, p: InvoicePrint): PrintDoc {
   const zone = p.timeZone;
   const t = p.totals;
   const currency = t.total.currency;
+  const balance = owedWithEquivalents(text, t.balance, p.equivalents.items, p.sypDisplay);
   const plan: ReceiptLine[] =
     p.plan === null
       ? []
@@ -325,14 +352,19 @@ export function invoiceDoc(text: BillingText, p: InvoicePrint): PrintDoc {
           ]),
       { kind: 'row', label: text('prtTotal'), value: amountText(text, t.total), strong: true },
       { kind: 'row', label: text('prtPaid'), value: amountText(text, t.paid) },
-      { kind: 'row', label: text('prtBalance'), value: amountText(text, t.balance), strong: true },
-      ...(isZero(t.balance) || p.equivalents.items.length === 0
+      {
+        kind: 'row',
+        label: text('prtBalance'),
+        value: isZero(t.balance) ? amountText(text, t.balance) : balance.value,
+        strong: true,
+      },
+      ...(isZero(t.balance) || balance.others.length === 0
         ? []
         : [
             {
               kind: 'detail' as const,
               text: text('prtDebtStays', {
-                amounts: p.equivalents.items.map((m) => amountText(text, m)).join(' · '),
+                amounts: balance.others.map((m) => amountText(text, m)).join(' · '),
                 currency: text(CURRENCY_SHORT[currency]),
               }),
             },

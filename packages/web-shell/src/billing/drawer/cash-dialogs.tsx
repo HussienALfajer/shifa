@@ -30,6 +30,8 @@ interface Props {
   currencies: readonly Currency[];
   categories: readonly { id: string; label: string }[];
   onSaved: () => void;
+  /** A part of the dialog was saved (a safe deposit's first currencies): the page reads again. */
+  onChanged: () => void;
   onClose: () => void;
 }
 
@@ -90,16 +92,21 @@ function Frame({
 function useSend(onSaved: () => void) {
   const [failure, setFailure] = useState<BillingFailure | null>(null);
   const [busy, setBusy] = useState(false);
-  const run = async (writes: (() => Promise<BillingOutcome<unknown>>)[]) => {
+  /** Sends the writes in order and stops at the first refusal; `saved` follows each success. */
+  const run = async (
+    writes: (() => Promise<BillingOutcome<unknown>>)[],
+    saved?: (index: number) => void,
+  ) => {
     setBusy(true);
     setFailure(null);
-    for (const write of writes) {
+    for (const [index, write] of writes.entries()) {
       const outcome = await write();
       if (!outcome.ok) {
         setBusy(false);
         setFailure(outcome.failure);
         return;
       }
+      saved?.(index);
     }
     setBusy(false);
     onSaved();
@@ -204,7 +211,7 @@ function ExpenseDialog({
   );
 }
 
-function SafeDialog({ sessionId, currencies, onSaved, onClose }: Props) {
+function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Props) {
   const text = useBillingText();
   const { shell } = useShell();
   const [values, setValues] = useState<Record<string, number | null>>({});
@@ -224,10 +231,18 @@ function SafeDialog({ sessionId, currencies, onSaved, onClose }: Props) {
       ready={amounts.length > 0}
       onClose={onClose}
       onSend={() => {
+        // One write per currency: each one saved leaves the form at once, so a resend after a
+        // refusal never deposits it twice (the route takes no command id).
         void run(
           amounts.map(
             (a) => () => drawerWrites(shell.api).safe(sessionId, { ...a, ...trimmed(note) }),
           ),
+          (index) => {
+            const sent = amounts[index];
+            if (sent === undefined) return;
+            setValues((old) => ({ ...old, [sent.currency]: null }));
+            if (index < amounts.length - 1) onChanged();
+          },
         );
       }}
     >

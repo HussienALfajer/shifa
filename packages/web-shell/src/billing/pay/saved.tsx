@@ -3,10 +3,10 @@
 // once on save at the branch's width (A-06-12; criterion 47); «طباعة نسخة» prints it again, which
 // the server marks «نسخة». A print that failed says so and offers the print again.
 import { Button, Callout, DialogActions } from '@shifa/ui';
-import { useEffect, useRef, useState } from 'react';
 import { amountText } from '../invoice/view.ts';
 import type { PaymentResult } from '../invoice-data.ts';
-import { type ReceiptPrintWidth, useBillingPrint } from '../print/use-print.tsx';
+import { useReceiptOnce } from '../print/receipt-once.tsx';
+import type { ReceiptPrintWidth } from '../print/use-print.tsx';
 import { useBillingText } from '../text.ts';
 
 export function PaySaved({
@@ -21,19 +21,7 @@ export function PaySaved({
   const text = useBillingText();
   const receipt = result.receipt;
   const change = receipt.lines.filter((l) => l.direction === 'out');
-  const prints = useBillingPrint();
-  const [printFailed, setPrintFailed] = useState(false);
-  const printed = useRef(false);
-  const print = async () => {
-    setPrintFailed(false);
-    setPrintFailed(!(await prints.receipt(receipt.id, width)));
-  };
-  // Once, on save: a re-render never prints a second receipt.
-  useEffect(() => {
-    if (printed.current) return;
-    printed.current = true;
-    void print();
-  });
+  const { printFailed, print } = useReceiptOnce(receipt.id, width);
   return (
     <div className="flex flex-col gap-4" data-testid="pay-saved">
       <Callout

@@ -42,6 +42,7 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 
 ## Locked test changes
 - 2026-12-15, `packages/web-shell/test/a06-sessions.test.tsx`: added 'a count awaiting approval is not «كلها مغلقة» though every drawer is counted'. The journey found that a currency whose only drawer was counted but awaiting approval read «كلها مغلقة»; no assertion was changed or removed (OD-148).
+- 2026-12-15, `packages/web-shell/test/a06-drawer.test.tsx` (review B1, B2): added 'counts any currency by notes, one currency at a time (criterion 46)' and 'after a refusal on the second currency, a resend carries only what was not saved'. Unlocked, the two tests added, relocked; no assertion changed or removed (OD-148).
 
 ## Stopped at
 2026-12-15: all three checkpoints built: «صندوقي», «الصناديق» and approval, the prints (receipt 58/80/A5 on «قبض وطباعة الإيصال» and «طباعة نسخة», the invoice A5 from the invoice's «المزيد», the Z report 80 mm/A4 from both pages) on a shared print path (`src/print/print-page.tsx`, A-05's ticket print moved onto it), and the journey `e2e/tests/clinic-web-a06-drawer.spec.ts` (16th seeded clinic). Next: review and PR.
@@ -50,8 +51,11 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - Page tests: `a06-drawer` (locked), `a06-sessions` (locked, 13), `a06-print` (locked, 14); every `test/a06*` file green (21 files, 246 tests).
 - Journey: `clinic-web-a06-drawer` 5/5 (open with a 500 TRY float, a sale whose receipt prints, an expense with the drawer blind, the blind close short 10 TRY above the threshold, the owner's approval with a note); `clinic-web-a06-pay` and `clinic-web-a06-account` green with the new «قبض وطباعة الإيصال».
 - Screenshots (light and dark, axe clean): «صندوقي» none, open, count, result; «الصناديق» day and approve; compared with `A06Drawer`, `A06Sessions` and `A06SheetReceipt`. The comparison found cards drawn with an undefined `border-border-subtle` class (a black border; also in five earlier billing files, all now `border-border-default`), a stray icon on «مصروف», and a receipt id in «الرقم» (now «—»).
+- Prints as raster images (journey, `E2E_SHOTS`): the sale's receipt at 80 mm and the approved session's Z report at 80 mm, from the real print page (`e2e/support/prints.ts`, `paperShot()`), compared with `A06SheetReceipt`.
+- Review (reviewer agent, 2026-12-15): 4 blocking, 7 notes. Fixed: B1 (a safe deposit resent after a partial refusal sends only what was not saved, the page re-read), B2 (any currency counted by notes, one currency's notes at a time), B3 (the refund's receipt prints once saved, «طباعة نسخة», also when the void dialog takes it), B4 in part (the SYP display puts the pound first in what is owed on the receipt and the A5 invoice; raster images from the journey), N1 (movements only on an open drawer), N5 (contract doc), N6 (the journey waits for the print), N7 (the float refuses an amount the field cannot take). Deferred to `docs/backlog.md`: compared golden images (B4, as A-05-12's tickets), N2 (Z report A4 from «الصناديق»), N3 (an A5 receipt on screen), N4 (no «مراجعة وموافقة» on one's own session).
+- Journeys: `clinic-web-a06-drawer` 5/5, `clinic-web-a06-pay` 4/4, `clinic-web-a06-account` 3/3 (each journey that prints now catches the print in the tab: a real `print()` blocked headless Chromium and the receipt's print page closed an open menu).
 - `verify`: see the PR.
 
 ## Notes for the next session
-- The print tests of checkpoint 3 (`a06-print.test.tsx`) were written beside the code, not before it; the page tests of checkpoints 1 and 2 were written first.
+- The print tests of checkpoint 3 (`a06-print.test.tsx`) and the review's tests (`a06-print-refund.test.tsx`) were written beside the code, not before it; the page tests of checkpoints 1 and 2 were written first.
 - Golden images of the prints were not made: the prints are checked as DOM (widths, «نسخة», digits, lines) in happy-dom; a raster check would need the journey's browser.

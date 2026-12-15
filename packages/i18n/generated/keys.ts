@@ -503,6 +503,7 @@ export type BillingKey =
   | 'countHintText'
   | 'countHintTitle'
   | 'countNote'
+  | 'countNotesCurrency'
   | 'countSub'
   | 'countTitle'
   | 'cross'

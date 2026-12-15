@@ -2880,6 +2880,10 @@
       }
     }
   },
+  "billingCountNotesCurrency": "عملة الفئات",
+  "@billingCountNotesCurrency": {
+    "description": "billing.countNotesCurrency"
+  },
   "billingCountSub": "عُدّ ما في الدرج من كل عملة",
   "@billingCountSub": {
     "description": "billing.countSub"

@@ -186,30 +186,35 @@ function DrawerBody({ place }: { place: BillingPlace }) {
       )}
       {session !== null && !counted(session) && (
         <>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setDialog('expense');
-            }}
-          >
-            {text('drawerExpense')}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setDialog('safe');
-            }}
-          >
-            {text('drawerSafe')}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setDialog('adjust');
-            }}
-          >
-            {text('drawerAdjust')}
-          </Button>
+          {/* The API takes movements on an open drawer only (409 `session_not_open`). */}
+          {session.state === 'open' && (
+            <>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDialog('expense');
+                }}
+              >
+                {text('drawerExpense')}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDialog('safe');
+                }}
+              >
+                {text('drawerSafe')}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDialog('adjust');
+                }}
+              >
+                {text('drawerAdjust')}
+              </Button>
+            </>
+          )}
           <Button
             variant="primary"
             onClick={() => {
@@ -312,6 +317,9 @@ function DrawerBody({ place }: { place: BillingPlace }) {
           currencies={currencies}
           categories={ctx.expenseCategories}
           onSaved={done}
+          onChanged={() => {
+            void settle();
+          }}
           onClose={() => {
             setDialog(null);
           }}

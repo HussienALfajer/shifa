@@ -195,6 +195,31 @@ describe('open, blind before the count (OD-197)', () => {
     ]);
   });
 
+  it('after a refusal on the second currency, a resend carries only what was not saved', async () => {
+    const api = drawerApi();
+    let calls = 0;
+    api.answers[`/api/billing/sessions/${SESSION_ID}/safe-deposits`] = () => {
+      calls += 1;
+      return calls === 2 ? errorAnswer(409, 'exceeds_drawer') : json(201, session());
+    };
+    const root = await openPage(api, DRAWER);
+    await click(buttonNamed(root, 'إيداع في الخزنة'));
+    await type(field(dialog(), 'ليرة سورية جديدة'), '10000');
+    await type(field(dialog(), 'دولار أمريكي'), '200');
+    await click(buttonNamed(dialog(), 'حفظ الإيداع'));
+    await flush(60);
+    expect(one('[data-kind="exceeds_drawer"]').textContent).toBe('لا يكفي في الصندوق لهذا المبلغ.');
+    expect(field(dialog(), 'ليرة سورية جديدة').value).toBe('');
+    await type(field(dialog(), 'دولار أمريكي'), '100');
+    await click(buttonNamed(dialog(), 'حفظ الإيداع'));
+    await flush(60);
+    expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/safe-deposits`)).toEqual([
+      { currency: 'SYP', amount: '1000000' },
+      { currency: 'USD', amount: '20000' },
+      { currency: 'USD', amount: '10000' },
+    ]);
+  });
+
   it('adjusts the float by adding or taking out, with a required reason (OD-221)', async () => {
     const api = drawerApi();
     api.answers[`/api/billing/sessions/${SESSION_ID}/float-adjustments`] = () =>
@@ -214,6 +239,43 @@ describe('open, blind before the count (OD-197)', () => {
 });
 
 describe('the blind count (criterion 24; improvement 16)', () => {
+  it('counts any currency by notes, one currency at a time (criterion 46)', async () => {
+    const api = drawerApi();
+    api.answers[`/api/billing/sessions/${SESSION_ID}/count`] = () => json(200, awaiting());
+    const root = await openPage(api, DRAWER);
+    await click(buttonNamed(root, 'إغلاق الصندوق'));
+    const choice = one('[role="radiogroup"][aria-label="عملة الفئات"]');
+    const radio = (name: string) =>
+      must(
+        [...choice.querySelectorAll<HTMLElement>('[role="radio"]')].find(
+          (r) => r.textContent === name,
+        ),
+      );
+    expect(radio('ليرة سورية جديدة').getAttribute('aria-checked')).toBe('true');
+    await click(radio('ليرة تركية'));
+    await type(field(dialog(), 'فئة 200'), '4');
+    await type(field(dialog(), 'فئة 50'), '3');
+    expect(field(dialog(), 'ليرة تركية').value).toBe('950');
+    await type(field(dialog(), 'ليرة سورية جديدة'), '0');
+    await type(field(dialog(), 'دولار أمريكي'), '0');
+    await click(buttonNamed(dialog(), 'حفظ العدّ'));
+    await flush(60);
+    const [body] = bodiesOf(api, `/billing/sessions/${SESSION_ID}/count`) as {
+      counts: unknown[];
+    }[];
+    expect(must(body).counts).toEqual([
+      { currency: 'SYP', amount: '0' },
+      {
+        currency: 'TRY',
+        notes: [
+          { note: '50', quantity: 3 },
+          { note: '200', quantity: 4 },
+        ],
+      },
+      { currency: 'USD', amount: '0' },
+    ]);
+  });
+
   it('counts by amount, or the pound by notes, and shows the result once saved', async () => {
     const api = drawerApi();
     api.answers[`/api/billing/sessions/${SESSION_ID}/count`] = () => json(200, awaiting());

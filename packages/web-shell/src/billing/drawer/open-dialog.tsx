@@ -44,6 +44,15 @@ export function OpenDialog({
   const [failure, setFailure] = useState<BillingFailure | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // An empty field is no float; an amount the field cannot take (too many decimals) stops the send.
+  const ready = currencies.every(
+    (c) =>
+      values[c] === null ||
+      values[c] === undefined ||
+      values[c] === 0 ||
+      minorOf(c, values[c]) !== null,
+  );
+
   const send = async () => {
     setBusy(true);
     const float = currencies.map((currency) => ({
@@ -100,7 +109,7 @@ export function OpenDialog({
             <Button variant="ghost" onClick={onClose}>
               {text('drawerCancel')}
             </Button>
-            <Button variant="primary" disabled={busy} onClick={() => void send()}>
+            <Button variant="primary" disabled={busy || !ready} onClick={() => void send()}>
               {text('openGo')}
             </Button>
           </DialogActions>

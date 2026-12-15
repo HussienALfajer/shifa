@@ -21,6 +21,7 @@ import type {
 import { createRandom, generatePersonName, generatePhone } from '@shifa/testing';
 import { look } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
+import { catchPrints, expectPrints, paperShot } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -174,11 +175,15 @@ test('(2) a sale in lira prints its receipt at once', async () => {
     .getByRole('spinbutton')
     .first()
     .fill('500');
+  await catchPrints(cashier);
   await pay.getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   const saved = cashier.getByTestId('pay-saved');
   await expect(saved).toContainText('تم القبض');
   await expect(saved.getByRole('button', { name: 'طباعة نسخة' })).toBeVisible();
+  // The print runs after the answer (its data, styles and fonts): wait for it, then check.
+  await expectPrints(cashier, 1);
   await expect(saved.locator('[data-kind="print-failed"]')).toHaveCount(0);
+  await paperShot(cashier, 'a06-print-receipt-80', 'receipt', 80);
   await saved.getByRole('button', { name: 'تم' }).click();
 });
 
@@ -230,5 +235,9 @@ test('(5) the owner approves the difference on «الصناديق»', async () =
   await approve.getByRole('button', { name: 'موافقة وإغلاق' }).click();
   await expect(owner.getByText(`وافقت على إغلاق صندوق ${cashierName}.`)).toBeVisible();
   await expect(row).toContainText('مغلق');
-  await expect(row.getByRole('button', { name: 'تقرير Z' })).toBeVisible();
+  await catchPrints(owner);
+  await row.getByRole('button', { name: 'تقرير Z' }).click();
+  await expectPrints(owner, 1);
+  await expect(owner.locator('[data-kind="print-failed"]')).toHaveCount(0);
+  await paperShot(owner, 'a06-print-z-80', 'receipt', 80);
 });
