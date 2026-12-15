@@ -5,6 +5,7 @@
 import { Badge, Button, Callout } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { SessionView } from '../../session.ts';
+import { accountAccess } from '../account-data.ts';
 import { useBillingContext } from '../data.ts';
 import {
   type Invoice,
@@ -16,9 +17,12 @@ import {
   useInvoiceSignal,
 } from '../invoice-data.ts';
 import { PayDialog } from '../pay/dialog.tsx';
+import { PlanDialog } from '../plan/plan-dialog.tsx';
+import { RefundDialog } from '../refund/refund-dialog.tsx';
 import { INVOICE_STATE, useBillingText } from '../text.ts';
+import { VoidDialog } from '../void/void-dialog.tsx';
 import { blocksIssue, CurrencyAndDiscount } from './discount.tsx';
-import { InvoiceFooter, type PayMode } from './footer.tsx';
+import { InvoiceFooter, type MoreAction, type PayMode } from './footer.tsx';
 import { InvoiceLines } from './lines.tsx';
 import { Frame, type InvoiceTarget, Loading, Opening } from './opening.tsx';
 import { InvoiceNotices, InvoicePayments, InvoiceTotals, VoidBox } from './totals.tsx';
@@ -124,6 +128,8 @@ function InvoiceBody({
   const canPay = ctx?.session?.state === 'open';
   const payable = inv.state === 'issued' || inv.state === 'partly_paid';
   const [paying, setPaying] = useState<PayMode | null>(null);
+  const [acting, setActing] = useState<MoreAction | null>(null);
+  const more = moreActions(inv, accountAccess(session));
   // «دفع» from «بانتظار الدفع اليوم» opens the dialog once the context says the drawer is open;
   // without one the drawer shows «افتح صندوقك أولًا» instead (review N1).
   const asked = useRef(false);
@@ -197,7 +203,50 @@ function InvoiceBody({
           });
         }}
         onPay={setPaying}
+        more={more}
+        onMore={setActing}
       />
+      {acting === 'plan' && (
+        <PlanDialog
+          tenantId={tenantId}
+          inv={inv}
+          timeZone={timeZone}
+          canPay={canPay}
+          onPay={() => {
+            setActing(null);
+            setPaying('pay');
+          }}
+          onClose={() => {
+            setActing(null);
+          }}
+        />
+      )}
+      {acting === 'refund' && (
+        <RefundDialog
+          tenantId={tenantId}
+          inv={inv}
+          allowed={accountAccess(session).refund}
+          onClose={() => {
+            setActing(null);
+          }}
+        />
+      )}
+      {acting === 'void' && (
+        <VoidDialog
+          tenantId={tenantId}
+          inv={inv}
+          allowed={accountAccess(session).void}
+          refundAllowed={accountAccess(session).refund}
+          canCharge={access.charge}
+          onVoided={(replacement) => {
+            setActing(null);
+            if (replacement !== null) onOpen(replacement);
+          }}
+          onClose={() => {
+            setActing(null);
+          }}
+        />
+      )}
       {paying !== null && ctx !== undefined && (
         <PayDialog
           tenantId={tenantId}
@@ -212,6 +261,21 @@ function InvoiceBody({
       )}
     </Frame>
   );
+}
+
+/**
+ * «المزيد» on an issued invoice (A-06-11b): a plan while something is owed, a refund once something
+ * was paid, a void while it stands. Refund and void are offered to whoever charges; the dialog says
+ * who may when the member may not (`refundNoPerm`, `voidNoPerm`).
+ */
+function moreActions(inv: Invoice, access: ReturnType<typeof accountAccess>): MoreAction[] {
+  if (inv.state === 'draft' || inv.state === 'voided') return [];
+  const out: MoreAction[] = [];
+  const owed = inv.state === 'issued' || inv.state === 'partly_paid';
+  if (owed && access.charge) out.push('plan');
+  if (inv.totals.paid.minor !== '0' && (access.charge || access.refund)) out.push('refund');
+  if (access.charge || access.void) out.push('void');
+  return out;
 }
 
 const PROBLEM_WORDS = {

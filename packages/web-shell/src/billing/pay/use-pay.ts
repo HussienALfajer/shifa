@@ -64,7 +64,10 @@ export function changeOrder(choice: ChangeChoice, enabled: readonly Currency[], 
 }
 
 export interface PayTarget {
-  inv: Invoice;
+  /** Null for a deposit with no invoice: the patient's credit (gap 27, A-06-11b). */
+  inv: Invoice | null;
+  /** With no invoice: whose credit the deposit becomes. */
+  patientId?: string;
   /** This branch's earlier open invoices, oldest first, paid together (gap 28; OD-218). */
   together: readonly { id: string; balance: { currency: string; minor: string } }[];
   mode: 'pay' | 'deposit';
@@ -75,6 +78,7 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   const queryClient = useQueryClient();
   const writes = invoiceWrites(shell.api);
   const { inv, together, mode } = target;
+  const invIds = inv === null ? [] : [inv.id];
   const enabled = ctx.enabled.filter(isCurrency);
   const base = ctx.base;
   const [amounts, setAmounts] = useState<Partial<Record<Currency, bigint>>>({});
@@ -84,13 +88,18 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   });
   // Change in the invoice's own currency first, as the spec's worked example gives it.
   const [change, setChange] = useState<ChangeChoice>(
-    isCurrency(inv.currency) && enabled.includes(inv.currency) ? inv.currency : base,
+    inv !== null && isCurrency(inv.currency) && enabled.includes(inv.currency)
+      ? inv.currency
+      : base,
   );
   const [residue, setResidue] = useState<'rounding' | 'credit'>('rounding');
   const [useCredit, setUseCredit] = useState(false);
   const [overrides, setOverrides] = useState<Partial<Record<Currency, Override>>>({});
   const [preview, setPreview] = useState<PaymentPreview | null>(null);
-  const keptKey = pendingKey(tenantId, mode, [...together.map((o) => o.id), inv.id]);
+  const keptKey = pendingKey(tenantId, mode, [
+    ...together.map((o) => o.id),
+    ...(inv === null ? [`patient:${target.patientId ?? ''}`] : invIds),
+  ]);
   // A dialog reopened over a payment whose answer was lost says so at once.
   const [problem, setProblem] = useState<PayProblem | null>(() =>
     pendingPayment(keptKey) === undefined ? null : { kind: 'offline' },
@@ -110,10 +119,10 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   }, [now, overrides]);
 
   // The receipt is worked out in the oldest invoice's currency (OD-201).
-  const ids = [...together.map((o) => o.id), inv.id];
+  const ids = [...together.map((o) => o.id), ...invIds];
   const first = together[0]?.balance.currency;
-  const currency = first !== undefined && isCurrency(first) ? first : inv.currency;
-  const own = mode === 'deposit' ? 0n : wireMinor(inv.totals.balance.minor);
+  const currency = first !== undefined && isCurrency(first) ? first : (inv?.currency ?? base);
+  const own = mode === 'deposit' || inv === null ? 0n : wireMinor(inv.totals.balance.minor);
   const earlier = together.reduce((sum, o) => {
     const c = o.balance.currency;
     if (!isCurrency(c)) return sum;
@@ -125,12 +134,14 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   }, 0n);
   let due = earlier;
   try {
-    due += toMinor(convert(table, inv.currency, currency, dec(own), SIDES));
+    if (own > 0n && inv !== null) {
+      due += toMinor(convert(table, inv.currency, currency, dec(own), SIDES));
+    }
   } catch {
     due += own;
   }
 
-  const creditBase = wireMinor(inv.patientCredit?.minor ?? '0');
+  const creditBase = wireMinor(inv?.patientCredit?.minor ?? '0');
   const creditAll = creditIn(table, currency, creditBase) ?? 0n;
   // The credit is sent in base minor units. Part of it is taken down to a whole base minor unit,
   // so the server's conversion back never comes above what is due (`credit_over_due`; review B1);
@@ -194,6 +205,7 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
     changeCurrencies,
     residue: mode === 'deposit' ? ('credit' as const) : residue,
     ...(creditSent > 0n ? { useCredit: creditSent.toString() } : {}),
+    ...(inv === null && target.patientId !== undefined ? { patientId: target.patientId } : {}),
   };
   const bodyKey = JSON.stringify(body);
 
@@ -243,7 +255,8 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
     // been recorded, so the invoice is read again for when the dialog is reopened.
     if (outcome.failure.kind === 'offline') {
       keepPayment(keptKey, request);
-      void queryClient.invalidateQueries({ queryKey: invoiceKey(tenantId, inv.id) });
+      for (const id of ids)
+        void queryClient.invalidateQueries({ queryKey: invoiceKey(tenantId, id) });
     } else dropPayment(keptKey);
     const next = payProblemOf(outcome.failure);
     if (next.kind === 'ratesChanged') {

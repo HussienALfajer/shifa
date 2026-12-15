@@ -35,19 +35,26 @@ export function PayDialog({
   inv,
   ctx,
   mode,
+  patientId,
   onClose,
 }: {
   tenantId: string;
   session: SessionView;
-  inv: Invoice;
+  /** Null: a deposit with no invoice, kept as the patient's credit (gap 27). */
+  inv: Invoice | null;
   ctx: BillingContext;
   mode: 'pay' | 'deposit';
+  patientId?: string;
   onClose: () => void;
 }) {
   const text = useBillingText();
-  const now = useRatesNow(tenantId, inv.branchId).data;
+  const now = useRatesNow(tenantId, inv?.branchId ?? ctx.branchId).data;
   const title =
-    mode === 'deposit' ? text('payDepositTitle') : text('payTitle', { number: inv.number ?? '' });
+    inv === null
+      ? text('payCreditTitle')
+      : mode === 'deposit'
+        ? text('payDepositTitle')
+        : text('payTitle', { number: inv.number ?? '' });
   return (
     <Dialog
       open
@@ -72,6 +79,7 @@ export function PayDialog({
             ctx={ctx}
             now={now}
             mode={mode}
+            {...(patientId === undefined ? {} : { patientId })}
             onClose={onClose}
           />
         )}
@@ -87,24 +95,31 @@ function PayBody({
   ctx,
   now,
   mode,
+  patientId,
   onClose,
 }: {
   tenantId: string;
   session: SessionView;
-  inv: Invoice;
+  inv: Invoice | null;
   ctx: BillingContext;
   now: RatesNow;
   mode: 'pay' | 'deposit';
+  patientId?: string;
   onClose: () => void;
 }) {
   const text = useBillingText();
   const together =
-    mode === 'pay'
+    mode === 'pay' && inv !== null
       ? inv.openBalanceElsewhere
           .filter((o) => o.branchId === inv.branchId && o.id !== inv.id)
           .map((o) => ({ id: o.id, balance: o.balance }))
       : [];
-  const pay = usePay(tenantId, ctx, now, { inv, together, mode });
+  const pay = usePay(tenantId, ctx, now, {
+    inv,
+    together,
+    mode,
+    ...(patientId === undefined ? {} : { patientId }),
+  });
   if (pay.saved !== null) return <PaySaved result={pay.saved} onClose={onClose} />;
   const symbol = (c: Currency) => text(CURRENCY_SYMBOL[c]);
   const access = invoiceAccess(session);
@@ -112,7 +127,7 @@ function PayBody({
     <div className="flex flex-col gap-4" data-testid="pay-dialog">
       <p className="m-0 text-data text-text-muted">
         {mode === 'deposit'
-          ? text('payDepositText')
+          ? text(inv === null ? 'payCreditText' : 'payDepositText')
           : text(together.length > 0 ? 'payDueTogether' : 'payDue', {
               amount: `${formatMoney({ currency: pay.currency, minor: pay.due.toString() })} ${symbol(pay.currency)}`,
               count: together.length + 1,
