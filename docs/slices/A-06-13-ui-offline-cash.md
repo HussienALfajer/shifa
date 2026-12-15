@@ -1,6 +1,6 @@
 # A-06-13 UI code 4: offline cash and after sync
 
-Status: In progress (refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
+Status: In review (refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28 on screen · Requirements: SCH-31
 
 ## Goal
@@ -78,7 +78,7 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - Tests for the fixes: `a06o-review.test.tsx` (written after the review; red on the code before the fixes for B1 and B2).
 
 ## Stopped at
-2026-12-15: checkpoints 1–3 committed and the review fixed. Next: `verify`, `verify:e2e`, PR.
+2026-12-15: built, reviewed, `verify` and `verify:e2e` green; PR opened.
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
@@ -87,10 +87,12 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - `packages/web-shell/test/a06o-screens.test.tsx` (2026-12-15, OD-148): the «المزيد» case opened an unpaid invoice, which has nothing to refund; it now seeds a partly paid one. The bench's `/queue/today` answer (support file) became a whole `QueueToday` so the board renders. No assertion changed.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify` (2026-12-15, final tree): format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test PASS · "all green" (web-shell 160 files, 1,466 tests; API 2,103 tests with the DB suites).
+- `pnpm verify:e2e` (same tree): e2e PASS, 90 journeys passed (6.4 min), `clinic-web-a06-offline.spec.ts` included · "all green".
+- An earlier run failed two API commission tests after 18:00 UTC (the queue tests' moving zone was already tomorrow; the commission reads the clinic zone): the test now reads the join day in `DEFAULT_TIME_ZONE`. `e2e/CLAUDE.md` was trimmed to its 4 KiB budget.
+- Isolation suite: no API, database or route change in this slice (the arithmetic moved to `@shifa/money` unchanged; the API re-exports it).
+- Screenshots (`E2E_SHOTS`, outside the repo; light and dark): `a06-home-offline`, `a06-pay-offline`, `a06-after-sync-results`, compared with `A06Rates`, `A06Pay` and `A06Sync` (Built differently, checkpoint 3).
+- Reviewer and security reviewer: see Review above; every blocking finding fixed, the rest in `docs/backlog.md` (From A-06-13).
 
 ## Notes for the next session
 - A-06-08's plan (2026-12-14) adds conflict `session_closed` (OD-208: a late receipt on a session closed from another device, shown with the conflicts' row shape and «فتح صندوقي») and notice `service_inactive`; neither was drawn at A-06-01.
