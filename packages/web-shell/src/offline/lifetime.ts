@@ -91,13 +91,20 @@ export async function unreviewedOf(
   branchId: string | null,
 ): Promise<Unreviewed> {
   const { reviewRows } = await import('./after-sync.ts');
+  const { billingRows } = await import('./after-sync-billing.ts');
   const found: Unreviewed = { rows: 0, blocking: 0 };
   for (const key of await storesOf(userId, tenantId, branchId)) {
     const db = await openStore(key);
-    const rows = reviewRows(await resultsOf(db));
+    const results = await resultsOf(db);
     db.close();
-    found.rows += rows.length;
-    found.blocking += rows.filter((r) => r.kind === 'conflict' || r.kind === 'rejected').length;
+    const rows = reviewRows(results);
+    // The billing rows count too (A-06-13, security review 4): a double payment or a refund the
+    // server refused must not vanish at sign-out unseen.
+    const billing = billingRows(results);
+    found.rows += rows.length + billing.length;
+    found.blocking +=
+      rows.filter((r) => r.kind === 'conflict' || r.kind === 'rejected').length +
+      billing.filter((r) => r.kind === 'billing_conflict' || r.kind === 'twice').length;
   }
   return found;
 }
@@ -143,9 +150,13 @@ export async function dropOtherStores(current: StoreKey): Promise<void> {
   for (const { name } of await indexedDB.databases()) {
     if (!name?.startsWith(STORE_PREFIX) || name === mine) continue;
     const db = (await openDB(name)) as unknown as OfflineDb;
-    const empty = !db.objectStoreNames.contains('outbox') || (await db.count('outbox')) === 0;
-    if (!empty && db.objectStoreNames.contains('results')) await trimToOutbox(db);
-    db.close();
+    let empty: boolean;
+    try {
+      empty = !db.objectStoreNames.contains('outbox') || (await db.count('outbox')) === 0;
+      if (!empty) await trimToOutbox(db);
+    } finally {
+      db.close();
+    }
     if (empty) await deleteDB(name);
   }
 }

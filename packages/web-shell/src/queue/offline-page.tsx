@@ -22,6 +22,9 @@ import { AppFrame } from '../account/app-frame.tsx';
 import { useSignedIn } from '../account/data.ts';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { wallClock } from '../appointments/time.ts';
+import { BillingNeeds, BillingWorks, pendingBilling } from '../billing/offline/pending.tsx';
+import { useBillingText } from '../billing/text.ts';
+import { BILLING_COMMANDS } from '../offline/after-sync-billing.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
 import { PrintDayButton } from '../offline/day-print.tsx';
 import { useOffline } from '../offline/use-offline.tsx';
@@ -65,9 +68,10 @@ export function QueueOfflinePage() {
 
 function OfflineBody() {
   const text = useQueueText();
+  const billingText = useBillingText();
   const navigate = useNavigate();
   const offline = useOffline();
-  const rows = useReviewRows();
+  const review = useReviewRows();
   const back = (
     <Button
       variant="secondary"
@@ -108,6 +112,7 @@ function OfflineBody() {
             {WORKS.map((k) => (
               <li key={k}>{text(k)}</li>
             ))}
+            {offline.billing !== null && <BillingWorks />}
           </ul>
         </section>
         <section aria-labelledby="needs" className="flex flex-col gap-2">
@@ -118,6 +123,7 @@ function OfflineBody() {
             {NEEDS.map((k) => (
               <li key={k}>{text(k)}</li>
             ))}
+            {offline.billing !== null && <BillingNeeds />}
           </ul>
         </section>
       </div>
@@ -131,17 +137,20 @@ function OfflineBody() {
           <ol data-testid="pending-list" className="m-0 flex flex-col gap-1 ps-5 text-data">
             {offline.outbox.map((e) => (
               <li key={e.seq}>
-                {[
-                  wallClock(e.command.deviceTime, zone),
-                  text(COMMAND_WORD[e.command.type]),
-                  ...(e.view.number ? [text('pendingNumber', { number: e.view.number })] : []),
-                ].join(' · ')}
+                {(BILLING_COMMANDS.has(e.command.type)
+                  ? [wallClock(e.command.deviceTime, zone), pendingBilling(billingText, e)]
+                  : [
+                      wallClock(e.command.deviceTime, zone),
+                      text(COMMAND_WORD[e.command.type]),
+                      ...(e.view.number ? [text('pendingNumber', { number: e.view.number })] : []),
+                    ]
+                ).join(' · ')}
               </li>
             ))}
           </ol>
         )}
       </section>
-      {rows && <AfterSync rows={rows} />}
+      {review && <AfterSync rows={review.rows} billing={review.billing} />}
       <section aria-labelledby="storage" className="flex flex-col gap-2">
         <h2 id="storage" className="m-0 text-heading-sm">
           {text('storageTitle')}

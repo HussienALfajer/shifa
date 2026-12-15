@@ -115,7 +115,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // plan, refunds and voids, and reads the patient's balance (A-06-11b,
     // clinic-web-a06-account.spec.ts). The sixteenth's cashier opens a drawer, sells, records an
     // expense and closes blind; its owner approves the difference (A-06-12,
-    // clinic-web-a06-drawer.spec.ts).
+    // clinic-web-a06-drawer.spec.ts). The seventeenth's owner sells offline at reception while its
+    // receptionist takes a payment online on the same invoice, then reviews «بعد المزامنة» (A-06-13,
+    // clinic-web-a06-offline.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -126,6 +128,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات ما بعد المزامنة': 'multi_doctor',
       'عيادة رحلات الحسابات': 'multi_branch',
       'عيادة رحلات الصندوق': 'multi_doctor',
+      'عيادة رحلات البيع دون اتصال': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -144,6 +147,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الدفع',
       'عيادة رحلات حساب المريض',
       'عيادة رحلات الصندوق',
+      'عيادة رحلات البيع دون اتصال',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

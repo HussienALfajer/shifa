@@ -21,7 +21,9 @@ import {
   useState,
 } from 'react';
 import { useShell } from '../providers.tsx';
+import { readBilling } from './billing-store.ts';
 import { dropOtherStores } from './lifetime.ts';
+import { type LocalBilling, localBilling } from './local-billing.ts';
 import { type LocalDay, localDay } from './local-day.ts';
 import { type Queueing, retryDelay, upload } from './outbox.ts';
 import { pull } from './pull.ts';
@@ -64,6 +66,8 @@ export interface OfflineValue {
   db: OfflineDb | null;
   /** The day the store holds with the outbox on top; null before the first snapshot. */
   local: LocalDay | null;
+  /** Today's billing the store holds with the outbox on top; null without it (A-06-13). */
+  billing: LocalBilling | null;
   online: boolean;
   offlineSince: number | null;
   outbox: readonly OutboxEntry[];
@@ -97,6 +101,7 @@ const DISABLED: OfflineValue = {
   enabled: false,
   db: null,
   local: null,
+  billing: null,
   online: true,
   offlineSince: null,
   outbox: [],
@@ -160,6 +165,7 @@ function Enabled({
   const name = storeName(storeKey);
   const [db, setDb] = useState<OfflineDb | null>(null);
   const [local, setLocal] = useState<LocalDay | null>(null);
+  const [billing, setBilling] = useState<LocalBilling | null>(null);
   const [outbox, setOutbox] = useState<readonly OutboxEntry[]>([]);
   const [storedAt, setStoredAt] = useState<number | null>(null);
   const [offlineSince, setOfflineSince] = useState<number | null>(null);
@@ -208,15 +214,17 @@ function Enabled({
 
   const refresh = useCallback(async () => {
     if (!db) return;
-    const [stored, queued, meta] = await Promise.all([
+    const [stored, queued, meta, held] = await Promise.all([
       readStored(db),
       pendingCommands(db),
       readMeta(db),
+      readBilling(db),
     ]);
     live.current.pending = queued.length;
     setOutbox(queued);
     setStoredAt(meta?.pulledAt ?? null);
     setLocal(stored ? localDay(stored, queued) : null);
+    setBilling(held ? localBilling(held, queued) : null);
   }, [db]);
 
   const goOffline = useCallback(() => {
@@ -349,6 +357,7 @@ function Enabled({
       enabled: true,
       db,
       local,
+      billing,
       online: offlineSince === null,
       offlineSince,
       outbox,
@@ -387,6 +396,7 @@ function Enabled({
   }, [
     db,
     local,
+    billing,
     offlineSince,
     outbox,
     status,

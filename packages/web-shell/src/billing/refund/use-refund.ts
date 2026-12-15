@@ -21,6 +21,7 @@ import {
 } from '../account-data.ts';
 import { type AccountProblem, accountProblemOf } from '../account-problem.tsx';
 import { type Invoice, invoiceKey, newCommand } from '../invoice-data.ts';
+import { useDeviceRefund } from '../offline/use-device-refund.ts';
 import { wireMinor } from '../pay/amounts.ts';
 import { dropRefund, keepRefund, pendingKey, pendingRefund } from '../pay/pending.ts';
 
@@ -32,15 +33,31 @@ const PREVIEW_WAIT_MS = 300;
 export function useRefund(
   tenantId: string,
   inv: Invoice,
-  opts: { allowed: boolean; to: RefundTo },
+  opts: {
+    allowed: boolean;
+    to: RefundTo;
+    /**
+     * «استرداد الزيادة» after sync (A-06-13, gap 37): the patient's credit given back in cash
+     * (the `patientId` target), the invoice only names the patient.
+     */
+    fromCredit?: boolean | undefined;
+  },
 ) {
+  const fromCredit = opts.fromCredit === true;
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const writes = accountWrites(shell.api);
-  const keptKey = pendingKey(tenantId, 'refund', [inv.id]);
+  // Offline on the reception device (A-06-13): no preview; the refund is queued with the device's
+  // receipt, the lines start at what was paid in the invoice's currency.
+  const device = useDeviceRefund();
+  const keptKey = pendingKey(
+    tenantId,
+    'refund',
+    fromCredit ? ['credit', inv.patient.id] : [inv.id],
+  );
   const [kept, setKept] = useState<RefundRequest | null>(() => pendingRefund(keptKey) ?? null);
   const [reason, setReason] = useState<RefundReasonCode>(kept?.reasonCode ?? 'not_provided');
-  const [to, setTo] = useState<RefundTo>(kept?.to ?? opts.to);
+  const [to, setTo] = useState<RefundTo>(fromCredit ? 'cash' : (kept?.to ?? opts.to));
   const [lines, setLines] = useState<Lines>({});
   const [touched, setTouched] = useState(false);
   const [preview, setPreview] = useState<RefundPreview | null>(null);
@@ -59,7 +76,7 @@ export function useRefund(
       : [],
   );
   const body = {
-    invoiceId: inv.id,
+    ...(fromCredit ? { patientId: inv.patient.id } : { invoiceId: inv.id }),
     to,
     ...(to === 'cash' && touched ? { lines: sent } : {}),
   };
@@ -67,6 +84,12 @@ export function useRefund(
 
   useEffect(() => {
     if (!opts.allowed || saved !== null) return;
+    if (device.active && !fromCredit) {
+      setPreview(null);
+      setPreviewProblem(null);
+      if (!touched && to === 'cash') setLines({ [inv.currency]: wireMinor(inv.totals.paid.minor) });
+      return;
+    }
     if (to === 'cash' && touched && sent.length === 0) {
       setPreview(null);
       return;
@@ -99,9 +122,36 @@ export function useRefund(
       clearTimeout(timer);
     };
     // The body's text is the dependency: a new object each render is not a change.
-  }, [bodyKey, saved, opts.allowed]);
+  }, [bodyKey, saved, opts.allowed, device.active]);
+
+  const refundOnDevice = async () => {
+    const c = newCommand();
+    setBusy(true);
+    const outcome = await device.save({
+      commandId: c.commandId,
+      deviceTime: c.deviceTime,
+      inv,
+      reason,
+      to,
+      lines: sent,
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      setProblem({ kind: outcome.code, amount: outcome.amount ?? null });
+      return null;
+    }
+    setProblem(null);
+    settleInvoices(
+      queryClient,
+      tenantId,
+      [outcome.result.invoice].flatMap((i) => i ?? []),
+    );
+    setSaved(outcome.result);
+    return outcome.result;
+  };
 
   const refund = async () => {
+    if (device.active && !fromCredit && kept === null) return refundOnDevice();
     const request: RefundRequest = kept ?? { ...newCommand(), ...body, reasonCode: reason };
     setBusy(true);
     const outcome = await writes.refund(request);
@@ -163,7 +213,9 @@ export function useRefund(
     canRefund:
       opts.allowed &&
       !busy &&
-      (kept !== null || (preview !== null && (to === 'credit' || sent.length > 0))),
+      (kept !== null ||
+        ((preview !== null || (device.active && !fromCredit)) &&
+          (to === 'credit' || sent.length > 0))),
     refund,
   };
 }

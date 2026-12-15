@@ -32,6 +32,8 @@ export interface LocalDay {
   /** The branch's doctors of today, and each appointment's doctor (a cancelled one too). */
   doctors: StoredDay['doctors'];
   doctorOfAppointment: ReadonlyMap<string, string>;
+  /** Today's appointments with the outbox applied («فاتورة جديدة» lists their patients, A-06-13). */
+  appointments: readonly StoredDay['appointments'][number][];
 }
 
 function stateAt(card: StoredCard, now: number): StoredCard['state'] {
@@ -104,5 +106,6 @@ export function localDay(
     settings: stored.settings,
     doctors: stored.doctors,
     doctorOfAppointment: new Map([...state.appointments.values()].map((a) => [a.id, a.memberId])),
+    appointments: [...state.appointments.values()],
   };
 }

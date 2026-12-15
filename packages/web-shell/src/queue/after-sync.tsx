@@ -10,6 +10,7 @@ import { Button, EmptyState, RecordList, type RecordListItem } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { wallClock } from '../appointments/time.ts';
+import { BillingAfterSync } from '../billing/offline/after-sync.tsx';
 import {
   changedTickets,
   fileRemapText,
@@ -18,8 +19,9 @@ import {
   type ReviewRow,
   reviewRows,
 } from '../offline/after-sync.ts';
+import { type BillingRow, billingRows } from '../offline/after-sync-billing.ts';
 import type { LocalDay } from '../offline/local-day.ts';
-import { markReviewed, resultsOf } from '../offline/store.ts';
+import { markReviewed, resultsOf, type StoredResult } from '../offline/store.ts';
 import { useOffline } from '../offline/use-offline.tsx';
 import { useShell } from '../providers.tsx';
 import { type QueueTicket, queueWrites } from './data.ts';
@@ -27,18 +29,18 @@ import { type Printing, PrintSheet } from './print-sheet.tsx';
 import { COMMAND_WORD, CONFLICT_WORD, REJECTED_WORD } from './sync-words.ts';
 import { type QueueText, useQueueText } from './text.ts';
 
-/** The rows of «بعد المزامنة» kept on this device, read again when results land or are marked. */
-export function useReviewRows(): ReviewRow[] | null {
+/** The results kept on this device, read again when results land or are marked. */
+function useResults(): StoredResult[] | null {
   const offline = useOffline();
-  const [rows, setRows] = useState<ReviewRow[] | null>(null);
+  const [results, setResults] = useState<StoredResult[] | null>(null);
   const [mark, setMark] = useState(0);
   const { db, resultsVersion } = offline;
   useEffect(() => {
     if (!db) return;
     let live = true;
     void resultsOf(db)
-      .then((results) => {
-        if (live) setRows(reviewRows(results));
+      .then((all) => {
+        if (live) setResults(all);
       })
       .catch(() => undefined);
     return () => {
@@ -54,7 +56,17 @@ export function useReviewRows(): ReviewRow[] | null {
       window.removeEventListener(REVIEWED, again);
     };
   }, []);
-  return rows;
+  return results;
+}
+
+/** The rows of «بعد المزامنة» on this device: A-05's and the billing's (A-06-13). */
+export function useReviewRows(): { rows: ReviewRow[]; billing: BillingRow[] } | null {
+  const results = useResults();
+  const held = useOffline().billing?.rates.rates;
+  const current = held ? new Set(held.flatMap((t) => (t.current ? [t.current.id] : []))) : null;
+  return results === null
+    ? null
+    : { rows: reviewRows(results), billing: billingRows(results, current) };
 }
 
 function nameOf(row: ReviewRow, local: LocalDay | null, text: QueueText): string {
@@ -80,7 +92,7 @@ function doctorOf(row: ReviewRow, local: LocalDay | null) {
   );
 }
 
-export function AfterSync({ rows }: { rows: ReviewRow[] }) {
+export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: BillingRow[] }) {
   const text = useQueueText();
   const navigate = useNavigate();
   const { shell } = useShell();
@@ -93,11 +105,15 @@ export function AfterSync({ rows }: { rows: ReviewRow[] }) {
   const groups = groupsOf(rows);
   const changed = changedTickets(rows).filter((r) => !gone.has(r.key));
 
-  const review = async (list: readonly ReviewRow[]) => {
+  const review = async (list: readonly (ReviewRow | BillingRow)[]) => {
     if (!offline.db) return;
     await markReviewed(
       offline.db,
-      list.map((r) => ({ commandId: r.stored.commandId, kind: r.kind })),
+      list.flatMap((r) => [
+        { commandId: r.stored.commandId, kind: r.kind },
+        // One billing row can stand for several results (A-06-13).
+        ...('others' in r ? r.others.map((commandId) => ({ commandId, kind: r.kind })) : []),
+      ]),
     );
     window.dispatchEvent(new Event(REVIEWED));
   };
@@ -295,14 +311,18 @@ export function AfterSync({ rows }: { rows: ReviewRow[] }) {
             {text('afterReprintAll', { count: changed.length })}
           </Button>
         )}
-        {rows.length > 0 && (
-          <Button variant="secondary" startIcon="check" onClick={() => void review(rows)}>
+        {rows.length + billing.length > 0 && (
+          <Button
+            variant="secondary"
+            startIcon="check"
+            onClick={() => void review([...rows, ...billing])}
+          >
             {text('afterReviewedAll')}
           </Button>
         )}
       </div>
       {failed && <p className="m-0 text-data text-text-danger">{text('afterReprintFailed')}</p>}
-      {rows.length === 0 ? (
+      {rows.length === 0 && billing.length === 0 ? (
         <EmptyState
           art="jasmine"
           title={text('afterCleanTitle')}
@@ -337,7 +357,10 @@ export function AfterSync({ rows }: { rows: ReviewRow[] }) {
             text('groupNotices', { count: groups.notices.length }),
             groups.notices.map(noticeItem),
           )}
-          <p className="m-0 text-caption text-text-muted">{text('afterLine')}</p>
+          <BillingAfterSync rows={billing} onReview={review} />
+          {rows.length > 0 && (
+            <p className="m-0 text-caption text-text-muted">{text('afterLine')}</p>
+          )}
         </>
       )}
       {printing && <PrintSheet printing={printing} />}

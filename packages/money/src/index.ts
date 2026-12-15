@@ -19,6 +19,24 @@ export {
 } from './currency.ts';
 export { Decimal, dec } from './decimal.ts';
 export {
+  baseTotalOf,
+  converted as convertedAtReceive,
+  type Discount,
+  discountFits,
+  discountOf,
+  discountShare,
+  equivalentsOf,
+  type LineAmounts,
+  type LineInput,
+  lineAmounts,
+  NoRateError,
+  type Rates,
+  type ReceiveRate,
+  type Totals,
+  tableOf,
+  totalsOf,
+} from './invoice.ts';
+export {
   type ChangeLine,
   computePayment,
   equivalents,

@@ -10,8 +10,10 @@ import { type Currency, isCurrency } from '@shifa/money';
 import { Badge, Button, Callout, Card, EmptyState, Skeleton, SkeletonGroup } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Desk } from '../../queue/desk.tsx';
 import { longDate, todayIn } from '../../scheduling/format.ts';
 import { useBillingContext, useMySession } from '../data.ts';
+import { useDeviceBilling } from '../device.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import { amountText } from '../invoice/view.ts';
@@ -34,7 +36,12 @@ export function BillingDrawerPage() {
       title={text('drawerTitle')}
       subtitle={(place) => <DrawerSubtitle place={place} />}
     >
-      {(place) => <DrawerBody key={place.branchId} place={place} />}
+      {(place) => (
+        // The reception desk (A-06-13): offline the page keeps the last read and says what waits.
+        <Desk session={place.session} branchId={place.branchId} askAtOnce={false}>
+          {() => <DrawerBody key={place.branchId} place={place} />}
+        </Desk>
+      )}
     </BillingFrame>
   );
 }
@@ -69,6 +76,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
   const cash = place.access.cash;
   const context = useBillingContext(place.tenantId, place.branchId, cash);
   const mine = useMySession(place.tenantId, place.branchId, cash);
+  const offline = useDeviceBilling().active;
   const [dialog, setDialog] = useState<Dialog>(null);
   const prints = useBillingPrint();
   const [printFailed, setPrintFailed] = useState(false);
@@ -89,7 +97,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
       </Card>
     );
   }
-  if (mine.isError || context.isError) {
+  if ((mine.isError || context.isError) && !(offline && mine.data && context.data)) {
     return (
       <Card>
         <EmptyState
@@ -171,6 +179,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
           )}
           <Button
             variant="primary"
+            disabled={offline}
             onClick={() => {
               setDialog('open');
             }}
@@ -191,6 +200,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
             <>
               <Button
                 variant="ghost"
+                disabled={offline}
                 onClick={() => {
                   setDialog('expense');
                 }}
@@ -199,6 +209,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
               </Button>
               <Button
                 variant="ghost"
+                disabled={offline}
                 onClick={() => {
                   setDialog('safe');
                 }}
@@ -207,6 +218,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
               </Button>
               <Button
                 variant="ghost"
+                disabled={offline}
                 onClick={() => {
                   setDialog('adjust');
                 }}
@@ -217,6 +229,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
           )}
           <Button
             variant="primary"
+            disabled={offline}
             onClick={() => {
               setDialog('count');
             }}
@@ -231,6 +244,11 @@ function DrawerBody({ place }: { place: BillingPlace }) {
   return (
     <>
       {header}
+      {offline && (
+        <Callout tone="warning" data-kind="drawer-offline" title={text('drawerOfflineTitle')}>
+          {text('drawerOfflineText')}
+        </Callout>
+      )}
       {printFailed && (
         <Callout tone="danger" data-kind="print-failed">
           {text('printFailed')}

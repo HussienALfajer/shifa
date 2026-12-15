@@ -12,6 +12,7 @@
 // * `rejected`: the change could never apply (`command_id_taken`: it may have been saved before).
 // * `duplicate`: a chart registered offline that may duplicate others (flagged for the owner).
 // * `notice`: an automatic no-show undone.
+import { BILLING_COMMANDS } from './after-sync-billing.ts';
 import { fileLabel } from './mint.ts';
 import type { OfflineCommand, StoredResult } from './store.ts';
 
@@ -81,7 +82,9 @@ function rowsOf(s: StoredResult): ReviewRow[] {
   const ticket = r.remaps.ticketNumber ?? null;
   const file = r.remaps.fileNumber ?? null;
   if (ticket || file) rows.push({ ...base('remap'), kind: 'remap', ticket, file });
-  if (r.conflict) {
+  // A billing change's conflicts and notices are A-06-13's rows (`after-sync-billing.ts`).
+  const billing = BILLING_COMMANDS.has(s.command.type);
+  if (r.conflict && !billing) {
     const walkIn = r.conflict.code === 'cancelled_online' && ARRIVALS.has(s.command.type);
     rows.push({
       ...base('conflict'),
@@ -95,7 +98,7 @@ function rowsOf(s: StoredResult): ReviewRow[] {
   if (r.duplicateOf.length > 0) {
     rows.push({ ...base('duplicate'), kind: 'duplicate', duplicateOf: r.duplicateOf });
   }
-  if (r.notice) rows.push({ ...base('notice'), kind: 'notice', code: r.notice.code });
+  if (r.notice && !billing) rows.push({ ...base('notice'), kind: 'notice', code: r.notice.code });
   return rows;
 }
 

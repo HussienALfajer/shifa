@@ -7,6 +7,7 @@
 import { Receipt, receiptPrintCss } from '@shifa/ui';
 import { type PrintOptions, printPage } from '../../print/print-page.tsx';
 import { useShell } from '../../providers.tsx';
+import { useDeviceBilling } from '../device.ts';
 import { useBillingText } from '../text.ts';
 import { invoiceDoc, type PrintDoc, receiptDoc } from './print-docs.ts';
 import { zDoc } from './z-doc.ts';
@@ -38,6 +39,8 @@ export function useBillingPrint() {
   const { shell } = useShell();
   const text = useBillingText();
   const api = shell.api;
+  // A receipt made on the device offline prints from the device (A-06-13: «دون اتصال»).
+  const device = useDeviceBilling();
   const attempt = async (run: () => Promise<PrintDoc | null>): Promise<boolean> => {
     try {
       const doc = await run();
@@ -51,6 +54,8 @@ export function useBillingPrint() {
   return {
     receipt: (receiptId: string, width: ReceiptPrintWidth) =>
       attempt(async () => {
+        const held = device.local?.prints.get(receiptId);
+        if (held) return receiptDoc(text, { ...held, width });
         const { data } = await api.GET('/billing/receipts/{id}/print', {
           params: { path: { id: receiptId }, query: { width } },
         });

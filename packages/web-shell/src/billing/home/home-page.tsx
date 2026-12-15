@@ -3,10 +3,11 @@
 // and toasts «سعر جديد»), «صندوقي» for a member with a cash session key, and «بانتظار الدفع
 // اليوم». Times are the branch's (`BillingContext.timeZone`).
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
-import { useSignedIn } from '../../account/data.ts';
+import { Desk } from '../../queue/desk.tsx';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
 import { longDate, todayIn } from '../../scheduling/format.ts';
 import { useBillingContext, useRatesNow } from '../data.ts';
+import { useDeviceBilling } from '../device.ts';
 import { dayIn, timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import { useRatesSignal } from '../live.ts';
@@ -46,12 +47,15 @@ function HomeSubtitle({ place }: { place: BillingPlace }) {
   });
 }
 
+// The reception desk (A-06-13): on a device with the offline store «الحسابات» keeps working from
+// it when the internet drops.
 function Home({ place }: { place: BillingPlace }) {
-  const session = useSignedIn();
   const fetchToken = useShellRealtimeToken();
   return (
-    <RealtimeProvider fetchToken={fetchToken} off={(session?.branchId ?? null) === null}>
-      <HomeBody place={place} />
+    <RealtimeProvider fetchToken={fetchToken} off={place.session.branchId === null}>
+      <Desk session={place.session} branchId={place.branchId} askAtOnce={false}>
+        {() => <HomeBody place={place} />}
+      </Desk>
     </RealtimeProvider>
   );
 }
@@ -60,14 +64,18 @@ function HomeBody({ place }: { place: BillingPlace }) {
   const zone = useZone(place);
   const rates = useRatesNow(place.tenantId, place.branchId);
   useRatesSignal(place.tenantId, place.branchId);
+  const device = useDeviceBilling();
   const { access } = place;
+  const offlineSince =
+    device.active && !device.offline.online ? (device.local?.syncedAt ?? null) : null;
   return (
-    <>
+    <div data-device-billing={device.active ? 'true' : undefined} className="contents">
       <RatesCard
         read={rates}
         zone={zone}
         branchName={place.branchName}
-        manage={access.rates && !access.support}
+        manage={access.rates && !access.support && !device.active}
+        offlineSince={offlineSince}
       />
       <div className="flex flex-col gap-5">
         {(access.cash || access.support) && (
@@ -79,8 +87,16 @@ function HomeBody({ place }: { place: BillingPlace }) {
             support={access.support}
           />
         )}
-        <DueList tenantId={place.tenantId} branchId={place.branchId} />
+        <DueList
+          tenantId={place.tenantId}
+          branchId={place.branchId}
+          newInvoice={
+            access.cash && device.local !== null && device.offline.local !== null
+              ? { branchName: place.branchName, zone }
+              : null
+          }
+        />
       </div>
-    </>
+    </div>
   );
 }

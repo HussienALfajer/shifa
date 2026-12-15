@@ -22,6 +22,7 @@ export function InvoiceFooter({
   onPay,
   more = [],
   onMore,
+  offline = false,
 }: {
   inv: Invoice;
   /** `billing.charge`, not a support session. */
@@ -37,6 +38,8 @@ export function InvoiceFooter({
   /** «المزيد» on an issued invoice: what this member may open (A-06-11b). */
   more?: readonly MoreAction[];
   onMore?: (action: MoreAction) => void;
+  /** Offline on the device (A-06-13): what needs the network is shown disabled. */
+  offline?: boolean;
 }) {
   const text = useBillingText();
   const hint = charge && !canPay && inv.state !== 'paid' && inv.state !== 'voided';
@@ -89,7 +92,7 @@ export function InvoiceFooter({
         </>
       ) : charge && (inv.state === 'issued' || inv.state === 'partly_paid') ? (
         <>
-          <MoreMenu more={more} onMore={onMore} />
+          <MoreMenu more={more} onMore={onMore} offline={offline} />
           <Button variant="secondary" onClick={onClose}>
             {text('invClose')}
           </Button>
@@ -105,7 +108,7 @@ export function InvoiceFooter({
         </>
       ) : (
         <>
-          <MoreMenu more={more} onMore={onMore} />
+          <MoreMenu more={more} onMore={onMore} offline={offline} />
           <Button variant="secondary" onClick={onClose}>
             {text('invClose')}
           </Button>
@@ -125,9 +128,11 @@ const MORE_WORD = {
 function MoreMenu({
   more,
   onMore,
+  offline,
 }: {
   more: readonly MoreAction[];
   onMore: ((action: MoreAction) => void) | undefined;
+  offline: boolean;
 }) {
   const text = useBillingText();
   if (more.length === 0 || onMore === undefined) return null;
@@ -142,8 +147,8 @@ function MoreMenu({
       <MenuTrigger variant="ghost" icon="dots" aria-label={text('invMoreActions')} />
       <MenuContent title={text('invMoreActions')} closeLabel={text('invClose')}>
         {more.map((a) => (
-          <MenuItem key={a} value={a}>
-            {text(MORE_WORD[a])}
+          <MenuItem key={a} value={a} disabled={offline && a !== 'refund'}>
+            {text(offline && a === 'void' ? 'invVoidOffline' : MORE_WORD[a])}
           </MenuItem>
         ))}
       </MenuContent>

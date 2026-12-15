@@ -19,7 +19,7 @@ import {
   Select,
 } from '@shifa/ui';
 import type { RefundReasonCode, RefundResult } from '../account-data.ts';
-import { AccountProblemNote } from '../account-problem.tsx';
+import { AccountProblemNote, receiptNumber } from '../account-problem.tsx';
 import { useBillingContext } from '../data.ts';
 import { amountText } from '../invoice/view.ts';
 import type { Invoice } from '../invoice-data.ts';
@@ -41,6 +41,7 @@ export function RefundDialog({
   inv,
   allowed,
   to = 'cash',
+  fromCredit = false,
   onRefunded,
   onClose,
 }: {
@@ -49,12 +50,14 @@ export function RefundDialog({
   /** `billing.refund`, not a support session. */
   allowed: boolean;
   to?: RefundTo;
+  /** The patient's credit given back in cash (A-06-13 «استرداد الزيادة»). */
+  fromCredit?: boolean;
   /** Called once the refund is recorded; without it the dialog shows the receipt. */
   onRefunded?: (result: RefundResult) => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
-  const r = useRefund(tenantId, inv, { allowed, to });
+  const r = useRefund(tenantId, inv, { allowed, to, fromCredit });
   const width = useBillingContext(tenantId, inv.branchId).data?.receiptWidth ?? null;
   // Shown here: printed once on the saved state. Taken by the void dialog: printed as it is handed
   // over (the dialog closes at once, so a failed print is not reported there).
@@ -85,7 +88,7 @@ export function RefundDialog({
           />
         ) : (
           <div data-testid="refund-dialog" className="flex flex-col gap-4">
-            <Body r={r} inv={inv} allowed={allowed} />
+            <Body r={r} inv={inv} allowed={allowed} fromCredit={fromCredit} />
             <DialogActions>
               <Button variant="ghost" onClick={onClose}>
                 {text('invCancel')}
@@ -111,9 +114,21 @@ export function RefundDialog({
   );
 }
 
-function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: boolean }) {
+function Body({
+  r,
+  inv,
+  allowed,
+  fromCredit,
+}: {
+  r: RefundState;
+  inv: Invoice;
+  allowed: boolean;
+  fromCredit: boolean;
+}) {
   const text = useBillingText();
-  const paid = inv.payments.filter((p) => p.kind === 'payment' || p.kind === 'deposit');
+  const paid = fromCredit
+    ? []
+    : inv.payments.filter((p) => p.kind === 'payment' || p.kind === 'deposit');
   const preview = r.preview;
   const shown = Object.keys(r.lines).filter(isCurrency);
   return (
@@ -146,18 +161,20 @@ function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: bool
         }}
         disabled={!allowed || r.locked}
       />
-      <RadioGroup
-        label={text('refundHow')}
-        orientation="horizontal"
-        value={r.to}
-        disabled={!allowed || r.locked}
-        onValueChange={(v) => {
-          r.setTo(v === 'credit' ? 'credit' : 'cash');
-        }}
-      >
-        <Radio value="cash">{text('refundCash')}</Radio>
-        <Radio value="credit">{text('refundCredit')}</Radio>
-      </RadioGroup>
+      {!fromCredit && (
+        <RadioGroup
+          label={text('refundHow')}
+          orientation="horizontal"
+          value={r.to}
+          disabled={!allowed || r.locked}
+          onValueChange={(v) => {
+            r.setTo(v === 'credit' ? 'credit' : 'cash');
+          }}
+        >
+          <Radio value="cash">{text('refundCash')}</Radio>
+          <Radio value="credit">{text('refundCredit')}</Radio>
+        </RadioGroup>
+      )}
       {r.to === 'cash' && allowed && (
         <>
           <span className="text-caption text-text-muted">{text('refundLinesNote')}</span>
@@ -235,7 +252,7 @@ function Saved({
       <Callout
         tone="success"
         icon="check-circle"
-        title={text('refundSaved', { number: result.receipt.number ?? '' })}
+        title={text('refundSaved', { number: receiptNumber(text, result.receipt) })}
       >
         {text(out.length > 0 ? 'refundSavedGive' : 'refundSavedCredit')}
       </Callout>

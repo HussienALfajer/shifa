@@ -10,6 +10,7 @@ import { useShell } from '../providers.tsx';
 import { useQueueSignals } from '../realtime/index.ts';
 import type { SessionView } from '../session.ts';
 import { billingKey, QUIET } from './data.ts';
+import { onDevice, useDeviceBilling } from './device.ts';
 import { type BillingOutcome, sendBilling } from './errors.ts';
 
 export type Invoice = Schemas['Invoice'];
@@ -64,7 +65,9 @@ export const newCommand = (): Command => ({
 /** GET /billing/invoices/:id. */
 export function useInvoice(tenantId: string, id: string | null) {
   const { shell } = useShell();
-  return useQuery({
+  const device = useDeviceBilling();
+  const local = device.active ? device.local?.invoices.find((i) => i.id === id) : undefined;
+  const query = useQuery({
     queryKey: invoiceKey(tenantId, id ?? ''),
     queryFn: async (): Promise<Invoice> => {
       const { data, response } = await shell.api.GET('/billing/invoices/{id}', {
@@ -73,10 +76,11 @@ export function useInvoice(tenantId: string, id: string | null) {
       if (!data) throw new InvoiceReadError(response.status);
       return data;
     },
-    enabled: id !== null,
+    enabled: id !== null && local === undefined,
     staleTime: 0,
     ...QUIET,
   });
+  return onDevice(query, local);
 }
 
 export class InvoiceReadError extends Error {
@@ -88,7 +92,12 @@ export class InvoiceReadError extends Error {
 /** GET /billing/services?branchId=: the branch's active services («أضف خدمة»). */
 export function useBranchServices(tenantId: string, branchId: string, enabled: boolean) {
   const { shell } = useShell();
-  return useQuery({
+  const device = useDeviceBilling();
+  const local =
+    device.active && device.local?.context.branchId === branchId
+      ? device.local.services
+      : undefined;
+  const query = useQuery({
     queryKey: [...billingKey(tenantId), 'services', 'branch', branchId],
     queryFn: async (): Promise<BranchService[]> => {
       const { data } = await shell.api.GET('/billing/services', {
@@ -97,10 +106,11 @@ export function useBranchServices(tenantId: string, branchId: string, enabled: b
       if (!data) throw new Error('GET /billing/services failed');
       return data.items;
     },
-    enabled,
+    enabled: enabled && local === undefined,
     staleTime: 60_000,
     ...QUIET,
   });
+  return onDevice(query, local);
 }
 
 /** GET /billing/services/frequent: the doctor's four most used services (improvement 6). */
@@ -111,7 +121,9 @@ export function useFrequent(
   enabled: boolean,
 ) {
   const { shell } = useShell();
-  return useQuery({
+  // Offline the doctor's frequent services are not known: the price list only.
+  const device = useDeviceBilling();
+  const query = useQuery({
     queryKey: [...billingKey(tenantId), 'services', 'frequent', branchId, doctorMemberId],
     queryFn: async (): Promise<BranchService[]> => {
       const { data } = await shell.api.GET('/billing/services/frequent', {
@@ -120,10 +132,11 @@ export function useFrequent(
       if (!data) throw new Error('GET /billing/services/frequent failed');
       return data.items;
     },
-    enabled,
+    enabled: enabled && !device.active,
     staleTime: 60_000,
     ...QUIET,
   });
+  return onDevice<BranchService[]>(query, device.active ? [] : undefined);
 }
 
 /** Refetches the invoice on a `billing.invoice` signal for it, and after a failed recovery. */

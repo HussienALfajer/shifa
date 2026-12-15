@@ -3,6 +3,7 @@
 // once on save at the branch's width (A-06-12; criterion 47); «طباعة نسخة» prints it again, which
 // the server marks «نسخة». A print that failed says so and offers the print again.
 import { Button, Callout, DialogActions } from '@shifa/ui';
+import { receiptNumber } from '../account-problem.tsx';
 import { amountText } from '../invoice/view.ts';
 import type { PaymentResult } from '../invoice-data.ts';
 import { useReceiptOnce } from '../print/receipt-once.tsx';
@@ -28,7 +29,7 @@ export function PaySaved({
         tone="success"
         icon="check-circle"
         title={text(receipt.kind === 'deposit' ? 'paySavedDeposit' : 'paySaved', {
-          number: receipt.number ?? '',
+          number: receiptNumber(text, receipt),
         })}
       >
         {text(change.length > 0 ? 'paySavedGiveChange' : 'paySavedNoChange')}

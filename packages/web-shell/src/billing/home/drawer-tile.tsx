@@ -6,6 +6,7 @@ import { Badge, Button, Card } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useMySession } from '../data.ts';
+import { useDeviceBilling } from '../device.ts';
 import { timeIn } from '../format.ts';
 import { SESSION_STATE, useBillingText } from '../text.ts';
 
@@ -59,10 +60,26 @@ export function DrawerTile({
 }) {
   const text = useBillingText();
   const mine = useMySession(tenantId, branchId, !support);
+  const device = useDeviceBilling();
   if (support) {
     return (
       <Tile>
         <p className="m-0 text-data text-text-muted">{text('drawerSupport')}</p>
+      </Tile>
+    );
+  }
+  // Offline on the device (A-06-13, `A06Rates` offline): the session the device holds.
+  const held = device.active && !device.offline.online ? (device.local?.session ?? null) : null;
+  if (held !== null) {
+    return (
+      <Tile>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="warning">{text('drawerOfflineState')}</Badge>
+          <span className="text-data text-text-muted">
+            {text('drawerOfflineLine', { time: timeIn(held.openedAt, zone) })}
+          </span>
+        </div>
+        <DrawerLink />
       </Tile>
     );
   }
