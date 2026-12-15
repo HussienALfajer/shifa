@@ -1,6 +1,6 @@
 # A-06-12 UI code 3: «صندوقي», «الصناديق», receipts and the Z report
 
-Status: Planned · Tier: T1 · Branch: `feat/A-06-12-ui-drawer-close-and-prints`
+Status: In progress · Tier: T1 · Branch: `claude/cool-ramanujan-n1exzn` (cloud session; the planned `feat/A-06-12-ui-drawer-close-and-prints` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 22–26, 31 on screen · Requirements: BIL-24 to BIL-30, BIL-36 (daily close)
 
 ## Goal
@@ -26,8 +26,14 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - Spec criteria on screen: 22–26, 31, 46, 47, 49; improvements 16, 17, 18.
 - Components: Receipt (A-06-09).
 
+## Redraw before coding (2026-12-15)
+`A06Drawer` on "Shifa Screens · Clinic web" (version `1797333047-a9e8`; `A06DrawerTablet` imports it):
+- Before the count (every state but `awaiting`, `approve`, `closed`), each currency card shows the counts of sales and refunds («9 مبيعات · 1 استرداد») from `saleCount` and `refundCount`, with the float, expenses, safe deposits and float adjustments as amounts (OD-197). The transfer and wallet total is gone before the count (`nonCash` is absent then); the rounding total stays.
+- «الحركات» before the count: sale, deposit and refund rows read «يظهر بعد العدّ» (`amount` absent); expense, safe deposit and change rows keep their amounts; one row per movement and currency, as the API sends them (change given is its own row).
+- The expense dialog has no photo field (OD-196).
+
 ## Stopped at
-Planned 2026-12-11; waits for A-06-01.
+2026-12-15: redraw published; waits for the owner's approval of the changed drawing before the tests are written.
 
 ## Evidence
 - `verify` (full): <summary line>
