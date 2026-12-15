@@ -185,10 +185,11 @@ function PlanEditor({
               key={r.key}
               data-slot="plan-row"
               data-locked={r.locked ? 'true' : undefined}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem] items-end gap-x-3 gap-y-1"
+              className="flex flex-wrap items-end gap-x-3 gap-y-1"
             >
-              <span className="col-span-3 text-data font-semibold">{name}</span>
+              <span className="basis-full text-data font-semibold">{name}</span>
               <DatePicker
+                className="min-w-0 flex-1"
                 label={text('planDate')}
                 value={r.dueDate}
                 min={r.locked ? undefined : today}
@@ -197,7 +198,7 @@ function PlanEditor({
                   if (v !== null) set(r.key, { dueDate: v });
                 }}
               />
-              <div data-slot="plan-amount">
+              <div data-slot="plan-amount" className="min-w-0 flex-1">
                 <NumberInput
                   label={text('planAmount')}
                   unit={text(CURRENCY_SYMBOL[currency])}
@@ -221,7 +222,7 @@ function PlanEditor({
                   }}
                 />
               ) : (
-                <span />
+                <span className="w-(--shifa-size-control-md)" />
               )}
             </div>
           );
