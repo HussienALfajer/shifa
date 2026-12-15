@@ -63,8 +63,12 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - «المزيد» offline: refund, and the void disabled «الإلغاء يحتاج اتصالًا»; a plan and the A5 print are left out (the drawing keeps the A5 print, which needs the server).
 - «الحساب» offline: the chart is no reception desk, so the card keeps its last read with «دون اتصال · آخر مزامنة» and the drawn callout's first sentence («الدفع على هذا الجهاز يعمل» is left out: paying from the chart needs the connection), and its pay buttons wait. Its test (`a06o-balance.test.tsx`) was written with the code, not before it.
 
+## Built differently (checkpoint 3)
+- The journey (`e2e/tests/clinic-web-a06-offline.spec.ts`, seeded clinic 17) sells offline (new invoice, issue and pay in SYP, the «إيصال مؤقت» print with «دون اتصال ·»), pays an invoice offline that the second desk paid online meanwhile, syncs, checks «أرقام صارت نهائية · 3» and «دُفعت مرتين · 1», reprints a receipt with its final number and refunds the excess from credit. The payment in two currencies and the offline refund stay with the page tests (`a06o-pay`), which cover them; the journey keeps one tender to stay short.
+- Screenshots against the drawings (`a06-home-offline`, `a06-pay-offline`, `a06-after-sync-results`, light and dark): the rate card's offline callout, the drawer tile «دون اتصال · مفتوح منذ … · العمل دون اتصال», the pay dialog's «يُحفظ على هذا الجهاز» callout and the after-sync groups match `A06Rates`, `A06Pay` and `A06Sync` in content and order; differences are those listed above (no other device's amount on «دُفعت مرتين», «فاتورة جديدة» in the due list's head).
+
 ## Stopped at
-2026-12-15: checkpoints 1 and 2 committed (web-shell 1,463 tests green). Next: checkpoint 3, the journey `e2e/tests/clinic-web-a06-offline.spec.ts`, then `verify`, screenshots and reviews.
+2026-12-15: checkpoints 1–3 committed; the journey passes on the real backend. Next: `verify`, `verify:e2e`, reviews, PR.
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
