@@ -33,8 +33,18 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - The expense dialog has no photo field (OD-196).
 - Approved by the owner 2026-12-15.
 
+## Contract check (2026-12-15)
+- The drawing's cashier note with the count has no field in the API: dropped (OD-220); the result closes with «تمّ».
+- `POST /billing/sessions/:id/adjust` had no screen: «تعديل الافتتاحي» beside the safe deposit (OD-221), redrawn.
+- The cashier could not read the expense categories (settings are `billing.settings.manage`): `BillingContext.expenseCategories` (active ones, in order) added, with an API test.
+- Gap 34: receipts and the Z report print on A-05's browser print path; the printer driver rasterizes.
+- The slice is built in three checkpoints in one PR (OD-222): «صندوقي»; «الصناديق» and approval; prints, journey and review.
+
+## Locked test changes
+None.
+
 ## Stopped at
-2026-12-15: redraw approved by the owner; next: the contract check and the failing tests.
+2026-12-15: checkpoint 1 («صندوقي»: open, expense, safe deposit, float adjustment, the blind count and its result) green; next: checkpoint 2, «الصناديق» and approval, tests first.
 
 ## Evidence
 - `verify` (full): <summary line>

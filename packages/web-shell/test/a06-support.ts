@@ -150,6 +150,7 @@ export function context(branchId = SHAHBA, extra: Partial<BillingContext> = {}):
     closeThresholdUnits: 2,
     receiptWidth: '80',
     session: null,
+    expenseCategories: [],
     ...extra,
   };
 }

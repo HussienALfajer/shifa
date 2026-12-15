@@ -2187,6 +2187,38 @@
   "@billingAddService": {
     "description": "billing.addService"
   },
+  "billingAdjustAdd": "إضافة إلى الدرج",
+  "@billingAdjustAdd": {
+    "description": "billing.adjustAdd"
+  },
+  "billingAdjustGo": "حفظ التعديل",
+  "@billingAdjustGo": {
+    "description": "billing.adjustGo"
+  },
+  "billingAdjustKind": "النوع",
+  "@billingAdjustKind": {
+    "description": "billing.adjustKind"
+  },
+  "billingAdjustReason": "السبب",
+  "@billingAdjustReason": {
+    "description": "billing.adjustReason"
+  },
+  "billingAdjustReasonHint": "مطلوب؛ يُحفظ في السجل.",
+  "@billingAdjustReasonHint": {
+    "description": "billing.adjustReasonHint"
+  },
+  "billingAdjustSub": "مال يُضاف إلى الدرج أو يُسحب منه خارج البيع",
+  "@billingAdjustSub": {
+    "description": "billing.adjustSub"
+  },
+  "billingAdjustTake": "سحب من الدرج",
+  "@billingAdjustTake": {
+    "description": "billing.adjustTake"
+  },
+  "billingAdjustTitle": "تعديل الرصيد الافتتاحي",
+  "@billingAdjustTitle": {
+    "description": "billing.adjustTitle"
+  },
   "billingAdminFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
   "@billingAdminFailedText": {
     "description": "billing.adminFailedText"
@@ -2771,6 +2803,48 @@
   "@billingConvertFootnote": {
     "description": "billing.convertFootnote"
   },
+  "billingCountByNotes": "عدّ {currency} بالفئات",
+  "@billingCountByNotes": {
+    "description": "billing.countByNotes",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingCountFromNotes": "من العدّ بالفئات.",
+  "@billingCountFromNotes": {
+    "description": "billing.countFromNotes"
+  },
+  "billingCountGo": "حفظ العدّ",
+  "@billingCountGo": {
+    "description": "billing.countGo"
+  },
+  "billingCountHintText": "لا يظهر المتوقع ولا الفرق حتى تحفظ العدّ، ثم لا يتغيّر العدّ.",
+  "@billingCountHintText": {
+    "description": "billing.countHintText"
+  },
+  "billingCountHintTitle": "العدّ أولًا:",
+  "@billingCountHintTitle": {
+    "description": "billing.countHintTitle"
+  },
+  "billingCountNote": "فئة {note}",
+  "@billingCountNote": {
+    "description": "billing.countNote",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "billingCountSub": "عُدّ ما في الدرج من كل عملة",
+  "@billingCountSub": {
+    "description": "billing.countSub"
+  },
+  "billingCountTitle": "إغلاق الصندوق: العدّ",
+  "@billingCountTitle": {
+    "description": "billing.countTitle"
+  },
   "billingCross": "{from} عبر {base} ≈ {value} {symbol}",
   "@billingCross": {
     "description": "billing.cross",
@@ -2919,17 +2993,214 @@
       }
     }
   },
+  "billingDrawerAbove": "فوق الحد",
+  "@billingDrawerAbove": {
+    "description": "billing.drawerAbove"
+  },
+  "billingDrawerAdjust": "تعديل الافتتاحي",
+  "@billingDrawerAdjust": {
+    "description": "billing.drawerAdjust"
+  },
+  "billingDrawerAdjusted": "تعديل الافتتاحي",
+  "@billingDrawerAdjusted": {
+    "description": "billing.drawerAdjusted"
+  },
+  "billingDrawerAfterCount": "يظهر بعد العدّ",
+  "@billingDrawerAfterCount": {
+    "description": "billing.drawerAfterCount"
+  },
+  "billingDrawerAwaitingText": "لا قبض في هذا الصندوق حتى الموافقة؛ لفتح صندوق جديد انتظر الموافقة.",
+  "@billingDrawerAwaitingText": {
+    "description": "billing.drawerAwaitingText"
+  },
+  "billingDrawerAwaitingTitle": "أُرسل للمحاسبة:",
+  "@billingDrawerAwaitingTitle": {
+    "description": "billing.drawerAwaitingTitle"
+  },
+  "billingDrawerBlindNote": "العدّ أعمى: عدد المبيعات والاستردادات فقط؛ مبالغها والتحويل والمحفظة تظهر بعد حفظ العدّ. فروق التقريب اليوم: {rounding} على العيادة.",
+  "@billingDrawerBlindNote": {
+    "description": "billing.drawerBlindNote",
+    "placeholders": {
+      "rounding": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerCancel": "إلغاء",
+  "@billingDrawerCancel": {
+    "description": "billing.drawerCancel"
+  },
+  "billingDrawerCardsClosed": "الإغلاق",
+  "@billingDrawerCardsClosed": {
+    "description": "billing.drawerCardsClosed"
+  },
+  "billingDrawerCardsCount": "نتيجة العدّ",
+  "@billingDrawerCardsCount": {
+    "description": "billing.drawerCardsCount"
+  },
+  "billingDrawerCardsToday": "اليوم بكل عملة",
+  "@billingDrawerCardsToday": {
+    "description": "billing.drawerCardsToday"
+  },
+  "billingDrawerClose": "إغلاق الصندوق",
+  "@billingDrawerClose": {
+    "description": "billing.drawerClose"
+  },
+  "billingDrawerColAmount": "المبلغ",
+  "@billingDrawerColAmount": {
+    "description": "billing.drawerColAmount"
+  },
+  "billingDrawerColAt": "الوقت",
+  "@billingDrawerColAt": {
+    "description": "billing.drawerColAt"
+  },
+  "billingDrawerColKind": "الحركة",
+  "@billingDrawerColKind": {
+    "description": "billing.drawerColKind"
+  },
+  "billingDrawerColRef": "الرقم",
+  "@billingDrawerColRef": {
+    "description": "billing.drawerColRef"
+  },
+  "billingDrawerCounted": "المعدود",
+  "@billingDrawerCounted": {
+    "description": "billing.drawerCounted"
+  },
+  "billingDrawerDialogClose": "إغلاق",
+  "@billingDrawerDialogClose": {
+    "description": "billing.drawerDialogClose"
+  },
+  "billingDrawerErrAlreadyOpen": "لك صندوق مفتوح في هذا الفرع.",
+  "@billingDrawerErrAlreadyOpen": {
+    "description": "billing.drawerErrAlreadyOpen"
+  },
+  "billingDrawerErrCategory": "هذه الفئة مؤرشفة. اختر فئة أخرى.",
+  "@billingDrawerErrCategory": {
+    "description": "billing.drawerErrCategory"
+  },
+  "billingDrawerErrCounted": "العدّ محفوظ ولا يُعدَّل.",
+  "@billingDrawerErrCounted": {
+    "description": "billing.drawerErrCounted"
+  },
+  "billingDrawerErrCurrencyOff": "هذه العملة متوقفة في الفرع.",
+  "@billingDrawerErrCurrencyOff": {
+    "description": "billing.drawerErrCurrencyOff"
+  },
+  "billingDrawerErrExceeds": "لا يكفي في الصندوق لهذا المبلغ.",
+  "@billingDrawerErrExceeds": {
+    "description": "billing.drawerErrExceeds"
+  },
+  "billingDrawerErrFailed": "تعذّر الحفظ. أعد المحاولة.",
+  "@billingDrawerErrFailed": {
+    "description": "billing.drawerErrFailed"
+  },
+  "billingDrawerErrNotOpen": "الصندوق لم يعد مفتوحًا. حدّث الصفحة.",
+  "@billingDrawerErrNotOpen": {
+    "description": "billing.drawerErrNotOpen"
+  },
+  "billingDrawerErrNoteValue": "فئة غير معروفة لهذه العملة.",
+  "@billingDrawerErrNoteValue": {
+    "description": "billing.drawerErrNoteValue"
+  },
+  "billingDrawerErrPrevious": "صندوقك من يوم سابق لم يُغلق. أغلقه أولًا ثم افتح صندوق اليوم.",
+  "@billingDrawerErrPrevious": {
+    "description": "billing.drawerErrPrevious"
+  },
+  "billingDrawerEven": "مطابق",
+  "@billingDrawerEven": {
+    "description": "billing.drawerEven"
+  },
+  "billingDrawerExpected": "المتوقع",
+  "@billingDrawerExpected": {
+    "description": "billing.drawerExpected"
+  },
+  "billingDrawerExpense": "مصروف",
+  "@billingDrawerExpense": {
+    "description": "billing.drawerExpense"
+  },
+  "billingDrawerExpenses": "مصروف",
+  "@billingDrawerExpenses": {
+    "description": "billing.drawerExpenses"
+  },
+  "billingDrawerFailedText": "تحقق من الاتصال وأعد المحاولة.",
+  "@billingDrawerFailedText": {
+    "description": "billing.drawerFailedText"
+  },
+  "billingDrawerFailedTitle": "تعذّر تحميل الصندوق",
+  "@billingDrawerFailedTitle": {
+    "description": "billing.drawerFailedTitle"
+  },
+  "billingDrawerFloat": "الافتتاحي",
+  "@billingDrawerFloat": {
+    "description": "billing.drawerFloat"
+  },
   "billingDrawerLastReceipt": "آخر إيصال",
   "@billingDrawerLastReceipt": {
     "description": "billing.drawerLastReceipt"
+  },
+  "billingDrawerMoves": "الحركات",
+  "@billingDrawerMoves": {
+    "description": "billing.drawerMoves"
+  },
+  "billingDrawerMovesNone": "لا حركات بعد.",
+  "@billingDrawerMovesNone": {
+    "description": "billing.drawerMovesNone"
+  },
+  "billingDrawerMovesSub": "كل ما دخل الصندوق وخرج منه، الأحدث أولًا.",
+  "@billingDrawerMovesSub": {
+    "description": "billing.drawerMovesSub"
+  },
+  "billingDrawerMovesSubBlind": "كل ما دخل الصندوق وخرج منه، الأحدث أولًا. مبالغ البيع والاسترداد تظهر بعد العدّ.",
+  "@billingDrawerMovesSubBlind": {
+    "description": "billing.drawerMovesSubBlind"
+  },
+  "billingDrawerMovesTable": "حركات الصندوق",
+  "@billingDrawerMovesTable": {
+    "description": "billing.drawerMovesTable"
+  },
+  "billingDrawerNoKeyText": "المالك يمنح الطبيب مفتاح الصندوق إن أراد أن يقبض بنفسه.",
+  "@billingDrawerNoKeyText": {
+    "description": "billing.drawerNoKeyText"
+  },
+  "billingDrawerNoKeyTitle": "الصندوق ليس من صلاحياتك",
+  "@billingDrawerNoKeyTitle": {
+    "description": "billing.drawerNoKeyTitle"
+  },
+  "billingDrawerNonCash": "تحويل / محفظة: {amount}، لا يدخل في النقد. فروق التقريب: {rounding} على العيادة.",
+  "@billingDrawerNonCash": {
+    "description": "billing.drawerNonCash",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rounding": {
+        "type": "String"
+      }
+    }
   },
   "billingDrawerNone": "لا صندوق مفتوح لك في هذا الفرع",
   "@billingDrawerNone": {
     "description": "billing.drawerNone"
   },
+  "billingDrawerNoneText": "القبض والاسترداد يحتاجان صندوقًا مفتوحًا باسمك في هذا الفرع. افتحه بما في الدرج من كل عملة.",
+  "@billingDrawerNoneText": {
+    "description": "billing.drawerNoneText"
+  },
+  "billingDrawerNoneTitle": "لا صندوق مفتوح باسمك",
+  "@billingDrawerNoneTitle": {
+    "description": "billing.drawerNoneTitle"
+  },
   "billingDrawerOpen": "فتح «صندوقي»",
   "@billingDrawerOpen": {
     "description": "billing.drawerOpen"
+  },
+  "billingDrawerOpenMine": "فتح صندوقي",
+  "@billingDrawerOpenMine": {
+    "description": "billing.drawerOpenMine"
+  },
+  "billingDrawerOpenNew": "فتح صندوق جديد",
+  "@billingDrawerOpenNew": {
+    "description": "billing.drawerOpenNew"
   },
   "billingDrawerOpenSince": "مفتوح منذ {time} · {branch}",
   "@billingDrawerOpenSince": {
@@ -2943,13 +3214,143 @@
       }
     }
   },
+  "billingDrawerOver": "زائد {amount}",
+  "@billingDrawerOver": {
+    "description": "billing.drawerOver",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerPrintCount": "طباعة العدّ",
+  "@billingDrawerPrintCount": {
+    "description": "billing.drawerPrintCount"
+  },
+  "billingDrawerPrintZ": "طباعة تقرير Z",
+  "@billingDrawerPrintZ": {
+    "description": "billing.drawerPrintZ"
+  },
+  "billingDrawerPrintZA4": "تقرير Z بحجم A4",
+  "@billingDrawerPrintZA4": {
+    "description": "billing.drawerPrintZA4"
+  },
   "billingDrawerReceipts": "إيصالات اليوم",
   "@billingDrawerReceipts": {
     "description": "billing.drawerReceipts"
   },
+  "billingDrawerRefunds": "{count, plural, zero {لا استرداد} one {{count} استرداد} two {{count} استرداد} few {{count} استرداد} many {{count} استرداد} other {{count} استرداد}}",
+  "@billingDrawerRefunds": {
+    "description": "billing.drawerRefunds",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingDrawerSafe": "إيداع في الخزنة",
+  "@billingDrawerSafe": {
+    "description": "billing.drawerSafe"
+  },
+  "billingDrawerSales": "{count, plural, zero {لا مبيعات} one {{count} مبيعات} two {{count} مبيعات} few {{count} مبيعات} many {{count} مبيعات} other {{count} مبيعات}}",
+  "@billingDrawerSales": {
+    "description": "billing.drawerSales",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingDrawerShort": "ناقص {amount}",
+  "@billingDrawerShort": {
+    "description": "billing.drawerShort",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billingDrawerSoon": "تُفتح «صندوقي» من شريحة لاحقة.",
   "@billingDrawerSoon": {
     "description": "billing.drawerSoon"
+  },
+  "billingDrawerSub": "{branch} · لا صندوق مفتوح باسمك",
+  "@billingDrawerSub": {
+    "description": "billing.drawerSub",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerSubApproved": "{name} · {branch} · {from} حتى {to} · وافق {by}",
+  "@billingDrawerSubApproved": {
+    "description": "billing.drawerSubApproved",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerSubClosed": "{name} · {branch} · {from} حتى {to}",
+  "@billingDrawerSubClosed": {
+    "description": "billing.drawerSubClosed",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerSubCounted": "{name} · {branch} · عُدّ {time}",
+  "@billingDrawerSubCounted": {
+    "description": "billing.drawerSubCounted",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerSubOpen": "{name} · {branch} · مفتوح منذ {time}",
+  "@billingDrawerSubOpen": {
+    "description": "billing.drawerSubOpen",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "billingDrawerSupport": "لا صندوق لجلسة الدعم",
   "@billingDrawerSupport": {
@@ -2958,6 +3359,14 @@
   "billingDrawerTitle": "صندوقي",
   "@billingDrawerTitle": {
     "description": "billing.drawerTitle"
+  },
+  "billingDrawerToSafe": "إلى الخزنة",
+  "@billingDrawerToSafe": {
+    "description": "billing.drawerToSafe"
+  },
+  "billingDrawerWithin": "ضمن الحد",
+  "@billingDrawerWithin": {
+    "description": "billing.drawerWithin"
   },
   "billingDueAction": "فتح الفاتورة",
   "@billingDueAction": {
@@ -3068,6 +3477,47 @@
         "type": "String"
       }
     }
+  },
+  "billingExpenseAmount": "المبلغ",
+  "@billingExpenseAmount": {
+    "description": "billing.expenseAmount"
+  },
+  "billingExpenseCategory": "الفئة",
+  "@billingExpenseCategory": {
+    "description": "billing.expenseCategory"
+  },
+  "billingExpenseCurrency": "العملة",
+  "@billingExpenseCurrency": {
+    "description": "billing.expenseCurrency"
+  },
+  "billingExpenseGo": "حفظ المصروف",
+  "@billingExpenseGo": {
+    "description": "billing.expenseGo"
+  },
+  "billingExpenseNoCategories": "لا فئات مصروف بعد. يضيفها المالك في «إعدادات الفوترة».",
+  "@billingExpenseNoCategories": {
+    "description": "billing.expenseNoCategories"
+  },
+  "billingExpenseNote": "ملاحظة",
+  "@billingExpenseNote": {
+    "description": "billing.expenseNote"
+  },
+  "billingExpenseNoteHint": "ما الذي اشتُري؛ دون أسماء مرضى.",
+  "@billingExpenseNoteHint": {
+    "description": "billing.expenseNoteHint"
+  },
+  "billingExpenseSub": "يخرج من صندوق {name}",
+  "@billingExpenseSub": {
+    "description": "billing.expenseSub",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingExpenseTitle": "مصروف من الصندوق",
+  "@billingExpenseTitle": {
+    "description": "billing.expenseTitle"
   },
   "billingFieldCategories": "فئات المصروف",
   "@billingFieldCategories": {
@@ -4220,13 +4670,64 @@
   "@billingMoveDeposit": {
     "description": "billing.moveDeposit"
   },
+  "billingMoveGiven": "أُعطي {amount}",
+  "@billingMoveGiven": {
+    "description": "billing.moveGiven",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billingMoveInvoice": "فاتورة",
   "@billingMoveInvoice": {
     "description": "billing.moveInvoice"
   },
+  "billingMoveKindAdjust": "تعديل الافتتاحي",
+  "@billingMoveKindAdjust": {
+    "description": "billing.moveKindAdjust"
+  },
+  "billingMoveKindChange": "باقٍ",
+  "@billingMoveKindChange": {
+    "description": "billing.moveKindChange"
+  },
+  "billingMoveKindExpense": "مصروف",
+  "@billingMoveKindExpense": {
+    "description": "billing.moveKindExpense"
+  },
+  "billingMoveKindExpenseOf": "مصروف · {category}",
+  "@billingMoveKindExpenseOf": {
+    "description": "billing.moveKindExpenseOf",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "billingMoveKindRefund": "استرداد",
+  "@billingMoveKindRefund": {
+    "description": "billing.moveKindRefund"
+  },
+  "billingMoveKindSafe": "إلى الخزنة",
+  "@billingMoveKindSafe": {
+    "description": "billing.moveKindSafe"
+  },
+  "billingMoveKindSale": "بيع",
+  "@billingMoveKindSale": {
+    "description": "billing.moveKindSale"
+  },
   "billingMoveMore": "عرض المزيد",
   "@billingMoveMore": {
     "description": "billing.moveMore"
+  },
+  "billingMoveNonCash": "{amount} · تحويل / محفظة",
+  "@billingMoveNonCash": {
+    "description": "billing.moveNonCash",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "billingMoveNoneText": "أول فاتورة تُفتح من الموعد أو من هذا الملف.",
   "@billingMoveNoneText": {
@@ -4244,9 +4745,27 @@
   "@billingMoveRefund": {
     "description": "billing.moveRefund"
   },
+  "billingMoveReturned": "أُعيد {amount}",
+  "@billingMoveReturned": {
+    "description": "billing.moveReturned",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billingMoveSub": "فواتير وإيصالات وعربون واسترداد وإلغاء، الأحدث أولًا.",
   "@billingMoveSub": {
     "description": "billing.moveSub"
+  },
+  "billingMoveTaken": "قُبض {amount}",
+  "@billingMoveTaken": {
+    "description": "billing.moveTaken",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "billingMoveTitle": "الحركات",
   "@billingMoveTitle": {
@@ -4508,6 +5027,27 @@
       }
     }
   },
+  "billingOpenGo": "فتح الصندوق",
+  "@billingOpenGo": {
+    "description": "billing.openGo"
+  },
+  "billingOpenHintText": "الأرقام مأخوذة من إغلاقك السابق؛ إن اختلف ما في الدرج فاكتب ما عددته.",
+  "@billingOpenHintText": {
+    "description": "billing.openHintText"
+  },
+  "billingOpenHintTitle": "عُدّ الدرج وأدخل ما فيه:",
+  "@billingOpenHintTitle": {
+    "description": "billing.openHintTitle"
+  },
+  "billingOpenLeft": "ترك إغلاقك السابق {amount} في الدرج.",
+  "@billingOpenLeft": {
+    "description": "billing.openLeft",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billingOpenService": "فتح الخدمة",
   "@billingOpenService": {
     "description": "billing.openService"
@@ -4528,6 +5068,10 @@
   "billingOpenSessionTitle": "العملة في صناديق مفتوحة:",
   "@billingOpenSessionTitle": {
     "description": "billing.openSessionTitle"
+  },
+  "billingOpenTitle": "فتح صندوقي",
+  "@billingOpenTitle": {
+    "description": "billing.openTitle"
   },
   "billingOverrideBound": "الحد الأعلى {max} بالمئة؛ أبعد من ذلك سعر جديد يُدخل في «أسعار الصرف».",
   "@billingOverrideBound": {
@@ -5336,6 +5880,44 @@
   "@billingReload": {
     "description": "billing.reload"
   },
+  "billingResultAboveText": "أُرسل الإغلاق لموافقة المحاسبة؛ لا قبض في هذا الصندوق حتى الموافقة. لا يُعوَّض فرق عملة بعملة أخرى.",
+  "@billingResultAboveText": {
+    "description": "billing.resultAboveText"
+  },
+  "billingResultAboveTitle": "{currencies} فوق الحد:",
+  "@billingResultAboveTitle": {
+    "description": "billing.resultAboveTitle",
+    "placeholders": {
+      "currencies": {
+        "type": "String"
+      }
+    }
+  },
+  "billingResultClosedText": "كل الفروق ضمن الحد.",
+  "@billingResultClosedText": {
+    "description": "billing.resultClosedText"
+  },
+  "billingResultClosedTitle": "أُغلق الصندوق:",
+  "@billingResultClosedTitle": {
+    "description": "billing.resultClosedTitle"
+  },
+  "billingResultDone": "تمّ",
+  "@billingResultDone": {
+    "description": "billing.resultDone"
+  },
+  "billingResultSub": "العدّ محفوظ {time}",
+  "@billingResultSub": {
+    "description": "billing.resultSub",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingResultTitle": "إغلاق الصندوق: النتيجة",
+  "@billingResultTitle": {
+    "description": "billing.resultTitle"
+  },
   "billingRetry": "إعادة المحاولة",
   "@billingRetry": {
     "description": "billing.retry"
@@ -5524,6 +6106,22 @@
   "@billingRulesFailedTitle": {
     "description": "billing.rulesFailedTitle"
   },
+  "billingSafeGo": "حفظ الإيداع",
+  "@billingSafeGo": {
+    "description": "billing.safeGo"
+  },
+  "billingSafeNote": "ملاحظة (اختيارية)",
+  "@billingSafeNote": {
+    "description": "billing.safeNote"
+  },
+  "billingSafeSub": "نقل من الدرج إلى خزنة الفرع",
+  "@billingSafeSub": {
+    "description": "billing.safeSub"
+  },
+  "billingSafeTitle": "إيداع في الخزنة",
+  "@billingSafeTitle": {
+    "description": "billing.safeTitle"
+  },
   "billingSameAsClinic": "كالعيادة",
   "@billingSameAsClinic": {
     "description": "billing.sameAsClinic"
@@ -5687,6 +6285,10 @@
   "billingSessionOpen": "مفتوح",
   "@billingSessionOpen": {
     "description": "billing.sessionOpen"
+  },
+  "billingSessionsTitle": "الصناديق",
+  "@billingSessionsTitle": {
+    "description": "billing.sessionsTitle"
   },
   "billingSettingsFailedTitle": "تعذّر تحميل الإعدادات",
   "@billingSettingsFailedTitle": {

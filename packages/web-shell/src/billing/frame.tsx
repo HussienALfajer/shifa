@@ -16,10 +16,19 @@ import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { type BillingAccess, billingAccess, billingKey, QUIET } from './data.ts';
 import { useBillingText } from './text.ts';
 
-export type BillingTab = 'home' | 'rates' | 'settings' | 'services' | 'commission';
+export type BillingTab =
+  | 'home'
+  | 'drawer'
+  | 'sessions'
+  | 'rates'
+  | 'settings'
+  | 'services'
+  | 'commission';
 
 export const BILLING_PATHS = {
   home: '/billing',
+  drawer: '/billing/drawer',
+  sessions: '/billing/sessions',
   rates: '/billing/rates',
   settings: '/billing/settings',
   services: '/billing/services',
@@ -104,6 +113,8 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
   const pick = pickBranch && session.branchId === null && branches.length > 1;
   const tabs: { value: BillingTab; label: string }[] = [
     { value: 'home', label: text('homeTitle') },
+    ...(access.cash ? [{ value: 'drawer' as const, label: text('drawerTitle') }] : []),
+    ...(access.approve ? [{ value: 'sessions' as const, label: text('sessionsTitle') }] : []),
     ...(access.rates || access.support
       ? [{ value: 'rates' as const, label: text('ratesTitle') }]
       : []),
