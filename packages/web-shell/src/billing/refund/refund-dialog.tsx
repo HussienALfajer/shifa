@@ -4,7 +4,8 @@
 // now or the patient's credit, a field per original tender currency filled from the server's cap
 // at today's give rates, what it comes to, the drawer's shortfall with «كله بالليرة», every refusal
 // and a lost answer retried as the same refund. Without `billing.refund` the dialog says who can,
-// and sends nothing. The receipt's print waits for A-06-12.
+// and sends nothing. The refund's receipt prints once saved at the branch's width (A-06-12;
+// criterion 47), also when the void dialog takes the result.
 import { type Currency, isCurrency } from '@shifa/money';
 import {
   Button,
@@ -19,9 +20,12 @@ import {
 } from '@shifa/ui';
 import type { RefundReasonCode, RefundResult } from '../account-data.ts';
 import { AccountProblemNote } from '../account-problem.tsx';
+import { useBillingContext } from '../data.ts';
 import { amountText } from '../invoice/view.ts';
 import type { Invoice } from '../invoice-data.ts';
 import { fieldOf, minorOf } from '../pay/amounts.ts';
+import { useReceiptOnce } from '../print/receipt-once.tsx';
+import { useBillingPrint } from '../print/use-print.tsx';
 import { CURRENCY_NAME, CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
 import { type RefundState, type RefundTo, useRefund } from './use-refund.ts';
 
@@ -51,6 +55,14 @@ export function RefundDialog({
 }) {
   const text = useBillingText();
   const r = useRefund(tenantId, inv, { allowed, to });
+  const width = useBillingContext(tenantId, inv.branchId).data?.receiptWidth ?? null;
+  // Shown here: printed once on the saved state. Taken by the void dialog: printed as it is handed
+  // over (the dialog closes at once, so a failed print is not reported there).
+  const receiptPrint = useReceiptOnce(
+    onRefunded === undefined ? (r.saved?.receipt.id ?? null) : null,
+    width,
+  );
+  const prints = useBillingPrint();
   return (
     <Dialog
       open
@@ -65,7 +77,12 @@ export function RefundDialog({
         className="w-(--shifa-size-command)"
       >
         {r.saved !== null && onRefunded === undefined ? (
-          <Saved result={r.saved} onClose={onClose} />
+          <Saved
+            result={r.saved}
+            printFailed={receiptPrint.printFailed}
+            onPrint={() => void receiptPrint.print()}
+            onClose={onClose}
+          />
         ) : (
           <div data-testid="refund-dialog" className="flex flex-col gap-4">
             <Body r={r} inv={inv} allowed={allowed} />
@@ -78,7 +95,9 @@ export function RefundDialog({
                 disabled={!r.canRefund}
                 onClick={() => {
                   void r.refund().then((done) => {
-                    if (done !== null) onRefunded?.(done);
+                    if (done === null || onRefunded === undefined) return;
+                    if (width !== null) void prints.receipt(done.receipt.id, width);
+                    onRefunded(done);
                   });
                 }}
               >
@@ -198,7 +217,17 @@ function Body({ r, inv, allowed }: { r: RefundState; inv: Invoice; allowed: bool
   );
 }
 
-function Saved({ result, onClose }: { result: RefundResult; onClose: () => void }) {
+function Saved({
+  result,
+  printFailed,
+  onPrint,
+  onClose,
+}: {
+  result: RefundResult;
+  printFailed: boolean;
+  onPrint: () => void;
+  onClose: () => void;
+}) {
   const text = useBillingText();
   const out = result.receipt.lines.filter((l) => l.direction === 'out');
   return (
@@ -219,7 +248,15 @@ function Saved({ result, onClose }: { result: RefundResult; onClose: () => void 
           ))}
         </ul>
       )}
+      {printFailed && (
+        <Callout tone="danger" data-kind="print-failed">
+          {text('printFailed')}
+        </Callout>
+      )}
       <DialogActions>
+        <Button variant="ghost" startIcon="printer" onClick={onPrint}>
+          {text(printFailed ? 'printReceipt' : 'printReceiptAgain')}
+        </Button>
         <Button variant="primary" onClick={onClose}>
           {text('payDone')}
         </Button>

@@ -1,7 +1,9 @@
 // «صندوقي» on «الحسابات» (slice A-06-10; drawing `A06Rates`; screen contract row «صندوقي»): the
 // member's drawer in the branch, its state, since when, today's receipts and the last one's time
-// (the newest `sale` movement); no amounts on this page. A support session has no drawer.
-import { Badge, Card } from '@shifa/ui';
+// (the newest `sale` movement); no amounts on this page, and «فتح «صندوقي»» (A-06-12). A support
+// session has no drawer.
+import { Badge, Button, Card } from '@shifa/ui';
+import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useMySession } from '../data.ts';
 import { timeIn } from '../format.ts';
@@ -20,6 +22,25 @@ function Tile({ children }: { children: ReactNode }) {
         </div>
       </Card>
     </section>
+  );
+}
+
+/** «فتح «صندوقي»»: the drawer's own page (A-06-12). */
+function DrawerLink() {
+  const text = useBillingText();
+  const navigate = useNavigate();
+  return (
+    <div>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          void navigate({ to: '/billing/drawer' });
+        }}
+      >
+        {text('drawerOpen')}
+      </Button>
+    </div>
   );
 }
 
@@ -59,6 +80,7 @@ export function DrawerTile({
     return (
       <Tile>
         <p className="m-0 text-data text-text-muted">{text('drawerNone')}</p>
+        <DrawerLink />
       </Tile>
     );
   }
@@ -85,7 +107,7 @@ export function DrawerTile({
           </dd>
         </div>
       </dl>
-      <p className="m-0 text-caption text-text-muted">{text('drawerSoon')}</p>
+      <DrawerLink />
     </Tile>
   );
 }

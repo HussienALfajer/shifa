@@ -18,6 +18,7 @@ import {
 } from '../invoice-data.ts';
 import { PayDialog } from '../pay/dialog.tsx';
 import { PlanDialog } from '../plan/plan-dialog.tsx';
+import { useBillingPrint } from '../print/use-print.tsx';
 import { RefundDialog } from '../refund/refund-dialog.tsx';
 import { INVOICE_STATE, useBillingText } from '../text.ts';
 import { VoidDialog } from '../void/void-dialog.tsx';
@@ -130,6 +131,8 @@ function InvoiceBody({
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [acting, setActing] = useState<MoreAction | null>(null);
   const more = moreActions(inv, accountAccess(session));
+  const prints = useBillingPrint();
+  const [printFailed, setPrintFailed] = useState(false);
   // «دفع» from «بانتظار الدفع اليوم» opens the dialog once the context says the drawer is open;
   // without one the drawer shows «افتح صندوقك أولًا» instead (review N1).
   const asked = useRef(false);
@@ -190,6 +193,11 @@ function InvoiceBody({
       )}
       <InvoiceTotals inv={inv} timeZone={timeZone} />
       <InvoicePayments inv={inv} timeZone={timeZone} />
+      {printFailed && (
+        <Callout tone="danger" data-kind="print-failed">
+          {text('printFailed')}
+        </Callout>
+      )}
       <InvoiceFooter
         inv={inv}
         charge={access.charge}
@@ -204,7 +212,16 @@ function InvoiceBody({
         }}
         onPay={setPaying}
         more={more}
-        onMore={setActing}
+        onMore={(action) => {
+          if (action !== 'print') {
+            setActing(action);
+            return;
+          }
+          setPrintFailed(false);
+          void prints.invoice(inv.id, inv.plan !== null).then((ok) => {
+            setPrintFailed(!ok);
+          });
+        }}
       />
       {acting === 'plan' && (
         <PlanDialog
@@ -266,7 +283,8 @@ function InvoiceBody({
 /**
  * «المزيد» on an issued invoice (A-06-11b): a plan while something is owed, a refund once something
  * was paid, a void while it stands. Refund and void are offered to whoever charges; the dialog says
- * who may when the member may not (`refundNoPerm`, `voidNoPerm`).
+ * who may when the member may not (`refundNoPerm`, `voidNoPerm`). Its A5 print, with the plan
+ * when it has one (A-06-12; improvement 13), for whoever reads it.
  */
 function moreActions(inv: Invoice, access: ReturnType<typeof accountAccess>): MoreAction[] {
   if (inv.state === 'draft' || inv.state === 'voided') return [];
@@ -275,6 +293,7 @@ function moreActions(inv: Invoice, access: ReturnType<typeof accountAccess>): Mo
   if (owed && access.charge) out.push('plan');
   if (inv.totals.paid.minor !== '0' && (access.charge || access.refund)) out.push('refund');
   if (access.charge || access.void) out.push('void');
+  out.push('print');
   return out;
 }
 

@@ -127,7 +127,7 @@ function Row({
     <li
       data-slot="plan-view-row"
       data-state={state ?? 'none'}
-      className="flex items-center gap-3 border-b border-border-subtle py-2 text-data"
+      className="flex items-center gap-3 border-b border-border-default py-2 text-data"
     >
       <span className="flex flex-1 flex-col">
         <strong>{date === '' ? name : `${name} · ${date}`}</strong>

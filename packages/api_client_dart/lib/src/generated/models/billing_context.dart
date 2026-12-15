@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'billing_cash_unit.dart';
 import 'billing_currency.dart';
+import 'billing_expense_category_choice.dart';
 import 'billing_own_session.dart';
 import 'billing_rounding.dart';
 import 'queue_ticket_width.dart';
@@ -22,6 +23,7 @@ class BillingContext {
     required this.confirmChangePct,
     required this.discountLimitPct,
     required this.enabled,
+    required this.expenseCategories,
     required this.overrideMaxPct,
     required this.receiptWidth,
     required this.rounding,
@@ -43,6 +45,7 @@ class BillingContext {
   final String confirmChangePct;
   final String discountLimitPct;
   final List<BillingCurrency> enabled;
+  final List<BillingExpenseCategoryChoice> expenseCategories;
   final String overrideMaxPct;
   final QueueTicketWidth receiptWidth;
   final BillingRounding rounding;

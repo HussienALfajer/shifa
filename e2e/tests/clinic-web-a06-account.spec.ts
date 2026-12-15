@@ -19,6 +19,7 @@ import type {
 import { createRandom, generatePersonName, generatePhone } from '@shifa/testing';
 import { look } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
+import { catchPrints, printed } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -47,6 +48,8 @@ async function enrol(target: Page) {
 test.beforeAll(async ({ browser }) => {
   const owner = await browser.newContext({ ...DESKTOP, viewport: { width: 1440, height: 1000 } });
   page = await owner.newPage();
+  // A real print blocks headless Chromium: the receipt prints into the tab instead.
+  await catchPrints(page);
   const clinic = seeded().clinics[14];
   if (!clinic) throw new Error('the fifteenth seeded clinic is missing');
   await page.goto(`${urls().clinic}/sign-in`);
@@ -155,7 +158,9 @@ async function paidVisit(chart: PatientChart) {
     .getByRole('spinbutton')
     .first()
     .fill('1500');
-  await pay().getByRole('button', { name: 'قبض', exact: true }).click();
+  await printed(page, () =>
+    pay().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click(),
+  );
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await expect(drawer()).toContainText('مدفوعة');
 }
@@ -185,7 +190,9 @@ test('(1) a plan with its down payment, then the balance on the chart', async ()
     .getByRole('spinbutton')
     .first()
     .fill('100');
-  await pay().getByRole('button', { name: 'قبض', exact: true }).click();
+  await printed(page, () =>
+    pay().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click(),
+  );
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await more('خطة تقسيط');
   await expect(plan.locator('[data-slot="plan-view-row"]')).toHaveCount(4);

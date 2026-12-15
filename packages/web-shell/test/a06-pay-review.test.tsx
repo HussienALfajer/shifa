@@ -63,7 +63,7 @@ describe('the dialog', () => {
     await openFromDueList(api, '2026-000181');
     await type(amountOf('SYP'), '2226.25');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().textContent).toContain('لم يصل رد الخادم');
     await click(buttonNamed(open(), 'إعادة المحاولة'));
@@ -87,7 +87,7 @@ describe('the dialog', () => {
     await openFromDueList(api, '2026-000181');
     await type(amountOf('SYP'), '1000');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     await click(buttonNamed(open(), 'إلغاء'));
     await flush(50);
@@ -116,7 +116,7 @@ describe('the dialog', () => {
     if (!toggle) throw new Error('no credit switch');
     await click(toggle);
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(sent(api)[0]?.useCredit).toBe('1532');
   });
@@ -133,7 +133,7 @@ describe('the dialog', () => {
     await type(amountOf('USD'), '10');
     await type(amountOf('SYP'), '800');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(150);
     const saved = document.querySelector('[data-testid="pay-saved"]');
     expect(saved?.querySelector('[data-slot="pay-saved-change"]')?.textContent).toContain('30');
@@ -145,7 +145,7 @@ describe('the dialog', () => {
     await openFromDueList(api, '2026-000181');
     await type(amountOf('SYP'), '2226.25');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().textContent).toContain('الرصيد المستعمل أكبر من الباقي');
   });
@@ -157,7 +157,7 @@ describe('the dialog', () => {
     await openFromDueList(api, '2026-000181');
     await type(amountOf('SYP'), '2226.25');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().textContent).toContain('جهاز استقبال مسجّل');
   });
@@ -178,7 +178,7 @@ describe('a deposit on a draft', () => {
     expect(open().textContent).toContain('يُقبض العربون');
     await type(amountOf('USD'), '5');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     const [body] = sent(api);
     expect(body?.kind).toBe('deposit');

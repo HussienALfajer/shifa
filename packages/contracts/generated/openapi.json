@@ -1489,6 +1489,12 @@
             },
             "type": "array"
           },
+          "expenseCategories": {
+            "items": {
+              "$ref": "#/components/schemas/BillingExpenseCategoryChoice"
+            },
+            "type": "array"
+          },
           "overrideMaxPct": {
             "type": "string"
           },
@@ -1534,7 +1540,8 @@
           "discountLimitPct",
           "closeThresholdUnits",
           "receiptWidth",
-          "session"
+          "session",
+          "expenseCategories"
         ],
         "type": "object"
       },
@@ -1570,6 +1577,23 @@
           "label",
           "archived",
           "useCount"
+        ],
+        "type": "object"
+      },
+      "BillingExpenseCategoryChoice": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
         ],
         "type": "object"
       },

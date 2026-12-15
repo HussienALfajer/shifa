@@ -4,7 +4,7 @@
 // the change and how it was reached, where the residue goes (gaps 15–17), the patient's credit, the
 // drawer's shortfall from the server's preview (never blocks), every refusal, a lost answer retried
 // on the same command, and the saved state with the change shown large (improvement 10). The
-// primary button reads «قبض» until the print comes (A-06-12).
+// primary button reads «قبض وطباعة الإيصال»: the saved receipt prints at the branch's width (A-06-12).
 import type { Currency } from '@shifa/money';
 import {
   Button,
@@ -120,7 +120,9 @@ function PayBody({
     mode,
     ...(patientId === undefined ? {} : { patientId }),
   });
-  if (pay.saved !== null) return <PaySaved result={pay.saved} onClose={onClose} />;
+  if (pay.saved !== null) {
+    return <PaySaved result={pay.saved} width={ctx.receiptWidth} onClose={onClose} />;
+  }
   const symbol = (c: Currency) => text(CURRENCY_SYMBOL[c]);
   const access = invoiceAccess(session);
   return (
@@ -166,7 +168,7 @@ function PayBody({
               ? 'payAtNewRate'
               : pay.problem?.kind === 'offline'
                 ? 'payRetry'
-                : 'payTake',
+                : 'payTakeAndPrint',
           )}
         </Button>
       </DialogActions>

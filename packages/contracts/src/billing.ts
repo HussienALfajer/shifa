@@ -167,6 +167,11 @@ export const BillingOwnSession = z
   .meta({ id: 'BillingOwnSession' });
 export type BillingOwnSession = z.infer<typeof BillingOwnSession>;
 
+/** An active expense category as a cashier chooses it: no archived one, no use count. */
+export const BillingExpenseCategoryChoice = z
+  .object({ id: z.uuid(), label: z.string() })
+  .meta({ id: 'BillingExpenseCategoryChoice' });
+
 /** What every billing screen of a branch needs (contract, `BillingContext`). */
 export const BillingContext = z
   .object({
@@ -186,6 +191,8 @@ export const BillingContext = z
     /** The branch's paper width, shared with A-05's tickets (criterion 47). */
     receiptWidth: QueueTicketWidth,
     session: BillingOwnSession.nullable(),
+    /** The active expense categories in their order, for a cashier's expense (A-06-12 contract check). */
+    expenseCategories: z.array(BillingExpenseCategoryChoice),
   })
   .meta({ id: 'BillingContext' });
 export type BillingContext = z.infer<typeof BillingContext>;

@@ -1545,6 +1545,7 @@
         "discountLimitPct": "10",
         "closeThresholdUnits": 5,
         "receiptWidth": "80",
+        "expenseCategories": [{ "id": "6f1e2d3c-4b5a-4987-8a1b-2c3d4e5f6a7b", "label": "قرطاسية" }],
         "session": null
       }
     },

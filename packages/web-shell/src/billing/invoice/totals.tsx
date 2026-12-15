@@ -112,7 +112,7 @@ export function InvoicePayments({ inv, timeZone }: { inv: Invoice; timeZone: str
               key={`${p.receiptId}-${p.kind}`}
               data-slot="invoice-payment"
               data-kind={p.kind}
-              className="flex items-baseline gap-3 border-b border-border-subtle py-1 text-data"
+              className="flex items-baseline gap-3 border-b border-border-default py-1 text-data"
             >
               <span className="flex-1">{row.title}</span>
               <b className="tabular-nums">
@@ -125,7 +125,7 @@ export function InvoicePayments({ inv, timeZone }: { inv: Invoice; timeZone: str
           <li
             key={i.id}
             data-slot="invoice-installment"
-            className="flex items-baseline gap-3 border-b border-dashed border-border-subtle py-1 text-data text-text-muted"
+            className="flex items-baseline gap-3 border-b border-dashed border-border-default py-1 text-data text-text-muted"
           >
             <span className="flex-1">
               {text(i.state === 'overdue' ? 'invInstallmentOverdue' : 'invInstallment', {

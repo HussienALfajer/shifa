@@ -38,6 +38,8 @@ export interface BillingAccess {
   rates: boolean;
   cash: boolean;
   setup: boolean;
+  /** «الصناديق»: `billing.cash.approve` (a support session reads it). */
+  approve: boolean;
   /** A support session reads what the owner reads, and writes nothing. */
   support: boolean;
 }
@@ -50,6 +52,7 @@ export function billingAccess(session: SessionView | null | undefined): BillingA
     rates: has('billing.rates.manage'),
     cash: has('billing.cash.session') && !support,
     setup: has('billing.setup.manage'),
+    approve: has('billing.cash.approve'),
     support,
   };
 }

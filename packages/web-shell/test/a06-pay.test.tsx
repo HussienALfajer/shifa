@@ -70,7 +70,7 @@ describe('paying an issued invoice', () => {
     const api = invoiceApi();
     await openFromDueList(api, '2026-000181');
     await payExample();
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     const [body] = sent(api);
     expect(body?.kind).toBe('payment');
@@ -88,7 +88,7 @@ describe('paying an issued invoice', () => {
   it('shows the change to hand back large, with the receipt number (improvement 10)', async () => {
     await openFromDueList(invoiceApi(), '2026-000181');
     await payExample();
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     const saved = document.querySelector('[data-testid="pay-saved"]');
     expect(saved?.textContent).toContain('2026-000012');
@@ -109,7 +109,7 @@ describe('paying an issued invoice', () => {
     };
     await openFromDueList(api, '2026-000181');
     await payExample();
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().textContent).toContain('لم يصل رد الخادم، لا تُعطِ الباقي بعد');
     await click(buttonNamed(open(), 'إعادة المحاولة'));
@@ -134,7 +134,7 @@ describe('paying an issued invoice', () => {
     await openFromDueList(api, '2026-000181');
     await payExample();
     const before = requestsTo(api, '/billing/rates/now').length;
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().textContent).toContain('تغيّر السعر الآن');
     expect(requestsTo(api, '/billing/rates/now').length).toBeGreaterThan(before);
@@ -150,13 +150,13 @@ describe('paying an issued invoice', () => {
     await openFromDueList(api, '2026-000181');
     await type(amountOf(row('SYP', true)), '2226.25');
     await flush(50);
-    expect(buttonNamed(open(), 'قبض').disabled).toBe(true);
+    expect(buttonNamed(open(), 'قبض وطباعة الإيصال').disabled).toBe(true);
     const inputs = row('SYP', true).querySelectorAll<HTMLInputElement>('input');
     const reference = inputs[inputs.length - 1];
     if (!reference) throw new Error('no reference field');
     await type(reference, 'TX-4471');
     await flush(50);
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(sent(api)[0]?.tenders).toEqual([
       { currency: 'SYP', amount: '222625', nonCash: true, reference: 'TX-4471' },
@@ -182,7 +182,7 @@ describe('paying an issued invoice', () => {
     expect(open().querySelector('[data-kind="drawer-short"]')?.textContent).toContain(
       'لا يكفي في الصندوق',
     );
-    expect(buttonNamed(open(), 'قبض').disabled).toBe(false);
+    expect(buttonNamed(open(), 'قبض وطباعة الإيصال').disabled).toBe(false);
   });
 
   it('names a refusal: no open drawer', async () => {
@@ -191,7 +191,7 @@ describe('paying an issued invoice', () => {
       json(409, { error: { code: 'no_open_session', message: 'Error' } });
     await openFromDueList(api, '2026-000181');
     await payExample();
-    await click(buttonNamed(open(), 'قبض'));
+    await click(buttonNamed(open(), 'قبض وطباعة الإيصال'));
     await flush(50);
     expect(open().querySelector('[data-kind="no_open_session"]')?.textContent).toContain(
       'لا صندوق مفتوح لك',

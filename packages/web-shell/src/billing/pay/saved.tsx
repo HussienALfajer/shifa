@@ -1,15 +1,27 @@
 // The payment dialog once saved (slice A-06-11a; drawing `A06Pay`; improvement 10): the change to
-// hand back shown large, from the server's receipt, with the receipt number. The print and its
-// button come with A-06-12.
+// hand back shown large, from the server's receipt, with the receipt number. The receipt prints
+// once on save at the branch's width (A-06-12; criterion 47); «طباعة نسخة» prints it again, which
+// the server marks «نسخة». A print that failed says so and offers the print again.
 import { Button, Callout, DialogActions } from '@shifa/ui';
 import { amountText } from '../invoice/view.ts';
 import type { PaymentResult } from '../invoice-data.ts';
+import { useReceiptOnce } from '../print/receipt-once.tsx';
+import type { ReceiptPrintWidth } from '../print/use-print.tsx';
 import { useBillingText } from '../text.ts';
 
-export function PaySaved({ result, onClose }: { result: PaymentResult; onClose: () => void }) {
+export function PaySaved({
+  result,
+  width,
+  onClose,
+}: {
+  result: PaymentResult;
+  width: ReceiptPrintWidth;
+  onClose: () => void;
+}) {
   const text = useBillingText();
   const receipt = result.receipt;
   const change = receipt.lines.filter((l) => l.direction === 'out');
+  const { printFailed, print } = useReceiptOnce(receipt.id, width);
   return (
     <div className="flex flex-col gap-4" data-testid="pay-saved">
       <Callout
@@ -38,7 +50,15 @@ export function PaySaved({ result, onClose }: { result: PaymentResult; onClose: 
           {text('payToCredit', { amount: amountText(text, receipt.toCredit) })}
         </span>
       )}
+      {printFailed && (
+        <Callout tone="danger" data-kind="print-failed">
+          {text('printFailed')}
+        </Callout>
+      )}
       <DialogActions>
+        <Button variant="ghost" startIcon="printer" onClick={() => void print()}>
+          {text(printFailed ? 'printReceipt' : 'printReceiptAgain')}
+        </Button>
         <Button variant="primary" onClick={onClose}>
           {text('payDone')}
         </Button>

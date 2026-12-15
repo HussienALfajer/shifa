@@ -522,3 +522,15 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Refund lines when untouched** (review B1, fixed): untouched lines are not sent, so the server gives back the whole remainder; the fields show the preview's lines (floored to cash units), which can be a little below what is given. Show the server's own figures for an untouched refund if the owner finds the difference confusing.
 - **Balance and movements reads are not audited** (security review): A-06 audits writes only; confirm with the owner that a patient's balance read needs no audit row.
 - **The plan dialog at tablet width**: the rows were checked at 1440 px only; check `A06PlanTablet`.
+
+## From A-06-12 («صندوقي», «الصناديق», prints)
+- **A sale's «الرقم» in «الحركات»** (build): `SessionMovement.ref` carries the receipt's id for a sale, so the table shows «—» there; send the receipt number in `ref`.
+- **Change amounts before the count**: change-given rows keep their amounts in the blind view, as drawn (`A06Drawer`); with the sale hidden, the change hints at it. Ask the owner whether change should read «يظهر بعد العدّ» too.
+- **SYP display beyond what is owed**: with the SYP display the receipt and the A5 invoice put the pound first in what remains or is owed (from the API's equivalents); the lines and the total stay in the invoice's currency, as the print data carries no pound equivalent for them. Check against `A06SheetReceipt` and add the equivalents to the print data if the owner wants them.
+- **Golden images of the prints** (review B4): the prints are checked as DOM in happy-dom and as raster images in the drawer journey (receipt and Z at 80 mm, kept with `E2E_SHOTS`), not compared with committed goldens; add compared images at 58, 80 mm and A5 (online, offline, reprint, SYP display) with the owner's printer run (OD-39), as A-05-12 did for tickets.
+- **The Z report at A4 from «الصناديق»** (review N2): the row's «تقرير Z» prints 80 mm; «صندوقي» offers both. Draw a second action or a width choice for the owner's desk.
+- **An A5 receipt on screen** (review N3): the print path takes A5, but «طباعة نسخة» prints at the branch's width only.
+- **«مراجعة وموافقة» on one's own session** (review N4): offered, then refused by the server (403 `own_session`, worded); hide it when the session is the viewer's own.
+- **A print while a menu is open**: the print page added to the document while a modal is open closes an open menu (found by the account journey). Rare by hand (the print starts within a second of saving); the journeys wait for the print.
+- **Refund receipts in the void flow**: printed as the void dialog takes the refund, but a failed print is not reported there.
+- **OD-199** (a count after a send-back) is still open; «إعادة العدّ» sends the session back and the cashier counts again as the API allows today.

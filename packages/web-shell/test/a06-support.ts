@@ -38,6 +38,7 @@ export const CASHIER = name('female');
 export const DOCTOR = `د. ${name('male')}`;
 export const PATIENT_A = name('female');
 export const PATIENT_B = name('male');
+export const OTHER_CASHIER = name('female');
 
 /** 10:40 in Damascus on Wednesday 2 December 2026. */
 export const NOW = '2026-12-02T07:40:00.000Z';
@@ -150,6 +151,7 @@ export function context(branchId = SHAHBA, extra: Partial<BillingContext> = {}):
     closeThresholdUnits: 2,
     receiptWidth: '80',
     session: null,
+    expenseCategories: [],
     ...extra,
   };
 }
