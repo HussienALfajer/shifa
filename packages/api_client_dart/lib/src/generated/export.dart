@@ -50,6 +50,7 @@ export 'models/billing_cash_unit_input.dart';
 export 'models/billing_context.dart';
 export 'models/billing_currency.dart';
 export 'models/billing_expense_category.dart';
+export 'models/billing_expense_category_choice.dart';
 export 'models/billing_expense_category_input.dart';
 export 'models/billing_own_session.dart';
 export 'models/billing_own_session_state.dart';

@@ -3829,6 +3829,7 @@ export interface components {
             confirmChangePct: string;
             discountLimitPct: string;
             enabled: components["schemas"]["BillingCurrency"][];
+            expenseCategories: components["schemas"]["BillingExpenseCategoryChoice"][];
             overrideMaxPct: string;
             receiptWidth: components["schemas"]["QueueTicketWidth"];
             rounding: components["schemas"]["BillingRounding"];
@@ -3845,6 +3846,11 @@ export interface components {
             id: string;
             label: string;
             useCount: number;
+        };
+        BillingExpenseCategoryChoice: {
+            /** Format: uuid */
+            id: string;
+            label: string;
         };
         BillingExpenseCategoryInput: {
             archived: boolean;

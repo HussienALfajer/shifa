@@ -31,9 +31,10 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - Before the count (every state but `awaiting`, `approve`, `closed`), each currency card shows the counts of sales and refunds («9 مبيعات · 1 استرداد») from `saleCount` and `refundCount`, with the float, expenses, safe deposits and float adjustments as amounts (OD-197). The transfer and wallet total is gone before the count (`nonCash` is absent then); the rounding total stays.
 - «الحركات» before the count: sale, deposit and refund rows read «يظهر بعد العدّ» (`amount` absent); expense, safe deposit and change rows keep their amounts; one row per movement and currency, as the API sends them (change given is its own row).
 - The expense dialog has no photo field (OD-196).
+- Approved by the owner 2026-12-15.
 
 ## Stopped at
-2026-12-15: redraw published; waits for the owner's approval of the changed drawing before the tests are written.
+2026-12-15: redraw approved by the owner; next: the contract check and the failing tests.
 
 ## Evidence
 - `verify` (full): <summary line>

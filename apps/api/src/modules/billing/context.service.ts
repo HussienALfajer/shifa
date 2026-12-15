@@ -17,7 +17,13 @@ import { ApiError } from '../../platform/errors.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import { stateOf, unclosedSession } from './sessions-store.ts';
-import { activeBranches, billingValues, cashUnitsOf, enabledByBranch } from './settings-store.ts';
+import {
+  activeBranches,
+  activeExpenseCategories,
+  billingValues,
+  cashUnitsOf,
+  enabledByBranch,
+} from './settings-store.ts';
 
 export interface Who {
   scope: RequestScope;
@@ -53,6 +59,7 @@ export async function contextIn(
     closeThresholdUnits: values.closeThresholdUnits,
     receiptWidth: paper.values.get(QUEUE_TICKET_WIDTH_KEY) === '58' ? '58' : '80',
     session: await ownSessionState(tx, userId, branchId, branch.timeZone, clock),
+    expenseCategories: await activeExpenseCategories(tx),
   };
 }
 

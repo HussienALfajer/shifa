@@ -303,6 +303,16 @@ describe('GET /billing/context and billing settings', () => {
     expect(left.session?.state).toBe('not_closed');
   });
 
+  it('gives a cashier the active expense categories in order, never the archived (A-06-12)', async () => {
+    const ctx = BillingContext.parse(
+      (await get(w.world.app, `/billing/context?branchId=${w.main}`, w.desk.cookie)).json(),
+    );
+    expect(ctx.expenseCategories).toEqual([
+      { id: w.categories.stationery, label: 'قرطاسية' },
+      { id: w.categories.hospitality, label: 'ضيافة' },
+    ]);
+  });
+
   it('locks the currencies of open sessions and refuses turning one off there', async () => {
     const settings = BillingSettings.parse(
       (await get(w.world.app, '/billing/settings', w.owner.cookie)).json(),

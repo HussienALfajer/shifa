@@ -121,6 +121,15 @@ export async function expenseCategories(tx: Tx): Promise<BillingExpenseCategory[
   }));
 }
 
+/** The active categories in their order, id and label only (a cashier's expense; A-06-12). */
+export async function activeExpenseCategories(tx: Tx): Promise<{ id: string; label: string }[]> {
+  return tx
+    .select({ id: expenseCategory.id, label: expenseCategory.label })
+    .from(expenseCategory)
+    .where(isNull(expenseCategory.archivedAt))
+    .orderBy(asc(expenseCategory.position), asc(expenseCategory.createdAt));
+}
+
 export type SetupRow = typeof billingSetup.$inferSelect;
 
 /** The clinic's setup row, created on first need and locked until the transaction ends. */
