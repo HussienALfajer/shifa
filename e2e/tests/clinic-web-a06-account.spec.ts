@@ -5,7 +5,7 @@
 // 400 USD invoice, sets a four-part plan and takes its down payment, and the chart's balance card
 // shows the 300 USD still owed with the plan's next installment; (2) refunds a paid invoice in
 // cash, lines filled from the server's preview; (3) voids a paid invoice, refunding first from the
-// void dialog. Every dialog is axe clean in light and dark (`look()`).
+// void dialog, and the new draft opens. Every dialog is axe clean in light and dark (`look()`).
 import { devices, expect, type Page, test } from '@playwright/test';
 import type {
   BillingSettings,
@@ -232,6 +232,12 @@ test('(3) a paid invoice is refunded, then voided', async () => {
   await expect(voiding.getByRole('button', { name: 'إلغاء الفاتورة' })).toBeEnabled();
   await look(page, 'a06-void-unpaid');
   await voiding.getByRole('button', { name: 'إلغاء الفاتورة' }).click();
-  await expect(drawer().locator('[data-slot="invoice-voided"]')).toBeVisible();
-  await look(page, 'a06-invoice-voided');
+  // «فتح فاتورة جديدة بنفس البنود» is on for whoever charges: the new draft opens (improvement 12).
+  await expect(drawer()).toContainText('فاتورة جديدة');
+  await look(page, 'a06-void-replacement');
+  await page.goto(`${urls().clinic}/patients/${chart.id}`);
+  await expect(
+    page.getByTestId('movements-card').getByRole('row').filter({ hasText: 'إلغاء' }),
+  ).toBeVisible();
+  await look(page, 'a06-balance-after-void');
 });

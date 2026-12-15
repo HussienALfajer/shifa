@@ -185,9 +185,9 @@ function PlanEditor({
               key={r.key}
               data-slot="plan-row"
               data-locked={r.locked ? 'true' : undefined}
-              className="grid grid-cols-4 items-end gap-2"
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem] items-end gap-x-3 gap-y-1"
             >
-              <span className="self-center text-data font-semibold">{name}</span>
+              <span className="col-span-3 text-data font-semibold">{name}</span>
               <DatePicker
                 label={text('planDate')}
                 value={r.dueDate}
