@@ -15,6 +15,7 @@ import { useBillingContext, useMySession } from '../data.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import { amountText } from '../invoice/view.ts';
+import { useBillingPrint, type ZWidth } from '../print/use-print.tsx';
 import { SESSION_STATE, useBillingText } from '../text.ts';
 import { CurrencyCards } from './cards.tsx';
 import { type CashDialog, CashDialogs } from './cash-dialogs.tsx';
@@ -22,7 +23,6 @@ import { CountDialog } from './count-dialog.tsx';
 import { type Session, settleDrawer } from './drawer-data.ts';
 import { Moves } from './moves.tsx';
 import { OpenDialog } from './open-dialog.tsx';
-import { useZPrint } from './z-print.ts';
 
 type Dialog = 'open' | 'count' | CashDialog | null;
 
@@ -70,7 +70,12 @@ function DrawerBody({ place }: { place: BillingPlace }) {
   const context = useBillingContext(place.tenantId, place.branchId, cash);
   const mine = useMySession(place.tenantId, place.branchId, cash);
   const [dialog, setDialog] = useState<Dialog>(null);
-  const printZ = useZPrint();
+  const prints = useBillingPrint();
+  const [printFailed, setPrintFailed] = useState(false);
+  const printZ = async (sessionId: string, width: ZWidth) => {
+    setPrintFailed(false);
+    setPrintFailed(!(await prints.z(sessionId, width)));
+  };
   if (!cash) {
     return (
       <Card>
@@ -220,6 +225,11 @@ function DrawerBody({ place }: { place: BillingPlace }) {
   return (
     <>
       {header}
+      {printFailed && (
+        <Callout tone="danger" data-kind="print-failed">
+          {text('printFailed')}
+        </Callout>
+      )}
       {session === null ? (
         <Card>
           <EmptyState

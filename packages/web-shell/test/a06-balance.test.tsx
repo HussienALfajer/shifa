@@ -110,7 +110,7 @@ describe('credit (credit, both, gap 27)', () => {
     if (!usd || !pay) throw new Error('no USD row');
     await type(usd, '5');
     await flush(50);
-    await click(buttonNamed(pay, 'قبض'));
+    await click(buttonNamed(pay, 'قبض وطباعة الإيصال'));
     await flush(50);
     const [body] = bodiesOf(api, '/billing/payments') as {
       kind: string;

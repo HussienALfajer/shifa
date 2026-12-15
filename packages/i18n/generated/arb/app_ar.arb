@@ -5409,6 +5409,10 @@
   "@billingPayTake": {
     "description": "billing.payTake"
   },
+  "billingPayTakeAndPrint": "قبض وطباعة الإيصال",
+  "@billingPayTakeAndPrint": {
+    "description": "billing.payTakeAndPrint"
+  },
   "billingPayTitle": "دفع الفاتورة {number}",
   "@billingPayTitle": {
     "description": "billing.payTitle",
@@ -5717,6 +5721,428 @@
     "description": "billing.priceWas",
     "placeholders": {
       "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrintFailed": "تعذّرت الطباعة: لم تصل بيانات الطباعة من الخادم. أعد المحاولة.",
+  "@billingPrintFailed": {
+    "description": "billing.printFailed"
+  },
+  "billingPrintInvoiceA5": "طباعة الفاتورة A5",
+  "@billingPrintInvoiceA5": {
+    "description": "billing.printInvoiceA5"
+  },
+  "billingPrintReceipt": "طباعة الإيصال",
+  "@billingPrintReceipt": {
+    "description": "billing.printReceipt"
+  },
+  "billingPrintReceiptAgain": "طباعة نسخة",
+  "@billingPrintReceiptAgain": {
+    "description": "billing.printReceiptAgain"
+  },
+  "billingPrtAmount": "المبلغ",
+  "@billingPrtAmount": {
+    "description": "billing.prtAmount"
+  },
+  "billingPrtAtRate": "بسعر {rate}، يعادل {amount}",
+  "@billingPrtAtRate": {
+    "description": "billing.prtAtRate",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtBalance": "الباقي",
+  "@billingPrtBalance": {
+    "description": "billing.prtBalance"
+  },
+  "billingPrtCashier": "الكاشير",
+  "@billingPrtCashier": {
+    "description": "billing.prtCashier"
+  },
+  "billingPrtChange": "الباقي المُعطى · {currency}",
+  "@billingPrtChange": {
+    "description": "billing.prtChange",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtConverted": "{amount} بسعر القبض {rate}",
+  "@billingPrtConverted": {
+    "description": "billing.prtConverted",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtCredit": "رصيد المريض الدائن",
+  "@billingPrtCredit": {
+    "description": "billing.prtCredit"
+  },
+  "billingPrtDate": "التاريخ",
+  "@billingPrtDate": {
+    "description": "billing.prtDate"
+  },
+  "billingPrtDebtStays": "يعادل الآن {amounts}. يبقى الدين بـ{currency}.",
+  "@billingPrtDebtStays": {
+    "description": "billing.prtDebtStays",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtDeposit": "إيصال عربون",
+  "@billingPrtDeposit": {
+    "description": "billing.prtDeposit"
+  },
+  "billingPrtDiscount": "الخصم",
+  "@billingPrtDiscount": {
+    "description": "billing.prtDiscount"
+  },
+  "billingPrtDoctor": "الطبيب",
+  "@billingPrtDoctor": {
+    "description": "billing.prtDoctor"
+  },
+  "billingPrtDown": "دفعة أولى",
+  "@billingPrtDown": {
+    "description": "billing.prtDown"
+  },
+  "billingPrtEquals": "يعادل",
+  "@billingPrtEquals": {
+    "description": "billing.prtEquals"
+  },
+  "billingPrtEquivalentNow": "يعادل الآن {amounts}",
+  "@billingPrtEquivalentNow": {
+    "description": "billing.prtEquivalentNow",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtGivenBack": "المُعاد",
+  "@billingPrtGivenBack": {
+    "description": "billing.prtGivenBack"
+  },
+  "billingPrtInstallmentAt": "القسط {n} · {date}",
+  "@billingPrtInstallmentAt": {
+    "description": "billing.prtInstallmentAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtInvoice": "الفاتورة",
+  "@billingPrtInvoice": {
+    "description": "billing.prtInvoice"
+  },
+  "billingPrtInvoiceTitle": "فاتورة",
+  "@billingPrtInvoiceTitle": {
+    "description": "billing.prtInvoiceTitle"
+  },
+  "billingPrtMarkDue": "{amount} · مستحق اليوم",
+  "@billingPrtMarkDue": {
+    "description": "billing.prtMarkDue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtMarkOverdue": "{amount} · متأخر",
+  "@billingPrtMarkOverdue": {
+    "description": "billing.prtMarkOverdue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtMarkPaid": "{amount} · مقبوض",
+  "@billingPrtMarkPaid": {
+    "description": "billing.prtMarkPaid",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtMarkUpcoming": "{amount} · قادم",
+  "@billingPrtMarkUpcoming": {
+    "description": "billing.prtMarkUpcoming",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtNextInstallment": "القسط القادم",
+  "@billingPrtNextInstallment": {
+    "description": "billing.prtNextInstallment"
+  },
+  "billingPrtNextInstallmentValue": "{amount} في {date}",
+  "@billingPrtNextInstallmentValue": {
+    "description": "billing.prtNextInstallmentValue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtNonCash": "تحويل / محفظة",
+  "@billingPrtNonCash": {
+    "description": "billing.prtNonCash"
+  },
+  "billingPrtNonCashRef": "تحويل / محفظة · {reference}",
+  "@billingPrtNonCashRef": {
+    "description": "billing.prtNonCashRef",
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtNothing": "لا شيء",
+  "@billingPrtNothing": {
+    "description": "billing.prtNothing"
+  },
+  "billingPrtPaid": "مدفوع",
+  "@billingPrtPaid": {
+    "description": "billing.prtPaid"
+  },
+  "billingPrtPatient": "المريض",
+  "@billingPrtPatient": {
+    "description": "billing.prtPatient"
+  },
+  "billingPrtPatientValue": "{name} · ملف {file}",
+  "@billingPrtPatientValue": {
+    "description": "billing.prtPatientValue",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtPlan": "خطة التقسيط",
+  "@billingPrtPlan": {
+    "description": "billing.prtPlan"
+  },
+  "billingPrtPrice": "السعر",
+  "@billingPrtPrice": {
+    "description": "billing.prtPrice"
+  },
+  "billingPrtProvisional": "إيصال مؤقت",
+  "@billingPrtProvisional": {
+    "description": "billing.prtProvisional"
+  },
+  "billingPrtQuantity": "{name} (عدد {count})",
+  "@billingPrtQuantity": {
+    "description": "billing.prtQuantity",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtRateItem": "{currency}، نقبض {receive} ونعطي {give}",
+  "@billingPrtRateItem": {
+    "description": "billing.prtRateItem",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "give": {
+        "type": "String"
+      },
+      "receive": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtRates": "أسعار الساعة {time}: {items}.",
+  "@billingPrtRates": {
+    "description": "billing.prtRates",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtReason": "السبب",
+  "@billingPrtReason": {
+    "description": "billing.prtReason"
+  },
+  "billingPrtReceipt": "إيصال",
+  "@billingPrtReceipt": {
+    "description": "billing.prtReceipt"
+  },
+  "billingPrtRefund": "إيصال استرداد",
+  "@billingPrtRefund": {
+    "description": "billing.prtRefund"
+  },
+  "billingPrtRefundBy": "من أعاد",
+  "@billingPrtRefundBy": {
+    "description": "billing.prtRefundBy"
+  },
+  "billingPrtRemaining": "المتبقي على الفاتورة",
+  "@billingPrtRemaining": {
+    "description": "billing.prtRemaining"
+  },
+  "billingPrtRounding": "فرق تقريب",
+  "@billingPrtRounding": {
+    "description": "billing.prtRounding"
+  },
+  "billingPrtService": "الخدمة",
+  "@billingPrtService": {
+    "description": "billing.prtService"
+  },
+  "billingPrtServices": "الخدمات",
+  "@billingPrtServices": {
+    "description": "billing.prtServices"
+  },
+  "billingPrtTaken": "المقبوض",
+  "@billingPrtTaken": {
+    "description": "billing.prtTaken"
+  },
+  "billingPrtThanks": "شكرًا لزيارتكم.",
+  "@billingPrtThanks": {
+    "description": "billing.prtThanks"
+  },
+  "billingPrtToCredit": "إلى رصيد المريض",
+  "@billingPrtToCredit": {
+    "description": "billing.prtToCredit"
+  },
+  "billingPrtTotal": "المجموع",
+  "@billingPrtTotal": {
+    "description": "billing.prtTotal"
+  },
+  "billingPrtZApproval": "الموافقة",
+  "@billingPrtZApproval": {
+    "description": "billing.prtZApproval"
+  },
+  "billingPrtZApprovalValue": "{name} · فرق {currencies}",
+  "@billingPrtZApprovalValue": {
+    "description": "billing.prtZApprovalValue",
+    "placeholders": {
+      "currencies": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtZDifference": "الفرق",
+  "@billingPrtZDifference": {
+    "description": "billing.prtZDifference"
+  },
+  "billingPrtZNonCash": "تحويل / محفظة (خارج النقد)",
+  "@billingPrtZNonCash": {
+    "description": "billing.prtZNonCash"
+  },
+  "billingPrtZOver": "زائد {amount}",
+  "@billingPrtZOver": {
+    "description": "billing.prtZOver",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtZPerCurrency": "الصندوق لكل عملة",
+  "@billingPrtZPerCurrency": {
+    "description": "billing.prtZPerCurrency"
+  },
+  "billingPrtZPeriod": "المدة",
+  "@billingPrtZPeriod": {
+    "description": "billing.prtZPeriod"
+  },
+  "billingPrtZPeriodValue": "{from} حتى {to}",
+  "@billingPrtZPeriodValue": {
+    "description": "billing.prtZPeriodValue",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtZReceipts": "عدد الإيصالات",
+  "@billingPrtZReceipts": {
+    "description": "billing.prtZReceipts"
+  },
+  "billingPrtZRefunds": "الاسترداد",
+  "@billingPrtZRefunds": {
+    "description": "billing.prtZRefunds"
+  },
+  "billingPrtZRounding": "فروق التقريب",
+  "@billingPrtZRounding": {
+    "description": "billing.prtZRounding"
+  },
+  "billingPrtZRoundingValue": "{amount} على العيادة",
+  "@billingPrtZRoundingValue": {
+    "description": "billing.prtZRoundingValue",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtZSales": "المبيعات",
+  "@billingPrtZSales": {
+    "description": "billing.prtZSales"
+  },
+  "billingPrtZShort": "ناقص {amount}",
+  "@billingPrtZShort": {
+    "description": "billing.prtZShort",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPrtZState": "الحالة",
+  "@billingPrtZState": {
+    "description": "billing.prtZState"
+  },
+  "billingPrtZTitle": "تقرير Z · صندوق {name}",
+  "@billingPrtZTitle": {
+    "description": "billing.prtZTitle",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

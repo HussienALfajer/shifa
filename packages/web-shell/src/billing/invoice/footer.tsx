@@ -8,8 +8,8 @@ import type { Invoice } from '../invoice-data.ts';
 import { useBillingText } from '../text.ts';
 
 export type PayMode = 'pay' | 'deposit';
-/** The dialogs «المزيد» opens on an issued invoice (A-06-11b). */
-export type MoreAction = 'plan' | 'refund' | 'void';
+/** The dialogs «المزيد» opens on an issued invoice (A-06-11b), and its A5 print (A-06-12). */
+export type MoreAction = 'plan' | 'refund' | 'void' | 'print';
 
 export function InvoiceFooter({
   inv,
@@ -115,7 +115,12 @@ export function InvoiceFooter({
   );
 }
 
-const MORE_WORD = { plan: 'planMenu', refund: 'refundMenu', void: 'voidMenu' } as const;
+const MORE_WORD = {
+  plan: 'planMenu',
+  refund: 'refundMenu',
+  void: 'voidMenu',
+  print: 'printInvoiceA5',
+} as const;
 
 function MoreMenu({
   more,
@@ -129,7 +134,9 @@ function MoreMenu({
   return (
     <Menu
       onAction={(value) => {
-        if (value === 'plan' || value === 'refund' || value === 'void') onMore(value);
+        if (value === 'plan' || value === 'refund' || value === 'void' || value === 'print') {
+          onMore(value);
+        }
       }}
     >
       <MenuTrigger variant="ghost" icon="dots" aria-label={text('invMoreActions')} />

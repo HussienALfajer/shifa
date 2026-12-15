@@ -26,11 +26,11 @@ import { useBillingContext } from '../data.ts';
 import type { Session } from '../drawer/drawer-data.ts';
 import { settleDrawer } from '../drawer/drawer-data.ts';
 import { DrawerProblem } from '../drawer/drawer-problem.tsx';
-import { useZPrint } from '../drawer/z-print.ts';
 import type { BillingFailure } from '../errors.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import { amountText } from '../invoice/view.ts';
+import { useBillingPrint } from '../print/use-print.tsx';
 import { useBillingText } from '../text.ts';
 import { DayCards } from './day-cards.tsx';
 import { ApproveDialog, DetailsDialog } from './session-dialogs.tsx';
@@ -43,7 +43,11 @@ interface Scope {
 }
 
 type Open = { kind: 'approve' | 'details'; session: Session } | null;
-type Notice = { kind: 'done'; words: string } | { kind: 'failed'; failure: BillingFailure } | null;
+type Notice =
+  | { kind: 'done'; words: string }
+  | { kind: 'failed'; failure: BillingFailure }
+  | { kind: 'printFailed' }
+  | null;
 
 /** The branch chosen here, or the frame's; the day chosen here, or today in the branch's zone. */
 function useScope(place: BillingPlace, scope: Scope) {
@@ -101,7 +105,11 @@ function SessionsBody({
   const day = useSessionDay(place.tenantId, s.branchId, s.date, allowed && s.ready);
   const [open, setOpen] = useState<Open>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const printZ = useZPrint();
+  const prints = useBillingPrint();
+  const printZ = async (sessionId: string) => {
+    setNotice(null);
+    if (!(await prints.z(sessionId, '80'))) setNotice({ kind: 'printFailed' });
+  };
   const readOnly = place.access.support;
   if (!allowed) {
     return (
@@ -176,7 +184,7 @@ function SessionsBody({
         return {
           label: text('sessionsZ'),
           variant: 'secondary',
-          onClick: () => void printZ(session.id, '80'),
+          onClick: () => void printZ(session.id),
         };
       case 'open':
       case 'counting':
@@ -307,12 +315,13 @@ function SessionsBody({
           {text('sessionsSupportText')}
         </Callout>
       )}
-      {notice?.kind === 'done' && (
-        <Callout tone="success">
-          {notice.words}
+      {notice?.kind === 'done' && <Callout tone="success">{notice.words}</Callout>}
+      {notice?.kind === 'failed' && <DrawerProblem failure={notice.failure} />}
+      {notice?.kind === 'printFailed' && (
+        <Callout tone="danger" data-kind="print-failed">
+          {text('printFailed')}
         </Callout>
       )}
-      {notice?.kind === 'failed' && <DrawerProblem failure={notice.failure} />}
       {body}
       {open?.kind === 'approve' && (
         <ApproveDialog
