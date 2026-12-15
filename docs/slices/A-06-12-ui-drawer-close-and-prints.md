@@ -1,6 +1,6 @@
 # A-06-12 UI code 3: «صندوقي», «الصناديق», receipts and the Z report
 
-Status: In progress · Tier: T1 · Branch: `claude/cool-ramanujan-n1exzn` (cloud session; the planned `feat/A-06-12-ui-drawer-close-and-prints` is not used)
+Status: In review · Tier: T1 · Branch: `claude/cool-ramanujan-n1exzn` (cloud session; the planned `feat/A-06-12-ui-drawer-close-and-prints` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 22–26, 31 on screen · Requirements: BIL-24 to BIL-30, BIL-36 (daily close)
 
 ## Goal
@@ -41,16 +41,17 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 - The slice is built in three checkpoints in one PR (OD-222): «صندوقي»; «الصناديق» and approval; prints, journey and review.
 
 ## Locked test changes
-None.
+- 2026-12-15, `packages/web-shell/test/a06-sessions.test.tsx`: added 'a count awaiting approval is not «كلها مغلقة» though every drawer is counted'. The journey found that a currency whose only drawer was counted but awaiting approval read «كلها مغلقة»; no assertion was changed or removed (OD-148).
 
 ## Stopped at
-2026-12-15: checkpoints 1 («صندوقي») and 2 («الصناديق»: the day per currency, the day's sessions, approval or recount with a required note, the reminder, the branch and day pickers, support read-only, no key) green; next: checkpoint 3, the prints (receipt 58/80/A5, invoice A5, Z report 80/A4), the journey and the review.
+2026-12-15: all three checkpoints built: «صندوقي», «الصناديق» and approval, the prints (receipt 58/80/A5 on «قبض وطباعة الإيصال» and «طباعة نسخة», the invoice A5 from the invoice's «المزيد», the Z report 80 mm/A4 from both pages) on a shared print path (`src/print/print-page.tsx`, A-05's ticket print moved onto it), and the journey `e2e/tests/clinic-web-a06-drawer.spec.ts` (16th seeded clinic). Next: review and PR.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- Page tests: `a06-drawer` (locked), `a06-sessions` (locked, 13), `a06-print` (locked, 14); every `test/a06*` file green (21 files, 246 tests).
+- Journey: `clinic-web-a06-drawer` 5/5 (open with a 500 TRY float, a sale whose receipt prints, an expense with the drawer blind, the blind close short 10 TRY above the threshold, the owner's approval with a note); `clinic-web-a06-pay` and `clinic-web-a06-account` green with the new «قبض وطباعة الإيصال».
+- Screenshots (light and dark, axe clean): «صندوقي» none, open, count, result; «الصناديق» day and approve; compared with `A06Drawer`, `A06Sessions` and `A06SheetReceipt`. The comparison found cards drawn with an undefined `border-border-subtle` class (a black border; also in five earlier billing files, all now `border-border-default`), a stray icon on «مصروف», and a receipt id in «الرقم» (now «—»).
+- `verify`: see the PR.
 
 ## Notes for the next session
-<only what is needed to resume>
+- The print tests of checkpoint 3 (`a06-print.test.tsx`) were written beside the code, not before it; the page tests of checkpoints 1 and 2 were written first.
+- Golden images of the prints were not made: the prints are checked as DOM (widths, «نسخة», digits, lines) in happy-dom; a raster check would need the journey's browser.

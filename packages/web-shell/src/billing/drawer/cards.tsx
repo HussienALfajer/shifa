@@ -17,7 +17,7 @@ export function CurrencyCards({ list }: { list: readonly SessionCurrency[] }) {
             key={card.currency}
             data-slot="drawer-card"
             aria-label={card.name}
-            className="flex flex-col gap-2 rounded-card border border-border-subtle bg-bg-surface p-4"
+            className="flex flex-col gap-2 rounded-card border border-border-default bg-bg-surface p-4"
           >
             <div className="flex items-center gap-2">
               <h3 className="m-0 flex-1 text-data font-semibold">{card.name}</h3>

@@ -28,7 +28,7 @@ import { InvoiceDrawer } from '../invoice/drawer.tsx';
 import { amountText, STATE_TONE } from '../invoice/view.ts';
 import { INVOICE_STATE, useBillingText } from '../text.ts';
 
-const CELL = 'border-b border-border-subtle px-2 py-2 text-start';
+const CELL = 'border-b border-border-default px-2 py-2 text-start';
 const dayText = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 
 function useZone(tenantId: string): string {
@@ -72,7 +72,7 @@ export function OpenInvoicesCard({ tenantId, patientId }: { tenantId: string; pa
                 <li
                   key={o.id}
                   data-slot="open-invoice"
-                  className="flex flex-wrap items-center gap-3 border-b border-border-subtle py-2 text-data"
+                  className="flex flex-wrap items-center gap-3 border-b border-border-default py-2 text-data"
                 >
                   <span className="flex flex-1 flex-col">
                     <strong>{text('invNumbered', { number: o.number ?? '' })}</strong>

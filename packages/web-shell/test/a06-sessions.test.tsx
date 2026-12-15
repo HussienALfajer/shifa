@@ -107,6 +107,14 @@ describe('the branch day', () => {
     );
   });
 
+  it('a count awaiting approval is not «كلها مغلقة» though every drawer is counted', async () => {
+    const counted = day().day.map((c) => ({ ...c, closedCount: 3, sessionCount: 3 }));
+    const root = await openPage(sessionsApi(day({ day: counted })), SESSIONS);
+    const [syp, tryCard] = dayCards(root);
+    expect(tryCard?.textContent).toContain('فرق بانتظار الموافقة');
+    expect(syp?.textContent).toContain('كلها مغلقة');
+  });
+
   it('says a day without sessions plainly', async () => {
     const root = await openPage(
       sessionsApi(day({ day: [], sessions: [], nonCash: { currency: 'SYP', minor: '0' } })),

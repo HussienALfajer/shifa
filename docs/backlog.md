@@ -522,3 +522,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Refund lines when untouched** (review B1, fixed): untouched lines are not sent, so the server gives back the whole remainder; the fields show the preview's lines (floored to cash units), which can be a little below what is given. Show the server's own figures for an untouched refund if the owner finds the difference confusing.
 - **Balance and movements reads are not audited** (security review): A-06 audits writes only; confirm with the owner that a patient's balance read needs no audit row.
 - **The plan dialog at tablet width**: the rows were checked at 1440 px only; check `A06PlanTablet`.
+
+## From A-06-12 («صندوقي», «الصناديق», prints)
+- **A sale's «الرقم» in «الحركات»** (build): `SessionMovement.ref` carries the receipt's id for a sale, so the table shows «—» there; send the receipt number in `ref`.
+- **Change amounts before the count**: change-given rows keep their amounts in the blind view, as drawn (`A06Drawer`); with the sale hidden, the change hints at it. Ask the owner whether change should read «يظهر بعد العدّ» too.
+- **SYP display on receipts**: the receipt prints amounts in the receipt's currency only; the SYP display setting (old and new pound) is not used on prints. Check against `A06SheetReceipt`.
+- **Refund and installment receipts**: the refund and plan dialogs (A-06-11b) do not print; add «طباعة» there on the shared print path.
+- **Golden images of the prints**: the prints are checked as DOM in happy-dom; add raster images from the journey's browser at 58, 80 mm and A5.
+- **OD-199** (a count after a send-back) is still open; «إعادة العدّ» sends the session back and the cashier counts again as the API allows today.

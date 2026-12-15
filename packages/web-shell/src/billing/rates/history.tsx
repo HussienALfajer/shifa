@@ -8,7 +8,7 @@ import type { BillingRate } from '../data.ts';
 import { dayIn, formatRate, shortDay, timeIn } from '../format.ts';
 import { type BillingText, CURRENCY_NAME, useBillingText } from '../text.ts';
 
-const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';
+const CELL = 'border-b border-border-default px-3 py-2 text-start align-top';
 
 function change(text: BillingText, rate: BillingRate): string {
   if (rate.endsBranchOverride) return text('endsOverride');

@@ -155,7 +155,7 @@ async function paidVisit(chart: PatientChart) {
     .getByRole('spinbutton')
     .first()
     .fill('1500');
-  await pay().getByRole('button', { name: 'قبض', exact: true }).click();
+  await pay().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await expect(drawer()).toContainText('مدفوعة');
 }
@@ -185,7 +185,7 @@ test('(1) a plan with its down payment, then the balance on the chart', async ()
     .getByRole('spinbutton')
     .first()
     .fill('100');
-  await pay().getByRole('button', { name: 'قبض', exact: true }).click();
+  await pay().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await more('خطة تقسيط');
   await expect(plan.locator('[data-slot="plan-view-row"]')).toHaveCount(4);

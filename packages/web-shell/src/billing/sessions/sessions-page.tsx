@@ -115,6 +115,7 @@ function SessionsBody({
     return (
       <Card>
         <EmptyState
+          headingLevel={2}
           icon="eye-slash"
           size="page"
           title={text('sessionsDeniedTitle')}
@@ -203,6 +204,7 @@ function SessionsBody({
     body = (
       <Card>
         <EmptyState
+          headingLevel={2}
           icon="warning"
           size="page"
           title={text('sessionsFailedTitle')}

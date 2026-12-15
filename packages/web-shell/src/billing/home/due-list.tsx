@@ -13,7 +13,7 @@ import { InvoiceDrawer, type InvoiceTarget } from '../invoice/drawer.tsx';
 import { InvoiceButton } from '../invoice/entry.tsx';
 import { CURRENCY_SYMBOL, INVOICE_STATE, useBillingText } from '../text.ts';
 
-const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';
+const CELL = 'border-b border-border-default px-3 py-2 text-start align-top';
 
 export function DueList({ tenantId, branchId }: { tenantId: string; branchId: string }) {
   const text = useBillingText();

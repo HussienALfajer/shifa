@@ -80,6 +80,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
     return (
       <Card>
         <EmptyState
+          headingLevel={2}
           icon="eye-slash"
           size="page"
           title={text('drawerNoKeyTitle')}
@@ -92,6 +93,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
     return (
       <Card>
         <EmptyState
+          headingLevel={2}
           icon="warning"
           title={text('drawerFailedTitle')}
           description={text('drawerFailedText')}
@@ -186,7 +188,6 @@ function DrawerBody({ place }: { place: BillingPlace }) {
         <>
           <Button
             variant="ghost"
-            startIcon="minus"
             onClick={() => {
               setDialog('expense');
             }}
@@ -233,6 +234,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
       {session === null ? (
         <Card>
           <EmptyState
+            headingLevel={2}
             icon="archive"
             size="page"
             title={text('drawerNoneTitle')}

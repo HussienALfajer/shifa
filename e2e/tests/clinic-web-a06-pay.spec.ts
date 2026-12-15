@@ -171,7 +171,7 @@ test('(1) a mixed payment with change in pounds: the spec’s worked example', a
   await tender('SYP').getByRole('spinbutton').first().fill('800');
   await expect(dialog().locator('[data-slot="pay-change"]')).toContainText('30.00 ل.س');
   await look(page, 'a06-pay-change');
-  await dialog().getByRole('button', { name: 'قبض', exact: true }).click();
+  await dialog().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   const saved = page.getByTestId('pay-saved');
   await expect(saved).toContainText('تم القبض');
   await expect(saved.locator('[data-slot="pay-saved-change"]')).toContainText('30.00 ل.س');
@@ -187,7 +187,7 @@ test('(2) a part payment leaves a balance and «دفع الباقي»', async ()
   await drawer().getByRole('button', { name: 'إصدار ودفع' }).click();
   await tender('SYP').getByRole('spinbutton').first().fill('1000');
   await expect(dialog().locator('[data-slot="pay-remainder"]')).toContainText('500.00 ل.س');
-  await dialog().getByRole('button', { name: 'قبض', exact: true }).click();
+  await dialog().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await expect(drawer().getByRole('button', { name: 'دفع الباقي' })).toBeVisible();
   await expect(drawer()).toContainText('500.00 ل.س');
@@ -203,7 +203,7 @@ test('(3) a deposit on a draft locks its currency', async () => {
   // The title is the dialog's heading, outside the body: its explanation says it is a deposit.
   await expect(dialog()).toContainText('يُقبض العربون');
   await tender('SYP').getByRole('spinbutton').first().fill('500');
-  await dialog().getByRole('button', { name: 'قبض', exact: true }).click();
+  await dialog().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   await expect(page.getByTestId('pay-saved')).toContainText('تم قبض العربون');
   await page.getByTestId('pay-saved').getByRole('button', { name: 'تم' }).click();
   await expect(drawer()).toContainText('العملة مقفلة: على المسودة عربون.');
@@ -223,6 +223,6 @@ test('(4) a rate entered while the dialog is open reaches it before the payment'
   // what it sends. Missing the signal is the 409 `rates_changed` question (page test, gap 19).
   await expect(tender('USD')).toContainText('نقبض 146.00 ل.س لكل دولار');
   await look(page, 'a06-pay-new-rate');
-  await dialog().getByRole('button', { name: 'قبض', exact: true }).click();
+  await dialog().getByRole('button', { name: 'قبض وطباعة الإيصال', exact: true }).click();
   await expect(page.getByTestId('pay-saved')).toContainText('تم القبض');
 });

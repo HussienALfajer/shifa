@@ -24,10 +24,11 @@ export function dayCardOf(
       s.state === 'awaiting_approval' &&
       s.perCurrency.some((p) => p.currency === c.currency && p.overThreshold === true),
   );
-  const badge: CardView['badge'] = allClosed
-    ? { tone: 'success', label: text('sessionsDayAllClosed') }
-    : awaitingAbove
-      ? { tone: 'warning', label: text('sessionsDayAwaiting') }
+  // A count awaiting approval is counted (`closedCount`) but not closed: it says so first.
+  const badge: CardView['badge'] = awaitingAbove
+    ? { tone: 'warning', label: text('sessionsDayAwaiting') }
+    : allClosed
+      ? { tone: 'success', label: text('sessionsDayAllClosed') }
       : {
           tone: 'neutral',
           label: text('sessionsDayClosed', { closed: c.closedCount, count: c.sessionCount }),
