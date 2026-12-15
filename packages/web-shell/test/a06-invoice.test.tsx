@@ -5,7 +5,6 @@
 // (commandId and expectVersion), a change on another device drawn at once, no open drawer, and who
 // may open it.
 import { afterEach, describe, expect, it } from 'vitest';
-import { bodiesOf, buttonNamed, closePage, hasButton, ID, openPage } from './a06-support.ts';
 import {
   DRAFT_ID,
   draft,
@@ -15,6 +14,7 @@ import {
   invoiceApi,
   openFromDueList,
 } from './a06-invoice-support.ts';
+import { bodiesOf, buttonNamed, closePage, hasButton, ID, openPage } from './a06-support.ts';
 import { click, flush } from './render.tsx';
 import { json } from './support.ts';
 

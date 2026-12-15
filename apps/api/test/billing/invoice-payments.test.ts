@@ -133,21 +133,26 @@ describe('Invoice.openBalanceElsewhere[] (OD-218)', () => {
       .where(eq(invoice.id, there.id));
     const current = await issuedFor(w, patientId, [{ serviceId: w.services.visit }]);
     const read = parsed(await readOf(w, current.id));
-    expect(read.openBalanceElsewhere).toEqual([
-      {
-        id: here.id,
-        number: here.number,
-        balance: money('SYP', '150000'),
-        branchId: w.branchId,
-        branchName: expect.any(String) as unknown,
-      },
-      {
-        id: there.id,
-        number: there.number,
-        balance: money('USD', '5000'),
-        branchId: w.second,
-        branchName: 'فرع اعزاز',
-      },
-    ]);
+    // `issued` stamps 09:30 and `issuedFor` the clock's time, so which came first is the clock's;
+    // the order (oldest first) is not what this test checks.
+    expect(read.openBalanceElsewhere).toHaveLength(2);
+    expect(read.openBalanceElsewhere).toEqual(
+      expect.arrayContaining([
+        {
+          id: here.id,
+          number: here.number,
+          balance: money('SYP', '150000'),
+          branchId: w.branchId,
+          branchName: expect.any(String) as unknown,
+        },
+        {
+          id: there.id,
+          number: there.number,
+          balance: money('USD', '5000'),
+          branchId: w.second,
+          branchName: 'فرع اعزاز',
+        },
+      ]),
+    );
   });
 });

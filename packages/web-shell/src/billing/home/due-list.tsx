@@ -8,9 +8,9 @@ import { Badge, Card, EmptyState } from '@shifa/ui';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useUnpaidToday } from '../data.ts';
+import { formatMoney } from '../format.ts';
 import { InvoiceDrawer, type InvoiceTarget } from '../invoice/drawer.tsx';
 import { InvoiceButton } from '../invoice/entry.tsx';
-import { formatMoney } from '../format.ts';
 import { CURRENCY_SYMBOL, INVOICE_STATE, useBillingText } from '../text.ts';
 
 const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';

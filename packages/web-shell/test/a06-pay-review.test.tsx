@@ -3,7 +3,6 @@
 // on a draft from «المزيد», and the refusals the drawer and the dialog name (device not registered,
 // currency locked, issued elsewhere, credit above due).
 import { afterEach, describe, expect, it } from 'vitest';
-import { bodiesOf, buttonNamed, closePage } from './a06-support.ts';
 import {
   DRAFT_ID,
   dialog,
@@ -12,6 +11,7 @@ import {
   invoiceApi,
   openFromDueList,
 } from './a06-invoice-support.ts';
+import { bodiesOf, buttonNamed, closePage } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
 import { json } from './support.ts';
 

@@ -10,11 +10,11 @@ import type { Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
+import { paymentsOf } from './invoice-payments.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
-import { paymentsOf } from './invoice-payments.ts';
 import { activeBranches, billingValues, enabledByBranch } from './settings-store.ts';
 
 export type InvoiceRow = typeof invoice.$inferSelect;

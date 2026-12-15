@@ -4,8 +4,8 @@
 // large, a lost answer retried with the same command, a new rate while the dialog is open asked
 // once, a currency with no rate today blocked, and the drawer's shortfall from the preview.
 import { afterEach, describe, expect, it } from 'vitest';
-import { bodiesOf, buttonNamed, closePage, noneToday, requestsTo } from './a06-support.ts';
 import { dialog, INVOICE_ID, invoiceApi, openFromDueList, preview } from './a06-invoice-support.ts';
+import { bodiesOf, buttonNamed, closePage, noneToday, requestsTo } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
 import { json } from './support.ts';
 

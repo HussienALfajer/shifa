@@ -84,6 +84,8 @@ All four checkpoints built (2026-12-14): the API fixes (OD-217, OD-218), the sha
 ## Locked test changes
 - None. The page tests were written with the code, not red first (reported). The review's tests (`test/a06-pay-review.test.tsx`) were added after the review; the one for the due-list drawer was checked red against the code before its fix.
 - `test/a06-pay.test.tsx` (OD-148, wrong behaviour): the lost-answer title read «لم يُسجَّل شيء»; since a 5xx after a commit is also a lost answer (review B3), the payment may have been recorded, so the title is now «لم يصل رد الخادم، لا تُعطِ الباقي بعد» (security review B1). Only the expected text changed.
+- `apps/api/test/billing/invoice-payments.test.ts` (OD-148, wrong behaviour): the OD-218 case expected the two open invoices in the order they were made, but `issued` stamps 09:30 and `issuedFor` the clock's earlier time, and the read lists them oldest first; it now checks both rows in any order (`verify` found it).
+- `test/a06-invoice.test.tsx`, `test/a06-pay.test.tsx` (OD-148, lint only): imports sorted by Biome.
 - Journey (4) was planned as "a rate changed while the dialog is open is asked once". On the real backend the rates signal refetches the rates while the dialog is open, so the dialog sends the new rate and the server has nothing to ask; the journey now checks the new rate reaching the dialog, and the 409 `rates_changed` question (the signal missed) stays a page test.
 
 ## Evidence
