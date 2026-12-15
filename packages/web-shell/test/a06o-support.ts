@@ -190,7 +190,17 @@ export function cashBench(extra: readonly string[] = []): CashBench {
     const sent = body as { commands: { commandId: string }[] };
     return json(200, { serverTime: NOW, results: sent.commands.map((c) => applied(c.commandId)) });
   };
-  api.answers['/api/queue/today'] = () => json(200, { date: DATE, cards: [] });
+  api.answers['/api/queue/today'] = () =>
+    json(200, {
+      timeZone: 'Asia/Damascus',
+      date: DATE,
+      now: NOW,
+      hasShiftsToday: false,
+      cards: [],
+      summary: { waiting: 0, inRoom: 0, done: 0, noShow: 0, avgWaitMinutes: null },
+      screens: [],
+      ticketLabel: 'doctor_and_room',
+    });
   const bench: CashBench = { api, net: { cut: false }, lost: {} };
   const real = api.fetch;
   api.fetch = async (request) => {

@@ -54,12 +54,23 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - Offline payment is cash at the last synced rates only (transfer and a rate override need the network, `payOfflineCashOnly`); the offline callout does not show the receipt's provisional number (it is minted at save); frequent services are empty offline.
 - An online payment or refund whose answer was lost: the payment offers «حفظ دون اتصال» (same `commandId`, the server answers `replayed` if it had recorded it); the refund keeps A-06-11b's retry.
 
+## Built differently (checkpoint 2)
+- «بعد المزامنة» shows the billing rows inside A-05's section (`billing/offline/after-sync.tsx`, rows from `offline/after-sync-billing.ts`); A-05's own groups no longer list a billing command's conflicts or notices (its notice row only knew `auto_no_show_undone`). Billing rejections stay with A-05's refused rows. «تمّت مراجعة الكل» and the banner's count cover both.
+- «بانتظار المزامنة» names the billing changes with the patient as drawn («فاتورة مؤقتة 12: name»); A-05's own rows keep no name (A-05-13).
+- «دُفعت مرتين»: the server's notice carries the credit only, so the row says the two payments were kept and the excess became credit, without the other device's amount and time drawn on `A06Sync`. «استرداد الزيادة» opens the refund dialog on the patient's credit (`patientId` target, cash; the paid list and the cash/credit choice hidden).
+- «سعر جديد أثناء الانقطاع» is one row per sync (contract note added).
+- «صندوقي» offline: the tile reads the session the device holds; the drawer page sits in the desk, keeps its last read and disables the expense, safe deposit, float adjustment and close under the drawn callout. The board's strip and the home card read the last synced rates.
+- «المزيد» offline: refund, and the void disabled «الإلغاء يحتاج اتصالًا»; a plan and the A5 print are left out (the drawing keeps the A5 print, which needs the server).
+- «الحساب» offline: the chart is no reception desk, so the card keeps its last read with «دون اتصال · آخر مزامنة» and the drawn callout's first sentence («الدفع على هذا الجهاز يعمل» is left out: paying from the chart needs the connection), and its pay buttons wait. Its test (`a06o-balance.test.tsx`) was written with the code, not before it.
+
 ## Stopped at
-2026-12-15: checkpoint 1 committed (device store, local billing view, «الحسابات» in the desk with «فاتورة جديدة», offline invoice, payment, refund and «دون اتصال» receipt; web-shell 1,452 tests green). Next: checkpoint 2 tests (`a06o-after-sync.test.tsx`, `a06o-screens.test.tsx`).
+2026-12-15: checkpoints 1 and 2 committed (web-shell 1,463 tests green). Next: checkpoint 3, the journey `e2e/tests/clinic-web-a06-offline.spec.ts`, then `verify`, screenshots and reviews.
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
 - `packages/web-shell/test/a06o-pay.test.tsx` (2026-12-15, OD-148): the refund case seeds the store before the page opens, so the device pulls `/offline/changes` since its cursor, not the snapshot: `opened()` now waits for either pull. Its cashier is given `billing.refund` (`cashBench(['billing.refund'])`): the receptionist fixture has no refund permission, so the dialog rightly refused. Both were fixture mistakes; no assertion changed.
+- `packages/web-shell/test/a06o-after-sync.test.tsx` (2026-12-15, OD-148): its row helper looked for `<li>`; RecordList's rows are `role="listitem"`. The selector changed; no assertion changed.
+- `packages/web-shell/test/a06o-screens.test.tsx` (2026-12-15, OD-148): the «المزيد» case opened an unpaid invoice, which has nothing to refund; it now seeds a partly paid one. The bench's `/queue/today` answer (support file) became a whole `QueueToday` so the board renders. No assertion changed.
 
 ## Evidence
 - `verify` (full): <summary line>

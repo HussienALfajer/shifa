@@ -2408,6 +2408,19 @@
   "@billingBalNext": {
     "description": "billing.balNext"
   },
+  "billingBalOfflineText": "ما دُفع على أجهزة أخرى بعدها لا يظهر هنا حتى يعود الاتصال.",
+  "@billingBalOfflineText": {
+    "description": "billing.balOfflineText"
+  },
+  "billingBalOfflineTitle": "من آخر مزامنة {time}:",
+  "@billingBalOfflineTitle": {
+    "description": "billing.balOfflineTitle",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "billingBalOpenInvoice": "فتح",
   "@billingBalOpenInvoice": {
     "description": "billing.balOpenInvoice"
@@ -3236,6 +3249,27 @@
   "billingDrawerNoneTitle": "لا صندوق مفتوح باسمك",
   "@billingDrawerNoneTitle": {
     "description": "billing.drawerNoneTitle"
+  },
+  "billingDrawerOfflineLine": "مفتوح منذ {time} · العمل دون اتصال",
+  "@billingDrawerOfflineLine": {
+    "description": "billing.drawerOfflineLine",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDrawerOfflineState": "دون اتصال",
+  "@billingDrawerOfflineState": {
+    "description": "billing.drawerOfflineState"
+  },
+  "billingDrawerOfflineText": "القبض والاسترداد يعملان على هذا الجهاز. المصروف والإيداع والإغلاق وتعديل الرصيد الافتتاحي تحتاج اتصالًا.",
+  "@billingDrawerOfflineText": {
+    "description": "billing.drawerOfflineText"
+  },
+  "billingDrawerOfflineTitle": "دون اتصال:",
+  "@billingDrawerOfflineTitle": {
+    "description": "billing.drawerOfflineTitle"
   },
   "billingDrawerOpen": "فتح «صندوقي»",
   "@billingDrawerOpen": {
@@ -4488,6 +4522,10 @@
   "@billingInvVoidDuplicate": {
     "description": "billing.invVoidDuplicate"
   },
+  "billingInvVoidOffline": "الإلغاء يحتاج اتصالًا",
+  "@billingInvVoidOffline": {
+    "description": "billing.invVoidOffline"
+  },
   "billingInvVoidOther": "سبب آخر",
   "@billingInvVoidOther": {
     "description": "billing.invVoidOther"
@@ -4876,9 +4914,25 @@
   "@billingNavBilling": {
     "description": "billing.navBilling"
   },
+  "billingNeedsCash": "المصروف والخزنة والإغلاق",
+  "@billingNeedsCash": {
+    "description": "billing.needsCash"
+  },
   "billingNeedsConnection": "يحتاج اتصالًا",
   "@billingNeedsConnection": {
     "description": "billing.needsConnection"
+  },
+  "billingNeedsOpen": "فتح صندوق",
+  "@billingNeedsOpen": {
+    "description": "billing.needsOpen"
+  },
+  "billingNeedsRates": "إدخال سعر اليوم",
+  "@billingNeedsRates": {
+    "description": "billing.needsRates"
+  },
+  "billingNeedsVoid": "الإلغاء وسعر آخر للدفعة",
+  "@billingNeedsVoid": {
+    "description": "billing.needsVoid"
   },
   "billingNewInvoiceBooked": "موعد {time}",
   "@billingNewInvoiceBooked": {
@@ -5619,6 +5673,42 @@
     "description": "billing.pctValue",
     "placeholders": {
       "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPendingInvoice": "فاتورة مؤقتة {number}: {name}",
+  "@billingPendingInvoice": {
+    "description": "billing.pendingInvoice",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPendingReceipt": "إيصال مؤقت {number}: {name}",
+  "@billingPendingReceipt": {
+    "description": "billing.pendingReceipt",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPendingRefund": "استرداد مؤقت {number}: {name}",
+  "@billingPendingRefund": {
+    "description": "billing.pendingRefund",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
         "type": "String"
       }
     }
@@ -7561,6 +7651,277 @@
   "@billingSymbolUSD": {
     "description": "billing.symbolUSD"
   },
+  "billingSyncClosedBadge": "أُغلق الصندوق قبل المزامنة",
+  "@billingSyncClosedBadge": {
+    "description": "billing.syncClosedBadge"
+  },
+  "billingSyncClosedText": "حُفظ الإيصال متأخرًا على الصندوق المغلق، ويظهر فرقًا للمراجعة في «الصناديق».",
+  "@billingSyncClosedText": {
+    "description": "billing.syncClosedText"
+  },
+  "billingSyncConflicts": "تعارضات · {count}",
+  "@billingSyncConflicts": {
+    "description": "billing.syncConflicts",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncFinalInvoice": "الفاتورة المؤقتة {from} صارت {to}",
+  "@billingSyncFinalInvoice": {
+    "description": "billing.syncFinalInvoice",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncFinalReceipt": "الإيصال المؤقت {from} صار {to}",
+  "@billingSyncFinalReceipt": {
+    "description": "billing.syncFinalReceipt",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncFinalRefund": "الاسترداد المؤقت {from} صار {to}",
+  "@billingSyncFinalRefund": {
+    "description": "billing.syncFinalRefund",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncFinals": "أرقام صارت نهائية · {count}",
+  "@billingSyncFinals": {
+    "description": "billing.syncFinals",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncInfos": "للعلم · {count}",
+  "@billingSyncInfos": {
+    "description": "billing.syncInfos",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncLine": "كل سطر يحمل وقت الجهاز ووقت الخادم، ويبقى حتى «تمّت المراجعة». يحتفظ الخادم بالسعر الذي قُبض به على الجهاز ولا يعيد الحساب.",
+  "@billingSyncLine": {
+    "description": "billing.syncLine"
+  },
+  "billingSyncOpenDrawer": "فتح صندوقي",
+  "@billingSyncOpenDrawer": {
+    "description": "billing.syncOpenDrawer"
+  },
+  "billingSyncOtherBadge": "تعارض",
+  "@billingSyncOtherBadge": {
+    "description": "billing.syncOtherBadge"
+  },
+  "billingSyncOtherText": "لم يُطبَّق التغيير كما صُنع على هذا الجهاز.",
+  "@billingSyncOtherText": {
+    "description": "billing.syncOtherText"
+  },
+  "billingSyncPaid": "قُبض {amount}",
+  "@billingSyncPaid": {
+    "description": "billing.syncPaid",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncPastDayBadge": "بعد يوم الفرع",
+  "@billingSyncPastDayBadge": {
+    "description": "billing.syncPastDayBadge"
+  },
+  "billingSyncPastDayText": "حُفظت الدفعة في صندوق اليوم السابق؛ أغلقه وراجعه.",
+  "@billingSyncPastDayText": {
+    "description": "billing.syncPastDayText"
+  },
+  "billingSyncPatientUnknown": "مريض",
+  "@billingSyncPatientUnknown": {
+    "description": "billing.syncPatientUnknown"
+  },
+  "billingSyncPlanBadge": "تغيّرت الخطة",
+  "@billingSyncPlanBadge": {
+    "description": "billing.syncPlanBadge"
+  },
+  "billingSyncPlanText": "عُدّلت خطة التقسيط أثناء الانقطاع؛ حُفظت الدفعة وخُصمت من القسط الأقدم.",
+  "@billingSyncPlanText": {
+    "description": "billing.syncPlanText"
+  },
+  "billingSyncRateText": "أُدخل سعر جديد أثناء الانقطاع. إيصالات هذا الجهاز بقيت بالسعر الذي طُبعت به؛ لا يُعاد حسابها.",
+  "@billingSyncRateText": {
+    "description": "billing.syncRateText"
+  },
+  "billingSyncRateTitle": "سعر جديد أثناء الانقطاع",
+  "@billingSyncRateTitle": {
+    "description": "billing.syncRateTitle"
+  },
+  "billingSyncRefundExceedsBadge": "استُرد قبله على الخادم",
+  "@billingSyncRefundExceedsBadge": {
+    "description": "billing.syncRefundExceedsBadge"
+  },
+  "billingSyncRefundExceedsText": "لم يُحفظ هذا الاسترداد لأنه يتجاوز ما بقي مدفوعًا. إن أُخرج المال من الدرج فراجع الصندوق.",
+  "@billingSyncRefundExceedsText": {
+    "description": "billing.syncRefundExceedsText"
+  },
+  "billingSyncRefundExcess": "استرداد الزيادة",
+  "@billingSyncRefundExcess": {
+    "description": "billing.syncRefundExcess"
+  },
+  "billingSyncReprint": "إعادة طباعة",
+  "@billingSyncReprint": {
+    "description": "billing.syncReprint"
+  },
+  "billingSyncReprintAll": "إعادة طباعة الإيصالات المتغيّرة ({count})",
+  "@billingSyncReprintAll": {
+    "description": "billing.syncReprintAll",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncReprintFailed": "تعذّرت طباعة بعضها. أعِد المحاولة.",
+  "@billingSyncReprintFailed": {
+    "description": "billing.syncReprintFailed"
+  },
+  "billingSyncReviewed": "تمّت المراجعة",
+  "@billingSyncReviewed": {
+    "description": "billing.syncReviewed"
+  },
+  "billingSyncServiceText": "أُوقفت خدمة من الفاتورة أثناء الانقطاع؛ حُفظت الفاتورة بالسعر الذي صدرت به.",
+  "@billingSyncServiceText": {
+    "description": "billing.syncServiceText"
+  },
+  "billingSyncServiceTitle": "خدمة أُوقفت أثناء الانقطاع",
+  "@billingSyncServiceTitle": {
+    "description": "billing.syncServiceTitle"
+  },
+  "billingSyncTimes": "الجهاز {device} · الخادم {server}",
+  "@billingSyncTimes": {
+    "description": "billing.syncTimes",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncTitle": "{what} · {name}",
+  "@billingSyncTitle": {
+    "description": "billing.syncTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncTwice": "دُفعت مرتين · {count}",
+  "@billingSyncTwice": {
+    "description": "billing.syncTwice",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncTwiceBadge": "دُفعت من جهازين",
+  "@billingSyncTwiceBadge": {
+    "description": "billing.syncTwiceBadge"
+  },
+  "billingSyncTwiceText": "حُفظت الدفعتان؛ الزيادة {amount} صارت رصيدًا دائنًا للمريض.",
+  "@billingSyncTwiceText": {
+    "description": "billing.syncTwiceText",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncTwiceTextNone": "حُفظت الدفعتان؛ الزيادة صارت رصيدًا دائنًا للمريض.",
+  "@billingSyncTwiceTextNone": {
+    "description": "billing.syncTwiceTextNone"
+  },
+  "billingSyncVoidedBadge": "أُلغيت الفاتورة على الخادم",
+  "@billingSyncVoidedBadge": {
+    "description": "billing.syncVoidedBadge"
+  },
+  "billingSyncVoidedText": "حُفظت الدفعة رصيدًا دائنًا للمريض.",
+  "@billingSyncVoidedText": {
+    "description": "billing.syncVoidedText"
+  },
+  "billingSyncWhatInvoice": "فاتورة مؤقتة {number}",
+  "@billingSyncWhatInvoice": {
+    "description": "billing.syncWhatInvoice",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncWhatInvoiceFinal": "فاتورة {number}",
+  "@billingSyncWhatInvoiceFinal": {
+    "description": "billing.syncWhatInvoiceFinal",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncWhatReceipt": "إيصال مؤقت {number}",
+  "@billingSyncWhatReceipt": {
+    "description": "billing.syncWhatReceipt",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncWhatRefund": "استرداد مؤقت {number}",
+  "@billingSyncWhatRefund": {
+    "description": "billing.syncWhatRefund",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSyncWho": "{name} {time}",
+  "@billingSyncWho": {
+    "description": "billing.syncWho",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "billingSypDisplay": "عرض بالليرة السورية",
   "@billingSypDisplay": {
     "description": "billing.sypDisplay"
@@ -7769,6 +8130,22 @@
         "type": "String"
       }
     }
+  },
+  "billingWorksInvoice": "إصدار فاتورة برقم مؤقت",
+  "@billingWorksInvoice": {
+    "description": "billing.worksInvoice"
+  },
+  "billingWorksPay": "القبض بالعملات الثلاث بآخر سعر وصل",
+  "@billingWorksPay": {
+    "description": "billing.worksPay"
+  },
+  "billingWorksReceipt": "طباعة الإيصال «دون اتصال»",
+  "@billingWorksReceipt": {
+    "description": "billing.worksReceipt"
+  },
+  "billingWorksRefund": "الاسترداد",
+  "@billingWorksRefund": {
+    "description": "billing.worksRefund"
   },
   "billingYesterday": "أمس {time}",
   "@billingYesterday": {

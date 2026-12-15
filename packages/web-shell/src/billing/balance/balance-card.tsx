@@ -49,7 +49,10 @@ export function BalanceCard({ tenantId, patientId }: { tenantId: string; patient
   const state = b === undefined ? null : stateOf(b);
   const badge = state === null ? null : BADGE[state];
   const ratesAt = b?.owes[0]?.equivalents.ratesAt ?? b?.credit.equivalents.ratesAt ?? null;
-  const canPay = access.charge && ctx?.session?.state === 'open';
+  // Offline (A-06-13, `A06Balance` `offline`): the read got no answer; the last one stays, with its
+  // time, and paying waits for the connection (the chart is no reception desk).
+  const stale = query.isError && b !== undefined && !(query.error instanceof BalanceReadError);
+  const canPay = access.charge && ctx?.session?.state === 'open' && !stale;
 
   return (
     <div data-testid="balance-card">
@@ -60,10 +63,18 @@ export function BalanceCard({ tenantId, patientId }: { tenantId: string; patient
               <h2 id="balance-title" className="m-0 text-heading-sm font-semibold">
                 {text('balTitle')}
               </h2>
-              {ratesAt !== null && (
+              {stale ? (
                 <span className="text-caption text-text-muted">
-                  {text('balRatesAt', { time: timeIn(ratesAt, timeZone) })}
+                  {text('asOfOffline', {
+                    time: timeIn(new Date(query.dataUpdatedAt).toISOString(), timeZone),
+                  })}
                 </span>
+              ) : (
+                ratesAt !== null && (
+                  <span className="text-caption text-text-muted">
+                    {text('balRatesAt', { time: timeIn(ratesAt, timeZone) })}
+                  </span>
+                )
               )}
             </div>
             {badge !== null && <Badge tone={badge[1]}>{text(badge[0])}</Badge>}
@@ -78,6 +89,17 @@ export function BalanceCard({ tenantId, patientId }: { tenantId: string; patient
             </Callout>
           ) : (
             <>
+              {stale && (
+                <Callout
+                  tone="info"
+                  data-kind="balance-offline"
+                  title={text('balOfflineTitle', {
+                    time: timeIn(new Date(query.dataUpdatedAt).toISOString(), timeZone),
+                  })}
+                >
+                  {text('balOfflineText')}
+                </Callout>
+              )}
               <Figures b={b} />
               {access.charge && (
                 <div className="flex flex-wrap items-center gap-2">

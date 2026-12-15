@@ -205,9 +205,10 @@ function InvoiceBody({
   const payable = inv.state === 'issued' || inv.state === 'partly_paid';
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [acting, setActing] = useState<MoreAction | null>(null);
-  // Offline only a refund works from «المزيد»: a plan, a void and the A5 print need the network.
+  // Offline only a refund works from «المزيد»; the void is shown disabled, «الإلغاء يحتاج اتصالًا»
+  // (`A06Invoice` offline), a plan and the A5 print are left out.
   const more = moreActions(inv, accountAccess(session)).filter(
-    (a) => !device.active || a === 'refund',
+    (a) => !device.active || a === 'refund' || a === 'void',
   );
   const prints = useBillingPrint();
   const [printFailed, setPrintFailed] = useState(false);
@@ -301,6 +302,7 @@ function InvoiceBody({
         }}
         onPay={setPaying}
         more={more}
+        offline={device.active}
         onMore={(action) => {
           if (action !== 'print') {
             setActing(action);

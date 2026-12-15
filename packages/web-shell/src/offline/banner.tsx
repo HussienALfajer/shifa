@@ -33,9 +33,9 @@ export function OfflineBanner() {
   const navigate = useNavigate();
   const offline = useOffline();
   const minutes = useMinutesSince(offline.offlineSince);
-  const rows = useReviewRows();
+  const kept = useReviewRows();
   if (!offline.enabled) return null;
-  const toReview = rows?.length ?? 0;
+  const toReview = kept === null ? 0 : kept.rows.length + kept.billing.length;
   const count = offline.outbox.length;
   const details = (
     <Button

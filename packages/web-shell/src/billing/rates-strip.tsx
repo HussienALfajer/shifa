@@ -8,6 +8,7 @@ import { Button, Callout, RateCard } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useSignedIn } from '../account/data.ts';
 import { billingAccess, useBillingContext, useRatesNow } from './data.ts';
+import { useDeviceBilling } from './device.ts';
 import { useNewRateToast, useRatesSignal } from './live.ts';
 import { rateCardProps } from './rate-view.ts';
 import { useBillingText } from './text.ts';
@@ -48,6 +49,9 @@ function Strip({
   const text = useBillingText();
   const navigate = useNavigate();
   const rates = useRatesNow(tenantId, branchId);
+  const device = useDeviceBilling();
+  const offlineSince =
+    device.active && !device.offline.online ? (device.local?.syncedAt ?? null) : null;
   const zone = useBillingContext(tenantId, branchId).data?.timeZone ?? DEFAULT_TIME_ZONE;
   useRatesSignal(tenantId, branchId);
   useNewRateToast(rates.data, zone);
@@ -70,7 +74,7 @@ function Strip({
   return (
     <RateCard
       variant="strip"
-      {...rateCardProps({ text, now: rates.data, zone, branchName, manage })}
+      {...rateCardProps({ text, now: rates.data, zone, branchName, manage, offlineSince })}
       onDetails={() => {
         void navigate({ to: '/billing' });
       }}
