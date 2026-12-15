@@ -514,3 +514,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Done (security review B1):** ~~**Closing the dialog after a lost answer**~~ (review N6): the request as sent is kept in memory per clinic, kind and invoices (`pay/pending.ts`) until answered; a reopened dialog says the answer was lost and resends it. Still open: the server's replay matches the command by user and kind only, not by the body; a request hash answering `command_id_taken` on a mismatch would guard other clients too (security review N1).
 - **OD-218 and doctors** (security review N4): `openBalanceElsewhere` names each open invoice in every branch to anyone with `billing.view` here, a doctor with own-patient reach included (other doctors' invoices for that patient). The ids do not open there (404). Confirm with the owner that doctors are meant.
 - **The other-rate field always open** (screenshots): with `billing.rates.override` every non-base currency's row shows «سعر هذه الدفعة» and its reason; a link that opens it would keep the dialog short. Check against `A06Pay`.
+
+## From A-06-11b (installments, refund, void, the patient's balance)
+- **«دفع القسط المتأخر» takes the whole balance** (review N4): the payment dialog opens on the invoice's balance, not the late installment's amount. Prefill the installment's amount if `A06Plan` means it.
+- **«دفع الكل» across branches** (review N5): it opens the newest open invoice and pays this branch's older ones with it (OD-218); when the newest is in another branch, the member's own branch's invoices are left out. Pick the newest invoice of the member's branch.
+- **The `never` badge** (review N7): a patient with no invoice shows the `clear` badge; check against `A06Balance`.
+- **Refund lines when untouched** (review B1, fixed): untouched lines are not sent, so the server gives back the whole remainder; the fields show the preview's lines (floored to cash units), which can be a little below what is given. Show the server's own figures for an untouched refund if the owner finds the difference confusing.
+- **Balance and movements reads are not audited** (security review): A-06 audits writes only; confirm with the owner that a patient's balance read needs no audit row.
+- **The plan dialog at tablet width**: the rows were checked at 1440 px only; check `A06PlanTablet`.

@@ -49,13 +49,14 @@ Every route and error code of the rows «التقسيط والاسترداد و�
 - `test/a06-refund.test.tsx`, "sends the lines…": now expects no `lines` on an untouched cash refund (review B1: explicit lines are a part refund on the server, floored to cash units, so a "full" refund could leave the invoice partly paid and block the void). The other assertions are unchanged.
 
 ## Stopped at
-Built, page tests and journeys green; reviews and PR next.
+Built, reviewed, `verify` green; PR opened.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `pnpm verify` and `pnpm verify:e2e` (2026-12-15, every journey; e2e PASS in 326 s): format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test all PASS (web-shell: 149 test files, every test green).
+- Journeys: `e2e/tests/clinic-web-a06-account.spec.ts`, 3 passed against the built API and a real database (15th seeded clinic), axe clean in light and dark on every `look()`.
+- Isolation suite: no API or database change.
+- Screenshots (`E2E_SHOTS`, kept outside the repository): `a06-plan-new`, `a06-plan-view`, `a06-balance-owes`, `a06-refund-full`, `a06-refund-saved`, `a06-void-paid`, `a06-void-unpaid`, `a06-void-replacement`, `a06-balance-after-void`, light and dark, compared with `A06Plan` and `A06Balance`. The first run showed the plan rows too narrow (amounts cut, date segments under the 24 px target size): the rows now put the name above the date and the amount.
+- Reviewer findings fixed: refund lines left untouched are not sent (B1); a refused preview shows its reason (B2); part-paid installments stay locked (B3); a stale plan redraws the fresh rows (N1); no new draft asked without `billing.charge` (N2); a failed movements read says so (N3). Security review: a lost refund kept outside the dialog (B1) and its fields locked (N1). Deferred to backlog: review N4, N5, N7; the reads' audit question.
 
 ## Notes for the next session
 <only what is needed to resume>
