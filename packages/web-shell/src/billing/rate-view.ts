@@ -87,6 +87,8 @@ export interface RateViewInput {
   branchName: string;
   /** Whoever may enter rates is asked to; the others to ask the accountant. */
   manage: boolean;
+  /** Offline on the device: when it last took the rates (A-06-13, `A06Rates` `offline`). */
+  offlineSince?: string | null;
 }
 
 /** The props RateCard takes, for the card on «الحسابات» and the strip on «الدور اليوم». */
@@ -96,6 +98,7 @@ export function rateCardProps({
   zone,
   branchName,
   manage,
+  offlineSince = null,
 }: RateViewInput): Omit<RateCardProps, 'variant' | 'onManage' | 'onDetails' | 'convert'> {
   const base = now.base;
   const rates = now.rates.map((t) => tileOf(text, now, t, zone));
@@ -138,14 +141,15 @@ export function rateCardProps({
               time: timeIn(firstShown.effectiveAt, zone),
               name: firstShown.authorName,
             });
+  const offline = offlineSince === null ? null : offlineView(text, now, zone, offlineSince);
   return {
-    state: worst,
+    state: offline && worst !== 'none' ? 'offline' : worst,
     branch: branchName,
     base: text(CURRENCY_NAME[base]),
     baseUnit: text(CURRENCY_UNIT[base]),
-    asOf: text('asOfNow', { time: nowTime }),
+    asOf: offline?.asOf ?? text('asOfNow', { time: nowTime }),
     rates,
-    notice,
+    notice: worst === 'none' ? notice : (offline?.notice ?? notice),
     cross:
       cross === null
         ? undefined
@@ -156,6 +160,20 @@ export function rateCardProps({
             symbol: text('symbolSYP'),
           }),
     footnote: text('footnote'),
-    stripMeta,
+    stripMeta: offline?.stripMeta ?? stripMeta,
+  };
+}
+
+/** The offline words (A-06-13): the last sync, and the rate the device sells at. */
+function offlineView(text: BillingText, now: RatesNow, zone: string, syncedAt: string) {
+  const first = now.rates.find((t) => t.current !== null)?.current ?? null;
+  const time = first === null ? null : timeIn(first.effectiveAt, zone);
+  return {
+    asOf: text('asOfOffline', { time: timeIn(syncedAt, zone) }),
+    notice:
+      time === null
+        ? undefined
+        : { title: text('ratesOfflineTitle'), text: text('ratesOfflineText', { time }) },
+    stripMeta: time === null ? undefined : text('stripOffline', { time }),
   };
 }

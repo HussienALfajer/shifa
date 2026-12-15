@@ -47,6 +47,7 @@ const WORDS: Record<string, Parameters<BillingText>[0]> = {
   voided: 'voidAlready',
   forbidden: 'accForbidden',
   device_required: 'invDeviceText',
+  offline_cash_only: 'payOfflineCashOnly',
 };
 
 /** A signed amount as text, without its sign. */
@@ -71,4 +72,15 @@ export function AccountProblemNote({ problem }: { problem: AccountProblem }) {
       {text(words, { amount, over: over ? 'yes' : 'no' })}
     </Callout>
   );
+}
+
+/** A receipt's number, or «مؤقت 7» for one the device saved offline (A-06-13). */
+export function receiptNumber(
+  text: BillingText,
+  receipt: { number: string | null; provisionalNumber?: number | null },
+): string {
+  if (receipt.number !== null) return receipt.number;
+  return receipt.provisionalNumber === undefined || receipt.provisionalNumber === null
+    ? ''
+    : text('provisionalReceipt', { number: receipt.provisionalNumber });
 }

@@ -45,11 +45,21 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - Spec criteria on screen: 27, 28, 48.
 - Components: Receipt, TenderRow (A-06-09).
 
+## Built differently (checkpoint 1)
+- **Device mode** (`billing/device.ts`): «الحسابات» works from the device while it is offline or while commands wait in the outbox (writes stay behind the queued ones, as A-05's do); the reads answer from the store with the outbox on top, the writes queue their command with the invoices, receipt and print the device worked out.
+- The invoice arithmetic moved from the API to `@shifa/money` (`invoice.ts`) so the device prices exactly as the server does; the API re-exports it.
+- Only drafts made on the device are issued offline; a draft the server holds opens read-only until the internet is back.
+- «فاتورة جديدة» sits in the header of «بانتظار الدفع اليوم» (the drawing puts it in the page head beside «عربون دون فاتورة», which is not built); it shows on a device holding today.
+- Offline «المزيد» lists only the refund; void, plan and print A5 are left out (the drawing shows them disabled with «يحتاج اتصالًا»): checkpoint 2 draws them disabled.
+- Offline payment is cash at the last synced rates only (transfer and a rate override need the network, `payOfflineCashOnly`); the offline callout does not show the receipt's provisional number (it is minted at save); frequent services are empty offline.
+- An online payment or refund whose answer was lost: the payment offers «حفظ دون اتصال» (same `commandId`, the server answers `replayed` if it had recorded it); the refund keeps A-06-11b's retry.
+
 ## Stopped at
-2026-12-15: plan refined (OD-223 to OD-225), «فاتورة جديدة» drawn and approved; checkpoint 1 tests next.
+2026-12-15: checkpoint 1 committed (device store, local billing view, «الحسابات» in the desk with «فاتورة جديدة», offline invoice, payment, refund and «دون اتصال» receipt; web-shell 1,452 tests green). Next: checkpoint 2 tests (`a06o-after-sync.test.tsx`, `a06o-screens.test.tsx`).
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
+- `packages/web-shell/test/a06o-pay.test.tsx` (2026-12-15, OD-148): the refund case seeds the store before the page opens, so the device pulls `/offline/changes` since its cursor, not the snapshot: `opened()` now waits for either pull. Its cashier is given `billing.refund` (`cashBench(['billing.refund'])`): the receptionist fixture has no refund permission, so the dialog rightly refused. Both were fixture mistakes; no assertion changed.
 
 ## Evidence
 - `verify` (full): <summary line>

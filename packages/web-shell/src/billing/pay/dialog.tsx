@@ -7,6 +7,7 @@
 // primary button reads «قبض وطباعة الإيصال»: the saved receipt prints at the branch's width (A-06-12).
 import type { Currency } from '@shifa/money';
 import {
+  Badge,
   Button,
   Callout,
   Dialog,
@@ -21,9 +22,11 @@ import {
 } from '@shifa/ui';
 import type { SessionView } from '../../session.ts';
 import { type BillingContext, type RatesNow, useRatesNow } from '../data.ts';
+import { useDeviceBilling } from '../device.ts';
 import { formatMoney } from '../format.ts';
 import { amountText } from '../invoice/view.ts';
 import { type Invoice, invoiceAccess } from '../invoice-data.ts';
+import { ratesTime } from '../offline/invoice.ts';
 import { CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
 import { TenderRows } from './rows.tsx';
 import { PaySaved } from './saved.tsx';
@@ -54,7 +57,9 @@ export function PayDialog({
       ? text('payCreditTitle')
       : mode === 'deposit'
         ? text('payDepositTitle')
-        : text('payTitle', { number: inv.number ?? '' });
+        : inv.number === null && inv.provisionalNumber !== null
+          ? text('payTitleProvisional', { number: inv.provisionalNumber })
+          : text('payTitle', { number: inv.number ?? '' });
   return (
     <Dialog
       open
@@ -127,6 +132,7 @@ function PayBody({
   const access = invoiceAccess(session);
   return (
     <div className="flex flex-col gap-4" data-testid="pay-dialog">
+      {pay.onDevice && <OnDevice zone={ctx.timeZone} />}
       <p className="m-0 text-data text-text-muted">
         {mode === 'deposit'
           ? text(inv === null ? 'payCreditText' : 'payDepositText')
@@ -135,7 +141,7 @@ function PayBody({
               count: together.length + 1,
             })}
       </p>
-      {pay.problem !== null && <PayProblemNote problem={pay.problem} />}
+      {pay.problem !== null && <PayProblemNote problem={pay.problem} canKeep={pay.canKeep} />}
       {mode === 'pay' && pay.creditAll > 0n && (
         <Switch checked={pay.useCredit} onCheckedChange={pay.setUseCredit}>
           {text('payUseCredit', {
@@ -143,12 +149,12 @@ function PayBody({
           })}
         </Switch>
       )}
-      <TenderRows pay={pay} ctx={ctx} now={now} override={access.override} />
+      <TenderRows pay={pay} ctx={ctx} now={now} override={access.override && !pay.onDevice} />
       <Figures pay={pay} mode={mode} />
-      {pay.preview !== null && pay.preview.drawerShort.length > 0 && (
+      {pay.drawerShort.length > 0 && (
         <Callout tone="warning" data-kind="drawer-short">
           {text('payDrawerShort', {
-            currencies: pay.preview.drawerShort.map((c) => text(CURRENCY_SHORT[c])).join('، '),
+            currencies: pay.drawerShort.map((c) => text(CURRENCY_SHORT[c])).join('، '),
           })}
         </Callout>
       )}
@@ -156,6 +162,18 @@ function PayBody({
         <Button variant="secondary" onClick={onClose}>
           {text('invCancel')}
         </Button>
+        {pay.canKeep && pay.problem?.kind === 'offline' && (
+          <Button
+            variant="secondary"
+            startIcon="wifi-slash"
+            disabled={pay.busy}
+            onClick={() => {
+              void pay.keepOnDevice();
+            }}
+          >
+            {text('paySaveOffline')}
+          </Button>
+        )}
         <Button
           variant="primary"
           disabled={!pay.canPay}
@@ -279,9 +297,40 @@ const PROBLEM_TEXT: Record<string, Parameters<ReturnType<typeof useBillingText>>
   device_required: 'invDeviceText',
 };
 
-function PayProblemNote({ problem }: { problem: PayProblem }) {
+/** «دون اتصال · أسعار 09:05» and what saving on the device means (`A06Pay` offline). */
+function OnDevice({ zone }: { zone: string }) {
+  const text = useBillingText();
+  const time = ratesTime(useDeviceBilling().local, zone);
+  return (
+    <>
+      <Badge tone="warning" data-kind="pay-offline">
+        {text('payOfflineBadge', { time })}
+      </Badge>
+      <Callout tone="info" icon="wifi-slash" title={text('payOfflineTitle')}>
+        {text('payOfflineText', { time })}
+      </Callout>
+    </>
+  );
+}
+
+function PayProblemNote({ problem, canKeep }: { problem: PayProblem; canKeep: boolean }) {
   const text = useBillingText();
   if (problem.kind === 'overrideBound') return null;
+  if (problem.kind === 'device') {
+    return (
+      <Callout tone="danger" data-kind={problem.code}>
+        {text(problem.code === 'no_open_session' ? 'payNoSession' : 'payOfflineCashOnly')}
+      </Callout>
+    );
+  }
+  // The reception device can keep it: the drawing's «لم يُحفظ الدفع» with «حفظ دون اتصال» (gap 20).
+  if (problem.kind === 'offline' && canKeep) {
+    return (
+      <Callout tone="danger" icon="wifi-slash" data-kind="offline" title={text('payFailedTitle')}>
+        {text('payFailedText')}
+      </Callout>
+    );
+  }
   if (problem.kind === 'offline') {
     return (
       <Callout tone="danger" icon="wifi-slash" data-kind="offline" title={text('payLostTitle')}>

@@ -21,6 +21,7 @@ import {
 } from '../account-data.ts';
 import { type AccountProblem, accountProblemOf } from '../account-problem.tsx';
 import { type Invoice, invoiceKey, newCommand } from '../invoice-data.ts';
+import { useDeviceRefund } from '../offline/use-device-refund.ts';
 import { wireMinor } from '../pay/amounts.ts';
 import { dropRefund, keepRefund, pendingKey, pendingRefund } from '../pay/pending.ts';
 
@@ -37,6 +38,9 @@ export function useRefund(
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const writes = accountWrites(shell.api);
+  // Offline on the reception device (A-06-13): no preview; the refund is queued with the device's
+  // receipt, the lines start at what was paid in the invoice's currency.
+  const device = useDeviceRefund();
   const keptKey = pendingKey(tenantId, 'refund', [inv.id]);
   const [kept, setKept] = useState<RefundRequest | null>(() => pendingRefund(keptKey) ?? null);
   const [reason, setReason] = useState<RefundReasonCode>(kept?.reasonCode ?? 'not_provided');
@@ -67,6 +71,12 @@ export function useRefund(
 
   useEffect(() => {
     if (!opts.allowed || saved !== null) return;
+    if (device.active) {
+      setPreview(null);
+      setPreviewProblem(null);
+      if (!touched && to === 'cash') setLines({ [inv.currency]: wireMinor(inv.totals.paid.minor) });
+      return;
+    }
     if (to === 'cash' && touched && sent.length === 0) {
       setPreview(null);
       return;
@@ -99,9 +109,36 @@ export function useRefund(
       clearTimeout(timer);
     };
     // The body's text is the dependency: a new object each render is not a change.
-  }, [bodyKey, saved, opts.allowed]);
+  }, [bodyKey, saved, opts.allowed, device.active]);
+
+  const refundOnDevice = async () => {
+    const c = newCommand();
+    setBusy(true);
+    const outcome = await device.save({
+      commandId: c.commandId,
+      deviceTime: c.deviceTime,
+      inv,
+      reason,
+      to,
+      lines: sent,
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      setProblem({ kind: outcome.code, amount: null });
+      return null;
+    }
+    setProblem(null);
+    settleInvoices(
+      queryClient,
+      tenantId,
+      [outcome.result.invoice].flatMap((i) => i ?? []),
+    );
+    setSaved(outcome.result);
+    return outcome.result;
+  };
 
   const refund = async () => {
+    if (device.active && kept === null) return refundOnDevice();
     const request: RefundRequest = kept ?? { ...newCommand(), ...body, reasonCode: reason };
     setBusy(true);
     const outcome = await writes.refund(request);
@@ -163,7 +200,8 @@ export function useRefund(
     canRefund:
       opts.allowed &&
       !busy &&
-      (kept !== null || (preview !== null && (to === 'credit' || sent.length > 0))),
+      (kept !== null ||
+        ((preview !== null || device.active) && (to === 'credit' || sent.length > 0))),
     refund,
   };
 }

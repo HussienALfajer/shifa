@@ -16,9 +16,11 @@ interface Props {
   zone: string;
   branchName: string;
   manage: boolean;
+  /** Offline on the device: when it last took the rates (A-06-13). */
+  offlineSince?: string | null;
 }
 
-export function RatesCard({ read, zone, branchName, manage }: Props) {
+export function RatesCard({ read, zone, branchName, manage, offlineSince = null }: Props) {
   const text = useBillingText();
   const navigate = useNavigate();
   useNewRateToast(read.data, zone);
@@ -48,7 +50,7 @@ export function RatesCard({ read, zone, branchName, manage }: Props) {
   const currencies = now.enabled;
   return (
     <RateCard
-      {...rateCardProps({ text, now, zone, branchName, manage })}
+      {...rateCardProps({ text, now, zone, branchName, manage, offlineSince })}
       headingLevel={2}
       onManage={
         manage

@@ -4352,6 +4352,35 @@
   "@billingInvPriceClinic": {
     "description": "billing.invPriceClinic"
   },
+  "billingInvProvisional": "فاتورة مؤقتة {number}",
+  "@billingInvProvisional": {
+    "description": "billing.invProvisional",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvProvisionalBadge": "رقم مؤقت",
+  "@billingInvProvisionalBadge": {
+    "description": "billing.invProvisionalBadge"
+  },
+  "billingInvProvisionalText": "الرقم المؤقت {number} يبقى حتى المزامنة، ثم يصير رقمًا نهائيًا ويظهر في «بعد المزامنة» مع إعادة الطباعة. الأسعار من آخر مزامنة {time}.",
+  "@billingInvProvisionalText": {
+    "description": "billing.invProvisionalText",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingInvProvisionalTitle": "صدرت على هذا الجهاز دون اتصال:",
+  "@billingInvProvisionalTitle": {
+    "description": "billing.invProvisionalTitle"
+  },
   "billingInvQuantity": "العدد {count}",
   "@billingInvQuantity": {
     "description": "billing.invQuantity",
@@ -4851,6 +4880,88 @@
   "@billingNeedsConnection": {
     "description": "billing.needsConnection"
   },
+  "billingNewInvoiceBooked": "موعد {time}",
+  "@billingNewInvoiceBooked": {
+    "description": "billing.newInvoiceBooked",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNewInvoiceCaption": "لمريض من مرضى اليوم في {branch}",
+  "@billingNewInvoiceCaption": {
+    "description": "billing.newInvoiceCaption",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNewInvoiceDoctor": "الطبيب",
+  "@billingNewInvoiceDoctor": {
+    "description": "billing.newInvoiceDoctor"
+  },
+  "billingNewInvoiceDoctorNote": "الطبيب طبيب زيارة اليوم، وخدمة نوع الموعد أول بند. غيّر الطبيب إن كانت الفاتورة لطبيب آخر.",
+  "@billingNewInvoiceDoctorNote": {
+    "description": "billing.newInvoiceDoctorNote"
+  },
+  "billingNewInvoiceDone": "انتهت",
+  "@billingNewInvoiceDone": {
+    "description": "billing.newInvoiceDone"
+  },
+  "billingNewInvoiceInRoom": "في الغرفة",
+  "@billingNewInvoiceInRoom": {
+    "description": "billing.newInvoiceInRoom"
+  },
+  "billingNewInvoiceOfflineText": "تُصدر الفاتورة على هذا الجهاز برقم مؤقت وبأسعار آخر مزامنة {time}، وتُرسل حين يعود الاتصال. المرضى من دور اليوم المحفوظ على الجهاز.",
+  "@billingNewInvoiceOfflineText": {
+    "description": "billing.newInvoiceOfflineText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNewInvoiceOfflineTitle": "دون اتصال:",
+  "@billingNewInvoiceOfflineTitle": {
+    "description": "billing.newInvoiceOfflineTitle"
+  },
+  "billingNewInvoiceOpen": "فتح الفاتورة",
+  "@billingNewInvoiceOpen": {
+    "description": "billing.newInvoiceOpen"
+  },
+  "billingNewInvoicePatient": "المريض",
+  "@billingNewInvoicePatient": {
+    "description": "billing.newInvoicePatient"
+  },
+  "billingNewInvoicePatientEmpty": "لا مريض بهذا الاسم بين مرضى اليوم. فاتورة لمريض آخر تُفتح من ملفه أو موعده.",
+  "@billingNewInvoicePatientEmpty": {
+    "description": "billing.newInvoicePatientEmpty"
+  },
+  "billingNewInvoicePatientItem": "ملف {file} · {doctor} · {state}",
+  "@billingNewInvoicePatientItem": {
+    "description": "billing.newInvoicePatientItem",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "billingNewInvoicePatientPlaceholder": "ابحث في مرضى اليوم بالاسم أو رقم الملف",
+  "@billingNewInvoicePatientPlaceholder": {
+    "description": "billing.newInvoicePatientPlaceholder"
+  },
+  "billingNewInvoiceWaiting": "في الانتظار",
+  "@billingNewInvoiceWaiting": {
+    "description": "billing.newInvoiceWaiting"
+  },
   "billingNewOnly": "يُطبّق على الفواتير الجديدة؛ الفواتير الصادرة تبقى بسعرها.",
   "@billingNewOnly": {
     "description": "billing.newOnly"
@@ -5243,6 +5354,14 @@
       }
     }
   },
+  "billingPayFailedText": "انقطع الاتصال أثناء الحفظ ولم يُسجَّل شيء. لا تُعطِ الباقي بعد؛ أعِد المحاولة، أو احفظ على هذا الجهاز دون اتصال.",
+  "@billingPayFailedText": {
+    "description": "billing.payFailedText"
+  },
+  "billingPayFailedTitle": "لم يُحفظ الدفع:",
+  "@billingPayFailedTitle": {
+    "description": "billing.payFailedTitle"
+  },
   "billingPayHowNearest": "لأقرب وحدة",
   "@billingPayHowNearest": {
     "description": "billing.payHowNearest"
@@ -5282,6 +5401,32 @@
   "billingPayNotPayable": "لم تعد الفاتورة قابلة للدفع (دُفعت أو أُلغيت).",
   "@billingPayNotPayable": {
     "description": "billing.payNotPayable"
+  },
+  "billingPayOfflineBadge": "دون اتصال · أسعار {time}",
+  "@billingPayOfflineBadge": {
+    "description": "billing.payOfflineBadge",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayOfflineCashOnly": "دون اتصال يُقبض نقدًا بأسعار آخر مزامنة؛ التحويل وسعر آخر للدفعة يحتاجان اتصالًا.",
+  "@billingPayOfflineCashOnly": {
+    "description": "billing.payOfflineCashOnly"
+  },
+  "billingPayOfflineText": "بأسعار آخر مزامنة {time}. الإيصال مؤقت حتى المزامنة، ويُطبع عليه «دون اتصال · سعر آخر مزامنة {time}».",
+  "@billingPayOfflineText": {
+    "description": "billing.payOfflineText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayOfflineTitle": "يُحفظ على هذا الجهاز:",
+  "@billingPayOfflineTitle": {
+    "description": "billing.payOfflineTitle"
   },
   "billingPayOverpaidChoose": "المقبوض أكثر من المطلوب: اختاري عملة الباقي أو رصيدًا للمريض.",
   "@billingPayOverpaidChoose": {
@@ -5375,6 +5520,10 @@
   "@billingPayRetry": {
     "description": "billing.payRetry"
   },
+  "billingPaySaveOffline": "حفظ دون اتصال",
+  "@billingPaySaveOffline": {
+    "description": "billing.paySaveOffline"
+  },
   "billingPaySaved": "تم القبض · إيصال {number}",
   "@billingPaySaved": {
     "description": "billing.paySaved",
@@ -5420,6 +5569,15 @@
   "billingPayTitle": "دفع الفاتورة {number}",
   "@billingPayTitle": {
     "description": "billing.payTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPayTitleProvisional": "دفع الفاتورة المؤقتة {number}",
+  "@billingPayTitleProvisional": {
+    "description": "billing.payTitleProvisional",
     "placeholders": {
       "number": {
         "type": "String"
@@ -5744,6 +5902,15 @@
   "billingPrintReceiptAgain": "طباعة نسخة",
   "@billingPrintReceiptAgain": {
     "description": "billing.printReceiptAgain"
+  },
+  "billingProvisionalReceipt": "مؤقت {number}",
+  "@billingProvisionalReceipt": {
+    "description": "billing.provisionalReceipt",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   },
   "billingPrtAmount": "المبلغ",
   "@billingPrtAmount": {
@@ -6186,6 +6353,19 @@
   "billingRatesFailedTitle": "تعذّر تحميل أسعار اليوم",
   "@billingRatesFailedTitle": {
     "description": "billing.ratesFailedTitle"
+  },
+  "billingRatesOfflineText": "سعر {time}. يُطبع على الإيصال «دون اتصال · سعر آخر مزامنة {time}». إدخال سعر جديد يحتاج اتصالًا.",
+  "@billingRatesOfflineText": {
+    "description": "billing.ratesOfflineText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRatesOfflineTitle": "يعمل البيع دون اتصال بآخر سعر وصل لهذا الجهاز:",
+  "@billingRatesOfflineTitle": {
+    "description": "billing.ratesOfflineTitle"
   },
   "billingRatesTitle": "أسعار الصرف",
   "@billingRatesTitle": {
@@ -7302,6 +7482,15 @@
       "next": {
         "type": "String"
       },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingStripOffline": "دون اتصال · سعر الساعة {time}",
+  "@billingStripOffline": {
+    "description": "billing.stripOffline",
+    "placeholders": {
       "time": {
         "type": "String"
       }

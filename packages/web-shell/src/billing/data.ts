@@ -8,6 +8,7 @@ import type { ShellClient } from '../client.ts';
 import { isSupport } from '../guard.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
+import { onDevice, useDeviceBilling } from './device.ts';
 
 export type BillingContext = Schemas['BillingContext'];
 export type RatesNow = Schemas['RatesNow'];
@@ -81,7 +82,10 @@ export function contextQuery(
 
 export function useBillingContext(tenantId: string, branchId: string, enabled = true) {
   const { shell } = useShell();
-  return useQuery(contextQuery(shell.api, tenantId, branchId, enabled));
+  const device = useDeviceBilling();
+  const local = device.active ? device.local?.context : undefined;
+  const query = useQuery(contextQuery(shell.api, tenantId, branchId, enabled && !local));
+  return onDevice(query, local?.branchId === branchId ? local : undefined);
 }
 
 /** The context of each branch, in order (the currencies each has turned on). */
@@ -95,7 +99,10 @@ export function useBranchContexts(tenantId: string, branchIds: readonly string[]
 /** GET /billing/rates/now?branchId=: the rates in force and their states. */
 export function useRatesNow(tenantId: string, branchId: string, enabled = true) {
   const { shell } = useShell();
-  return useQuery({
+  const device = useDeviceBilling();
+  const local = device.active ? device.local?.rates : undefined;
+  const mine = local?.branchId === branchId ? local : undefined;
+  const query = useQuery({
     queryKey: ratesNowKey(tenantId, branchId),
     queryFn: async (): Promise<RatesNow> => {
       const { data } = await shell.api.GET('/billing/rates/now', {
@@ -104,10 +111,11 @@ export function useRatesNow(tenantId: string, branchId: string, enabled = true) 
       if (!data) throw new Error('GET /billing/rates/now failed');
       return data;
     },
-    enabled,
+    enabled: enabled && mine === undefined,
     staleTime: 0,
     ...QUIET,
   });
+  return onDevice(query, mine);
 }
 
 export interface HistoryScope {
@@ -164,7 +172,9 @@ export function useMySession(tenantId: string, branchId: string, enabled = true)
 /** GET /billing/invoices?state=unpaid_today: today's drafts and unpaid invoices. */
 export function useUnpaidToday(tenantId: string, branchId: string, enabled = true) {
   const { shell } = useShell();
-  return useQuery({
+  const device = useDeviceBilling();
+  const local = device.active && device.local?.context.branchId === branchId;
+  const query = useQuery({
     queryKey: [...billingKey(tenantId), 'invoices', 'unpaid', branchId],
     queryFn: async (): Promise<UnpaidInvoiceItem[]> => {
       const { data } = await shell.api.GET('/billing/invoices', {
@@ -173,8 +183,9 @@ export function useUnpaidToday(tenantId: string, branchId: string, enabled = tru
       if (!data) throw new Error('GET /billing/invoices failed');
       return data.items;
     },
-    enabled,
+    enabled: enabled && !local,
     staleTime: 0,
     ...QUIET,
   });
+  return onDevice<UnpaidInvoiceItem[]>(query, local ? device.local?.unpaid : undefined);
 }

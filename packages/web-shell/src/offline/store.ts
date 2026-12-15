@@ -12,6 +12,15 @@
 // person chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
+import {
+  applyBillingChange,
+  BILLING_ENTITIES,
+  type BillingView,
+  createBillingStores,
+  putBilling,
+  type StoredBillingBlock,
+  type StoredInvoice,
+} from './billing-store.ts';
 
 export type OfflineSnapshot = Schemas['OfflineSnapshot'];
 export type OfflineChanges = Schemas['OfflineChanges'];
@@ -24,7 +33,8 @@ export type StoredCounter = Schemas['OfflineCounter'];
 export type StoredSettings = Schemas['OfflineSettings'];
 
 export const STORE_PREFIX = 'shifa-offline:';
-const VERSION = 1;
+/** 2: the billing block of A-06-13 (`billing`, `invoices`). */
+const VERSION = 2;
 
 export interface StoreKey {
   tenantId: string;
@@ -56,6 +66,8 @@ export interface StoreMeta {
 export interface CommandView {
   /** «م17», «14», or null when the command has no number. */
   number: string | null;
+  /** A billing command: the invoices and receipt as the device worked them out (A-06-13). */
+  billing?: BillingView;
 }
 
 export interface OutboxEntry {
@@ -91,11 +103,19 @@ interface Schema extends DBSchema {
   counters: { key: string; value: StoredCounter };
   outbox: { key: number; value: Omit<OutboxEntry, 'seq'> & { seq?: number } };
   results: { key: string; value: StoredResult };
-  /** `ticket:<queueId>` → the last number minted; `file` → the last file number. */
+  /**
+   * `ticket:<queueId>` → the last number minted; `file` → the last file number; `invoice` and
+   * `receipt` → the last provisional invoice and receipt numbers (A-06-13).
+   */
   provisional: { key: string; value: number };
+  /** The snapshot's billing block but its invoices (A-06-13); `billing` → the block. */
+  billing: { key: string; value: StoredBillingBlock };
+  /** Today's patients' open invoices as the last pull left them (A-06-13). */
+  invoices: { key: string; value: StoredInvoice };
 }
 
 export type OfflineDb = IDBPDatabase<Schema>;
+export type OfflineSchema = Schema;
 
 /** The server's rows (cleared by a snapshot). */
 const SERVER_ROWS = [
@@ -107,11 +127,15 @@ const SERVER_ROWS = [
   'types',
   'settings',
   'counters',
+  'billing',
+  'invoices',
 ] as const;
 
 export async function openStore(key: StoreKey): Promise<OfflineDb> {
   const db: OfflineDb = await openDB<Schema>(storeName(key), VERSION, {
-    upgrade(store) {
+    upgrade(store, oldVersion) {
+      if (oldVersion < 2) createBillingStores(store);
+      if (oldVersion >= 1) return;
       store.createObjectStore('meta');
       store.createObjectStore('cards', { keyPath: 'queueId' });
       store.createObjectStore('appointments', { keyPath: 'id' });
@@ -189,6 +213,8 @@ export async function putSnapshot(
   for (const row of snapshot.rooms) await tx.objectStore('rooms').put(row);
   for (const row of snapshot.types) await tx.objectStore('types').put(row);
   for (const row of snapshot.counters) await tx.objectStore('counters').put(row);
+  const billing = { billing: tx.objectStore('billing'), invoices: tx.objectStore('invoices') };
+  if (snapshot.billing !== null) await putBilling(billing, snapshot.billing);
   await tx.objectStore('settings').put(snapshot.settings, 'settings');
   await tx.objectStore('meta').put(
     {
@@ -213,9 +239,15 @@ export async function applyChanges(
   answer: OfflineChanges,
   at = Date.now(),
 ): Promise<void> {
-  const tx = db.transaction(['cards', 'appointments', 'patients', 'counters', 'meta'], 'readwrite');
+  const tx = db.transaction(
+    ['cards', 'appointments', 'patients', 'counters', 'meta', 'billing', 'invoices'],
+    'readwrite',
+  );
   for (const change of answer.changes) {
-    if (change.entity === 'appointment') {
+    if (BILLING_ENTITIES.has(change.entity)) {
+      const rows = { billing: tx.objectStore('billing'), invoices: tx.objectStore('invoices') };
+      await applyBillingChange(rows, change);
+    } else if (change.entity === 'appointment') {
       const rows = tx.objectStore('appointments');
       if (change.op === 'delete' || change.data === null) await rows.delete(change.id);
       else await rows.put(change.data as StoredAppointment);

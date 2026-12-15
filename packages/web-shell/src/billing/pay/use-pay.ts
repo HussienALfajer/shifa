@@ -30,6 +30,7 @@ import {
   type PaymentResult,
   type PaymentTender,
 } from '../invoice-data.ts';
+import { type DeviceRefusal, useDevicePay } from '../offline/use-device-pay.ts';
 import { cashUnits, creditIn, livePayment, wireMinor } from './amounts.ts';
 import { dropPayment, keepPayment, pendingKey, pendingPayment } from './pending.ts';
 
@@ -45,7 +46,9 @@ export type PayProblem =
   | { kind: 'offline' }
   | { kind: 'overrideBound'; maxPct: string }
   | { kind: 'notPayable' }
-  | { kind: 'refused'; code: string };
+  | { kind: 'refused'; code: string }
+  /** The device could not keep it (A-06-13): no open drawer held, or not cash. */
+  | { kind: 'device'; code: DeviceRefusal };
 
 export function payProblemOf(f: BillingFailure): PayProblem {
   if (f.kind === 'offline') return { kind: 'offline' };
@@ -77,6 +80,7 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const writes = invoiceWrites(shell.api);
+  const device = useDevicePay(ctx);
   const { inv, together, mode } = target;
   const invIds = inv === null ? [] : [inv.id];
   const enabled = ctx.enabled.filter(isCurrency);
@@ -211,7 +215,8 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
 
   // The server's figures, a moment after the cashier stops typing.
   useEffect(() => {
-    if (saved !== null || (tenders.length === 0 && creditSent === 0n)) {
+    // Offline on the device there is no preview: the device's own figures stand (A-06-13).
+    if (device.active || saved !== null || (tenders.length === 0 && creditSent === 0n)) {
       setPreview(null);
       return;
     }
@@ -226,11 +231,41 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
       clearTimeout(timer);
     };
     // The body's text is the dependency: a new object each render is not a change.
-  }, [bodyKey, saved]);
+  }, [bodyKey, saved, device.active]);
 
   const ratesSeen = now.rates.flatMap((r) => (r.current === null ? [] : [r.current.id]));
 
+  /** Kept on the device: a new payment offline, or one whose online answer was lost. */
+  const keep = async (request: PaymentRequest) => {
+    if (live === null) return;
+    setBusy(true);
+    const outcome = await device.save({
+      request,
+      mode,
+      currency,
+      due,
+      live,
+      inv,
+      together: together.map((o) => o.id),
+      patientId: inv?.patient.id ?? target.patientId ?? '',
+      table,
+      credit: { base: creditSent, inReceipt: creditUsed },
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      setProblem({ kind: 'device', code: outcome.code });
+      return;
+    }
+    dropPayment(keptKey);
+    setProblem(null);
+    setSaved(outcome.result);
+  };
+
   const pay = async () => {
+    if (device.active) {
+      await keep({ ...newCommand(), ...body, ratesSeen });
+      return;
+    }
     // A payment whose answer was lost goes again as it was sent, whatever the fields say now,
     // with the same command: the server finds it or records it once (security review B1, N1).
     const request: PaymentRequest = pendingPayment(keptKey) ?? {
@@ -302,6 +337,16 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
     },
     live,
     preview,
+    /** Change currencies the drawer cannot cover: the server's, or the device's offline. */
+    drawerShort: device.active ? device.drawerShort(live, tenders) : (preview?.drawerShort ?? []),
+    /** Offline on the device: the rates as last synced, no preview. */
+    onDevice: device.active,
+    /** A lost answer can be kept on the device with the same command (gap 20). */
+    canKeep: device.canKeep && !device.active && pendingPayment(keptKey) !== undefined,
+    keepOnDevice: () => {
+      const kept = pendingPayment(keptKey);
+      return kept === undefined ? Promise.resolve() : keep(kept);
+    },
     problem,
     busy,
     saved,

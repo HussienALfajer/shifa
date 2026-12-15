@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SessionView } from '../../session.ts';
 import { accountAccess } from '../account-data.ts';
 import { useBillingContext } from '../data.ts';
+import { useDeviceBilling } from '../device.ts';
 import {
   type Invoice,
   InvoiceReadError,
@@ -16,6 +17,8 @@ import {
   useInvoice,
   useInvoiceSignal,
 } from '../invoice-data.ts';
+import { draftFor, draftTarget, ratesTime } from '../offline/invoice.ts';
+import { useDeviceEditor } from '../offline/use-device-editor.ts';
 import { PayDialog } from '../pay/dialog.tsx';
 import { PlanDialog } from '../plan/plan-dialog.tsx';
 import { useBillingPrint } from '../print/use-print.tsx';
@@ -27,7 +30,7 @@ import { InvoiceFooter, type MoreAction, type PayMode } from './footer.tsx';
 import { InvoiceLines } from './lines.tsx';
 import { Frame, type InvoiceTarget, Loading, Opening } from './opening.tsx';
 import { InvoiceNotices, InvoicePayments, InvoiceTotals, VoidBox } from './totals.tsx';
-import { type Problem, useInvoiceEditor } from './use-editor.ts';
+import { type InvoiceEditor, type Problem, useInvoiceEditor } from './use-editor.ts';
 import { STATE_TONE, titleOf } from './view.ts';
 
 export type { InvoiceTarget } from './opening.tsx';
@@ -40,17 +43,81 @@ export interface InvoiceDrawerProps {
 }
 
 export function InvoiceDrawer({ tenantId, session, target, onClose }: InvoiceDrawerProps) {
+  const device = useDeviceBilling();
   const [id, setId] = useState<string | null>(target.kind === 'read' ? target.invoiceId : null);
+  const [payFirst, setPayFirst] = useState(target.kind === 'read' && target.pay === true);
   if (id === null && target.kind === 'open') {
+    // Offline on the reception device the draft is the drawer's own until issued (A-06-13).
+    if (device.active) {
+      return (
+        <DeviceDraft
+          tenantId={tenantId}
+          session={session}
+          target={target}
+          onIssued={(inv, pay) => {
+            setPayFirst(pay);
+            setId(inv.id);
+          }}
+          onClose={onClose}
+        />
+      );
+    }
     return <Opening tenantId={tenantId} target={target} onOpened={setId} onClose={onClose} />;
   }
   return (
     <Loaded
+      key={id}
       tenantId={tenantId}
       session={session}
       id={id ?? ''}
-      payFirst={target.kind === 'read' && target.pay === true}
+      payFirst={payFirst}
       onOpen={setId}
+      onClose={onClose}
+    />
+  );
+}
+
+/** A draft opened on the device offline: priced from the store, issued into the outbox. */
+function DeviceDraft({
+  tenantId,
+  session,
+  target,
+  onIssued,
+  onClose,
+}: {
+  tenantId: string;
+  session: SessionView;
+  target: Extract<InvoiceTarget, { kind: 'open' }>;
+  onIssued: (inv: Invoice, pay: boolean) => void;
+  onClose: () => void;
+}) {
+  const text = useBillingText();
+  const device = useDeviceBilling();
+  const [initial] = useState(() => {
+    const day = device.offline.local;
+    const local = device.local;
+    const who = day === null ? null : draftTarget(target, day);
+    return who === null || local === null ? null : draftFor(who, local);
+  });
+  const editor = useDeviceEditor(initial, { aboveLimit: invoiceAccess(session).aboveLimit });
+  if (editor.draft === null) {
+    return (
+      <Frame title={text('invNew')} onClose={onClose}>
+        <Callout tone="danger" data-kind="readFailed">
+          {text('invReadFailed')}
+        </Callout>
+      </Frame>
+    );
+  }
+  return (
+    <InvoiceBody
+      tenantId={tenantId}
+      session={session}
+      inv={editor.draft}
+      payFirst={false}
+      deviceEditor={editor}
+      onIssued={onIssued}
+      onOpen={() => undefined}
       onClose={onClose}
     />
   );
@@ -108,6 +175,8 @@ function InvoiceBody({
   session,
   inv,
   payFirst,
+  deviceEditor,
+  onIssued,
   onOpen,
   onClose,
 }: {
@@ -115,13 +184,19 @@ function InvoiceBody({
   session: SessionView;
   inv: Invoice;
   payFirst: boolean;
+  /** A draft on the device offline: its own editor, and where the issued invoice goes. */
+  deviceEditor?: InvoiceEditor;
+  onIssued?: (inv: Invoice, pay: boolean) => void;
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
   const access = invoiceAccess(session);
+  const device = useDeviceBilling();
   const ctx = useBillingContext(tenantId, inv.branchId).data;
-  const editor = useInvoiceEditor(tenantId, inv);
+  const serverEditor = useInvoiceEditor(tenantId, inv);
+  const editor = deviceEditor ?? serverEditor;
+  const provisional = inv.number === null && inv.provisionalNumber !== null;
   const draft = inv.state === 'draft';
   const editable = draft && access.charge;
   const services = useBranchServices(tenantId, inv.branchId, editable).data ?? [];
@@ -130,7 +205,10 @@ function InvoiceBody({
   const payable = inv.state === 'issued' || inv.state === 'partly_paid';
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [acting, setActing] = useState<MoreAction | null>(null);
-  const more = moreActions(inv, accountAccess(session));
+  // Offline only a refund works from «المزيد»: a plan, a void and the A5 print need the network.
+  const more = moreActions(inv, accountAccess(session)).filter(
+    (a) => !device.active || a === 'refund',
+  );
   const prints = useBillingPrint();
   const [printFailed, setPrintFailed] = useState(false);
   // «دفع» from «بانتظار الدفع اليوم» opens the dialog once the context says the drawer is open;
@@ -157,6 +235,7 @@ function InvoiceBody({
         <span className="flex items-center gap-2">
           {titleOf(text, inv)}
           <Badge tone={STATE_TONE[inv.state]}>{text(INVOICE_STATE[inv.state])}</Badge>
+          {provisional && <Badge tone="warning">{text('invProvisionalBadge')}</Badge>}
         </span>
       }
       description={description}
@@ -166,6 +245,14 @@ function InvoiceBody({
         <ProblemNote problem={editor.problem} onDone={editor.clearProblem} />
       )}
       {access.support && <Callout tone="info">{text('invSupportReadOnly')}</Callout>}
+      {provisional && (
+        <Callout tone="warning" data-kind="provisional" title={text('invProvisionalTitle')}>
+          {text('invProvisionalText', {
+            number: inv.provisionalNumber,
+            time: ratesTime(device.local, timeZone),
+          })}
+        </Callout>
+      )}
       <InvoiceNotices inv={inv} />
       {inv.voided !== null && <VoidBox inv={inv} timeZone={timeZone} onReplacement={onOpen} />}
       {ctx !== undefined && (
@@ -207,7 +294,9 @@ function InvoiceBody({
         onClose={onClose}
         onIssue={(pay) => {
           void editor.issue().then((issued) => {
-            if (issued !== null && pay) setPaying('pay');
+            if (issued === null) return;
+            if (onIssued) onIssued(issued, pay);
+            else if (pay) setPaying('pay');
           });
         }}
         onPay={setPaying}

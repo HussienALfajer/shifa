@@ -79,7 +79,12 @@ export function paymentRow(
 
 /** The drawer's title: the number once issued, «فاتورة جديدة» before. */
 export function titleOf(text: BillingText, inv: Invoice): string {
-  return inv.number === null ? text('invNew') : text('invNumbered', { number: inv.number });
+  if (inv.number !== null) return text('invNumbered', { number: inv.number });
+  // Issued on the device offline: «فاتورة مؤقتة 12» until sync (A-06-13).
+  if (inv.provisionalNumber !== null) {
+    return text('invProvisional', { number: inv.provisionalNumber });
+  }
+  return text('invNew');
 }
 
 export const STATE_TONE = {

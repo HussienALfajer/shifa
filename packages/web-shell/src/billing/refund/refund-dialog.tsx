@@ -19,7 +19,7 @@ import {
   Select,
 } from '@shifa/ui';
 import type { RefundReasonCode, RefundResult } from '../account-data.ts';
-import { AccountProblemNote } from '../account-problem.tsx';
+import { AccountProblemNote, receiptNumber } from '../account-problem.tsx';
 import { useBillingContext } from '../data.ts';
 import { amountText } from '../invoice/view.ts';
 import type { Invoice } from '../invoice-data.ts';
@@ -235,7 +235,7 @@ function Saved({
       <Callout
         tone="success"
         icon="check-circle"
-        title={text('refundSaved', { number: result.receipt.number ?? '' })}
+        title={text('refundSaved', { number: receiptNumber(text, result.receipt) })}
       >
         {text(out.length > 0 ? 'refundSavedGive' : 'refundSavedCredit')}
       </Callout>
