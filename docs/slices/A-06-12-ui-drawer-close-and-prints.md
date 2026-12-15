@@ -44,7 +44,7 @@ Estimated hand-written lines: ~3,900 (budget ~4,000; re-estimated at A-06-01 che
 None.
 
 ## Stopped at
-2026-12-15: checkpoint 1 («صندوقي»: open, expense, safe deposit, float adjustment, the blind count and its result) green; next: checkpoint 2, «الصناديق» and approval, tests first.
+2026-12-15: checkpoints 1 («صندوقي») and 2 («الصناديق»: the day per currency, the day's sessions, approval or recount with a required note, the reminder, the branch and day pickers, support read-only, no key) green; next: checkpoint 3, the prints (receipt 58/80/A5, invoice A5, Z report 80/A4), the journey and the review.
 
 ## Evidence
 - `verify` (full): <summary line>

@@ -2,7 +2,8 @@
 // before the count (how many sales and refunds, never their amounts, OD-197; the float and what the
 // cashier entered keep their amounts) and with counted, expected and the difference after it, never
 // netted across currencies; a movement's kind and amount, «يظهر بعد العدّ» where the API leaves the
-// amount out. Amounts are the API's minor units; nothing is computed here but their sign.
+// amount out; the approver's view of an uncounted session with the expected balance now («الصناديق»).
+// Amounts are the API's minor units; nothing is computed here but their sign.
 import type { Currency } from '@shifa/money';
 import { formatPrice, type WireMoney } from '../format.ts';
 import { amountText } from '../invoice/view.ts';
@@ -18,11 +19,21 @@ export interface CardView {
   currency: Currency;
   name: string;
   big: string;
-  badge: { tone: 'success' | 'warning'; label: string } | null;
+  badge: { tone: 'success' | 'warning' | 'neutral'; label: string } | null;
   rows: CardRow[];
 }
 
 const positive = (m: WireMoney): WireMoney => ({ ...m, minor: m.minor.replace(/^-/, '') });
+
+export const isEven = (diff: WireMoney): boolean => /^-?0$/.test(diff.minor);
+
+/** A difference in words: «ناقص 10.00 ل.س», «زائد …» or «مطابق». */
+export function differenceText(text: BillingText, diff: WireMoney): string {
+  if (isEven(diff)) return text('drawerEven');
+  return text(diff.minor.startsWith('-') ? 'drawerShort' : 'drawerOver', {
+    amount: amountText(text, positive(diff)),
+  });
+}
 
 /** A currency's card: blind (counts) before the count, the result after it. */
 export function cardOf(text: BillingText, c: SessionCurrency): CardView {
@@ -30,12 +41,8 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
   const name = text(CURRENCY_NAME[currency]);
   if (c.expected !== undefined && c.counted !== null && c.difference !== undefined) {
     const diff = c.difference;
-    const even = /^-?0$/.test(diff.minor);
-    const big = even
-      ? text('drawerEven')
-      : text(diff.minor.startsWith('-') ? 'drawerShort' : 'drawerOver', {
-          amount: amountText(text, positive(diff)),
-        });
+    const even = isEven(diff);
+    const big = differenceText(text, diff);
     return {
       currency,
       name,
@@ -48,6 +55,27 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
       rows: [
         { label: text('drawerCounted'), value: formatPrice(c.counted) },
         { label: text('drawerExpected'), value: formatPrice(c.expected) },
+      ],
+    };
+  }
+  if (c.expected !== undefined) {
+    // The approver's view of an uncounted session (open, sent back, left open): amounts and the
+    // expected balance now, nothing counted yet.
+    return {
+      currency,
+      name,
+      big: amountText(text, c.expected),
+      badge: null,
+      rows: [
+        { label: text('sessionsExpectedNowLabel'), value: formatPrice(c.expected) },
+        { label: text('drawerFloat'), value: formatPrice(c.float) },
+        ...(c.sales ? [{ label: text('moveKindSale'), value: formatPrice(c.sales) }] : []),
+        ...(c.refunds
+          ? [{ label: text('moveKindRefund'), value: formatPrice(positive(c.refunds)) }]
+          : []),
+        { label: text('drawerExpenses'), value: formatPrice(positive(c.expenses)) },
+        { label: text('drawerToSafe'), value: formatPrice(positive(c.safeDeposits)) },
+        { label: text('drawerAdjusted'), value: formatPrice(c.floatAdjustments) },
       ],
     };
   }

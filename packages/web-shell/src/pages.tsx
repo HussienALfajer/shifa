@@ -26,6 +26,7 @@ import { BillingDrawerPage } from './billing/drawer/drawer-page.tsx';
 import { BillingHomePage } from './billing/home/home-page.tsx';
 import { BillingRatesPage } from './billing/rates/rates-page.tsx';
 import { BillingServicesPage } from './billing/services/services-page.tsx';
+import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
@@ -228,6 +229,7 @@ export const shellPages: ShellPages = {
   billingServices: BillingServicesPage,
   billingCommission: BillingCommissionPage,
   billingDrawer: BillingDrawerPage,
+  billingSessions: BillingSessionsPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

@@ -3,7 +3,7 @@
 // blind before the count (counts of sales and refunds, no amounts) and full after it, its
 // movements, and the branch day. Synthetic names only (`@shifa/testing`, through a06-support).
 import type { Schemas } from '@shifa/api-client-ts';
-import { ACCOUNTANT, at, CASHIER, ID, SHAHBA } from './a06-support.ts';
+import { ACCOUNTANT, at, CASHIER, ID, OTHER_CASHIER, SHAHBA } from './a06-support.ts';
 
 export type Session = Schemas['Session'];
 export type SessionCurrency = Schemas['SessionCurrency'];
@@ -178,3 +178,95 @@ export const CATEGORIES = [
   { id: STATIONERY, label: 'قرطاسية' },
   { id: HOSPITALITY, label: 'ضيافة' },
 ];
+
+/** «الصناديق»: a day per currency, never netted (gap 40). */
+export const DAY_CURRENCIES: SessionDay['day'] = [
+  {
+    currency: 'SYP',
+    closedExpected: m('SYP', '944000'),
+    counted: m('SYP', '943000'),
+    difference: m('SYP', '-1000'),
+    openNow: m('SYP', '421000'),
+    safeDeposits: m('SYP', '1800000'),
+    closedCount: 2,
+    sessionCount: 3,
+    late: m('SYP', '0'),
+  },
+  {
+    currency: 'TRY',
+    closedExpected: m('TRY', '265000'),
+    counted: m('TRY', '263000'),
+    difference: m('TRY', '-2000'),
+    openNow: m('TRY', '31000'),
+    safeDeposits: m('TRY', '0'),
+    closedCount: 2,
+    sessionCount: 3,
+    late: m('TRY', '0'),
+  },
+  {
+    currency: 'USD',
+    closedExpected: m('USD', '12000'),
+    counted: m('USD', '12000'),
+    difference: m('USD', '0'),
+    openNow: m('USD', '8500'),
+    safeDeposits: m('USD', '30000'),
+    closedCount: 2,
+    sessionCount: 3,
+    late: m('USD', '0'),
+  },
+];
+
+export const OPEN_ID = ID(42);
+export const CLOSED_ID = ID(43);
+export const NOT_CLOSED_ID = ID(44);
+
+/** The approver's view of an open session: amounts and the expected balance, nothing counted. */
+export const OPEN_FULL: SessionCurrency[] = COUNTED.map((c) => {
+  const open: SessionCurrency = { ...c, counted: null };
+  delete open.difference;
+  delete open.overThreshold;
+  return open;
+});
+
+export function day(extra: Partial<SessionDay> = {}): SessionDay {
+  return {
+    branchId: SHAHBA,
+    date: '2026-12-02',
+    timeZone: 'Asia/Damascus',
+    day: DAY_CURRENCIES,
+    roundingTotal: m('SYP', '1865'),
+    nonCash: m('SYP', '445250'),
+    sessions: [
+      awaiting({ receiptCount: 23 }),
+      session({
+        id: OPEN_ID,
+        member: { memberId: ID(45), name: OTHER_CASHIER },
+        deviceLabel: 'استقبال 2',
+        openedAt: at('13:00'),
+        perCurrency: OPEN_FULL,
+        receiptCount: 11,
+      }),
+      closed({
+        id: CLOSED_ID,
+        member: { memberId: ID(46), name: ACCOUNTANT },
+        approval: null,
+        perCurrency: COUNTED.map((c) => ({ ...c, overThreshold: false })),
+        receiptCount: 6,
+      }),
+    ],
+    ...extra,
+  };
+}
+
+/** A session left open yesterday (gap 41). */
+export const notClosed = (extra: Partial<Session> = {}) =>
+  session({
+    id: NOT_CLOSED_ID,
+    member: { memberId: ID(45), name: OTHER_CASHIER },
+    openedAt: at('13:00', '2026-12-01'),
+    branchDay: '2026-12-01',
+    state: 'not_closed',
+    perCurrency: OPEN_FULL,
+    receiptCount: 4,
+    ...extra,
+  });

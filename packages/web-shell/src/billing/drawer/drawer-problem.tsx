@@ -16,6 +16,9 @@ const WORDS: Record<string, BillingKey> = {
   archived_category: 'drawerErrCategory',
   note_value: 'drawerErrNoteValue',
   forbidden: 'accForbidden',
+  own_session: 'sessionsErrOwn',
+  not_awaiting: 'sessionsErrNotAwaiting',
+  not_not_closed: 'sessionsErrNotNotClosed',
 };
 
 export function DrawerProblem({ failure }: { failure: BillingFailure }) {

@@ -2243,6 +2243,49 @@
   "@billingAnd": {
     "description": "billing.and"
   },
+  "billingApproveDone": "وافقت على إغلاق صندوق {name}.",
+  "@billingApproveDone": {
+    "description": "billing.approveDone",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingApproveGo": "موافقة وإغلاق",
+  "@billingApproveGo": {
+    "description": "billing.approveGo"
+  },
+  "billingApproveNote": "ملاحظة الموافقة",
+  "@billingApproveNote": {
+    "description": "billing.approveNote"
+  },
+  "billingApproveNoteHint": "مطلوبة؛ تُحفظ في السجل.",
+  "@billingApproveNoteHint": {
+    "description": "billing.approveNoteHint"
+  },
+  "billingApproveRecount": "إعادة للعدّ",
+  "@billingApproveRecount": {
+    "description": "billing.approveRecount"
+  },
+  "billingApproveSub": "عُدّ {time}",
+  "@billingApproveSub": {
+    "description": "billing.approveSub",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingApproveTitle": "موافقة على إغلاق صندوق {name}",
+  "@billingApproveTitle": {
+    "description": "billing.approveTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "billingAsOfNow": "الآن {time}",
   "@billingAsOfNow": {
     "description": "billing.asOfNow",
@@ -4630,6 +4673,10 @@
   "@billingLoadingServices": {
     "description": "billing.loadingServices"
   },
+  "billingLoadingSessions": "جارٍ تحميل الصناديق",
+  "@billingLoadingSessions": {
+    "description": "billing.loadingSessions"
+  },
   "billingLoadingSettings": "جارٍ تحميل الإعدادات",
   "@billingLoadingSettings": {
     "description": "billing.loadingSettings"
@@ -5743,6 +5790,15 @@
   "@billingReceiveHintFirst": {
     "description": "billing.receiveHintFirst"
   },
+  "billingRecountDone": "أُعيد صندوق {name} للعدّ.",
+  "@billingRecountDone": {
+    "description": "billing.recountDone",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "billingRefundAllSyp": "كله بالليرة: {amount}",
   "@billingRefundAllSyp": {
     "description": "billing.refundAllSyp",
@@ -6286,9 +6342,314 @@
   "@billingSessionOpen": {
     "description": "billing.sessionOpen"
   },
+  "billingSessionsBranch": "الفرع",
+  "@billingSessionsBranch": {
+    "description": "billing.sessionsBranch"
+  },
+  "billingSessionsColCashier": "الكاشير",
+  "@billingSessionsColCashier": {
+    "description": "billing.sessionsColCashier"
+  },
+  "billingSessionsColReceipts": "الإيصالات",
+  "@billingSessionsColReceipts": {
+    "description": "billing.sessionsColReceipts"
+  },
+  "billingSessionsColResult": "الإغلاق أو المتوقع",
+  "@billingSessionsColResult": {
+    "description": "billing.sessionsColResult"
+  },
+  "billingSessionsDay": "اليوم",
+  "@billingSessionsDay": {
+    "description": "billing.sessionsDay"
+  },
+  "billingSessionsDayAllClosed": "كلها مغلقة",
+  "@billingSessionsDayAllClosed": {
+    "description": "billing.sessionsDayAllClosed"
+  },
+  "billingSessionsDayAwaiting": "فرق بانتظار الموافقة",
+  "@billingSessionsDayAwaiting": {
+    "description": "billing.sessionsDayAwaiting"
+  },
+  "billingSessionsDayClosed": "{closed} من {count} مغلقة",
+  "@billingSessionsDayClosed": {
+    "description": "billing.sessionsDayClosed",
+    "placeholders": {
+      "closed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsDayCounted": "المعدود",
+  "@billingSessionsDayCounted": {
+    "description": "billing.sessionsDayCounted"
+  },
+  "billingSessionsDayExpected": "المتوقع في المغلقة",
+  "@billingSessionsDayExpected": {
+    "description": "billing.sessionsDayExpected"
+  },
+  "billingSessionsDayLate": "بعد العدّ من المزامنة",
+  "@billingSessionsDayLate": {
+    "description": "billing.sessionsDayLate"
+  },
+  "billingSessionsDayNone": "لم يُفتح صندوق في هذا اليوم.",
+  "@billingSessionsDayNone": {
+    "description": "billing.sessionsDayNone"
+  },
+  "billingSessionsDayNote": "فروق التقريب اليوم: {rounding} على العيادة · تحويل / محفظة: {nonCash} خارج النقد.",
+  "@billingSessionsDayNote": {
+    "description": "billing.sessionsDayNote",
+    "placeholders": {
+      "nonCash": {
+        "type": "String"
+      },
+      "rounding": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsDayOpenNow": "في الصناديق المفتوحة الآن",
+  "@billingSessionsDayOpenNow": {
+    "description": "billing.sessionsDayOpenNow"
+  },
+  "billingSessionsDaySafe": "إلى الخزنة اليوم",
+  "@billingSessionsDaySafe": {
+    "description": "billing.sessionsDaySafe"
+  },
+  "billingSessionsDaySub": "لكل عملة وحدها؛ لا يُعوَّض فرق عملة بعملة أخرى.",
+  "@billingSessionsDaySub": {
+    "description": "billing.sessionsDaySub"
+  },
+  "billingSessionsDayTitle": "إغلاق اليوم بكل عملة",
+  "@billingSessionsDayTitle": {
+    "description": "billing.sessionsDayTitle"
+  },
+  "billingSessionsDeniedText": "صندوقك أنت في «صندوقي». لرؤية صناديق الفرع اطلب صلاحية «الصناديق» من المالك.",
+  "@billingSessionsDeniedText": {
+    "description": "billing.sessionsDeniedText"
+  },
+  "billingSessionsDeniedTitle": "الصناديق للمحاسبة والمالك",
+  "@billingSessionsDeniedTitle": {
+    "description": "billing.sessionsDeniedTitle"
+  },
+  "billingSessionsDetails": "التفاصيل",
+  "@billingSessionsDetails": {
+    "description": "billing.sessionsDetails"
+  },
+  "billingSessionsDetailsTitle": "صندوق {name}",
+  "@billingSessionsDetailsTitle": {
+    "description": "billing.sessionsDetailsTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsEmptyText": "يُفتح الصندوق من «صندوقي» بالرصيد الافتتاحي.",
+  "@billingSessionsEmptyText": {
+    "description": "billing.sessionsEmptyText"
+  },
+  "billingSessionsEmptyTitle": "لا صناديق في هذا اليوم",
+  "@billingSessionsEmptyTitle": {
+    "description": "billing.sessionsEmptyTitle"
+  },
+  "billingSessionsErrNotAwaiting": "تغيّر هذا الصندوق ولم يعد بانتظار الموافقة؛ أُعيدت قراءة اليوم.",
+  "@billingSessionsErrNotAwaiting": {
+    "description": "billing.sessionsErrNotAwaiting"
+  },
+  "billingSessionsErrNotNotClosed": "أُغلق هذا الصندوق أو صار في يومه؛ لا حاجة إلى تذكير.",
+  "@billingSessionsErrNotNotClosed": {
+    "description": "billing.sessionsErrNotNotClosed"
+  },
+  "billingSessionsErrOwn": "لا توافق على إغلاق صندوقك أنت؛ يوافق عليه محاسب آخر أو المالك.",
+  "@billingSessionsErrOwn": {
+    "description": "billing.sessionsErrOwn"
+  },
+  "billingSessionsEvenIn": "{currency} مطابق",
+  "@billingSessionsEvenIn": {
+    "description": "billing.sessionsEvenIn",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsExpectedNow": "المتوقع الآن: {amounts}",
+  "@billingSessionsExpectedNow": {
+    "description": "billing.sessionsExpectedNow",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsExpectedNowLabel": "المتوقع الآن",
+  "@billingSessionsExpectedNowLabel": {
+    "description": "billing.sessionsExpectedNowLabel"
+  },
+  "billingSessionsFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@billingSessionsFailedText": {
+    "description": "billing.sessionsFailedText"
+  },
+  "billingSessionsFailedTitle": "تعذّر تحميل الصناديق",
+  "@billingSessionsFailedTitle": {
+    "description": "billing.sessionsFailedTitle"
+  },
+  "billingSessionsHours": "{from} حتى {to}",
+  "@billingSessionsHours": {
+    "description": "billing.sessionsHours",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsListAwaiting": "{count, plural, zero {لا شيء بانتظار الموافقة} one {واحد بانتظار الموافقة} two {اثنان بانتظار الموافقة} few {{count} بانتظار الموافقة} many {{count} بانتظار الموافقة} other {{count} بانتظار الموافقة}}",
+  "@billingSessionsListAwaiting": {
+    "description": "billing.sessionsListAwaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingSessionsListCount": "{count, plural, zero {لا صناديق} one {صندوق واحد} two {صندوقان} few {{count} صناديق} many {{count} صندوقًا} other {{count} صندوق}}",
+  "@billingSessionsListCount": {
+    "description": "billing.sessionsListCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingSessionsListTitle": "صناديق اليوم",
+  "@billingSessionsListTitle": {
+    "description": "billing.sessionsListTitle"
+  },
+  "billingSessionsNoName": "عضو سابق",
+  "@billingSessionsNoName": {
+    "description": "billing.sessionsNoName"
+  },
+  "billingSessionsNotClosedText": "مفتوح منذ {date} {time}. لا يقبض فيه أحد اليوم؛ يُغلَق بالعدّ في «صندوقي»، أو تطلب المحاسبة ذلك بالتذكير.",
+  "@billingSessionsNotClosedText": {
+    "description": "billing.sessionsNotClosedText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsNotClosedTitle": "صندوق {name} لم يُغلق في يومه:",
+  "@billingSessionsNotClosedTitle": {
+    "description": "billing.sessionsNotClosedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsReceipts": "{count, plural, zero {لا إيصالات} one {إيصال واحد} two {إيصالان} few {{count} إيصالات} many {{count} إيصالًا} other {{count} إيصال}}",
+  "@billingSessionsReceipts": {
+    "description": "billing.sessionsReceipts",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "billingSessionsRemind": "تذكير {name}",
+  "@billingSessionsRemind": {
+    "description": "billing.sessionsRemind",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsReminded": "أُرسل التذكير إلى {name}.",
+  "@billingSessionsReminded": {
+    "description": "billing.sessionsReminded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsReview": "مراجعة وموافقة",
+  "@billingSessionsReview": {
+    "description": "billing.sessionsReview"
+  },
+  "billingSessionsSince": "منذ {time}",
+  "@billingSessionsSince": {
+    "description": "billing.sessionsSince",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsSinceDay": "منذ {date} {time}",
+  "@billingSessionsSinceDay": {
+    "description": "billing.sessionsSinceDay",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsSubPast": "{branch} · يوم {date}",
+  "@billingSessionsSubPast": {
+    "description": "billing.sessionsSubPast",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsSubToday": "{branch} · {date} · الآن {time}",
+  "@billingSessionsSubToday": {
+    "description": "billing.sessionsSubToday",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSessionsSupportText": "ترى الصناديق كما يراها المالك، دون موافقة ولا تذكير. كل فتح يُسجَّل.",
+  "@billingSessionsSupportText": {
+    "description": "billing.sessionsSupportText"
+  },
+  "billingSessionsSupportTitle": "جلسة دعم: قراءة فقط",
+  "@billingSessionsSupportTitle": {
+    "description": "billing.sessionsSupportTitle"
+  },
   "billingSessionsTitle": "الصناديق",
   "@billingSessionsTitle": {
     "description": "billing.sessionsTitle"
+  },
+  "billingSessionsZ": "تقرير Z",
+  "@billingSessionsZ": {
+    "description": "billing.sessionsZ"
   },
   "billingSettingsFailedTitle": "تعذّر تحميل الإعدادات",
   "@billingSettingsFailedTitle": {
