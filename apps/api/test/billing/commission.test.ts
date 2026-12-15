@@ -5,8 +5,13 @@
 // (append-only, one per member and date): `pct_range`, `lab_pct_range`, `before_month_start` (a
 // first rule from `joinedAt`), `not_a_doctor`, `rule_date_taken`; audited; denied without
 // `billing.setup.manage`.
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DAY } from '../queue/support.ts';
+
+// The day the doctors joined as commission reads it: today in the clinic's default zone, not in
+// the queue tests' moving zone (which is already tomorrow after about 18:00 UTC).
+const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIME_ZONE }).format(new Date());
+
 import {
   auditOf,
   creditError,
