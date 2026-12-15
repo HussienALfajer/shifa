@@ -37,7 +37,7 @@ export function useDeviceRefund() {
 
   const save = async (
     input: DeviceRefundInput,
-  ): Promise<{ ok: true; result: RefundResult } | { ok: false; code: string }> => {
+  ): Promise<{ ok: true; result: RefundResult } | { ok: false; code: string; amount?: Money }> => {
     const local = device.local;
     const db = device.offline.db;
     if (!local || !db) return { ok: false, code: 'no_open_session' };
@@ -49,6 +49,10 @@ export function useDeviceRefund() {
     const base = local.context.base;
     const total = input.lines.reduce((sum, l) => sum + BigInt(l.amount), 0n);
     const back = input.to === 'cash' ? total : BigInt(inv.totals.paid.minor);
+    // The cap as the device knows it: never more cash out than the invoice holds (review B2).
+    if (input.to === 'cash' && total > BigInt(inv.totals.paid.minor)) {
+      return { ok: false, code: 'refund_exceeds_paid', amount: inv.totals.paid };
+    }
     const number = await mintReceipt(db);
     const at = new Date().toISOString();
     const out: ReceiptLine[] =

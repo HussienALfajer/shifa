@@ -137,7 +137,7 @@ export function useRefund(
     });
     setBusy(false);
     if (!outcome.ok) {
-      setProblem({ kind: outcome.code, amount: null });
+      setProblem({ kind: outcome.code, amount: outcome.amount ?? null });
       return null;
     }
     setProblem(null);

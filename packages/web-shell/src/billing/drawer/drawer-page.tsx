@@ -179,6 +179,7 @@ function DrawerBody({ place }: { place: BillingPlace }) {
           )}
           <Button
             variant="primary"
+            disabled={offline}
             onClick={() => {
               setDialog('open');
             }}

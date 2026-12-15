@@ -142,7 +142,7 @@ export function billingRows(
   if (first === undefined) return rows;
   const at = rows.findIndex((r) => r.stored.seq > first.seq);
   const row: BillingRow = {
-    key: `${first.commandId}:info`,
+    key: `${first.commandId}:rates`,
     kind: 'info',
     code: 'rate_superseded',
     stored: first,

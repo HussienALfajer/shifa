@@ -46,9 +46,11 @@ export function InvoiceDrawer({ tenantId, session, target, onClose }: InvoiceDra
   const device = useDeviceBilling();
   const [id, setId] = useState<string | null>(target.kind === 'read' ? target.invoiceId : null);
   const [payFirst, setPayFirst] = useState(target.kind === 'read' && target.pay === true);
+  // Chosen once: a draft begun on the device stays the device's when the connection returns.
+  const [onDevice] = useState(device.active);
   if (id === null && target.kind === 'open') {
     // Offline on the reception device the draft is the drawer's own until issued (A-06-13).
-    if (device.active) {
+    if (onDevice) {
       return (
         <DeviceDraft
           tenantId={tenantId}

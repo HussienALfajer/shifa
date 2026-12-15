@@ -38,6 +38,7 @@ const CONFLICT: Record<string, readonly [Key, Key]> = {
 /** The conflicts that touched the drawer: «فتح صندوقي». */
 const DRAWER: ReadonlySet<ConflictCode> = new Set([
   'refund_exceeds_paid',
+  'invoice_voided_online',
   'session_past_day',
   'session_closed',
 ]);
@@ -99,10 +100,7 @@ export function BillingAfterSync({
     { icon: 'check' as const, label: text('syncReviewed'), onClick: () => void onReview([row]) },
   ];
   const titled = (row: BillingRow) =>
-    text('syncTitle', {
-      what: text(WHAT[row.what], { number: row.provisional ?? '' }),
-      name: nameOf(text, row),
-    });
+    [text(WHAT[row.what], { number: row.provisional ?? '' }), nameOf(text, row)].join(' · ');
 
   const finalItem = (row: Extract<BillingRow, { kind: 'final' }>): RecordListItem => {
     const inv = row.invoice;
@@ -142,13 +140,12 @@ export function BillingAfterSync({
     const number = row.invoice?.number ?? null;
     return {
       id: row.key,
-      title: text('syncTitle', {
-        what:
-          number === null
-            ? text('syncWhatInvoice', { number: row.invoice?.provisionalNumber ?? '' })
-            : text('syncWhatInvoiceFinal', { number }),
-        name: nameOf(text, row),
-      }),
+      title: [
+        number === null
+          ? text('syncWhatInvoice', { number: row.invoice?.provisionalNumber ?? '' })
+          : text('syncWhatInvoiceFinal', { number }),
+        nameOf(text, row),
+      ].join(' · '),
       icon: 'warning',
       details: [
         { badge: text('syncTwiceBadge'), tone: 'warning' },
@@ -179,10 +176,7 @@ export function BillingAfterSync({
     const [badge, words] = CONFLICT[row.code] ?? ['syncOtherBadge', 'syncOtherText'];
     const d = row.detail;
     const by = d?.byName ?? null;
-    const who =
-      by === null
-        ? null
-        : text('syncWho', { name: by, time: d?.at ? wallClock(d.at, zone) : '' }).trim();
+    const who = by === null ? null : [by, d?.at ? wallClock(d.at, zone) : ''].join(' ').trim();
     return {
       id: row.key,
       title: titled(row),

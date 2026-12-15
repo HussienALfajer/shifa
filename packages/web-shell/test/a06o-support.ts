@@ -6,6 +6,7 @@
 // provisional numbers 12 and 7), the offline routes answered, and a switch that cuts the network.
 // Synthetic names only (`@shifa/testing`, through a06-support.ts).
 import type { Schemas } from '@shifa/api-client-ts';
+import { createRandom, generatePhone } from '@shifa/testing';
 import { vi } from 'vitest';
 import type { StoreKey } from '../src/offline/store.ts';
 import { DOCTOR_ID, INVOICE_ID, invoice, invoiceApi, PATIENT_ID } from './a06-invoice-support.ts';
@@ -23,6 +24,10 @@ import {
 } from './a06-support.ts';
 import { flush } from './render.tsx';
 import { type FakeApi, json, SESSION } from './support.ts';
+
+const phones = createRandom(2026_12_15);
+const PHONE_A = generatePhone(phones, 'SY');
+const PHONE_B = generatePhone(phones, 'SY');
 
 export type Snapshot = Schemas['OfflineSnapshot'];
 export type OfflineBilling = Schemas['OfflineBilling'];
@@ -122,7 +127,7 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         id: PATIENT_ID,
         displayName: PATIENT_A,
         fileNumber: 10233,
-        contactPhone: '+963900010233',
+        contactPhone: PHONE_A,
         sex: 'female',
         ageYears: 34,
         noShowCount: 0,
@@ -131,7 +136,7 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         id: PATIENT_B_ID,
         displayName: PATIENT_B,
         fileNumber: 10288,
-        contactPhone: '+963900010288',
+        contactPhone: PHONE_B,
         sex: 'male',
         ageYears: 41,
         noShowCount: 0,

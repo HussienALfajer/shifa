@@ -67,8 +67,18 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - The journey (`e2e/tests/clinic-web-a06-offline.spec.ts`, seeded clinic 17) sells offline (new invoice, issue and pay in SYP, the «إيصال مؤقت» print with «دون اتصال ·»), pays an invoice offline that the second desk paid online meanwhile, syncs, checks «أرقام صارت نهائية · 3» and «دُفعت مرتين · 1», reprints a receipt with its final number and refunds the excess from credit. The payment in two currencies and the offline refund stay with the page tests (`a06o-pay`), which cover them; the journey keeps one tender to stay short.
 - Screenshots against the drawings (`a06-home-offline`, `a06-pay-offline`, `a06-after-sync-results`, light and dark): the rate card's offline callout, the drawer tile «دون اتصال · مفتوح منذ … · العمل دون اتصال», the pay dialog's «يُحفظ على هذا الجهاز» callout and the after-sync groups match `A06Rates`, `A06Pay` and `A06Sync` in content and order; differences are those listed above (no other device's amount on «دُفعت مرتين», «فاتورة جديدة» in the due list's head).
 
+## Review (2026-12-15)
+- Fixed (reviewer B1 = security 1): a payment whose answer was lost is kept with its command when the device then goes offline, from «قبض» or «حفظ دون اتصال» (shown offline too).
+- Fixed (reviewer B2 = security 2): an offline cash refund above what the invoice holds as paid is refused («المبلغ أكبر مما دُفع»), nothing queued.
+- Fixed (security 3): a kept payment saved on the device is worked out from the request it sent (tenders, change, residue, credit, overrides), not from the fields as they are now.
+- Fixed (security 4): sign-out counts the billing rows not yet reviewed; a double payment and a billing conflict hold it as A-05's conflicts do.
+- Fixed (reviewer S1 = security 5): a store from before the upgrade is trimmed with the rows it has and always closed.
+- Fixed (L1, L2, L4, L5): «فتح صندوقي» disabled offline; a device draft stays the device's when the connection returns; `invoice_voided_online` offers «فتح صندوقي»; the contract note is no longer read as a table row. The rates row has its own key (S3, part).
+- Deferred to `docs/backlog.md` (From A-06-13): S2, S3 (rest), L3, security 6 and 7.
+- Tests for the fixes: `a06o-review.test.tsx` (written after the review; red on the code before the fixes for B1 and B2).
+
 ## Stopped at
-2026-12-15: checkpoints 1–3 committed; the journey passes on the real backend. Next: `verify`, `verify:e2e`, reviews, PR.
+2026-12-15: checkpoints 1–3 committed and the review fixed. Next: `verify`, `verify:e2e`, PR.
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.

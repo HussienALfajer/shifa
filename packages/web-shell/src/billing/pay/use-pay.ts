@@ -235,21 +235,59 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
 
   const ratesSeen = now.rates.flatMap((r) => (r.current === null ? [] : [r.current.id]));
 
+  /**
+   * The device's figures for a request: a kept one is worked out from what it sent, never from
+   * the fields as they are now (security review 3), so the receipt, the print and the local
+   * invoice say what the server will record.
+   */
+  const figuresOf = (request: PaymentRequest) => {
+    const rates = { ...rateTable(now).rates };
+    for (const tender of request.tenders) {
+      const pair = isCurrency(tender.currency) ? rates[tender.currency] : undefined;
+      if (tender.override !== undefined && pair !== undefined && isCurrency(tender.currency)) {
+        rates[tender.currency] = { ...pair, receive: tender.override.rate };
+      }
+    }
+    const t: RateTable = { base: table.base, rates };
+    const sentCredit = request.useCredit === undefined ? 0n : BigInt(request.useCredit);
+    const inReceipt =
+      sentCredit === 0n
+        ? 0n
+        : sentCredit === creditBase
+          ? creditAll
+          : (creditIn(t, currency, sentCredit) ?? 0n);
+    const figures = livePayment({
+      invoiceCurrency: currency,
+      due,
+      credit: inReceipt,
+      tenders: request.tenders.flatMap((x) =>
+        isCurrency(x.currency) ? [{ currency: x.currency, minor: BigInt(x.amount) }] : [],
+      ),
+      table: t,
+      enabled,
+      units: cashUnits(ctx),
+      change: request.changeCurrencies.filter(isCurrency),
+      residue: request.residue ?? 'rounding',
+    });
+    return { figures, table: t, credit: { base: sentCredit, inReceipt } };
+  };
+
   /** Kept on the device: a new payment offline, or one whose online answer was lost. */
   const keep = async (request: PaymentRequest) => {
-    if (live === null) return;
+    const { figures, table: rates, credit } = figuresOf(request);
+    if (figures === null) return;
     setBusy(true);
     const outcome = await device.save({
       request,
       mode,
       currency,
       due,
-      live,
+      live: figures,
       inv,
       together: together.map((o) => o.id),
       patientId: inv?.patient.id ?? target.patientId ?? '',
-      table,
-      credit: { base: creditSent, inReceipt: creditUsed },
+      table: rates,
+      credit,
     });
     setBusy(false);
     if (!outcome.ok) {
@@ -263,7 +301,9 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
 
   const pay = async () => {
     if (device.active) {
-      await keep({ ...newCommand(), ...body, ratesSeen });
+      // A payment whose online answer was lost is kept as it was sent, with the same command,
+      // never as a second one (review B1).
+      await keep(pendingPayment(keptKey) ?? { ...newCommand(), ...body, ratesSeen });
       return;
     }
     // A payment whose answer was lost goes again as it was sent, whatever the fields say now,
@@ -342,7 +382,7 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
     /** Offline on the device: the rates as last synced, no preview. */
     onDevice: device.active,
     /** A lost answer can be kept on the device with the same command (gap 20). */
-    canKeep: device.canKeep && !device.active && pendingPayment(keptKey) !== undefined,
+    canKeep: device.canKeep && pendingPayment(keptKey) !== undefined,
     keepOnDevice: () => {
       const kept = pendingPayment(keptKey);
       return kept === undefined ? Promise.resolve() : keep(kept);

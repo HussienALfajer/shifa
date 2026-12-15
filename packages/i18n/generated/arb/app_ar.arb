@@ -7828,18 +7828,6 @@
       }
     }
   },
-  "billingSyncTitle": "{what} · {name}",
-  "@billingSyncTitle": {
-    "description": "billing.syncTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "what": {
-        "type": "String"
-      }
-    }
-  },
   "billingSyncTwice": "دُفعت مرتين · {count}",
   "@billingSyncTwice": {
     "description": "billing.syncTwice",
@@ -7906,18 +7894,6 @@
     "description": "billing.syncWhatRefund",
     "placeholders": {
       "number": {
-        "type": "String"
-      }
-    }
-  },
-  "billingSyncWho": "{name} {time}",
-  "@billingSyncWho": {
-    "description": "billing.syncWho",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
         "type": "String"
       }
     }

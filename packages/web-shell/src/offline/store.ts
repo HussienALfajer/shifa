@@ -405,10 +405,10 @@ export async function clearOutbox(db: OfflineDb): Promise<void> {
  * M2); the next sign-in pulls the day again.
  */
 export async function trimToOutbox(db: OfflineDb): Promise<void> {
-  const tx = db.transaction([...SERVER_ROWS, 'results'], 'readwrite');
-  await Promise.all(
-    [...SERVER_ROWS, 'results' as const].map((name) => tx.objectStore(name).clear()),
-  );
+  // A store from before an upgrade lacks the newer rows (review S1): clear what it has.
+  const names = [...SERVER_ROWS, 'results' as const].filter((n) => db.objectStoreNames.contains(n));
+  const tx = db.transaction(names, 'readwrite');
+  await Promise.all(names.map((name) => tx.objectStore(name).clear()));
   await tx.done;
 }
 
