@@ -48,6 +48,9 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 ## Stopped at
 2026-12-15: plan refined (OD-223 to OD-225), «فاتورة جديدة» drawn and approved; checkpoint 1 tests next.
 
+## Locked test changes
+- `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
+
 ## Evidence
 - `verify` (full): <summary line>
 - Isolation suite: <summary line>
