@@ -89,10 +89,12 @@ All four checkpoints built (2026-12-14): the API fixes (OD-217, OD-218), the sha
 - Journey (4) was planned as "a rate changed while the dialog is open is asked once". On the real backend the rates signal refetches the rates while the dialog is open, so the dialog sends the new rate and the server has nothing to ask; the journey now checks the new rate reaching the dialog, and the 409 `rates_changed` question (the signal missed) stays a page test.
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
+- `verify` (fast, 2026-12-15, final tree): all green (format, instructions, lint-root, scripts-test, file-length, pub-get, drift, typecheck+lint+test; API 2,102 tests with the database suites, web-shell 1,338).
+- Journeys: `clinic-web-a06-pay.spec.ts` 4/4, with `a06-setup` 5/5 and `a04-settings` 5/5 on the same build (axe light and dark in each `look()`). `verify:e2e` as a whole runs in CI.
+- Screenshots (local, not committed): a06-invoice-draft, a06-invoice-partly-paid, a06-pay-change, a06-pay-new-rate, a06-pay-saved, light and dark. Compared with `A06Invoice` and `A06Pay`: primary actions were secondary (fixed); the other-rate field is always open for accounts (backlog).
+- Reviewer: B1 (credit above due) fixed, B2 (missing cases) page tests added (`a06-pay-review.test.tsx`), B3 (5xx dropped the command) fixed, N1 and N7 fixed; N2–N6 deferred (backlog, N6 fixed by the security review's B1).
+- Security reviewer: B1 (a reopened dialog could pay twice after a lost answer) fixed with the kept request (`pay/pending.ts`) and its test; N1–N3 fixed; N4 (OD-218 shown to doctors) to the owner (backlog).
+- Found while building: a full payment from «بانتظار الدفع اليوم» took the drawer away with its row (the change to hand back lost); the list now hosts one drawer (test checked red first).
 
 ## Notes for the next session
 Reuse `src/billing/` from A-06-10 (data layer, errors, frame, `billing` namespace).
