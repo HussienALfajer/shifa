@@ -234,7 +234,7 @@ describe('POST /billing/payments with useCredit', () => {
       ]),
     );
     expect(invoices[0]).toMatchObject({ state: 'paid', patientCredit: money('USD', '500') });
-    expect(invoices[0]?.payments.map((p) => p.kind)).toEqual(['payment']);
+    expect(invoices[0]?.payments.map((p) => p.kind)).toEqual(['credit_applied', 'payment']);
     expect(await movementsOf(receipt.id)).toEqual([
       expect.objectContaining({ kind: 'sale', currency: 'SYP', amountMinor: 85000n }),
     ]);

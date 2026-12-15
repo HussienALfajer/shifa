@@ -5414,6 +5414,9 @@ export interface components {
         OpenInvoiceRef: {
             balance: components["schemas"]["Money"];
             /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: uuid */
             id: string;
             number: string | null;
         };

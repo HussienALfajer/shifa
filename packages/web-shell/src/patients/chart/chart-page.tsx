@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
+import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
@@ -225,18 +226,21 @@ function Chart({ id }: { id: string }) {
               : text('lastEdit', { date: shortDate(data.updatedAt), name: data.updatedByName })
           }
           actions={
-            <ChartActions
-              chart={data}
-              onEdit={() => {
-                setForm({ kind: 'edit', chart: data });
-              }}
-              onArchive={() => {
-                setAsking('archive');
-              }}
-              onMerge={() => {
-                void navigate({ to: '/patients/$id/merge', params: { id } });
-              }}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {!archived && !merged && <ChartInvoiceButton tenantId={tenantId} patientId={id} />}
+              <ChartActions
+                chart={data}
+                onEdit={() => {
+                  setForm({ kind: 'edit', chart: data });
+                }}
+                onArchive={() => {
+                  setAsking('archive');
+                }}
+                onMerge={() => {
+                  void navigate({ to: '/patients/$id/merge', params: { id } });
+                }}
+              />
+            </div>
           }
           readOnlyNote={
             support || (readOnly && !archived && !merged) ? <ReadOnlyNote /> : undefined

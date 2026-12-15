@@ -1,0 +1,186 @@
+// Slice A-06-11a: the invoice drawer (`A06Invoice`; spec A-06 criteria 11–19; improvements 5–7;
+// gaps 8–12, 28; OD-217, OD-218): opened from «بانتظار الدفع اليوم», its lines with how each was
+// priced and converted, the totals with today's equivalents in the branch's zone, the payments
+// (credit spent as its own row), the earlier open balance with its branch, issuing without payment
+// (commandId and expectVersion), a change on another device drawn at once, no open drawer, and who
+// may open it.
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  DRAFT_ID,
+  draft,
+  drawer,
+  INVOICE_ID,
+  invoice,
+  invoiceApi,
+  openFromDueList,
+} from './a06-invoice-support.ts';
+import { bodiesOf, buttonNamed, closePage, hasButton, ID, openPage } from './a06-support.ts';
+import { click, flush } from './render.tsx';
+import { json } from './support.ts';
+
+afterEach(closePage);
+
+const text = () => drawer().textContent;
+
+describe('the drawer from «بانتظار الدفع اليوم»', () => {
+  it('opens a draft with its lines, how each was priced, and the totals with equivalents', async () => {
+    await openFromDueList(invoiceApi(), null);
+    expect(text()).toContain('فاتورة جديدة');
+    expect(text()).toContain('معاينة');
+    expect(text()).toContain('من نوع الموعد');
+    expect(text()).toContain('سعر الفرع');
+    expect(text()).toContain('يعادل');
+    expect(text()).toContain('145.25');
+    expect(text()).toContain('2,226.25');
+    expect(text()).toContain('بأسعار الساعة 09:05');
+  });
+
+  it('issues a draft without payment, with a command id and the version it saw', async () => {
+    const api = invoiceApi();
+    await openFromDueList(api, null);
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await flush(50);
+    const [body] = bodiesOf(api, `/billing/invoices/${DRAFT_ID}/issue`) as {
+      commandId: string;
+      deviceTime: string;
+      expectVersion: number;
+    }[];
+    expect(body?.expectVersion).toBe(3);
+    expect(body?.commandId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(text()).toContain('فاتورة 2026-000184');
+  });
+
+  it('retries an issue whose answer was lost with the same command id', async () => {
+    const api = invoiceApi();
+    let first = true;
+    api.answers[`/api/billing/invoices/${DRAFT_ID}/issue`] = () => {
+      if (first) {
+        first = false;
+        throw new TypeError('network');
+      }
+      return json(201, invoice({ id: DRAFT_ID, version: 4 }));
+    };
+    await openFromDueList(api, null);
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await flush(50);
+    expect(drawer().querySelector('[data-kind="offline"]')).not.toBeNull();
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await flush(50);
+    const bodies = bodiesOf(api, `/billing/invoices/${DRAFT_ID}/issue`) as { commandId: string }[];
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]?.commandId).toBe(bodies[0]?.commandId);
+  });
+
+  it('draws the invoice another device saved at once, with who saved it (improvement 7)', async () => {
+    const api = invoiceApi();
+    api.answers[`/api/billing/invoices/${DRAFT_ID}/issue`] = () =>
+      json(409, {
+        error: {
+          code: 'stale',
+          message: 'Error',
+          invoice: invoice({ id: DRAFT_ID, version: 5, issuedByName: 'سلمى' }),
+        },
+      });
+    await openFromDueList(api, null);
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await flush(50);
+    const note = drawer().querySelector('[data-kind="stale"]');
+    expect(note?.textContent).toContain('تغيّرت الفاتورة على جهاز آخر');
+    expect(note?.textContent).toContain('سلمى');
+    expect(text()).toContain('فاتورة 2026-000184');
+  });
+
+  it('refuses to issue an empty draft', async () => {
+    const api = invoiceApi();
+    api.answers[`/api/billing/invoices/${DRAFT_ID}`] = () => json(200, draft({ lines: [] }));
+    await openFromDueList(api, null);
+    expect(buttonNamed(drawer(), 'إصدار دون دفع').disabled).toBe(true);
+    expect(text()).toContain('لا خدمات بعد');
+  });
+});
+
+describe('an issued invoice', () => {
+  it('lists credit spent apart from the cash part, and the earlier open balance with its branch', async () => {
+    const api = invoiceApi('receptionist', {
+      open: false,
+      inv: invoice({
+        state: 'partly_paid',
+        payments: [
+          {
+            receiptId: ID(91),
+            number: '2026-000010',
+            kind: 'credit_applied',
+            amount: { currency: 'SYP', minor: '50000' },
+            at: '2026-12-02T07:00:00.000Z',
+          },
+          {
+            receiptId: ID(91),
+            number: '2026-000010',
+            kind: 'payment',
+            amount: { currency: 'SYP', minor: '50000' },
+            at: '2026-12-02T07:00:00.000Z',
+          },
+        ],
+        openBalanceElsewhere: [
+          {
+            id: ID(65),
+            number: '2026-000150',
+            balance: { currency: 'SYP', minor: '30000' },
+            branchId: ID(3),
+            branchName: 'فرع اعزاز',
+          },
+        ],
+      }),
+    });
+    await openFromDueList(api, '2026-000181');
+    const kinds = [...drawer().querySelectorAll('[data-slot="invoice-payment"]')].map((r) =>
+      r.getAttribute('data-kind'),
+    );
+    expect(kinds).toEqual(['credit_applied', 'payment']);
+    expect(text()).toContain('من رصيد المريض');
+    expect(text()).toContain('فرع اعزاز');
+    expect(text()).toContain('2026-000150');
+  });
+
+  it('waits for the member’s own drawer before paying: «افتح صندوقك أولًا»', async () => {
+    await openFromDueList(invoiceApi('receptionist', { open: false }), '2026-000181');
+    expect(buttonNamed(drawer(), 'دفع').disabled).toBe(true);
+    expect(drawer().querySelector('[data-slot="no-session"]')?.textContent).toBe(
+      'افتح صندوقك أولًا',
+    );
+  });
+
+  it('shows a voided invoice with its reason and the replacement', async () => {
+    const api = invoiceApi('receptionist', {
+      inv: invoice({
+        state: 'voided',
+        voided: {
+          reasonCode: 'wrong_service',
+          at: '2026-12-02T07:30:00.000Z',
+          byName: 'سلمى',
+          note: null,
+          replacedById: DRAFT_ID,
+        },
+      }),
+    });
+    await openFromDueList(api, '2026-000181');
+    expect(text()).toContain('خدمة خاطئة');
+    expect(hasButton(drawer(), 'فتح الفاتورة البديلة')).toBe(true);
+  });
+});
+
+describe('who opens it', () => {
+  it('draws no button for a support session', async () => {
+    const root = await openPage(invoiceApi('support'), '/billing');
+    expect(hasButton(root, 'دفع')).toBe(false);
+    expect(hasButton(root, 'فاتورة')).toBe(false);
+  });
+
+  it('a missing invoice says so', async () => {
+    const api = invoiceApi();
+    api.answers[`/api/billing/invoices/${INVOICE_ID}`] = () =>
+      json(404, { error: { code: 'not_found', message: 'Error' } });
+    await openFromDueList(api, '2026-000181');
+    expect(text()).toContain('لم نجد هذه الفاتورة');
+  });
+});

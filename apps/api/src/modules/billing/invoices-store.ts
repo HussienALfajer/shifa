@@ -3,18 +3,18 @@
 // `Invoice` built from them. Amounts leave as minor-unit strings, never numbers. Names (the chart,
 // the doctor, who issued or voided) come only in response bodies the member may read.
 import type { Equivalents, Invoice, InvoiceDiscount, InvoiceLine, Money } from '@shifa/contracts';
-import { invoice, invoiceLine, membership, type Tx } from '@shifa/db';
+import { branch, invoice, invoiceLine, membership, type Tx } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
+import { paymentsOf } from './invoice-payments.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
 import { branchDay, rowsForBranch } from './rates-store.ts';
-import { paymentsOf } from './receipts-store.ts';
 import { activeBranches, billingValues, enabledByBranch } from './settings-store.ts';
 
 export type InvoiceRow = typeof invoice.$inferSelect;
@@ -181,11 +181,12 @@ export function lineWire(row: InvoiceRow, line: LineRow): InvoiceLine {
   };
 }
 
-/** The patient's other invoices still owed, oldest first (gap 11). */
+/** The patient's other invoices still owed in any branch, oldest first, each with its branch (gap 11, OD-218). */
 async function openElsewhere(tx: Tx, row: InvoiceRow): Promise<Invoice['openBalanceElsewhere']> {
   const rows = await tx
-    .select()
+    .select({ invoice, branchName: branch.name })
     .from(invoice)
+    .innerJoin(branch, eq(branch.id, invoice.branchId))
     .where(
       and(
         eq(invoice.patientId, row.patientId),
@@ -195,11 +196,13 @@ async function openElsewhere(tx: Tx, row: InvoiceRow): Promise<Invoice['openBala
     )
     .orderBy(asc(invoice.issuedAt), asc(invoice.id));
   return rows
-    .filter((r) => balanceOf(r) > 0n)
+    .filter((r) => balanceOf(r.invoice) > 0n)
     .map((r) => ({
-      id: r.id,
-      number: numberText(r),
-      balance: money(r.currency, balanceOf(r)),
+      id: r.invoice.id,
+      number: numberText(r.invoice),
+      balance: money(r.invoice.currency, balanceOf(r.invoice)),
+      branchId: r.invoice.branchId,
+      branchName: r.branchName,
     }));
 }
 

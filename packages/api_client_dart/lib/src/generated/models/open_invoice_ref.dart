@@ -12,6 +12,8 @@ part 'open_invoice_ref.g.dart';
 class OpenInvoiceRef {
   const OpenInvoiceRef({
     required this.balance,
+    required this.branchId,
+    required this.branchName,
     required this.id,
     required this.number,
   });
@@ -20,6 +22,8 @@ class OpenInvoiceRef {
       _$OpenInvoiceRefFromJson(json);
 
   final Money balance;
+  final String branchId;
+  final String branchName;
   final String id;
   @JsonKey(includeIfNull: true)
   final String? number;

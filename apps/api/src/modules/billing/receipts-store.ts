@@ -1,11 +1,8 @@
 // Reads of receipts (slice A-06-06) in the caller's clinic transaction: the rows, the contract's
 // `Receipt` built from them (lines, the invoices oldest first, the allocation, whether it was
-// printed), and each invoice's `payments[]`. Amounts leave as minor-unit strings; the cashier's
-// name only in bodies the member may read.
-import type { Invoice, Receipt, ReceiptLine } from '@shifa/contracts';
-
-type InvoicePayment = Invoice['payments'][number];
-
+// printed). Each invoice's `payments[]` is invoice-payments.ts's. Amounts leave as minor-unit
+// strings; the cashier's name only in bodies the member may read.
+import type { Receipt, ReceiptLine } from '@shifa/contracts';
 import {
   invoice,
   membership,
@@ -17,7 +14,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 
 const money = (currency: Currency, minor: bigint) => ({ currency, minor: minor.toString() });
 const decimalText = (value: string): string => dec(value).toString();
@@ -132,38 +129,4 @@ export async function receiptView(tx: Tx, row: ReceiptRow): Promise<Receipt> {
     reasonCode: row.reasonCode,
     refundsReceiptId: row.refundsReceiptId,
   };
-}
-
-/** The receipts that paid each invoice, oldest first (`Invoice.payments[]`). */
-export async function paymentsOf(
-  tx: Tx,
-  invoiceIds: readonly string[],
-): Promise<Map<string, InvoicePayment[]>> {
-  const out = new Map<string, InvoicePayment[]>();
-  if (invoiceIds.length === 0) return out;
-  const rows = await tx
-    .select({
-      invoiceId: receiptInvoice.invoiceId,
-      applied: receiptInvoice.appliedMinor,
-      currency: invoice.currency,
-      receipt,
-    })
-    .from(receiptInvoice)
-    .innerJoin(receipt, eq(receipt.id, receiptInvoice.receiptId))
-    .innerJoin(invoice, eq(invoice.id, receiptInvoice.invoiceId))
-    .where(inArray(receiptInvoice.invoiceId, [...invoiceIds]))
-    .orderBy(asc(receipt.createdAt), asc(receipt.id));
-  for (const r of rows) {
-    if (r.applied === 0n) continue;
-    const list = out.get(r.invoiceId) ?? [];
-    list.push({
-      receiptId: r.receipt.id,
-      number: receiptNumber(r.receipt),
-      at: r.receipt.createdAt.toISOString(),
-      amount: money(r.currency, r.applied),
-      kind: r.receipt.kind,
-    });
-    out.set(r.invoiceId, list);
-  }
-  return out;
 }

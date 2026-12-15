@@ -1,11 +1,16 @@
 // «بانتظار الدفع اليوم» on «الحسابات» (slice A-06-10; drawing `A06Rates`; screen contract row of
 // `GET /billing/invoices?state=unpaid_today`): today's drafts and unpaid invoices of the branch,
 // the amount in the invoice's currency and what it makes now in the others (the server's
-// `equivalents`). Paying opens from the queue card or the chart (A-06-11); here the rows inform.
+// `equivalents`). Each row opens its invoice (A-06-11a): a draft to finish, an issued one with the
+// payment dialog at once.
 import type { Currency } from '@shifa/money';
 import { Badge, Card, EmptyState } from '@shifa/ui';
+import { useState } from 'react';
+import { useSignedIn } from '../../account/data.ts';
 import { useUnpaidToday } from '../data.ts';
 import { formatMoney } from '../format.ts';
+import { InvoiceDrawer, type InvoiceTarget } from '../invoice/drawer.tsx';
+import { InvoiceButton } from '../invoice/entry.tsx';
 import { CURRENCY_SYMBOL, INVOICE_STATE, useBillingText } from '../text.ts';
 
 const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';
@@ -13,6 +18,10 @@ const CELL = 'border-b border-border-subtle px-3 py-2 text-start align-top';
 export function DueList({ tenantId, branchId }: { tenantId: string; branchId: string }) {
   const text = useBillingText();
   const due = useUnpaidToday(tenantId, branchId);
+  const session = useSignedIn();
+  // One drawer for the list, outside its rows: a row paid in full leaves the list while the drawer
+  // still shows the change to hand back.
+  const [opened, setOpened] = useState<InvoiceTarget | null>(null);
   const amount = (m: { currency: string; minor: string }) =>
     `${formatMoney(m)} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
   const rows = due.data ?? [];
@@ -36,6 +45,9 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
                   <th className={CELL}>{text('dueAmount')}</th>
                   <th className={CELL}>{text('dueEquivalent')}</th>
                   <th className={CELL}>{text('dueState')}</th>
+                  <th className={CELL}>
+                    <span className="sr-only">{text('dueAction')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -69,6 +81,15 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
                         {text(INVOICE_STATE[row.state])}
                       </Badge>
                     </td>
+                    <td className={CELL}>
+                      <InvoiceButton
+                        tenantId={tenantId}
+                        size="sm"
+                        label={row.state === 'draft' ? 'invEntry' : 'invPay'}
+                        target={{ kind: 'read', invoiceId: row.id, pay: row.state !== 'draft' }}
+                        onOpen={setOpened}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -76,6 +97,16 @@ export function DueList({ tenantId, branchId }: { tenantId: string; branchId: st
           )}
         </div>
       </Card>
+      {opened !== null && session !== undefined && (
+        <InvoiceDrawer
+          tenantId={tenantId}
+          session={session}
+          target={opened}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
+      )}
     </section>
   );
 }

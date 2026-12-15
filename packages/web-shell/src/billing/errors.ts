@@ -62,6 +62,9 @@ interface Answer<T> {
   response: Response;
 }
 
+const hasEnvelope = (body: unknown) =>
+  typeof (body as Envelope | null)?.error?.['code'] === 'string';
+
 export async function sendBilling<T>(
   request: () => Promise<Answer<T>>,
 ): Promise<BillingOutcome<T>> {
@@ -71,6 +74,11 @@ export async function sendBilling<T>(
   try {
     const { data, error, response } = await request();
     if (response.ok) return { ok: true, data: data as T };
+    // A 5xx or an answer without an error envelope (a proxy's 502/504) may follow a write that
+    // committed: it is no answer, so the write keeps its command id (A-06-11a review B3).
+    if (response.status >= 500 || !hasEnvelope(error)) {
+      return { ok: false, failure: { kind: 'offline' } };
+    }
     return { ok: false, failure: refusalOf(error, response.status) };
   } catch {
     return { ok: false, failure: { kind: 'offline' } };

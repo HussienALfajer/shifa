@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { InvoiceButton } from '../../billing/invoice/entry.tsx';
 import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
@@ -260,6 +261,20 @@ export function DetailBody({
         >
           {text('openChart')}
         </Button>
+        {!cancelled && (
+          <InvoiceButton
+            tenantId={tenantId}
+            variant="ghost"
+            size="sm"
+            target={{
+              kind: 'open',
+              patientId: d.patient.id,
+              branchId: d.branchId,
+              doctorMemberId: d.doctor.memberId,
+              appointmentId: d.id,
+            }}
+          />
+        )}
         {cancelled && canBook && (
           <Button
             variant="ghost"
