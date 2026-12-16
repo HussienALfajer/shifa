@@ -1,6 +1,6 @@
 # A-06-13 UI code 4: offline cash and after sync
 
-Status: In review (refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
+Status: Done, merged 2026-12-15 ([#285](https://github.com/HussienALfajer/shifa/pull/285)) (refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28 on screen · Requirements: SCH-31
 
 ## Goal
@@ -78,7 +78,7 @@ Estimated hand-written lines: ~4,800 (budget ~4,000; above it by the owner's cho
 - Tests for the fixes: `a06o-review.test.tsx` (written after the review; red on the code before the fixes for B1 and B2).
 
 ## Stopped at
-2026-12-15: built, reviewed, `verify` and `verify:e2e` green; PR opened.
+2026-12-15: merged ([#285](https://github.com/HussienALfajer/shifa/pull/285)).
 
 ## Locked test changes
 - `packages/money/test/invoice.test.ts` (2026-12-15, OD-148): the 10% discount on 2,226.25 SYP leaves 2,003.63, not 2,003.62 (222.625 is cut half-even to 222.62, the server's rule); and the one-rate table typed without `undefined` (`exactOptionalPropertyTypes`). The test's own arithmetic was wrong; the code is the server's, unchanged.
