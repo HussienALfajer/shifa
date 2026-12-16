@@ -13,7 +13,12 @@ Reception photographs a lab paper and uploads it with progress; a cut connection
 4. End-to-end — journey: attachment upload with a cut (network blocked mid-upload, resumed) → doctor opens it; hide and restore; screenshots compared with the drawings.
 
 Tests written first: unit tests of chunking, resume offset and resize; page tests per state (progress, queued, failed, too large, unsupported, no permission); the journey.
-Estimated hand-written lines: ~4,000.
+Estimated hand-written lines: ~4,300 (two checkpoints: «إرفاق ملف» with the queue and tray, then gallery and viewer); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): «إرفاق ملف» with the upload protocol on the client (ten files, resize and rotate, the device queue, the tray), «المعرض والعارض» (thumbnails, viewer with previous and next, metadata edit, hide, restore), the expense photo in «صندوقي».
+- Spec criteria on screen: 52, 53, 54, 55, 57.
+- Components: UploadRow, AttachmentThumb (A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

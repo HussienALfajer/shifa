@@ -15,7 +15,12 @@ Staff attach lab results, outside reports, film photos and other files to a char
 6. End-to-end — none.
 
 Tests written first: API tests of attach with types and dates, after signing marked, receptionist sees only own uploads and no clinical content, hide and restore with audit, owner-only hidden list, expense photo; route matrix; isolation cases; leak test (file names never logged).
-Estimated hand-written lines: ~2,900.
+Estimated hand-written lines: ~3,400; re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): `GET /clinical/patients/:id/attach-context`, `POST /clinical/patients/:id/attachments`, the gallery with `includeHidden`, thumbnails, `PATCH /clinical/attachments/:id`, hide with the 24-hour window for the uploader (403 `hide_window_passed`), restore, the expense photo (`photoFileId` on A-06's expense, `PUT /billing/movements/:id/photo`, its link), the `clinical.attachment` signal.
+- Spec criteria added: 53 (metadata corrected after upload, audited), 54 (who hides a file), 57 (a failed expense photo never blocks the expense; attached later until approval).
+- Components: none (UploadRow and AttachmentThumb in A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

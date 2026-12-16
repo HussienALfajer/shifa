@@ -13,7 +13,13 @@ A doctor who loses the connection keeps typing («غير متصل · حُفظ ع
 4. End-to-end — browser test: offline typing kept across reload and sent on reconnect; conflict shown when another device saved; sign-out deletes the draft; screenshots compared with the drawings.
 
 Tests written first: store unit tests; page tests per state; the offline journey.
-Estimated hand-written lines: ~3,300.
+Estimated hand-written lines: ~4,300 (two checkpoints: the device store, offline note, vitals and diagnoses and the sign-out warning, then «الإعدادات السريرية» and admin «القوائم السريرية»); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): every offline row (note, diagnoses, vitals, phrases, history read-only, files not viewable), the sign-out warning with the member-bound device key, «الإعدادات السريرية» (sample tile, change log), admin web «القوائم السريرية» (four tabs, versions, review, diff, enable, hide).
+- Spec criteria on screen: 27, 43, 55, 56, 58, 60, 61.
+- Plan decision carried from checkpoint 3: how the device key is bound to the member and when kept drafts are cleaned up is decided in this slice's plan (T0, security-reviewer).
+- Components: VitalTile, DecimalField (A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).
