@@ -42,7 +42,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,900 in the repository (contract ~1,300 with the upload protocol and `allowed` table, spec amendments ~300, slice and roadmap updates ~300).
 
 ## Stopped at
-Checkpoints 1–3 approved (2026-12-16). Checkpoint 4 done (2026-12-16): [contract](../specs/clinical/A-07-screen-contract.md) written, spec amended with criteria 30–64, A-07-02 to A-07-15 re-estimated with a "From A-07-01" section each; open for the owner: OD-238 (analysis 4) and the final count (fifteen, unchanged) before A-07-02 starts.
+Checkpoints 1–3 approved (2026-12-16). Checkpoint 4 done (2026-12-16): [contract](../specs/clinical/A-07-screen-contract.md) written, spec amended with criteria 30–64, A-07-02 to A-07-15 re-estimated with a "From A-07-01" section each; the owner approved the count (fifteen) and closed OD-238 with the recommendation (2026-12-16).
 
 ## What is drawn: «الزيارة» (screen 1 of 7, checkpoint 1)
 Boards on the Proposals page, row «الزيارة» (from y 132000): `A07Visit` (desktop 1440 with the state panel, light and dark), `A07VisitTablet` (the doctor's tablet 1024), `A07VisitPhone` (390), and the sheet `A07SheetAlertChip` for the three proposed components; styles in `a07/a07.css`, tokens only.
@@ -366,7 +366,7 @@ Approved 2026-12-16: gaps 29–30 and improvement 24 kept as drawn. Checkpoint 3
 - **Contract:** [A-07-screen-contract.md](../specs/clinical/A-07-screen-contract.md): every screen and state of the three checkpoints with route, fields, errors, access and owning slice; the upload protocol in six steps; realtime; ten points on the existing API (A-03 merge and reads, A-04 booking, A-05 queue moves and «دوري», A-06 invoice lines and expense photo, settings, `/platform`).
 - **Spec:** criteria 30–64 added (gaps 1–30 and improvements 1–24 as approved, the components, the template package, privacy of the routes); criteria 25, 27 and the admin screen line point to them.
 - **Re-plan:** fifteen slices kept; estimates raised by the kept improvements (A-07-02 ~4,500, 03 ~3,800, 04 ~4,400, 05 ~4,200, 06 ~3,900, 07 ~3,800, 08 ~4,400, 09 ~3,400, 10 ~3,900, 11 ~4,400, 12 ~4,300, 13 ~3,900, 14 ~4,300, 15 ~4,300); those above the budget get two or three checkpoints. The platform clinical lists framework moves into A-07-04 for all four lists; the person-level «عباراتي» table is a security-review point of A-07-06.
-- **For the owner:** OD-238 (analysis 4, the template package on the client) and the final count.
+- **Owner review:** approved 2026-12-16: the fifteen slices as re-estimated, and OD-238 (one shared template package, the server authoritative).
 
 ## Research (before drawing, ADR-0053)
 Repository: `docs/domain/clinical-records.md` (CLN-01 to CLN-38), [RN-11 §4], [RN-08 §1, §9], [RN-04 §2, §6], the spec and OD-226 to OD-236. What it gives the drawings:
@@ -396,4 +396,4 @@ Own research (2026-12-16, web only):
 - Reviewer findings fixed: —; deferred to backlog: —
 
 ## Notes for the next session
-Done at checkpoint 4. Before A-07-02 starts: the owner answers OD-238 and approves the count. The canvases belong to the owner's second account: every read asks for approval, so batch reads in one `read_shared_artifact` call with `files`. Proposals boards: clinic web rows from y 132000 to about 173200; admin web `A07ClinicalLists` at the top of its Proposals page.
+Done at checkpoint 4; the count and OD-238 are approved. Next: A-07-10 (components) beside the API slices, then A-07-02. The canvases belong to the owner's second account: every read asks for approval, so batch reads in one `read_shared_artifact` call with `files`. Proposals boards: clinic web rows from y 132000 to about 173200; admin web `A07ClinicalLists` at the top of its Proposals page.
