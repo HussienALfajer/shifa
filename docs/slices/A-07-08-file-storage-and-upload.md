@@ -16,7 +16,12 @@ The platform's first file storage: one Garage bucket and key per tenant, objects
 6. End-to-end — none.
 
 Tests written first: storage tests (another tenant's key cannot read the bucket, a stored object is not plaintext, wrong key fails); API tests of resume after a cut chunk, duplicate chunk idempotent, sniffing beats the name, size and daily limits, link expiry at 5 minutes, open audited; route matrix; isolation cases; leak test.
-Estimated hand-written lines: ~4,400 (three checkpoints: ADR, storage package and provisioning, upload routes).
+Estimated hand-written lines: ~4,400 (three checkpoints: ADR, storage package and provisioning, upload routes); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): the upload protocol steps 1–6 (`POST /files/uploads` with `purpose` `attachment` or `expense_photo`, chunks with `Upload-Offset` and 409 `offset_mismatch`, resume, commit with sniffing, HEIC refused, `checksum_mismatch`, 5-minute links, `attachments_daily_limit`, `rate_limited`), the file name only in bodies and encrypted metadata.
+- Spec criteria added: none beyond 63 (no file name in a URL).
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-16).

@@ -13,7 +13,12 @@ The assistant records vitals from the queue card (BMI, «مرتفع»/«منخف
 4. End-to-end — journey: assistant vitals from the queue card → doctor diagnosis and service → reception sees the line in «بانتظار الدفع اليوم» → sign; screenshots compared with the drawings.
 
 Tests written first: page tests per state (implausible, marks by band, hidden list, prices hidden, issued invoice gets a new draft, empty unsigned list); the journey.
-Estimated hand-written lines: ~4,000.
+Estimated hand-written lines: ~4,300 (two checkpoints: vitals and the picker, then services, follow-up and «بانتظار التوقيع»); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): «العلامات الحيوية», «منتقي التشخيص», the visit's services and follow-up rows, «بانتظار التوقيع» with the quick review and the owner's view.
+- Spec criteria on screen: 36, 37, 39, 40, 42, 44, 45.
+- Components: DecimalField, GroupedPicker, VitalTile (A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

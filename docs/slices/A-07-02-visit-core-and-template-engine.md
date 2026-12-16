@@ -15,7 +15,13 @@ A visit opens by itself when the patient enters the room (or on first vitals or 
 6. End-to-end — none.
 
 Tests written first: engine unit tests (frozen hash fails on a change, `linkId` reuse fails, an old response renders identically after v2 is published in the test); API tests of auto open on «في الغرفة», reuse on «أعِده للانتظار»/«تراجع», manual visit, one per appointment, treating doctor, «انتهى» without signing, cancelled with content; 409 `stale_visit`; route matrix rows; isolation cases; audit rows (view and write); leak test.
-Estimated hand-written lines: ~4,300 (two checkpoints: engine and package, then visit routes).
+Estimated hand-written lines: ~4,500 (two checkpoints: engine and package, then visit routes); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): «الزيارة» open and read (`POST /clinical/visits`, `GET /clinical/visits/:id`, `GET /clinical/visits/by-appointment/:appointmentId`), the note save `PUT /clinical/visits/:id/note` with a version per section and 409 `stale_visit` returning only the conflicting sections, read-only for another doctor, cancelled or no-show with content, support session, the `clinical.visit` realtime signal, the shared `Visit`, `Section` and `PatientHead` shapes and the `allowed` keys.
+- Existing API: A-05's move to the room and «التالي» open the visit in the same transaction; `QueueEntry.visit`; `GET /auth/session` gains the four `clinical.*` keys; A-03's `GET /patients/:id/reads` lists the clinical view rows.
+- Spec criteria added: 30 (a draft after «التالي»), 31 (conflict per section), 32 (reason for visit as a hint), 62 (the template package on the client), 63 (privacy of the routes).
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-16).

@@ -13,7 +13,12 @@ The doctor opens Reem's visit from «التالي» or the chart, writes the SOA
 4. End-to-end — journey: doctor «التالي» → note with a phrase and «نفس الزيارة السابقة» → sign; addendum by a second doctor; screenshots against the real backend compared with the drawings.
 
 Tests written first: page tests per state (saving, saved, conflict, signed, refused, no permission, error), the 3-second debounce, `allowed` hiding actions; the two journeys.
-Estimated hand-written lines: ~4,200.
+Estimated hand-written lines: ~4,400 (two checkpoints: the note with autosave and conflict, then signing and addenda); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): every «الزيارة» row except vitals, diagnoses, services and follow-up (A-07-12); «الملحق»; «عباراتي».
+- Spec criteria on screen: 30, 31, 32, 34, 35, 38, 41, 62.
+- Components: NoteSection, AlertChip (A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

@@ -1,6 +1,6 @@
 # Spec A-07: visit and clinical record — visit note, vitals, diagnoses, history, attachments, sign and lock
 
-Status: Approved by the owner 2026-12-16 · Date: 2026-12-16 · Risk tier: T0 (patient clinical data, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
+Status: Approved by the owner 2026-12-16; amended by A-07-01's drawings 2026-12-16 (criteria 30–64) · Date: 2026-12-16 · Risk tier: T0 (patient clinical data, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
 Builds on [A-03](../patients/A-03-patients.md), [A-05](../scheduling/A-05-queue-and-reception-day.md) and [A-06](../billing/A-06-billing-three-currencies.md). Domain: [clinical-records](../../domain/clinical-records.md). Decisions: ADR-0009, ADR-0021, ADR-0023, ADR-0031, ADR-0035, ADR-0046, ADR-0047, ADR-0053; OD-106, OD-140, OD-187, OD-196, OD-214, OD-226 to OD-236. One spec by the owner's choice (OD-226), above the usual size.
 
 ## Goal
@@ -56,15 +56,52 @@ Attachments and file storage (CLN-14, CLN-15; OD-196, OD-231, OD-236)
 22. Staff with the right attach JPEG, PNG, WebP or PDF up to 20 MB, from the camera or a file, to a chart with a type (lab result, outside report, film photo, photo, other), a date and an optional visit. Images are resized in the browser (long side 2560 px) before upload; a thumbnail is kept.
 23. Uploads are chunked and resume after a connection loss from the last confirmed chunk; progress is shown; a failed or offline upload stays queued on the device and retries; the server checks the type by content, not the name.
 24. Files live in one Garage bucket per tenant, encrypted at rest with a per-tenant key (mechanism in a new ADR at the plan), never publicly readable; they are served only through the API after a permission check, by links valid at most 5 minutes; every open is audited.
-25. Attachments added after their visit was signed are allowed and marked «أُضيف بعد التوقيع». An attachment is never deleted: «أُرفق خطأً» hides it with a reason (uploader or doctor), audited; the owner sees hidden ones and may restore.
+25. Attachments added after their visit was signed are allowed and marked «أُضيف بعد التوقيع». An attachment is never deleted: «أُرفق خطأً» hides it with a reason (criterion 54), audited; the owner sees hidden ones and may restore.
 26. A-06's expense takes an optional photo through the same upload (OD-196).
 
 Offline (OD-232)
-27. A draft open on a device keeps what is typed in IndexedDB for that visit; offline the screen says «غير متصل · حُفظ على الجهاز» and sends on reconnect with the version it started from (criterion 7 on conflict; the local text is kept until accepted). Opening, signing, addenda and services need the network and say so. Sign-out warns of unsent text and queued uploads, then deletes them.
+27. A draft open on a device keeps what is typed in IndexedDB for that visit; offline the screen says «غير متصل · حُفظ على الجهاز» and sends on reconnect with the version it started from (criterion 7 on conflict; the local text is kept until accepted). Opening, signing, addenda and services need the network and say so. Sign-out warns of unsent text and queued uploads (criterion 58).
 
 Audit and access (CLN-27, PLT-47)
 28. Each open of a visit writes one `clinical.visit_viewed` row; each clinical write (visit, vitals, diagnosis, history, attachment, sign, addendum, hide) one row with before/after in the protected audit table. Support sessions read only and are marked.
 29. Every answer carries `allowed` actions for the member, the visit state and the session, so no screen offers what the server refuses.
+
+Amendments from the drawings (A-07-01, approved by the owner 2026-12-16; "gap n" and "improvement n" are the slice file's numbers)
+30. **«التالي» leaves a draft** (gap 1): «التالي» and «انتهى» end the visit as a draft; it counts in «بانتظار التوقيع» once older than the setting. «التالي: N» sits in the visit's bar and calls A-05's next without returning to «دوري» (improvement 2).
+31. **Conflicts per section** (gap 2): each note section has its own version; a stale save answers 409 `stale_visit` with only the conflicting sections and saves the others; the screen shows both texts of each conflicting section, nothing merged.
+32. **Reason for visit** (gap 3): reception's reason shows as a hint under the chief complaint, never as note text.
+33. **Alert severities** (gap 4): a severe allergy is critical (the only red); chronic disease and anticoagulant are warnings; a flagged note and pregnancy are info; «لا حساسية معروفة» and «لم تُسجَّل الحساسية» are told apart. Every severity shows an icon and a word.
+34. **Copy forward** (improvement 1): «نفس الزيارة السابقة» copies one section, marked with the source visit, doctor and date until edited, with «تراجع عن النسخ»; never the chief complaint, vitals or diagnoses.
+35. **«من الملف»** (improvement 3): the visit shows the chart's allergies, chronic diseases, current medications and last visit beside the note.
+36. **Services by the doctor** (gap 5): the doctor adds lines to today's draft invoice and removes only lines they added while it is a draft; reception sees «أضافه الطبيب»; prices only with `billing.view`.
+37. **Diagnosis list not live** (gap 6): until a reviewed version is live the picker offers free text, favourites and recent; list search is off.
+38. **Addenda** (gaps 7–8; improvement 4): «أخرى» needs a short reason (≤ 80 characters); an addendum may name the section it concerns, which is then marked «عليه ملحق»; addenda are immutable (a wrong one is corrected by another); addenda are never kept on the device; the visit's doctor is notified when another doctor adds one.
+39. **Diagnoses offline and duplicates** (gaps 9–10): on a device with the visit open, favourites, recent and free text work offline and the additions are sent with the draft; the same diagnosis twice in one visit is refused (409 `duplicate_diagnosis`).
+40. **Picker order and laterality** (improvements 5–6): the patient's active problems come first, then favourites and recent; side is asked only for list items marked `lateral`.
+41. **«عباراتي»** (gaps 11–12; improvements 7–8): a doctor's phrases belong to the person across every clinic they work in (the one person-level table, readable and writable only by its person, holding only text the doctor typed into it), with an optional short label, at most 50 per section and 500 characters each, no duplicate in a section; a doctor hides platform phrases from their own suggestions; each phrase keeps a use count and last use, ordered by the doctor or by use.
+42. **Unsigned drafts** (gaps 13–14; improvements 9–10): drafts of a doctor who left stay, readable on the chart as «لم تُوقَّع», signed by no one else and counted on the owner's view with «غادر العيادة»; empty drafts are neither counted nor signable and their doctor deletes them in one action; the list has a quick review panel that signs and moves to the next, and shows today's drafts (not counted) for signing early.
+43. **Vitals offline** (gap 15): on a device with the visit open, vitals are saved with their real time, checked for plausibility on the device and sent on reconnect, marked «بعد المزامنة» for the doctor.
+44. **Children's BMI** (gap 16): computed and shown without a category under 18 («يُقرأ على منحنى العمر»).
+45. **Decimal slip and vitals trend** (improvements 11–12): a value that is implausible but plausible with one decimal place offers «هل تقصد 37.9؟»; each vitals field shows the previous value and a sparkline of the last five sets.
+46. **Merged chart** (gap 17): the kept chart shows the merged chart's visits and files marked with its file number; history items and problems are combined once.
+47. **Owner with the clinical toggle off** (gap 18): the clinical tab stays, with a state naming the toggle and that opens are audited.
+48. **Chart reading** (improvements 13–14): a visit can be read in its timeline row (chief complaint, diagnosis, vitals; audited as a view); the chart's vitals trend is one card with a vital switcher and the range line.
+49. **Self-reported items** (gap 19): shown dashed «ذكره المريض» until a doctor confirms them («أكّده»), which records the clinic as source under that doctor.
+50. **History offline and rules** (gap 20): history is read-only offline; an allergy saved while «لا حساسية معروفة» is set ends that statement the same day; a second active allergy with the same agent is refused.
+51. **History aids** (improvements 15–16): the allergy editor offers common-agent chips from a reviewed platform list (CLN-37), free text still allowed; «راجعتُه اليوم» stamps the whole history with reviewer and date.
+52. **Several files and background upload** (gaps 21–22; improvements 17–18): up to ten files at once share type, date and visit; uploads continue after the dialog closes, shown in a tray in the top bar; a photo can be rotated a quarter turn before upload.
+53. **Viewer and metadata** (improvements 19–20): the viewer steps through the chart's files; type, paper date and visit can be corrected after upload, audited.
+54. **Who hides a file** (gap 23): the uploader within 24 hours, or a doctor of the patient at any time; the owner restores.
+55. **Files offline** (gap 24): attachments are not viewable offline and nothing of them is cached on the device.
+56. **Clinical settings** (gaps 25–26; improvements 21–22): a range change applies to new readings only (the mark is stored with the reading); a new platform defaults version waits for the owner, keeping the clinic's own values; child bands stay unmarked until the clinical advisor reviews them or the clinic sets its own; the settings show a sample tile and a change log from the audit table.
+57. **Expense photo** (gap 28): a failed photo never blocks the expense; it can be attached later from the expense line until the session is approved.
+58. **Sign-out with unsent work** (gap 27; improvement 23): the warning lists unsent text, vitals, diagnoses and queued uploads; online «أرسلها ثم اخرج» sends then signs out; offline the member may keep them on the device encrypted with a key bound to that member (sent when they sign in again; no other member sees or sends them) or delete them after a second question.
+59. **Components** (ADR-0046): DecimalField, GroupedPicker, AlertChip, VitalTile with trend, NoteSection, UploadRow and AttachmentThumb exist in `@shifa/ui` with every drawn state before the UI code slices use them.
+60. **Platform clinical lists** (gaps 29–30): admin web's «القوائم السريرية» manages every platform list (diagnoses, common allergens, platform phrases, vital range defaults); versions are defined in code and their review is recorded there; one version is live for every clinic at a time; enabling and hiding take a reason of 10–500 characters and are audited; hiding returns doctors to free text and favourites. A saved diagnosis keeps the list version it was chosen from.
+61. **«ما تغيّر»** (improvement 24): two versions of a list are compared as added, renamed and removed items before enabling.
+62. **The template engine on the client** (analysis 4): screens render the note from the same definition package as the server; the server validates every section against the version in the response.
+63. **Privacy of the new routes**: no clinical text, file name or patient identifier in any URL, query string or realtime signal; searches send text in a POST body.
+64. **Every row of the screen contract** is proven by the owning API slice's contract tests.
 
 ## Edge cases
 - Two devices edit one draft: criterion 7. The doctor leaves the clinic: their drafts stay listed for the owner; nobody else signs them (addenda only after signing).
@@ -104,6 +141,8 @@ The accountant holds none. A doctor reads only their own patients when «my pati
 | 22–26 | API tests of types by content, size, resume after a cut chunk, link expiry, hide and restore, expense photo; storage test: another tenant's key cannot read, stored object is not plaintext |
 | 27 | Browser test: offline typing kept across reload and sent on reconnect; conflict shown |
 | 28–29 | Route permission matrix; one audit row per read and write, no clinical text in logs (leak test); isolation cases for every new table |
+| 30–58, 60–63 | The owning API slice's tests per contract row ([A-07-screen-contract.md](A-07-screen-contract.md)); browser tests in the UI code slices for 30, 31, 34, 39, 43, 45, 52, 58 |
+| 59 | Component stories, RTL and axe checks, screenshot against the sheet (A-07-10) |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend (assistant vitals → doctor note → sign; attachment upload with a cut; addendum) |
 
 ## Screens (inventory; drawn before the API, ADR-0047)
@@ -119,8 +158,8 @@ Chart (every viewer of clinical content):
 - **Chart summary cards**: alerts, active problems, medications, last visits; **timeline** with filters; **attachments gallery** and **viewer** (image zoom, PDF pages, hidden items for the owner). States: empty, loading, error, no permission (receptionist sees only «إرفاق ملف»).
 Reception: **«إرفاق ملف»** dialog with type, date, camera or file, progress, queued, failed, too large, unsupported.
 Owner: **«الإعدادات السريرية»** (ranges per age band, unsigned period); «صندوقي» expense dialog gains the photo.
-Admin web: **«القوائم السريرية»**: the diagnosis list's versions, review metadata and enable.
-Component: the decimal text field (OD-214), drawn with every state; others the design slice proposes.
+Admin web: **«القوائم السريرية»**: every platform clinical list (diagnoses, common allergens, platform phrases, vital range defaults) with its versions, review metadata, «ما تغيّر», enable and hide (criteria 60–61).
+Components (approved at A-07-01): the decimal text field (OD-214), GroupedPicker, AlertChip, VitalTile with trend, NoteSection, UploadRow, AttachmentThumb, each with every state. Screen-to-API contract: [A-07-screen-contract.md](A-07-screen-contract.md).
 
 ## Out of scope
 Prescriptions, drug catalogue, allergy-to-drug warnings, medical reports, plan bundles, printing and letterhead (A-08); patient self-reported history from the app and release to the app (A-11, OD-14); clinic template variants and a template editor (CLN-30, later); specialty packs and widgets (Phases B, C); ICD-11 mapping; DICOM (imaging); voice dictation; record retention (OD-13); offline opening or signing of visits.

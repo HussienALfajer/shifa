@@ -13,7 +13,12 @@ Every viewer of clinical content sees alert chips on the chart and every clinica
 4. End-to-end — journey: assistant records an allergy → chip on the doctor's visit header; receptionist sees no clinical content; screenshots compared with the drawings.
 
 Tests written first: page tests per state (empty, items, ended, no permission, error); the journey.
-Estimated hand-written lines: ~3,600.
+Estimated hand-written lines: ~3,900; re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): «ملف المريض · السجل السريري» (cards, the trend card, the timeline with the row brief, merged, toggle off, reception) and «التاريخ المرضي» (every editor, revisions, end, confirm, reviewed, common allergens).
+- Spec criteria on screen: 33, 46, 47, 48, 49, 50, 51.
+- Components: AlertChip, VitalTile (A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

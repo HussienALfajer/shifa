@@ -15,7 +15,12 @@ Only the visit's doctor signs, online, a visit with a chief complaint or a diagn
 6. End-to-end — none.
 
 Tests written first: API tests of sign rules (other doctor 403, empty 422, offline n/a), every write after signing 409 (route by route, and a direct SQL update refused by the trigger), extraction rows, problem list, addenda by another doctor and refused for the assistant, unsigned list by the setting and the «دوري» count; route matrix; isolation cases; audit rows.
-Estimated hand-written lines: ~3,400.
+Estimated hand-written lines: ~3,800; re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): `POST /clinical/visits/:id/sign` with `empty_visit` and 409 `stale`, the 409 `visit_signed` on every write, addenda with `otherReason` and `linkId` and the notice to the visit's doctor, `GET /clinical/visits/unsigned` (`overdue`, `today`, `empty`), `delete-empty`, `unsigned/by-doctor` with `active`, `unsignedCount` on A-05's `GET /queue/mine`, the `clinical.unsigned` signal.
+- Spec criteria added: 38 (addenda: other reason, section, immutable, never on the device, the notice), 42 (drafts of a doctor who left, empty drafts, quick review, today's drafts).
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-16).

@@ -15,7 +15,12 @@ The assistant records vitals from the queue card or the visit; values are exact 
 6. End-to-end — none.
 
 Tests written first: unit tests of BMI, limits, age bands (under 1, 1–17, 18+, estimated age) and marks; decimal round trip (37.9 stays "37.9"); API tests of the first vitals opening the visit, several sets per visit, owner ranges overriding defaults, implausible refusal, trend; route matrix; isolation cases; audit rows.
-Estimated hand-written lines: ~3,200.
+Estimated hand-written lines: ~3,800; re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): «العلامات الحيوية» (`GET /clinical/vitals/context`, `POST /clinical/vitals` with `commandId` for the offline replay, `vital_implausible` with `fields[]`, scale errors), «الإعدادات السريرية» (`GET`/`PUT /clinical/settings`, `accept-platform-version`, `GET /clinical/settings/changes` from the audit table), `vitalsTrend` in the chart summary, the `vital_ranges` list's versions on the platform lists routes of A-07-04.
+- Spec criteria added: 43 (vitals offline, `syncedLate`), 44 (no BMI category under 18), 45 (previous value and five-set trend; the decimal slip is client-only), 56 (ranges apply to new readings, the mark stored with the reading, the platform version waits for the owner, child bands unmarked until reviewed or set).
+- Components: none (VitalTile and DecimalField in A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

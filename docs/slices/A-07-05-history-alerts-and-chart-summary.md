@@ -15,7 +15,13 @@ The assistant and doctor keep the chart's history (allergies or «لا حساس�
 6. End-to-end — none.
 
 Tests written first: API tests of each type's create/edit/end with revisions, sources, NKDA rule, pregnancy chip expiring, alert chips for viewers and absent for the receptionist and accountant, timeline filters, merged chart; route matrix; isolation cases; audit rows; leak test.
-Estimated hand-written lines: ~3,700.
+Estimated hand-written lines: ~4,200; re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): `GET /clinical/patients/:id/alerts`, `summary` (with `reviewedHistory`), `timeline` (keyset paging, merged items with `fromFileNumber`), `GET /clinical/visits/:id/brief`, the history routes (add, `no-known-allergy`, edit with revisions, end, `confirm`, `reviewed`), `GET /clinical/lists/allergens` and its platform versions, 403 `reason: clinical_toggle_off`, the `AlertChip` shape with severities.
+- Existing API: A-03's merge moves the clinical rows and combines history and problems once; the merge preview gains `clinicalCounts`.
+- Spec criteria added: 33 (alert severities), 35 («من الملف»), 46 (merged chart), 47 (toggle off), 48 (a visit read in its timeline row), 49 (self-reported items confirmed), 50 (history read-only offline, «لا حساسية معروفة» ended by an allergy, duplicate agent refused), 51 (common allergens list, «راجعتُه اليوم»).
+- Components: none (AlertChip in A-07-10).
 
 ## Stopped at
 Planned (2026-12-16).

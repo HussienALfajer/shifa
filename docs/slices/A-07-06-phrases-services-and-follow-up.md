@@ -15,7 +15,13 @@ The doctor fills sections fast from platform phrases, «عباراتي» and the
 6. End-to-end — none.
 
 Tests written first: API tests of phrases, last signed visit copy (drafts ignored), services onto the draft, a new draft when issued, removal while draft and refusal after issue, prices hidden without `billing.view`, the doctor never sets a price, follow-up prefill and link; A-06's money invariants unchanged; route matrix; isolation cases; audit rows.
-Estimated hand-written lines: ~3,400 (plus ~300 lines of phrase seed).
+Estimated hand-written lines: ~3,900 (plus ~300 lines of phrase seed); re-estimated at A-07-01 checkpoint 4.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Contract rows ([contract](../specs/clinical/A-07-screen-contract.md)): `GET /clinical/phrases`, every «عباراتي» row under `/me/phrases` (new, edit, move, reorder, delete with restore, hide a platform phrase, `used`), `GET /clinical/visits/:id/previous-section/:linkId` and `copiedFrom`, `POST`/`DELETE /clinical/visits/:id/services` with 409 `invoice_not_draft`, the follow-up booking with `followUpOfVisitId`; the platform phrases list registers its versions on A-07-04's routes.
+- Security: «عباراتي» is the one person-level table (gap 11): outside tenant RLS, keyed by the person, readable and writable only by them, holding only text they typed; the plan names the guard and a test that no other person and no tenant-scoped query reaches it (security-reviewer).
+- Existing API: A-06's `InvoiceLine.source` gains `visit` and `addedByMemberId`; A-04's `POST /appointments` gains `followUpOfVisitId`.
+- Spec criteria added: 34 (copy forward per section), 36 (services by the doctor), 41 («عباراتي» across clinics, limits, hide, use count).
 
 ## Stopped at
 Planned (2026-12-16).

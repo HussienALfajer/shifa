@@ -15,9 +15,13 @@ The components drawn and approved at A-07-01 exist in `@shifa/ui` and on the des
 6. End-to-end — none.
 
 Tests written first: component tests per state from the sheets (decimal field: typing, paste, Arabic-Indic digits, bounds, invalid, disabled, read-only, RTL), axe, screenshot stories.
-Estimated hand-written lines: ~2,600 (re-estimated at A-07-01 checkpoint 4 with the approved list).
+Estimated hand-written lines: ~3,900 (two checkpoints: DecimalField and GroupedPicker, then the other five); re-estimated at A-07-01 checkpoint 4.
 
 Runs in its own worktree beside the API slices once A-07-01 is merged.
+
+## From A-07-01 (checkpoint 4, 2026-12-16)
+- Components approved at A-07-01 (sheets `A07SheetDecimal`, `A07SheetAlertChip`, `A07SheetUpload`): **DecimalField** (OD-214, first: vitals, and it replaces `NumberInput` on «إعدادات الفوترة» and «عمولة الأطباء»), **GroupedPicker**, **AlertChip**, **VitalTile** with its five-value sparkline, **NoteSection** with phrase chips and the copied marker, **UploadRow**, **AttachmentThumb**; props as in the contract's component rows; every drawn state, RTL, axe, stories, screenshots against the sheets, synced to the design system.
+- Spec criterion added: 59.
 
 ## Stopped at
 Planned (2026-12-16).
