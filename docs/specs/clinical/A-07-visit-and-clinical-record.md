@@ -99,7 +99,7 @@ Amendments from the drawings (A-07-01, approved by the owner 2026-12-16; "gap n"
 59. **Components** (ADR-0046): DecimalField, GroupedPicker, AlertChip, VitalTile with trend, NoteSection, UploadRow and AttachmentThumb exist in `@shifa/ui` with every drawn state before the UI code slices use them.
 60. **Platform clinical lists** (gaps 29–30): admin web's «القوائم السريرية» manages every platform list (diagnoses, common allergens, platform phrases, vital range defaults); versions are defined in code and their review is recorded there; one version is live for every clinic at a time; enabling and hiding take a reason of 10–500 characters and are audited; hiding returns doctors to free text and favourites. A saved diagnosis keeps the list version it was chosen from.
 61. **«ما تغيّر»** (improvement 24): two versions of a list are compared as added, renamed and removed items before enabling.
-62. **The template engine on the client** (analysis 4): screens render the note from the same definition package as the server; the server validates every section against the version in the response.
+62. **The template engine on the client** (analysis 4, OD-238): screens render the note from the same definition package as the server; the server validates every section against the version in the response.
 63. **Privacy of the new routes**: no clinical text, file name or patient identifier in any URL, query string or realtime signal; searches send text in a POST body.
 64. **Every row of the screen contract** is proven by the owning API slice's contract tests.
 
