@@ -7,5 +7,5 @@ A slice is the unit of work: one session, one PR, one risk tier. Each slice has 
 Rules:
 - Create the file with `/slice-plan` after the spec is approved; copy [_template.md](_template.md).
 - Keep it under ~6 KB. Lasting facts go to the spec, a domain doc or an ADR, never here.
-- The "Stopped at" line is updated at every checkpoint so any session can resume.
+- The "Stopped at" line is updated when a session ends so any session can resume.
 - When the slice is merged, set Status to `Done` and stop editing the file. Overall status lives in [roadmap](../roadmap.md).
