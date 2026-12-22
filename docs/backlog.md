@@ -1,8 +1,11 @@
 # Backlog
 
-Status: Living · Last updated: 2026-12-14 · Owner: product owner
+Status: Living · Last updated: 2026-12-22 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
+
+- **Load and failure rehearsal before the first production deploy** (owner's request of 2026-12-22 to apply Anthropic's guidance; their Docs launch write-up): alongside the dual audit of the development workflow §12, run a loop on a staging copy with the local observability stack: write the invariants first (a chart opens fast with a long history; an acknowledged write is still there after a restart; no request reads another clinic's row), drive about ten times the pilot's traffic, kill the API mid-request, stall PostgreSQL and deploy during the spike, and let the session fix what breaks and re-run the same scenario. Changes that are hard to undo (schema, storage layout) stop for the owner with options. Needs a spec and a load script; plan it with the deployment phase.
+- **`@shifa/db` tests run out of connections on the Windows machine** (PR #294, 2026-12-22): `vitest run` in `packages/db` failed 62 to 81 of 1,013 tests in three runs with SQLSTATE 53300 ("remaining connection slots are reserved") and dropped connections, with and without pnpm in front and with no change under `packages/`; other projects' containers and a second session were running. Find whether the workers' pools exceed the test container's `max_connections` on a 32-core machine (cap the workers or raise the limit) or whether it is load only.
 
 - **QueueCard after the shift end** (A-05-10 review N2): `ended` hides «التالي» («إنهاء الحالي») and the card menu, so a doctor still in the room after the end cannot be finished from the card, while booked rows still offer «حضر». A-05-11 decides when the board passes `ended` (the room empty and the hour after the end over, criterion 4) and whether «حضر» stays in that hour.
 
