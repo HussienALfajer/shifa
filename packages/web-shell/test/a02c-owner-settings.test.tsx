@@ -162,7 +162,12 @@ describe('owner: «الاشتراك»', () => {
   });
 
   it('says nothing about the end when it is far', async () => {
-    const { r } = await open('/settings');
+    // Relative to today: the fixture's fixed end date comes within the 14 days as time passes.
+    const far = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Damascus' }).format(
+      new Date(Date.now() + 60 * 86_400_000),
+    );
+    const { r } = await open('/settings', withA02(teamApi(), { subscriptionEnd: far }));
+    expect(r.container.textContent).toContain('متعددة الفروع');
     expect(r.container.textContent).not.toContain('ينتهي اشتراكك');
   });
 });
