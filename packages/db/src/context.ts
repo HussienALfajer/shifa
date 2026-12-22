@@ -7,6 +7,7 @@
 // here too: a refund write names its receipt so the invoice guard takes the fall in what the
 // invoice has paid even when the refund is written in a savepoint (`markRefund`).
 import { type SQL, sql } from 'drizzle-orm';
+import { IDLE_IN_TRANSACTION_MS, LOCK_TIMEOUT_MS, STATEMENT_TIMEOUT_MS } from './limits.ts';
 
 export interface AppSettings {
   /** Read by current_tenant_id(): tenant RLS policies. */
@@ -57,7 +58,10 @@ export const markRefund = (receiptId: string): SQL => {
   return sql`select set_config('app.refund_receipt', ${receiptId}, true)`;
 };
 
-/** One statement setting every `app.*` setting for this transaction ('' = unset). */
+/**
+ * One statement setting every `app.*` setting for this transaction ('' = unset), and the
+ * transaction's time limits (`limits.ts`).
+ */
 export function contextSetup(s: AppSettings): SQL {
   return sql`select set_config('app.tenant_id', ${s.tenantId ?? ''}, true),
                     set_config('app.branch_id', ${s.branchId ?? ''}, true),
@@ -65,5 +69,9 @@ export function contextSetup(s: AppSettings): SQL {
                     set_config('app.admin_reason', ${s.adminReason ?? ''}, true),
                     set_config('app.link_token_hash', ${s.linkTokenHash ?? ''}, true),
                     set_config('app.late_movement', '', true),
-                    set_config('app.refund_receipt', '', true)`;
+                    set_config('app.refund_receipt', '', true),
+                    set_config('lock_timeout', ${String(LOCK_TIMEOUT_MS)}, true),
+                    set_config('statement_timeout', ${String(STATEMENT_TIMEOUT_MS)}, true),
+                    set_config('idle_in_transaction_session_timeout',
+                               ${String(IDLE_IN_TRANSACTION_MS)}, true)`;
 }

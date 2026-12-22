@@ -101,6 +101,10 @@ export function installInstrumentations(): Instrumentation[] {
           // a prepared statement's name); a known keyword is all the name may carry.
           span.updateName(operation ? `pg.query:${operation}` : 'pg.query');
         },
+        responseHook: (span, info) => {
+          const rows = (info.data as { rowCount?: unknown }).rowCount;
+          if (typeof rows === 'number') span.setAttribute('db.response.returned_rows', rows);
+        },
       }),
       // Event-loop delay sampled every 10 ms (the default), reported as min/max/mean/percentiles.
       runtime: new RuntimeNodeInstrumentation({ monitoringPrecision: 10 }),

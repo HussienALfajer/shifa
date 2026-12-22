@@ -10,6 +10,7 @@ import { ALLOW_NONE, BY_MEMBER, DESK, detail, slotCard } from './a04-support.ts'
 import { calendarDay, slotDoctor } from './a04-views.ts';
 import { buttonNamed, closeBoard, openBoard } from './a05-board-bench.tsx';
 import { at, ticket } from './a05-board-support.ts';
+import { until } from './a05o-bench.tsx';
 import { walkInApi } from './a05w-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
@@ -116,7 +117,7 @@ describe('the list', () => {
     const arrive = must(button(row, 'حضر'), 'حضر');
     arrive.click();
     arrive.click();
-    await flush(150);
+    await until(() => document.querySelector('[role="dialog"]') !== null, 'the ticket');
     expect(bench.api.calls.filter((c) => c.endsWith('/arrive'))).toHaveLength(1);
     const dialog = must(document.querySelector<HTMLElement>('[role="dialog"]'), 'ticket');
     await click(must(button(dialog, 'طباعة'), 'طباعة'));

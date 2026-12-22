@@ -40,12 +40,15 @@ type Import = NonNullable<ModuleMetadata['imports']>[number];
 
 @Module({})
 export class QueueModule {
-  /** `identity`: the registered IdentityModule (CLOCK). */
-  static register({ identity }: { identity: Import }): DynamicModule {
+  /**
+   * `identity`: the registered IdentityModule (CLOCK); `flags`: the registered FlagsModule (the
+   * `queue.public_page` kill switch).
+   */
+  static register({ identity, flags }: { identity: Import; flags: Import }): DynamicModule {
     return {
       module: QueueModule,
       global: true,
-      imports: [identity],
+      imports: [identity, flags],
       controllers: [
         QueueController,
         QueueOrderController,

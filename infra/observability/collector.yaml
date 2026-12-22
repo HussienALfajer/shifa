@@ -99,7 +99,10 @@ processors:
       - db.operation
       - db.collection.name
       - db.sql.table
+      - db.response.returned_rows
       # Metric labels (ALLOWED_METRIC_LABELS, besides the request labels above)
+      - shifa.db.pool
+      - db.client.connection.state
       - nodejs.eventloop.state
       - v8js.heap.space.name
       - v8js.gc.type

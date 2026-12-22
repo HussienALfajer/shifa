@@ -42,7 +42,12 @@ async function startContainer(
       .withDatabase('postgres')
       // Throw-away data: skip durability for speed.
       .withTmpFs({ '/var/lib/postgresql': 'rw' })
-      .withCommand(['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off'])
+      // Connections: each Vitest worker (one per core less one) opens several pools, and the default
+      // 100 ran out on a 32-core machine (SQLSTATE 53300).
+      .withCommand([
+        ...['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off'],
+        ...['-c', 'max_connections=500'],
+      ])
       .start();
   } catch (err) {
     throw explainStartFailure(err);

@@ -21,10 +21,10 @@ Under WSL2 the sandbox blocks Docker (OD-24): run `obs:*` in your own terminal, 
 ## Where to look
 | What | Where |
 |---|---|
-| Dashboard *Shifa API* (request rate, 5xx rate, p95 latency by route template) | Grafana <http://127.0.0.1:3300>, folder *Shifa* |
+| Dashboard *Shifa API* (request rate, 5xx rate, p95 latency by route template; wait for a database connection, requests waiting for one, slowest queries by operation and table) | Grafana <http://127.0.0.1:3300>, folder *Shifa* |
 | Traces | Grafana → Explore → Tempo; search by trace id or `service.name = shifa-api` |
 | Logs | Grafana → Explore → Loki: `{service_name="shifa-api"}` |
-| Metrics | Grafana → Explore → Prometheus: `http_server_request_duration_seconds_count`, `http_server_request_count_total` |
+| Metrics | Grafana → Explore → Prometheus: `http_server_request_duration_seconds_count`, `http_server_request_count_total`, `db_client_connection_wait_time_seconds`, `db_client_connection_count` (used, idle, waiting per pool), `db_client_operation_duration_seconds` and `db_client_response_returned_rows` by operation and table (`telemetry/db.ts`) |
 | Errors | GlitchTip <http://127.0.0.1:8000>, user `admin@shifa.localhost`, password `GLITCHTIP_ADMIN_PASSWORD` in `infra/observability/.env` |
 
 Grafana lets anonymous visitors view (role Viewer, which includes Explore queries through the datasources); to edit, sign in as `admin` with `GRAFANA_ADMIN_PASSWORD` from the `.env`. It answers only for the host `127.0.0.1` (other Host headers are redirected: a guard against DNS rebinding), and downloads no plugins at runtime.

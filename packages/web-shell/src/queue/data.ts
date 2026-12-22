@@ -6,9 +6,10 @@
 // answer; a refusal with its code and what the error carries for the screen (`card` with `stale`
 // and `already_called`, `call` with `already_called`, `status` with `invalid_transition`,
 // validation `reasons`); or `noAnswer` when nothing came back (`network`: no response at all, the
-// reception device then turns offline, A-05-13; a 5xx is a server error, not offline).
+// reception device then turns offline, A-05-13; a 500 is a server error, not offline).
 import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isOutage } from '../deadline.ts';
 import { useShell } from '../providers.tsx';
 import { QUEUE_KEY } from '../realtime/hooks.ts';
 
@@ -95,7 +96,10 @@ export type QueueResult<T> =
       entryStatus: EntryStatus | null;
       reasons: string[];
     }
-  /** `network`: nothing came back (offline, A-05-13); else a server error (5xx), not offline. */
+  /**
+   * `network`: nothing came back in time, or a 502, 503 or 504 (the server is not there: offline,
+   * A-05-13, OD-242); else a server error (another 5xx), not offline.
+   */
   | { kind: 'noAnswer'; network: boolean };
 
 interface Answer<T> {
@@ -113,7 +117,9 @@ export async function queueResult<T>(send: () => Promise<Answer<T>>): Promise<Qu
   }
   if (answer.response.ok) return { kind: 'ok', value: answer.data as T };
   const error = (answer.error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
-  if (answer.response.status >= 500 || !error) return { kind: 'noAnswer', network: false };
+  if (answer.response.status >= 500 || !error) {
+    return { kind: 'noAnswer', network: isOutage(answer.response.status) };
+  }
   return {
     kind: 'refused',
     status: answer.response.status,

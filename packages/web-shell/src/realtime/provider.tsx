@@ -11,6 +11,8 @@
 import { type RealtimeToken, StaffSignal } from '@shifa/contracts';
 import { Centrifuge } from 'centrifuge';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { errorFacts } from '../client.ts';
+import { jittered } from '../deadline.ts';
 import { useShell } from '../providers.tsx';
 
 /** What the provider needs of a Centrifuge client (tests pass a fake). */
@@ -48,13 +50,16 @@ export function socketUrl(origin: string, path: string): string {
   return url.toString();
 }
 
-/** The token through the shell's client: null when the server runs without Centrifugo (503). */
+/**
+ * The token through the shell's client: null when the server runs without Centrifugo (503
+ * `realtime_unavailable`). Any other 503 is an outage that passes, so it is tried again.
+ */
 export function useShellRealtimeToken(): () => Promise<RealtimeToken | null> {
   const { shell } = useShell();
   return useMemo(
     () => async () => {
-      const { data, response } = await shell.api.GET('/realtime/token');
-      if (response.status === 503) return null;
+      const { data, error, response } = await shell.api.GET('/realtime/token');
+      if (response.status === 503 && errorFacts(error).code === 'realtime_unavailable') return null;
       if (!data) throw new Error(`GET /realtime/token answered ${String(response.status)}`);
       return data;
     },
@@ -95,7 +100,7 @@ export function RealtimeProvider({
     };
     let retry: ReturnType<typeof setTimeout> | undefined;
     // A failed first fetch (the API restarting, a LAN blip) is tried again, 1 s doubling to
-    // 30 s; only a 503 (null) means no realtime here (review N1). The hooks poll meanwhile.
+    // 30 s; only a null means no realtime here (review N1). The hooks poll meanwhile.
     const first = (delay: number): Promise<RealtimeToken | null> =>
       fetchToken().catch(
         () =>
@@ -106,7 +111,7 @@ export function RealtimeProvider({
             }
             retry = setTimeout(() => {
               resolve(first(Math.min(delay * 2, 30_000)));
-            }, delay);
+            }, jittered(delay));
           }),
       );
     first(1000)

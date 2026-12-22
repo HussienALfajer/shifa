@@ -1,8 +1,10 @@
 // The shell's API client (slice A-01-06): the typed client of @shifa/api-client-ts on the app's own
 // origin (`/api`, proxied to the API: one origin per app, so the session cookie and the request
 // guard's same-origin rule hold), plus one `session-ended` event for every 401 that means the
-// session is gone (`unauthorized`, `session_expired`). Nothing retries.
+// session is gone (`unauthorized`, `session_expired`). Nothing retries; a request the server does
+// not answer in time fails like a lost network (`deadline.ts`, OD-242).
 import { type ApiClient, createApiClient } from '@shifa/api-client-ts';
+import { ANSWER_MS, UPLOAD_MS, withDeadline } from './deadline.ts';
 import { rememberSupportEnd, supportEndOf } from './support/state.ts';
 
 /**
@@ -24,8 +26,11 @@ export interface ShellClientOptions {
   baseUrl?: string;
   /** The page's origin; defaults to `location.origin` (tests pass one). */
   origin?: string;
-  fetch?: (request: Request) => Promise<Response>;
+  fetch?: (request: Request, init?: RequestInit) => Promise<Response>;
 }
+
+/** The outbox's upload: up to 50 commands in one request, given longer. */
+const UPLOAD_PATH = '/offline/commands';
 
 /** 401s that are an answer about the request, not a session that ended. */
 const NOT_A_SESSION = new Set(['/auth/sign-in']);
@@ -76,7 +81,16 @@ async function endOf(response: Response): Promise<ErrorFacts> {
 export function createShellClient(options: ShellClientOptions = {}): ShellClient {
   const baseUrl = options.baseUrl ?? `${options.origin ?? globalThis.location.origin}/api`;
   const prefix = new URL(baseUrl).pathname.replace(/\/+$/, '');
-  const api = createApiClient({ baseUrl, ...(options.fetch ? { fetch: options.fetch } : {}) });
+  const send = options.fetch ?? ((request, init) => globalThis.fetch(request, init));
+  const api = createApiClient({
+    baseUrl,
+    fetch: (request) =>
+      withDeadline(
+        (signal) => send(request, { signal }),
+        new URL(request.url).pathname === `${prefix}${UPLOAD_PATH}` ? UPLOAD_MS : ANSWER_MS,
+        request.signal,
+      ),
+  });
   const listeners = new Set<SessionEndedListener>();
   const readOnly = new Set<() => void>();
   api.use({

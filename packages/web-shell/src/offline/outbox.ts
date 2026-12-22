@@ -134,7 +134,8 @@ export const envelope = (): Envelope => ({
 
 /**
  * Sends a write online, or queues its twin: when `queueing()`, or when the online write got no
- * answer at all (then with the same id and time). A refusal or a 5xx is answered as it is.
+ * answer at all (`network`; then with the same id and time). A refusal or a 500 is answered as it
+ * is.
  */
 export async function sendOrQueue<T>(
   q: Queueing | null,

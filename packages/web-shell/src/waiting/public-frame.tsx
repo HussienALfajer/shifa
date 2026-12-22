@@ -7,6 +7,7 @@ import { createI18n } from '@shifa/i18n/runtime';
 import { DirectionProvider, ThemeProvider } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
+import { withDeadline } from '../deadline.ts';
 import { useThemePreference } from '../theme.ts';
 
 function SystemTheme({ children }: { children: ReactNode }) {
@@ -60,22 +61,28 @@ export function clockOf(instant: string | number | Date, timeZone?: string): str
   }).format(new Date(instant));
 }
 
-/** Fetches `/api<path>` on this page's own origin without cookies; JSON body or null. */
+/**
+ * Fetches `/api<path>` on this page's own origin without cookies; JSON body or null. Throws when
+ * no answer came in time.
+ */
 export async function publicFetch(
   path: string,
   init: { method?: 'GET' | 'POST'; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<{ status: number; body: unknown }> {
-  const response = await fetch(`/api${path}`, {
-    method: init.method ?? 'GET',
-    credentials: 'omit',
-    cache: 'no-store',
-    headers: {
-      accept: 'application/json',
-      ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
-      ...init.headers,
-    },
-    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
-  });
+  const response = await withDeadline((signal) =>
+    fetch(`/api${path}`, {
+      method: init.method ?? 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      signal,
+      headers: {
+        accept: 'application/json',
+        ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...init.headers,
+      },
+      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+    }),
+  );
   const body: unknown = await response.json().catch(() => null);
   return { status: response.status, body };
 }

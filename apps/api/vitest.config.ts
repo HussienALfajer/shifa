@@ -60,6 +60,7 @@ const unit = [
 const telemetry = [
   'test/telemetry/tracing.test.ts',
   'test/telemetry/metrics.test.ts',
+  'test/telemetry/db-metrics.test.ts',
   'test/telemetry/log-correlation.test.ts',
   'test/telemetry/telemetry-leak.test.ts',
   'test/telemetry/tracestate-leak.test.ts',

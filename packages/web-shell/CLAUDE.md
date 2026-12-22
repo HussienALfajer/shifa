@@ -1,9 +1,9 @@
 # @shifa/web-shell
 
-What `apps/clinic-web` and `apps/admin-web` share (slice A-01-06), so neither duplicates session code.
+What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 
 ## Layout
-- `src/client.ts` — `createShellClient()`: the typed client on the app's own `/api`; each 401 `unauthorized` or `session_expired` (not a failed sign-in) emits `session-ended` with its code and the server's `reason` (`idle`, `absolute`, `ended`); other 401 codes answer the request; nothing retries.
+- `src/client.ts` — `createShellClient()`: the typed client on the app's own `/api`; each 401 `unauthorized` or `session_expired` (not a failed sign-in) emits `session-ended` with its code and the server's `reason` (`idle`, `absolute`, `ended`); other 401 codes answer the request; nothing retries; deadlines: `src/deadline.ts` (OD-242).
 - `src/session.ts` — the `['session']` query (a 401 is "signed out", never cached), `watchFocus()`, `signOut()` (announces to the other tabs, `src/tabs.ts`, which ask the server before leaving).
 - `src/guard.ts` — `decideRoute()`, the one decision of every route's `beforeLoad` (MFA owed → `/mfa`; clinic web without a clinic → `/choose`); `src/router.tsx` builds the routes and the mid-session rule (401 with a known session → cache cleared → `/sign-in?reason=`).
 - The router drops every cached query but the session when the person, session, clinic or branch changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`).

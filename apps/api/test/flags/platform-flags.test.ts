@@ -67,7 +67,13 @@ describe('GET /platform/flags (criterion 7, row `list`)', () => {
   it('lists the flags in code with their default and no change yet', async () => {
     const res = await list();
     expect(res.statusCode, res.body).toBe(200);
-    expect(FlagList.parse(res.json())).toEqual({
+    const { flags } = FlagList.parse(res.json());
+    // The kill switches of production come first, on by default.
+    expect(flags.slice(0, 2)).toMatchObject([
+      { key: 'realtime.staff', defaultValue: true, mode: 'on' },
+      { key: 'queue.public_page', defaultValue: true, mode: 'on' },
+    ]);
+    expect({ flags: flags.slice(2) }).toEqual({
       flags: [
         {
           key: 'test.flag_on',

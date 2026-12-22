@@ -89,6 +89,8 @@ describe('«ملف المريض» (A03Chart)', () => {
   it('gives the owner the read-log card with the count and support marked', async () => {
     const api = patientsApi('owner');
     const page = await openChart(api);
+    // The card's own read may answer after the page's wait on a loaded machine.
+    for (let i = 0; i < 60 && !textOf(page).includes('38'); i += 1) await flush(50);
     expect(api.calls).toContain(`GET ${READS_PATH}`);
     const text = textOf(page);
     expect(text).toContain('من فتح هذا الملف');

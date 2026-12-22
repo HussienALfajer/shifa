@@ -65,7 +65,12 @@ describe('GET /clinic/capabilities (criterion 5)', () => {
           { key: 'limits.branches', limit: 1, used: 1 },
           { key: 'limits.custom_fields', limit: 20, used: 0 },
         ],
-        flags: { 'test.flag_on': true, 'test.flag_off': false },
+        flags: {
+          'realtime.staff': true,
+          'queue.public_page': true,
+          'test.flag_on': true,
+          'test.flag_off': false,
+        },
       });
     }
   });

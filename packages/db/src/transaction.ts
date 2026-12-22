@@ -2,6 +2,9 @@
 import { DrizzleQueryError, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient, QueryConfig, QueryResult, QueryResultRow } from 'pg';
+import { namedFailure } from './limits.ts';
+import { type DbObserver, statementFacts } from './observer.ts';
+import { observerOf } from './pool.ts';
 
 type DrizzleTx = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 
@@ -39,15 +42,44 @@ export async function withoutQueryParams<T>(work: () => Promise<T>): Promise<T> 
  */
 class ScopedConnection {
   #client: PoolClient | undefined;
-  constructor(client: PoolClient) {
+  #failure: Error | undefined;
+  readonly #onFailure: (err: Error) => void;
+  readonly #observer: DbObserver | undefined;
+  constructor(client: PoolClient, onFailure: (err: Error) => void, observer?: DbObserver) {
     this.#client = client;
+    this.#onFailure = onFailure;
+    this.#observer = observer;
   }
-  /** Drizzle calls `query(config, values)` and awaits the promise form only. */
-  query(config: QueryConfig, values?: unknown[]): Promise<QueryResult> {
+  /**
+   * Drizzle calls `query(config, values)` and awaits the promise form only. Once the connection
+   * failed or stopped answering, every later query (Drizzle's rollback) fails at once.
+   */
+  async query(config: QueryConfig, values?: unknown[]): Promise<QueryResult> {
     if (!this.#client) {
       throw new Error('This tx handle was used after its withTenant() (or other wrapper) ended');
     }
-    return this.#client.query(config, values);
+    if (this.#failure) throw this.#failure;
+    const began = performance.now();
+    const seen = (rows?: number) => {
+      this.#observer?.queried({
+        ...statementFacts(config.text),
+        ms: performance.now() - began,
+        ...(rows === undefined ? {} : { rows }),
+      });
+    };
+    try {
+      const result = await this.#client.query(config, values);
+      seen(result.rowCount ?? 0);
+      return result;
+    } catch (err) {
+      seen();
+      const named = namedFailure(err);
+      if (named !== err && named instanceof Error) {
+        this.#failure = named;
+        this.#onFailure(named);
+      }
+      throw named;
+    }
   }
   close(): void {
     this.#client = undefined;
@@ -99,13 +131,28 @@ export async function runScoped<T>(
   fn: (tx: Tx) => Promise<T>,
   { readOnly = false, snapshot = false }: { readOnly?: boolean; snapshot?: boolean } = {},
 ): Promise<T> {
-  const client = await pool.connect();
+  const observer = observerOf(pool);
+  const asked = performance.now();
+  const client = await pool
+    .connect()
+    .catch((err: unknown) => {
+      throw namedFailure(err);
+    })
+    .finally(() => {
+      observer?.waited(performance.now() - asked);
+    });
   let broken: unknown;
   const onError = (err: Error) => {
     broken ??= err;
   };
   client.on('error', onError);
-  const scoped = new ScopedConnection(client);
+  const scoped = new ScopedConnection(
+    client,
+    (err) => {
+      broken ??= err;
+    },
+    observer,
+  );
   try {
     await assertApplicationRole(client, role);
     const db = drizzle({ client: scoped as unknown as PoolClient, paramsInErrors: false });
@@ -124,11 +171,16 @@ export async function runScoped<T>(
       ),
     );
   } catch (err) {
-    // Drizzle already rolled back; if the connection cannot even do that, destroy it.
-    await client.query('ROLLBACK').catch((e: unknown) => {
-      broken ??= e;
-    });
-    throw err;
+    // Drizzle already rolled back; if the connection cannot even do that, destroy it. One that
+    // failed is not asked: a server that stopped answering would hold the request again.
+    const named = namedFailure(err);
+    if (named !== err) broken ??= err;
+    if (broken === undefined) {
+      await client.query('ROLLBACK').catch((e: unknown) => {
+        broken ??= e;
+      });
+    }
+    throw named;
   } finally {
     scoped.close();
     client.off('error', onError);

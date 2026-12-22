@@ -70,7 +70,8 @@ describe('shifa-api dashboard', () => {
     }
   });
 
-  it('groups by the route template only (no id, tenant or user label)', () => {
+  it('groups by the route template, or the pool, operation and table (no id, tenant or user)', () => {
+    const allowed = ['http_route', 'shifa_db_pool', 'db_operation_name', 'db_collection_name'];
     for (const panel of panels) {
       for (const target of panel.targets ?? []) {
         const groups = [...String(target.expr).matchAll(/\bby\s*\(([^)]*)\)/g)].map((m) =>
@@ -80,14 +81,20 @@ describe('shifa-api dashboard', () => {
             .filter((label) => label !== 'le'),
         );
         assert.ok(groups.length > 0, `${panel.title}: no grouping`);
-        for (const labels of groups)
-          assert.deepEqual(labels, ['http_route'], `${panel.title}: ${target.expr}`);
+        for (const label of groups.flat())
+          assert.ok(allowed.includes(label), `${panel.title}: ${target.expr}`);
         const selectors = [...String(target.expr).matchAll(/([a-z_]+)\s*(=~|!=|=)/g)].map(
           (m) => m[1],
         );
         for (const label of selectors) {
           assert.ok(
-            ['http_route', 'http_response_status_class', 'service_name', 'job'].includes(label),
+            [
+              ...allowed,
+              'http_response_status_class',
+              'db_client_connection_state',
+              'service_name',
+              'job',
+            ].includes(label),
             label,
           );
         }
