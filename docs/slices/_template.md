@@ -18,7 +18,7 @@ Tests written first: <list>.
 Estimated hand-written lines: <n> (budget ~4,000).
 
 ## Stopped at
-<one line, updated at every checkpoint>
+<one line, updated when a session ends or the slice is done>
 
 ## Evidence
 - `verify` (full): <summary line>

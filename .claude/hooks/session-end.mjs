@@ -9,7 +9,7 @@ try {
   if (status) {
     const count = status.split('\n').length;
     process.stderr.write(
-      `Warning: ${count} uncommitted change(s) left in the working tree. Commit them at a green checkpoint or note them in the slice file.\n`,
+      `Warning: ${count} uncommitted change(s) left in the working tree. Commit them or note them in the slice file.\n`,
     );
   }
 } catch {

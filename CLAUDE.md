@@ -12,7 +12,7 @@ Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web system, super 
 - `pnpm install` — Node 24, pnpm 12 (pinned); refuses packages younger than 24 hours.
 - Flutter is pinned in `.fvmrc`: once per machine `dart pub global activate fvm 4.3.2` and `fvm install`. Dart tools run through `node scripts/dart.mjs <dart|flutter> ...`, never a global SDK (`.claude/rules/dart.md`).
 - `pnpm env:check` — one line per toolchain item (`ok`/`warn`/`fail`) with the fix; run on a new machine or when tools misbehave.
-- `pnpm verify` — packages affected since `origin/main`; once before a PR (per layer: that layer's tests). `verify:e2e` adds journeys; `verify:full` runs all, as CI does on every PR (docs-only: `verify docs`).
+- `pnpm verify` — packages affected since `origin/main`; once before a PR, at the end of a slice (ADR-0055). `verify:e2e` adds journeys; `verify:full` runs all, as CI does on every PR (docs-only: `verify docs`).
 - Read the `verify` summary; full logs are in `.verify/logs/`. One `verify` at a time (a lock refuses a second).
 - `pnpm obs:up` / `obs:smoke` / `obs:down` / `obs:reset --yes` — local Grafana + GlitchTip stack (`docs/process/observability.md`); needs Docker.
 - `pnpm backup:up` / `backup:full` / `backup:check` / `backup:restore` / `backup:drill` — local pgBackRest + Garage stack and restore drill (`docs/process/backup-restore.md`); needs Docker.
@@ -55,7 +55,7 @@ End every substantial task with these sections, in this order:
 - Edits are refused for generated files, `pnpm-lock.yaml`, `docs/research/archive/`, accepted ADRs on `main` (only the `Status:` line may change; write a superseding ADR), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`; a locked test that must change follows `/build-slice` step 2 without asking, OD-148).
 - Shell writes into `apps/`, `packages/`, `tooling/`, `scripts/`, `.claude/` are refused: use Edit/Write so the formatter hook runs. The guard reads command text, so it cannot see `cd apps && echo > x` or `cp`/`node -e` writes: do not use them.
 - `--no-verify`, force pushes and pushes to `main` are refused.
-- On stop, uncommitted code changes must pass `verify` (fast), unless `.claude/state/red-phase` exists (red phase of `/build-slice`).
+- On stop, uncommitted code changes must pass `verify` (fast), unless `.claude/state/building` exists (`/build-slice` in progress, ADR-0055).
 - Hooks need `node` on the PATH of the shell Claude uses (WSL2: `bash -lc 'command -v node'`; Windows: Git Bash).
 
 ## Gotchas

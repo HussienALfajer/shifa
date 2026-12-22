@@ -31,7 +31,7 @@ Every slice and every PR carries a tier. The tier decides effort level and revie
 
 1. **Spec** — run `/spec`. Claude interviews the owner with recommended options, never guesses open questions, and writes `docs/specs/<area>/<id>-<name>.md`: goal, user stories, acceptance criteria, edge cases, money/abuse/privacy considerations, verification contract (exactly how each criterion will be proven), open questions. For a feature with UI, the spec lists each screen in words (purpose, sizes, every state, its data and actions); the screens are drawn, analysed and approved in the design slice that opens the plan, before any API, as working prototypes the owner tests in Play ([ADR-0047](../adr/0047-screens-drawn-before-the-api-with-a-contract.md), [design workflow](../architecture/design-system.md#design-workflow)). Owner approves. A new decision becomes an ADR.
 2. **Plan** — fresh session in plan mode; `/slice-plan` writes the plan into the slice files ([docs/slices](../slices/README.md)): layers, files, tests first, risk tier, PR size estimate. For a feature with UI the order is design slice → API slices → UI code slices; after the drawings are approved the plan is re-estimated and the owner sees the final slice count before building (ADR-0047). Owner approves. For T0, a second session critiques the plan.
-3. **Build** — `/build-slice`: failing test first, then implementation layer by layer (contracts → db → API → web → Flutter → end-to-end), that layer's own tests and `turbo run typecheck lint --affected` after each layer, commit at each green checkpoint; `verify` (fast) once on the final tree (OD-195).
+3. **Build** — `/build-slice`: tests written first and locked, then the whole slice built straight through in the plan's order (contracts → db → API → web → Flutter → end-to-end), with no checks or commits between layers; at the end the slice's tests by path, then `verify` (fast) on the final tree ([ADR-0055](../adr/0055-slice-built-straight-through-checks-at-the-end.md), OD-239).
 4. **Verify** — `verify` green locally (fast; full as well when the slice touches build or boot check, the DB test harness, drift generators, CI or `verify` itself) and CI's full `verify` green ([ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md)), isolation suite, browser verification of UI against the real backend (not mocks) with the screenshot compared to the approved drawing, Flutter widget/golden tests. Paste the commands and their summarised output as evidence in the slice file.
 5. **Review** — reviewer agent against the spec ("correctness only, skip style"); `/code-review`; `/security-review` for T0. Fix real findings; write non-blocking findings to `docs/backlog.md`.
 6. **PR** — one slice, linked spec and slice file, evidence, agent-written description checked by the owner. Merge per tier.
@@ -98,7 +98,7 @@ Rules:
 ## 9. Session protocol
 
 - **Start:** read [roadmap](../roadmap.md) and the slice file; check `git status` and the branch; restate the goal and the tier.
-- **During:** commit at green checkpoints; keep the slice file's "stopped at" line current.
+- **During:** build straight through (ADR-0055); a session that must end early commits its work in progress and writes the slice file's "stopped at" line.
 - **End:** update the slice file and roadmap; open the PR at once and report to the owner **in Arabic** in the format of `CLAUDE.md` ("Finishing a task", "Reporting"): needs from you (with the branch cleanup line), changed, verified, found, next step (first message, model and effort).
 
 ## 10. Claude Code configuration (built in Phase 0.2)
@@ -108,7 +108,7 @@ Rules:
   - after edits: formatter (Biome/Prettier, `dart format`);
   - before edits: block generated files, applied migrations, locked tests during implementation, env files;
   - Bash guard: block shell writes into source folders (shell edits bypassed formatting in past projects) [RN-21];
-  - Stop: fast `verify` of affected packages;
+  - Stop: fast `verify` of affected packages, skipped while a slice is being built (`.claude/state/building`, ADR-0055);
   - session end: warn about uncommitted work.
 - **Agents:** `reviewer` (Opus, high, fresh context, healthcare checklist: patient data in logs, tenant scoping, audit of reads, consent, money and rounding, laterality); `checker` (Haiku, runs checks only); `security-reviewer` (T0).
 - **Skills:** `/spec`, `/slice-plan`, `/build-slice`, `/db-migration` (expand → migrate → contract; refuses destructive changes), `/rls-policy`, `/add-endpoint`, `/ui-component`, `/flutter-screen`, `/audit-phase`, `/release` (user-invoked only).
