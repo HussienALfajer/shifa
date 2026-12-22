@@ -1,6 +1,6 @@
 # A-07-01 Design slice: every A-07 screen and the screen-to-API contract
 
-Status: In review · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-07-01-design-and-screen-contract`
+Status: Merged ([#289](https://github.com/HussienALfajer/shifa/pull/289), 2026-12-16) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-07-01-design-and-screen-contract`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), section "Screens" (all of it), criteria 1–29 as seen on screen · Requirements: CLN-01 to CLN-15, CLN-24 to CLN-29, CLN-31, CLN-32, CLN-35, CLN-37, CLN-38, PLT-44, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-80, OD-214, OD-226 to OD-236
 
 First slice of A-07 (ADR-0047, ADR-0053): nothing of A-07 is built before its drawings, contract and kept improvements are approved. No product code.
