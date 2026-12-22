@@ -4,7 +4,8 @@
 // the retry). Skipped when:
 //   - nothing in code changed, or the tree is identical to the last green verify, whether the
 //     hook or `pnpm verify` ran it (scripts/lib/green-tree.mjs; verify records it);
-//   - `.claude/state/red-phase` exists (/build-slice writes failing tests first, on purpose);
+//   - `.claude/state/building` exists (/build-slice builds the slice straight through and runs
+//     its checks once at the end, ADR-0055);
 //   - another verify holds the lock.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -17,7 +18,7 @@ const event = await readEvent();
 if (event.stop_hook_active) process.exit(0);
 
 const root = projectDir(event);
-if (existsSync(join(root, '.claude', 'state', 'red-phase'))) process.exit(0);
+if (existsSync(join(root, '.claude', 'state', 'building'))) process.exit(0);
 
 const tree = treeState(root);
 if (!tree) process.exit(0);
