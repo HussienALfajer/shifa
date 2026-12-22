@@ -1,8 +1,10 @@
 # Backlog
 
-Status: Living · Last updated: 2026-12-14 · Owner: product owner
+Status: Living · Last updated: 2026-12-22 · Owner: product owner
 
 Non-blocking findings from reviews and small follow-ups. Each item names its source; remove it when done.
+
+- **Load and failure rehearsal before the first production deploy** (owner's request of 2026-12-22 to apply Anthropic's guidance; their Docs launch write-up): alongside the dual audit of the development workflow §12, run a loop on a staging copy with the local observability stack: write the invariants first (a chart opens fast with a long history; an acknowledged write is still there after a restart; no request reads another clinic's row), drive about ten times the pilot's traffic, kill the API mid-request, stall PostgreSQL and deploy during the spike, and let the session fix what breaks and re-run the same scenario. Changes that are hard to undo (schema, storage layout) stop for the owner with options. Needs a spec and a load script; plan it with the deployment phase.
 
 - **QueueCard after the shift end** (A-05-10 review N2): `ended` hides «التالي» («إنهاء الحالي») and the card menu, so a doctor still in the room after the end cannot be finished from the card, while booked rows still offer «حضر». A-05-11 decides when the board passes `ended` (the room empty and the hour after the end over, criterion 4) and whether «حضر» stays in that hour.
 

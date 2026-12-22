@@ -1,9 +1,9 @@
 # Development workflow
 
-Status: Accepted (ADR-0025; design-first step added by ADR-0040, screen timing by ADR-0042 and ADR-0047) · Last updated: 2026-11-25 · Owner: product owner
+Status: Accepted (ADR-0025; design-first step added by ADR-0040, screen timing by ADR-0042 and ADR-0047; checking effort, critic and model by ADR-0056) · Last updated: 2026-12-22 · Owner: product owner
 Sources: RN-18, RN-20, RN-21, RN-22
 
-How Shifa is built: almost all code is written by Claude Code (Opus 5.5) under the owner's direction. This document defines the operating model: risk tiers, the slice loop, verification, review, instruction files and the Claude Code configuration. It is the reference for every session.
+How Shifa is built: almost all code is written by Claude Code (Opus 5.6 since ADR-0056) under the owner's direction. This document defines the operating model: risk tiers, the slice loop, verification, review, instruction files and the Claude Code configuration. It is the reference for every session.
 
 ## 1. Principles
 
@@ -33,7 +33,7 @@ Every slice and every PR carries a tier. The tier decides effort level and revie
 2. **Plan** — fresh session in plan mode; `/slice-plan` writes the plan into the slice files ([docs/slices](../slices/README.md)): layers, files, tests first, risk tier, PR size estimate. For a feature with UI the order is design slice → API slices → UI code slices; after the drawings are approved the plan is re-estimated and the owner sees the final slice count before building (ADR-0047). Owner approves. For T0, a second session critiques the plan.
 3. **Build** — `/build-slice`: tests written first and locked, then the whole slice built straight through in the plan's order (contracts → db → API → web → Flutter → end-to-end), with no checks or commits between layers; at the end the slice's tests by path, then `verify` (fast) on the final tree ([ADR-0055](../adr/0055-slice-built-straight-through-checks-at-the-end.md), OD-239).
 4. **Verify** — `verify` green locally (fast; full as well when the slice touches build or boot check, the DB test harness, drift generators, CI or `verify` itself) and CI's full `verify` green ([ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md)), isolation suite, browser verification of UI against the real backend (not mocks) with the screenshot compared to the approved drawing, Flutter widget/golden tests. Paste the commands and their summarised output as evidence in the slice file.
-5. **Review** — reviewer agent against the spec ("correctness only, skip style"); `/code-review`; `/security-review` for T0. Fix real findings; write non-blocking findings to `docs/backlog.md`.
+5. **Review** — reviewer agent against the spec ("correctness only, skip style"); `/code-review`; `/security-review` for T0. Fix real findings; write non-blocking findings to `docs/backlog.md`. Work the owner will look at (a design slice's drawings, a UI slice's screenshots, a component sheet) goes to the `critic` agent before it is shown: fresh context, the rendered result, at most ten findings, two rounds at most ([ADR-0056](../adr/0056-checking-effort-critic-and-opus-5-6.md)).
 6. **PR** — one slice, linked spec and slice file, evidence, agent-written description checked by the owner. Merge per tier.
 7. **Close** — update the slice file (status, "stopped at", evidence), update [roadmap](../roadmap.md) status, apply the compounding rule, end the session with the owner report (§9).
 
@@ -65,7 +65,9 @@ Every slice and every PR carries a tier. The tier decides effort level and revie
 ## 7. Working with Claude Code
 
 **Models and effort** [RN-18 §4.13]
-- Opus 5.5 at `medium` for most work; `high`/`xhigh` for T0 and for schema changes; `max` only for dedicated security hunts.
+- Opus 5.6 at `medium` for most work; `high`/`xhigh` for T0 and for schema changes; `max` only for dedicated security hunts. Effort levels do not carry over between models: try `low` on T2 work the owner reads in full (ADR-0056).
+- Opus 5.6 checks more by default, so the amount is stated (`CLAUDE.md`, "Checking effort"): outside a slice the changed code's tests by path and `verify` once, nothing green re-run; a round of the owner's small changes goes through `/tweaks`, checked once at its end.
+- Give the whole problem and how the result is judged (a failing test, a number to beat, the drawing to match), not the steps. Attach or open the drawing or screenshot instead of describing it; when a requirement changes, say what stays as it was.
 - Checker agent on Haiku 5.5. Do not write "think harder" or "keep going"; give a check and use `/goal` or the Stop hook for long runs.
 
 **Context hygiene**
@@ -104,14 +106,14 @@ Rules:
 ## 10. Claude Code configuration (built in Phase 0.2)
 
 - **Plan (OD-06, closed 2026-11-08):** the owner's standard Anthropic plan, no HIPAA-style configuration; this holds only while no real patient data enters development ([ADR-0023](../adr/README.md)).
-- **Settings** (`.claude/settings.json`, built in slice 0.2-03): model `claude-opus-5-5`; `effortLevel` medium; no deny or ask rules, every built-in tool allowed, secret files included ([ADR-0028](../adr/0028-allow-all-permissions-and-auto-merge.md)). The permission mode is the developer's choice in their own settings or the app ([ADR-0027](../adr/0027-owner-chooses-permission-mode.md)): `auto` is recommended, `bypassPermissions` is allowed; Claude itself never starts a session that skips permissions. Claude Code ignores `defaultMode` in project settings, so it lives in `~/.claude/settings.json`.- **Hooks:**
+- **Settings** (`.claude/settings.json`, built in slice 0.2-03): model `claude-opus-5-6` (ADR-0056); `effortLevel` medium; no deny or ask rules, every built-in tool allowed, secret files included ([ADR-0028](../adr/0028-allow-all-permissions-and-auto-merge.md)). The permission mode is the developer's choice in their own settings or the app ([ADR-0027](../adr/0027-owner-chooses-permission-mode.md)): `auto` is recommended, `bypassPermissions` is allowed; Claude itself never starts a session that skips permissions. Claude Code ignores `defaultMode` in project settings, so it lives in `~/.claude/settings.json`.- **Hooks:**
   - after edits: formatter (Biome/Prettier, `dart format`);
   - before edits: block generated files, applied migrations, locked tests during implementation, env files;
   - Bash guard: block shell writes into source folders (shell edits bypassed formatting in past projects) [RN-21];
   - Stop: fast `verify` of affected packages, skipped while a slice is being built (`.claude/state/building`, ADR-0055);
   - session end: warn about uncommitted work.
-- **Agents:** `reviewer` (Opus, high, fresh context, healthcare checklist: patient data in logs, tenant scoping, audit of reads, consent, money and rounding, laterality); `checker` (Haiku, runs checks only); `security-reviewer` (T0).
-- **Skills:** `/spec`, `/slice-plan`, `/build-slice`, `/db-migration` (expand → migrate → contract; refuses destructive changes), `/rls-policy`, `/add-endpoint`, `/ui-component`, `/flutter-screen`, `/audit-phase`, `/release` (user-invoked only).
+- **Agents:** `reviewer` (Opus, high, fresh context, healthcare checklist: patient data in logs, tenant scoping, audit of reads, consent, money and rounding, laterality); `checker` (Haiku, runs checks only); `security-reviewer` (T0); `critic` (Opus, high, fresh context, judges the rendered drawing or screen before the owner sees it, ADR-0056).
+- **Skills:** `/spec`, `/slice-plan`, `/build-slice`, `/db-migration` (expand → migrate → contract; refuses destructive changes), `/rls-policy`, `/add-endpoint`, `/ui-component`, `/flutter-screen`, `/audit-phase`, `/release` (user-invoked only); `/tweaks` (a round of the owner's small changes, checked once at its end, ADR-0056).
 - **Plugins and MCP:** TypeScript LSP; official Flutter plugin and Dart MCP server (rules copied into the Flutter app's CLAUDE.md); the Design System and Design artifact types in Claude, synced by `pnpm design-system:build` and a publish (`docs/process/ui-screenshots.md`; ADR-0040; no Figma, OD-19); browser automation for `/verify`.
 - **Environment:** WSL2 with Ubuntu 26.04 is primary, repository in `~/src/shifa` ([setup guide](wsl2-setup.md)); sandbox on with an exact-domain network allowlist. `pnpm env:check` shows what is ready. Windows (`D:\shifa`) is the unsandboxed fallback: the sandbox does not run on native Windows, the hooks still apply.
 - **Hook policy** lives in `.claude/hooks/lib/policy.mjs` with unit tests in `scripts/test/claude-hooks.test.mjs`; guards fail closed when they cannot read the tool event.

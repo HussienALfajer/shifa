@@ -15,7 +15,5 @@ Build the slice: $ARGUMENTS
    - run the slice's tests by path (`pnpm --filter <package> exec vitest run <files>`); fix failures and re-run only what failed;
    - `pnpm verify` green on the final tree, once more after any later fix (CI runs the full gate, ADR-0033); journeys run in CI; when the slice adds or changes one, also `pnpm verify:e2e`; red then green on one tree is a flake: log it in the backlog; also `pnpm verify:full` when the slice touches build or boot check, the DB test harness, drift generators, CI or `verify`; for UI, run the app against the real backend in the browser, capture screenshots (Arabic RTL) and compare each with its approved drawing or component sheet in the Shifa design project (ADR-0040): fix a difference or explain it in the slice file; after a component batch passes, sync the real components to the Shifa Design System (`pnpm design-system:build`, then the publish in `docs/process/ui-screenshots.md`; the owner starts it);
    - write the evidence (commands and summary lines) into the slice file;
-   - run the `reviewer` agent (and `security-reviewer` for T0) with the branch and slice file; fix real findings, put non-blocking ones in `docs/backlog.md`.
+   - run the `reviewer` agent (and `security-reviewer` for T0) with the branch and slice file, and for UI the `critic` agent with the screenshots and the exported drawing (ADR-0056); fix real findings, put non-blocking ones in `docs/backlog.md`.
 5. Clear `.claude/state/locked-tests.txt`, open the PR (slice and spec linked, evidence, tier), update `docs/roadmap.md`, and report to the owner in Arabic: what changed, evidence, risks, what is left.
-
-Never edit generated files, committed migrations or accepted ADRs; never skip hooks.
