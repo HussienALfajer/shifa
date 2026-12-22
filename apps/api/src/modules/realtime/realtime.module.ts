@@ -11,6 +11,7 @@ import {
   Inject,
   Injectable,
   Module,
+  type ModuleMetadata,
   type NestInterceptor,
   type OnApplicationBootstrap,
   type Provider,
@@ -33,6 +34,8 @@ export interface RealtimeOptions {
   /** Run the relay (production); off by default so tests read the outbox. */
   relay?: boolean;
 }
+
+type Import = NonNullable<ModuleMetadata['imports']>[number];
 
 export const RELAY = Symbol('RELAY');
 const RUN_RELAY = Symbol('RUN_RELAY');
@@ -69,7 +72,11 @@ class RelayLifecycle implements OnApplicationBootstrap, BeforeApplicationShutdow
 
 @Module({})
 export class RealtimeModule {
-  static register({ config, relay = false }: RealtimeOptions = {}): DynamicModule {
+  /** `flags`: the registered FlagsModule (the `realtime.staff` kill switch). */
+  static register(
+    { flags }: { flags: Import },
+    { config, relay = false }: RealtimeOptions = {},
+  ): DynamicModule {
     const providers: Provider[] = [
       { provide: REALTIME_CONFIG, useValue: config ?? null },
       { provide: RUN_RELAY, useValue: relay },
@@ -88,6 +95,7 @@ export class RealtimeModule {
       module: RealtimeModule,
       // A-05-06: the queue module issues screen tokens and ends a revoked screen's connections.
       global: true,
+      imports: [flags],
       controllers: [RealtimeController],
       providers,
       exports: [REALTIME_CONFIG, RELAY, ScreenChannels],

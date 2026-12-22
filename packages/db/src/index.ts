@@ -42,7 +42,9 @@ export {
   tenantUsageCounts,
   type UsageCounts,
 } from './entitlements.ts';
+export { DatabaseUnavailableError } from './limits.ts';
 export { MIGRATIONS_DIR, migrate, ROLES_SQL } from './migrate.ts';
+export type { DbObserver, PoolState, QueryFacts } from './observer.ts';
 export { NO_PLACE_COUNTS, type PlaceCounts, placeCounts } from './places.ts';
 export {
   type AuditTarget,

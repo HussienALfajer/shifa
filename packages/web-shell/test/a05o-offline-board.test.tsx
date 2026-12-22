@@ -20,10 +20,11 @@ import {
   openBoard,
   toasts,
 } from './a05-board-bench.tsx';
-import { BOOKED_NAME, E_BOOKED, LATE_NAME, Q_SAMER, SAMER } from './a05-board-support.ts';
+import { BOOKED_NAME, E_BOOKED, LATE_NAME, NOW, Q_SAMER, SAMER } from './a05-board-support.ts';
 import { atFixtureTime, banner, type OfflineBench, offlineApi, until } from './a05o-bench.tsx';
-import { KEY } from './a05o-support.ts';
+import { applied, changes, KEY } from './a05o-support.ts';
 import { click, field, flush, type } from './render.tsx';
+import { json } from './support.ts';
 
 const COMMANDS = '/api/offline/commands';
 
@@ -108,6 +109,32 @@ describe('the internet drops', () => {
     expect(results.textContent).toContain(LATE_NAME);
     expect(Object.keys(bench.lost)).toHaveLength(before);
     expect(bench.lost['/api/queue/search']).toBeUndefined();
+  });
+});
+
+describe('an outage of the server (OD-242)', () => {
+  it('a write answered 503 is kept on the device with its own id, and reception goes on', async () => {
+    const bench = await openStored();
+    const away = () => json(503, { error: { code: 'service_unavailable', message: 'Error' } });
+    const next = `/api/queue/${Q_SAMER}/next`;
+    bench.api.answers[next] = away;
+    bench.api.answers['/api/offline/changes'] = away;
+    bench.api.answers[COMMANDS] = away;
+    await click(buttonNamed(cardOf(SAMER.name), 'التالي: 13'));
+    await until(() => banner()?.dataset['state'] === 'offline', 'the offline banner');
+    const pressed = bench.api.bodies[next]?.[0] as { commandId: string };
+    bench.api.answers['/api/offline/changes'] = () => json(200, changes([]));
+    bench.api.answers[COMMANDS] = (body) => {
+      const sent = body as { commands: { commandId: string }[] };
+      return json(200, {
+        serverTime: NOW,
+        results: sent.commands.map((c) => applied(c.commandId)),
+      });
+    };
+    window.dispatchEvent(new Event('online'));
+    await until(() => banner()?.dataset['state'] === 'synced', '«متصل»');
+    const sent = bench.api.bodies[COMMANDS]?.at(-1) as { commands: { commandId: string }[] };
+    expect(sent.commands.map((c) => c.commandId)).toEqual([pressed.commandId]);
   });
 });
 

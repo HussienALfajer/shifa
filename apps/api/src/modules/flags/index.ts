@@ -4,6 +4,8 @@ export {
   FlagCatalogue,
   type FlagDefinition,
   PRODUCTION_FLAGS,
+  PUBLIC_QUEUE_FLAG,
+  REALTIME_STAFF_FLAG,
   UnknownFlagError,
 } from './catalogue.ts';
 export { CachedFlags, FLAGS, type FlagClient, type FlagRowsLoader } from './client.ts';

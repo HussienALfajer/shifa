@@ -1812,6 +1812,8 @@ export type CommonKey =
   | 'flagReasonMissing'
   | 'flagSavedText'
   | 'flagSavedTitle'
+  | 'flagTitlePublicQueue'
+  | 'flagTitleRealtimeStaff'
   | 'flagsColFlag'
   | 'flagsColMode'
   | 'flagsColReason'

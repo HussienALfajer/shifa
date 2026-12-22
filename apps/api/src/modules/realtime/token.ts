@@ -14,6 +14,7 @@ import {
   TenantDb,
 } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { FLAGS, type FlagClient, REALTIME_STAFF_FLAG } from '../flags/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
 import { queueChannel } from './signal.ts';
@@ -32,6 +33,7 @@ export class RealtimeTokenService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
     @Inject(REALTIME_CONFIG) private readonly config: RealtimeConfig | null,
+    @Inject(FLAGS) private readonly flags: FlagClient,
   ) {}
 
   async issue(scope: RequestScope, principal: Principal): Promise<RealtimeToken> {
@@ -41,6 +43,10 @@ export class RealtimeTokenService {
     if (branchId === null) throw new NotFoundException();
     const { here, elsewhere } = this.permissions.rolesGranting(principal, 'queue.view', branchId);
     if (here.length === 0) throw new ApiError(403, elsewhere ? 'branch_not_held' : 'forbidden');
+    // The kill switch (`realtime.staff`): the screens poll, as without Centrifugo.
+    if (!(await this.flags.getBooleanValue(REALTIME_STAFF_FLAG, true, scope))) {
+      throw new ApiError(503, 'realtime_unavailable');
+    }
     const member = await this.tenants.run(scope, async (tx) => {
       const [held] = await tx
         .select({ id: branch.id })

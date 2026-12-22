@@ -96,10 +96,9 @@ describe('(B1) an arrival on an appointment cancelled online, after the pull', (
     const after = () =>
       must(document.querySelector<HTMLElement>('[data-testid="after-sync"]'), 'a');
     await until(() => document.querySelector('[data-testid="after-sync"]') !== null, 'after');
-    await flush(100);
-    expect(after().textContent).toContain(LATE_NAME);
+    await until(() => after().textContent.includes(LATE_NAME), 'the name');
     await click(buttonNamed(after(), 'مراجع بدون موعد'));
-    await flush(100);
+    await until(() => 'walkIn' in shown.router.state.location.search, 'the walk-in');
     const search = shown.router.state.location.search as Record<string, unknown>;
     expect(search['walkIn']).toBe(SAMER.memberId);
     expect(typeof search['patient']).toBe('string');

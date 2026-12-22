@@ -33,8 +33,11 @@ export function useFlags() {
   return useQuery(flagsQuery(shell));
 }
 
-/** Titles of the flags declared in code, by key. Release 1 declares none yet. */
-const FLAG_TITLE: Readonly<Record<string, CommonKey>> = {};
+/** Titles of the flags declared in code (`PRODUCTION_FLAGS` in apps/api), by key. */
+const FLAG_TITLE: Readonly<Record<string, CommonKey>> = {
+  'realtime.staff': 'flagTitleRealtimeStaff',
+  'queue.public_page': 'flagTitlePublicQueue',
+};
 
 export function flagTitle(flag: Flag, text: (key: CommonKey) => string): string {
   const key = FLAG_TITLE[flag.key];

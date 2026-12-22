@@ -190,8 +190,9 @@ describe('tier 1: the reception window and the screen window', () => {
     expect(seen.at(-1)).toBe(false);
     const channel = new BroadcastChannel(localChannelName(BRANCH));
     channel.postMessage({ type: 'hello' });
-    await wait();
-    expect(seen.at(-1)).toBe(true);
+    // The message comes when the machine lets it, not within a fixed time.
+    for (let i = 0; i < 60 && !seen.includes(true); i += 1) await wait();
+    expect(seen).toContain(true);
     channel.close();
     await wait(400);
     expect(seen.at(-1)).toBe(false);

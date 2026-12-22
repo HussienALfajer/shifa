@@ -8,13 +8,14 @@
 // that same single query, so neither costs more than the other. An offline token not yet synced:
 // 404 `not_synced` on its day or the day after in any zone, else 410. A found token opens its
 // clinic's scope (ticketScope) and reads the numbers (public-read.ts). The token is never logged.
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { PROVISIONAL_TICKET_TOKEN, type PublicQueueStatus, TICKET_TOKEN } from '@shifa/contracts';
 import { lookupTicket, type ShifaDb } from '@shifa/db';
 import { TenantDb, ticketScope } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { FLAGS, type FlagClient, PUBLIC_QUEUE_FLAG } from '../flags/index.ts';
 import { PublicQueueLimiter } from './public-limit.ts';
 import { readPublicQueue } from './public-read.ts';
 import { ticketTokenHash } from './ticket-token.ts';
@@ -42,6 +43,7 @@ export class PublicQueueService {
     @Inject(SHIFA_DB) private readonly db: ShifaDb,
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(FLAGS) private readonly flags: FlagClient,
   ) {}
 
   async read(token: string, ip: string): Promise<PublicQueueStatus> {
@@ -70,6 +72,11 @@ export class PublicQueueService {
     if (past >= TICKET_GRACE_MS) return miss(new NotFoundException());
     if (past >= 0) return miss(new ApiError(410, 'expired'));
     const scope = ticketScope({ tenantId: found.tenantId });
+    // The kill switch: the page keeps its last numbers and says the update failed. A failed read
+    // of the flag counts as off: a page turned off stays off, and in an outage 503 is the answer.
+    if (!(await this.flags.getBooleanValue(PUBLIC_QUEUE_FLAG, false, scope))) {
+      throw new ServiceUnavailableException();
+    }
     // One snapshot: the card and the ticket's entry from the same moment (the read writes nothing).
     return this.tenants.read(scope, (tx) => readPublicQueue(tx, found, now));
   }

@@ -5,7 +5,8 @@
 // the outbox first (once the device is bound to this session), then the pull: at once, on each
 // realtime signal of the branch (the board calls `sync`), every 60 s, and, offline, as the probe
 // every 10 s backing off to 30 s and at the browser's `online` event. The link: offline from the
-// first request with no answer (a 5xx is not offline) or the browser's `offline` event, online
+// first request with no answer in time, a 502, 503 or 504 (a 500 is not offline, OD-242) or the
+// browser's `offline` event, online
 // once a pull answers; the time offline counts from that first failure. A 401 keeps everything
 // until sign-in (`expired`); 403 `device_mismatch` asks for the device again, the store readable
 // and its outbox sent once a device is bound again (A-05-16, N5); another refusal stops the upload
@@ -20,6 +21,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { jittered } from '../deadline.ts';
 import { useShell } from '../providers.tsx';
 import { readBilling } from './billing-store.ts';
 import { dropOtherStores } from './lifetime.ts';
@@ -315,7 +317,7 @@ function Enabled({
     const tick = () => {
       const wait = live.current.online
         ? SYNC_MS
-        : Math.min(PROBE_MAX_MS, PROBE_MS * (live.current.attempt + 1));
+        : jittered(Math.min(PROBE_MAX_MS, PROBE_MS * (live.current.attempt + 1)));
       timer = setTimeout(() => {
         if (!live.current.online) live.current.attempt += 1;
         quiet(runSync().finally(tick));
@@ -344,7 +346,7 @@ function Enabled({
       () => {
         quiet(runSync());
       },
-      retryDelay(live.current.attempt++),
+      jittered(retryDelay(live.current.attempt++)),
     );
     return () => {
       clearTimeout(timer);

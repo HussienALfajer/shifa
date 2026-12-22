@@ -94,9 +94,16 @@ export const publicQueueStatus = defineContract({
   summary: 'A ticket’s place in the queue, for the QR page: numbers only, no personal data',
   public: true,
   // 404 `not_found` (unknown), 410 `expired` (after the branch day), 404 `not_synced` (an
-  // offline ticket not yet synced), 429 `rate_limited` with Retry-After.
+  // offline ticket not yet synced), 429 `rate_limited` with Retry-After, 503 `service_unavailable`
+  // (the kill switch `queue.public_page` is off).
   request: { params: PublicQueueParams },
-  responses: { 200: PublicQueueStatus, 404: ErrorEnvelope, 410: ErrorEnvelope, 429: ErrorEnvelope },
+  responses: {
+    200: PublicQueueStatus,
+    404: ErrorEnvelope,
+    410: ErrorEnvelope,
+    429: ErrorEnvelope,
+    503: ErrorEnvelope,
+  },
 });
 
 export const queueTicket = defineContract({

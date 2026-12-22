@@ -16,6 +16,8 @@
   "flagsLoading": "جارٍ تحميل الميزات",
   "flagsNoneTitle": "لا ميزات تجريبية معرّفة",
   "flagsNoneText": "تظهر هنا كل ميزة تجريبية تعرّفها الشيفرة، بوصفها وقيمتها الافتراضية.",
+  "flagTitleRealtimeStaff": "التحديث المباشر لشاشات العاملين",
+  "flagTitlePublicQueue": "صفحة الدور العامة (رمز QR)",
   "flagDefault": "{description} · الافتراضي في الشيفرة: {value}",
   "flagDefaultOn": "مفعّلة",
   "flagDefaultOff": "مطفأة",

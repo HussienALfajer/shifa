@@ -54,8 +54,9 @@ test('(1) the super admin enrols and sees the flags declared in code', async ({ 
     'aria-current',
     'page',
   );
-  await expect(admin.getByRole('heading', { name: 'لا ميزات تجريبية معرّفة' })).toBeVisible();
-  await look(admin, 'a02-flags-none');
+  await expect(admin.getByText('التحديث المباشر لشاشات العاملين')).toBeVisible();
+  await expect(admin.getByText('صفحة الدور العامة (رمز QR)')).toBeVisible();
+  await look(admin, 'a02-flags-kill-switches');
 });
 
 test('(2) an announcement for selected clinics is created, edited and ended early', async () => {

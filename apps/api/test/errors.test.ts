@@ -2,7 +2,7 @@
 // constraint, table and column only: PostgreSQL messages and `detail` can echo patient data.
 import { Body, Controller, Get, HttpException, Inject, Param, Post } from '@nestjs/common';
 import { defineContract, ErrorEnvelope, STATUS_ERRORS } from '@shifa/contracts';
-import type { ShifaDb } from '@shifa/db';
+import { DatabaseUnavailableError, type ShifaDb } from '@shifa/db';
 import { testDb } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { Public } from '../src/access/index.ts';
 import { Contract } from '../src/platform/contract/index.ts';
 import { SHIFA_DB } from '../src/platform/database.module.ts';
+import { isUnavailable } from '../src/platform/errors.ts';
 import { buildTestApp, type TestApp, testContract } from './support.ts';
 
 // Recognisable synthetic values standing in for patient data.
@@ -67,6 +68,25 @@ class FailingController {
     return body;
   }
 
+  /** PostgreSQL's own statement timeout, met after 20 ms. */
+  @Public()
+  @Contract(testContract('GET', '/test-errors/slow'))
+  @Get('slow')
+  async slow(): Promise<unknown> {
+    return this.db.withTenant(PROBE_CONTEXT, async (tx) => {
+      await tx.execute(sql`select set_config('statement_timeout', '20', true)`);
+      return tx.execute(sql`select pg_sleep(2)`);
+    });
+  }
+
+  /** The database gone, as @shifa/db names it. */
+  @Public()
+  @Contract(testContract('GET', '/test-errors/gone'))
+  @Get('gone')
+  gone(): never {
+    throw new DatabaseUnavailableError(new Error(MARKER));
+  }
+
   /** Throws an HttpException with the status from the path. */
   @Public()
   @Contract(throwStatus)
@@ -116,6 +136,26 @@ describe('database errors', () => {
     expect(logs.text()).not.toContain(MARKER);
     expect(logs.text()).not.toContain('invalid input syntax');
     expect(res.body).not.toContain(MARKER);
+  });
+});
+
+describe('a database away, busy or too slow (OD-242)', () => {
+  it('knows a host that is gone from any other error', () => {
+    for (const code of ['ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ECONNREFUSED']) {
+      expect(isUnavailable(Object.assign(new Error('connect'), { code })), code).toBe(true);
+    }
+    expect(isUnavailable(new TypeError('broken'))).toBe(false);
+  });
+
+  it.each(['slow', 'gone'])('answers 503 service_unavailable (%s)', async (path) => {
+    const { app: nest, logs } = await app();
+    const res = await nest.inject({ method: 'GET', url: `/test-errors/${path}` });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({
+      error: { code: 'service_unavailable', message: 'Service unavailable' },
+    });
+    expect(logs.records().some((r) => r['err'] !== undefined)).toBe(true);
+    expect(logs.text()).not.toContain(MARKER);
   });
 });
 

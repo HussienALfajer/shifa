@@ -1,7 +1,7 @@
 // A-01a criterion 15: BetterAuthAdapter replaces NoAuthAdapter. It builds the principal from the
 // session (active tenant and branch) and the server-side memberships of that tenant only,
 // validates it with Zod, and its failures never carry the cookie, the token or a phone.
-import { membership, roleAssignment } from '@shifa/db';
+import { DatabaseUnavailableError, membership, roleAssignment } from '@shifa/db';
 import { fixtureId, insertMembership, syntheticPhones, testDb } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -91,28 +91,39 @@ describe('BetterAuthAdapter', () => {
     });
   });
 
-  it('a failing identity database: 500, and neither logs nor body carry the token', async () => {
-    app = await identityApp();
-    await seedPerson(phone(3));
-    const cookie = sessionCookie(await signIn(app, phone(3)));
-    const token = decodeURIComponent(cookie.split('=')[1] ?? '').split('.')[0] ?? '';
-    await app.app.close();
-    const echoing = {
-      withAuth: () => Promise.reject(new Error(`lookup failed for ${token} / ${phone(3)}`)),
-      withUser: () => Promise.reject(new Error(`lookup failed for ${token}`)),
-      withSetupLink: () => Promise.reject(new Error('unused')),
-      withUserLink: () => Promise.reject(new Error('unused')),
-      withHandoff: () => Promise.reject(new Error('unused')),
-      close: () => Promise.resolve(),
-    };
-    app = await buildTestApp({ db: testDb(), authDb: echoing });
-    const res = await get(app, '/auth/session', cookie);
-    expect(res.statusCode).toBe(500);
-    for (const text of [res.body, app.logs.text()]) {
-      expect(text).not.toContain(token);
-      expect(text).not.toContain(phone(3));
-    }
-  });
+  it.each([
+    { name: 'failing', status: 500, failure: (text: string) => new Error(text) },
+    // OD-242: every request authenticates first, so an outage must say 503 here.
+    {
+      name: 'unreachable',
+      status: 503,
+      failure: (text: string) => new DatabaseUnavailableError(new Error(text)),
+    },
+  ])(
+    'a $name identity database: $status, and neither logs nor body carry the token',
+    async ({ status, failure }) => {
+      app = await identityApp();
+      await seedPerson(phone(3));
+      const cookie = sessionCookie(await signIn(app, phone(3)));
+      const token = decodeURIComponent(cookie.split('=')[1] ?? '').split('.')[0] ?? '';
+      await app.app.close();
+      const echoing = {
+        withAuth: () => Promise.reject(failure(`lookup failed for ${token} / ${phone(3)}`)),
+        withUser: () => Promise.reject(failure(`lookup failed for ${token}`)),
+        withSetupLink: () => Promise.reject(new Error('unused')),
+        withUserLink: () => Promise.reject(new Error('unused')),
+        withHandoff: () => Promise.reject(new Error('unused')),
+        close: () => Promise.resolve(),
+      };
+      app = await buildTestApp({ db: testDb(), authDb: echoing });
+      const res = await get(app, '/auth/session', cookie);
+      expect(res.statusCode).toBe(status);
+      for (const text of [res.body, app.logs.text()]) {
+        expect(text).not.toContain(token);
+        expect(text).not.toContain(phone(3));
+      }
+    },
+  );
 
   it('a forged cookie never reaches the database', async () => {
     let calls = 0;

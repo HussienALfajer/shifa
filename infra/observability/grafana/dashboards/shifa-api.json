@@ -159,6 +159,153 @@
           "range": true
         }
       ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Wait for a database connection (p95)",
+      "description": "A rising wait means the pool is full.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shifa-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shifa-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (shifa_db_pool, le) (rate(db_client_connection_wait_time_seconds_bucket{job=\"shifa-api\"}[$__rate_interval])))",
+          "legendFormat": "{{shifa_db_pool}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Requests waiting for a connection",
+      "description": "Above 0 for long, the pool is the bottleneck.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shifa-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shifa-prometheus"
+          },
+          "expr": "sum by (shifa_db_pool) (db_client_connection_count{job=\"shifa-api\", db_client_connection_state=\"waiting\"})",
+          "legendFormat": "{{shifa_db_pool}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Slowest queries (p95) by operation and table",
+      "description": "The ten slowest pairs of operation and table.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shifa-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shifa-prometheus"
+          },
+          "expr": "topk(10, histogram_quantile(0.95, sum by (db_operation_name, db_collection_name, le) (rate(db_client_operation_duration_seconds_bucket{job=\"shifa-api\"}[$__rate_interval]))))",
+          "legendFormat": "{{db_operation_name}} {{db_collection_name}}",
+          "range": true
+        }
+      ]
     }
   ],
   "templating": {

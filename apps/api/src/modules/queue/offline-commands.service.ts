@@ -10,8 +10,8 @@
 //    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
 //    the conflict with who made the change that won (ids, named when answered); 400/403/404
 //    store `rejected`; a transient failure (serialization, deadlock, lost connection) stops the
-//    upload with 500 (the client retries the rest with the same ids: nothing applied twice); any
-//    other failure is stored `rejected` `server_error` and logged, and the upload goes on (A-05-13,
+//    upload with 503, as does a statement timeout the first times (offline-slow.ts): the client
+//    retries the rest with the same ids, nothing applied twice; any other failure is stored `rejected` `server_error` and logged, and the upload goes on (A-05-13,
 //    backlog A-05-09 N5: one bad command never blocks the device's outbox).
 // An id an online write kept first (its answer lost, then queued offline) answers `replayed`.
 // One audit row per upload: `queue.offline_synced` with the device and counts only, written even
@@ -29,7 +29,13 @@ import {
 import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { ApiError, describeError, errorClass, isTransientError } from '../../platform/errors.ts';
+import {
+  ApiError,
+  describeError,
+  errorClass,
+  isTransientError,
+  isUnavailable,
+} from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
 import { heldBillingCommand, OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
@@ -47,6 +53,7 @@ import {
   storedResult,
   storeResult,
 } from './offline-result-store.ts';
+import { SlowCommands } from './offline-slow.ts';
 import { sessionDevice } from './queue-store.ts';
 
 type Failure =
@@ -58,7 +65,7 @@ const CONFLICTS: ReadonlySet<string> = new Set(OfflineConflictCode.options);
 const BILLING_TYPES: ReadonlySet<string> = new Set(['issue_invoice', 'pay', 'deposit', 'refund']);
 
 /**
- * What a core's error means for the command; null: not a command's failure (500). A billing
+ * What a core's error means for the command; null: not the command's own failure. A billing
  * core's other 409 (a draft named, no rate for a currency met) is the command's
  * `validation_failed`: the device sent what the server cannot take.
  */
@@ -123,6 +130,7 @@ async function keptBilling(
 @Injectable()
 export class OfflineCommandsService {
   readonly #log = new Logger('OfflineCommands');
+  readonly #slow = new SlowCommands();
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -254,6 +262,7 @@ export class OfflineCommandsService {
       const failure = failureOf(err, BILLING_TYPES.has(command.type));
       if (!failure) {
         if (isTransientError(err)) throw err;
+        if (isUnavailable(err) && this.#slow.again(command.commandId)) throw err;
         // Would fail again on every retry: stored, so the outbox moves past it.
         // The class and SQLSTATE only: a query error's message can echo a chart's values.
         this.#log.error(

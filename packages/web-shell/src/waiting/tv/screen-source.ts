@@ -9,6 +9,7 @@
 import type { ScreenRealtimeToken, ScreenState } from '@shifa/contracts';
 import { Centrifuge } from 'centrifuge';
 import { useEffect, useRef, useState } from 'react';
+import { jittered } from '../../deadline.ts';
 import { publicFetch } from '../public-frame.tsx';
 import { isScreenState, TV_RULES } from './tv-model.ts';
 
@@ -180,7 +181,7 @@ export function useDeviceScreen({
         if (stopped) return;
         setConnection('polling');
         clearTimeout(tokenRetry);
-        tokenRetry = setTimeout(startRealtime, TV_RULES.tokenRetryMs);
+        tokenRetry = setTimeout(startRealtime, jittered(TV_RULES.tokenRetryMs));
       };
       fetchToken()
         .then((first) => {

@@ -2,10 +2,10 @@
 // `__Host-shifa.support` first, A-02-05), its signature
 // checked before any lookup, the session loaded on the shifa_auth pool with the idle and absolute
 // limits, and the principal built from the active tenant's memberships. Contract: access/auth.port.ts.
-import { HttpException, Inject, Injectable } from '@nestjs/common';
+import { HttpException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 import { type AuthPort, type Principal, SessionExpiredError } from '../../access/index.ts';
-import { errorClass } from '../../platform/errors.ts';
+import { errorClass, isUnavailable } from '../../platform/errors.ts';
 import { parseCookies } from '../../platform/request-meta.ts';
 import {
   CLEAR_SUPPORT_COOKIE,
@@ -61,6 +61,9 @@ export class BetterAuthAdapter implements AuthPort {
       if (err instanceof HttpException) throw err;
       // Class and SQLSTATE only: an error's message or cause may quote the token.
       request.log.error({ err: errorClass(err) }, 'session lookup failed');
+      // Every request passes here first: the database away must say so (503, OD-242), or no
+      // reception device ever turns offline. Still without a cause.
+      if (isUnavailable(err)) throw new ServiceUnavailableException();
       throw new AuthAdapterError();
     }
   }

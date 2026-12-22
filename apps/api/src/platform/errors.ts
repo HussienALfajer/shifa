@@ -315,11 +315,22 @@ export function describeError(err: unknown): Record<string, unknown> {
 
 /**
  * SQLSTATE classes a retry may clear: connection, rollback (serialization, deadlock), resources,
- * operator intervention, system; not 57014, a statement timeout the same work meets again.
+ * a lock not had in time (55P03), operator intervention, system; not 57014, a statement timeout
+ * the same work meets again.
  */
-const TRANSIENT_SQLSTATE = /^(08|40|53|57(?!014)|58)/;
-/** Node's socket errors (a lost connection to the database). */
-const TRANSIENT_SYSCALL = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE']);
+const TRANSIENT_SQLSTATE = /^(08|40|53|55P03|57(?!014)|58)/;
+const STATEMENT_TIMEOUT = '57014';
+/** Node's socket and name errors (the database's host gone, or a lost connection to it). */
+const TRANSIENT_SYSCALL = new Set([
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'EPIPE',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+]);
 
 /**
  * Whether an error may pass if the same work is tried again (a serialization failure, a deadlock,
@@ -329,10 +340,20 @@ export function isTransientError(err: unknown, depth = 0): boolean {
   const db = findDatabaseError(err);
   if (db) return TRANSIENT_SQLSTATE.test(db.code);
   if (depth > 5 || typeof err !== 'object' || err === null) return false;
-  const { code, cause } = err as { code?: unknown; cause?: unknown };
+  const { name, code, cause } = err as { name?: unknown; code?: unknown; cause?: unknown };
+  // By name: the logger loads this file before the telemetry starts, and importing @shifa/db here
+  // would load `pg` before its instrumentation, leaving every query untraced (boot-check).
+  if (name === 'DatabaseUnavailableError') return true;
   if (typeof code === 'string' && TRANSIENT_SYSCALL.has(code)) return true;
   return isTransientError(cause, depth + 1);
 }
+
+/**
+ * Whether the request failed because the database is away, busy or too slow, not because of the
+ * request: answered 503, so a reception device turns offline and keeps the change (OD-242).
+ */
+export const isUnavailable = (err: unknown): boolean =>
+  isTransientError(err) || findDatabaseError(err)?.code === STATEMENT_TIMEOUT;
 
 /** The error class and SQLSTATE: all that the error tracker is told about an error. */
 export function errorClass(err: unknown): { type: string; code?: string } {
@@ -341,12 +362,15 @@ export function errorClass(err: unknown): { type: string; code?: string } {
   return typeof sqlstate === 'string' ? { type: name, code: sqlstate } : { type: name };
 }
 
-/** HTTP status of an exception: Nest's HttpException, a Fastify 4xx error, otherwise 500. */
+/**
+ * HTTP status of an exception: Nest's HttpException, a Fastify 4xx error, 503 when the database is
+ * unavailable, otherwise 500.
+ */
 function statusOf(exception: unknown): number {
   if (exception instanceof HttpException) return exception.getStatus();
   const status = (exception as { statusCode?: unknown } | null)?.statusCode;
   if (typeof status === 'number' && status >= 400 && status < 500) return status;
-  return 500;
+  return isUnavailable(exception) ? 503 : 500;
 }
 
 @Catch()
@@ -376,7 +400,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       // e.g. readiness 503: the cause is for operators, never for the client.
       log.warn({ err: describeError(exception.cause) }, 'request failed');
       report(exception.cause);
-    } else if (status >= 500) {
+    } else if (status >= 500 && status !== 503) {
+      // A bare 503 is meant (a kill switch, no Centrifugo) or its cause is already logged (the
+      // session lookup): polled by every screen, it would bury the tracker.
       report(exception);
     }
     if (reply.sent) return;

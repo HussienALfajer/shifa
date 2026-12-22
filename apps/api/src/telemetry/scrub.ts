@@ -11,7 +11,8 @@ import { stackFrames } from './stack.ts';
 /**
  * Span attributes that can never hold patient data: the route template (never the URL),
  * method, status, protocol, the client's user agent, opaque UUIDs, and for PostgreSQL the
- * system, operation and table (never the statement: literals in raw SQL could hold values).
+ * system, operation, table and row count (never the statement: literals in raw SQL could hold
+ * values).
  * Old and stable semantic-convention names are both listed.
  */
 export const ALLOWED_SPAN_ATTRIBUTES: ReadonlySet<string> = new Set([
@@ -39,16 +40,22 @@ export const ALLOWED_SPAN_ATTRIBUTES: ReadonlySet<string> = new Set([
   'db.operation',
   'db.collection.name',
   'db.sql.table',
+  'db.response.returned_rows',
 ]);
 
 /**
  * Metric labels: request metrics (method, route template, status class) and the runtime
- * metrics' own enumerations. No id of any kind: ids explode cardinality and identify people.
+ * metrics' own enumerations; for the database the pool, its state, the operation and the table
+ * (`telemetry/db.ts`). No id of any kind: ids explode cardinality and identify people.
  */
 export const ALLOWED_METRIC_LABELS: ReadonlySet<string> = new Set([
   'http.request.method',
   'http.route',
   'http.response.status_class',
+  'shifa.db.pool',
+  'db.client.connection.state',
+  'db.operation.name',
+  'db.collection.name',
   'nodejs.eventloop.state',
   'v8js.heap.space.name',
   'v8js.gc.type',

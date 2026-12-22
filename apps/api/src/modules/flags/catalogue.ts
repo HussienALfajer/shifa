@@ -1,7 +1,7 @@
 // The flag catalogue (A-02 criterion 7, OD-114, PLT-25): every engineering flag the API knows, with
 // its default. Declared here in code, like the permission and entitlement catalogues; the super
 // admin only switches them. A gate naming a key outside it stops the start (access-check.ts), and
-// an evaluation naming one throws. Release 1 declares none yet; tests add their own.
+// an evaluation naming one throws. Release 1 declares two kill switches; tests add their own.
 
 export interface FlagDefinition {
   readonly key: string;
@@ -11,7 +11,24 @@ export interface FlagDefinition {
   readonly defaultValue: boolean;
 }
 
-export const PRODUCTION_FLAGS: readonly FlagDefinition[] = [];
+/** Off: `GET /realtime/token` answers 503 `realtime_unavailable` and the clinic's screens poll. */
+export const REALTIME_STAFF_FLAG = 'realtime.staff';
+/** Off: `GET /public/queue/:token` answers 503 and the QR page keeps its last numbers. */
+export const PUBLIC_QUEUE_FLAG = 'queue.public_page';
+
+/** Kill switches only: each turns off a part whose screens already work without it. */
+export const PRODUCTION_FLAGS: readonly FlagDefinition[] = [
+  {
+    key: REALTIME_STAFF_FLAG,
+    description: 'live updates on staff screens; off: they refresh every 15 s',
+    defaultValue: true,
+  },
+  {
+    key: PUBLIC_QUEUE_FLAG,
+    description: 'the public QR page of a ticket; off: it says the update failed',
+    defaultValue: true,
+  },
+];
 
 /** Injection token of the FlagCatalogue. */
 export const FLAG_CATALOGUE = Symbol('FLAG_CATALOGUE');

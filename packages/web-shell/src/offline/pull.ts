@@ -6,14 +6,15 @@
 // their own day). The answer says what happened; nothing here throws on a failed request.
 import { todayIn } from '../appointments/time.ts';
 import type { ShellClient } from '../client.ts';
+import { isOutage } from '../deadline.ts';
 import { applyChanges, type OfflineDb, outboxCount, putSnapshot, readMeta } from './store.ts';
 
 export type Api = ShellClient['api'];
 
 /**
  * `snapshot`/`changes`: the store is fresh; `kept`: another day waits for its outbox to empty;
- * `noAnswer`: no network; `expired`: 401 (the store is kept); `forbidden`: no `queue.offline`;
- * `failed`: a server error.
+ * `noAnswer`: no answer in time, or a 502, 503 or 504 (OD-242); `expired`: 401 (the store is
+ * kept); `forbidden`: no `queue.offline`; `failed`: a server error.
  */
 export type PullOutcome =
   | 'snapshot'
@@ -40,6 +41,7 @@ async function answer<T>(
 function failure(status: number): PullOutcome {
   if (status === 401) return 'expired';
   if (status === 403 || status === 404) return 'forbidden';
+  if (isOutage(status)) return 'noAnswer';
   return 'failed';
 }
 

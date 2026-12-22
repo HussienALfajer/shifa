@@ -10069,6 +10069,14 @@
       }
     }
   },
+  "commonFlagTitlePublicQueue": "صفحة الدور العامة (رمز QR)",
+  "@commonFlagTitlePublicQueue": {
+    "description": "common.flagTitlePublicQueue"
+  },
+  "commonFlagTitleRealtimeStaff": "التحديث المباشر لشاشات العاملين",
+  "@commonFlagTitleRealtimeStaff": {
+    "description": "common.flagTitleRealtimeStaff"
+  },
   "commonFlagsColFlag": "الميزة",
   "@commonFlagsColFlag": {
     "description": "common.flagsColFlag"

@@ -23,6 +23,7 @@ import {
 } from './modules/settings/index.ts';
 import { describeError, errorClass } from './platform/errors.ts';
 import { createLogger } from './platform/logging.ts';
+import { dbObserver } from './telemetry/db.ts';
 import { flushErrors, reportError } from './telemetry/errors.ts';
 import { otlpLogForwarder } from './telemetry/logs.ts';
 
@@ -71,11 +72,13 @@ async function main(): Promise<void> {
     onIdleError: (err) => {
       logger.warn({ err: describeError(err) }, 'idle database connection failed');
     },
+    observer: dbObserver('app'),
   });
   const authDb = createAuthDb(config.identity.databaseUrlAuth, {
     onIdleError: (err) => {
       logger.warn({ err: describeError(err) }, 'idle identity database connection failed');
     },
+    observer: dbObserver('auth'),
   });
   // Opened lazily: its first use is a super admin's request (every call writes an audit row, so
   // there is no read-only start-up probe on this pool).
@@ -83,6 +86,7 @@ async function main(): Promise<void> {
     onIdleError: (err) => {
       logger.warn({ err: describeError(err) }, 'idle platform database connection failed');
     },
+    observer: dbObserver('platform'),
   });
   // Fail fast: each factory refuses any role but its own (owner, superuser, BYPASSRLS) on first use.
   try {

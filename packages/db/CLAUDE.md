@@ -9,13 +9,14 @@ Pools and raw Drizzle are never exported (ESLint blocks `pg` / `drizzle-orm/node
 const db = createDb(appUrl); // shifa_app, once per process
 const rows = await db.withTenant({ tenantId, branchId, userId }, (tx) => tx.select().from(branch));
 ```
+- Time limits: `src/limits.ts` (OD-243).
 - Three roles, three pools, each refusing any other role, superuser, BYPASSRLS, owner or role member: `createDb()` (`withTenant()`, `ping()`), `createAuthDb()` (`withAuth()`, `withUser(id)`, `withSetupLink(hashHex)`, `withUserLink(id, hashHex)`: invitations), `createPlatformDb()` (`withPlatformAdmin({ actorId, event, data?, … }, (tx, audit) => …)`: one null-tenant audit row per call, `data` allowlisted to short enum words). Platform helpers take that `tx`: `createClinic()` (with its owner), `issueOwnerLink()`, `registerPlatformAdmin()` (seed only).
 - Every wrapper sets or clears every `app.*` setting with `set_config(..., true)` (`src/context.ts`): never `SET`, no session state behind PgBouncer.
 - A throw in the callback rolls back; never swallow database errors in it; `tx` dies with the callback. Raw SQL only as a `sql` template, one statement per `execute`.
 - Cross-clinic counts: integers-only SECURITY DEFINER functions (ADR-0051), in `COUNT_FUNCTIONS`, pinned in `test/privileges.test.ts`.
 - An owner migration editing FORCE RLS rows changes 0: `NO FORCE`, edit, check `ROW_COUNT`, `FORCE` again.
 - Log a database error's `code` and constraint only: messages and `detail` can echo values.
-- App code never connects as `shifa_owner`; migrations run as the owner through `migrate(ownerUrl)`.
+- Only `migrate(ownerUrl)` connects as `shifa_owner`.
 
 ## Tests
 - Docker must run. `pnpm --filter @shifa/db test` (or `pnpm verify`). One PostgreSQL + PgBouncer set per run; each worker clones `shifa_template` into `shifa_test_<pool id>`; each file starts truncated (plans kept), earlier files' test-only tables dropped.
