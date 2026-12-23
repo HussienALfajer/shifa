@@ -77,8 +77,9 @@ export class DrugsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<DrugSearchResult> {
-    assertUsesDrugs({ scope, principal, permissions: this.permissions });
-    return this.drugs.search(scope, body.query);
+    const who = { scope, principal, permissions: this.permissions };
+    assertUsesDrugs(who);
+    return this.drugs.search(who, body);
   }
 
   @RequirePermission('clinical.notes.write')

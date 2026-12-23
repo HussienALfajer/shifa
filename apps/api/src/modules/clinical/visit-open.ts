@@ -11,6 +11,7 @@ import { joinTreatingDoctor } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
 import { hasFollowUp } from './follow-ups.ts';
+import { prescriptionsOf } from './prescription-store.ts';
 import {
   auditVisit,
   type ClinicalActor,
@@ -83,7 +84,7 @@ export async function openVisit(
 /**
  * The visit of an appointment that is going into the room (or is there): opened now, or the one it
  * has. An unwritten draft follows an appointment that moved to another doctor, branch or type since,
- * with any vitals and files; one with a word, a diagnosis, a follow-up or a service its doctor added stays its author's.
+ * with any vitals and files; one with a word, a diagnosis, a prescription, a follow-up or a service its doctor added stays its author's.
  */
 export async function openVisitForAppointment(
   tx: Tx,
@@ -112,6 +113,7 @@ export async function openVisitForAppointment(
   if ((await diagnosesOf(tx, held.id)).length > 0) return held;
   if (await hasVisitServices(tx, held)) return held;
   if (await hasFollowUp(tx, held.id)) return held;
+  if ((await prescriptionsOf(tx, held.id)).length > 0) return held;
   const moved = await touchVisit(tx, actor, held.id, {
     doctorMemberId: appointment.memberId,
     branchId: appointment.branchId,

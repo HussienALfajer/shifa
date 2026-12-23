@@ -29,6 +29,8 @@ import { findAddendum, insertAddendum, unsignedSignal } from './addenda-store.ts
 import { AttachmentViews } from './attachment-views.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
+import { prescriptionsOf } from './prescription-store.ts';
+import { draftHeads } from './prescription-view.ts';
 import { addProblems, extract, servicesVersion } from './signing-store.ts';
 import { isEmptyVisit } from './unsigned.ts';
 import {
@@ -84,6 +86,13 @@ export class SigningService {
           updatedAt: row.updatedAt.toISOString(),
           updatedByName: names.get(row.updatedBy ?? '') ?? null,
         });
+      }
+      // Issued or discarded first (A-08 criterion 11).
+      const drafts = await draftHeads(tx, await prescriptionsOf(tx, id, 'draft'));
+      if (drafts.size > 0) {
+        const refused = new ApiError(409, 'draft_prescription');
+        refused.figures = { drafts: [...drafts.values()] };
+        throw refused;
       }
       // Reception changes the services without moving the visit's version (visit-invoices.ts).
       const lines = await visitLines(tx, row, { lock: true });

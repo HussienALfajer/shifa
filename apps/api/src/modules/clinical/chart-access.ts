@@ -21,7 +21,8 @@ export type ChartPart =
   | 'history'
   | 'history_revisions'
   | 'problems'
-  | 'attachments';
+  | 'attachments'
+  | 'last_prescription';
 
 const rolesOf = (who: ClinicalWho) => [...new Set(clinicRoles(who.principal))].sort();
 
@@ -91,6 +92,14 @@ export const fileOpenedRow = (
   attachmentId: string,
   requestId: string,
 ): ReadAudit => readRow(who, chartId, requestId, 'clinical.attachment_opened', { attachmentId });
+
+/** The row of one opening of an issued document (A-08 criterion 35). */
+export const documentOpenedRow = (
+  who: ClinicalWho,
+  chartId: string,
+  documentId: string,
+  requestId: string,
+): ReadAudit => readRow(who, chartId, requestId, 'clinical.document_opened', { documentId });
 
 function readRow(
   who: ClinicalWho,

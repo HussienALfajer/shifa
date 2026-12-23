@@ -1,5 +1,5 @@
 // What a chart merge does with the clinical record (spec A-07 criterion 46, gap 17; slices A-07-02,
-// A-07-04, A-07-05, A-07-09): visits, problems, the history and attachments move to the kept chart,
+// A-07-04, A-07-05, A-07-09, A-08-03): visits, problems, the history, attachments and issued documents move to the kept chart,
 // and what both charts say alike is combined once: one row stays, the other points at it and is kept as its source.
 // Only active rows saying the same are combined; two that differ (another severity or dose) both
 // stay for the doctor to settle, and an ended one stays as the history it is. Nothing is deleted.
@@ -12,6 +12,7 @@ import {
   attachment,
   auditEvent,
   chartProblem,
+  clinicalDocument,
   historyItem,
   historyItemRevision,
   type Tx,
@@ -187,6 +188,10 @@ function itemKey({ type, fields }: ItemRow): string {
     ...(fields.agent === undefined ? {} : { agent: agentKey(fields.agent) }),
     ...(fields.anticoagulant === true ? {} : { anticoagulant: undefined }),
     listVersion: undefined,
+    // What a prescription added it as (A-08-03): the same medicine and dose are one.
+    drugId: undefined,
+    clinicDrugId: undefined,
+    documentId: undefined,
   });
   return JSON.stringify([
     type,
@@ -337,6 +342,25 @@ export async function moveAttachments(tx: Tx, merge: MergeContext): Promise<void
   for (const id of [keepId, otherId]) await attachmentSignal(tx, tenantId, id);
 }
 
+/**
+ * Issued documents (A-08-03): the other chart's papers, cancelled ones too, are read from the kept
+ * chart. Their content is not touched: each still prints the name and the file number it was issued
+ * with. Drafts follow their visit.
+ */
+export async function moveDocuments(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId } = merge;
+  const moved = await tx
+    .update(clinicalDocument)
+    .set({
+      patientId: keepId,
+      fromPatientId: sql`coalesce(${clinicalDocument.fromPatientId}, ${otherId}::uuid)`,
+      version: sql`${clinicalDocument.version} + 1`,
+    })
+    .where(and(eq(clinicalDocument.tenantId, tenantId), eq(clinicalDocument.patientId, otherId)))
+    .returning({ id: clinicalDocument.id });
+  await auditMoves(tx, merge, 'clinical.document_moved', moved);
+}
+
 /** The preview's counts: numbers alone, for an owner who may not read the record. */
 export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeClinicalCounts> {
   const n = { n: count() };
@@ -364,5 +388,6 @@ export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeCl
     problems: problems?.n ?? 0,
     history: history?.n ?? 0,
     attachments: await tx.$count(attachment, eq(attachment.patientId, chartId)),
+    documents: await tx.$count(clinicalDocument, eq(clinicalDocument.patientId, chartId)),
   };
 }

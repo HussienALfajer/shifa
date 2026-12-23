@@ -104,6 +104,7 @@ export function allowedOn(
     allowed.push('edit_note');
     if (copyable) allowed.push('copy_previous');
     allowed.push('add_diagnosis', 'edit_diagnosis', 'add_service', 'remove_service', 'sign');
+    allowed.push('write_prescription');
     if (empty) allowed.push('delete_empty');
   }
   if (!draft && visit.me !== null && mayWrite(who, visit.row.branchId)) {

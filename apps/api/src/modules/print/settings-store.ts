@@ -56,7 +56,15 @@ export async function layoutRow(tx: Tx, kind: PrintKindName): Promise<LayoutRow 
   return row ?? null;
 }
 
-const layoutView = ({ paper, header, topMm, bottomMm, logo, textSize, fileNumber }: LayoutRow) => ({
+export const layoutView = ({
+  paper,
+  header,
+  topMm,
+  bottomMm,
+  logo,
+  textSize,
+  fileNumber,
+}: LayoutRow) => ({
   paper,
   header,
   topMm,

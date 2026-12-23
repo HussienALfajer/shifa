@@ -63,6 +63,11 @@ export type ErrorFigures = Pick<
   | 'maxBytes'
   | 'offset'
   | 'dailyLimit'
+  | 'prescription'
+  | 'documentId'
+  | 'lineIds'
+  | 'lineAllergies'
+  | 'drafts'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

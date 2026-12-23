@@ -20,6 +20,7 @@ import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
+import { visitPrescriptions } from './prescription-view.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
 import { chartVisits } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
@@ -83,6 +84,7 @@ export async function visitView(
   const addenda = row.state === 'signed' ? await addendaOf(tx, row.id) : [];
   const attached = await chartAttachments(tx, chart.id, { visitId: row.id });
   const attachments = await views.of(tx, who, chart, attached);
+  const prescriptions = await visitPrescriptions(tx, who, visit);
   const signer = await namesByUser(tx, [row.signedBy]);
   // Nothing written or recorded yet (gap 14). Reception's own lines on an appointment's invoice are
   // not the visit's; without an appointment the invoice is the visit's own (`visitsWithServices`).
@@ -91,6 +93,7 @@ export async function visitView(
     vitals.length === 0 &&
     diagnoses.length === 0 &&
     attachments.length === 0 &&
+    prescriptions.length === 0 &&
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
     followUp === null;
   return {
@@ -121,6 +124,7 @@ export async function visitView(
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
     services,
     servicesVersion: servicesVersion(services),
+    prescriptions,
     followUp,
     attachments,
     signed: row.signedAt && {
