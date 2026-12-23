@@ -1,6 +1,6 @@
 # A-08 screen-to-API contract
 
-Status: Draft. Rows come from the drawings of [A-08-01](../../slices/A-08-01-design-and-screen-contract.md); the prescription screen is approved by the owner (2026-12-23), the others wait for their approval; final after the re-plan · Date: 2026-12-23 · Owner: product owner
+Status: Draft. Rows come from the drawings of [A-08-01](../../slices/A-08-01-design-and-screen-contract.md); checkpoint 1 is approved by the owner (2026-12-23), the others wait for their approval; final after the re-plan · Date: 2026-12-23 · Owner: product owner
 Companion of [spec A-08](A-08-prescriptions-reports-printing.md) (ADR-0047). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it
@@ -53,7 +53,7 @@ The rules of [A-07's contract](A-07-screen-contract.md) hold unchanged: one row 
 | Offline (`offline`) | the device's visit draft store | | lines kept, issue disabled, check marked as done on the device | on reconnect as the save row | | A-08-16 |
 | Changed on another device | signal `{ kind: "clinical.prescription", visitId, version }` | | refetch; typed lines are not overwritten | | `clinical.notes.view` | A-08-04 |
 
-### «إصدار الوصفة» (`A08Issue`)
+### «إصدار الوصفة» (`A08Issue`; approved 2026-12-23)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
 | Open the dialog (`ready`, `noImage`, `unchecked`) | `POST /clinical/prescriptions/:id/preview` (new) | `signing`, `diagnosis` (boolean) | `PageData` without a number, `signing` (`default`, `imageAvailable`), `diagnoses[]`, `safety`, `incomplete[]` (line ids; gap 5) | 409 `document_issued` | own | A-08-05 (+ A-08-06 page data) |
