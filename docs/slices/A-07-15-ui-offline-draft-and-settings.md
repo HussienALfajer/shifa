@@ -31,5 +31,4 @@ Planned (2026-12-16).
 - Reviewer findings fixed: —; deferred to backlog: —
 
 ## Notes for the next session
-- From A-07-14's security review (M3), part of this slice: the waiting files' store (`shifa-uploads:*`, `clinical/files/queue-store.ts`) keeps its AES key beside the files, so anyone at that browser profile can read them, signed in or not, and nothing removes a store whose member never comes back. The member-bound key and the clean-up by age cover this store too, not only the drafts; then correct OD-251 and `docs/compliance/data-handling.md`.
 - From A-07-11's review: until this slice, sign-out, «تبديل العيادة» and an idle session drop note text that is not saved yet without a question (the visit asks only when the page is left by navigation). `NoteSaver.unsaved` says whether there is any.

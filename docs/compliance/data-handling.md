@@ -28,7 +28,7 @@ Purpose: define how personal and health data is handled across development, AI-a
 - Patients can see who viewed their file (clinic, role, date) in the patient app.
 - Signed clinical notes are immutable; corrections are addenda. Payments and completed procedures are voided with a reason, never deleted.
 - Staff MFA (mandatory for owners and super admins), session timeouts, device sessions list.
-- On clinic computers: files waiting for the line are kept in the browser's own storage, encrypted, one store per clinic and member, and removed once attached (OD-251). The key is in the same browser profile until A-07-15 binds it to the member, so the computer's own account must be protected.
+- On clinic computers: files waiting for the line are kept in the browser's own storage, encrypted, one store per clinic and member, and removed once attached (OD-251). The key is in the same browser profile until A-07-16 binds it to the member, so the computer's own account must be protected.
 - Backups: point-in-time recovery, encrypted, off-provider, restore drills quarterly ([ADR-0022](../adr/0022-deployment-portable-hosting.md)); RPO 5 min, RTO 4 h ([ADR-0029](../adr/0029-backup-targets-and-local-operations-stack.md)). How backups, restores and the weekly CI drill work: [backups and restore](../process/backup-restore.md).
 - Verification target: OWASP ASVS 5.0 level appropriate to health data [RN-04 §6].
 

@@ -11,7 +11,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/auth/` — the signed-out screens (A-01-07): `auth-layout.tsx`, `sign-in.tsx`, `sign-in-notice.tsx` (`?reason=`), `setup-link.tsx` (`/setup`, the token from the fragment, removed at once, sent in bodies only), `mfa.tsx` (challenge or enrolment, then `recovery-codes.tsx`), `lock.ts`, `me.ts` (GET /me), `codes-left-notice.tsx`.
 - `src/chooser/` — `/choose` on clinic web: clinics, branch step, no-clinic page; `use-clinic-switch.ts` (POST /me/switch, the session re-read, every refusal mapped).
 - `src/account/` — clinic web's My account and the owner's clinic setting (A-01-10): `reenrol-dialog.tsx` moves TOTP to a new phone (OD-98, OD-101); dialogs share `codes-once.tsx`, `totp-key.tsx`.
-- `src/team/` — `/team`, owner only (A-01-08): page, one add/edit drawer, account actions; reads in `data.ts`.
+- `src/team/` — `/team`, owner only (A-01-08): page, one add/edit drawer, account actions; `data.ts`.
 - `src/admin/` — admin web's clinics (A-01-10): `clinics-page.tsx` (`/`), `create-clinic-page.tsx`, `clinic-page.tsx`, `owner-card.tsx`, `link-shown.tsx` (the owner's link once; asks before leaving uncopied), reads keyed `['platform', …]` in `data.ts`. A-02-08: `*-tab.tsx`, `clinic-data.ts`, `support-handoff.ts`. A-02-09: `flags/`, `announcements/`, `places/`, `a02.tsx`.
 - `src/patients/` (A-03-09, A-03-10): terms in hook state only; never re-read a chart (each read is audited).
 - `src/clinical/` (A-07-11): `visit/note-saver.ts` alone saves a note; reads audited too. A chart's reads (A-07-13): `chart/data.ts`, once per opening; tabs: `patients/chart/tabs.tsx`. `files/` (A-07-14): `upload-queue.ts` alone sends a file; bytes on the device only in `queue-store.ts`; links in memory only.
