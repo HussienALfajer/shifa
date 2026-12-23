@@ -48,13 +48,13 @@ describe('the chart’s «المواعيد» card', () => {
   it('names the no-shows, and nothing without any', async () => {
     await openPage(
       chartApi('receptionist', patientCard({ noShowCount: 2 })),
-      `/patients/${ID(43)}`,
+      `/patients/${ID(43)}?tab=appointments`,
     );
     expect(textOf(card())).toContain('لم يحضر مرتين');
     await closePage();
     await openPage(
       chartApi('receptionist', patientCard({ noShowCount: 0 })),
-      `/patients/${ID(43)}`,
+      `/patients/${ID(43)}?tab=appointments`,
     );
     expect(textOf(card())).not.toContain('لم يحضر');
   });

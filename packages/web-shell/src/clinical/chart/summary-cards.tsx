@@ -112,7 +112,7 @@ export function MedicationsCard({
           {medications.map((m) => (
             <li
               key={m.historyItemId}
-              className="flex flex-wrap items-center gap-2 border-t border-border-default py-2 text-data leading-body first:border-t-0"
+              className="flex flex-wrap items-center gap-2 border-t border-border-default py-2 text-data leading-body first:border-t-0 last:pb-0"
             >
               <span className="min-w-0 break-words">
                 <strong>

@@ -20,6 +20,7 @@ import {
   routerOf,
   toasts,
 } from './a05d-support.ts';
+import { answerRecord } from './a07-chart-support.ts';
 import {
   ADDENDUM,
   a07Api,
@@ -179,7 +180,7 @@ describe('«فتح الزيارة» on «دوري»', () => {
 
 describe('«زيارة بدون موعد» on a chart', () => {
   const chartApi = () => {
-    const api = patientsApi('doctor');
+    const api = answerRecord(patientsApi('doctor'));
     // The chart's own card of appointments is A-04's: without its key it is not drawn here.
     const session = a07Session('doctor');
     const permissions = session.permissions.filter((key) => key !== 'appointments.view');

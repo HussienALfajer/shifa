@@ -36,7 +36,7 @@ function Row({
   return (
     <li
       data-testid="timeline-row"
-      className="flex flex-col gap-3 border-t border-border-default py-3 first:border-t-0"
+      className="flex flex-col gap-3 border-t border-border-default py-3 first:border-t-0 last:pb-0"
     >
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         <Icon name={icon} size="md" className="mt-1 text-icon-muted" />
