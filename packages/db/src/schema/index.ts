@@ -84,6 +84,23 @@ export {
   visitSectionRevision,
 } from './clinical.ts';
 export {
+  type CertaintyName,
+  chartProblem,
+  type DiagnosisKindName,
+  type DiagnosisStatusName,
+  doctorDiagnosisFavourite,
+  type LateralityName,
+  visitDiagnosis,
+  visitDiagnosisRevision,
+} from './clinical-diagnoses.ts';
+export {
+  CLINICAL_LISTS,
+  type ClinicalListActionName,
+  type ClinicalListName,
+  clinicalListChange,
+  clinicalListReview,
+} from './clinical-lists.ts';
+export {
   type BmiCategoryName,
   clinicalSetup,
   type RangeVital,

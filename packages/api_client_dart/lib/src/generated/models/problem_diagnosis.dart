@@ -1,0 +1,37 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'certainty.dart';
+import 'diagnosis_kind.dart';
+import 'diagnosis_list_item.dart';
+import 'laterality.dart';
+
+part 'problem_diagnosis.g.dart';
+
+@JsonSerializable()
+class ProblemDiagnosis {
+  const ProblemDiagnosis({
+    required this.certainty,
+    required this.kind,
+    required this.laterality,
+    required this.list,
+    required this.text,
+  });
+
+  factory ProblemDiagnosis.fromJson(Map<String, Object?> json) =>
+      _$ProblemDiagnosisFromJson(json);
+
+  final Certainty certainty;
+  final DiagnosisKind kind;
+  @JsonKey(includeIfNull: true)
+  final Laterality? laterality;
+  @JsonKey(includeIfNull: true)
+  final DiagnosisListItem? list;
+  @JsonKey(includeIfNull: true)
+  final String? text;
+
+  Map<String, Object?> toJson() => _$ProblemDiagnosisToJson(this);
+}

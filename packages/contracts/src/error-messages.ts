@@ -141,4 +141,10 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   stale_visit: 'Sections of this visit were saved elsewhere since they were read',
   visit_signed: 'A signed visit does not change; write an addendum',
   vital_implausible: 'A vital is outside the plausible limits',
+  duplicate_diagnosis: 'The visit already has this diagnosis',
+  diagnosis_limit: 'The visit has the most diagnoses it can hold',
+  list_hidden: 'This list is not live for clinics',
+  favourite_limit: 'The favourites are full',
+  already_reviewed: 'The review of this version is recorded already',
+  not_reviewed: 'This version has no recorded review yet',
 };

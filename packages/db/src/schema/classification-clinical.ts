@@ -1,6 +1,6 @@
 // The clinical tables of the classification (spec A-07; slices from A-07-02), apart from
 // classification.ts to keep that file within the length limit; it spreads them in. Every one is a
-// tenant table (a clinical record is always tenant data).
+// tenant table (a clinical record is always tenant data) but the platform lists' two (A-07-04).
 import type { TableClassification } from './classification.ts';
 
 export const CLINICAL_TABLES: TableClassification = {
@@ -16,4 +16,34 @@ export const CLINICAL_TABLES: TableClassification = {
   vital_set_revision: { kind: 'tenant', access: 'append-only' },
   vital_range: { kind: 'tenant' },
   clinical_setup: { kind: 'tenant' },
+  // A-07-04: a visit's diagnoses, what a change or removal replaced (append-only), the chart's
+  // problem list and a doctor's favourites.
+  visit_diagnosis: { kind: 'tenant' },
+  visit_diagnosis_revision: { kind: 'tenant', access: 'append-only' },
+  chart_problem: { kind: 'tenant' },
+  doctor_diagnosis_favourite: { kind: 'tenant' },
+  // A-07-04: what the super admin decided about the platform's clinical lists; the lists' content
+  // is code. shifa_app reads which version is live and its review, not who decided or why.
+  clinical_list_review: {
+    kind: 'global',
+    reason:
+      'the clinical review of a version of a platform list (A-07 criterion 60): list, version, reviewer’s name, date and note; no clinic data; never changed or deleted',
+    roleAccess: {
+      clinical_list_review_platform_read:
+        'the super admin sees each version’s review, in clinical list actions (A-07 criterion 60)',
+      clinical_list_review_platform_record:
+        'shifa_platform records a review only in clinical_list.reviewed, as its own recorder, stamped now (A-07 criterion 60)',
+    },
+  },
+  clinical_list_change: {
+    kind: 'global',
+    reason:
+      'each enabling and hiding of a platform list for every clinic (A-07 criterion 60): list, version, reason and the super admin; no clinic data; never changed or deleted',
+    roleAccess: {
+      clinical_list_change_platform_read:
+        'the super admin sees each list’s state and history, in clinical list actions (A-07 criterion 60)',
+      clinical_list_change_platform_write:
+        'shifa_platform enables only a reviewed version in clinical_list.enabled and hides only in clinical_list.hidden, as itself, stamped now (A-07 criterion 60)',
+    },
+  },
 };

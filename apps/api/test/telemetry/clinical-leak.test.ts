@@ -13,6 +13,7 @@ import {
   startErrorReporting,
   stopErrorReporting,
 } from '../../src/telemetry/errors.ts';
+import { enableList, problemOn } from '../clinical/diagnoses-support.ts';
 import { openOf, section, visited, visitOf } from '../clinical/support.ts';
 import { registered } from '../patients/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
@@ -32,7 +33,25 @@ const WEIGHT = '187.3';
 const CORRECTED = '178.3';
 const IMPLAUSIBLE = '91873';
 const FAILED_WEIGHT = '243.7';
-const SECRETS = [GIVEN, FAMILY, COMPLAINT, REPLACED, STALE, REFUSED, REPLAYED, FAILED];
+const DIAGNOSIS = 'خراج ذروي في الرحى الثانية';
+const FAILED_DIAGNOSIS = 'تشخيص لم يصل إلى القاعدة';
+const RESOLVED = 'زال الألم بعد العلاج';
+const SECRETS = [
+  GIVEN,
+  FAMILY,
+  COMPLAINT,
+  REPLACED,
+  STALE,
+  REFUSED,
+  REPLAYED,
+  FAILED,
+  DIAGNOSIS,
+  FAILED_DIAGNOSIS,
+  RESOLVED,
+];
+interface Row {
+  id?: string;
+}
 /** Quoted, or in a list as a database error writes it; a duration may hold the same digits. */
 const VALUE = new RegExp(
   `[",( ](${[WEIGHT, CORRECTED, IMPLAUSIBLE, FAILED_WEIGHT].map((v) => v.replace('.', '\\.')).join('|')})[\\\\",) ]`,
@@ -114,6 +133,49 @@ beforeAll(async () => {
   await db.execute(sql`alter table vital_set add constraint refused check (weight <> 243.7)`);
   expect((await vitals('POST', '', { values: { weight: FAILED_WEIGHT } })).status).toBe(500);
   await db.execute(sql`alter table vital_set drop constraint refused`);
+  // A-07-04: a typed diagnosis added, repeated, refused twice, changed, kept as a favourite, failing
+  // in the database, searched for and removed; a problem resolved with a note.
+  const send = async (method: string, path: string, body?: Record<string, unknown>) => {
+    const res = await fetch(`${base}${path}`, {
+      method,
+      headers: { ...(body ? { 'content-type': 'application/json' } : {}), cookie: doctor.cookie },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    return { status: res.status, id: res.status === 200 ? ((await res.json()) as Row).id : '' };
+  };
+  const path = `/clinical/visits/${visit.id}/diagnoses`;
+  const diagnosis = (text: string) => ({
+    commandId: randomUUID(),
+    deviceTime: new Date().toISOString(),
+    kind: 'free_text',
+    text,
+    certainty: 'confirmed',
+  });
+  const typedOnce = diagnosis(DIAGNOSIS);
+  const added = await send('POST', path, typedOnce);
+  expect([added.status, (await send('POST', path, typedOnce)).status]).toEqual([200, 200]);
+  expect((await send('POST', path, diagnosis(DIAGNOSIS))).status).toBe(409);
+  const row = `${path}/${added.id ?? ''}`;
+  expect((await send('PATCH', row, { expectVersion: 1, laterality: 'left' })).status).toBe(200);
+  expect((await send('PATCH', row, { expectVersion: 1, laterality: 'both' })).status).toBe(409);
+  expect((await send('POST', '/me/diagnosis-favourites', { text: DIAGNOSIS })).status).toBe(200);
+  await db.execute(sql`alter table visit_diagnosis add constraint refused check (version > 1)`);
+  expect((await send('POST', path, diagnosis(FAILED_DIAGNOSIS))).status).toBe(500);
+  await db.execute(sql`alter table visit_diagnosis drop constraint refused`);
+  expect((await send('POST', '/clinical/diagnoses/search', { query: DIAGNOSIS })).status).toBe(409);
+  await enableList('diagnoses', '2026.1');
+  expect((await send('POST', '/clinical/diagnoses/search', { query: DIAGNOSIS })).status).toBe(200);
+  expect((await send('GET', `/clinical/diagnoses/start?patientId=${chart.id}`)).status).toBe(200);
+  expect((await send('DELETE', `${row}?expectVersion=2`)).status).toBe(204);
+  const problem = await problemOn({
+    tenantId: w.clinic.clinicId,
+    patientId: chart.id,
+    fromVisitId: visit.id,
+  });
+  const resolution = { expectVersion: 1, on: '2026-12-01', note: RESOLVED };
+  expect((await send('POST', `/clinical/problems/${problem}/resolve`, resolution)).status).toBe(
+    200,
+  );
   expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
   await new Promise((resolve) => setTimeout(resolve, 100));
   await flushErrors(2000);
@@ -136,6 +198,10 @@ describe('clinical leak test (A-07-02)', () => {
         'clinical.visit_viewed',
         'clinical.vitals_recorded',
         'clinical.vitals_corrected',
+        'clinical.diagnosis_added',
+        'clinical.diagnosis_changed',
+        'clinical.diagnosis_removed',
+        'clinical.problem_resolved',
       ]),
     );
     // The texts are where they belong, so the searches below look for what was really written.

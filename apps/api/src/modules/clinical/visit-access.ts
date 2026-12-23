@@ -82,7 +82,7 @@ export function assertOwn(who: ClinicalWho, visit: ReadableVisit): void {
 export function allowedOn(who: ClinicalWho, visit: ReadableVisit): ClinicalAction[] {
   const allowed: ClinicalAction[] = [];
   if (visit.row.state !== 'draft') return allowed;
-  if (ownWritable(who, visit)) allowed.push('edit_note');
+  if (ownWritable(who, visit)) allowed.push('edit_note', 'add_diagnosis', 'edit_diagnosis');
   if (mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
   return allowed;
 }

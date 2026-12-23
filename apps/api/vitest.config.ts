@@ -54,6 +54,7 @@ const unit = [
   'test/billing/session-rules.test.ts',
   'test/billing/credit-shares.test.ts',
   'test/clinical/age.test.ts',
+  'test/clinical/diagnosis-search.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg

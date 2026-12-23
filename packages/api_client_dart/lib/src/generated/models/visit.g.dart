@@ -15,6 +15,9 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       : VisitAppointment.fromJson(json['appointment'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
+  diagnoses: (json['diagnoses'] as List<dynamic>)
+      .map((e) => Diagnosis.fromJson(e as Map<String, dynamic>))
+      .toList(),
   doctor: VisitDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   empty: json['empty'] as bool,
   id: json['id'] as String,
@@ -40,6 +43,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'appointment': instance.appointment,
   'branchId': instance.branchId,
   'createdAt': instance.createdAt.toIso8601String(),
+  'diagnoses': instance.diagnoses,
   'doctor': instance.doctor,
   'empty': instance.empty,
   'id': instance.id,

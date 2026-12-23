@@ -19,6 +19,8 @@ describe('the start-up check of chart foreign keys', () => {
     expect(keys.map((k) => k.constraint).sort()).toEqual([
       // A-04-04: appointments move to the kept chart
       'appointment_patient_fk',
+      // A-07-04: the problem list moves to the kept chart
+      'chart_problem_patient_fk',
       // A-06-04b: invoices move to the kept chart
       'invoice_patient_fk',
       // A-06-07: the other chart's credit moves to the kept chart (merged_out / merged_in rows)

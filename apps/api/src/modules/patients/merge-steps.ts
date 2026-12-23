@@ -11,6 +11,7 @@ import {
   appointment,
   appointmentEvent,
   auditEvent,
+  chartProblem,
   invoice,
   patientCreditEntry,
   patientNameToken,
@@ -202,6 +203,33 @@ async function moveVisits(
   for (const v of moved) await visitSignal(tx, tenantId, v.id, v.version);
 }
 
+/**
+ * The problem list (A-07-04): the other chart's problems, active and resolved, join the kept
+ * chart's as they are. The version moves, so a problem opened before the merge answers 409 `stale`;
+ * an audit row each keeps the chart it came from, as for visits.
+ */
+async function moveProblems(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId, requestId }: MergeContext,
+): Promise<void> {
+  const moved = await tx
+    .update(chartProblem)
+    .set({ patientId: keepId, version: sql`${chartProblem.version} + 1` })
+    .where(and(eq(chartProblem.tenantId, tenantId), eq(chartProblem.patientId, otherId)))
+    .returning({ id: chartProblem.id });
+  if (moved.length === 0) return;
+  await tx.insert(auditEvent).values(
+    moved.map((p) => ({
+      tenantId,
+      actorId,
+      targetId: p.id,
+      event: 'clinical.problem_moved' as const,
+      requestId,
+      data: { patientId: keepId, fromPatientId: otherId },
+    })),
+  );
+}
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -213,6 +241,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'receipt_patient_fk', run: keepReceipts },
   { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
   { constraint: 'visit_patient_fk', run: moveVisits },
+  { constraint: 'chart_problem_patient_fk', run: moveProblems },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

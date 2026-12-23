@@ -17,7 +17,7 @@ import {
 } from '../architecture/route-matrix.expected.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
 import { BILLING_PATHS } from './openapi.paths.billing.ts';
-import { CLINICAL_PATHS } from './openapi.paths.clinical.ts';
+import { CLINICAL_LIST_PATHS, CLINICAL_PATHS, FAVOURITE_PATHS } from './openapi.paths.clinical.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -198,12 +198,13 @@ describe('OpenAPI document', () => {
         (!isPublic &&
           row !== undefined &&
           Object.entries(row).every(([c, s]) => c === 'anonymous' || s === 200));
-      // Super-admin routes: 401 for anonymous, 200 for platform_admin only.
+      // Super-admin routes: 401 for anonymous, and only platform_admin passes (200, or 404 and 409
+      // where the sample must change nothing).
       const isPlatformAdmin =
         !isPublic &&
         row !== undefined &&
         Object.entries(row).every(([c, s]) =>
-          c === 'anonymous' ? s === 401 : c === 'platform_admin' ? s === 200 : s === 403,
+          c === 'anonymous' ? s === 401 : c === 'platform_admin' ? s !== 403 : s === 403,
         );
       expect(op?.['x-public'] === true, route).toBe(isPublic);
       expect(op?.['x-signed-in'] === true, route).toBe(isSignedIn);
@@ -285,6 +286,7 @@ describe('OpenAPI document', () => {
       '/me/announcements',
       '/me/announcements/{id}/dismiss',
       '/me/clinics',
+      ...FAVOURITE_PATHS,
       '/me/switch',
       '/offline/changes',
       '/offline/commands',
@@ -322,6 +324,7 @@ describe('OpenAPI document', () => {
       '/platform/cities/{id}/archive',
       '/platform/cities/{id}/areas',
       '/platform/cities/{id}/restore',
+      ...CLINICAL_LIST_PATHS,
       '/platform/clinics',
       '/platform/clinics/{id}',
       '/platform/clinics/{id}/entitlements',

@@ -23,7 +23,7 @@ class ClinicalPlatformRanges {
   @JsonKey(includeIfNull: true)
   final String? reviewedByName;
   @JsonKey(includeIfNull: true)
-  final DateTime? reviewedOn;
+  final String? reviewedOn;
   final String version;
 
   Map<String, Object?> toJson() => _$ClinicalPlatformRangesToJson(this);

@@ -10,7 +10,7 @@ import {
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import { AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
+import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -138,18 +138,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     commission_rule: ['SELECT', 'INSERT'],
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
-    // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
-    // and the command ids of clinical writes append-only
-    visit: ['SELECT', 'INSERT', 'UPDATE'],
-    visit_section: ['SELECT', 'INSERT', 'UPDATE'],
-    visit_section_revision: ['SELECT', 'INSERT'],
-    clinical_command: ['SELECT', 'INSERT'],
-    // A-07-03: vitals corrected in place, the replaced values append-only; ranges restored in
-    // place and the clinic's settings row, never deleted
-    vital_set: ['SELECT', 'INSERT', 'UPDATE'],
-    vital_set_revision: ['SELECT', 'INSERT'],
-    vital_range: ['SELECT', 'INSERT', 'UPDATE'],
-    clinical_setup: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-07: visits and the clinical record (privileges.expected.ts)
+    ...CLINICAL_APP,
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -299,6 +289,15 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: reado
     ['id', 'version', 'level', 'body', 'starts_at', 'ends_at', 'target'],
   ],
   ['shifa_app', 'announcement', 'UPDATE', []],
+  // A-07-04: a clinic reads which version of a platform list is live and its review, never the
+  // super admin who decided or the reason
+  [
+    'shifa_app',
+    'clinical_list_review',
+    'SELECT',
+    ['list_key', 'version', 'reviewer_name', 'reviewed_on'],
+  ],
+  ['shifa_app', 'clinical_list_change', 'SELECT', ['list_key', 'seq', 'action', 'version']],
   ['shifa_app', 'announcement_dismissal', 'UPDATE', ['version', 'dismissed_at', 'updated_at']],
   [
     'shifa_platform',

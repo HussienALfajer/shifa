@@ -6,7 +6,8 @@ import { AppointmentsModule } from './modules/appointments/index.ts';
 import { BillingModule } from './modules/billing/index.ts';
 import { BranchesModule } from './modules/branches/index.ts';
 import { CapabilitiesModule } from './modules/capabilities/index.ts';
-import { ClinicalModule, type VitalRangeVersions } from './modules/clinical/index.ts';
+import { ClinicalModule } from './modules/clinical/index.ts';
+import { type ClinicalContent, ClinicalListsModule } from './modules/clinical-lists/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
 import { type FlagDefinition, FlagsModule } from './modules/flags/index.ts';
 import { HealthModule } from './modules/health/index.ts';
@@ -46,7 +47,7 @@ export class AppModule {
     entitlements: entitlementKeys,
     flags: flagKeys,
     settings: settingKeys,
-    vitalRanges,
+    clinicalContent,
     realtime,
     testRoutes = false,
   }: {
@@ -68,8 +69,8 @@ export class AppModule {
     flags?: readonly FlagDefinition[] | undefined;
     /** The setting catalogue; production's by default (tests add their own keys). */
     settings?: readonly SettingDefinition[] | undefined;
-    /** The platform's reference ranges (A-07-03); production's by default. */
-    vitalRanges?: VitalRangeVersions | undefined;
+    /** The versions of the platform's clinical lists (A-07-04); production's by default. */
+    clinicalContent?: ClinicalContent | undefined;
     /** Centrifugo and the relay (A-05-05); unset: no Centrifugo and no relay (tests). */
     realtime?: RealtimeOptions | undefined;
     testRoutes?: boolean;
@@ -117,7 +118,8 @@ export class AppModule {
         RealtimeModule.register({ flags }, realtime),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
-        ClinicalModule.register({ identity, ...(vitalRanges ? { vitalRanges } : {}) }),
+        ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
+        ClinicalModule.register({ identity, content: clinicalContent }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

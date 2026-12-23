@@ -11,6 +11,8 @@ import type { Clock } from '../../platform/clock.ts';
 import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { ageBandOf, clinicalAge } from './age.ts';
+import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
+import type { DiagnosisLists } from './diagnosis-list.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
 import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
@@ -39,11 +41,12 @@ export async function visitView(
   tx: Tx,
   who: ClinicalWho,
   visit: ReadableVisit,
-  clock: Clock,
+  { clock, lists }: { clock: Clock; lists: DiagnosisLists },
 ): Promise<Visit> {
   const { row, chart } = visit;
   const sections = await sectionsOf(tx, row.id);
   const vitals = await setsOfVisit(tx, row.id);
+  const diagnoses = await diagnosesOf(tx, row.id);
   const template = { url: row.templateUrl, version: row.templateVersion };
   const [doctor] = await tx
     .select({ name: membership.displayName, status: membership.status })
@@ -81,7 +84,7 @@ export async function visitView(
     reasonForVisit: reason,
     state: row.state,
     // Nothing written or recorded yet (later slices add their rows here; gap 14).
-    empty: isUnwritten(sections) && vitals.length === 0,
+    empty: isUnwritten(sections) && vitals.length === 0 && diagnoses.length === 0,
     template,
     sections: renderNote({ template, answers: [...sections.values()] }).map((s) => ({
       linkId: s.linkId,
@@ -89,6 +92,7 @@ export async function visitView(
       version: sections.get(s.linkId)?.version ?? 0,
     })),
     vitals: await vitalsViews(tx, vitals),
+    diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

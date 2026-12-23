@@ -14,6 +14,7 @@ import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { backOf, callEntryOf, called, carded } from '../queue/call-support.ts';
 import { type DayWorld, dayWorld, errorOf, get, type Member, moveTo } from '../queue/support.ts';
 import { outboxOf, staffChannel } from '../realtime/support.ts';
+import { addOf, changeOf, diagnosed, removeOf, typed } from './diagnoses-support.ts';
 import {
   clinicalAudit,
   inRoom,
@@ -88,6 +89,28 @@ describe('the realtime token’s visits', () => {
   });
 });
 
+describe('a diagnosis added, changed and removed (A-07-04)', () => {
+  it('tells the visit’s open screens each time', async () => {
+    const v = await inRoom(w, doctor, '11:40');
+    const versions = async () =>
+      (await outboxOf(w.clinic.clinicId))
+        .map((s) => s.payload as { kind: string; visitId?: string; version?: number })
+        .filter((p) => p.kind === 'clinical.visit' && p.visitId === v.visitId)
+        .map((p) => p.version);
+    const before = await versions();
+    const { version } = visited(await visitOf(w, doctor.cookie, v.visitId));
+    const added = diagnosed(await addOf(w, doctor.cookie, v.visitId, typed('ربو')));
+    const change = { expectVersion: added.version, certainty: 'provisional' };
+    const changed = diagnosed(await changeOf(w, doctor.cookie, v.visitId, added.id, change));
+    expect((await removeOf(w, doctor.cookie, v.visitId, changed)).statusCode).toBe(204);
+    expect((await versions()).slice(before.length)).toEqual([
+      version + 1,
+      version + 2,
+      version + 3,
+    ]);
+  });
+});
+
 describe('a chart merge', () => {
   it('moves the other chart’s visits to the kept chart, notes as written', async () => {
     const v = await inRoom(w, doctor, '09:20');
@@ -146,6 +169,13 @@ describe('an appointment that moved to another doctor before returning to the ro
   it('leaves a written draft with the doctor who wrote it', async () => {
     const v = await inRoom(w, doctor, '10:20');
     noted(await saveOf(w, doctor.cookie, v.visitId, [section('plan', 'كتبها الأول')]));
+    const row = await moveToOther(v.appointmentId);
+    expect(row).toMatchObject({ id: v.visitId, doctorMemberId: doctor.membershipId });
+  });
+
+  it('leaves a draft with only a diagnosis with the doctor who made it (A-07-04)', async () => {
+    const v = await inRoom(w, doctor, '10:40');
+    diagnosed(await addOf(w, doctor.cookie, v.visitId, typed('ألم الركبة')));
     const row = await moveToOther(v.appointmentId);
     expect(row).toMatchObject({ id: v.visitId, doctorMemberId: doctor.membershipId });
   });

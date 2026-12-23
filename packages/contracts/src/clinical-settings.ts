@@ -9,6 +9,7 @@ import { RangedVital } from './clinical-vital-shapes.ts';
 import { VitalRangeSource } from './clinical-vitals.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -39,7 +40,7 @@ export const ClinicalPlatformRanges = z
     version: z.string(),
     /** Null, both, until the clinical advisor's review. */
     reviewedByName: z.string().nullable(),
-    reviewedOn: z.iso.date().nullable(),
+    reviewedOn: CalendarDate.nullable(),
     newVersion: z.string().nullable(),
   })
   .meta({ id: 'ClinicalPlatformRanges' });

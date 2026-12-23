@@ -314,7 +314,19 @@ enum ErrorCode {
   @JsonValue('visit_signed')
   visitSigned('visit_signed'),
   @JsonValue('vital_implausible')
-  vitalImplausible('vital_implausible');
+  vitalImplausible('vital_implausible'),
+  @JsonValue('duplicate_diagnosis')
+  duplicateDiagnosis('duplicate_diagnosis'),
+  @JsonValue('diagnosis_limit')
+  diagnosisLimit('diagnosis_limit'),
+  @JsonValue('list_hidden')
+  listHidden('list_hidden'),
+  @JsonValue('favourite_limit')
+  favouriteLimit('favourite_limit'),
+  @JsonValue('already_reviewed')
+  alreadyReviewed('already_reviewed'),
+  @JsonValue('not_reviewed')
+  notReviewed('not_reviewed');
 
   const ErrorCode(this.json);
 

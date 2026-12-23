@@ -24,6 +24,13 @@ const noteReaders: MatrixRow = { ...noteWriters, assistant: 404 };
 /** `clinical.setup.manage`: the owner; a support session reads. */
 const ownerOnly: MatrixRow = { ...noteWriters, doctor: 403 };
 
+/** @PlatformAdmin(): super admins only. */
+const superAdmin: MatrixRow = { ...ownerOnly, platform_admin: 200 };
+const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };
+
+const VERSIONS = '/platform/clinical-lists/diagnoses/versions';
+const REASON = { reason: 'سبب تجريبي لاختبار المصفوفة' };
+
 export const CLINICAL_ROWS: Matrix = {
   // A-07-02: visits and the draft note
   'POST /clinical/visits': noteWriters,
@@ -39,6 +46,27 @@ export const CLINICAL_ROWS: Matrix = {
   'PUT /clinical/settings': { ...ownerOnly, owner: 409 },
   'POST /clinical/settings/accept-platform-version': { ...ownerOnly, owner: 409 },
   'GET /clinical/settings/changes': { ...ownerOnly, owner: 200 },
+  // A-07-04: diagnoses, the problem list and favourites, for who writes notes. The list is not
+  // enabled in the matrix's database: its search answers 409 `list_hidden`, a code 404. The
+  // matrix's doctor has no membership row, so a free-text favourite and a removal answer 403 past
+  // the permission (test/clinical/favourites.test.ts has the 2xx paths).
+  'GET /clinical/diagnoses/start': noteWriters,
+  'POST /clinical/diagnoses/search': { ...noteWriters, doctor: 409 },
+  'POST /clinical/visits/:id/diagnoses': noteWriters,
+  'PATCH /clinical/visits/:id/diagnoses/:diagnosisId': noteWriters,
+  'DELETE /clinical/visits/:id/diagnoses/:diagnosisId': noteWriters,
+  'POST /clinical/problems/:id/resolve': noteWriters,
+  'PUT /me/diagnosis-favourites/:code': noteWriters,
+  'POST /me/diagnosis-favourites': { ...noteWriters, doctor: 403 },
+  'DELETE /me/diagnosis-favourites/:code': { ...noteWriters, doctor: 403 },
+  // The super admin's lists. The writes name no version, or a list never enabled: nothing changes.
+  'GET /platform/clinical-lists': superAdmin,
+  'GET /platform/clinical-lists/:key/versions': superAdmin,
+  'GET /platform/clinical-lists/:key/versions/:version/items': superAdmin,
+  'GET /platform/clinical-lists/:key/versions/:version/diff': superAdmin,
+  'POST /platform/clinical-lists/:key/versions/:version/review': superAdminMissing,
+  'POST /platform/clinical-lists/:key/versions/:version/enable': superAdminMissing,
+  'POST /platform/clinical-lists/:key/hide': { ...superAdmin, platform_admin: 409 },
 };
 
 export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
@@ -86,4 +114,51 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'PUT /clinical/settings': () => ({ body: { expectVersion: 9999, unsignedAfterHours: 24 } }),
   'POST /clinical/settings/accept-platform-version': () => ({ body: { version: 'none' } }),
+  'GET /clinical/diagnoses/start': () => ({
+    url: `/clinical/diagnoses/start?patientId=${randomUUID()}`,
+  }),
+  'POST /clinical/diagnoses/search': () => ({ body: { query: 'سكري' } }),
+  'POST /clinical/visits/:id/diagnoses': () => ({
+    url: `/clinical/visits/${randomUUID()}/diagnoses`,
+    body: {
+      commandId: randomUUID(),
+      deviceTime: '2026-12-23T07:00:00.000Z',
+      kind: 'free_text',
+      text: 'مصفوفة',
+      certainty: 'provisional',
+    },
+  }),
+  'PATCH /clinical/visits/:id/diagnoses/:diagnosisId': () => ({
+    url: `/clinical/visits/${randomUUID()}/diagnoses/${randomUUID()}`,
+    body: { expectVersion: 1, certainty: 'confirmed' },
+  }),
+  'DELETE /clinical/visits/:id/diagnoses/:diagnosisId': () => ({
+    url: `/clinical/visits/${randomUUID()}/diagnoses/${randomUUID()}?expectVersion=1`,
+  }),
+  'POST /clinical/problems/:id/resolve': () => ({
+    url: `/clinical/problems/${randomUUID()}/resolve`,
+    body: { expectVersion: 1, on: '2026-12-23' },
+  }),
+  'PUT /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
+  'POST /me/diagnosis-favourites': () => ({ body: { text: 'مصفوفة' } }),
+  'DELETE /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
+  'GET /platform/clinical-lists/:key/versions': () => ({ url: VERSIONS }),
+  'GET /platform/clinical-lists/:key/versions/:version/items': () => ({
+    url: `${VERSIONS}/2026.1/items`,
+  }),
+  'GET /platform/clinical-lists/:key/versions/:version/diff': () => ({
+    url: `${VERSIONS}/2026.1/diff`,
+  }),
+  'POST /platform/clinical-lists/:key/versions/:version/review': () => ({
+    url: `${VERSIONS}/0/review`,
+    body: { reviewerName: 'د. مراجع تجريبي', reviewedOn: '2026-12-01' },
+  }),
+  'POST /platform/clinical-lists/:key/versions/:version/enable': () => ({
+    url: `${VERSIONS}/0/enable`,
+    body: REASON,
+  }),
+  'POST /platform/clinical-lists/:key/hide': () => ({
+    url: '/platform/clinical-lists/diagnoses/hide',
+    body: REASON,
+  }),
 };
