@@ -16,6 +16,9 @@ SessionMovement _$SessionMovementFromJson(Map<String, dynamic> json) =>
       kind: $enumDecode(_$SessionMovementKindEnumMap, json['kind']),
       nonCash: json['nonCash'] as bool,
       note: json['note'] as String?,
+      photo: json['photo'] == null
+          ? null
+          : MovementPhoto.fromJson(json['photo'] as Map<String, dynamic>),
       ref: json['ref'] as String?,
       amount: json['amount'] == null
           ? null
@@ -33,6 +36,7 @@ Map<String, dynamic> _$SessionMovementToJson(SessionMovement instance) =>
       'kind': instance.kind,
       'nonCash': instance.nonCash,
       'note': instance.note,
+      'photo': instance.photo,
       'ref': instance.ref,
     };
 

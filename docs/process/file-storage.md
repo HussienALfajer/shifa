@@ -9,7 +9,7 @@ The clinics' files (attachments, expense photos) are in Garage, one bucket and o
 |---|---|---|
 | Encryption and clients | `packages/storage` | The key ring (`STORAGE_ROOT_KEYS`), the sealed object format, Garage's S3 and admin calls, the signed links. |
 | Upload | `apps/api/src/modules/files/uploads.service.ts` | Start, chunks of 1 MiB, resume, commit (hash, type by content, thumbnail), cancel. Limits in `FILE_RULES` (`@shifa/contracts`) and `UPLOAD_LIMITS`. |
-| Use | `StoredFiles` of the same module | `take()` a committed file for an attachment or an expense, `link()` to open it for five minutes, `thumbnail()`, `nameOf()`. Opening streams it a segment at a time (`openings.ts`). The using module checks who asks and audits it. |
+| Use | `StoredFiles` of the same module | `take()` a committed file for an attachment or an expense, `link()` to open it for five minutes, `thumbnail()`, `named()` for files with their names. Opening streams it a segment at a time (`openings.ts`). The using module checks who asks and audits it. |
 | Cleaner | `upload-cleaner.ts` | After a clinic starts an upload, removes its uploads past 24 hours: their chunks, and files nothing took. |
 | Database | `tenant_storage`, `upload_session`, `stored_file` | The clinic's bucket; uploads on their way; each file's wrapped key, sealed name, type and size. |
 

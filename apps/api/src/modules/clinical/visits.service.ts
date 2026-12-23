@@ -14,6 +14,7 @@ import { ClinicalHashKey } from '../identity/index.ts';
 import { chartToBook, holdChart } from '../patients/index.ts';
 import { bookingBranch, bookingType, memberOfUser } from '../scheduling/index.ts';
 import { seeAddenda, unsignedSignal } from './addenda-store.ts';
+import { AttachmentViews } from './attachment-views.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import {
   type ClinicalWho,
@@ -47,6 +48,7 @@ export class VisitsService {
     @Inject(CLOCK) readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DIAGNOSIS_LISTS) readonly lists: DiagnosisLists,
+    @Inject(AttachmentViews) readonly attachments: AttachmentViews,
   ) {}
 
   /** What makes a repeat of a command the same opening. */

@@ -60,8 +60,8 @@ describe('writing an addendum (criteria 20, 38)', () => {
     ]);
     const visit = await signedVisit();
     expect(visit.allowed).toContain('add_addendum');
-    expect((await read(visit.id, other)).allowed).toEqual(['add_addendum']);
-    expect((await read(visit.id, assistant)).allowed).toEqual([]);
+    expect((await read(visit.id, other)).allowed).toEqual(['add_addendum', 'attach']);
+    expect((await read(visit.id, assistant)).allowed).toEqual(['attach']);
     for (const cookie of [assistant.cookie, w.desk.cookie, w.owner]) {
       expect(refusal(await addendumOf(w, cookie, visit.id))).toEqual([403, 'forbidden']);
     }

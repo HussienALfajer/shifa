@@ -45,9 +45,8 @@ export async function screenSignal(
   written = true;
 }
 
-/** An open visit's channel: `clinical:<tenant>:<visit>` (A-07-02). */
-export const visitChannel = (tenantId: string, visitId: string): string =>
-  `clinical:${tenantId}:${visitId}`;
+/** An open visit's channel, or a chart's: `clinical:<tenant>:<id>` (A-07-02, A-07-09). */
+export const visitChannel = (tenantId: string, id: string): string => `clinical:${tenantId}:${id}`;
 
 /** Tells a visit's open screens that it changed, in the caller's transaction (A-07-02). */
 export async function visitSignal(
@@ -60,6 +59,27 @@ export async function visitSignal(
   await tx
     .insert(realtimeOutbox)
     .values({ tenantId, channel: visitChannel(tenantId, visitId), payload });
+  written = true;
+}
+
+/**
+ * Tells the open screens of a chart and of `visitIds` that the chart's attachments changed, in the
+ * caller's transaction (A-07-09). A chart's channel is named as a visit's: both are ids.
+ */
+export async function attachmentSignal(
+  tx: Tx,
+  tenantId: string,
+  patientId: string,
+  visitIds: readonly string[] = [],
+): Promise<void> {
+  const payload = SignalSchema.parse({ kind: 'clinical.attachment', patientId });
+  await tx.insert(realtimeOutbox).values(
+    [patientId, ...new Set(visitIds)].map((id) => ({
+      tenantId,
+      channel: visitChannel(tenantId, id),
+      payload,
+    })),
+  );
   written = true;
 }
 

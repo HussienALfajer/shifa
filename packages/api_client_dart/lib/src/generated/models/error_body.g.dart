@@ -326,6 +326,9 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.uploadExpired: 'upload_expired',
   ErrorCode.attachmentsDailyLimit: 'attachments_daily_limit',
   ErrorCode.uploadRateLimited: 'upload_rate_limited',
+  ErrorCode.fileNotFound: 'file_not_found',
+  ErrorCode.notExpense: 'not_expense',
+  ErrorCode.sessionClosed: 'session_closed',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -336,6 +339,7 @@ const _$BillingCurrencyEnumMap = {
 
 const _$AccessReasonEnumMap = {
   AccessReason.clinicalToggleOff: 'clinical_toggle_off',
+  AccessReason.hideWindowPassed: 'hide_window_passed',
 };
 
 const _$CurrencyLockReasonEnumMap = {

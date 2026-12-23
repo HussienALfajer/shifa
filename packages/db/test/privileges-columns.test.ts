@@ -27,6 +27,21 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app announcement_dismissal.dismissed_at UPDATE',
   'shifa_app announcement_dismissal.updated_at UPDATE',
   'shifa_app announcement_dismissal.version UPDATE',
+  // A-07-09: an attachment is corrected, hidden, restored, and follows its chart in a merge; its
+  // file, uploader and time never change
+  'shifa_app attachment.after_signing UPDATE',
+  'shifa_app attachment.from_patient_id UPDATE',
+  'shifa_app attachment.hidden_at UPDATE',
+  'shifa_app attachment.hidden_by_member_id UPDATE',
+  'shifa_app attachment.hidden_note UPDATE',
+  'shifa_app attachment.hidden_reason UPDATE',
+  'shifa_app attachment.paper_date UPDATE',
+  'shifa_app attachment.patient_id UPDATE',
+  'shifa_app attachment.type UPDATE',
+  'shifa_app attachment.updated_at UPDATE',
+  'shifa_app attachment.updated_by UPDATE',
+  'shifa_app attachment.version UPDATE',
+  'shifa_app attachment.visit_id UPDATE',
   // A-07-04: which version of a platform's clinical list is live, and its review
   'shifa_app clinical_list_change.action SELECT',
   'shifa_app clinical_list_change.list_key SELECT',

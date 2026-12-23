@@ -97,6 +97,9 @@ export const BILLING_ROWS: Matrix = {
   'GET /billing/sessions': rateManagers,
   'POST /billing/sessions/:id/remind': notFoundFor(rateManagers),
   'GET /billing/sessions/:id/z-report': notFoundFor(billingViewers),
+  // A-07-09: an expense's photo, for the same readers
+  'PUT /billing/movements/:id/photo': notFoundFor(billingViewers),
+  'POST /billing/movements/:id/photo/link': notFoundFor(billingViewers),
   // A-06-06: payments (billing.charge; then billing.cash.session and the own session in the
   // service) and receipts (billing.view). The samples name no invoice or receipt: 404.
   'POST /billing/payments/preview': notFoundFor(billingViewers),
@@ -248,6 +251,13 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'GET /billing/sessions/:id/z-report': () => ({
     url: `/billing/sessions/${randomUUID()}/z-report?width=80`,
+  }),
+  'PUT /billing/movements/:id/photo': () => ({
+    url: `/billing/movements/${randomUUID()}/photo`,
+    body: { fileId: randomUUID() },
+  }),
+  'POST /billing/movements/:id/photo/link': () => ({
+    url: `/billing/movements/${randomUUID()}/photo/link`,
   }),
   'POST /billing/payments/preview': () => ({
     body: {

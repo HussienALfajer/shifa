@@ -20,7 +20,8 @@ export type ChartPart =
   | 'timeline'
   | 'history'
   | 'history_revisions'
-  | 'problems';
+  | 'problems'
+  | 'attachments';
 
 const rolesOf = (who: ClinicalWho) => [...new Set(clinicRoles(who.principal))].sort();
 
@@ -69,20 +70,43 @@ export const mayConfirm = (who: ClinicalWho, chart: ClinicalChart): boolean =>
   who.principal.support === undefined &&
   who.permissions.holds(who.principal, 'clinical.notes.write');
 
-export function recordViewRow(
+export const recordViewRow = (
   who: ClinicalWho,
   chartId: string,
   part: ChartPart,
   requestId: string,
+): ReadAudit => readRow(who, chartId, requestId, 'clinical.chart_viewed', { part });
+
+/** The same for a gallery that shows the hidden files too. */
+export const recordHiddenRow = (who: ClinicalWho, chartId: string, requestId: string): ReadAudit =>
+  readRow(who, chartId, requestId, 'clinical.chart_viewed', {
+    part: 'attachments',
+    hidden: 'included',
+  });
+
+/** The row of one opening of an attachment's file (criterion 24). */
+export const fileOpenedRow = (
+  who: ClinicalWho,
+  chartId: string,
+  attachmentId: string,
+  requestId: string,
+): ReadAudit => readRow(who, chartId, requestId, 'clinical.attachment_opened', { attachmentId });
+
+function readRow(
+  who: ClinicalWho,
+  chartId: string,
+  requestId: string,
+  event: ReadAudit['event'],
+  what: Readonly<Record<string, string>>,
 ): ReadAudit {
   const grantId = who.principal.support?.grantId;
   const { branchId } = who.scope;
   return {
-    event: 'clinical.chart_viewed',
+    event,
     targetId: chartId,
     requestId,
     data: {
-      part,
+      ...what,
       roles: rolesOf(who),
       ...(branchId ? { branchId } : {}),
       ...(grantId === undefined ? {} : { grantId }),

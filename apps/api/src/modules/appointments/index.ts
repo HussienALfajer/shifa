@@ -2,6 +2,7 @@
 
 export {
   type AppointmentRow,
+  appointmentInRoom,
   appointmentsInRoom,
   cardsOf,
   findAppointment,

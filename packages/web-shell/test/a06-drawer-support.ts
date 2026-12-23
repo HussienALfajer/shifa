@@ -147,6 +147,7 @@ const move = (
   ...(amount === null ? {} : { amount: m(currency, amount) }),
   nonCash: false,
   ref: null,
+  photo: null,
   categoryId: null,
   note: null,
   byName: CASHIER,

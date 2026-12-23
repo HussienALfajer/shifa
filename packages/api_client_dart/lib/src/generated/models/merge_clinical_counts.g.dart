@@ -8,6 +8,7 @@ part of 'merge_clinical_counts.dart';
 
 MergeClinicalCounts _$MergeClinicalCountsFromJson(Map<String, dynamic> json) =>
     MergeClinicalCounts(
+      attachments: (json['attachments'] as num).toInt(),
       history: (json['history'] as num).toInt(),
       problems: (json['problems'] as num).toInt(),
       visits: (json['visits'] as num).toInt(),
@@ -16,6 +17,7 @@ MergeClinicalCounts _$MergeClinicalCountsFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$MergeClinicalCountsToJson(
   MergeClinicalCounts instance,
 ) => <String, dynamic>{
+  'attachments': instance.attachments,
   'history': instance.history,
   'problems': instance.problems,
   'visits': instance.visits,

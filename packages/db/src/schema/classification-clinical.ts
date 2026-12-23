@@ -37,6 +37,8 @@ export const CLINICAL_TABLES: TableClassification = {
   visit_condition: { kind: 'tenant', access: 'append-only' },
   visit_addendum: { kind: 'tenant', access: 'append-only' },
   visit_addendum_notice: { kind: 'tenant' },
+  // A-07-09: the chart's attachments: corrected and hidden in place, never deleted
+  attachment: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

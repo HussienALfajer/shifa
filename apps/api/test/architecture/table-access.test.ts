@@ -243,6 +243,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     chartProblem: 'the merge step of `chart_problem_patient_fk` moves them (A-07-04)',
     historyItem: 'the merge step of `history_item_patient_fk` moves and combines them (A-07-05)',
     uploadSession: 'the merge step of `upload_session_patient_fk` moves them (A-07-08)',
+    attachment: 'the merge step of `attachment_patient_fk` moves them (A-07-09)',
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
   },
   usage: {

@@ -158,7 +158,7 @@ describe('the cards (criteria 16, 48)', () => {
       lastVisits: [],
       vitalsTrend: [],
       reviewedHistory: null,
-      allowed: ['edit_history', 'mark_reviewed', 'resolve_problem'],
+      allowed: ['edit_history', 'mark_reviewed', 'resolve_problem', 'attach'],
     });
   });
 
@@ -197,7 +197,7 @@ describe('the cards (criteria 16, 48)', () => {
       fromFileNumber: null,
     });
     expect(body.reviewedHistory?.on).toBe(todayOf(w));
-    expect(body.allowed).toEqual(['edit_history', 'mark_reviewed']);
+    expect(body.allowed).toEqual(['edit_history', 'mark_reviewed', 'attach']);
     const rows = await clinicalAudit(w.clinic.clinicId, 'clinical.chart_viewed');
     expect(rows.at(-1)).toMatchObject({ actorId: assistant.userId, targetId: chart });
     expect(rows.at(-1)?.data).toMatchObject({ part: 'summary', roles: ['assistant'] });

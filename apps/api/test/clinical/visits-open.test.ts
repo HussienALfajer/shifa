@@ -221,6 +221,7 @@ describe('opening by request', () => {
         'delete_empty',
         'add_vitals',
         'book_follow_up',
+        'attach',
       ],
     });
     const second = visited(await openOf(w, other.cookie, body));

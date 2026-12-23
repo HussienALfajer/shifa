@@ -7,7 +7,9 @@ import 'package:json_annotation/json_annotation.dart';
 @JsonEnum()
 enum AccessReason {
   @JsonValue('clinical_toggle_off')
-  clinicalToggleOff('clinical_toggle_off');
+  clinicalToggleOff('clinical_toggle_off'),
+  @JsonValue('hide_window_passed')
+  hideWindowPassed('hide_window_passed');
 
   const AccessReason(this.json);
 

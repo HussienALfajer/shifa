@@ -288,6 +288,7 @@ export function mySession(extra: Partial<MySession> = {}): MySession {
     movements: [
       {
         id: ID(42),
+        photo: null,
         at: at('10:31'),
         kind: 'sale',
         currency: 'SYP',
@@ -299,6 +300,7 @@ export function mySession(extra: Partial<MySession> = {}): MySession {
       },
       {
         id: ID(43),
+        photo: null,
         at: at('09:12'),
         kind: 'sale',
         currency: 'SYP',

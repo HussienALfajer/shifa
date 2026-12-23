@@ -44,6 +44,11 @@ export const mayTakeVitals = (who: ClinicalWho, branchId: string): boolean =>
   who.principal.support === undefined &&
   who.permissions.holdsIn(who.principal, 'clinical.intake.write', branchId);
 
+/** Whether the member attaches files in `branchId` (never in a support session; A-07-09). */
+export const mayAttachIn = (who: ClinicalWho, branchId: string): boolean =>
+  who.principal.support === undefined &&
+  who.permissions.holdsIn(who.principal, 'clinical.attachments.upload', branchId);
+
 /** A visit the member may read, its chart and the member's own membership. */
 export interface ReadableVisit {
   row: VisitRow;
@@ -106,5 +111,9 @@ export function allowedOn(
   }
   if (draft && mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
   if (bookable(who, visit)) allowed.push('book_follow_up');
+  // On a signed visit too (criterion 25).
+  if (visit.chart.state === 'active' && mayAttachIn(who, visit.row.branchId)) {
+    allowed.push('attach');
+  }
   return allowed;
 }

@@ -83,7 +83,7 @@ export async function openVisit(
 /**
  * The visit of an appointment that is going into the room (or is there): opened now, or the one it
  * has. An unwritten draft follows an appointment that moved to another doctor, branch or type since,
- * with any vitals; one with a word, a diagnosis, a follow-up or a service its doctor added stays its author's.
+ * with any vitals and files; one with a word, a diagnosis, a follow-up or a service its doctor added stays its author's.
  */
 export async function openVisitForAppointment(
   tx: Tx,

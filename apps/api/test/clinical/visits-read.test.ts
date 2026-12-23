@@ -96,6 +96,7 @@ describe('reading a visit', () => {
         'delete_empty',
         'add_vitals',
         'book_follow_up',
+        'attach',
       ],
       supportSession: false,
     });
@@ -122,7 +123,7 @@ describe('reading a visit', () => {
     for (const m of [other, assistant]) {
       const body = visited(await visitByAppointment(w, m.cookie, visit.appointmentId));
       expect(body.id).toBe(visit.visitId);
-      expect(body.allowed).toEqual(['add_vitals']);
+      expect(body.allowed).toEqual(['add_vitals', 'attach']);
     }
   });
 

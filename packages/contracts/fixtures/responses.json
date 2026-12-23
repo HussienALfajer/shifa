@@ -42,7 +42,8 @@
             "ref": null,
             "categoryId": null,
             "note": null,
-            "byName": "سلمى"
+            "byName": "سلمى",
+            "photo": null
           },
           {
             "id": "0193a4c2-7d1e-7a00-8000-000000000505",
@@ -54,7 +55,8 @@
             "ref": null,
             "categoryId": "0193a4c2-7d1e-7a00-8000-000000000506",
             "note": null,
-            "byName": "سلمى"
+            "byName": "سلمى",
+            "photo": { "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d" }
           }
         ],
         "lastClose": {
@@ -3269,7 +3271,7 @@
         "fieldsFilled": [{ "key": "cf_1", "label": "طريقة الدفع" }],
         "doctorsJoined": [{ "name": "د. هالة" }],
         "familyPhone": "+963930012345",
-        "clinicalCounts": { "visits": 3, "problems": 1, "history": 2 },
+        "clinicalCounts": { "visits": 3, "problems": 1, "history": 2, "attachments": 4 },
         "expectedUpdatedAt": {
           "keep": "2026-11-27T10:05:00.000Z",
           "other": "2026-11-20T08:00:00.000Z"
@@ -5249,6 +5251,7 @@
             "state": "booked"
           }
         },
+        "attachments": [],
         "signed": null,
         "addenda": [],
         "alerts": [
@@ -5358,6 +5361,27 @@
         "services": [],
         "servicesVersion": "4f53cda18c2baa0c0354bb5f9a3ecbe5",
         "followUp": null,
+        "attachments": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000a1",
+            "type": "outside_report",
+            "paperDate": "2026-12-20",
+            "visitId": "01960000-0000-7000-8000-0000000000e1",
+            "fileName": null,
+            "mime": "application/pdf",
+            "size": 81920,
+            "pages": 3,
+            "width": null,
+            "height": null,
+            "uploadedBy": { "memberId": "01960000-0000-7000-8000-000000000d04", "name": "هبة" },
+            "uploadedAt": "2026-12-22T09:00:00.000Z",
+            "afterSigning": true,
+            "fromFileNumber": null,
+            "hidden": null,
+            "allowed": [],
+            "version": 1
+          }
+        ],
         "signed": { "at": "2026-12-22T07:30:00.000Z", "byName": "د. سامر" },
         "addenda": [
           {
@@ -5887,6 +5911,92 @@
       }
     },
     {
+      "name": "error file_not_found",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "file_not_found",
+          "message": "The file is not there to attach; send it again"
+        }
+      }
+    },
+    {
+      "name": "error not_expense",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_expense", "message": "Only an expense takes a photo" } }
+    },
+    {
+      "name": "error session_closed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "session_closed", "message": "The cash session is closed" } }
+    },
+    {
+      "name": "a link that opens a file",
+      "schema": "FileLink",
+      "body": { "url": "/files/content/synthetic-token", "expiresAt": "2026-12-23T07:05:00.000Z" }
+    },
+    {
+      "name": "an expense given its photo",
+      "schema": "SessionMovement",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000505",
+        "at": "2026-12-12T09:00:00.000Z",
+        "kind": "expense",
+        "currency": "SYP",
+        "amount": { "currency": "SYP", "minor": "-5000" },
+        "nonCash": false,
+        "ref": null,
+        "categoryId": "0193a4c2-7d1e-7a00-8000-000000000506",
+        "note": null,
+        "byName": "سلمى",
+        "photo": { "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d" }
+      }
+    },
+    {
+      "name": "what the attach form needs, for reception: today's visit by its id",
+      "schema": "AttachContext",
+      "body": {
+        "visits": [
+          { "id": "01960000-0000-7000-8000-0000000000e1", "startedAt": null, "doctorName": null }
+        ],
+        "todayCount": 2,
+        "dailyLimit": 50
+      }
+    },
+    {
+      "name": "an attachment just hidden, which its member takes back",
+      "schema": "AttachmentSummary",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000a3",
+        "type": "lab_result",
+        "paperDate": "2026-12-22",
+        "visitId": null,
+        "fileName": "ورقة.png",
+        "mime": "image/png",
+        "size": 20480,
+        "pages": null,
+        "width": 600,
+        "height": 800,
+        "uploadedBy": { "memberId": "01960000-0000-7000-8000-000000000d04", "name": "هبة" },
+        "uploadedAt": "2026-12-23T07:00:00.000Z",
+        "afterSigning": false,
+        "fromFileNumber": null,
+        "hidden": {
+          "reason": "other",
+          "note": "ملاحظة تجريبية",
+          "byName": "هبة",
+          "at": "2026-12-23T07:01:00.000Z"
+        },
+        "allowed": ["restore_attachment"],
+        "version": 2
+      }
+    },
+    {
+      "name": "a chart with no attachment shown, two hidden",
+      "schema": "AttachmentList",
+      "body": { "items": [], "hiddenCount": 2, "allowed": ["view_hidden"] }
+    },
+    {
       "name": "a chart's alerts: never recorded an allergy, an anticoagulant",
       "schema": "PatientAlerts",
       "body": {
@@ -6131,6 +6241,34 @@
               "diagnosisLabel": null,
               "diagnosisCount": 0,
               "fromFileNumber": null
+            },
+            "attachment": null
+          },
+          {
+            "kind": "attachment",
+            "at": "2026-11-19T07:06:00.000Z",
+            "visit": null,
+            "attachment": {
+              "id": "01960000-0000-7000-8000-0000000000a2",
+              "type": "film_photo",
+              "paperDate": "2026-11-18",
+              "visitId": null,
+              "fileName": "صورة.jpg",
+              "mime": "image/jpeg",
+              "size": 3145728,
+              "pages": null,
+              "width": 2400,
+              "height": 1800,
+              "uploadedBy": {
+                "memberId": "01960000-0000-7000-8000-000000000d02",
+                "name": "د. لينا"
+              },
+              "uploadedAt": "2026-11-19T07:06:00.000Z",
+              "afterSigning": false,
+              "fromFileNumber": 77,
+              "hidden": null,
+              "allowed": ["edit_attachment", "hide_attachment"],
+              "version": 2
             }
           }
         ],

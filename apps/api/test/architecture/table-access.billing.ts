@@ -23,6 +23,8 @@ export const BILLING_OWNED: readonly string[] = [
   'cashSession',
   'cashSessionCurrency',
   'cashMovement',
+  // A-07-09: the photo of an expense's paper
+  'cashMovementPhoto',
   // A-06-06: receipts, their lines, invoices, allocation, prints and yearly numbers
   'receipt',
   'receiptLine',

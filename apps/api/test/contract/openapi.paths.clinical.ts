@@ -1,6 +1,11 @@
 // The clinical paths of the production OpenAPI document (openapi.test.ts), kept apart for the
 // file-length limit. Sorted as in the document.
 export const CLINICAL_PATHS = [
+  '/clinical/attachments/{id}',
+  '/clinical/attachments/{id}/hide',
+  '/clinical/attachments/{id}/link',
+  '/clinical/attachments/{id}/restore',
+  '/clinical/attachments/{id}/thumbnail',
   '/clinical/diagnoses/search',
   '/clinical/diagnoses/start',
   '/clinical/history/{id}',
@@ -9,6 +14,8 @@ export const CLINICAL_PATHS = [
   '/clinical/history/{id}/revisions',
   '/clinical/lists/allergens',
   '/clinical/patients/{id}/alerts',
+  '/clinical/patients/{id}/attach-context',
+  '/clinical/patients/{id}/attachments',
   '/clinical/patients/{id}/history',
   '/clinical/patients/{id}/history/no-known-allergy',
   '/clinical/patients/{id}/history/reviewed',

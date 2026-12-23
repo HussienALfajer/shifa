@@ -41,9 +41,12 @@ export type LimitReached = z.infer<typeof LimitReached>;
 
 /**
  * Why a 403 `forbidden` refused, where a screen explains it (A-07-05): `clinical_toggle_off`, an
- * owner who has not switched clinical reading on for themselves (OD-106).
+ * owner who has not switched clinical reading on for themselves (OD-106). `hide_window_passed`: an
+ * attachment's uploader hides it within 24 hours; later a doctor of the patient does (A-07-09).
  */
-export const AccessReason = z.enum(['clinical_toggle_off']).meta({ id: 'AccessReason' });
+export const AccessReason = z
+  .enum(['clinical_toggle_off', 'hide_window_passed'])
+  .meta({ id: 'AccessReason' });
 export type AccessReason = z.infer<typeof AccessReason>;
 
 /** Which place of a branch save was archived (with 409 `place_archived`; A-02-06). */

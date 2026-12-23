@@ -6,6 +6,7 @@
 // * The note is saved section by section, each with its own version: a stale section answers 409
 //   `stale_visit` with what the server holds, the others are saved.
 import { z } from 'zod';
+import { AttachmentSummary } from './clinical-attachment-shapes.ts';
 import { Diagnosis } from './clinical-diagnosis-shapes.ts';
 import { AlertChip, VisitChartSummary } from './clinical-history-shapes.ts';
 import {
@@ -68,6 +69,8 @@ export const Visit = z
     servicesVersion: z.string(),
     /** Null until one is booked from the visit (A-07-06). */
     followUp: VisitFollowUp.nullable(),
+    /** Not hidden, newest first (A-07-09). */
+    attachments: z.array(AttachmentSummary),
     /** Null while a draft (A-07-07). */
     signed: VisitSigned.nullable(),
     /** Oldest first; only on a signed visit (A-07-07). */

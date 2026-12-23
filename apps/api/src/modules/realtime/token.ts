@@ -1,7 +1,7 @@
 // The staff connection token (slice A-05-05; screen contract row "Staff token"): an HS256 JWT for
 // Centrifugo, 5 minutes, `sub` the member, `channels` the session's current branch's queue channel
-// and those of the open visits the member may read (A-07-02; server-side subscription: a client
-// cannot ask for another channel). Ids and times only.
+// and those of the open visits and charts the member may read (A-07-02, A-07-09; server-side
+// subscription: a client cannot ask for another channel). Ids and times only.
 // `exp` is set by the real clock (Centrifugo checks it by its own), not the injected one.
 import { createHmac } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -19,7 +19,11 @@ import { FLAGS, type FlagClient, REALTIME_STAFF_FLAG } from '../flags/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
 import { queueChannel, visitChannel } from './signal.ts';
-import { VISIT_CHANNELS_PORT, type VisitChannelsPort } from './visit-channels-port.ts';
+import {
+  type OpenRecords,
+  VISIT_CHANNELS_PORT,
+  type VisitChannelsPort,
+} from './visit-channels-port.ts';
 
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
@@ -39,11 +43,11 @@ export class RealtimeTokenService {
     @Inject(VISIT_CHANNELS_PORT) private readonly visits: VisitChannelsPort,
   ) {}
 
-  /** `visitIds`: the open visits of the asking screens (A-07-02). */
+  /** `open`: the open visits and charts of the asking screens (A-07-02, A-07-09). */
   async issue(
     scope: RequestScope,
     principal: Principal,
-    visitIds: readonly string[] = [],
+    open: OpenRecords = { visitIds: [], chartIds: [] },
   ): Promise<RealtimeToken> {
     if (!this.config) throw new ApiError(503, 'realtime_unavailable');
     const branchId = scope.branchId;
@@ -55,7 +59,7 @@ export class RealtimeTokenService {
     if (!(await this.flags.getBooleanValue(REALTIME_STAFF_FLAG, true, scope))) {
       throw new ApiError(503, 'realtime_unavailable');
     }
-    const { member, visits } = await this.tenants.run(scope, async (tx) => {
+    const { member, records } = await this.tenants.run(scope, async (tx) => {
       const [held] = await tx
         .select({ id: branch.id })
         .from(branch)
@@ -63,12 +67,12 @@ export class RealtimeTokenService {
       if (!held) throw new NotFoundException();
       return {
         member: await memberOfUser(tx, scope.userId),
-        visits: await this.visits.readable(tx, scope, principal, visitIds),
+        records: await this.visits.readable(tx, scope, principal, open),
       };
     });
     const channels = [
       queueChannel(scope.tenantId, branchId),
-      ...visits.map((id) => visitChannel(scope.tenantId, id)),
+      ...records.map((id) => visitChannel(scope.tenantId, id)),
     ];
     const iat = Math.floor(Date.now() / 1000);
     const exp = iat + REALTIME_RULES.tokenSeconds;

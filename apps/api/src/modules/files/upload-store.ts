@@ -3,7 +3,7 @@
 import { FILE_RULES, type UploadedFile } from '@shifa/contracts';
 import { storedFile, type Tx, tenantStorage, uploadSession } from '@shifa/db';
 import type { FileRef, TenantBucket, WrappedKey } from '@shifa/storage';
-import { and, asc, eq, exists, gt, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 
 export type UploadRow = typeof uploadSession.$inferSelect;
 export type FileRow = typeof storedFile.$inferSelect;
@@ -179,6 +179,14 @@ export async function insertFile(tx: Tx, row: typeof storedFile.$inferInsert): P
 export async function findFile(tx: Tx, id: string): Promise<FileRow | null> {
   const [row] = await tx.select().from(storedFile).where(eq(storedFile.id, id));
   return row ?? null;
+}
+
+export async function findFiles(tx: Tx, ids: readonly string[]): Promise<FileRow[]> {
+  if (ids.length === 0) return [];
+  return tx
+    .select()
+    .from(storedFile)
+    .where(inArray(storedFile.id, [...ids]));
 }
 
 /** Removes a file nothing uses: false when something does (or it is gone). */

@@ -102,15 +102,15 @@ describe('sending', () => {
 describe('taking', () => {
   it('once, by its sender, for its purpose and chart; then nothing removes it', async () => {
     const { fileId } = await committed(app, doctor.cookie, photo);
-    const asExpense = inClinic((tx) =>
+    const asExpense = await inClinic((tx) =>
       files().take(tx, scopeOf(doctor.userId), fileId, { purpose: 'expense_photo' }),
     );
-    await expect(asExpense).rejects.toThrow('Not Found');
-    await expect(take(w.desk.userId, fileId)).rejects.toThrow('Not Found');
+    expect(asExpense).toBeNull();
+    expect(await take(w.desk.userId, fileId)).toBeNull();
     const otherChart = await chartId(w.world, w.clinic);
-    await expect(take(doctor.userId, fileId, otherChart)).rejects.toThrow('Not Found');
+    expect(await take(doctor.userId, fileId, otherChart)).toBeNull();
     expect(await take(doctor.userId, fileId)).toMatchObject({ fileId });
-    await expect(take(doctor.userId, fileId)).rejects.toThrow('Not Found');
+    expect(await take(doctor.userId, fileId)).toBeNull();
     expect((await cancelOf(app, doctor.cookie, fileId)).statusCode).toBe(204);
     await lapse(fileId);
     await started(app, doctor.cookie, photo);
@@ -124,7 +124,8 @@ describe('taking', () => {
 
   it('its name opens for the module that uses it', async () => {
     const { fileId } = await committed(app, accountant.cookie, expense);
-    expect(await inClinic((tx) => files().nameOf(tx, fileId))).toBe('إيصال.png');
+    const named = await inClinic((tx) => files().named(tx, [fileId]));
+    expect(named.get(fileId)).toMatchObject({ fileId, fileName: 'إيصال.png' });
   });
 });
 

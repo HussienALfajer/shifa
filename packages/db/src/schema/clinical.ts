@@ -49,6 +49,7 @@ export const CLINICAL_COMMAND_KINDS = [
   'service_add',
   'phrase_used',
   'addendum_add',
+  'attachment_add',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 

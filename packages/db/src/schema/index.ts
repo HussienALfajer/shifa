@@ -43,6 +43,7 @@ export {
   invoiceCounter,
   invoiceLine,
 } from './billing-invoices.ts';
+export { cashMovementPhoto } from './billing-photos.ts';
 export { installment, installmentPlan } from './billing-plans.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
@@ -84,6 +85,13 @@ export {
   visitSection,
   visitSectionRevision,
 } from './clinical.ts';
+export {
+  ATTACHMENT_TYPES,
+  type AttachmentTypeName,
+  attachment,
+  HIDE_REASONS,
+  type HideReasonName,
+} from './clinical-attachments.ts';
 export {
   type CertaintyName,
   chartProblem,

@@ -11,6 +11,8 @@ import { BillingController } from './billing.controller.ts';
 import { BillingCommissionController } from './commission.controller.ts';
 import { BillingCommissionService } from './commission.service.ts';
 import { BillingContextService } from './context.service.ts';
+import { BillingExpensePhotoController } from './expense-photo.controller.ts';
+import { BillingExpensePhotoService } from './expense-photo.service.ts';
 import { BillingInvoiceActionsService } from './invoice-actions.service.ts';
 import { BillingInvoicesController } from './invoices.controller.ts';
 import { BillingInvoicesService } from './invoices.service.ts';
@@ -46,6 +48,7 @@ export class BillingModule {
         BillingServicesController,
         BillingInvoicesController,
         BillingSessionsController,
+        BillingExpensePhotoController,
         BillingPaymentsController,
         BillingRefundsController,
         BillingPlansController,
@@ -56,6 +59,7 @@ export class BillingModule {
         BillingSessionsService,
         BillingSessionCloseService,
         BillingSessionDayService,
+        BillingExpensePhotoService,
         BillingInvoicesService,
         BillingInvoiceActionsService,
         BillingPaymentsService,

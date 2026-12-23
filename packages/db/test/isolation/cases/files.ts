@@ -8,7 +8,7 @@ import { defineIsolationCase } from '../define.ts';
 import { chartId, prepareCharts } from './patients.ts';
 
 const ACTOR = fixtureId('isolation uploader');
-const FILE = fixtureId('isolation file');
+export const FILE = fixtureId('isolation file');
 const AT = new Date('2026-12-23T08:00:00Z');
 const EXPIRES = new Date('2026-12-24T08:00:00Z');
 const row = (tenantId: string) => ({
@@ -21,6 +21,15 @@ const row = (tenantId: string) => ({
   keyId: 'k1',
   wrappedKey: Buffer.alloc(60, 9),
   createdAt: AT,
+});
+
+/** The stored file, for the cases of what uses one (A-07-09). */
+export const fileRow = (tenantId: string) => ({
+  ...row(tenantId),
+  purpose: 'attachment' as const,
+  mime: 'application/pdf' as const,
+  pages: 2,
+  thumbnail: false,
 });
 
 export const tenantStorageCase = defineIsolationCase({
@@ -75,13 +84,7 @@ export const storedFileCase = defineIsolationCase({
   table: 'stored_file',
   updatable: { column: 'claimed_at', value: '2026-12-23T08:00:00Z' },
   seed: async (tx, tenantId) => {
-    await tx.insert(storedFile).values({
-      ...row(tenantId),
-      purpose: 'attachment',
-      mime: 'application/pdf',
-      pages: 2,
-      thumbnail: false,
-    });
+    await tx.insert(storedFile).values(fileRow(tenantId));
   },
   paths: {
     'a file by id': (tx) => tx.select().from(storedFile).where(eq(storedFile.id, FILE)),

@@ -26,6 +26,7 @@ import { ClinicalHashKey } from '../identity/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { appointmentBranch, memberOfUser } from '../scheduling/index.ts';
 import { findAddendum, insertAddendum, unsignedSignal } from './addenda-store.ts';
+import { AttachmentViews } from './attachment-views.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { addProblems, extract, servicesVersion } from './signing-store.ts';
@@ -65,6 +66,7 @@ export class SigningService {
     @Inject(CLOCK) readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DIAGNOSIS_LISTS) readonly lists: DiagnosisLists,
+    @Inject(AttachmentViews) readonly attachments: AttachmentViews,
   ) {}
 
   sign(

@@ -364,7 +364,13 @@ enum ErrorCode {
   @JsonValue('attachments_daily_limit')
   attachmentsDailyLimit('attachments_daily_limit'),
   @JsonValue('upload_rate_limited')
-  uploadRateLimited('upload_rate_limited');
+  uploadRateLimited('upload_rate_limited'),
+  @JsonValue('file_not_found')
+  fileNotFound('file_not_found'),
+  @JsonValue('not_expense')
+  notExpense('not_expense'),
+  @JsonValue('session_closed')
+  sessionClosed('session_closed');
 
   const ErrorCode(this.json);
 

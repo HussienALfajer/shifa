@@ -95,8 +95,9 @@ export class BillingSessionsController {
     @Body() body: RequestBody<typeof billingSessionExpense>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<SessionExpenseResult> {
-    return this.sessions.expense(this.#who(scope, principal), params.id, body);
+    return this.sessions.expense(this.#who(scope, principal), params.id, body, request.requestId);
   }
 
   @RequirePermission('billing.cash.session')

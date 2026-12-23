@@ -95,6 +95,9 @@ export const Session = z
   .meta({ id: 'Session' });
 export type Session = z.infer<typeof Session>;
 
+/** The photo of an expense's paper (A-07-09); its own route makes the link that opens it. */
+export const MovementPhoto = z.object({ fileId: z.uuid() }).meta({ id: 'MovementPhoto' });
+
 /** A movement of the session, oldest first. `amount` is absent on `sale` and `refund` before the count for the own cashier (OD-197). */
 export const SessionMovement = z
   .object({
@@ -112,6 +115,8 @@ export const SessionMovement = z
     categoryId: z.uuid().nullable(),
     note: z.string().nullable(),
     byName: z.string().nullable(),
+    /** An expense's, or null: none yet, or another movement. */
+    photo: MovementPhoto.nullable(),
   })
   .meta({ id: 'SessionMovement' });
 export type SessionMovement = z.infer<typeof SessionMovement>;

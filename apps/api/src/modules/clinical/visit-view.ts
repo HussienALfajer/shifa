@@ -13,6 +13,8 @@ import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { addendaOf } from './addenda-store.ts';
 import { headOf } from './age.ts';
 import { alertsOf, fileOf } from './alerts.ts';
+import type { AttachmentViews } from './attachment-views.ts';
+import { chartAttachments } from './attachments-store.ts';
 import { copiedMarks, hasCopyable, previousSigned } from './copied-sections.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
@@ -48,7 +50,11 @@ export async function visitView(
   tx: Tx,
   who: ClinicalWho,
   visit: ReadableVisit,
-  { clock, lists }: { clock: Clock; lists: DiagnosisLists },
+  {
+    clock,
+    lists,
+    attachments: views,
+  }: { clock: Clock; lists: DiagnosisLists; attachments: AttachmentViews },
 ): Promise<Visit> {
   const { row, chart } = visit;
   const sections = await sectionsOf(tx, row.id);
@@ -75,6 +81,8 @@ export async function visitView(
   const services = await servicesOf(tx, who, row);
   const followUp = await followUpOf(tx, row, branch.timeZone);
   const addenda = row.state === 'signed' ? await addendaOf(tx, row.id) : [];
+  const attached = await chartAttachments(tx, chart.id, { visitId: row.id });
+  const attachments = await views.of(tx, who, chart, attached);
   const signer = await namesByUser(tx, [row.signedBy]);
   // Nothing written or recorded yet (gap 14). Reception's own lines on an appointment's invoice are
   // not the visit's; without an appointment the invoice is the visit's own (`visitsWithServices`).
@@ -82,6 +90,7 @@ export async function visitView(
     isUnwritten(sections) &&
     vitals.length === 0 &&
     diagnoses.length === 0 &&
+    attachments.length === 0 &&
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
     followUp === null;
   return {
@@ -112,6 +121,7 @@ export async function visitView(
     services,
     servicesVersion: servicesVersion(services),
     followUp,
+    attachments,
     signed: row.signedAt && {
       at: row.signedAt.toISOString(),
       byName: signer.get(row.signedBy ?? '') ?? doctor.name,

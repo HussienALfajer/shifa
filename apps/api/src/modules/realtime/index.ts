@@ -6,6 +6,7 @@ export { RealtimeModule, type RealtimeOptions } from './realtime.module.ts';
 export { type RelayOptions, RelayService, type RelayStats } from './relay.service.ts';
 export { ScreenChannels } from './screen-channels.ts';
 export {
+  attachmentSignal,
   queueChannel,
   screenChannel,
   screenSignal,
@@ -13,4 +14,8 @@ export {
   visitChannel,
   visitSignal,
 } from './signal.ts';
-export { VISIT_CHANNELS_PORT, type VisitChannelsPort } from './visit-channels-port.ts';
+export {
+  type OpenRecords,
+  VISIT_CHANNELS_PORT,
+  type VisitChannelsPort,
+} from './visit-channels-port.ts';

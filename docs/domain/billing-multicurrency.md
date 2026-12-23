@@ -55,7 +55,7 @@ Related: [scheduling and queue](scheduling-queue.md) · [platform](platform-and-
 - BIL-25 Cash movements are typed: sale, refund, expense, deposit to safe and float adjustment. Each is recorded per currency.
 - BIL-26 The close is blind: the cashier counts before seeing the expected amount. A difference above the clinic threshold needs manager approval. Differences are never netted across currencies.
 - BIL-27 The Z-report prints the daily close per currency.
-- BIL-28 Simple expenses are paid out of a cash session, with a category and an optional attachment (the attachment waits for file storage: OD-196).
+- BIL-28 Simple expenses are paid out of a cash session, with a category and an optional attachment (OD-196; built in A-07-09).
 - BIL-29 When the drawer may not have enough of a currency to give change, a warning appears, based on the live expected balance.
 
 ## 6. Receipts printing

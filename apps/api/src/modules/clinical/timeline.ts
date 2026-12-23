@@ -35,7 +35,7 @@ export async function readableBranches(
   return rows.map((r) => r.branchId).filter((branchId) => mayRead(who, branchId));
 }
 
-/** Where a page starts: just after this visit, newest first. */
+/** Where a page starts: just after this visit or attachment, newest first. */
 export interface Cursor {
   readonly at: Date;
   readonly id: string;
@@ -45,8 +45,20 @@ export function cursorOf(before: string): Cursor {
   const [at = '', id = ''] = before.split('_');
   return { at: new Date(at), id };
 }
-export const cursorAt = (row: Pick<VisitRow, 'createdAt' | 'id'>): string =>
-  `${row.createdAt.toISOString()}_${row.id}`;
+export const cursorAt = ({ at, id }: Cursor): string => `${at.toISOString()}_${id}`;
+
+/** One page of several lists, each newest first and one longer than a page: `limit` in one order. */
+export function newestOf<T extends Cursor>(
+  lists: readonly (readonly T[])[],
+  limit: number,
+): { page: T[]; next: string | null } {
+  const all = lists
+    .flat()
+    .sort((a, b) => b.at.getTime() - a.at.getTime() || (a.id < b.id ? 1 : -1));
+  const page = all.slice(0, limit);
+  const last = page.at(-1);
+  return { page, next: all.length > limit && last ? cursorAt(last) : null };
+}
 
 export interface VisitFilter {
   readonly doctorId?: string | undefined;

@@ -11,6 +11,8 @@ export const BILLING_PATHS = [
   '/billing/invoices/{id}/plan',
   '/billing/invoices/{id}/print',
   '/billing/invoices/{id}/void',
+  '/billing/movements/{id}/photo',
+  '/billing/movements/{id}/photo/link',
   '/billing/patients/{patientId}/balance',
   '/billing/patients/{patientId}/movements',
   '/billing/payments',

@@ -8,6 +8,9 @@ part of 'timeline_item.dart';
 
 TimelineItem _$TimelineItemFromJson(Map<String, dynamic> json) => TimelineItem(
   at: DateTime.parse(json['at'] as String),
+  attachment: json['attachment'] == null
+      ? null
+      : AttachmentSummary.fromJson(json['attachment'] as Map<String, dynamic>),
   kind: $enumDecode(_$TimelineItemKindEnumMap, json['kind']),
   visit: json['visit'] == null
       ? null
@@ -17,6 +20,7 @@ TimelineItem _$TimelineItemFromJson(Map<String, dynamic> json) => TimelineItem(
 Map<String, dynamic> _$TimelineItemToJson(TimelineItem instance) =>
     <String, dynamic>{
       'at': instance.at.toIso8601String(),
+      'attachment': instance.attachment,
       'kind': instance.kind,
       'visit': instance.visit,
     };
