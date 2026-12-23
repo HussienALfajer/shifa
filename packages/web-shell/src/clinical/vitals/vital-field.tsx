@@ -4,7 +4,17 @@
 import { VITAL_RULES, type Vital } from '@shifa/clinical-templates/vitals';
 import { Badge, Button, DecimalField, Sparkline } from '@shifa/ui';
 import { type ClinicalText, useClinicalText } from '../text.ts';
-import { offOf, pastLimit, plain, type Range, slipOf, UNIT, VITAL_WORD, valueOf } from './model.ts';
+import {
+  offOf,
+  pastLimit,
+  plain,
+  type Range,
+  slipOf,
+  UNIT,
+  VITAL_WORD,
+  type VitalsSet,
+  valueOf,
+} from './model.ts';
 
 /** Why the text is refused, once more typing cannot mend it; the field says the rest itself. */
 export function limitError(text: ClinicalText, vital: Vital, typed: string): string | undefined {
@@ -25,6 +35,22 @@ export function OffBadge({ off, children }: { off: 'high' | 'low'; children: str
       <span aria-hidden="true">{off === 'high' ? ' ↑' : ' ↓'}</span>
     </Badge>
   );
+}
+
+/** What of a set is out of its range, in words: «الحرارة مرتفع ↑». */
+export function OffMarks({ marks }: { marks: VitalsSet['marks'] }) {
+  const text = useClinicalText();
+  return (Object.keys(marks) as (keyof typeof marks)[]).map((vital) => {
+    const mark = marks[vital];
+    if (mark !== 'high' && mark !== 'low') return null;
+    return (
+      <OffBadge key={vital} off={mark}>
+        {`${text(vital === 'bmi' ? 'vitalBmi' : VITAL_WORD[vital])} ${text(
+          mark === 'high' ? 'vitalHigh' : 'vitalLow',
+        )}`}
+      </OffBadge>
+    );
+  });
 }
 
 /** «مرتفع ↑ · المجال 60–100»; nothing for a value inside its range or without one. */

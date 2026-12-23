@@ -13,7 +13,7 @@ import { BOOKED, chartRow, patientCard } from './a04-views.ts';
 import { click, flush } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
-const CHART = `/patients/${ID(43)}`;
+const CHART = `/patients/${ID(43)}?tab=appointments`;
 const CARD = `/api/patients/${ID(43)}/appointments`;
 
 afterEach(closePage);

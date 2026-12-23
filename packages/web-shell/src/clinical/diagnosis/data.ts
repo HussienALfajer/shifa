@@ -105,9 +105,14 @@ export interface ListSearch {
 
 /**
  * The list's search as one types: the last text typed is the only one answered. `onHidden`: the
- * platform hid the list meanwhile, so nothing more is searched.
+ * platform hid the list meanwhile, so nothing more is searched. `visitId`: the visit being written,
+ * null on a chart's history.
  */
-export function useListSearch(visitId: string, live: boolean, onHidden: () => void): ListSearch {
+export function useListSearch(
+  visitId: string | null,
+  live: boolean,
+  onHidden: () => void,
+): ListSearch {
   const { shell } = useShell();
   const [state, setState] = useState<Omit<ListSearch, 'type'>>({
     query: '',
@@ -134,7 +139,11 @@ export function useListSearch(visitId: string, live: boolean, onHidden: () => vo
     timer.current = setTimeout(() => {
       void clinicalResult(() =>
         shell.api.POST('/clinical/diagnoses/search', {
-          body: { query: words, limit: DIAGNOSIS_RULES.resultsMax, visitId },
+          body: {
+            query: words,
+            limit: DIAGNOSIS_RULES.resultsMax,
+            ...(visitId === null ? {} : { visitId }),
+          },
         }),
       ).then((result) => {
         if (turn.current !== mine) return;

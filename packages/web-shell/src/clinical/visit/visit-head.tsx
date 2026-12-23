@@ -1,10 +1,11 @@
 // The top of the visit (slice A-07-11; `A07Visit`): whose it is, what must be seen first (the alert
 // chips), and whether what was typed is saved. The save state is told aloud only when something is
 // wrong: «يُحفظ…» and «محفوظ» follow every pause in typing.
-import { AlertChipList, cn, Icon, type IconName, RecordHeader } from '@shifa/ui';
+import { cn, Icon, type IconName, RecordHeader } from '@shifa/ui';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
-import { fullDate, wallClock } from '../../appointments/time.ts';
+import { wallClock } from '../../appointments/time.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { AlertChips } from '../alerts.tsx';
 import type { Visit } from '../data.ts';
 import { ageOfHead, dateOn, momentOn, useClinicalText } from '../text.ts';
 import type { SaveState } from './note-saver.ts';
@@ -157,27 +158,7 @@ function useMark(visit: Visit, state: SaveState, writing: boolean, online: boole
 
 /** The chips of what must be seen first, also in the quick review. */
 export function VisitAlerts({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  return (
-    <AlertChipList
-      aria-label={text('alerts')}
-      alerts={visit.alerts.map((a) => ({
-        id: `${a.kind}:${a.historyItemId ?? ''}`,
-        kind: a.kind,
-        severity: a.severity,
-        source: a.source ?? 'clinic',
-        ...(a.label === null ? {} : { label: a.label }),
-        ...(a.detail === null
-          ? {}
-          : {
-              detail:
-                a.kind === 'pregnancy'
-                  ? text('expectedDate', { date: fullDate(a.detail) })
-                  : a.detail,
-            }),
-      }))}
-    />
-  );
+  return <AlertChips alerts={visit.alerts} />;
 }
 
 export function AlertsAndSave({
