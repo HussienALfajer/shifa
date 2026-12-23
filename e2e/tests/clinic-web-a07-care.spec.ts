@@ -81,7 +81,7 @@ test.beforeAll(async ({ browser }) => {
   await enrol(owner);
   // OD-180 (A-05-13): the owner's reception writes come from a registered device.
   await registerDevice(owner, 'مكتب المالك');
-  world = await seedA05World(owner, (member) => activate(doctor, member), 2026_12_24);
+  world = await seedA05World(owner, (member) => activate(doctor, member), 2026_12_27);
   await activate(assistant, await addMember(owner, 'assistant', world.branchId));
   await expectCall(owner, 201, 'POST', '/billing/rates', {
     currency: 'SYP',
