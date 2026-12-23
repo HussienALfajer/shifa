@@ -51,6 +51,7 @@ async function activate(page: Page, member: A04Member) {
 
 async function lookAtAll(page: Page, name: string) {
   for (const [size, width, height] of [
+    ['laptop', 1024, 768],
     ['phone', 390, 844],
     ['tablet', 768, 1024],
     ['desktop', 1280, 900],

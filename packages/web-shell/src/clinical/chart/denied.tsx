@@ -6,25 +6,36 @@ import { Link } from '@tanstack/react-router';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
+import type { ClosedWhy } from './data.ts';
 import { AttachButton, useCanAttach } from './files-slots.tsx';
 
 export function RecordClosed({
   title,
-  ownerOff,
+  why,
   patientId,
   name,
 }: {
   /** The tab's name, which its card carries for screen readers. */
   title: string;
-  ownerOff: boolean;
+  why: ClosedWhy;
   patientId: string;
   name: string;
 }) {
   const text = useClinicalText();
   const attaches = useCanAttach();
-  if (ownerOff)
+  if (why === 'notYours')
     return (
-      <Panel title={title} data-testid="record-denied">
+      <Panel title={title} titleHidden data-testid="record-denied">
+        <EmptyState
+          icon="eye-slash"
+          title={text('chartNotYoursTitle')}
+          description={text('chartNotYoursText')}
+        />
+      </Panel>
+    );
+  if (why === 'ownerOff')
+    return (
+      <Panel title={title} titleHidden data-testid="record-denied">
         <EmptyState
           icon="eye-slash"
           title={text('chartOwnerOffTitle')}
@@ -39,7 +50,7 @@ export function RecordClosed({
       </Panel>
     );
   return (
-    <Panel title={title} data-testid="record-denied">
+    <Panel title={title} titleHidden data-testid="record-denied">
       <EmptyState
         icon="eye-slash"
         title={text('chartDeniedTitle')}

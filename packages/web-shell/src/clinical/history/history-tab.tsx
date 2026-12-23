@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Callout,
+  Card,
   EmptyState,
   SkeletonGroup,
   SkeletonText,
@@ -23,10 +24,8 @@ import { ItemRow } from './item-row.tsx';
 import { CARDS, type HistoryCard, type HistoryItem } from './model.ts';
 import { type HistoryWrites, useHistoryWrites } from './use-history-writes.ts';
 
-/** What a chip led to: an item, or the allergies when none was ever recorded. */
-export interface HistoryTarget {
-  itemId: string | null;
-}
+/** What a chip or a card of the record led to: an item, or a whole card. */
+export type HistoryTarget = { itemId: string } | { card: HistoryCard['id'] };
 
 type Open =
   | { kind: 'edit'; card: HistoryCard; itemId: string | null }
@@ -44,11 +43,13 @@ function ReviewLine({
   const text = useClinicalText();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const { reviewed } = history;
   const review = async () => {
     setBusy(true);
     const result = await writes.reviewed();
     setBusy(false);
+    setDone(result.kind === 'ok');
     toast.show(
       result.kind === 'ok'
         ? { type: 'success', title: text('historyReviewedToast') }
@@ -64,7 +65,8 @@ function ReviewLine({
             ? text('historyReviewedOn', { date: fullDate(reviewed.on) })
             : text('historyReviewedBy', { name: reviewed.byName, date: fullDate(reviewed.on) })}
       </span>
-      {history.allowed.includes('mark_reviewed') && (
+      {done && <Badge tone="success">{text('historyReviewDone')}</Badge>}
+      {!done && history.allowed.includes('mark_reviewed') && (
         <Button
           variant="secondary"
           size="sm"
@@ -82,11 +84,14 @@ function ReviewLine({
 
 function NoKnownAllergy({
   history,
+  none,
   edits,
   online,
   writes,
 }: {
   history: PatientHistory;
+  /** What to say while the statement is not made. */
+  none: 'historyAllergyNone' | 'historyAllergyNoneNow';
   edits: boolean;
   online: boolean;
   writes: HistoryWrites;
@@ -126,7 +131,7 @@ function NoKnownAllergy({
   };
   return (
     <div className="flex flex-col items-start gap-3">
-      <Nothing>{text('historyAllergyNone')}</Nothing>
+      <Nothing>{text(none)}</Nothing>
       <Button
         variant="secondary"
         size="sm"
@@ -163,14 +168,15 @@ export function HistoryTab({
     tenantId,
     patientId,
     onChanged: changed,
-    reread: () => void read.refetch(),
+    reread: () => read.refetch(),
   });
   const markedItem = useRef<HTMLLIElement>(null);
-  const allergies = useRef<HTMLDivElement>(null);
+  const markedCard = useRef<HTMLDivElement>(null);
+  const markedId = target !== null && 'itemId' in target ? target.itemId : null;
   const ready = history !== undefined;
   useEffect(() => {
     if (!ready || target === null) return;
-    const place = target.itemId === null ? allergies.current : markedItem.current;
+    const place = 'card' in target ? markedCard.current : markedItem.current;
     place?.scrollIntoView({ block: 'center' });
     place?.focus({ preventScroll: true });
   }, [ready, target]);
@@ -179,14 +185,18 @@ export function HistoryTab({
     return (
       <SkeletonGroup label={text('historyLoading')}>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <SkeletonText lines={5} />
-          <SkeletonText lines={5} />
+          <Card className="p-(--shifa-card-padding)">
+            <SkeletonText lines={4} />
+          </Card>
+          <Card className="p-(--shifa-card-padding)">
+            <SkeletonText lines={4} />
+          </Card>
         </div>
       </SkeletonGroup>
     );
   if (history === undefined)
     return (
-      <Panel title={text('chartTabHistory')} data-testid="record-failed">
+      <Panel title={text('chartTabHistory')} titleHidden data-testid="record-failed">
         <EmptyState
           icon="warning"
           title={text('historyLoadFailedTitle')}
@@ -238,13 +248,36 @@ export function HistoryTab({
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {cards.map((card) => {
           const items = history.items.filter((i) => card.types.some((t) => t === i.type));
-          const active = items.some((i) => i.ended === null);
+          const active = items.filter((i) => i.ended === null);
+          const ended = items.filter((i) => i.ended !== null);
           const isAllergy = card.id === 'allergy';
+          const marked = target !== null && 'card' in target && target.card === card.id;
+          const rows = (shown: readonly HistoryItem[]) => (
+            <ul className="m-0 flex list-none flex-col p-0">
+              {shown.map((item) => (
+                <ItemRow
+                  key={item.id}
+                  tenantId={tenantId}
+                  patientId={patientId}
+                  item={item}
+                  online={online}
+                  writes={writes}
+                  marked={markedId === item.id ? markedItem : null}
+                  onEdit={() => {
+                    setOpen({ kind: 'edit', card, itemId: item.id });
+                  }}
+                  onEnd={() => {
+                    setOpen({ kind: 'end', itemId: item.id });
+                  }}
+                />
+              ))}
+            </ul>
+          );
           return (
             <div
               key={card.id}
-              {...(isAllergy ? { ref: allergies, tabIndex: -1 } : {})}
-              className="min-w-0 rounded-card outline-none"
+              {...(marked ? { ref: markedCard, tabIndex: -1 } : {})}
+              className="min-w-0 rounded-surface outline-none"
             >
               <Panel
                 data-testid={`history-${card.id}`}
@@ -267,30 +300,28 @@ export function HistoryTab({
                   )
                 }
               >
-                {isAllergy && !active && (
-                  <NoKnownAllergy history={history} edits={edits} online={online} writes={writes} />
+                {isAllergy && active.length === 0 && (
+                  <NoKnownAllergy
+                    history={history}
+                    // Asked once, and what was said ended: not «لم يُسأل بعد».
+                    none={ended.length > 0 ? 'historyAllergyNoneNow' : 'historyAllergyNone'}
+                    edits={edits}
+                    online={online}
+                    writes={writes}
+                  />
                 )}
-                {!isAllergy && items.length === 0 && <Nothing>{text(card.none)}</Nothing>}
-                {items.length > 0 && (
-                  <ul className="m-0 flex list-none flex-col p-0">
-                    {items.map((item) => (
-                      <ItemRow
-                        key={item.id}
-                        tenantId={tenantId}
-                        patientId={patientId}
-                        item={item}
-                        online={online}
-                        writes={writes}
-                        marked={target?.itemId === item.id ? markedItem : null}
-                        onEdit={() => {
-                          setOpen({ kind: 'edit', card, itemId: item.id });
-                        }}
-                        onEnd={() => {
-                          setOpen({ kind: 'end', itemId: item.id });
-                        }}
-                      />
-                    ))}
-                  </ul>
+                {!isAllergy && active.length === 0 && (
+                  <Nothing>{text(ended.length > 0 ? 'historyNoneNow' : card.none)}</Nothing>
+                )}
+                {active.length > 0 && rows(active)}
+                {/* Apart from what stands: a medicine stopped is not one the patient takes. */}
+                {ended.length > 0 && (
+                  <div className="flex flex-col gap-1 border-t border-border-default pt-3">
+                    <h3 className="m-0 text-caption leading-heading font-semibold text-text-muted">
+                      {text('historyEndedItems')}
+                    </h3>
+                    {rows(ended)}
+                  </div>
                 )}
               </Panel>
             </div>

@@ -14,7 +14,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/team/` — `/team`, owner only (A-01-08): page, one add/edit drawer (asks before closing an unsent link), account actions; reads in `data.ts`; tests: `test/team-support.ts`.
 - `src/admin/` — admin web's clinics (A-01-10 checkpoint 3): `clinics-page.tsx` (its home, `/`), `create-clinic-page.tsx` (`/clinics/new`), `clinic-page.tsx` and `owner-card.tsx` (`/clinics/$id`), `link-shown.tsx` (the owner's link once; `useBlocker` asks before leaving uncopied), reads keyed `['platform', …]` in `data.ts`. A-02-08: `*-tab.tsx`, `clinic-data.ts`, `support-handoff.ts`. A-02-09: `flags/`, `announcements/`, `places/`, `a02.tsx`.
 - `src/patients/` (A-03-09, A-03-10): terms in hook state only; never re-read a chart (each read is audited).
-- `src/clinical/` (A-07-11): `visit/note-saver.ts` alone saves a note; reads audited too.
+- `src/clinical/` (A-07-11): `visit/note-saver.ts` alone saves a note; reads audited too. A chart's reads (A-07-13) are in `chart/data.ts`, each once per opening; its tabs are `patients/chart/tabs.tsx` (`?tab=`). `files/` (A-07-14): `upload-queue.ts` alone sends a file; bytes on the device only in `queue-store.ts`, encrypted; links and pictures in memory only.
 - `src/pages.tsx` — `shellPages`. `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.
 - Page tests render the real shell in happy-dom (`test/render.tsx`, the fake API's `answers` and `bodies` in `test/support.ts`).

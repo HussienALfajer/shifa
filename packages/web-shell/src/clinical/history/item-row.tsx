@@ -89,11 +89,6 @@ function Badges({ item }: { item: HistoryItem }) {
   const text = useClinicalText();
   return (
     <>
-      {item.ended !== null && (
-        <Badge tone="neutral" icon="x-circle">
-          {text('historyGone')}
-        </Badge>
-      )}
       {item.ended === null && item.severity === 'severe' && (
         <Badge tone="outline" icon="warning">
           {text('severitySevere')}

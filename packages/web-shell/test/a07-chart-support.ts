@@ -227,6 +227,29 @@ export const history = (extra: Partial<History> = {}): History => ({
   allowed: ['edit_history', 'mark_reviewed'],
   ...extra,
 });
+
+export const NONE_KNOWN: Schemas['NoKnownAllergyResult'] = {
+  noKnownAllergy: { since: '2026-12-23', byName: ME.name },
+};
+export const REVIEWED: Schemas['HistoryReviewResult'] = {
+  reviewed: { on: '2026-12-23', byName: ME.name },
+};
+const { agent, reaction, severity, disease, sinceYear, name, year } = WARFARIN;
+const said = { agent, reaction, severity, disease, sinceYear, name, year, anticoagulant: true };
+const same = { ...said, text: null, expectedDate: null, flagged: false };
+/** What `WARFARIN` was, newest first. */
+export const REVISIONS: Schemas['HistoryRevisions'] = {
+  revisions: [
+    { ...same, dose: 'حبة مساءً', at: '2026-11-01T09:00:00.000Z', byName: null },
+    { ...same, dose: 'نصف حبة', at: '2026-10-05T09:00:00.000Z', byName: AIDE },
+  ],
+};
+export const BRIEF: Schemas['VisitBrief'] = {
+  visitId: SIGNED.visitId,
+  chiefComplaint: 'ألم في الحلق',
+  diagnoses: ['التهاب البلعوم الحاد', 'حمّى'],
+  vitals: null,
+};
 export const NOTHING = history({ items: [], reviewed: null });
 
 export const CHIP: Alert = {

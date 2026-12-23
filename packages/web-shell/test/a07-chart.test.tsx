@@ -19,6 +19,7 @@ import {
 import {
   ALERTS_API,
   alerts,
+  BRIEF,
   CHART_PAGE,
   CHIP,
   chartVisit,
@@ -215,13 +216,7 @@ describe('the timeline', () => {
     await click(toggle());
     await flush(60);
     expect(row.textContent).toContain('تعذّرت قراءة الزيارة هنا');
-    api.answers[brief] = () =>
-      json(200, {
-        visitId: SIGNED.visitId,
-        chiefComplaint: 'ألم في الحلق',
-        diagnoses: ['التهاب البلعوم الحاد', 'حمّى'],
-        vitals: null,
-      });
+    api.answers[brief] = () => json(200, BRIEF);
     await click(buttonNamed(row, 'إعادة المحاولة'));
     await flush(60);
     expect(row.textContent).toContain('ألم في الحلق');
@@ -257,6 +252,8 @@ describe('the cards beside it', () => {
     await click(buttonNamed(document, 'تعديل الأدوية في التاريخ المرضي'));
     await flush(60);
     expect(openTab()).toBe('التاريخ المرضي');
+    expect(document.activeElement?.contains(card('history-medication'))).toBe(true);
+    expect(document.activeElement?.contains(card('history-allergy'))).toBe(false);
   });
 
   it('the trend: its last reading, all of them for a screen reader, and one vital at a time', async () => {
@@ -265,7 +262,11 @@ describe('the cards beside it', () => {
     expect(words('chart-trend')).toContain('131/84 mmHg');
     expect(words('chart-trend')).toContain('أعلى المجال: 129 للانقباضي و84 للانبساطي');
     expect(card('trend').getAttribute('aria-label')).toContain('05/10/2026 142/91');
+    expect(words('chart-trend')).toContain(
+      'خارج المجال: 142/91 (05/10/2026)، 131/84 (05/11/2026).',
+    );
     await click(radioNamed(card('chart-trend'), 'الوزن'));
+    expect(words('chart-trend')).not.toContain('خارج المجال');
     expect(words('chart-trend')).toContain('64.0 kg');
     expect(words('chart-trend')).toContain('يظهر الاتجاه بعد قياسين.');
     expect(document.querySelector('[data-testid="trend"]')).toBeNull();
@@ -345,6 +346,16 @@ describe('who reads none of it', () => {
         errorAnswer(403, 'forbidden', { accessReason: 'clinical_toggle_off' });
     await open(api);
     expect(words('record-denied')).toContain('السجل السريري مغلق للمالك');
+    expect(document.querySelector('[data-testid="chart-alerts"]')).toBeNull();
+  });
+
+  it('a doctor whose patient it is not is told so, with nothing to retry', async () => {
+    const api = recordApi();
+    for (const path of [ALERTS_API, SUMMARY_API, TIMELINE_API, HISTORY_API])
+      api.answers[path] = () => errorAnswer(404, 'not_found');
+    await open(api);
+    expect(words('record-denied')).toContain('ليس هذا المريض من مرضاك');
+    expect(hasButton(document, 'إعادة المحاولة')).toBe(false);
     expect(document.querySelector('[data-testid="chart-alerts"]')).toBeNull();
   });
 

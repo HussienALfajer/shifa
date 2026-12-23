@@ -36,7 +36,7 @@ function Drawing({ plot, words }: { plot: Plot; words: string }) {
       role="img"
       aria-label={words}
       data-testid="trend"
-      className="h-auto w-full max-w-(--shifa-width-140)"
+      className="h-auto w-full max-w-(--shifa-width-80)"
     >
       {plot.limits.map(({ key, y }) => (
         <line
@@ -82,7 +82,7 @@ function Drawing({ plot, words }: { plot: Plot; words: string }) {
           x={x}
           y={BOX.height - 2}
           textAnchor="middle"
-          fontSize="10"
+          fontSize="12"
           direction="ltr"
           className="fill-text-muted"
         >
@@ -125,17 +125,16 @@ function Legend() {
 function useRangeWords(choice: TrendChoice, lines: readonly VitalTrend[]): string {
   const text = useClinicalText();
   const [first, second] = lines;
-  const filled = text('chartTrendOff');
   if (choice === 'pressure') {
     const systolic = lines.find((l) => l.vital === 'systolic')?.high ?? null;
     const diastolic = lines.find((l) => l.vital === 'diastolic')?.high ?? null;
     if (systolic === null || diastolic === null || second === undefined) return '';
-    return `${text('chartTrendPressure', { systolic: plain(systolic), diastolic: plain(diastolic) })} ${filled}`;
+    return text('chartTrendPressure', { systolic: plain(systolic), diastolic: plain(diastolic) });
   }
   const low = first?.low ?? null;
   const high = first?.high ?? null;
   if (low === null || high === null) return '';
-  return `${text('chartTrendRange', { low: plain(low), high: plain(high) })} ${filled}`;
+  return text('chartTrendRange', { low: plain(low), high: plain(high) });
 }
 
 function Trend({ choice, trends }: { choice: TrendChoice; trends: readonly VitalTrend[] }) {
@@ -145,6 +144,7 @@ function Trend({ choice, trends }: { choice: TrendChoice; trends: readonly Vital
   const plot = plotOf(lines);
   const range = useRangeWords(choice, lines);
   const last = readings.at(-1);
+  const off = readings.filter((r) => r.off);
   const unit = CHOICE_UNIT[choice];
   if (last === undefined) return null;
   return (
@@ -172,6 +172,16 @@ function Trend({ choice, trends }: { choice: TrendChoice; trends: readonly Vital
           {lines.length > 1 && <Legend />}
           {range !== '' && (
             <span className="text-caption leading-body text-text-muted">{range}</span>
+          )}
+          {/* A dot alone would say it by its look only. */}
+          {off.length > 0 && (
+            <span className="text-caption leading-body text-text-default">
+              {text('chartTrendOff', {
+                readings: off
+                  .map((r) => `${r.value} (${dateOn(r.takenAt, DEFAULT_ZONE)})`)
+                  .join('، '),
+              })}
+            </span>
           )}
         </>
       )}

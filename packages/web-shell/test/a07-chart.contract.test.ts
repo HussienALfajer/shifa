@@ -5,18 +5,26 @@ import {
   ChartSummary,
   ChartTimeline,
   HistoryItem,
+  HistoryReviewResult,
+  HistoryRevisions,
+  NoKnownAllergyResult,
   PatientAlerts,
   PatientHistory,
+  VisitBrief,
 } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   ALLERGENS_API,
   alerts,
+  BRIEF,
   CHIP,
   history,
+  NONE_KNOWN,
   NOT_RECORDED,
   NOTHING,
   OLD_PILL,
+  REVIEWED,
+  REVISIONS,
   recordApi,
   summary,
   timeline,
@@ -30,6 +38,10 @@ describe('the answers parse with the contracts', () => {
     ['the history', PatientHistory, history()],
     ['no history', PatientHistory, NOTHING],
     ['an ended item', HistoryItem, OLD_PILL],
+    ['what an item was', HistoryRevisions, REVISIONS],
+    ['the statement of no allergy', NoKnownAllergyResult, NONE_KNOWN],
+    ['the review', HistoryReviewResult, REVIEWED],
+    ['a visit in its row', VisitBrief, BRIEF],
   ] as const)('%s', (_, schema, value) => {
     expect(schema.safeParse(value).error?.issues).toBeUndefined();
   });
