@@ -75,7 +75,7 @@ test.afterAll(async () => {
 async function openBooking(page: Page, chartIndex: number): Promise<Locator> {
   const chart = world.charts[chartIndex];
   if (!chart) throw new Error('no chart');
-  await page.goto(`${urls().clinic}/patients/${chart.id}`);
+  await page.goto(`${urls().clinic}/patients/${chart.id}?tab=appointments`);
   const card = page.locator('[aria-labelledby="appointments-card"]');
   await expect(card.getByRole('heading', { name: 'المواعيد' })).toBeVisible();
   await card.getByRole('button', { name: 'موعد جديد' }).click();

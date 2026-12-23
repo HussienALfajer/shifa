@@ -18,7 +18,7 @@ import {
   NEW_INVOICE,
   OLD_INVOICE,
 } from './a06-account-support.ts';
-import { bodiesOf, buttonNamed, closePage, hasButton, openPage } from './a06-support.ts';
+import { bodiesOf, buttonNamed, closePage, hasButton, must, openPage } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
 import { json } from './support.ts';
 
@@ -201,6 +201,10 @@ describe('loading and error', () => {
       }),
     );
     expect(balanceCard().querySelector('[data-kind="balance-failed"]')).not.toBeNull();
+    const data = [...document.querySelectorAll('[role="tab"]')].find(
+      (tab) => tab.textContent === 'البيانات',
+    );
+    await click(must(data, 'the data tab'));
     expect(document.body.textContent).toContain('الأطباء المعالجون');
   });
 

@@ -180,7 +180,9 @@ export function ItemRow({
   const meta = useMeta(item);
   const [showing, setShowing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { name, detail } = readItem(text, item.type, item);
+  // A severe allergy that stands says so in its badge.
+  const severe = item.ended === null && item.severity === 'severe';
+  const { name, detail } = readItem(text, item.type, severe ? { ...item, severity: null } : item);
   const may = (action: string) => item.allowed.some((a) => a === action);
   const edits = may('edit_history');
   const said = item.source === 'self_reported';
@@ -217,7 +219,7 @@ export function ItemRow({
       data-item={item.id}
       tabIndex={marked === null ? undefined : -1}
       className={cn(
-        'flex flex-col gap-2 border-t border-border-default py-3 first:border-t-0',
+        'flex flex-col gap-2 border-t border-border-default py-3 first:border-t-0 last:pb-0',
         'focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
       )}
     >

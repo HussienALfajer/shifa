@@ -358,7 +358,8 @@ export function chartApi(
   return api;
 }
 
-export const CHART_PATH = `/patients/${CHART}`;
+/** «الفواتير» of the chart. */
+export const CHART_PATH = `/patients/${CHART}?tab=billing`;
 
 export const balanceCard = () =>
   must(document.querySelector<HTMLElement>('[data-testid="balance-card"]'), 'balance card');
