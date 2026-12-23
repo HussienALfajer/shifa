@@ -98,7 +98,7 @@ function offWords(text: ClinicalText, { marks }: VitalsSet): string {
       const mark = marks[vital];
       if (mark !== 'high' && mark !== 'low') return [];
       const word = text(mark === 'high' ? 'vitalHigh' : 'vitalLow');
-      return [text('vitalMarked', { name: text(VITAL_WORD[vital]), word })];
+      return [`${text(VITAL_WORD[vital])}: ${word}`];
     })
     .join('، ');
 }
