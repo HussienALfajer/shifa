@@ -26,6 +26,7 @@ import {
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { and, asc, count, desc, eq, inArray, ne, sum } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
+import { photosOf } from './expense-photos.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
 
 export type SessionRow = typeof cashSession.$inferSelect;
@@ -370,13 +371,21 @@ export async function movementViews(
     // In the order written (uuidv7 ids follow the database's time, whatever the clock says).
     .orderBy(asc(cashMovement.id));
   const { users } = await namesOf(tx, [], [...new Set(rows.map((r) => r.createdBy))]);
-  return rows.map((r) => movementView(r, mode, users.get(r.createdBy) ?? null));
+  const expenses = rows.filter((r) => r.kind === 'expense');
+  const photos = await photosOf(
+    tx,
+    expenses.map((r) => r.id),
+  );
+  return rows.map((r) =>
+    movementView(r, mode, users.get(r.createdBy) ?? null, photos.get(r.id) ?? null),
+  );
 }
 
 export function movementView(
   r: typeof cashMovement.$inferSelect,
   mode: ViewMode,
   byName: string | null,
+  photoFileId: string | null,
 ): SessionMovement {
   const hidden = mode === 'blind' && (r.kind === 'sale' || r.kind === 'refund');
   return {
@@ -390,5 +399,6 @@ export function movementView(
     categoryId: r.expenseCategoryId,
     note: r.note,
     byName,
+    photo: photoFileId === null ? null : { fileId: photoFileId },
   };
 }

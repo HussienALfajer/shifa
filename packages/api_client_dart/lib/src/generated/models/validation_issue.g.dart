@@ -126,4 +126,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.emptyVisit: 'empty_visit',
   ValidationIssueReason.missingOtherReason: 'missing_other_reason',
   ValidationIssueReason.chunkSize: 'chunk_size',
+  ValidationIssueReason.paperDateFuture: 'paper_date_future',
+  ValidationIssueReason.includeHiddenNotAllowed: 'include_hidden_not_allowed',
+  ValidationIssueReason.missingNote: 'missing_note',
 };

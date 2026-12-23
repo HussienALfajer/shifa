@@ -9,7 +9,7 @@ import { defineIsolationCase, type PrepareContext } from '../define.ts';
 import { parentsOf, prepareBranches, prepareMemberships } from './parents.ts';
 
 const ACTOR = fixtureId('isolation cash session author');
-const SESSION = fixtureId('isolation cash session');
+export const SESSION = fixtureId('isolation cash session');
 const MOVEMENT = fixtureId('isolation cash movement');
 const DAY = '2026-12-14';
 
@@ -28,7 +28,7 @@ async function prepareParents(ctx: PrepareContext): Promise<void> {
   await prepareMemberships(ctx);
 }
 
-async function prepareSession(ctx: PrepareContext): Promise<void> {
+export async function prepareCashSession(ctx: PrepareContext): Promise<void> {
   await prepareParents(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => tx.insert(cashSession).values(sessionRow(tenantId)));
@@ -62,7 +62,7 @@ export const cashSessionCase = defineIsolationCase({
 
 export const cashSessionCurrencyCase = defineIsolationCase({
   table: 'cash_session_currency',
-  prepare: prepareSession,
+  prepare: prepareCashSession,
   withoutPrivilege: ['delete'],
   seed: async (tx, tenantId) => {
     await tx
@@ -80,7 +80,7 @@ export const cashSessionCurrencyCase = defineIsolationCase({
 
 export const cashMovementCase = defineIsolationCase({
   table: 'cash_movement',
-  prepare: prepareSession,
+  prepare: prepareCashSession,
   seed: async (tx, tenantId) => {
     await tx.insert(cashMovement).values({
       tenantId,

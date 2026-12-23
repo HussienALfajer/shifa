@@ -93,7 +93,7 @@ describe('the history', () => {
     await stateNoneOf(w, doctor.cookie, left.id);
     await reviewOf(w, doctor.cookie, left.id);
     const { clinicalCounts } = await previewed(w.world, w.owner, keep.id, left.id, keep.id);
-    expect(clinicalCounts).toEqual({ visits: 1, problems: 1, history: 1 });
+    expect(clinicalCounts).toEqual({ visits: 1, problems: 1, history: 1, attachments: 0 });
     await merge(keep.id, left.id);
     const body = await read(keep.id);
     expect(body.items.map((i) => [i.type, i.version]).sort()).toEqual([

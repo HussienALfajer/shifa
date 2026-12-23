@@ -298,6 +298,18 @@ export const TENANT_EVENTS = [
   'clinical.problem_confirmed',
   'clinical.addendum_added',
   'clinical.visit_discarded',
+  // A-07-09: a file attached to the chart, corrected (its type, the paper's date and its visit
+  // before and after), hidden (the reason code), restored, or moved by a chart merge (both charts'
+  // ids); the attachment is the target; its chart's id; never the file's name or the typed note
+  'clinical.attachment_added',
+  'clinical.attachment_changed',
+  'clinical.attachment_hidden',
+  'clinical.attachment_restored',
+  'clinical.attachment_moved',
+  // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
+  // target; the session and file ids); never an amount or a note
+  'billing.expense_photo_attached',
+  'billing.expense_photo_opened',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

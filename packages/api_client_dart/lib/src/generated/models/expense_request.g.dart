@@ -12,6 +12,7 @@ ExpenseRequest _$ExpenseRequestFromJson(Map<String, dynamic> json) =>
       categoryId: json['categoryId'] as String,
       currency: $enumDecode(_$BillingCurrencyEnumMap, json['currency']),
       note: json['note'] as String?,
+      photoFileId: json['photoFileId'] as String?,
     );
 
 Map<String, dynamic> _$ExpenseRequestToJson(ExpenseRequest instance) =>
@@ -20,6 +21,7 @@ Map<String, dynamic> _$ExpenseRequestToJson(ExpenseRequest instance) =>
       'categoryId': instance.categoryId,
       'currency': instance.currency,
       'note': ?instance.note,
+      'photoFileId': ?instance.photoFileId,
     };
 
 const _$BillingCurrencyEnumMap = {

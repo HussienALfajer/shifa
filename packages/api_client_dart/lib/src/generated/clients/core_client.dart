@@ -34,6 +34,11 @@ import '../models/appointment_type_preview.dart';
 import '../models/approval_request.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
+import '../models/attach_context.dart';
+import '../models/attach_request.dart';
+import '../models/attachment_list.dart';
+import '../models/attachment_summary.dart';
+import '../models/attachment_type.dart';
 import '../models/billing_context.dart';
 import '../models/billing_currency.dart';
 import '../models/billing_settings.dart';
@@ -47,6 +52,7 @@ import '../models/calendar_month.dart';
 import '../models/calendar_week.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
+import '../models/change_attachment_request.dart';
 import '../models/change_billing_base_request.dart';
 import '../models/change_diagnosis_request.dart';
 import '../models/change_history_item_request.dart';
@@ -115,13 +121,16 @@ import '../models/entitlement_item.dart';
 import '../models/exception_kind.dart';
 import '../models/exception_preview.dart';
 import '../models/exception_when.dart';
+import '../models/expense_photo_request.dart';
 import '../models/expense_request.dart';
 import '../models/favourite_diagnosis.dart';
+import '../models/file_link.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
 import '../models/float_adjustment_request.dart';
 import '../models/free_time.dart';
 import '../models/health_status.dart';
+import '../models/hide_attachment_request.dart';
 import '../models/history_item.dart';
 import '../models/history_review_result.dart';
 import '../models/history_revisions.dart';
@@ -270,6 +279,7 @@ import '../models/session.dart';
 import '../models/session_day.dart';
 import '../models/session_expense_result.dart';
 import '../models/session_list.dart';
+import '../models/session_movement.dart';
 import '../models/session_view.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
@@ -558,6 +568,17 @@ abstract class CoreClient {
     @Body() required VoidInvoiceRequest body,
   });
 
+  /// Attach the photo of an expense’s paper, or another one in its place
+  @PUT('/billing/movements/{id}/photo')
+  Future<SessionMovement> billingExpensePhotoPut({
+    @Path('id') required String id,
+    @Body() required ExpensePhotoRequest body,
+  });
+
+  /// A link that opens an expense’s photo (writes one audit row)
+  @POST('/billing/movements/{id}/photo/link')
+  Future<FileLink> billingExpensePhotoLink({@Path('id') required String id});
+
   /// The patient’s balance card: owed per currency, credit and the next installment
   @GET('/billing/patients/{patientId}/balance')
   Future<PatientBalance> billingPatientBalance({
@@ -816,6 +837,35 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Correct an attachment’s type, date or visit
+  @PATCH('/clinical/attachments/{id}')
+  Future<AttachmentSummary> clinicalAttachmentChange({
+    @Path('id') required String id,
+    @Body() required ChangeAttachmentRequest body,
+  });
+
+  /// Hide an attachment made by mistake, with a reason
+  @POST('/clinical/attachments/{id}/hide')
+  Future<AttachmentSummary> clinicalAttachmentHide({
+    @Path('id') required String id,
+    @Body() required HideAttachmentRequest body,
+  });
+
+  /// A link that opens the file (writes one `clinical.attachment_opened` audit row)
+  @POST('/clinical/attachments/{id}/link')
+  Future<FileLink> clinicalAttachmentLink({@Path('id') required String id});
+
+  /// Show a hidden attachment again
+  @POST('/clinical/attachments/{id}/restore')
+  Future<AttachmentSummary> clinicalAttachmentRestore({
+    @Path('id') required String id,
+  });
+
+  /// An image’s small picture (never kept by the browser: hold it in memory)
+  @GET('/clinical/attachments/{id}/thumbnail')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> clinicalAttachmentThumbnail({@Path('id') required String id});
+
   /// Search the live curated list by Arabic name (normalised), English name or code
   @POST('/clinical/diagnoses/search')
   Future<DiagnosisSearchResult> clinicalDiagnosesSearch({
@@ -863,6 +913,25 @@ abstract class CoreClient {
   @GET('/clinical/patients/{id}/alerts')
   Future<PatientAlerts> clinicalPatientAlerts({@Path('id') required String id});
 
+  /// What the attach form needs: the visits to link to and the day’s count
+  @GET('/clinical/patients/{id}/attach-context')
+  Future<AttachContext> clinicalAttachContext({@Path('id') required String id});
+
+  /// The chart’s attachments, newest first; without the notes, one’s own alone
+  @GET('/clinical/patients/{id}/attachments')
+  Future<AttachmentList> clinicalAttachments({
+    @Path('id') required String id,
+    @Query('includeHidden') String? includeHidden,
+    @Query('type') AttachmentType? type,
+  });
+
+  /// Attach a sent file to the chart, with its type, date and perhaps its visit
+  @POST('/clinical/patients/{id}/attachments')
+  Future<AttachmentSummary> clinicalAttach({
+    @Path('id') required String id,
+    @Body() required AttachRequest body,
+  });
+
   /// A chart’s history (writes one `clinical.chart_viewed` audit row)
   @GET('/clinical/patients/{id}/history')
   Future<PatientHistory> clinicalHistory({@Path('id') required String id});
@@ -890,7 +959,7 @@ abstract class CoreClient {
   @GET('/clinical/patients/{id}/summary')
   Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
 
-  /// The chart’s visits newest first, by page, filtered by type and doctor
+  /// The chart’s visits and files newest first, by page, filtered by type and doctor
   @GET('/clinical/patients/{id}/timeline')
   Future<ChartTimeline> clinicalChartTimeline({
     @Path('id') required String id,
@@ -1788,7 +1857,10 @@ abstract class CoreClient {
 
   /// A short-lived Centrifugo connection token for the current branch’s queue channel
   @GET('/realtime/token')
-  Future<RealtimeToken> realtimeToken({@Query('visitIds') String? visitIds});
+  Future<RealtimeToken> realtimeToken({
+    @Query('chartIds') String? chartIds,
+    @Query('visitIds') String? visitIds,
+  });
 
   /// The clinic’s appointment types by name
   @GET('/scheduling/appointment-types')

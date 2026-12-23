@@ -35,7 +35,7 @@ export interface MergePreview {
   fieldsFilled: { key: string; label: string }[];
   doctorsJoined: { name: string }[];
   familyPhone: string;
-  clinicalCounts: { visits: number; problems: number; history: number };
+  clinicalCounts: { visits: number; problems: number; history: number; attachments: number };
   expectedUpdatedAt: { keep: string; other: string };
 }
 

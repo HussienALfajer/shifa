@@ -179,7 +179,13 @@ enum ValidationIssueReason {
   @JsonValue('missing_other_reason')
   missingOtherReason('missing_other_reason'),
   @JsonValue('chunk_size')
-  chunkSize('chunk_size');
+  chunkSize('chunk_size'),
+  @JsonValue('paper_date_future')
+  paperDateFuture('paper_date_future'),
+  @JsonValue('include_hidden_not_allowed')
+  includeHiddenNotAllowed('include_hidden_not_allowed'),
+  @JsonValue('missing_note')
+  missingNote('missing_note');
 
   const ValidationIssueReason(this.json);
 

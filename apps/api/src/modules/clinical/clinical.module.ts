@@ -9,6 +9,9 @@ import { FOLLOW_UP_PORT } from '../appointments/index.ts';
 import { VISIT_INVOICES_PORT } from '../billing/index.ts';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
+import { AttachmentViews } from './attachment-views.ts';
+import { AttachmentsController } from './attachments.controller.ts';
+import { AttachmentsService } from './attachments.service.ts';
 import { ChartController } from './chart.controller.ts';
 import { ChartService } from './chart.service.ts';
 import { ClinicalSettingsController } from './clinical-settings.controller.ts';
@@ -67,6 +70,7 @@ export class ClinicalModule {
         HistoryController,
         VisitExtrasController,
         PhrasesController,
+        AttachmentsController,
       ],
       providers: [
         VisitsService,
@@ -81,6 +85,8 @@ export class ClinicalModule {
         SigningService,
         UnsignedService,
         PhrasesService,
+        AttachmentViews,
+        AttachmentsService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },

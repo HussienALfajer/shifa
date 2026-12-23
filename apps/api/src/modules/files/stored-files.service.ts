@@ -18,10 +18,12 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ClinicStorage } from './clinic-storage.ts';
 import { Openings } from './openings.ts';
 import {
+  attachmentsToday,
   type FileRow,
   type FileUse,
   fileView,
   findFile,
+  findFiles,
   keyOf,
   refOf,
   takeFile,
@@ -30,6 +32,11 @@ import {
 export interface FileBytes {
   bytes: Buffer;
   mime: FileType;
+}
+
+/** A file with the name it was sent with, which is personal data: into an answer's body only. */
+export interface NamedFile extends UploadedFile {
+  fileName: string | null;
 }
 
 /** A file on its way to its reader. */
@@ -59,18 +66,26 @@ export class StoredFiles {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  /** Takes a file its own sender committed for `use` (that chart's), once: 404 otherwise. */
-  async take(tx: Tx, scope: RequestScope, id: string, use: FileUse): Promise<UploadedFile> {
+  /** Takes a file its own sender committed for `use` (that chart's), once; null otherwise. */
+  async take(tx: Tx, scope: RequestScope, id: string, use: FileUse): Promise<UploadedFile | null> {
     const row = await takeFile(tx, { id, userId: scope.userId, use, at: this.clock.now() });
-    if (!row) throw new NotFoundException();
-    return fileView(row);
+    return row && fileView(row);
   }
 
-  /** The file's name as it was sent (null: none), for a caller that has checked who asks. */
-  async nameOf(tx: Tx, id: string): Promise<string | null> {
-    const row = await findFile(tx, id);
-    if (!row?.nameSealed) return null;
-    return this.clinics.storage.openName(refOf(row), keyOf(row), row.nameSealed);
+  /** These files with their names (null: none was sent), for a caller that has checked who asks. */
+  async named(tx: Tx, ids: readonly string[]): Promise<Map<string, NamedFile>> {
+    const out = new Map<string, NamedFile>();
+    for (const row of await findFiles(tx, ids)) {
+      const fileName =
+        row.nameSealed && this.clinics.storage.openName(refOf(row), keyOf(row), row.nameSealed);
+      out.set(row.id, { ...fileView(row), fileName });
+    }
+    return out;
+  }
+
+  /** The files sent to a chart in the last 24 hours, against `FILE_RULES.dailyLimit`. */
+  sentToday(tx: Tx, patientId: string): Promise<number> {
+    return attachmentsToday(tx, patientId, this.clock.now());
   }
 
   /** A link for the person of `scope`, relative to the API. The caller has checked and audited. */

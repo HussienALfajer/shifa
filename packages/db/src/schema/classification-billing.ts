@@ -29,6 +29,8 @@ export const BILLING_TABLES: TableClassification = {
   cash_session: { kind: 'tenant' },
   cash_session_currency: { kind: 'tenant' },
   cash_movement: { kind: 'tenant', access: 'append-only' },
+  // A-07-09: the photo of an expense's paper; another photo is another row (append-only).
+  cash_movement_photo: { kind: 'tenant', access: 'append-only' },
   // A-06-06: receipts, their lines, the invoices they paid, the allocation to invoice lines and
   // each print (append-only: a receipt is corrected by a refund, never edited), and the yearly
   // receipt number counter (updated in place).

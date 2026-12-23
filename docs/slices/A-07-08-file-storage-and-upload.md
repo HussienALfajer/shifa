@@ -1,6 +1,6 @@
 # A-07-08 File storage: per-tenant encrypted bucket and resumable upload
 
-Status: In review · Tier: T0 (infrastructure, patient files) · Branch: `feat/A-07-08-file-storage-and-upload`
+Status: Merged ([#303](https://github.com/HussienALfajer/shifa/pull/303)) · Tier: T0 (infrastructure, patient files) · Branch: `feat/A-07-08-file-storage-and-upload`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 23, 24 (and the upload limits of "Money, abuse and privacy") · Requirements: CLN-14, CLN-15 · Decisions: ADR-0021, ADR-0035, OD-231, OD-237; new ADR-0054 (the encryption mechanism)
 
 ## Goal
@@ -36,7 +36,7 @@ Estimated hand-written lines: ~4,400 (three checkpoints: ADR, storage package an
 - Contract rows as built: see "As built, A-07-08" in the [contract](../specs/clinical/A-07-screen-contract.md).
 
 ## Stopped at
-Built; in review (2026-12-23).
+Merged (2026-12-23, #303).
 
 ## Evidence
 - `pnpm verify:full` (2026-12-23): every step green but one test of 2,440 in `apps/api`, a list of a role's permissions that did not have the new `files.use`. The list was corrected and that file re-run alone, green; nothing else changed after the run but this file.

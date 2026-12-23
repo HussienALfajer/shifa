@@ -26,11 +26,13 @@ import {
   Session,
   SessionDay,
   SessionExpenseResult,
+  SessionMovement,
   ZReport,
   ZReportWidth,
 } from './billing-sessions.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { FileLink } from './files.ts';
 import { BillingCurrency } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -60,9 +62,20 @@ export const ExpenseRequest = z
     amount: positive,
     categoryId: z.uuid(),
     note: note.optional(),
+    /**
+     * A sent `expense_photo` (A-07-09). One not there to take never blocks the expense: it is
+     * recorded with `photo` null, and the photo attached later.
+     */
+    photoFileId: z.uuid().optional(),
   })
   .meta({ id: 'ExpenseRequest' });
 export type ExpenseRequest = z.infer<typeof ExpenseRequest>;
+
+export const MovementParams = z.object({ id: z.uuid() }).meta({ id: 'MovementParams' });
+export const ExpensePhotoRequest = z
+  .strictObject({ fileId: z.uuid() })
+  .meta({ id: 'ExpensePhotoRequest' });
+export type ExpensePhotoRequest = z.infer<typeof ExpensePhotoRequest>;
 
 export const SafeDepositRequest = z
   .strictObject({ currency: BillingCurrency, amount: positive, note: note.optional() })
@@ -159,6 +172,27 @@ export const billingSessionExpense = defineContract({
   // category the clinic does not have); 409 `session_not_open`, `exceeds_drawer`.
   request: { params: CashSessionIdParams, body: ExpenseRequest },
   responses: { 201: SessionExpenseResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const billingExpensePhotoPut = defineContract({
+  operationId: 'billingExpensePhotoPut',
+  method: 'PUT',
+  path: '/billing/movements/:id/photo',
+  summary: 'Attach the photo of an expense’s paper, or another one in its place',
+  // The session's cashier, or `billing.cash.approve` in its branch. 404 `file_not_found`; 409
+  // `not_expense`, `session_closed`.
+  request: { params: MovementParams, body: ExpensePhotoRequest },
+  responses: { 200: SessionMovement, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const billingExpensePhotoLink = defineContract({
+  operationId: 'billingExpensePhotoLink',
+  method: 'POST',
+  path: '/billing/movements/:id/photo/link',
+  summary: 'A link that opens an expense’s photo (writes one audit row)',
+  // For the same members. 404 also without a photo.
+  request: { params: MovementParams },
+  responses: { 200: FileLink, 404: ErrorEnvelope, 503: ErrorEnvelope },
 });
 
 export const billingSessionSafeDeposit = defineContract({

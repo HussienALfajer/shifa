@@ -19,6 +19,8 @@ export * from './billing-sessions.ts';
 export * from './branches.ts';
 export * from './calendar.ts';
 export * from './capabilities.ts';
+export * from './clinical-attachment-shapes.ts';
+export * from './clinical-attachments.ts';
 export * from './clinical-chart.ts';
 export * from './clinical-diagnoses.ts';
 export * from './clinical-diagnosis-shapes.ts';

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'attachment_summary.dart';
 import 'chart_visit.dart';
 import 'timeline_item_kind.dart';
 
@@ -13,6 +14,7 @@ part 'timeline_item.g.dart';
 class TimelineItem {
   const TimelineItem({
     required this.at,
+    required this.attachment,
     required this.kind,
     required this.visit,
   });
@@ -21,6 +23,8 @@ class TimelineItem {
       _$TimelineItemFromJson(json);
 
   final DateTime at;
+  @JsonKey(includeIfNull: true)
+  final AttachmentSummary? attachment;
   final TimelineItemKind kind;
   @JsonKey(includeIfNull: true)
   final ChartVisit? visit;

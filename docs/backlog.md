@@ -452,7 +452,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Test gaps** (review N11): the print rates footer without a rate and the void of a draft with an appointment are untested; the invoice-number YEAR test reads the UTC year and can fail around New Year in Damascus time.
 
 ## From A-06-05 plan (cash sessions)
-- **The expense photo** (OD-196): spec A-06 criterion 23 and BIL-28 keep an optional photo on an expense, deferred because no product upload route exists. The slice that brings file storage (Garage, per-tenant bucket, ADR-0035) adds `photoUploadId` to `POST /billing/sessions/:id/expenses`, the photo's read on «صندوقي» and «الصناديق», and its isolation case.
 - **«صندوقي» cards before the count** (OD-197): the approved drawing `A06Drawer` shows sales and refund amounts before the count; A-06-12 redraws those cards as counts (owner approval on the drawing) before coding.
 
 ## From A-06-05 build (cash sessions)
@@ -565,3 +564,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Objects without a row:** a process that stops between storing a file and writing its row, or during a removal, can leave an object no key opens. Add a job that compares a bucket's names with the clinic's rows.
 - **Raw bytes in the generated clients** (review finding 6): the Dart methods `fileUploadChunk` and `fileContent` do not work as generated (no content type; the answer read as text), and the TypeScript body is typed `string`. A-07-14 sends its chunks with a small function of its own; settle the Dart ones before the patient app sends or opens a file.
 - **Very slow uplinks** (review finding 8): a chunk is 1 MiB (ADR-0035) and a request has 30 seconds and some more; below about 100 kbit/s no chunk arrives whole. The server names the chunk size, so a smaller one needs no change in the clients: decide with the pilot's figures.
+
+## From A-07-09 (attachments and the expense photo)
+- **An approver finds no expense's photo** (review finding 2): `billing.cash.approve` may attach and open the photo of any session in its branch, but only «صندوقي» lists movements; the branch day on «الصناديق» carries none, and no drawing shows them there. Draw a session's movements for the approver and add their read (`movementViews` serves it), with A-07-14 or the first change to «الصناديق».

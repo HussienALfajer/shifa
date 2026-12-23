@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'billing_currency.dart';
 import 'money.dart';
+import 'movement_photo.dart';
 import 'session_movement_kind.dart';
 
 part 'session_movement.g.dart';
@@ -21,6 +22,7 @@ class SessionMovement {
     required this.kind,
     required this.nonCash,
     required this.note,
+    required this.photo,
     required this.ref,
     this.amount,
   });
@@ -41,6 +43,8 @@ class SessionMovement {
   final bool nonCash;
   @JsonKey(includeIfNull: true)
   final String? note;
+  @JsonKey(includeIfNull: true)
+  final MovementPhoto? photo;
   @JsonKey(includeIfNull: true)
   final String? ref;
 

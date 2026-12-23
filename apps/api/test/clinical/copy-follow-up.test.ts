@@ -224,7 +224,7 @@ describe('«موعد متابعة» (criterion 18)', () => {
 
     await signDirectly(before.id);
     const signed = await read(before.id);
-    expect(signed.allowed).toEqual(['add_addendum', 'book_follow_up']);
+    expect(signed.allowed).toEqual(['add_addendum', 'book_follow_up', 'attach']);
     expect((await follow(chart, before.id, NEXT_DAY, '09:00')).statusCode).toBe(201);
     expect((await read(before.id)).followUp).toMatchObject({ interval: 'other', date: NEXT_DAY });
   });

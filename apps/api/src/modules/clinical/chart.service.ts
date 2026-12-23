@@ -11,13 +11,18 @@ import {
   type clinicalChartTimeline,
   type PatientAlerts,
   type RequestQuery,
+  type TimelineItem,
   type VisitBrief,
 } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import type { ClinicalChart } from '../patients/index.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
 import { alertsOf, medicationsOf } from './alerts.ts';
+import { AttachmentViews, mayAttach } from './attachment-views.ts';
+import { type AttachmentRow, chartAttachments } from './attachments-store.ts';
 import {
   auditedRead,
   keptRecord,
@@ -29,17 +34,18 @@ import { activeProblems, diagnosesOf, problemViews } from './diagnoses-store.ts'
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { activeHistory, lastReview } from './history-store.ts';
 import {
+  type Cursor,
   chartDoctors,
   chartVisitRows,
   chartVisits,
-  cursorAt,
   cursorOf,
   labelOf,
+  newestOf,
   readableBranches,
   trendOf,
 } from './timeline.ts';
 import { type ClinicalWho, readableVisit } from './visit-access.ts';
-import { CHIEF_COMPLAINT, sectionsOf } from './visit-store.ts';
+import { CHIEF_COMPLAINT, sectionsOf, type VisitRow } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
 import { rangesInForce, VITAL_RANGE_VERSIONS, type VitalRangeVersions } from './vital-ranges.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
@@ -51,6 +57,7 @@ export class ChartService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(DIAGNOSIS_LISTS) private readonly lists: DiagnosisLists,
     @Inject(VITAL_RANGE_VERSIONS) private readonly ranges: VitalRangeVersions,
+    @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
   ) {}
 
   /** The day a chart is read on: it belongs to no branch. */
@@ -84,6 +91,7 @@ export class ChartService {
       const allowed: ClinicalAction[] = [
         ...(mayEditHistory(who, chart) ? (['edit_history', 'mark_reviewed'] as const) : []),
         ...(mayConfirm(who, chart) ? (['resolve_problem'] as const) : []),
+        ...(mayAttach(who, chart) ? (['attach'] as const) : []),
       ];
       const answer: ChartSummary = {
         problems: await problemViews(tx, this.lists, problems),
@@ -106,28 +114,67 @@ export class ChartService {
     return auditedRead(this.tenants, who, async (tx) => {
       const chart = await keptRecord(tx, who, patientId);
       const branches = await readableBranches(tx, who, chart.id);
-      const page = CHART_RULES.timelinePage;
-      // Files join in A-07-09; until then a timeline of files alone is empty.
-      const found =
+      const paging = {
+        before: before === undefined ? undefined : cursorOf(before),
+        limit: CHART_RULES.timelinePage + 1,
+      };
+      const visits =
         type === 'files'
           ? []
-          : await chartVisitRows(tx, chart.id, branches, {
-              doctorId,
-              before: before === undefined ? undefined : cursorOf(before),
-              limit: page + 1,
-            });
-      const rows = found.slice(0, page);
-      const last = rows.at(-1);
-      const visits = await chartVisits(tx, this.lists, rows);
+          : await chartVisitRows(tx, chart.id, branches, { doctorId, ...paging });
+      const ofDoctor = doctorId === undefined ? undefined : { memberId: doctorId, branches };
+      const files =
+        type === 'visits' ? [] : await chartAttachments(tx, chart.id, { ofDoctor, ...paging });
+      const { page, next } = newestOf<Cursor & { visit?: VisitRow; file?: AttachmentRow }>(
+        [
+          visits.map((visit) => ({ at: visit.createdAt, id: visit.id, visit })),
+          files.map((file) => ({ at: file.uploadedAt, id: file.id, file })),
+        ],
+        CHART_RULES.timelinePage,
+      );
       return {
         answer: {
-          items: visits.map((visit) => ({ kind: 'visit' as const, at: visit.at, visit })),
+          items: await this.#items(tx, who, chart, page),
           doctors: await chartDoctors(tx, chart.id, branches),
-          next: found.length > page && last ? cursorAt(last) : null,
+          next,
         },
         row: recordViewRow(who, chart.id, 'timeline', requestId),
       };
     });
+  }
+
+  /** The page's rows as they are shown, in its order. */
+  async #items(
+    tx: Tx,
+    who: ClinicalWho,
+    chart: ClinicalChart,
+    page: readonly { visit?: VisitRow; file?: AttachmentRow }[],
+  ): Promise<TimelineItem[]> {
+    const visits = await chartVisits(
+      tx,
+      this.lists,
+      page.flatMap((p) => p.visit ?? []),
+    );
+    const files = await this.attachments.of(
+      tx,
+      who,
+      chart,
+      page.flatMap((p) => p.file ?? []),
+    );
+    const items = new Map<string, TimelineItem>([
+      ...visits.map(
+        (visit) =>
+          [visit.visitId, { kind: 'visit', at: visit.at, visit, attachment: null }] as const,
+      ),
+      ...files.map(
+        (file) =>
+          [
+            file.id,
+            { kind: 'attachment', at: file.uploadedAt, visit: null, attachment: file },
+          ] as const,
+      ),
+    ]);
+    return page.flatMap((p) => items.get(p.visit?.id ?? p.file?.id ?? '') ?? []);
   }
 
   /** A visit in its timeline row (criterion 48), audited as a view of it. */

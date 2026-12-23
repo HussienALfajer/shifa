@@ -278,6 +278,11 @@ export const ErrorCode = z
     'upload_expired',
     'attachments_daily_limit',
     'upload_rate_limited',
+    // attachments and expense photos (A-07-09): a file that is not there to take; a photo for
+    // another drawer movement than an expense, or after its session closed
+    'file_not_found',
+    'not_expense',
+    'session_closed',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -445,6 +450,11 @@ export const ValidationIssueReason = z
     'missing_other_reason',
     // files (A-07-08): a chunk of another length than `chunkSize`, or than what is left
     'chunk_size',
+    // attachments (A-07-09): a paper dated after today; hidden ones asked for by a member who may
+    // not see them; hiding for another reason without words
+    'paper_date_future',
+    'include_hidden_not_allowed',
+    'missing_note',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

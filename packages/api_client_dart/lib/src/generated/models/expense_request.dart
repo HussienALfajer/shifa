@@ -16,6 +16,7 @@ class ExpenseRequest {
     required this.categoryId,
     required this.currency,
     this.note,
+    this.photoFileId,
   });
 
   factory ExpenseRequest.fromJson(Map<String, Object?> json) =>
@@ -26,6 +27,8 @@ class ExpenseRequest {
   final BillingCurrency currency;
   @JsonKey(includeIfNull: false)
   final String? note;
+  @JsonKey(includeIfNull: false)
+  final String? photoFileId;
 
   Map<String, Object?> toJson() => _$ExpenseRequestToJson(this);
 }

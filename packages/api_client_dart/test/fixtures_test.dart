@@ -147,6 +147,12 @@ final _decoders = <String, Object Function(_Json)>{
   'Upload': (json) => Upload.fromJson(json).toJson(),
   'UploadOffset': (json) => UploadOffset.fromJson(json).toJson(),
   'UploadedFile': (json) => UploadedFile.fromJson(json).toJson(),
+  // A-07-09: attachments and an expense's photo.
+  'AttachContext': (json) => AttachContext.fromJson(json).toJson(),
+  'AttachmentSummary': (json) => AttachmentSummary.fromJson(json).toJson(),
+  'AttachmentList': (json) => AttachmentList.fromJson(json).toJson(),
+  'FileLink': (json) => FileLink.fromJson(json).toJson(),
+  'SessionMovement': (json) => SessionMovement.fromJson(json).toJson(),
   'UnsignedByDoctor': (json) => UnsignedByDoctor.fromJson(json).toJson(),
   'DeletedVisits': (json) => DeletedVisits.fromJson(json).toJson(),
   'PhraseBook': (json) => PhraseBook.fromJson(json).toJson(),

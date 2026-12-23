@@ -74,6 +74,9 @@ const CLINICAL_READS = new Set([
   'GET /clinical/patients/:id/history',
   'GET /clinical/visits/:id/brief',
   'GET /clinical/history/:id/revisions',
+  // A-07-09: the gallery and its small pictures; opening a file is a POST, refused as a write
+  'GET /clinical/patients/:id/attachments',
+  'GET /clinical/attachments/:id/thumbnail',
 ]);
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */

@@ -123,7 +123,7 @@ describe('who signs, and what (criterion 19)', () => {
       signed: { at: w.day.clock.now().toISOString(), byName: doctor.name },
       addenda: [],
       version: version + 1,
-      allowed: ['book_follow_up', 'add_addendum'].sort(),
+      allowed: ['add_addendum', 'book_follow_up', 'attach'],
     });
     expect(await unsignedSignals(tenantId(), w.doctor.membershipId)).toBe(told + 1);
     const rows = (await clinicalAudit(tenantId(), 'clinical.visit_signed')).filter(

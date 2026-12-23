@@ -21,6 +21,12 @@ const noteWriters: MatrixRow = {
  */
 const noteReaders: MatrixRow = { ...noteWriters, assistant: 404 };
 
+/** `clinical.attachments.upload`: the doctor, the assistant and reception. */
+const attachers: MatrixRow = { ...noteReaders, receptionist: 404 };
+
+/** `files.use`, then either key of the attachments, refused before the look-up. */
+const anyMember: MatrixRow = attachers;
+
 /** `clinical.setup.manage`: the owner; a support session reads. */
 const ownerOnly: MatrixRow = { ...noteWriters, doctor: 403 };
 
@@ -31,6 +37,8 @@ const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };
 const VERSIONS = '/platform/clinical-lists/diagnoses/versions';
 /** A route under a chart that is not the clinic's. */
 const chart = (part: string) => `/clinical/patients/${randomUUID()}/${part}`;
+/** An attachment that is not the clinic's. */
+const attachment = (rest = '') => `/clinical/attachments/${randomUUID()}${rest}`;
 const REASON = { reason: 'سبب تجريبي لاختبار المصفوفة' };
 
 export const CLINICAL_ROWS: Matrix = {
@@ -97,6 +105,16 @@ export const CLINICAL_ROWS: Matrix = {
   'GET /clinical/visits/unsigned': { ...noteWriters, doctor: 200 },
   'POST /clinical/visits/delete-empty': noteWriters,
   'GET /clinical/visits/unsigned/by-doctor': { ...ownerOnly, owner: 200 },
+  // A-07-09: attachments. The gallery and the changes of one pass `files.use`, and the service
+  // decides: no key for the record nor for attaching is 403, an attachment not seen is 404.
+  'GET /clinical/patients/:id/attach-context': attachers,
+  'POST /clinical/patients/:id/attachments': attachers,
+  'GET /clinical/patients/:id/attachments': attachers,
+  'GET /clinical/attachments/:id/thumbnail': noteReaders,
+  'POST /clinical/attachments/:id/link': noteReaders,
+  'PATCH /clinical/attachments/:id': anyMember,
+  'POST /clinical/attachments/:id/hide': anyMember,
+  'POST /clinical/attachments/:id/restore': anyMember,
   // The super admin's lists. The writes name no version, or a list never enabled: nothing changes.
   'GET /platform/clinical-lists': superAdmin,
   'GET /platform/clinical-lists/:key/versions': superAdmin,
@@ -230,6 +248,28 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
     body: { commandId: randomUUID(), reason: 'correction', text: 'مصفوفة' },
   }),
   'POST /clinical/visits/delete-empty': () => ({ body: { visitIds: [randomUUID()] } }),
+  'GET /clinical/patients/:id/attach-context': () => ({ url: chart('attach-context') }),
+  'POST /clinical/patients/:id/attachments': () => ({
+    url: chart('attachments'),
+    body: {
+      commandId: randomUUID(),
+      fileId: randomUUID(),
+      type: 'photo',
+      paperDate: '2026-12-01',
+    },
+  }),
+  'GET /clinical/patients/:id/attachments': () => ({ url: chart('attachments') }),
+  'GET /clinical/attachments/:id/thumbnail': () => ({ url: attachment('/thumbnail') }),
+  'POST /clinical/attachments/:id/link': () => ({ url: attachment('/link') }),
+  'PATCH /clinical/attachments/:id': () => ({
+    url: attachment(),
+    body: { expectVersion: 1, type: 'photo' },
+  }),
+  'POST /clinical/attachments/:id/hide': () => ({
+    url: attachment('/hide'),
+    body: { reason: 'duplicate' },
+  }),
+  'POST /clinical/attachments/:id/restore': () => ({ url: attachment('/restore') }),
   'GET /me/phrases': () => ({ url: '/me/phrases?template=shifa:core/visit-note' }),
   'POST /me/phrases': () => ({ body: { linkId: 'none', text: 'مصفوفة' } }),
   'PATCH /me/phrases/:id': () => ({

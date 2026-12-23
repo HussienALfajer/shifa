@@ -208,13 +208,20 @@ export class ApiError extends HttpException {
     return error;
   }
 
-  /** Why a clinical read is refused, where a screen explains it: only with `forbidden` (A-07-05). */
+  /** Why it is refused, where a screen explains it: only with `forbidden` (A-07-05). */
   accessReason?: AccessReason;
 
   /** 403 `forbidden` to an owner who has not switched clinical reading on (A-07 criterion 47). */
   static clinicalToggleOff(): ApiError {
     const error = new ApiError(403, 'forbidden');
     error.accessReason = 'clinical_toggle_off';
+    return error;
+  }
+
+  /** 403 `forbidden` to who attached a file, once they may no longer hide it (A-07 criterion 54). */
+  static hideWindowPassed(): ApiError {
+    const error = new ApiError(403, 'forbidden');
+    error.accessReason = 'hide_window_passed';
     return error;
   }
 

@@ -166,4 +166,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   upload_expired: 'The upload is past its time; start again',
   attachments_daily_limit: 'The chart has the most attachments of a day',
   upload_rate_limited: 'Too many uploads in a short time',
+  file_not_found: 'The file is not there to attach; send it again',
+  not_expense: 'Only an expense takes a photo',
+  session_closed: 'The cash session is closed',
 };

@@ -20,6 +20,7 @@ import {
   addBranch,
   type Clinic,
   type TeamWorld,
+  type TeamWorldOptions,
   teamWorld,
 } from '../team/support.ts';
 
@@ -54,13 +55,19 @@ export interface SessionWorld {
   categories: { stationery: string; hospitality: string; archived: string };
 }
 
-export async function sessionWorld(seed: number): Promise<SessionWorld> {
+export async function sessionWorld(
+  seed: number,
+  options: Pick<TeamWorldOptions, 'storage'> = {},
+): Promise<SessionWorld> {
   const start = new Date();
   const offset = ((10 - start.getUTCHours() + 36) % 24) - 12;
   const zone =
     offset === 0 ? 'Etc/GMT' : `Etc/GMT${offset > 0 ? '-' : '+'}${String(Math.abs(offset))}`;
   const local = (ms: number) => new Date(ms + offset * HOUR).toISOString().slice(0, 10);
-  const world = await teamWorld(new FixedClock(start), seed, { clinicType: 'multi_branch' });
+  const world = await teamWorld(new FixedClock(start), seed, {
+    clinicType: 'multi_branch',
+    ...options,
+  });
   const clinic = await world.clinic();
   const second = await addBranch(clinic.clinicId, 'فرع اعزاز');
   const at = (role: 'receptionist' | 'doctor' | 'accountant', branchId: string) =>

@@ -48,7 +48,7 @@ Receipts and mixed payments (BIL-18 to BIL-23; OD-08)
 
 Cash sessions and the daily close (BIL-24 to BIL-29, BIL-36 daily close; OD-08)
 22. A member with `billing.cash.session` opens their own session in a branch (online only, OD-29) with an opening float per enabled currency; one open session per member and branch. The doctor role has the key as a sensitive toggle, off by default.
-23. Movements per currency: sale, refund, expense (category, note; the optional photo is deferred until file storage exists, OD-196), deposit to the safe, float adjustment. Expected balance = float + movements.
+23. Movements per currency: sale, refund, expense (category, note; an optional photo, OD-196, built in A-07-09), deposit to the safe, float adjustment. Expected balance = float + movements.
 24. The close is blind: the cashier enters the count per currency (optionally by note), then sees expected and difference. A difference larger than the clinic threshold per currency (default two cash units) needs approval by `billing.cash.approve` with a note; differences are never netted across currencies.
 25. The Z report (A4 and 80 mm) prints per currency: float, sales, refunds, expenses, safe deposits, expected, counted, difference, approver; and the rounding total.
 26. The owner sees open and closed sessions per branch and the day's close per currency; a session left open past the branch day shows «لم يُغلق».

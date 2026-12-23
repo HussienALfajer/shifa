@@ -1,0 +1,1184 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "22f3db57-e45a-4143-86b5-43bb8af21981",
+  "prevIds": [
+    "4747135c-3dee-4c1a-aa2a-f26be91e1ec2"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|tbl|public.attachment",
+        "n|tbl|public.attachment",
+        "e|tbl|public.attachment",
+        "n|rel|public.attachment",
+        "n|type|public.attachment",
+        "n|rel|public.attachment_pkey",
+        "n|rel|public.attachment_tenant_id_file_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement_photo"
+      ],
+      "writes": [
+        "s|tbl|public.cash_movement_photo",
+        "n|tbl|public.cash_movement_photo",
+        "e|tbl|public.cash_movement_photo",
+        "n|rel|public.cash_movement_photo",
+        "n|type|public.cash_movement_photo",
+        "n|rel|public.cash_movement_photo_pkey",
+        "n|rel|public.cash_movement_photo_tenant_id_file_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "attachment",
+        "attachment_tenant_id_patient_id_uploaded_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.attachment_tenant_id_patient_id_uploaded_at_idx",
+        "n|idx|public.attachment_tenant_id_patient_id_uploaded_at_idx",
+        "e|idx|public.attachment_tenant_id_patient_id_uploaded_at_idx",
+        "n|rel|public.attachment_tenant_id_patient_id_uploaded_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.patient_id",
+        "n|col|public.attachment.uploaded_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "attachment",
+        "attachment_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.attachment_tenant_id_visit_id_idx",
+        "n|idx|public.attachment_tenant_id_visit_id_idx",
+        "e|idx|public.attachment_tenant_id_visit_id_idx",
+        "n|rel|public.attachment_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_movement_photo",
+        "cash_movement_photo_tenant_id_movement_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_movement_photo_tenant_id_movement_id_idx",
+        "n|idx|public.cash_movement_photo_tenant_id_movement_id_idx",
+        "e|idx|public.cash_movement_photo_tenant_id_movement_id_idx",
+        "n|rel|public.cash_movement_photo_tenant_id_movement_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement_photo",
+        "n|sch|public",
+        "n|col|public.cash_movement_photo.tenant_id",
+        "n|col|public.cash_movement_photo.movement_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_tenant_id_tenant_id_fkey",
+        "n|fk|public.attachment.attachment_tenant_id_tenant_id_fkey",
+        "e|fk|public.attachment.attachment_tenant_id_tenant_id_fkey",
+        "n|con|public.attachment.attachment_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_patient_fk",
+        "n|fk|public.attachment.attachment_patient_fk",
+        "e|fk|public.attachment.attachment_patient_fk",
+        "n|con|public.attachment.attachment_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_from_patient_fk",
+        "n|fk|public.attachment.attachment_from_patient_fk",
+        "e|fk|public.attachment.attachment_from_patient_fk",
+        "n|con|public.attachment.attachment_from_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.from_patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_file_fk",
+        "n|fk|public.attachment.attachment_file_fk",
+        "e|fk|public.attachment.attachment_file_fk",
+        "n|con|public.attachment.attachment_file_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_visit_fk",
+        "n|fk|public.attachment.attachment_visit_fk",
+        "e|fk|public.attachment.attachment_visit_fk",
+        "n|con|public.attachment.attachment_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_uploader_fk",
+        "n|fk|public.attachment.attachment_uploader_fk",
+        "e|fk|public.attachment.attachment_uploader_fk",
+        "n|con|public.attachment.attachment_uploader_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.uploader_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|fk|public.attachment.attachment_hidden_by_fk",
+        "n|fk|public.attachment.attachment_hidden_by_fk",
+        "e|fk|public.attachment.attachment_hidden_by_fk",
+        "n|con|public.attachment.attachment_hidden_by_fk"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.attachment.tenant_id",
+        "n|col|public.attachment.hidden_by_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement_photo"
+      ],
+      "writes": [
+        "s|fk|public.cash_movement_photo.cash_movement_photo_tenant_id_tenant_id_fkey",
+        "n|fk|public.cash_movement_photo.cash_movement_photo_tenant_id_tenant_id_fkey",
+        "e|fk|public.cash_movement_photo.cash_movement_photo_tenant_id_tenant_id_fkey",
+        "n|con|public.cash_movement_photo.cash_movement_photo_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement_photo",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.cash_movement_photo.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement_photo"
+      ],
+      "writes": [
+        "s|fk|public.cash_movement_photo.cash_movement_photo_movement_fk",
+        "n|fk|public.cash_movement_photo.cash_movement_photo_movement_fk",
+        "e|fk|public.cash_movement_photo.cash_movement_photo_movement_fk",
+        "n|con|public.cash_movement_photo.cash_movement_photo_movement_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement_photo",
+        "n|sch|public",
+        "n|tbl|public.cash_movement",
+        "n|sch|public",
+        "n|col|public.cash_movement_photo.tenant_id",
+        "n|col|public.cash_movement_photo.movement_id",
+        "n|col|public.cash_movement.tenant_id",
+        "n|col|public.cash_movement.id",
+        "e|uniqueness|public.cash_movement.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement_photo"
+      ],
+      "writes": [
+        "s|fk|public.cash_movement_photo.cash_movement_photo_file_fk",
+        "n|fk|public.cash_movement_photo.cash_movement_photo_file_fk",
+        "e|fk|public.cash_movement_photo.cash_movement_photo_file_fk",
+        "n|con|public.cash_movement_photo.cash_movement_photo_file_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement_photo",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.cash_movement_photo.tenant_id",
+        "n|col|public.cash_movement_photo.file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "4541139c9454a214"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "attachment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cash_movement_photo",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "from_patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "paper_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "after_signing",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "uploader_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "uploaded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "hidden_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "hidden_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "hidden_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "hidden_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "movement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "attached_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "attached_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_tenant_id_patient_id_uploaded_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "uploaded_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_tenant_id_movement_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "movement_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_from_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "from_patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_file_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_uploader_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "uploader_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_hidden_by_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "hidden_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_movement_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "movement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_movement",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_file_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_tenant_id_file_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "file_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement_photo",
+        "name": "cash_movement_photo_tenant_id_file_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "file_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_check",
+        "value": "\"type\" in ('lab_result', 'outside_report', 'film_photo', 'photo', 'other') and \"version\" >= 1 and (\"visit_id\" is not null or not \"after_signing\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_hidden_check",
+        "value": "(\"hidden_at\" is null) = (\"hidden_by_member_id\" is null) and (\"hidden_at\" is null) = (\"hidden_reason\" is null) and (\"hidden_reason\" is null or \"hidden_reason\" in ('other_patient', 'duplicate', 'unreadable', 'other')) and (\"hidden_note\" is null or (\"hidden_reason\" is not null and char_length(\"hidden_note\") between 1 and 200)) and (\"hidden_reason\" is distinct from 'other' or \"hidden_note\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add')"
+      }
+    }
+  ]
+}

@@ -19,7 +19,7 @@ import {
 } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
-import { moveHistory, moveProblems, moveVisits } from './merge-clinical.ts';
+import { moveAttachments, moveHistory, moveProblems, moveVisits } from './merge-clinical.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
 export interface MergeContext {
@@ -181,8 +181,9 @@ async function moveCredit(
 }
 
 /**
- * The chart a visit or a history item was first written on (`from_patient_id`, A-07-05), set by an
- * earlier merge: it still names where the row came from. `moveVisits` and `moveHistory` set it.
+ * The chart a visit, a history item or an attachment was first written on (`from_patient_id`,
+ * A-07-05, A-07-09), set by an earlier merge: it still names where the row came from. `moveVisits`,
+ * `moveHistory` and `moveAttachments` set it.
  */
 const keepOrigin = (): Promise<void> => Promise.resolve();
 
@@ -210,6 +211,8 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'history_item_from_patient_fk', run: keepOrigin },
   { constraint: 'history_review_patient_fk', run: keepReviews },
   { constraint: 'upload_session_patient_fk', run: moveUploads },
+  { constraint: 'attachment_patient_fk', run: moveAttachments },
+  { constraint: 'attachment_from_patient_fk', run: keepOrigin },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

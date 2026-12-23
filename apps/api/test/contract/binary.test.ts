@@ -47,7 +47,7 @@ interface Described {
 }
 
 describe('contracts of bytes', () => {
-  it('only an upload’s chunk takes bytes, and only a file’s content answers them', async () => {
+  it('only an upload’s chunk takes bytes; a file’s content and thumbnail answer them', async () => {
     const { app } = await buildTestApp({ db: offlineDb() });
     try {
       const lines = Object.entries(buildOpenApiDocument(app).paths).flatMap(([path, item]) =>
@@ -59,6 +59,7 @@ describe('contracts of bytes', () => {
         ]),
       );
       expect(lines.filter((line) => !line.endsWith('application/json')).sort()).toEqual([
+        'get /clinical/attachments/{id}/thumbnail answers 200 image/jpeg',
         'get /files/content/{token} answers 200 application/pdf',
         'get /files/content/{token} answers 200 image/jpeg',
         'get /files/content/{token} answers 200 image/png',

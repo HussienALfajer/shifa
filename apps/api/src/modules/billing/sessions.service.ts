@@ -32,7 +32,9 @@ import { eq, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { StoredFiles } from '../files/index.ts';
 import { memberOfUser, todayIn } from '../scheduling/index.ts';
+import { attachPhoto } from './expense-photos.ts';
 import { invalid } from './invoices-writes.ts';
 import {
   activeBranch,
@@ -77,6 +79,7 @@ export class BillingSessionsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(StoredFiles) private readonly files: StoredFiles,
   ) {}
 
   mine(who: Who, branchId: string): Promise<MySession> {
@@ -178,8 +181,15 @@ export class BillingSessionsService {
     });
   }
 
-  expense(who: Who, id: string, body: ExpenseRequest): Promise<SessionExpenseResult> {
-    return this.#move(who, id, async (tx) => {
+  expense(
+    who: Who,
+    id: string,
+    body: ExpenseRequest,
+    requestId: string,
+  ): Promise<SessionExpenseResult> {
+    const { photoFileId } = body;
+    const photo = photoFileId === undefined ? undefined : { fileId: photoFileId, requestId };
+    const input = async (tx: Tx): Promise<MovementInput> => {
       const [category] = await tx
         .select({ archivedAt: expenseCategory.archivedAt })
         .from(expenseCategory)
@@ -193,7 +203,8 @@ export class BillingSessionsService {
         categoryId: body.categoryId,
         note: body.note ?? null,
       };
-    });
+    };
+    return this.#move(who, id, input, photo);
   }
 
   async safeDeposit(who: Who, id: string, body: SafeDepositRequest): Promise<Session> {
@@ -227,6 +238,7 @@ export class BillingSessionsService {
     who: Who,
     id: string,
     input: (tx: Tx) => Promise<MovementInput>,
+    photo?: { fileId: string; requestId: string },
   ): Promise<SessionExpenseResult> {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
@@ -256,12 +268,21 @@ export class BillingSessionsService {
         })
         .returning();
       if (!written) throw new Error('cash movement not written');
+      // A photo that is not there to take never blocks the expense (A-07 criterion 57).
+      const attached =
+        photo !== undefined &&
+        (await attachPhoto(tx, scope, this.files, { movement: written, at, ...photo }));
       await markFirstPosting(tx, scope.tenantId, at);
       const saved = await saveSession(tx, row, at, {});
       const mode = modeFor(who, me, saved);
       return {
         session: await this.#view(tx, who, me, saved),
-        movement: movementView(written, mode, await nameOfUser(tx, scope.userId)),
+        movement: movementView(
+          written,
+          mode,
+          await nameOfUser(tx, scope.userId),
+          attached ? photo.fileId : null,
+        ),
       };
     });
   }

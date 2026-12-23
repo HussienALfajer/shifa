@@ -78,7 +78,7 @@ export type MergeStamps = z.infer<typeof MergeStamps>;
 
 /**
  * What of the other chart's clinical record joins the kept one, as counts alone: the owner who
- * merges may not read it (A-07-05; contract "Existing API" 5). Attachments join in A-07-09.
+ * merges may not read it (A-07-05; contract "Existing API" 5).
  */
 export const MergeClinicalCounts = z
   .object({
@@ -87,6 +87,8 @@ export const MergeClinicalCounts = z
     problems: z.int().min(0),
     /** Its history items, ended ones too. */
     history: z.int().min(0),
+    /** Its attachments, hidden ones too (A-07-09). */
+    attachments: z.int().min(0),
   })
   .meta({ id: 'MergeClinicalCounts' });
 export type MergeClinicalCounts = z.infer<typeof MergeClinicalCounts>;

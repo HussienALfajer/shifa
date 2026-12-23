@@ -7,6 +7,7 @@ import {
   appointmentEventCase,
   appointmentQueueCounterCase,
 } from './appointments.ts';
+import { attachmentCase, cashMovementPhotoCase } from './attachments.ts';
 import { auditEventCase } from './audit-event.ts';
 import {
   billingBaseChangeCase,
@@ -201,4 +202,6 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   tenantStorageCase,
   uploadSessionCase,
   storedFileCase,
+  attachmentCase,
+  cashMovementPhotoCase,
 ];

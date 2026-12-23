@@ -1,6 +1,6 @@
 // What a chart merge does with the clinical record (spec A-07 criterion 46, gap 17; slices A-07-02,
-// A-07-04, A-07-05): visits, problems and the history move to the kept chart, and what both charts
-// say alike is combined once: one row stays, the other points at it and is kept as its source.
+// A-07-04, A-07-05, A-07-09): visits, problems, the history and attachments move to the kept chart,
+// and what both charts say alike is combined once: one row stays, the other points at it and is kept as its source.
 // Only active rows saying the same are combined; two that differ (another severity or dose) both
 // stay for the doctor to settle, and an ended one stays as the history it is. Nothing is deleted.
 // Each changed row leaves an audit row of ids; every version moves, so a screen opened before the
@@ -9,6 +9,7 @@ import { PUBLISHED_ALLERGENS } from '@shifa/clinical-templates';
 import { DEFAULT_TIME_ZONE, foldArabic, type MergeClinicalCounts } from '@shifa/contracts';
 import {
   type AuditEventName,
+  attachment,
   auditEvent,
   chartProblem,
   historyItem,
@@ -17,7 +18,7 @@ import {
   visit,
 } from '@shifa/db';
 import { and, asc, count, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
-import { visitSignal } from '../realtime/index.ts';
+import { attachmentSignal, visitSignal } from '../realtime/index.ts';
 import type { MergeContext } from './merge-steps.ts';
 
 type ItemRow = typeof historyItem.$inferSelect;
@@ -313,6 +314,29 @@ export async function moveHistory(tx: Tx, merge: MergeContext): Promise<void> {
   await auditMoves(tx, merge, 'clinical.history_moved', moved, combined);
 }
 
+/**
+ * Attachments (A-07-09): the other chart's files, hidden ones too, belong to the kept chart; each
+ * keeps the chart it was first attached to.
+ */
+export async function moveAttachments(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId, actorId, at } = merge;
+  const moved = await tx
+    .update(attachment)
+    .set({
+      patientId: keepId,
+      fromPatientId: sql`coalesce(${attachment.fromPatientId}, ${otherId}::uuid)`,
+      version: sql`${attachment.version} + 1`,
+      updatedAt: at,
+      updatedBy: actorId,
+    })
+    .where(and(eq(attachment.tenantId, tenantId), eq(attachment.patientId, otherId)))
+    .returning({ id: attachment.id });
+  await auditMoves(tx, merge, 'clinical.attachment_moved', moved);
+  if (moved.length === 0) return;
+  // A screen open on the other chart is told too: its next read leads to the kept one.
+  for (const id of [keepId, otherId]) await attachmentSignal(tx, tenantId, id);
+}
+
 /** The preview's counts: numbers alone, for an owner who may not read the record. */
 export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeClinicalCounts> {
   const n = { n: count() };
@@ -335,5 +359,10 @@ export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeCl
         ne(historyItem.type, 'no_known_allergy'),
       ),
     );
-  return { visits: visits?.n ?? 0, problems: problems?.n ?? 0, history: history?.n ?? 0 };
+  return {
+    visits: visits?.n ?? 0,
+    problems: problems?.n ?? 0,
+    history: history?.n ?? 0,
+    attachments: await tx.$count(attachment, eq(attachment.patientId, chartId)),
+  };
 }

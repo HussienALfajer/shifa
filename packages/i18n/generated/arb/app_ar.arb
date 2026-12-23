@@ -14267,6 +14267,10 @@
   "@errorsFieldNotEditable": {
     "description": "errors.field_not_editable"
   },
+  "errorsFileNotFound": "تعذّر إرفاق الملف. ارفعه من جديد.",
+  "@errorsFileNotFound": {
+    "description": "errors.file_not_found"
+  },
   "errorsFileTooLarge": "الملف أكبر من الحد المسموح. صغّره ثم أعد المحاولة.",
   "@errorsFileTooLarge": {
     "description": "errors.file_too_large"
@@ -14454,6 +14458,10 @@
   "errorsNotEmpty": "أُضيف شيء إلى بعض هذه المسودات. راجعها قبل حذف الباقي.",
   "@errorsNotEmpty": {
     "description": "errors.not_empty"
+  },
+  "errorsNotExpense": "تُرفق الصورة بالمصروف فقط.",
+  "@errorsNotExpense": {
+    "description": "errors.not_expense"
   },
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
@@ -14674,6 +14682,10 @@
   "errorsSessionAwaitingApproval": "صندوقك بانتظار موافقة المحاسبة على الفرق، فلا تُقبض دفعات.",
   "@errorsSessionAwaitingApproval": {
     "description": "errors.session_awaiting_approval"
+  },
+  "errorsSessionClosed": "أُغلق هذا الصندوق، ولم يعد إرفاق صورة به ممكناً.",
+  "@errorsSessionClosed": {
+    "description": "errors.session_closed"
   },
   "errorsSessionExpired": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
   "@errorsSessionExpired": {

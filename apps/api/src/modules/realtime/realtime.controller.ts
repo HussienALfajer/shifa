@@ -1,6 +1,6 @@
 // `GET /realtime/token` (slice A-05-05): the staff connection token for the session's current
 // branch (`queue.view`, every clinic role; a support session reads the board too) and, from
-// A-07-02, for the open visits it names that the member may read.
+// A-07-02, for the open visits (A-07-09: and charts) it names that the member may read.
 import { Controller, Get, Inject, Query } from '@nestjs/common';
 import { type RealtimeToken, type RequestQuery, realtimeToken } from '@shifa/contracts';
 import {
@@ -25,6 +25,9 @@ export class RealtimeController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<RealtimeToken> {
-    return this.tokens.issue(scope, principal, query.visitIds?.split(',') ?? []);
+    return this.tokens.issue(scope, principal, {
+      visitIds: query.visitIds?.split(',') ?? [],
+      chartIds: query.chartIds?.split(',') ?? [],
+    });
   }
 }

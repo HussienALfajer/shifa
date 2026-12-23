@@ -9,6 +9,7 @@ part 'merge_clinical_counts.g.dart';
 @JsonSerializable()
 class MergeClinicalCounts {
   const MergeClinicalCounts({
+    required this.attachments,
     required this.history,
     required this.problems,
     required this.visits,
@@ -17,6 +18,7 @@ class MergeClinicalCounts {
   factory MergeClinicalCounts.fromJson(Map<String, Object?> json) =>
       _$MergeClinicalCountsFromJson(json);
 
+  final int attachments;
   final int history;
   final int problems;
   final int visits;

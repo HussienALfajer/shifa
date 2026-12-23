@@ -12,7 +12,7 @@
 //   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
 //   A-06-03), `billing.invoice` (an invoice changed; A-06-04b), `billing.session` (a cash session
 //   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02), `clinical.unsigned`
-//   (a doctor's list to sign; A-07-07). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   (a doctor's list to sign; A-07-07), `clinical.attachment` (a chart's files; A-07-09).`screen`, `call` and `test` go to a screen's own channel and are published by
 //   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -73,6 +73,14 @@ export const ClinicalUnsignedSignal = z
   .object({ kind: z.literal('clinical.unsigned'), memberId: z.uuid() })
   .strict()
   .meta({ id: 'ClinicalUnsignedSignal' });
+/**
+ * A chart's attachments changed (A-07-09), on the chart's channel `clinical:<tenant>:<patient>` and
+ * its visit's: the open screen refetches its attachments.
+ */
+export const ClinicalAttachmentSignal = z
+  .object({ kind: z.literal('clinical.attachment'), patientId: z.uuid() })
+  .strict()
+  .meta({ id: 'ClinicalAttachmentSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -88,6 +96,7 @@ export const RealtimeSignal = z
     BillingSessionSignal,
     ClinicalVisitSignal,
     ClinicalUnsignedSignal,
+    ClinicalAttachmentSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -95,7 +104,7 @@ export const RealtimeSignal = z
   .meta({ id: 'RealtimeSignal' });
 export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
 
-/** Signals of a staff member's channels: `queue:<tenant>:<branch>`, `clinical:<tenant>:<visit>`. */
+/** Signals of a staff member's channels: `queue:<tenant>:<branch>`, `clinical:<tenant>:<visit or chart>`. */
 export const StaffSignal = z
   .discriminatedUnion('kind', [
     QueueSignal,
@@ -105,6 +114,7 @@ export const StaffSignal = z
     BillingSessionSignal,
     ClinicalVisitSignal,
     ClinicalUnsignedSignal,
+    ClinicalAttachmentSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
@@ -125,21 +135,22 @@ export const REALTIME_RULES = {
   visitsMax: 5,
 } as const;
 
-/** `visitIds`: the open visits, ids separated by commas (A-07-02), at most `visitsMax`. */
+const idList = z
+  .string()
+  .max(200)
+  .refine((list) => {
+    const ids = list.split(',');
+    return (
+      ids.length <= REALTIME_RULES.visitsMax && ids.every((id) => z.uuid().safeParse(id).success)
+    );
+  });
+
+/**
+ * `visitIds`: the open visits (A-07-02); `chartIds`: the open charts (A-07-09). Ids separated by
+ * commas, at most `visitsMax` of each.
+ */
 export const RealtimeTokenQuery = z
-  .object({
-    visitIds: z
-      .string()
-      .max(200)
-      .refine((list) => {
-        const ids = list.split(',');
-        return (
-          ids.length <= REALTIME_RULES.visitsMax &&
-          ids.every((id) => z.uuid().safeParse(id).success)
-        );
-      })
-      .optional(),
-  })
+  .object({ visitIds: idList.optional(), chartIds: idList.optional() })
   .meta({ id: 'RealtimeTokenQuery' });
 export type RealtimeTokenQuery = z.infer<typeof RealtimeTokenQuery>;
 
@@ -148,7 +159,7 @@ export const RealtimeToken = z
     /** Connection JWT for Centrifugo (HS256). */
     token: z.string().min(1).max(4096),
     expiresAt: z.iso.datetime({ offset: true }),
-    /** The channels the token subscribes to (server-side): the branch's, then the open visits'. */
+    /** The channels the token subscribes to (server-side): the branch's, the open visits' and charts'. */
     channels: z.array(z.string().regex(/^(queue|clinical):[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
     /** The WebSocket path on the same origin, e.g. `/connection/websocket`. */
     url: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/),
@@ -162,7 +173,7 @@ export const realtimeToken = defineContract({
   path: '/realtime/token',
   summary: 'A short-lived Centrifugo connection token for the current branch’s queue channel',
   // 403 a branch the member does not reach; 404 an archived branch; 503 `realtime_unavailable`.
-  // A visit the member may not read is left out of `channels`, never an error (A-07-02).
+  // A visit or chart the member may not read is left out of `channels`, never an error (A-07-02).
   request: { query: RealtimeTokenQuery },
   responses: { 200: RealtimeToken, 403: ErrorEnvelope, 404: ErrorEnvelope, 503: ErrorEnvelope },
 });

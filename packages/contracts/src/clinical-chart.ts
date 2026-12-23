@@ -3,6 +3,7 @@
 // `forbidden` with `accessReason: clinical_toggle_off` (gap 18). Each read writes one audit row. A
 // merged chart's id leads to the kept chart, which `patient` names.
 import { z } from 'zod';
+import { AttachmentSummary } from './clinical-attachment-shapes.ts';
 import { DiagnosisListVisibility } from './clinical-diagnoses.ts';
 import { Problem } from './clinical-diagnosis-shapes.ts';
 import { ClinicalChartParams, HistoryReviewed } from './clinical-history.ts';
@@ -84,17 +85,20 @@ export const TimelineQuery = z
   })
   .meta({ id: 'TimelineQuery' });
 
-/** Attachments join in A-07-09. */
 export const TimelineItemKind = z.enum(['visit', 'attachment']).meta({ id: 'TimelineItemKind' });
 
 export const TimelineItem = z
   .object({
     kind: TimelineItemKind,
+    /** When the visit was opened, or the file attached. */
     at: Stamp,
     /** With kind `visit`, null otherwise. */
     visit: ChartVisit.nullable(),
+    /** With kind `attachment` (A-07-09), null otherwise. */
+    attachment: AttachmentSummary.nullable(),
   })
   .meta({ id: 'TimelineItem' });
+export type TimelineItem = z.infer<typeof TimelineItem>;
 
 export const TimelineDoctor = z
   .object({ memberId: z.uuid(), name: z.string() })
@@ -103,7 +107,10 @@ export type TimelineDoctor = z.infer<typeof TimelineDoctor>;
 
 export const ChartTimeline = z
   .object({
-    /** Newest first; visits of the branches the member reads. */
+    /**
+     * Newest first; visits of the branches the member reads, and the chart's attachments that are
+     * not hidden (with `doctorId`, those of that doctor's visits).
+     */
     items: z.array(TimelineItem),
     /** Every doctor with a visit on the chart, for the filter. */
     doctors: z.array(TimelineDoctor),
@@ -161,7 +168,7 @@ export const clinicalChartTimeline = defineContract({
   operationId: 'clinicalChartTimeline',
   method: 'GET',
   path: '/clinical/patients/:id/timeline',
-  summary: 'The chart’s visits newest first, by page, filtered by type and doctor',
+  summary: 'The chart’s visits and files newest first, by page, filtered by type and doctor',
   request: { params: ClinicalChartParams, query: TimelineQuery },
   responses: { 200: ChartTimeline, 404: ErrorEnvelope },
 });
