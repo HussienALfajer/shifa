@@ -9,7 +9,13 @@ import {
   user,
 } from '@shifa/db';
 import { createApp } from './app.ts';
-import { ConfigError, loadConfig, loadIdentityConfig, loadRealtimeConfig } from './config/env.ts';
+import {
+  ConfigError,
+  loadConfig,
+  loadIdentityConfig,
+  loadRealtimeConfig,
+  loadStorageConfig,
+} from './config/env.ts';
 import {
   assertEntitlementKeysKnown,
   EntitlementCatalogue,
@@ -39,6 +45,7 @@ function readConfig() {
       ...loadConfig(process.env),
       identity: loadIdentityConfig(process.env),
       realtime: loadRealtimeConfig(process.env),
+      storage: loadStorageConfig(process.env),
     };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
@@ -122,6 +129,8 @@ async function main(): Promise<void> {
     // A-05-05: the relay runs in every API process (SKIP LOCKED shares the work); without the
     // REALTIME_* keys it drops signals and the token route answers 503 (clients poll).
     realtime: { config: config.realtime, relay: true },
+    // A-07-08: without the STORAGE_* keys the file routes answer 503.
+    storage: config.storage,
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

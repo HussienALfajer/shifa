@@ -1,0 +1,28 @@
+{
+  "name": "@shifa/storage",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Encrypted file storage in Garage: key ring, object format, S3 and admin clients, signed links (ADR-0054, ADR-0035; spec A-07).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test-harness/garage.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "aws4fetch": "1.0.20"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "testcontainers": "12.2.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

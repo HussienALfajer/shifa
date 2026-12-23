@@ -1,0 +1,113 @@
+// Stored files for the modules that use them (attachments in A-07-09, an expense's photo), and the
+// link that opens one (spec A-07 criterion 24; ADR-0054).
+// The using module decides who may open a file and writes its audit row, then asks for `link()`: it
+// names the file and the person, lasts five minutes, and opens only in that person's session of the
+// same clinic. `take()` runs in the using module's transaction, so a file belongs to exactly one use.
+import type { Readable } from 'node:stream';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { FileLink, FilePurpose, FileType, UploadedFile } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
+import {
+  PermissionCheck,
+  type PermissionKey,
+  type Principal,
+  type RequestScope,
+  TenantDb,
+} from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { ClinicStorage } from './clinic-storage.ts';
+import { Openings } from './openings.ts';
+import {
+  type FileRow,
+  type FileUse,
+  fileView,
+  findFile,
+  keyOf,
+  refOf,
+  takeFile,
+} from './upload-store.ts';
+
+export interface FileBytes {
+  bytes: Buffer;
+  mime: FileType;
+}
+
+/** A file on its way to its reader. */
+export interface OpenFile {
+  stream: Readable;
+  size: number;
+  mime: FileType;
+}
+
+/** A thumbnail is always a JPEG (inspect.ts). */
+const THUMBNAIL_TYPE: FileType = 'image/jpeg';
+
+/** What opens a file of a purpose at all (any one); the using module decides about each file. */
+const READERS: Readonly<Record<FilePurpose, readonly PermissionKey[]>> = {
+  attachment: ['clinical.notes.view'],
+  expense_photo: ['billing.cash.session', 'billing.cash.approve'],
+};
+
+@Injectable()
+export class StoredFiles {
+  readonly #openings = new Openings();
+
+  constructor(
+    @Inject(TenantDb) private readonly tenants: TenantDb,
+    @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
+    @Inject(ClinicStorage) private readonly clinics: ClinicStorage,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  /** Takes a file its own sender committed for `use` (that chart's), once: 404 otherwise. */
+  async take(tx: Tx, scope: RequestScope, id: string, use: FileUse): Promise<UploadedFile> {
+    const row = await takeFile(tx, { id, userId: scope.userId, use, at: this.clock.now() });
+    if (!row) throw new NotFoundException();
+    return fileView(row);
+  }
+
+  /** The file's name as it was sent (null: none), for a caller that has checked who asks. */
+  async nameOf(tx: Tx, id: string): Promise<string | null> {
+    const row = await findFile(tx, id);
+    if (!row?.nameSealed) return null;
+    return this.clinics.storage.openName(refOf(row), keyOf(row), row.nameSealed);
+  }
+
+  /** A link for the person of `scope`, relative to the API. The caller has checked and audited. */
+  link(scope: RequestScope, fileId: string): FileLink {
+    const claims = { tenantId: scope.tenantId, fileId, userId: scope.userId };
+    const { token, expiresAt } = this.clinics.storage.signLink(claims, this.clock.now());
+    return { url: `/files/content/${token}`, expiresAt: expiresAt.toISOString() };
+  }
+
+  /** The file of a link; the same 404 whatever is wrong with it, a role lost since included. */
+  async content(scope: RequestScope, principal: Principal, token: string): Promise<OpenFile> {
+    const claims = this.clinics.storage.readLink(token, this.clock.now());
+    if (claims?.tenantId !== scope.tenantId || claims.userId !== scope.userId) {
+      throw new NotFoundException();
+    }
+    const row = await this.#file(scope, claims.fileId);
+    if (!READERS[row.purpose].some((key) => this.permissions.holds(principal, key))) {
+      throw new NotFoundException();
+    }
+    const parts = await this.clinics.parts(scope, row);
+    const stream = await this.#openings.open(`${scope.tenantId}/${scope.userId}`, (signal) =>
+      parts.stream('original', signal),
+    );
+    return { stream, size: row.size, mime: row.mime };
+  }
+
+  /** An image's thumbnail, for a caller that has checked who asks; 404 for a PDF. */
+  async thumbnail(scope: RequestScope, fileId: string): Promise<FileBytes> {
+    const row = await this.#file(scope, fileId);
+    if (!row.thumbnail) throw new NotFoundException();
+    const parts = await this.clinics.parts(scope, row);
+    return { bytes: await parts.read('thumbnail'), mime: THUMBNAIL_TYPE };
+  }
+
+  async #file(scope: RequestScope, id: string): Promise<FileRow> {
+    const row = await this.tenants.run(scope, (tx) => findFile(tx, id));
+    if (!row) throw new NotFoundException();
+    return row;
+  }
+}

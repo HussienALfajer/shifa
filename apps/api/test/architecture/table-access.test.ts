@@ -115,6 +115,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   billing: BILLING_OWNED,
   // A-07: visits and the clinical record (table-access.clinical.ts)
   clinical: CLINICAL_OWNED,
+  // A-07-08: the clinic's bucket, uploads on their way, stored files
+  files: ['tenantStorage', 'uploadSession', 'storedFile'],
   // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
   'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
 };
@@ -184,6 +186,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     patientCreditEntry:
       'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
     ...MERGED_CLINICAL,
+    uploadSession: 'a merge moves the other chart’s uploads to the kept chart (A-07-08)',
   },
   appointments: {
     membership:
@@ -239,6 +242,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     visit: 'the merge step of `visit_patient_fk` moves them to the kept chart (A-07-02)',
     chartProblem: 'the merge step of `chart_problem_patient_fk` moves them (A-07-04)',
     historyItem: 'the merge step of `history_item_patient_fk` moves and combines them (A-07-05)',
+    uploadSession: 'the merge step of `upload_session_patient_fk` moves them (A-07-08)',
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
   },
   usage: {

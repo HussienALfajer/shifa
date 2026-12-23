@@ -267,6 +267,17 @@ export const ErrorCode = z
     // `visitIds`)
     'visit_not_signed',
     'not_empty',
+    // files (A-07-08): above the size a file may have (with `maxBytes`); a type or content that is
+    // not accepted; another content than its hash; a chunk at another offset than the server's
+    // (with `offset`); an upload past its time; the chart's attachments of a day (with
+    // `dailyLimit`); too many uploads at once
+    'file_too_large',
+    'unsupported_type',
+    'checksum_mismatch',
+    'offset_mismatch',
+    'upload_expired',
+    'attachments_daily_limit',
+    'upload_rate_limited',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -432,6 +443,8 @@ export const ValidationIssueReason = z
     // reason missing, or given with one of the list's
     'empty_visit',
     'missing_other_reason',
+    // files (A-07-08): a chunk of another length than `chunkSize`, or than what is left
+    'chunk_size',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -549,6 +562,12 @@ export const ErrorBody = z
     fields: z.array(VitalOutsideLimits).optional(),
     /** The drafts that are not empty: only with `not_empty` (A-07-07). */
     visitIds: z.array(z.uuid()).optional(),
+    /** The largest file: only with `file_too_large` (A-07-08). */
+    maxBytes: z.int().min(1).optional(),
+    /** Where the upload goes on from: only with `offset_mismatch` (A-07-08). */
+    offset: z.int().min(0).optional(),
+    /** Attachments a chart takes in a day: only with `attachments_daily_limit` (A-07-08). */
+    dailyLimit: z.int().min(1).optional(),
     /** Why reading is refused: only with `forbidden` on a clinical read (A-07-05, gap 18). */
     accessReason: AccessReason.optional(),
   })
@@ -559,35 +578,8 @@ export type ErrorBody = z.infer<typeof ErrorBody>;
 export const ErrorEnvelope = z.object({ error: ErrorBody }).meta({ id: 'ErrorEnvelope' });
 export type ErrorEnvelope = z.infer<typeof ErrorEnvelope>;
 
-/** Code and fixed message per HTTP status. Unlisted 4xx → 400's entry, unlisted 5xx → 500's. */
-export const STATUS_ERRORS: Readonly<Record<number, { code: ErrorCode; message: string }>> = {
-  400: { code: 'bad_request', message: 'Bad request' },
-  401: { code: 'unauthorized', message: 'Unauthorized' },
-  403: { code: 'forbidden', message: 'Forbidden' },
-  404: { code: 'not_found', message: 'Not found' },
-  405: { code: 'method_not_allowed', message: 'Method not allowed' },
-  406: { code: 'not_acceptable', message: 'Not acceptable' },
-  408: { code: 'request_timeout', message: 'Request timeout' },
-  409: { code: 'conflict', message: 'Conflict' },
-  413: { code: 'payload_too_large', message: 'Payload too large' },
-  414: { code: 'uri_too_long', message: 'URI too long' },
-  415: { code: 'unsupported_media_type', message: 'Unsupported media type' },
-  422: { code: 'unprocessable_entity', message: 'Unprocessable entity' },
-  429: { code: 'too_many_requests', message: 'Too many requests' },
-  500: { code: 'internal_error', message: 'Internal server error' },
-  503: { code: 'service_unavailable', message: 'Service unavailable' },
-};
-
 export { CODE_MESSAGES } from './error-messages.ts';
+export { envelopeFor, STATUS_ERRORS } from './status-errors.ts';
 
 /** Message of a `validation_failed` error (same text as a plain 400). */
 export const VALIDATION_FAILED_MESSAGE = 'Bad request';
-
-/** The envelope for `status`, falling back to 400's or 500's entry. */
-export function envelopeFor(status: number): ErrorEnvelope {
-  const fallback = status < 500 ? 400 : 500;
-  const entry = STATUS_ERRORS[status] ?? STATUS_ERRORS[fallback] ?? STATUS_ERRORS[500];
-  return {
-    error: { code: entry?.code ?? 'internal_error', message: entry?.message ?? 'Internal error' },
-  };
-}

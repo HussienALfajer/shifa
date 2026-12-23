@@ -2,6 +2,11 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
 
+import 'dart:convert';
+import 'dart:io';
+
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
@@ -276,6 +281,7 @@ import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
 import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
+import '../models/start_upload_request.dart';
 import '../models/starter_set_request.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
@@ -313,6 +319,9 @@ import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
+import '../models/upload.dart';
+import '../models/upload_offset.dart';
+import '../models/uploaded_file.dart';
 import '../models/used_phrase_request.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
@@ -1046,6 +1055,37 @@ abstract class CoreClient {
   @POST('/devices')
   Future<DeviceRef> devicesRegister({
     @Body() required RegisterDeviceRequest body,
+  });
+
+  /// The bytes of the file a link was made for
+  @GET('/files/content/{token}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> fileContent({@Path('token') required String token});
+
+  /// Start an upload: its type, size, hash and name before any byte
+  @POST('/files/uploads')
+  Future<Upload> fileUploadStart({@Body() required StartUploadRequest body});
+
+  /// Give an upload up; a file already in use stays
+  @DELETE('/files/uploads/{uploadId}')
+  Future<void> fileUploadCancel({@Path('uploadId') required String uploadId});
+
+  /// Where to go on from after a cut
+  @GET('/files/uploads/{uploadId}')
+  Future<Upload> fileUploadStatus({@Path('uploadId') required String uploadId});
+
+  /// Send the chunk that starts at `offset`
+  @PUT('/files/uploads/{uploadId}/chunks/{offset}')
+  Future<UploadOffset> fileUploadChunk({
+    @Path('uploadId') required String uploadId,
+    @Path('offset') required int offset,
+    @Body() required File body,
+  });
+
+  /// Check the whole file and store it; again, the same answer
+  @POST('/files/uploads/{uploadId}/commit')
+  Future<UploadedFile> fileUploadCommit({
+    @Path('uploadId') required String uploadId,
   });
 
   /// Liveness probe

@@ -57,6 +57,9 @@ export type ErrorFigures = Pick<
   | 'savedSections'
   | 'fields'
   | 'visitIds'
+  | 'maxBytes'
+  | 'offset'
+  | 'dailyLimit'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */
@@ -100,6 +103,13 @@ function reasonOf(issue: z.core.$ZodIssue): ValidationIssueReason | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
+/** A `binary` body: some bytes, not above the contract's limit (Fastify's parser gives a Buffer). */
+function binaryIssues(body: unknown, maxBytes: number): ValidationIssue[] {
+  if (!Buffer.isBuffer(body)) return [{ path: 'body', code: 'invalid_type' }];
+  if (body.length === 0) return [{ path: 'body', code: 'too_small' }];
+  return body.length > maxBytes ? [{ path: 'body', code: 'too_big' }] : [];
+}
+
 @Injectable()
 export class ContractValidationInterceptor implements NestInterceptor {
   constructor(@Inject(Reflector) private readonly reflector: Reflector) {}
@@ -120,6 +130,7 @@ export class ContractValidationInterceptor implements NestInterceptor {
       if (result.success) req[part] = result.data;
       else issues.push(...toIssues(part, schema, result.error));
     }
+    if (request.binary) issues.push(...binaryIssues(req.body, request.binary.maxBytes));
     if (issues.length > 0) {
       req.log.info({ route: req.routeOptions.url, issues }, 'request validation failed');
       throw new RequestValidationError(issues);

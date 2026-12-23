@@ -4,6 +4,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { StorageConfig } from '@shifa/storage';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { AppModule } from './app.module.ts';
 import type { IdentitySecrets } from './modules/identity/index.ts';
@@ -20,7 +21,7 @@ import {
 import { registerRequestGuard } from './platform/request-guard.ts';
 import { registerTelemetryHooks } from './telemetry/http.ts';
 
-/** 1 MB: no endpoint in Release 1 takes more in JSON (uploads go to object storage). */
+/** 1 MB: no endpoint in Release 1 takes more in JSON; a file comes in chunks below it (A-07-08). */
 export const BODY_LIMIT_BYTES = 1024 * 1024;
 export const REQUEST_TIMEOUT_MS = 30_000;
 
@@ -85,6 +86,7 @@ export async function createApp({
   clinicWebUrl,
   logger,
   realtime,
+  storage,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -95,11 +97,22 @@ export async function createApp({
   logger: Logger;
   /** Centrifugo and the relay (A-05-05). */
   realtime?: RealtimeOptions | undefined;
+  /** Garage and the root keys of files (A-07-08). */
+  storage?: StorageConfig | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule.register({ db, authDb, platformDb, secrets, clinicWebUrl, realtime, testRoutes }),
+    AppModule.register({
+      db,
+      authDb,
+      platformDb,
+      secrets,
+      clinicWebUrl,
+      realtime,
+      storage,
+      testRoutes,
+    }),
     createAdapter(logger),
     // From the first line on, so errors while Nest builds providers also go through pino.
     { logger: new NestPinoLogger(logger) },

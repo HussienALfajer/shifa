@@ -5,6 +5,7 @@
 // x-permission. No @nestjs/swagger and no documentation route.
 import type { INestApplication } from '@nestjs/common';
 import {
+  BINARY_BODY,
   type Contract,
   defineContract,
   ErrorEnvelope,
@@ -93,11 +94,30 @@ function parameters(contract: Contract, components: Record<string, Json>): Json[
   return out;
 }
 
-function response(status: number, schema: z.ZodType | null): Json {
+const BYTES: Json = { type: 'string', format: 'binary' };
+
+function response(
+  status: number,
+  schema: z.ZodType | null,
+  produces: readonly string[] = [],
+): Json {
   const description = SUCCESS_TEXT[status] ?? STATUS_ERRORS[status]?.message ?? 'Response';
-  return schema
-    ? { description, content: { [JSON_CONTENT]: { schema: ref(schema) } } }
-    : { description };
+  if (schema) return { description, content: { [JSON_CONTENT]: { schema: ref(schema) } } };
+  if (produces.length === 0) return { description };
+  return {
+    description,
+    content: Object.fromEntries(produces.map((type) => [type, { schema: BYTES }])),
+  };
+}
+
+function requestBody({ request }: Contract): Partial<OpenApiOperation> {
+  if (request?.binary) {
+    return { requestBody: { required: true, content: { [BINARY_BODY]: { schema: BYTES } } } };
+  }
+  if (!request?.body) return {};
+  return {
+    requestBody: { required: true, content: { [JSON_CONTENT]: { schema: ref(request.body) } } },
+  };
 }
 
 function operation(
@@ -107,12 +127,14 @@ function operation(
 ): OpenApiOperation {
   const responses: Record<string, Json> = {};
   for (const [status, schema] of Object.entries(contract.responses)) {
-    responses[status] = response(Number(status), schema);
+    const success = Number(status) < 300;
+    responses[status] = response(Number(status), schema, success ? contract.produces : []);
   }
   const fallback = (status: number) => {
     responses[String(status)] ??= response(status, ErrorEnvelope);
   };
-  if (contract.request?.params || contract.request?.query || contract.request?.body) fallback(400);
+  const { params: path, query, body, binary } = contract.request ?? {};
+  if (path || query || body || binary) fallback(400);
   if (!route.public) {
     fallback(401);
     // A @BeforeMfa route checks neither a permission nor the second factor: it never answers
@@ -120,14 +142,11 @@ function operation(
     if (!route.beforeMfa) fallback(403);
   }
   const params = parameters(contract, components);
-  const body = contract.request?.body;
   return {
     operationId: contract.operationId,
     ...(contract.summary ? { summary: contract.summary } : {}),
     ...(params.length > 0 ? { parameters: params } : {}),
-    ...(body
-      ? { requestBody: { required: true, content: { [JSON_CONTENT]: { schema: ref(body) } } } }
-      : {}),
+    ...requestBody(contract),
     responses,
     ...accessNote(route),
   };

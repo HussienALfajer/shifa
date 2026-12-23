@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { StorageConfig } from '@shifa/storage';
 import { AccessModule, type PermissionDefinition } from './access/index.ts';
 import { AnnouncementsModule } from './modules/announcements/index.ts';
 import { AppointmentsModule } from './modules/appointments/index.ts';
@@ -9,6 +10,7 @@ import { CapabilitiesModule } from './modules/capabilities/index.ts';
 import { ClinicalModule } from './modules/clinical/index.ts';
 import { type ClinicalContent, ClinicalListsModule } from './modules/clinical-lists/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
+import { FilesModule } from './modules/files/index.ts';
 import { type FlagDefinition, FlagsModule } from './modules/flags/index.ts';
 import { HealthModule } from './modules/health/index.ts';
 import {
@@ -49,6 +51,7 @@ export class AppModule {
     settings: settingKeys,
     clinicalContent,
     realtime,
+    storage,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -73,6 +76,8 @@ export class AppModule {
     clinicalContent?: ClinicalContent | undefined;
     /** Centrifugo and the relay (A-05-05); unset: no Centrifugo and no relay (tests). */
     realtime?: RealtimeOptions | undefined;
+    /** Garage and the root keys of files (A-07-08); unset: the file routes answer 503. */
+    storage?: StorageConfig | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -119,6 +124,7 @@ export class AppModule {
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
+        FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),

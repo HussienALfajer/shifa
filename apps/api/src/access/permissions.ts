@@ -85,6 +85,11 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'clinical.notes.write', sensitive: false },
   { key: 'clinical.attachments.upload', sensitive: false },
   { key: 'clinical.setup.manage', sensitive: false },
+  // A-07-08 (spec A-07 criteria 23, 24): sending a file, and opening one by a link made for oneself.
+  // Every clinic role, because files serve several modules: what a purpose needs
+  // (`clinical.attachments.upload`, `billing.cash.*`) is checked in the handler, and the route that
+  // makes a link carries its own key.
+  { key: 'files.use', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

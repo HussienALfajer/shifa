@@ -145,6 +145,17 @@ export {
   tenantOverride,
   tenantOverrideEvent,
 } from './entitlements.ts';
+export {
+  FILE_PURPOSES,
+  FILE_TYPES,
+  type FilePurposeName,
+  type FileTypeName,
+  storedFile,
+  tenantStorage,
+  UPLOAD_STATES,
+  type UploadStateName,
+  uploadSession,
+} from './files.ts';
 export { FLAG_MODES, type FlagMode, featureFlag, featureFlagTenant } from './flags.ts';
 export {
   AUTH_THROTTLE_KINDS,

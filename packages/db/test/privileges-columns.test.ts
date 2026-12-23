@@ -65,14 +65,24 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app setting_value.set_by UPDATE',
   'shifa_app setting_value.value UPDATE',
   'shifa_app setup_link.replaced_at UPDATE',
+  // A-07-08: a file is taken by what uses it
+  'shifa_app stored_file.claimed_at UPDATE',
   // A-02-05: an owner ends an open support grant (restrictive policy: as `owner`, by themselves)
   'shifa_app support_access_grant.end_reason UPDATE',
   'shifa_app support_access_grant.ended_at UPDATE',
   'shifa_app support_access_grant.ended_by UPDATE',
   'shifa_app support_access_grant.ended_by_name UPDATE',
+  // A-07-08: a clinic's Garage key follows a new root key
+  'shifa_app tenant_storage.access_key_id UPDATE',
+  'shifa_app tenant_storage.key_id UPDATE',
+  'shifa_app tenant_storage.provisioned_at UPDATE',
   'shifa_app two_factor.id SELECT',
   'shifa_app two_factor.user_id SELECT',
   'shifa_app two_factor.verified SELECT',
+  // A-07-08: an upload goes forward, ends, and follows its chart in a merge
+  'shifa_app upload_session.patient_id UPDATE',
+  'shifa_app upload_session.received UPDATE',
+  'shifa_app upload_session.state UPDATE',
   // A-07-07: a doctor has read a colleague's addendum
   'shifa_app visit_addendum_notice.seen_at UPDATE',
   'shifa_auth membership.status UPDATE',

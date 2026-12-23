@@ -23,7 +23,7 @@ Purpose: define how personal and health data is handled across development, AI-a
 - Tenant isolation: RLS on every tenant-scoped table, enforced and tested ([ADR-0004](../adr/0004-postgresql-pooled-tenancy-rls.md)).
 
 ## 3. Security controls
-- Encryption in transit (TLS everywhere, including internal services where feasible) and at rest (disk, object storage, backups); application-level encryption for highly sensitive notes (e.g. psychotherapy notes in later packs).
+- Encryption in transit (TLS everywhere, including internal services where feasible) and at rest (disk, object storage, backups); application-level encryption for highly sensitive notes (e.g. psychotherapy notes in later packs). The clinics' files are encrypted by the API before they are stored ([ADR-0054](../adr/0054-patient-files-encrypted-in-the-api.md), [file storage](../process/file-storage.md)).
 - Audit log (append-only, enforced by database permissions): every create/update/delete on clinical and financial data, every read of a patient chart, every export, every support-access session.
 - Patients can see who viewed their file (clinic, role, date) in the patient app.
 - Signed clinical notes are immutable; corrections are addenda. Payments and completed procedures are voided with a reason, never deleted.

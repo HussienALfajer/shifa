@@ -558,3 +558,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 - **A waiting patient's first vitals do not signal the queue** (review 4): the set signals its visit's channel only, so the doctor's «دوري» shows `hasVitals` at its next refresh. Raise the occurrence's version and write its queue signal with the first set when the queue card's vitals are built (A-07-12).
 - **A `deviceTime` of the year 0000 answers 500** (security review L5): `z.iso.datetime()` accepts years PostgreSQL refuses, on every route that takes a device's time (queue, billing, clinical). Nothing is stored. Give the contracts one bounded `DeviceTime` schema.
+
+## From A-07-08 (file storage)
+- **Root key rotation command:** `rewrapKey()` moves one file's data key to the current root key; nothing walks the rows of `stored_file` and `upload_session` yet. Write it before the first rotation in production ([file-storage](process/file-storage.md)).
+- **Uploads of an idle clinic are cleaned at its next upload:** the cleaner runs for the clinic that starts an upload, because rows of other clinics cannot be read. A clinic that stops uploading keeps its last unfinished chunks and its committed files that nothing took, encrypted, past their 24 hours. Run it from the workers app when it exists.
+- **Objects without a row:** a process that stops between storing a file and writing its row, or during a removal, can leave an object no key opens. Add a job that compares a bucket's names with the clinic's rows.
+- **Raw bytes in the generated clients** (review finding 6): the Dart methods `fileUploadChunk` and `fileContent` do not work as generated (no content type; the answer read as text), and the TypeScript body is typed `string`. A-07-14 sends its chunks with a small function of its own; settle the Dart ones before the patient app sends or opens a file.
+- **Very slow uplinks** (review finding 8): a chunk is 1 MiB (ADR-0035) and a request has 30 seconds and some more; below about 100 kbit/s no chunk arrives whole. The server names the chunk size, so a smaller one needs no change in the clients: decide with the pilot's figures.

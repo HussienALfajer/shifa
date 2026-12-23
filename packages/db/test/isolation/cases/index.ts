@@ -33,6 +33,7 @@ import {
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
+import { storedFileCase, tenantStorageCase, uploadSessionCase } from './files.ts';
 import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './history.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
@@ -197,4 +198,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitConditionCase,
   visitAddendumCase,
   visitAddendumNoticeCase,
+  tenantStorageCase,
+  uploadSessionCase,
+  storedFileCase,
 ];

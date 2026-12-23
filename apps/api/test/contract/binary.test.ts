@@ -1,0 +1,78 @@
+// Contracts of bytes (A-07-08): a `binary` request and a `produces` answer in the document, only
+// where a file needs them, and the start-up check of a contract that declares them wrongly. The
+// parser and the 415 of any other route: test/files/uploads.test.ts.
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { defineContract } from '@shifa/contracts';
+import { describe, expect, it } from 'vitest';
+import { Public } from '../../src/access/index.ts';
+import { Contract } from '../../src/platform/contract/index.ts';
+import { buildOpenApiDocument } from '../../src/platform/contract/openapi.ts';
+import { buildTestApp, offlineDb, TestAnything } from '../support.ts';
+
+const both = defineContract({
+  operationId: 'testBothBodies',
+  method: 'POST',
+  path: '/__bytes/both',
+  request: { body: TestAnything, binary: { maxBytes: 10 } },
+  responses: { 201: TestAnything },
+});
+const described = defineContract({
+  operationId: 'testDescribedBytes',
+  method: 'GET',
+  path: '/__bytes/described',
+  produces: ['image/png'],
+  responses: { 200: TestAnything },
+});
+
+@Controller('__bytes')
+class BytesController {
+  @Public()
+  @Contract(both)
+  @Post('both')
+  both(@Body() body: Buffer): number {
+    return body.length;
+  }
+
+  @Public()
+  @Contract(described)
+  @Get('described')
+  described(): string {
+    return 'never';
+  }
+}
+
+interface Described {
+  requestBody?: { content: object };
+  responses: Record<string, { content?: object }>;
+}
+
+describe('contracts of bytes', () => {
+  it('only an upload’s chunk takes bytes, and only a file’s content answers them', async () => {
+    const { app } = await buildTestApp({ db: offlineDb() });
+    try {
+      const lines = Object.entries(buildOpenApiDocument(app).paths).flatMap(([path, item]) =>
+        Object.entries(item as Record<string, Described>).flatMap(([method, op]) => [
+          ...Object.keys(op.requestBody?.content ?? {}).map((t) => `${method} ${path} takes ${t}`),
+          ...Object.entries(op.responses).flatMap(([status, r]) =>
+            Object.keys(r.content ?? {}).map((t) => `${method} ${path} answers ${status} ${t}`),
+          ),
+        ]),
+      );
+      expect(lines.filter((line) => !line.endsWith('application/json')).sort()).toEqual([
+        'get /files/content/{token} answers 200 application/pdf',
+        'get /files/content/{token} answers 200 image/jpeg',
+        'get /files/content/{token} answers 200 image/png',
+        'get /files/content/{token} answers 200 image/webp',
+        'put /files/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
+      ]);
+    } finally {
+      await app.close();
+    }
+  }, 30_000);
+
+  it('the app refuses to start with two kinds of body, or a schema for bytes', async () => {
+    const start = buildTestApp({ db: offlineDb(), controllers: [BytesController] });
+    await expect(start).rejects.toThrow(/both: .*both a JSON and a binary body/);
+    await expect(start).rejects.toThrow(/described: .*an answer of bytes has a schema/);
+  });
+});

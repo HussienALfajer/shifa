@@ -37,6 +37,8 @@ describe('the start-up check of chart foreign keys', () => {
       'patient_treating_doctor_patient_fk',
       // A-06-06: receipts stay on the chart that took them (append-only)
       'receipt_patient_fk',
+      // A-07-08: uploads on their way, and those of the last day, go to the kept chart
+      'upload_session_patient_fk',
       // A-07-05: the chart a visit was written on stays named
       'visit_from_patient_fk',
       // A-07-02: visits, drafts and signed, move to the kept chart

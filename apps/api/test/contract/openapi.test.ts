@@ -17,7 +17,12 @@ import {
 } from '../architecture/route-matrix.expected.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
 import { BILLING_PATHS } from './openapi.paths.billing.ts';
-import { CLINICAL_LIST_PATHS, CLINICAL_PATHS, FAVOURITE_PATHS } from './openapi.paths.clinical.ts';
+import {
+  CLINICAL_LIST_PATHS,
+  CLINICAL_PATHS,
+  FAVOURITE_PATHS,
+  FILE_PATHS,
+} from './openapi.paths.clinical.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -122,11 +127,14 @@ describe('OpenAPI document', () => {
   it('request and response bodies are $refs to named components', () => {
     for (const [route, op] of operations(doc)) {
       const bodies = [
-        ...Object.values(op.responses).flatMap((r) => Object.values(r.content ?? {})),
-        ...Object.values(op.requestBody?.content ?? {}),
+        ...Object.values(op.responses).flatMap((r) => Object.entries(r.content ?? {})),
+        ...Object.entries(op.requestBody?.content ?? {}),
       ];
-      for (const body of bodies) {
-        expect(Object.keys(body.schema as object), route).toEqual(['$ref']);
+      for (const [type, body] of bodies) {
+        // Bytes have no component; which routes have them: binary.test.ts (A-07-08).
+        if (type === 'application/json') {
+          expect(Object.keys(body.schema as object), route).toEqual(['$ref']);
+        } else expect(body.schema, route).toEqual({ type: 'string', format: 'binary' });
       }
     }
   });
@@ -279,6 +287,7 @@ describe('OpenAPI document', () => {
       '/clinic/support-grants/{id}/end',
       ...CLINICAL_PATHS,
       '/devices',
+      ...FILE_PATHS,
       '/health/live',
       '/health/ready',
       '/invitations/accept',

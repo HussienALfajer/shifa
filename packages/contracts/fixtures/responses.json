@@ -5765,6 +5765,128 @@
       }
     },
     {
+      "name": "error file_too_large",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "file_too_large",
+          "message": "The file is larger than the largest accepted",
+          "maxBytes": 20971520
+        }
+      }
+    },
+    {
+      "name": "error unsupported_type",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "unsupported_type",
+          "message": "The file is not of an accepted type, or is damaged"
+        }
+      }
+    },
+    {
+      "name": "error checksum_mismatch",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "checksum_mismatch",
+          "message": "The file did not arrive as it was sent; start again"
+        }
+      }
+    },
+    {
+      "name": "error offset_mismatch",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "offset_mismatch",
+          "message": "The upload goes on from another offset",
+          "offset": 1048576
+        }
+      }
+    },
+    {
+      "name": "error upload_expired",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "upload_expired",
+          "message": "The upload is past its time; start again"
+        }
+      }
+    },
+    {
+      "name": "error attachments_daily_limit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "attachments_daily_limit",
+          "message": "The chart has the most attachments of a day",
+          "dailyLimit": 50
+        }
+      }
+    },
+    {
+      "name": "error upload_rate_limited",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "upload_rate_limited",
+          "message": "Too many uploads in a short time"
+        }
+      }
+    },
+    {
+      "name": "error validation_failed: a chunk of another size",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Request validation failed",
+          "details": [{ "path": "body", "code": "custom", "reason": "chunk_size" }]
+        }
+      }
+    },
+    {
+      "name": "an upload after its first chunk",
+      "schema": "Upload",
+      "body": {
+        "uploadId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+        "size": 3145728,
+        "chunkSize": 1048576,
+        "offset": 1048576,
+        "expiresAt": "2026-12-24T08:00:00.000Z"
+      }
+    },
+    { "name": "where an upload goes on", "schema": "UploadOffset", "body": { "offset": 2097152 } },
+    {
+      "name": "a committed photo",
+      "schema": "UploadedFile",
+      "body": {
+        "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+        "mime": "image/jpeg",
+        "size": 3145728,
+        "pages": null,
+        "width": 2400,
+        "height": 1800,
+        "hasThumbnail": true
+      }
+    },
+    {
+      "name": "a committed PDF that does not state its pages",
+      "schema": "UploadedFile",
+      "body": {
+        "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+        "mime": "application/pdf",
+        "size": 81920,
+        "pages": null,
+        "width": null,
+        "height": null,
+        "hasThumbnail": false
+      }
+    },
+    {
       "name": "a chart's alerts: never recorded an allergy, an anticoagulant",
       "schema": "PatientAlerts",
       "body": {

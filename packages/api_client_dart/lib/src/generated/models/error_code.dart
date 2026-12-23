@@ -350,7 +350,21 @@ enum ErrorCode {
   @JsonValue('visit_not_signed')
   visitNotSigned('visit_not_signed'),
   @JsonValue('not_empty')
-  notEmpty('not_empty');
+  notEmpty('not_empty'),
+  @JsonValue('file_too_large')
+  fileTooLarge('file_too_large'),
+  @JsonValue('unsupported_type')
+  unsupportedType('unsupported_type'),
+  @JsonValue('checksum_mismatch')
+  checksumMismatch('checksum_mismatch'),
+  @JsonValue('offset_mismatch')
+  offsetMismatch('offset_mismatch'),
+  @JsonValue('upload_expired')
+  uploadExpired('upload_expired'),
+  @JsonValue('attachments_daily_limit')
+  attachmentsDailyLimit('attachments_daily_limit'),
+  @JsonValue('upload_rate_limited')
+  uploadRateLimited('upload_rate_limited');
 
   const ErrorCode(this.json);
 
