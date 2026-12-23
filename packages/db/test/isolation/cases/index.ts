@@ -52,6 +52,13 @@ import {
 } from './patients.ts';
 import { permissionOverrideCase } from './permission-override.ts';
 import {
+  clinicalDocumentCase,
+  documentCounterCase,
+  prescriptionCase,
+  prescriptionLineCase,
+  prescriptionTemplateCase,
+} from './prescriptions.ts';
+import {
   branchBrandingCase,
   clinicBrandingCase,
   doctorPrintProfileCase,
@@ -204,6 +211,11 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   branchBrandingCase,
   printLayoutCase,
   doctorPrintProfileCase,
+  prescriptionCase,
+  prescriptionLineCase,
+  prescriptionTemplateCase,
+  clinicalDocumentCase,
+  documentCounterCase,
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,

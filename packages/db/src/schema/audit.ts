@@ -34,7 +34,7 @@ export const auditEvent = pgTable(
     index('audit_event_tenant_id_target_id_at_chart_viewed_idx')
       .on(t.tenantId, t.targetId, t.at)
       .where(
-        sql`${t.event} in ('patient.chart_viewed', 'clinical.visit_viewed', 'clinical.chart_viewed', 'clinical.attachment_opened')`,
+        sql`${t.event} in ('patient.chart_viewed', 'clinical.visit_viewed', 'clinical.chart_viewed', 'clinical.attachment_opened', 'clinical.document_opened')`,
       ),
     index('audit_event_tenant_id_actor_id_at_chart_viewed_idx')
       .on(t.tenantId, t.actorId, t.at)

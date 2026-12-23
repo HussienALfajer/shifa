@@ -61,6 +61,13 @@ export interface HistoryItemFields {
   anticoagulant?: boolean;
   year?: number;
   expectedDate?: string;
+  /**
+   * A medication added by issuing a prescription (A-08-03): its drug, of the platform's list by id
+   * or of the clinic's by its row, and the issued document. Set by the API, never typed.
+   */
+  drugId?: string;
+  clinicDrugId?: string;
+  documentId?: string;
 }
 
 const tenantId = () =>

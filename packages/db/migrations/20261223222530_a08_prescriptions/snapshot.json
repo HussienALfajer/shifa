@@ -1,0 +1,3227 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dad78887-578a-438b-b294-279ab5b2faef",
+  "prevIds": [
+    "fe925b8b-b008-4db5-8845-0a550bedac05"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|tbl|public.clinical_document",
+        "n|tbl|public.clinical_document",
+        "e|tbl|public.clinical_document",
+        "n|rel|public.clinical_document",
+        "n|type|public.clinical_document",
+        "n|rel|public.clinical_document_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_counter"
+      ],
+      "writes": [
+        "s|tbl|public.document_counter",
+        "n|tbl|public.document_counter",
+        "e|tbl|public.document_counter",
+        "n|rel|public.document_counter",
+        "n|type|public.document_counter",
+        "n|rel|public.document_counter_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription"
+      ],
+      "writes": [
+        "s|tbl|public.prescription",
+        "n|tbl|public.prescription",
+        "e|tbl|public.prescription",
+        "n|rel|public.prescription",
+        "n|type|public.prescription",
+        "n|rel|public.prescription_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_line"
+      ],
+      "writes": [
+        "s|tbl|public.prescription_line",
+        "n|tbl|public.prescription_line",
+        "e|tbl|public.prescription_line",
+        "n|rel|public.prescription_line",
+        "n|type|public.prescription_line",
+        "n|rel|public.prescription_line_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_template"
+      ],
+      "writes": [
+        "s|tbl|public.prescription_template",
+        "n|tbl|public.prescription_template",
+        "e|tbl|public.prescription_template",
+        "n|rel|public.prescription_template",
+        "n|type|public.prescription_template",
+        "n|rel|public.prescription_template_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_event",
+        "audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "e|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|rel|public.audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_event",
+        "n|sch|public",
+        "n|col|public.audit_event.tenant_id",
+        "n|col|public.audit_event.target_id",
+        "n|col|public.audit_event.at"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "817df2506c4c58d8"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_kind_year_sequence_key"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_kind_year_sequence_key",
+        "n|idx|public.clinical_document_tenant_id_kind_year_sequence_key",
+        "e|idx|public.clinical_document_tenant_id_kind_year_sequence_key",
+        "n|rel|public.clinical_document_tenant_id_kind_year_sequence_key"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.kind",
+        "n|col|public.clinical_document.year",
+        "n|col|public.clinical_document.sequence"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_replaces_document_id_key"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_replaces_document_id_key",
+        "n|idx|public.clinical_document_tenant_id_replaces_document_id_key",
+        "e|idx|public.clinical_document_tenant_id_replaces_document_id_key",
+        "n|rel|public.clinical_document_tenant_id_replaces_document_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.replaces_document_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_patient_id_issued_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_patient_id_issued_at_idx",
+        "n|idx|public.clinical_document_tenant_id_patient_id_issued_at_idx",
+        "e|idx|public.clinical_document_tenant_id_patient_id_issued_at_idx",
+        "n|rel|public.clinical_document_tenant_id_patient_id_issued_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.patient_id",
+        "n|col|public.clinical_document.issued_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_visit_id_idx",
+        "n|idx|public.clinical_document_tenant_id_visit_id_idx",
+        "e|idx|public.clinical_document_tenant_id_visit_id_idx",
+        "n|rel|public.clinical_document_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_doctor_member_id_issued_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_doctor_member_id_issued_at_idx",
+        "n|idx|public.clinical_document_tenant_id_doctor_member_id_issued_at_idx",
+        "e|idx|public.clinical_document_tenant_id_doctor_member_id_issued_at_idx",
+        "n|rel|public.clinical_document_tenant_id_doctor_member_id_issued_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.doctor_member_id",
+        "n|col|public.clinical_document.issued_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "clinical_document",
+        "clinical_document_tenant_id_branch_id_issued_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.clinical_document_tenant_id_branch_id_issued_at_idx",
+        "n|idx|public.clinical_document_tenant_id_branch_id_issued_at_idx",
+        "e|idx|public.clinical_document_tenant_id_branch_id_issued_at_idx",
+        "n|rel|public.clinical_document_tenant_id_branch_id_issued_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.branch_id",
+        "n|col|public.clinical_document.issued_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription",
+        "prescription_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.prescription_tenant_id_visit_id_idx",
+        "n|idx|public.prescription_tenant_id_visit_id_idx",
+        "e|idx|public.prescription_tenant_id_visit_id_idx",
+        "n|rel|public.prescription_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription",
+        "prescription_tenant_id_document_id_key"
+      ],
+      "writes": [
+        "s|idx|public.prescription_tenant_id_document_id_key",
+        "n|idx|public.prescription_tenant_id_document_id_key",
+        "e|idx|public.prescription_tenant_id_document_id_key",
+        "n|rel|public.prescription_tenant_id_document_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.document_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription",
+        "prescription_tenant_id_replaces_document_id_key"
+      ],
+      "writes": [
+        "s|idx|public.prescription_tenant_id_replaces_document_id_key",
+        "n|idx|public.prescription_tenant_id_replaces_document_id_key",
+        "e|idx|public.prescription_tenant_id_replaces_document_id_key",
+        "n|rel|public.prescription_tenant_id_replaces_document_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.replaces_document_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription_line",
+        "prescription_line_tenant_id_prescription_id_position_key"
+      ],
+      "writes": [
+        "s|idx|public.prescription_line_tenant_id_prescription_id_position_key",
+        "n|idx|public.prescription_line_tenant_id_prescription_id_position_key",
+        "e|idx|public.prescription_line_tenant_id_prescription_id_position_key",
+        "n|rel|public.prescription_line_tenant_id_prescription_id_position_key"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_line",
+        "n|sch|public",
+        "n|col|public.prescription_line.tenant_id",
+        "n|col|public.prescription_line.prescription_id",
+        "n|col|public.prescription_line.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription_line",
+        "prescription_line_tenant_id_clinic_drug_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.prescription_line_tenant_id_clinic_drug_id_idx",
+        "n|idx|public.prescription_line_tenant_id_clinic_drug_id_idx",
+        "e|idx|public.prescription_line_tenant_id_clinic_drug_id_idx",
+        "n|rel|public.prescription_line_tenant_id_clinic_drug_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_line",
+        "n|sch|public",
+        "n|col|public.prescription_line.tenant_id",
+        "n|col|public.prescription_line.clinic_drug_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prescription_template",
+        "prescription_template_tenant_id_member_id_match_key_key"
+      ],
+      "writes": [
+        "s|idx|public.prescription_template_tenant_id_member_id_match_key_key",
+        "n|idx|public.prescription_template_tenant_id_member_id_match_key_key",
+        "e|idx|public.prescription_template_tenant_id_member_id_match_key_key",
+        "n|rel|public.prescription_template_tenant_id_member_id_match_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_template",
+        "n|sch|public",
+        "n|col|public.prescription_template.tenant_id",
+        "n|col|public.prescription_template.member_id",
+        "n|col|public.prescription_template.match_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_tenant_id_tenant_id_fkey",
+        "n|fk|public.clinical_document.clinical_document_tenant_id_tenant_id_fkey",
+        "e|fk|public.clinical_document.clinical_document_tenant_id_tenant_id_fkey",
+        "n|con|public.clinical_document.clinical_document_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_patient_fk",
+        "n|fk|public.clinical_document.clinical_document_patient_fk",
+        "e|fk|public.clinical_document.clinical_document_patient_fk",
+        "n|con|public.clinical_document.clinical_document_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_from_patient_fk",
+        "n|fk|public.clinical_document.clinical_document_from_patient_fk",
+        "e|fk|public.clinical_document.clinical_document_from_patient_fk",
+        "n|con|public.clinical_document.clinical_document_from_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.from_patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_visit_fk",
+        "n|fk|public.clinical_document.clinical_document_visit_fk",
+        "e|fk|public.clinical_document.clinical_document_visit_fk",
+        "n|con|public.clinical_document.clinical_document_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_branch_fk",
+        "n|fk|public.clinical_document.clinical_document_branch_fk",
+        "e|fk|public.clinical_document.clinical_document_branch_fk",
+        "n|con|public.clinical_document.clinical_document_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_doctor_fk",
+        "n|fk|public.clinical_document.clinical_document_doctor_fk",
+        "e|fk|public.clinical_document.clinical_document_doctor_fk",
+        "n|con|public.clinical_document.clinical_document_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_signature_fk",
+        "n|fk|public.clinical_document.clinical_document_signature_fk",
+        "e|fk|public.clinical_document.clinical_document_signature_fk",
+        "n|con|public.clinical_document.clinical_document_signature_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.signature_file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_stamp_fk",
+        "n|fk|public.clinical_document.clinical_document_stamp_fk",
+        "e|fk|public.clinical_document.clinical_document_stamp_fk",
+        "n|con|public.clinical_document.clinical_document_stamp_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.stamp_file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_logo_fk",
+        "n|fk|public.clinical_document.clinical_document_logo_fk",
+        "e|fk|public.clinical_document.clinical_document_logo_fk",
+        "n|con|public.clinical_document.clinical_document_logo_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.logo_file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|fk|public.clinical_document.clinical_document_replaces_fk",
+        "n|fk|public.clinical_document.clinical_document_replaces_fk",
+        "e|fk|public.clinical_document.clinical_document_replaces_fk",
+        "n|con|public.clinical_document.clinical_document_replaces_fk"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.replaces_document_id",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.id",
+        "e|uniqueness|public.clinical_document.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_counter"
+      ],
+      "writes": [
+        "s|fk|public.document_counter.document_counter_tenant_id_tenant_id_fkey",
+        "n|fk|public.document_counter.document_counter_tenant_id_tenant_id_fkey",
+        "e|fk|public.document_counter.document_counter_tenant_id_tenant_id_fkey",
+        "n|con|public.document_counter.document_counter_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.document_counter",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.document_counter.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription"
+      ],
+      "writes": [
+        "s|fk|public.prescription.prescription_tenant_id_tenant_id_fkey",
+        "n|fk|public.prescription.prescription_tenant_id_tenant_id_fkey",
+        "e|fk|public.prescription.prescription_tenant_id_tenant_id_fkey",
+        "n|con|public.prescription.prescription_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription"
+      ],
+      "writes": [
+        "s|fk|public.prescription.prescription_visit_fk",
+        "n|fk|public.prescription.prescription_visit_fk",
+        "e|fk|public.prescription.prescription_visit_fk",
+        "n|con|public.prescription.prescription_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription"
+      ],
+      "writes": [
+        "s|fk|public.prescription.prescription_document_fk",
+        "n|fk|public.prescription.prescription_document_fk",
+        "e|fk|public.prescription.prescription_document_fk",
+        "n|con|public.prescription.prescription_document_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.document_id",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.id",
+        "e|uniqueness|public.clinical_document.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription"
+      ],
+      "writes": [
+        "s|fk|public.prescription.prescription_replaces_fk",
+        "n|fk|public.prescription.prescription_replaces_fk",
+        "e|fk|public.prescription.prescription_replaces_fk",
+        "n|con|public.prescription.prescription_replaces_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.replaces_document_id",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.id",
+        "e|uniqueness|public.clinical_document.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_line"
+      ],
+      "writes": [
+        "s|fk|public.prescription_line.prescription_line_tenant_id_tenant_id_fkey",
+        "n|fk|public.prescription_line.prescription_line_tenant_id_tenant_id_fkey",
+        "e|fk|public.prescription_line.prescription_line_tenant_id_tenant_id_fkey",
+        "n|con|public.prescription_line.prescription_line_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_line",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.prescription_line.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_line"
+      ],
+      "writes": [
+        "s|fk|public.prescription_line.prescription_line_prescription_fk",
+        "n|fk|public.prescription_line.prescription_line_prescription_fk",
+        "e|fk|public.prescription_line.prescription_line_prescription_fk",
+        "n|con|public.prescription_line.prescription_line_prescription_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_line",
+        "n|sch|public",
+        "n|tbl|public.prescription",
+        "n|sch|public",
+        "n|col|public.prescription_line.tenant_id",
+        "n|col|public.prescription_line.prescription_id",
+        "n|col|public.prescription.tenant_id",
+        "n|col|public.prescription.id",
+        "e|uniqueness|public.prescription.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_line"
+      ],
+      "writes": [
+        "s|fk|public.prescription_line.prescription_line_clinic_drug_fk",
+        "n|fk|public.prescription_line.prescription_line_clinic_drug_fk",
+        "e|fk|public.prescription_line.prescription_line_clinic_drug_fk",
+        "n|con|public.prescription_line.prescription_line_clinic_drug_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_line",
+        "n|sch|public",
+        "n|tbl|public.clinic_drug",
+        "n|sch|public",
+        "n|col|public.prescription_line.tenant_id",
+        "n|col|public.prescription_line.clinic_drug_id",
+        "n|col|public.clinic_drug.tenant_id",
+        "n|col|public.clinic_drug.id",
+        "e|uniqueness|public.clinic_drug.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_template"
+      ],
+      "writes": [
+        "s|fk|public.prescription_template.prescription_template_tenant_id_tenant_id_fkey",
+        "n|fk|public.prescription_template.prescription_template_tenant_id_tenant_id_fkey",
+        "e|fk|public.prescription_template.prescription_template_tenant_id_tenant_id_fkey",
+        "n|con|public.prescription_template.prescription_template_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_template",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.prescription_template.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prescription_template"
+      ],
+      "writes": [
+        "s|fk|public.prescription_template.prescription_template_member_fk",
+        "n|fk|public.prescription_template.prescription_template_member_fk",
+        "e|fk|public.prescription_template.prescription_template_member_fk",
+        "n|con|public.prescription_template.prescription_template_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.prescription_template",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.prescription_template.tenant_id",
+        "n|col|public.prescription_template.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "48dcc1e1b9959e62"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "clinical_document",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "document_counter",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "prescription",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "prescription_line",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "prescription_template",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "from_patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "sequence",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "issued_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "issued_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "signing",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "signature_file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "signature_clean",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "stamp_file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "stamp_clean",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "logo_file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "replaces_document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'issued'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "cancelled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "cancelled_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "cancel_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "cancel_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "last",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "advice",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "replaces_document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "drug_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "clinic_drug_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "free_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "free_instruction",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "amount",
+        "type": "numeric(9,3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "frequency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "frequency_value",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "as_needed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "timing",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "duration_unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "duration_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "quantity_computed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "ack_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "ack_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "ack_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "ack_item_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "match_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "lines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "use_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_kind_year_sequence_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "year",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sequence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_replaces_document_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "replaces_document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"replaces_document_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_patient_id_issued_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issued_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_doctor_member_id_issued_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "doctor_member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issued_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_branch_id_issued_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issued_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_tenant_id_document_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"document_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_tenant_id_replaces_document_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "replaces_document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"replaces_document_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_tenant_id_prescription_id_position_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "prescription_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_tenant_id_clinic_drug_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "clinic_drug_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"clinic_drug_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_tenant_id_member_id_match_key_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "match_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_from_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "from_patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_signature_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "signature_file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_stamp_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "stamp_file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_logo_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "logo_file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_replaces_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "replaces_document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinical_document",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "document_counter_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_document_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinical_document",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_replaces_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "replaces_document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinical_document",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_prescription_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "prescription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "prescription",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_clinic_drug_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "clinic_drug_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinic_drug",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "document_counter_pkey",
+        "columns": [
+          "tenant_id",
+          "kind",
+          "year"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_pkey",
+        "columns": [
+          "tenant_id",
+          "prescription_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_check",
+        "value": "\"kind\" in ('prescription', 'sick_leave', 'medical_report', 'referral') and \"state\" in ('issued', 'cancelled') and \"year\" between 2000 and 2999 and \"sequence\" between 1 and 999999 and \"version\" >= 1 and \"replaces_document_id\" is distinct from \"id\" and (\"kind\" <> 'prescription' or \"visit_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_content_check",
+        "value": "jsonb_typeof(\"content\") = 'object' and octet_length(\"content\"::text) <= 131072",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_signing_check",
+        "value": "\"signing\" in ('hand', 'image') and (\"signing\" = 'image') = (\"signature_file_id\" is not null) and (\"signing\" = 'image' or \"stamp_file_id\" is null) and (\"signature_file_id\" is null) = (\"signature_clean\" is null) and (\"stamp_file_id\" is null) = (\"stamp_clean\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_document",
+        "name": "clinical_document_cancelled_check",
+        "value": "(\"state\" = 'cancelled') = (\"cancelled_at\" is not null) and num_nulls(\"cancelled_at\", \"cancelled_by\", \"cancel_reason\") in (0, 3) and (\"cancel_reason\" is null or \"cancel_reason\" in ('wrong_content', 'wrong_dates', 'wrong_patient', 'other')) and (\"cancel_note\" is null or (\"cancel_reason\" is not null and char_length(\"cancel_note\") between 1 and 200)) and (\"cancel_reason\" is distinct from 'other' or \"cancel_note\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "document_counter_check",
+        "value": "\"kind\" in ('prescription', 'sick_leave', 'medical_report', 'referral') and \"year\" between 2000 and 2999 and \"last\" between 1 and 999999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription",
+        "name": "prescription_check",
+        "value": "\"state\" in ('draft', 'issued') and (\"state\" = 'issued') = (\"document_id\" is not null) and (\"advice\" is null or char_length(\"advice\") between 1 and 500) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_drug_check",
+        "value": "\"position\" between 1 and 15 and num_nonnulls(\"drug_id\", \"clinic_drug_id\", \"free_name\") = 1 and (\"drug_id\" is null or \"drug_id\" ~ '^[a-z0-9-]{1,100}$') and (\"free_name\" is null) = (\"free_instruction\" is null) and (\"free_name\" is null or (char_length(\"free_name\") between 1 and 120 and char_length(\"free_instruction\") between 1 and 300))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_dose_check",
+        "value": "(\"amount\" is null or \"amount\" > 0) and (\"unit\" is null or \"unit\" in ('tablet', 'capsule', 'ml', 'drop', 'puff', 'spray', 'sachet', 'suppository', 'application', 'injection', 'mg', 'iu')) and (\"timing\" is null or \"timing\" in ('before', 'with', 'after', 'bedtime', 'none')) and (case when \"frequency\" is null or \"frequency\" = 'once' then \"frequency_value\" is null when \"frequency\" = 'perDay' then \"frequency_value\" is not null and \"frequency_value\" between 1 and 6 when \"frequency\" = 'everyHours' then \"frequency_value\" is not null and \"frequency_value\" between 1 and 72 else false end) and (case when \"duration_unit\" is null or \"duration_unit\" = 'ongoing' then \"duration_count\" is null when \"duration_unit\" in ('day', 'week', 'month') then \"duration_count\" is not null and \"duration_count\" between 1 and 365 else false end)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_free_check",
+        "value": "\"free_name\" is null or (num_nonnulls(\"amount\", \"unit\", \"frequency\", \"timing\", \"duration_unit\", \"quantity\") = 0 and not \"as_needed\" and not \"quantity_computed\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_text_check",
+        "value": "(\"quantity\" is null or \"quantity\" between 1 and 9999) and (\"note\" is null or char_length(\"note\") between 1 and 200)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_line",
+        "name": "prescription_line_ack_check",
+        "value": "num_nulls(\"ack_reason\", \"ack_at\", \"ack_by\", \"ack_item_ids\") in (0, 4) and (\"ack_reason\" is null or (char_length(\"ack_reason\") between 1 and 200 and cardinality(\"ack_item_ids\") between 1 and 300))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_check",
+        "value": "char_length(\"name\") between 1 and 80 and char_length(\"match_key\") between 1 and 200 and \"version\" >= 1 and \"use_count\" >= 0 and (\"use_count\" = 0) = (\"last_used_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prescription_template",
+        "name": "prescription_template_lines_check",
+        "value": "jsonb_typeof(\"lines\") = 'array' and jsonb_array_length(\"lines\") between 1 and 15 and octet_length(\"lines\"::text) <= 65536",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"audit_event_tenant_id_target_id_at_chart_viewed_idx\"]",
+      "set": {
+        "where": "\"event\" in ('patient.chart_viewed', 'clinical.visit_viewed', 'clinical.chart_viewed', 'clinical.attachment_opened', 'clinical.document_opened')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'rx_template_add')"
+      }
+    }
+  ]
+}

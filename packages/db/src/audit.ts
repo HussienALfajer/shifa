@@ -318,6 +318,21 @@ export const TENANT_EVENTS = [
   'clinic.print_settings_changed',
   'clinical.print_profile_changed',
   'clinical.print_image_removed',
+  // A-08-03 (criterion 35): a prescription's draft begun, saved (its version and how many lines) or
+  // deleted, and a drug that meets a recorded allergy kept with a reason (the prescription is the
+  // target; the line's and the history items' ids); a document issued (its kind, how it is signed,
+  // whether the diagnosis is printed, how many medications it added), cancelled (the reason's key,
+  // whether it is replaced, how many medications it ended), moved by a chart merge (both charts'
+  // ids) (the document is the target) and opened (the chart is the target). Never a drug, a dose, a
+  // reason's words or a document's number
+  'clinical.prescription_added',
+  'clinical.prescription_saved',
+  'clinical.prescription_discarded',
+  'clinical.allergy_acknowledged',
+  'clinical.document_issued',
+  'clinical.document_cancelled',
+  'clinical.document_moved',
+  'clinical.document_opened',
   // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',
@@ -330,6 +345,7 @@ export const CHART_READ_EVENTS = [
   'clinical.visit_viewed',
   'clinical.chart_viewed',
   'clinical.attachment_opened',
+  'clinical.document_opened',
 ] as const;
 
 export type AuditEventName =
