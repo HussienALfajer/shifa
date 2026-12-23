@@ -1,7 +1,7 @@
 # Spec A-08: prescriptions, medical reports, printing and clinic branding
 
-Status: Draft, waiting for the owner's answer to OD-262 and approval · Date: 2026-12-23 · Risk tier: T0 (patient clinical data, immutability of issued documents, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
-Builds on [A-07](A-07-visit-and-clinical-record.md), [A-03](../patients/A-03-patients.md), [A-06](../billing/A-06-billing-three-currencies.md) and [A-02](../platform/A-02-settings-entitlements-console.md). Domain: [clinical-records](../../domain/clinical-records.md), [platform-and-configuration](../../domain/platform-and-configuration.md) §6. Decisions: ADR-0009, ADR-0021, ADR-0034, ADR-0046, ADR-0047, ADR-0053, ADR-0054; OD-10, OD-20, OD-39, OD-144, OD-226, OD-260 to OD-262. One spec, as A-07 (OD-226); `/slice-plan` splits it. Criteria 24 and 30 follow the recommended answer to OD-262 and change if the owner answers otherwise.
+Status: Draft, all open decisions answered; waiting for the owner's approval · Date: 2026-12-23 · Risk tier: T0 (patient clinical data, immutability of issued documents, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
+Builds on [A-07](A-07-visit-and-clinical-record.md), [A-03](../patients/A-03-patients.md), [A-06](../billing/A-06-billing-three-currencies.md) and [A-02](../platform/A-02-settings-entitlements-console.md). Domain: [clinical-records](../../domain/clinical-records.md), [platform-and-configuration](../../domain/platform-and-configuration.md) §6. Decisions: ADR-0009, ADR-0021, ADR-0034, ADR-0046, ADR-0047, ADR-0053, ADR-0054; OD-10, OD-20, OD-39, OD-144, OD-226, OD-260 to OD-262. One spec, as A-07 (OD-226); `/slice-plan` splits it. 
 
 ## Goal
 The patient leaves the room with a clear printed prescription on the clinic's own letterhead. The doctor builds it in seconds from a drug list, favourites, a saved template or the last prescription, with the allergy and pregnancy banner in view and a warning when a drug meets a recorded allergy. One «باقة خطة» fills diagnosis, prescription, advice and follow-up together. Sick leaves, medical reports and referral letters fill themselves from the chart and, once issued, never change. The owner sets logo, letterhead and layout once, and every print follows.
@@ -55,7 +55,7 @@ Medical reports (CLN-21, CLN-22)
 
 Printing (CLN-19, PLT-38; ADR-0034)
 23. One template set serves browser print and server PDF: Vazirmatn, Western digits, Latin drug names isolated left-to-right, dates day/month/year. Prescriptions print on A5 (default) or A4, reports on A4. Long documents repeat the header and patient line and print «صفحة X من Y»; a drug line never splits across pages.
-24. A prescription shows: letterhead, doctor (name, printed specialty, optional licence or syndicate number), patient name, age, sex, file number, date, number, optional diagnosis (off by default), lines, advice, and the signature and stamp space. It never prints the allergy acknowledgement, the patient's phone or prices.
+24. A prescription shows: letterhead, doctor (name, printed specialty, optional licence or syndicate number), patient name, age, sex, file number, date, number, optional diagnosis (off by default), lines, advice, and the signature and stamp as chosen at issue (criterion 30). It never prints the allergy acknowledgement, the patient's phone or prices.
 25. The first print is the original. A later one prints «نسخة» with its time, except within 10 minutes of the first by the same member (paper jam). Cancelled documents print only with the «ملغاة» mark. Every print is audited; a preview is not a print.
 26. **Reception** (OD-261): members with the sensitive key `clinical.documents.print` (off by default for receptionists) get «أوراق اليوم»: documents issued today in their active branch, with patient, doctor, type and printed state, not the content. They print from it and reach nothing else clinical.
 27. «ورقة وصفة فارغة» prints the letterhead with a doctor's name and blank lines, as the paper fallback for outages. It carries no patient data and no signature or stamp image.
@@ -63,7 +63,7 @@ Printing (CLN-19, PLT-38; ADR-0034)
 Clinic branding (PLT-37, PLT-38, PLT-05)
 28. The owner sets in «هوية العيادة والطباعة»: logo (PNG, JPEG or WebP, ≤ 2 MB; no SVG), printed clinic name, a second line, footer text, and which branch address and phones appear. A branch may override the second line and footer; address and phones come from the branch.
 29. Fixed layout choices per document kind: paper size, logo right, centre or none, header «ترويسة مطبوعة من النظام» or «ورق مطبوع مسبقاً» (leaves 20–60 mm empty at the top and optionally 0–40 mm at the bottom), file number on or off, text size normal or large. No free HTML or CSS. A live sample with synthetic data shows every choice, and «طباعة تجريبية» prints it.
-30. **Signature and stamp** (OD-262): documents leave a space for the hand signature and stamp. A doctor may upload their own signature and stamp images per clinic and switch each on for documents they issue. Nobody else, owner included, uploads, sees outside an issued document, or enables them. They are frozen into the issued document, never on drafts, previews by others or reports by another doctor, and stop being used when the doctor leaves.
+30. **Signature and stamp** (OD-262): when issuing each prescription or report the doctor chooses «توقيع وختم بالصورة» or «مساحة للتوقيع والختم باليد». The dialog opens on the doctor's own default from «طباعتي», which is the hand space until they change it. The image choice needs the doctor's uploaded signature, with or without a stamp; with none uploaded it is disabled and links to «طباعتي». The choice is frozen with the document, so every reprint looks the same and reception cannot change it. Only the doctor uploads, replaces or removes their images, per clinic (type and size as the logo's); nobody else, the owner included, sees them outside an issued document. They never appear on drafts or on another doctor's documents, and are no longer usable once the doctor leaves the clinic; issued documents keep them.
 31. A doctor sets their printed title, specialty and optional licence number per clinic. Until A-11 verifies doctors these are the doctor's own statement; changes are audited.
 32. The logo and printed name also appear on A-06's A5 invoice and thermal receipts. Queue tickets stay as they are.
 33. A-03 custom fields marked «يظهر في الطباعة» print in the patient block of reports, not on prescriptions. Fields marked sensitive never print, and neither do fields the issuing doctor may not view.
@@ -115,7 +115,7 @@ Support sessions read documents, marked and audited (OD-245); they never print, 
 | 19–22 | API tests: each type's prefill, inclusive end day over month ends, parallel numbering, cancel and replace; storage test: PDF encrypted and its hash stable after branding and template changes; issue works with the PDF service stopped |
 | 23–25, 27 | Golden PDFs at A5 and A4 (short, 15 lines, long Latin names, two pages, copy, cancelled, pre-printed paper, blank sheet); browser print against PDF parity; text checks; API tests of the copy rule |
 | 26, 34–36 | Route permission matrix; API tests: reception's list holds no clinical field, only today and the active branch; `allowed`; one audit row per act; leak test; isolation cases |
-| 28–33 | API tests: file types by content, layout limits, signature access by owner, other doctor and support refused; goldens per layout choice; custom fields sensitive and not |
+| 28–33 | API tests: file types by content, layout limits, signature access by owner, other doctor and support refused; both signature choices, the image choice refused without an image, a reprint keeping the choice; goldens per layout choice; custom fields sensitive and not |
 | Offline | Browser test: lines typed offline survive a reload, are sent on reconnect and checked again; issue disabled |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend (prescription with an allergy warning → issue → print; sick leave → cancel and replace; reception prints from «أوراق اليوم») |
 | Paper | Owner's run on a real A5 and A4 printer before the pilot, with OD-39's printer run |
@@ -124,10 +124,10 @@ Support sessions read documents, marked and audited (OD-245); they never print, 
 Clinic web, Arabic RTL, light and dark; desktop and 10-inch tablet, phone where named.
 Doctor:
 - **Prescription** in the visit (phone too): alerts, lines, drug search, line editor, advice, sources (favourites, templates, last, bundle). States: empty, draft saving and saved, list hidden, allergy warning, unchecked, stale, offline, issued, cancelled, no permission, error.
-- **Issue dialog**: preview, add to current medications, issue, issue and print; refused for an allergy; printing unavailable.
+- **Issue dialog**: preview, signature and stamp by image or by hand (no image uploaded yet), add to current medications, issue, issue and print; refused for an allergy; printing unavailable.
 - **Templates, favourites and bundles** «قوالبي وباقاتي»: list, editor, shared by others, empty, limit reached; **apply bundle** with a tick per part.
 - **Report** editor per type with live preview; states: draft, date warning, issued, cancelled, replaced.
-- **«طباعتي»** in My account: title, specialty, licence number, signature and stamp images with a sample.
+- **«طباعتي»** in My account: title, specialty, licence number, signature and stamp images, the default choice, with a sample.
 Chart: timeline rows and a **document viewer** (issued, cancelled, copy being created, error); reprint, cancel, replace.
 Reception: **«أوراق اليوم»**: list, empty, printed, loading, error, no permission.
 Owner: **«هوية العيادة والطباعة»**: branding, layout per document kind, branch overrides, live sample, test print; **«أدوية العيادة»**: list, add, edit, archive.
@@ -139,7 +139,7 @@ Components expected (confirmed at the design slice, ADR-0046): prescription line
 Release to the patient app and the prescription on the phone (A-11, OD-14); sending documents by WhatsApp (A-09); brand colours and the public page (A-11); consent forms and specialty templates, seeds and procedure lines in bundles (Phases B, C); drug interactions, dose limits and paediatric dose calculation; lab and radiology requests; dispensing, stock and prices of drugs; QR verification of documents; electronic signature with legal force; a template or layout editor; English or Turkish documents (OD-16); ATC codes.
 
 ## Open questions
-- OD-262: signature and stamp images. Criteria 24, 30.
+None.
 
 ## Sources
 [RN-04 §3], [RN-08 §9, §10], [RN-16 §11]; spike [S3](../../spikes/s3-arabic-output.md). Read 2026-12-23: Ministry of Health, [medicine lists](https://moh.gov.sy/medicine_lists) (tenth edition of the national list, PDF; no trade-name register found there); WHO Collaborating Centre, [ATC copyright](https://atcddd.fhi.no/copyright_disclaimer/). No Syrian text setting a prescription's required fields was found; one fund's rules ask for the patient's name, date, doctor's signature and specialty, the condition and the Medical Syndicate's emblem ([Teachers' Syndicate](https://teachsyn.sy/funds/social-solidarity-fund/)), so clinics that need the emblem use their pre-printed paper (criterion 29).
