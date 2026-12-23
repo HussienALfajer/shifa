@@ -1,0 +1,27 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'prescription_line.dart';
+
+part 'acknowledged_line.g.dart';
+
+@JsonSerializable()
+class AcknowledgedLine {
+  const AcknowledgedLine({
+    required this.line,
+    required this.updatedAt,
+    required this.version,
+  });
+
+  factory AcknowledgedLine.fromJson(Map<String, Object?> json) =>
+      _$AcknowledgedLineFromJson(json);
+
+  final PrescriptionLine line;
+  final DateTime updatedAt;
+  final int version;
+
+  Map<String, Object?> toJson() => _$AcknowledgedLineToJson(this);
+}

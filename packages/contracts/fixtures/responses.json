@@ -3280,7 +3280,13 @@
         "fieldsFilled": [{ "key": "cf_1", "label": "طريقة الدفع" }],
         "doctorsJoined": [{ "name": "د. هالة" }],
         "familyPhone": "+963930012345",
-        "clinicalCounts": { "visits": 3, "problems": 1, "history": 2, "attachments": 4 },
+        "clinicalCounts": {
+          "visits": 3,
+          "problems": 1,
+          "history": 2,
+          "attachments": 4,
+          "documents": 2
+        },
         "expectedUpdatedAt": {
           "keep": "2026-11-27T10:05:00.000Z",
           "other": "2026-11-20T08:00:00.000Z"
@@ -5262,6 +5268,16 @@
           }
         },
         "attachments": [],
+        "prescriptions": [
+          {
+            "draft": {
+              "id": "01960000-0000-7000-8000-0000000009c1",
+              "lineCount": 2,
+              "updatedAt": "2026-12-22T09:00:00.000Z"
+            },
+            "document": null
+          }
+        ],
         "signed": null,
         "addenda": [],
         "alerts": [
@@ -5391,6 +5407,36 @@
             "hidden": null,
             "allowed": [],
             "version": 1
+          }
+        ],
+        "prescriptions": [
+          {
+            "draft": null,
+            "document": {
+              "id": "01960000-0000-7000-8000-00000000d0c0",
+              "kind": "prescription",
+              "number": "2026-000016",
+              "state": "cancelled",
+              "issuedAt": "2026-12-22T09:00:00.000Z",
+              "doctor": {
+                "memberId": "01960000-0000-7000-8000-000000000d01",
+                "name": "د. سامر",
+                "active": true
+              },
+              "cancelled": {
+                "at": "2026-12-22T09:00:00.000Z",
+                "reasonKey": "other",
+                "note": "كُتبت بالخطأ"
+              },
+              "replaces": null,
+              "replacedBy": {
+                "id": "01960000-0000-7000-8000-00000000d0c1",
+                "number": "2026-000017"
+              },
+              "storedCopy": "pending",
+              "printed": null,
+              "allowed": ["copy_lines"]
+            }
           }
         ],
         "signed": { "at": "2026-12-22T07:30:00.000Z", "byName": "د. سامر" },
@@ -6796,7 +6842,8 @@
               "special": false,
               "state": "archived"
             },
-            "favourite": true
+            "favourite": true,
+            "safety": null
           }
         ],
         "listState": { "state": "hidden", "version": null }
@@ -6831,6 +6878,619 @@
             }
           }
         ]
+      }
+    },
+    {
+      "name": "a prescription draft that meets an allergy",
+      "schema": "PrescriptionPage",
+      "body": {
+        "prescription": {
+          "id": "01960000-0000-7000-8000-0000000009c1",
+          "visitId": "01960000-0000-7000-8000-0000000000e1",
+          "version": 3,
+          "updatedAt": "2026-12-22T09:00:00.000Z",
+          "advice": null,
+          "lines": [
+            {
+              "drug": {
+                "source": "platform",
+                "id": "amoxicillin-500-mg-capsule",
+                "nameLatin": "Amoxicillin",
+                "nameAr": "أموكسيسيلين",
+                "strength": "500 mg",
+                "form": "capsule",
+                "route": "oral",
+                "group": "penicillins",
+                "tradeNames": [],
+                "special": false,
+                "state": "active"
+              },
+              "freeText": null,
+              "dose": {
+                "amount": "1",
+                "unit": "capsule",
+                "frequency": {
+                  "kind": "perDay",
+                  "value": 3
+                },
+                "asNeeded": false,
+                "timing": "after",
+                "duration": {
+                  "unit": "day",
+                  "count": 7
+                }
+              },
+              "quantity": {
+                "value": 21,
+                "computed": true
+              },
+              "note": null,
+              "instruction": "كبسولة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة أسبوع",
+              "id": "01960000-0000-7000-8000-0000000001a1",
+              "position": 1,
+              "duplicate": false,
+              "safety": {
+                "state": "match",
+                "cause": null,
+                "allergies": [
+                  {
+                    "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                    "agent": "البنسلين",
+                    "reaction": "طفح جلدي",
+                    "severity": "severe"
+                  }
+                ],
+                "acknowledgement": {
+                  "reason": "تناوله سابقًا دون تفاعل",
+                  "at": "2026-12-22T09:00:00.000Z"
+                }
+              }
+            },
+            {
+              "drug": null,
+              "freeText": {
+                "name": "غسول تجريبي",
+                "instruction": "مرتين يوميًا"
+              },
+              "dose": null,
+              "quantity": null,
+              "note": "يُحفظ مبردًا",
+              "instruction": "مرتين يوميًا",
+              "id": "01960000-0000-7000-8000-0000000001a2",
+              "position": 2,
+              "duplicate": false,
+              "safety": {
+                "state": "unchecked",
+                "cause": "free_text",
+                "allergies": [],
+                "acknowledgement": null
+              }
+            }
+          ],
+          "safety": {
+            "compared": ["01960000-0000-7000-8000-0000000001a1"],
+            "unchecked": [
+              {
+                "lineId": "01960000-0000-7000-8000-0000000001a2",
+                "cause": "free_text"
+              }
+            ],
+            "agentsUnknown": [],
+            "allergyState": "recorded",
+            "namesOnly": false
+          },
+          "replaces": {
+            "documentId": "01960000-0000-7000-8000-00000000d0c0",
+            "number": "2026-000016"
+          },
+          "allowed": [
+            "edit_prescription",
+            "issue_prescription",
+            "discard_prescription",
+            "save_template"
+          ]
+        },
+        "alerts": [
+          {
+            "kind": "allergy",
+            "severity": "critical",
+            "label": "البنسلين",
+            "detail": "طفح جلدي",
+            "source": "clinic",
+            "historyItemId": "01960000-0000-7000-8000-0000000000a8"
+          }
+        ],
+        "patient": {
+          "id": "01960000-0000-7000-8000-0000000000c1",
+          "displayName": "مريض تجريبي",
+          "fileNumber": 118,
+          "sex": "female",
+          "age": {
+            "years": 1,
+            "months": 14,
+            "estimated": true
+          },
+          "ageBand": "child",
+          "mergedInto": null
+        },
+        "lastWeight": {
+          "value": "61.5",
+          "takenAt": "2026-12-22T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "a prescription before it is issued",
+      "schema": "PrescriptionPreview",
+      "body": {
+        "page": {
+          "kind": "prescription",
+          "clinic": {
+            "name": "عيادة تجريبية",
+            "secondLine": null,
+            "footer": "تذييل",
+            "address": "حلب",
+            "phones": ["+963210000000"],
+            "logo": null
+          },
+          "doctor": {
+            "title": "dr",
+            "name": "سامر",
+            "specialty": "طب عام",
+            "licence": {
+              "kind": "licence",
+              "number": "1234"
+            }
+          },
+          "patient": {
+            "name": "مريض تجريبي",
+            "age": {
+              "years": 1,
+              "months": 14,
+              "estimated": true
+            },
+            "sex": "female",
+            "fileNumber": 118
+          },
+          "content": {
+            "lines": [
+              {
+                "drug": {
+                  "source": "platform",
+                  "id": "amoxicillin-500-mg-capsule",
+                  "nameLatin": "Amoxicillin",
+                  "nameAr": "أموكسيسيلين",
+                  "strength": "500 mg",
+                  "form": "capsule",
+                  "route": "oral",
+                  "group": "penicillins",
+                  "tradeNames": [],
+                  "special": false,
+                  "state": "active"
+                },
+                "freeText": null,
+                "dose": {
+                  "amount": "1",
+                  "unit": "capsule",
+                  "frequency": {
+                    "kind": "perDay",
+                    "value": 3
+                  },
+                  "asNeeded": false,
+                  "timing": "after",
+                  "duration": {
+                    "unit": "day",
+                    "count": 7
+                  }
+                },
+                "quantity": {
+                  "value": 21,
+                  "computed": true
+                },
+                "note": null,
+                "instruction": "كبسولة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة أسبوع"
+              },
+              {
+                "drug": null,
+                "freeText": {
+                  "name": "غسول تجريبي",
+                  "instruction": "مرتين يوميًا"
+                },
+                "dose": null,
+                "quantity": null,
+                "note": "يُحفظ مبردًا",
+                "instruction": "مرتين يوميًا"
+              }
+            ],
+            "advice": "أكثر من السوائل"
+          },
+          "diagnosis": null,
+          "customFields": [],
+          "signing": "hand",
+          "stamped": false,
+          "issuedOn": "2026-12-22",
+          "layout": {
+            "paper": "a5",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "layoutVersion": 0,
+          "template": {
+            "url": "shifa:print/prescription",
+            "version": 1
+          },
+          "number": null,
+          "replacesNumber": "2026-000016",
+          "mark": null
+        },
+        "signing": {
+          "default": "hand",
+          "imageAvailable": false
+        },
+        "diagnoses": ["التهاب بلعوم (مبدئي)"],
+        "safety": {
+          "compared": ["01960000-0000-7000-8000-0000000001a1"],
+          "unchecked": [
+            {
+              "lineId": "01960000-0000-7000-8000-0000000001a2",
+              "cause": "free_text"
+            }
+          ],
+          "agentsUnknown": [],
+          "allergyState": "recorded",
+          "namesOnly": false
+        },
+        "incomplete": []
+      }
+    },
+    {
+      "name": "a cancelled prescription as it was printed",
+      "schema": "DocumentView",
+      "body": {
+        "document": {
+          "id": "01960000-0000-7000-8000-00000000d0c0",
+          "kind": "prescription",
+          "number": "2026-000016",
+          "state": "cancelled",
+          "issuedAt": "2026-12-22T09:00:00.000Z",
+          "doctor": {
+            "memberId": "01960000-0000-7000-8000-000000000d01",
+            "name": "د. سامر",
+            "active": true
+          },
+          "cancelled": {
+            "at": "2026-12-22T09:00:00.000Z",
+            "reasonKey": "other",
+            "note": "كُتبت بالخطأ"
+          },
+          "replaces": null,
+          "replacedBy": {
+            "id": "01960000-0000-7000-8000-00000000d0c1",
+            "number": "2026-000017"
+          },
+          "storedCopy": "pending",
+          "printed": null,
+          "allowed": ["copy_lines"]
+        },
+        "page": {
+          "kind": "prescription",
+          "clinic": {
+            "name": "عيادة تجريبية",
+            "secondLine": null,
+            "footer": "تذييل",
+            "address": "حلب",
+            "phones": ["+963210000000"],
+            "logo": null
+          },
+          "doctor": {
+            "title": "dr",
+            "name": "سامر",
+            "specialty": "طب عام",
+            "licence": {
+              "kind": "licence",
+              "number": "1234"
+            }
+          },
+          "patient": {
+            "name": "مريض تجريبي",
+            "age": {
+              "years": 1,
+              "months": 14,
+              "estimated": true
+            },
+            "sex": "female",
+            "fileNumber": 118
+          },
+          "content": {
+            "lines": [
+              {
+                "drug": {
+                  "source": "platform",
+                  "id": "amoxicillin-500-mg-capsule",
+                  "nameLatin": "Amoxicillin",
+                  "nameAr": "أموكسيسيلين",
+                  "strength": "500 mg",
+                  "form": "capsule",
+                  "route": "oral",
+                  "group": "penicillins",
+                  "tradeNames": [],
+                  "special": false,
+                  "state": "active"
+                },
+                "freeText": null,
+                "dose": {
+                  "amount": "1",
+                  "unit": "capsule",
+                  "frequency": {
+                    "kind": "perDay",
+                    "value": 3
+                  },
+                  "asNeeded": false,
+                  "timing": "after",
+                  "duration": {
+                    "unit": "day",
+                    "count": 7
+                  }
+                },
+                "quantity": {
+                  "value": 21,
+                  "computed": true
+                },
+                "note": null,
+                "instruction": "كبسولة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة أسبوع"
+              },
+              {
+                "drug": null,
+                "freeText": {
+                  "name": "غسول تجريبي",
+                  "instruction": "مرتين يوميًا"
+                },
+                "dose": null,
+                "quantity": null,
+                "note": "يُحفظ مبردًا",
+                "instruction": "مرتين يوميًا"
+              }
+            ],
+            "advice": "أكثر من السوائل"
+          },
+          "diagnosis": null,
+          "customFields": [],
+          "signing": "hand",
+          "stamped": false,
+          "issuedOn": "2026-12-22",
+          "layout": {
+            "paper": "a5",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "layoutVersion": 0,
+          "template": {
+            "url": "shifa:print/prescription",
+            "version": 1
+          },
+          "number": "2026-000016",
+          "replacesNumber": null,
+          "mark": {
+            "kind": "cancelled",
+            "printedAt": null
+          }
+        },
+        "patientId": "01960000-0000-7000-8000-0000000000c1",
+        "visitId": "01960000-0000-7000-8000-0000000000e1",
+        "prints": [],
+        "medicationsAdded": 1
+      }
+    },
+    {
+      "name": "a document cancelled for a replacement",
+      "schema": "CancelledDocument",
+      "body": {
+        "document": {
+          "id": "01960000-0000-7000-8000-00000000d0c0",
+          "kind": "prescription",
+          "number": "2026-000016",
+          "state": "cancelled",
+          "issuedAt": "2026-12-22T09:00:00.000Z",
+          "doctor": {
+            "memberId": "01960000-0000-7000-8000-000000000d01",
+            "name": "د. سامر",
+            "active": true
+          },
+          "cancelled": {
+            "at": "2026-12-22T09:00:00.000Z",
+            "reasonKey": "other",
+            "note": "كُتبت بالخطأ"
+          },
+          "replaces": null,
+          "replacedBy": null,
+          "storedCopy": "pending",
+          "printed": null,
+          "allowed": ["copy_lines"]
+        },
+        "draftId": "01960000-0000-7000-8000-0000000009c2"
+      }
+    },
+    {
+      "name": "a chart's last prescription",
+      "schema": "LastPrescription",
+      "body": {
+        "documentId": "01960000-0000-7000-8000-00000000d0c1",
+        "issuedAt": "2026-12-22T09:00:00.000Z",
+        "doctorName": "د. سامر",
+        "lines": [
+          {
+            "drug": {
+              "source": "platform",
+              "id": "amoxicillin-500-mg-capsule",
+              "nameLatin": "Amoxicillin",
+              "nameAr": "أموكسيسيلين",
+              "strength": "500 mg",
+              "form": "capsule",
+              "route": "oral",
+              "group": "penicillins",
+              "tradeNames": [],
+              "special": false,
+              "state": "active"
+            },
+            "freeText": null,
+            "dose": {
+              "amount": "1",
+              "unit": "capsule",
+              "frequency": {
+                "kind": "perDay",
+                "value": 3
+              },
+              "asNeeded": false,
+              "timing": "after",
+              "duration": {
+                "unit": "day",
+                "count": 7
+              }
+            },
+            "quantity": {
+              "value": 21,
+              "computed": true
+            },
+            "note": null,
+            "instruction": "كبسولة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة أسبوع"
+          },
+          {
+            "drug": null,
+            "freeText": {
+              "name": "غسول تجريبي",
+              "instruction": "مرتين يوميًا"
+            },
+            "dose": null,
+            "quantity": null,
+            "note": "يُحفظ مبردًا",
+            "instruction": "مرتين يوميًا"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a doctor's own prescription templates",
+      "schema": "MyRxTemplates",
+      "body": {
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000007e1",
+            "name": "التهاب بلعوم",
+            "version": 1,
+            "lines": [
+              {
+                "drug": {
+                  "source": "platform",
+                  "id": "amoxicillin-500-mg-capsule",
+                  "nameLatin": "Amoxicillin",
+                  "nameAr": "أموكسيسيلين",
+                  "strength": "500 mg",
+                  "form": "capsule",
+                  "route": "oral",
+                  "group": "penicillins",
+                  "tradeNames": [],
+                  "special": false,
+                  "state": "active"
+                },
+                "freeText": null,
+                "dose": {
+                  "amount": "1",
+                  "unit": "capsule",
+                  "frequency": {
+                    "kind": "perDay",
+                    "value": 3
+                  },
+                  "asNeeded": false,
+                  "timing": "after",
+                  "duration": {
+                    "unit": "day",
+                    "count": 7
+                  }
+                },
+                "quantity": {
+                  "value": 21,
+                  "computed": true
+                },
+                "note": null,
+                "instruction": "كبسولة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة أسبوع"
+              }
+            ],
+            "useCount": 4,
+            "lastUsedAt": "2026-12-22T09:00:00.000Z"
+          }
+        ],
+        "limit": 100
+      }
+    },
+    {
+      "name": "an issue stopped by an allergy",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "allergy_unacknowledged",
+          "message": "A line meets a recorded allergy and has no reason yet",
+          "lineIds": ["01960000-0000-7000-8000-0000000001a1"],
+          "lineAllergies": [
+            {
+              "lineId": "01960000-0000-7000-8000-0000000001a1",
+              "state": "match",
+              "allergies": [
+                {
+                  "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                  "agent": "البنسلين",
+                  "reaction": "طفح جلدي",
+                  "severity": "severe"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a write on a prescription issued already",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "document_issued",
+          "message": "The prescription was issued and no longer changes",
+          "documentId": "01960000-0000-7000-8000-00000000d0c1"
+        }
+      }
+    },
+    {
+      "name": "a visit signed with a draft prescription",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "draft_prescription",
+          "message": "The visit still has a prescription that was not issued",
+          "drafts": [
+            {
+              "id": "01960000-0000-7000-8000-0000000009c1",
+              "lineCount": 2,
+              "updatedAt": "2026-12-22T09:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a document cancelled already",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "already_cancelled",
+          "message": "The document is cancelled already"
+        }
       }
     },
     {

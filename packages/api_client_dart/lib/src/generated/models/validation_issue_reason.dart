@@ -197,7 +197,25 @@ enum ValidationIssueReason {
   @JsonValue('unknown_branch')
   unknownBranch('unknown_branch'),
   @JsonValue('no_signature_image')
-  noSignatureImage('no_signature_image');
+  noSignatureImage('no_signature_image'),
+  @JsonValue('too_many_lines')
+  tooManyLines('too_many_lines'),
+  @JsonValue('advice_too_long')
+  adviceTooLong('advice_too_long'),
+  @JsonValue('not_countable')
+  notCountable('not_countable'),
+  @JsonValue('unknown_drug')
+  unknownDrug('unknown_drug'),
+  @JsonValue('nothing_to_acknowledge')
+  nothingToAcknowledge('nothing_to_acknowledge'),
+  @JsonValue('empty_prescription')
+  emptyPrescription('empty_prescription'),
+  @JsonValue('incomplete_line')
+  incompleteLine('incomplete_line'),
+  @JsonValue('unknown_line')
+  unknownLine('unknown_line'),
+  @JsonValue('replace_not_allowed')
+  replaceNotAllowed('replace_not_allowed');
 
   const ValidationIssueReason(this.json);
 

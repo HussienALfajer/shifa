@@ -35,6 +35,9 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
   id: json['id'] as String,
   own: json['own'] as bool,
   patient: PatientHead.fromJson(json['patient'] as Map<String, dynamic>),
+  prescriptions: (json['prescriptions'] as List<dynamic>)
+      .map((e) => VisitPrescription.fromJson(e as Map<String, dynamic>))
+      .toList(),
   reasonForVisit: json['reasonForVisit'] as String?,
   sections: (json['sections'] as List<dynamic>)
       .map((e) => VisitNoteSection.fromJson(e as Map<String, dynamic>))
@@ -74,6 +77,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'id': instance.id,
   'own': instance.own,
   'patient': instance.patient,
+  'prescriptions': instance.prescriptions,
   'reasonForVisit': instance.reasonForVisit,
   'sections': instance.sections,
   'services': instance.services,
@@ -112,6 +116,15 @@ const _$ClinicalActionEnumMap = {
   ClinicalAction.restoreAttachment: 'restore_attachment',
   ClinicalAction.editAttachment: 'edit_attachment',
   ClinicalAction.viewHidden: 'view_hidden',
+  ClinicalAction.writePrescription: 'write_prescription',
+  ClinicalAction.editPrescription: 'edit_prescription',
+  ClinicalAction.issuePrescription: 'issue_prescription',
+  ClinicalAction.discardPrescription: 'discard_prescription',
+  ClinicalAction.saveTemplate: 'save_template',
+  ClinicalAction.printDocument: 'print_document',
+  ClinicalAction.cancelDocument: 'cancel_document',
+  ClinicalAction.replaceDocument: 'replace_document',
+  ClinicalAction.copyLines: 'copy_lines',
 };
 
 const _$VisitStateEnumMap = {

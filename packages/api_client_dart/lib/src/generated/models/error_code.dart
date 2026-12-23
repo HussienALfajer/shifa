@@ -376,7 +376,15 @@ enum ErrorCode {
   @JsonValue('needs_drug_list')
   needsDrugList('needs_drug_list'),
   @JsonValue('file_unreadable')
-  fileUnreadable('file_unreadable');
+  fileUnreadable('file_unreadable'),
+  @JsonValue('document_issued')
+  documentIssued('document_issued'),
+  @JsonValue('allergy_unacknowledged')
+  allergyUnacknowledged('allergy_unacknowledged'),
+  @JsonValue('draft_prescription')
+  draftPrescription('draft_prescription'),
+  @JsonValue('already_cancelled')
+  alreadyCancelled('already_cancelled');
 
   const ErrorCode(this.json);
 

@@ -76,7 +76,9 @@ describe('before any version is enabled (criterion 2)', () => {
   it('only the clinic’s own drugs are found; nothing of Shifa’s is offered', async () => {
     expect(await search('باراسيتامول')).toEqual({ items: [], listState: HIDDEN });
     const own = drugged(await addOf(w, doctor.cookie, drugBody('باراسيتامول العيادة')));
-    expect((await search('باراسيتامول')).items).toEqual([{ drug: own.drug, favourite: false }]);
+    expect((await search('باراسيتامول')).items).toEqual([
+      { drug: own.drug, favourite: false, safety: null },
+    ]);
     expect(await startOf(w, doctor.cookie)).toEqual({
       favourites: [],
       recent: [],
@@ -225,7 +227,7 @@ describe('favourites (criterion 42)', () => {
   it('of an archived clinic drug are marked, and not offered by the search', async () => {
     const { drug } = drugged(await addOf(w, doctor.cookie, drugBody('دواء يؤرشف')));
     await starOf(w, doctor.cookie, 'clinic', drug.id);
-    expect((await search('يؤرشف')).items).toEqual([{ drug, favourite: true }]);
+    expect((await search('يؤرشف')).items).toEqual([{ drug, favourite: true, safety: null }]);
     await changeOf(w, doctor.cookie, drug.id, { expectVersion: 1, state: 'archived' });
     const kept = await favouritesOf(w, doctor.cookie);
     expect(kept.find((f) => f.drug.id === drug.id)?.drug.state).toBe('archived');

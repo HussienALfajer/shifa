@@ -1,0 +1,28 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'document_view.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+DocumentView _$DocumentViewFromJson(Map<String, dynamic> json) => DocumentView(
+  document: DocumentHead.fromJson(json['document'] as Map<String, dynamic>),
+  medicationsAdded: (json['medicationsAdded'] as num).toInt(),
+  page: PageData.fromJson(json['page'] as Map<String, dynamic>),
+  patientId: json['patientId'] as String,
+  prints: (json['prints'] as List<dynamic>)
+      .map((e) => DocumentPrint.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  visitId: json['visitId'] as String?,
+);
+
+Map<String, dynamic> _$DocumentViewToJson(DocumentView instance) =>
+    <String, dynamic>{
+      'document': instance.document,
+      'medicationsAdded': instance.medicationsAdded,
+      'page': instance.page,
+      'patientId': instance.patientId,
+      'prints': instance.prints,
+      'visitId': instance.visitId,
+    };

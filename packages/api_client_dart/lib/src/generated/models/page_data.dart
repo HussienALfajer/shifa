@@ -1,0 +1,67 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'document_kind.dart';
+import 'document_mark.dart';
+import 'document_number.dart';
+import 'document_template.dart';
+import 'frozen_clinic.dart';
+import 'frozen_doctor.dart';
+import 'frozen_field.dart';
+import 'frozen_patient.dart';
+import 'prescription_content.dart';
+import 'print_layout.dart';
+import 'signing_choice.dart';
+
+part 'page_data.g.dart';
+
+@JsonSerializable()
+class PageData {
+  const PageData({
+    required this.clinic,
+    required this.content,
+    required this.customFields,
+    required this.diagnosis,
+    required this.doctor,
+    required this.issuedOn,
+    required this.kind,
+    required this.layout,
+    required this.layoutVersion,
+    required this.mark,
+    required this.number,
+    required this.patient,
+    required this.replacesNumber,
+    required this.signing,
+    required this.stamped,
+    required this.template,
+  });
+
+  factory PageData.fromJson(Map<String, Object?> json) =>
+      _$PageDataFromJson(json);
+
+  final FrozenClinic clinic;
+  final PrescriptionContent content;
+  final List<FrozenField> customFields;
+  @JsonKey(includeIfNull: true)
+  final String? diagnosis;
+  final FrozenDoctor doctor;
+  final String issuedOn;
+  final DocumentKind kind;
+  final PrintLayout layout;
+  final int layoutVersion;
+  @JsonKey(includeIfNull: true)
+  final DocumentMark? mark;
+  @JsonKey(includeIfNull: true)
+  final DocumentNumber? number;
+  final FrozenPatient patient;
+  @JsonKey(includeIfNull: true)
+  final DocumentNumber? replacesNumber;
+  final SigningChoice signing;
+  final bool stamped;
+  final DocumentTemplate template;
+
+  Map<String, Object?> toJson() => _$PageDataToJson(this);
+}

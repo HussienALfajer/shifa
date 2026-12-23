@@ -15,6 +15,7 @@ import 'visit_chart_summary.dart';
 import 'visit_doctor.dart';
 import 'visit_follow_up.dart';
 import 'visit_note_section.dart';
+import 'visit_prescription.dart';
 import 'visit_service.dart';
 import 'visit_signed.dart';
 import 'visit_state.dart';
@@ -41,6 +42,7 @@ class Visit {
     required this.id,
     required this.own,
     required this.patient,
+    required this.prescriptions,
     required this.reasonForVisit,
     required this.sections,
     required this.services,
@@ -75,6 +77,7 @@ class Visit {
   final String id;
   final bool own;
   final PatientHead patient;
+  final List<VisitPrescription> prescriptions;
   @JsonKey(includeIfNull: true)
   final String? reasonForVisit;
   final List<VisitNoteSection> sections;

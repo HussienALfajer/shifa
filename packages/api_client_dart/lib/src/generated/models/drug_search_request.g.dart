@@ -7,7 +7,13 @@ part of 'drug_search_request.dart';
 // **************************************************************************
 
 DrugSearchRequest _$DrugSearchRequestFromJson(Map<String, dynamic> json) =>
-    DrugSearchRequest(query: json['query'] as String);
+    DrugSearchRequest(
+      query: json['query'] as String,
+      prescriptionId: json['prescriptionId'] as String?,
+    );
 
 Map<String, dynamic> _$DrugSearchRequestToJson(DrugSearchRequest instance) =>
-    <String, dynamic>{'query': instance.query};
+    <String, dynamic>{
+      'prescriptionId': ?instance.prescriptionId,
+      'query': instance.query,
+    };

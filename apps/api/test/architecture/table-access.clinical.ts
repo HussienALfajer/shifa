@@ -37,6 +37,12 @@ export const CLINICAL_OWNED: readonly string[] = [
   // A-08-02: the clinic's own drugs, a doctor's favourite ones
   'clinicDrug',
   'doctorDrugFavourite',
+  // A-08-03: prescriptions, what was issued and its numbers, a doctor's own templates
+  'prescription',
+  'prescriptionLine',
+  'prescriptionTemplate',
+  'clinicalDocument',
+  'documentCounter',
   'auditEvent',
 ];
 
@@ -49,6 +55,7 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
     'a merge moves the other chart’s history to the kept chart and combines items alike (A-07-05)',
   historyItemRevision: 'a merge that adds «تنبيه» to a kept item keeps what it was (A-07-05)',
   attachment: 'a merge moves the other chart’s attachments to the kept chart (A-07-09)',
+  clinicalDocument: 'a merge moves the other chart’s issued documents, as printed (A-08-03)',
 };
 
 /** Tables the clinical module reads outside what it owns, each with its reason. */

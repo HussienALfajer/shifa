@@ -28,6 +28,65 @@
         ],
         "type": "string"
       },
+      "AcknowledgeAllergyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "AcknowledgedLine": {
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/PrescriptionLine"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "version",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "Acknowledgement": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
       "ActiveClinic": {
         "properties": {
           "branchId": {
@@ -365,6 +424,48 @@
         "required": [
           "linkId",
           "text"
+        ],
+        "type": "object"
+      },
+      "AddPrescriptionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId"
+        ],
+        "type": "object"
+      },
+      "AddRxTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxTemplateLineInput"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "name",
+          "lines"
         ],
         "type": "object"
       },
@@ -747,6 +848,14 @@
           "items"
         ],
         "type": "object"
+      },
+      "AllergyRecordState": {
+        "enum": [
+          "recorded",
+          "none_known",
+          "not_recorded"
+        ],
+        "type": "string"
       },
       "AllergySeverity": {
         "enum": [
@@ -3774,6 +3883,45 @@
         ],
         "type": "object"
       },
+      "CancelDocumentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "endMedications": {
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasonKey": {
+            "$ref": "#/components/schemas/DocumentCancelReason"
+          },
+          "replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "commandId",
+          "reasonKey",
+          "note",
+          "endMedications",
+          "replace"
+        ],
+        "type": "object"
+      },
       "CancelReason": {
         "enum": [
           "patient_request",
@@ -3782,6 +3930,30 @@
           "other"
         ],
         "type": "string"
+      },
+      "CancelledDocument": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentHead"
+          },
+          "draftId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "draftId"
+        ],
+        "type": "object"
       },
       "Capabilities": {
         "properties": {
@@ -4145,6 +4317,34 @@
         },
         "required": [
           "expectVersion"
+        ],
+        "type": "object"
+      },
+      "ChangeRxTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxTemplateLineInput"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "name",
+          "lines"
         ],
         "type": "object"
       },
@@ -5057,7 +5257,16 @@
           "hide_attachment",
           "restore_attachment",
           "edit_attachment",
-          "view_hidden"
+          "view_hidden",
+          "write_prescription",
+          "edit_prescription",
+          "issue_prescription",
+          "discard_prescription",
+          "save_template",
+          "print_document",
+          "cancel_document",
+          "replace_document",
+          "copy_lines"
         ],
         "type": "string"
       },
@@ -7493,6 +7702,304 @@
         ],
         "type": "string"
       },
+      "DocumentCancelReason": {
+        "enum": [
+          "wrong_content",
+          "wrong_dates",
+          "wrong_patient",
+          "other"
+        ],
+        "type": "string"
+      },
+      "DocumentCancelled": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasonKey": {
+            "$ref": "#/components/schemas/DocumentCancelReason"
+          }
+        },
+        "required": [
+          "at",
+          "reasonKey",
+          "note"
+        ],
+        "type": "object"
+      },
+      "DocumentHead": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
+          "cancelled": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCancelled"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/VisitDoctor"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "printed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentPrinted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replaces": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/DocumentState"
+          },
+          "storedCopy": {
+            "$ref": "#/components/schemas/StoredCopyState"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "state",
+          "issuedAt",
+          "doctor",
+          "cancelled",
+          "replaces",
+          "replacedBy",
+          "storedCopy",
+          "printed",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "DocumentKind": {
+        "enum": [
+          "prescription",
+          "sick_leave",
+          "medical_report",
+          "referral"
+        ],
+        "type": "string"
+      },
+      "DocumentMark": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DocumentMarkKind"
+          },
+          "printedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "printedAt"
+        ],
+        "type": "object"
+      },
+      "DocumentMarkKind": {
+        "enum": [
+          "copy",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "DocumentNumber": {
+        "pattern": "^[2][0-9]{3}-[0-9]{6}$",
+        "type": "string"
+      },
+      "DocumentPrint": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "byName",
+          "copy"
+        ],
+        "type": "object"
+      },
+      "DocumentPrinted": {
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "firstAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstAt",
+          "count"
+        ],
+        "type": "object"
+      },
+      "DocumentRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          }
+        },
+        "required": [
+          "id",
+          "number"
+        ],
+        "type": "object"
+      },
+      "DocumentState": {
+        "enum": [
+          "issued",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "DocumentTemplate": {
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "version"
+        ],
+        "type": "object"
+      },
+      "DocumentView": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentHead"
+          },
+          "medicationsAdded": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageData"
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "prints": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPrint"
+            },
+            "type": "array"
+          },
+          "visitId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "page",
+          "patientId",
+          "visitId",
+          "prints",
+          "medicationsAdded"
+        ],
+        "type": "object"
+      },
       "Dose": {
         "properties": {
           "amount": {
@@ -7763,11 +8270,39 @@
           },
           "favourite": {
             "type": "boolean"
+          },
+          "safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineSafety"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "drug",
-          "favourite"
+          "favourite",
+          "safety"
+        ],
+        "type": "object"
+      },
+      "DrugRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9-]{1,100}$",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DrugSource"
+          }
+        },
+        "required": [
+          "source",
+          "id"
         ],
         "type": "object"
       },
@@ -7790,6 +8325,11 @@
       "DrugSearchRequest": {
         "additionalProperties": false,
         "properties": {
+          "prescriptionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "query": {
             "maxLength": 100,
             "minLength": 1,
@@ -8302,6 +8842,17 @@
           "difference": {
             "$ref": "#/components/schemas/Money"
           },
+          "documentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionDraft"
+            },
+            "type": "array"
+          },
           "drug": {
             "$ref": "#/components/schemas/ExistingDrug"
           },
@@ -8339,6 +8890,20 @@
           "limitReached": {
             "$ref": "#/components/schemas/LimitReached"
           },
+          "lineAllergies": {
+            "items": {
+              "$ref": "#/components/schemas/UnacknowledgedLine"
+            },
+            "type": "array"
+          },
+          "lineIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "lockReason": {
             "$ref": "#/components/schemas/CurrencyLockReason"
           },
@@ -8363,6 +8928,9 @@
           },
           "place": {
             "$ref": "#/components/schemas/PlaceKind"
+          },
+          "prescription": {
+            "$ref": "#/components/schemas/Prescription"
           },
           "previous": {
             "type": "string"
@@ -8628,7 +9196,11 @@
           "session_closed",
           "duplicate_drug",
           "needs_drug_list",
-          "file_unreadable"
+          "file_unreadable",
+          "document_issued",
+          "allergy_unacknowledged",
+          "draft_prescription",
+          "already_cancelled"
         ],
         "type": "string"
       },
@@ -9318,6 +9890,144 @@
           "mode",
           "overbookUsed",
           "overbookLimit"
+        ],
+        "type": "object"
+      },
+      "FrozenClinic": {
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLogo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "phones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secondLine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "secondLine",
+          "footer",
+          "address",
+          "phones",
+          "logo"
+        ],
+        "type": "object"
+      },
+      "FrozenDoctor": {
+        "properties": {
+          "licence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrozenLicence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/DoctorTitle"
+          }
+        },
+        "required": [
+          "title",
+          "name",
+          "specialty",
+          "licence"
+        ],
+        "type": "object"
+      },
+      "FrozenField": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "FrozenLicence": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LicenceKind"
+          },
+          "number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "number"
+        ],
+        "type": "object"
+      },
+      "FrozenPatient": {
+        "properties": {
+          "age": {
+            "$ref": "#/components/schemas/ClinicalAge"
+          },
+          "fileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          }
+        },
+        "required": [
+          "name",
+          "age",
+          "sex",
+          "fileNumber"
         ],
         "type": "object"
       },
@@ -10781,6 +11491,44 @@
         ],
         "type": "object"
       },
+      "IssuePrescriptionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": "boolean"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "medicationLineIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 15,
+            "type": "array"
+          },
+          "signing": {
+            "$ref": "#/components/schemas/SigningChoice"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "signing",
+          "diagnosis",
+          "medicationLineIds"
+        ],
+        "type": "object"
+      },
       "LabCostRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10814,6 +11562,36 @@
         ],
         "type": "string"
       },
+      "LastPrescription": {
+        "properties": {
+          "doctorName": {
+            "type": "string"
+          },
+          "documentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxLineContent"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "documentId",
+          "issuedAt",
+          "doctorName",
+          "lines"
+        ],
+        "type": "object"
+      },
       "LastTypeIdByDoctor": {
         "additionalProperties": {
           "format": "uuid",
@@ -10823,6 +11601,23 @@
         "propertyNames": {
           "type": "string"
         },
+        "type": "object"
+      },
+      "LastWeight": {
+        "properties": {
+          "takenAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "takenAt"
+        ],
         "type": "object"
       },
       "LateArrival": {
@@ -10912,6 +11707,46 @@
           "clinic"
         ],
         "type": "string"
+      },
+      "LineSafety": {
+        "properties": {
+          "acknowledgement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Acknowledgement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allergies": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyAllergy"
+            },
+            "type": "array"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UncheckedCause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SafetyState"
+          }
+        },
+        "required": [
+          "state",
+          "cause",
+          "allergies",
+          "acknowledgement"
+        ],
+        "type": "object"
       },
       "LockSettingRequest": {
         "properties": {
@@ -11217,6 +12052,11 @@
             "minimum": 0,
             "type": "integer"
           },
+          "documents": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "history": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -11237,7 +12077,8 @@
           "visits",
           "problems",
           "history",
-          "attachments"
+          "attachments",
+          "documents"
         ],
         "type": "object"
       },
@@ -11788,6 +12629,75 @@
           "userId",
           "name",
           "phoneE164"
+        ],
+        "type": "object"
+      },
+      "MyRxTemplate": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxLineContent"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "useCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lines",
+          "useCount",
+          "lastUsedAt",
+          "version"
+        ],
+        "type": "object"
+      },
+      "MyRxTemplates": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyRxTemplate"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "limit"
         ],
         "type": "object"
       },
@@ -14041,6 +14951,107 @@
         },
         "required": [
           "phone"
+        ],
+        "type": "object"
+      },
+      "PageData": {
+        "properties": {
+          "clinic": {
+            "$ref": "#/components/schemas/FrozenClinic"
+          },
+          "content": {
+            "$ref": "#/components/schemas/PrescriptionContent"
+          },
+          "customFields": {
+            "items": {
+              "$ref": "#/components/schemas/FrozenField"
+            },
+            "type": "array"
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/FrozenDoctor"
+          },
+          "issuedOn": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/PrintLayout"
+          },
+          "layoutVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/FrozenPatient"
+          },
+          "replacesNumber": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signing": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "stamped": {
+            "type": "boolean"
+          },
+          "template": {
+            "$ref": "#/components/schemas/DocumentTemplate"
+          }
+        },
+        "required": [
+          "kind",
+          "clinic",
+          "doctor",
+          "patient",
+          "content",
+          "diagnosis",
+          "customFields",
+          "signing",
+          "stamped",
+          "issuedOn",
+          "layout",
+          "layoutVersion",
+          "template",
+          "number",
+          "replacesNumber",
+          "mark"
         ],
         "type": "object"
       },
@@ -16745,6 +17756,269 @@
         ],
         "type": "object"
       },
+      "Prescription": {
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionLine"
+            },
+            "type": "array"
+          },
+          "replaces": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplacedDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safety": {
+            "$ref": "#/components/schemas/SafetySummary"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "visitId",
+          "version",
+          "lines",
+          "advice",
+          "safety",
+          "replaces",
+          "updatedAt",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "PrescriptionContent": {
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxLineContent"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines",
+          "advice"
+        ],
+        "type": "object"
+      },
+      "PrescriptionDraft": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lineCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lineCount",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PrescriptionLine": {
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "freeText": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxFreeText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxQuantity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safety": {
+            "$ref": "#/components/schemas/LineSafety"
+          }
+        },
+        "required": [
+          "id",
+          "drug",
+          "freeText",
+          "dose",
+          "quantity",
+          "note",
+          "instruction",
+          "safety",
+          "duplicate",
+          "position"
+        ],
+        "type": "object"
+      },
+      "PrescriptionPage": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertChip"
+            },
+            "type": "array"
+          },
+          "lastWeight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastWeight"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientHead"
+          },
+          "prescription": {
+            "$ref": "#/components/schemas/Prescription"
+          }
+        },
+        "required": [
+          "prescription",
+          "alerts",
+          "patient",
+          "lastWeight"
+        ],
+        "type": "object"
+      },
+      "PrescriptionPreview": {
+        "properties": {
+          "diagnoses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "incomplete": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageData"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/SafetySummary"
+          },
+          "signing": {
+            "$ref": "#/components/schemas/SigningOffer"
+          }
+        },
+        "required": [
+          "page",
+          "signing",
+          "diagnoses",
+          "safety",
+          "incomplete"
+        ],
+        "type": "object"
+      },
       "PreviewAppointment": {
         "properties": {
           "appointmentId": {
@@ -16804,6 +18078,22 @@
         },
         "required": [
           "name"
+        ],
+        "type": "object"
+      },
+      "PreviewPrescriptionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnosis": {
+            "type": "boolean"
+          },
+          "signing": {
+            "$ref": "#/components/schemas/SigningChoice"
+          }
+        },
+        "required": [
+          "signing",
+          "diagnosis"
         ],
         "type": "object"
       },
@@ -20671,6 +21961,23 @@
         ],
         "type": "object"
       },
+      "ReplacedDocument": {
+        "properties": {
+          "documentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          }
+        },
+        "required": [
+          "documentId",
+          "number"
+        ],
+        "type": "object"
+      },
       "ReportKind": {
         "enum": [
           "sick_leave",
@@ -21135,6 +22442,223 @@
         ],
         "type": "object"
       },
+      "RxFreeText": {
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "instruction"
+        ],
+        "type": "object"
+      },
+      "RxFreeTextInput": {
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "instruction"
+        ],
+        "type": "object"
+      },
+      "RxLineContent": {
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeText": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxFreeText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxQuantity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "drug",
+          "freeText",
+          "dose",
+          "quantity",
+          "note",
+          "instruction"
+        ],
+        "type": "object"
+      },
+      "RxLineInput": {
+        "additionalProperties": false,
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrugRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeText": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxFreeTextInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxQuantityInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "drug",
+          "freeText",
+          "dose",
+          "quantity",
+          "note"
+        ],
+        "type": "object"
+      },
+      "RxQuantity": {
+        "properties": {
+          "computed": {
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "computed"
+        ],
+        "type": "object"
+      },
+      "RxQuantityInput": {
+        "additionalProperties": false,
+        "properties": {
+          "computed": {
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 9999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "computed"
+        ],
+        "type": "object"
+      },
       "RxTemplateLine": {
         "properties": {
           "dose": {
@@ -21157,6 +22681,71 @@
         ],
         "type": "object"
       },
+      "RxTemplateLineInput": {
+        "additionalProperties": false,
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrugRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeText": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxFreeTextInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RxQuantityInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "drug",
+          "freeText",
+          "dose",
+          "quantity",
+          "note"
+        ],
+        "type": "object"
+      },
       "SafeDepositRequest": {
         "additionalProperties": false,
         "properties": {
@@ -21175,6 +22764,88 @@
         "required": [
           "currency",
           "amount"
+        ],
+        "type": "object"
+      },
+      "SafetyAllergy": {
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "historyItemId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "historyItemId",
+          "agent",
+          "reaction",
+          "severity"
+        ],
+        "type": "object"
+      },
+      "SafetyState": {
+        "enum": [
+          "clear",
+          "match",
+          "related",
+          "unchecked"
+        ],
+        "type": "string"
+      },
+      "SafetySummary": {
+        "properties": {
+          "agentsUnknown": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allergyState": {
+            "$ref": "#/components/schemas/AllergyRecordState"
+          },
+          "compared": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "namesOnly": {
+            "type": "boolean"
+          },
+          "unchecked": {
+            "items": {
+              "$ref": "#/components/schemas/UncheckedLine"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "compared",
+          "unchecked",
+          "agentsUnknown",
+          "allergyState",
+          "namesOnly"
         ],
         "type": "object"
       },
@@ -21328,6 +22999,56 @@
           "sections",
           "version",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SavePrescriptionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "advice": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxLineInput"
+            },
+            "type": "array"
+          },
+          "usedTemplateId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "deviceTime",
+          "expectVersion",
+          "lines",
+          "advice"
         ],
         "type": "object"
       },
@@ -23807,6 +25528,21 @@
         ],
         "type": "string"
       },
+      "SigningOffer": {
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "imageAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "default",
+          "imageAvailable"
+        ],
+        "type": "object"
+      },
       "SigningPreviews": {
         "properties": {
           "cleaned": {
@@ -23903,6 +25639,13 @@
           "set"
         ],
         "type": "object"
+      },
+      "StoredCopyState": {
+        "enum": [
+          "pending",
+          "ready"
+        ],
+        "type": "string"
       },
       "Subscription": {
         "properties": {
@@ -24511,6 +26254,57 @@
         "required": [
           "doctorIds",
           "roomIds"
+        ],
+        "type": "object"
+      },
+      "UnacknowledgedLine": {
+        "properties": {
+          "allergies": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyAllergy"
+            },
+            "type": "array"
+          },
+          "lineId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SafetyState"
+          }
+        },
+        "required": [
+          "lineId",
+          "state",
+          "allergies"
+        ],
+        "type": "object"
+      },
+      "UncheckedCause": {
+        "enum": [
+          "free_text",
+          "no_group",
+          "allergy_not_recorded",
+          "list_hidden",
+          "unknown_agent"
+        ],
+        "type": "string"
+      },
+      "UncheckedLine": {
+        "properties": {
+          "cause": {
+            "$ref": "#/components/schemas/UncheckedCause"
+          },
+          "lineId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineId",
+          "cause"
         ],
         "type": "object"
       },
@@ -25954,7 +27748,16 @@
           "top_range",
           "bottom_range",
           "unknown_branch",
-          "no_signature_image"
+          "no_signature_image",
+          "too_many_lines",
+          "advice_too_long",
+          "not_countable",
+          "unknown_drug",
+          "nothing_to_acknowledge",
+          "empty_prescription",
+          "incomplete_line",
+          "unknown_line",
+          "replace_not_allowed"
         ],
         "type": "string"
       },
@@ -26036,6 +27839,12 @@
           },
           "patient": {
             "$ref": "#/components/schemas/PatientHead"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/VisitPrescription"
+            },
+            "type": "array"
           },
           "reasonForVisit": {
             "type": [
@@ -26121,6 +27930,7 @@
           "diagnoses",
           "services",
           "servicesVersion",
+          "prescriptions",
           "followUp",
           "attachments",
           "signed",
@@ -26353,6 +28163,35 @@
           "version",
           "copiedFrom",
           "addendaCount"
+        ],
+        "type": "object"
+      },
+      "VisitPrescription": {
+        "properties": {
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrescriptionDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "draft",
+          "document"
         ],
         "type": "object"
       },
@@ -34475,6 +36314,168 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/clinical/documents/{id}": {
+      "get": {
+        "operationId": "clinicalDocumentGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "An issued document (writes one `clinical.document_opened` audit row)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/documents/{id}/cancel": {
+      "post": {
+        "operationId": "clinicalDocumentCancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledDocument"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Cancel one’s own document with a reason, also after the visit is signed",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/clinical/drugs/search": {
       "post": {
         "operationId": "clinicalDrugsSearch",
@@ -34528,6 +36529,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
           },
           "429": {
             "content": {
@@ -35606,6 +37617,77 @@
         "x-permission": "clinical.intake.write"
       }
     },
+    "/clinical/patients/{id}/last-prescription": {
+      "get": {
+        "operationId": "clinicalLastPrescription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastPrescription"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "«آخر وصفة»: the lines of the chart’s last issued prescription, to copy",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/clinical/patients/{id}/summary": {
       "get": {
         "operationId": "clinicalChartSummary",
@@ -35774,6 +37856,541 @@
         },
         "summary": "The chart’s visits and files newest first, by page, filtered by type and doctor",
         "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/prescriptions/{id}": {
+      "delete": {
+        "operationId": "clinicalPrescriptionDiscard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectVersion",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Delete one’s own draft",
+        "x-permission": "clinical.notes.write"
+      },
+      "get": {
+        "operationId": "clinicalPrescriptionGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "A prescription’s draft with the alerts (writes one `clinical.visit_viewed` audit row)",
+        "x-permission": "clinical.notes.view"
+      },
+      "put": {
+        "operationId": "clinicalPrescriptionSave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prescription"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save the draft whole over the version it was typed on; checks every line again",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/prescriptions/{id}/issue": {
+      "post": {
+        "operationId": "clinicalPrescriptionIssue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuePrescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentHead"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Issue one’s own draft: a number, frozen content; issued already, it answers its document",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/prescriptions/{id}/lines/{lineId}/acknowledgement": {
+      "put": {
+        "operationId": "clinicalAllergyAcknowledge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lineId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcknowledgeAllergyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcknowledgedLine"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Keep a drug that meets a recorded allergy, with the reason; one audit row",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/prescriptions/{id}/preview": {
+      "post": {
+        "operationId": "clinicalPrescriptionPreview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewPrescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "The page as it would be issued now, without a number; nothing is kept",
+        "x-permission": "clinical.notes.write"
       }
     },
     "/clinical/problems/{id}/resolve": {
@@ -37113,6 +39730,97 @@
           }
         },
         "summary": "Save the changed sections of a draft note, each over the version it was typed on",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/visits/{id}/prescriptions": {
+      "post": {
+        "operationId": "clinicalPrescriptionAdd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPrescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prescription"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Begin a prescription of one’s own visit; a repeated command answers the one it began",
         "x-permission": "clinical.notes.write"
       }
     },
@@ -39900,6 +42608,285 @@
           }
         },
         "summary": "Count one use of one’s phrase (once per command)",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/prescription-templates": {
+      "get": {
+        "operationId": "meRxTemplates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRxTemplates"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The doctor’s own prescription templates in the active clinic",
+        "x-permission": "clinical.notes.write"
+      },
+      "post": {
+        "operationId": "meRxTemplateAdd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRxTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRxTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "«احفظها قالبًا»: keep lines under a name; also a copy of one of Shifa’s templates",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/prescription-templates/{id}": {
+      "delete": {
+        "operationId": "meRxTemplateRemove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectVersion",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Delete one’s template",
+        "x-permission": "clinical.notes.write"
+      },
+      "put": {
+        "operationId": "meRxTemplateChange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRxTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRxTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Change one’s template: its name and lines",
         "x-permission": "clinical.notes.write"
       }
     },

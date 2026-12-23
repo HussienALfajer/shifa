@@ -11,6 +11,8 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/accept_platform_ranges_request.dart';
+import '../models/acknowledge_allergy_request.dart';
+import '../models/acknowledged_line.dart';
 import '../models/active_clinic.dart';
 import '../models/add_addendum_request.dart';
 import '../models/add_clinic_drug_request.dart';
@@ -19,6 +21,8 @@ import '../models/add_favourite_text_request.dart';
 import '../models/add_history_item_request.dart';
 import '../models/add_member_request.dart';
 import '../models/add_phrase_request.dart';
+import '../models/add_prescription_request.dart';
+import '../models/add_rx_template_request.dart';
 import '../models/add_visit_service_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
@@ -52,6 +56,8 @@ import '../models/calendar_group_by.dart';
 import '../models/calendar_month.dart';
 import '../models/calendar_week.dart';
 import '../models/cancel_appointment_request.dart';
+import '../models/cancel_document_request.dart';
+import '../models/cancelled_document.dart';
 import '../models/capabilities.dart';
 import '../models/change_attachment_request.dart';
 import '../models/change_billing_base_request.dart';
@@ -60,6 +66,7 @@ import '../models/change_diagnosis_request.dart';
 import '../models/change_history_item_request.dart';
 import '../models/change_password_request.dart';
 import '../models/change_phrase_request.dart';
+import '../models/change_rx_template_request.dart';
 import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
 import '../models/chart_summary.dart';
@@ -118,6 +125,8 @@ import '../models/diagnosis_search_result.dart';
 import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/doctor_phrase.dart';
+import '../models/document_head.dart';
+import '../models/document_view.dart';
 import '../models/drug_search_request.dart';
 import '../models/drug_search_result.dart';
 import '../models/drug_source.dart';
@@ -156,7 +165,9 @@ import '../models/invoice_list_state.dart';
 import '../models/invoice_print.dart';
 import '../models/invoice_void_result.dart';
 import '../models/issue_invoice_request.dart';
+import '../models/issue_prescription_request.dart';
 import '../models/lab_cost_request.dart';
+import '../models/last_prescription.dart';
 import '../models/lock_setting_request.dart';
 import '../models/member_added.dart';
 import '../models/member_detail.dart';
@@ -170,6 +181,8 @@ import '../models/my_announcements.dart';
 import '../models/my_clinics.dart';
 import '../models/my_patients_impact.dart';
 import '../models/my_profile.dart';
+import '../models/my_rx_template.dart';
+import '../models/my_rx_templates.dart';
 import '../models/my_session.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
@@ -221,6 +234,10 @@ import '../models/place_name_request.dart';
 import '../models/plan_request.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
+import '../models/prescription.dart';
+import '../models/prescription_page.dart';
+import '../models/prescription_preview.dart';
+import '../models/preview_prescription_request.dart';
 import '../models/previous_section.dart';
 import '../models/print_profile.dart';
 import '../models/print_settings.dart';
@@ -279,6 +296,7 @@ import '../models/room_order_request.dart';
 import '../models/safe_deposit_request.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
+import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
 import '../models/schedule.dart';
@@ -935,6 +953,17 @@ abstract class CoreClient {
     @Query('patientId') required String patientId,
   });
 
+  /// An issued document (writes one `clinical.document_opened` audit row)
+  @GET('/clinical/documents/{id}')
+  Future<DocumentView> clinicalDocumentGet({@Path('id') required String id});
+
+  /// Cancel one’s own document with a reason, also after the visit is signed
+  @POST('/clinical/documents/{id}/cancel')
+  Future<CancelledDocument> clinicalDocumentCancel({
+    @Path('id') required String id,
+    @Body() required CancelDocumentRequest body,
+  });
+
   /// Drugs by Arabic or Latin, generic or trade name
   @POST('/clinical/drugs/search')
   Future<DrugSearchResult> clinicalDrugsSearch({
@@ -1022,6 +1051,12 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// «آخر وصفة»: the lines of the chart’s last issued prescription, to copy
+  @GET('/clinical/patients/{id}/last-prescription')
+  Future<LastPrescription> clinicalLastPrescription({
+    @Path('id') required String id,
+  });
+
   /// The chart’s cards: problems, medications, last visits, vitals trend
   @GET('/clinical/patients/{id}/summary')
   Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
@@ -1033,6 +1068,48 @@ abstract class CoreClient {
     @Query('type') TimelineType? type = TimelineType.all,
     @Query('before') String? before,
     @Query('doctorId') String? doctorId,
+  });
+
+  /// Delete one’s own draft
+  @DELETE('/clinical/prescriptions/{id}')
+  Future<void> clinicalPrescriptionDiscard({
+    @Path('id') required String id,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// A prescription’s draft with the alerts (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/prescriptions/{id}')
+  Future<PrescriptionPage> clinicalPrescriptionGet({
+    @Path('id') required String id,
+  });
+
+  /// Save the draft whole over the version it was typed on; checks every line again
+  @PUT('/clinical/prescriptions/{id}')
+  Future<Prescription> clinicalPrescriptionSave({
+    @Path('id') required String id,
+    @Body() required SavePrescriptionRequest body,
+  });
+
+  /// Issue one’s own draft: a number, frozen content; issued already, it answers its document
+  @POST('/clinical/prescriptions/{id}/issue')
+  Future<DocumentHead> clinicalPrescriptionIssue({
+    @Path('id') required String id,
+    @Body() required IssuePrescriptionRequest body,
+  });
+
+  /// Keep a drug that meets a recorded allergy, with the reason; one audit row
+  @PUT('/clinical/prescriptions/{id}/lines/{lineId}/acknowledgement')
+  Future<AcknowledgedLine> clinicalAllergyAcknowledge({
+    @Path('id') required String id,
+    @Path('lineId') required String lineId,
+    @Body() required AcknowledgeAllergyRequest body,
+  });
+
+  /// The page as it would be issued now, without a number; nothing is kept
+  @POST('/clinical/prescriptions/{id}/preview')
+  Future<PrescriptionPreview> clinicalPrescriptionPreview({
+    @Path('id') required String id,
+    @Body() required PreviewPrescriptionRequest body,
   });
 
   /// Resolve a problem of a chart on a date
@@ -1141,6 +1218,13 @@ abstract class CoreClient {
   Future<SaveNoteResult> clinicalNoteSave({
     @Path('id') required String id,
     @Body() required SaveNoteRequest body,
+  });
+
+  /// Begin a prescription of one’s own visit; a repeated command answers the one it began
+  @POST('/clinical/visits/{id}/prescriptions')
+  Future<Prescription> clinicalPrescriptionAdd({
+    @Path('id') required String id,
+    @Body() required AddPrescriptionRequest body,
   });
 
   /// A section of the chart’s last signed visit before one’s own draft (writes one `clinical.visit_viewed` audit row of that visit)
@@ -1358,6 +1442,30 @@ abstract class CoreClient {
   Future<void> mePhraseUsed({
     @Path('id') required String id,
     @Body() required UsedPhraseRequest body,
+  });
+
+  /// The doctor’s own prescription templates in the active clinic
+  @GET('/me/prescription-templates')
+  Future<MyRxTemplates> meRxTemplates();
+
+  /// «احفظها قالبًا»: keep lines under a name; also a copy of one of Shifa’s templates
+  @POST('/me/prescription-templates')
+  Future<MyRxTemplate> meRxTemplateAdd({
+    @Body() required AddRxTemplateRequest body,
+  });
+
+  /// Delete one’s template
+  @DELETE('/me/prescription-templates/{id}')
+  Future<void> meRxTemplateRemove({
+    @Path('id') required String id,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// Change one’s template: its name and lines
+  @PUT('/me/prescription-templates/{id}')
+  Future<MyRxTemplate> meRxTemplateChange({
+    @Path('id') required String id,
+    @Body() required ChangeRxTemplateRequest body,
   });
 
   /// What the signed-in doctor is printed as in the active clinic

@@ -91,6 +91,15 @@ const _$ClinicalActionEnumMap = {
   ClinicalAction.restoreAttachment: 'restore_attachment',
   ClinicalAction.editAttachment: 'edit_attachment',
   ClinicalAction.viewHidden: 'view_hidden',
+  ClinicalAction.writePrescription: 'write_prescription',
+  ClinicalAction.editPrescription: 'edit_prescription',
+  ClinicalAction.issuePrescription: 'issue_prescription',
+  ClinicalAction.discardPrescription: 'discard_prescription',
+  ClinicalAction.saveTemplate: 'save_template',
+  ClinicalAction.printDocument: 'print_document',
+  ClinicalAction.cancelDocument: 'cancel_document',
+  ClinicalAction.replaceDocument: 'replace_document',
+  ClinicalAction.copyLines: 'copy_lines',
 };
 
 const _$AllergySeverityEnumMap = {

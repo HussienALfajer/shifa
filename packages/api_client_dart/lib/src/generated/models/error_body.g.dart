@@ -9,7 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  existingName: json['existingName'] as String?,
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -36,13 +38,15 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
-  drug: json['drug'] == null
-      ? null
-      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
+  documentId: json['documentId'] as String?,
+  drafts: (json['drafts'] as List<dynamic>?)
+      ?.map((e) => PrescriptionDraft.fromJson(e as Map<String, dynamic>))
+      .toList(),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
+  existingName: json['existingName'] as String?,
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
@@ -60,6 +64,12 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   limitReached: json['limitReached'] == null
       ? null
       : LimitReached.fromJson(json['limitReached'] as Map<String, dynamic>),
+  lineAllergies: (json['lineAllergies'] as List<dynamic>?)
+      ?.map((e) => UnacknowledgedLine.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  lineIds: (json['lineIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   lockReason: $enumDecodeNullable(
     _$CurrencyLockReasonEnumMap,
     json['lockReason'],
@@ -70,12 +80,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   offset: (json['offset'] as num?)?.toInt(),
-  paid: json['paid'] == null
-      ? null
-      : Money.fromJson(json['paid'] as Map<String, dynamic>),
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  prescription: json['prescription'] == null
+      ? null
+      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
   previous: json['previous'] as String?,
   printSettings: json['printSettings'] == null
       ? null
@@ -105,7 +116,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  paid: json['paid'] == null
+      ? null
+      : Money.fromJson(json['paid'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -124,6 +137,8 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'dailyLimit': ?instance.dailyLimit,
   'details': ?instance.details,
   'difference': ?instance.difference,
+  'documentId': ?instance.documentId,
+  'drafts': ?instance.drafts,
   'drug': ?instance.drug,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
@@ -133,6 +148,8 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'invoiceId': ?instance.invoiceId,
   'limitPct': ?instance.limitPct,
   'limitReached': ?instance.limitReached,
+  'lineAllergies': ?instance.lineAllergies,
+  'lineIds': ?instance.lineIds,
   'lockReason': ?instance.lockReason,
   'maxBytes': ?instance.maxBytes,
   'maxPct': ?instance.maxPct,
@@ -140,6 +157,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'offset': ?instance.offset,
   'paid': ?instance.paid,
   'place': ?instance.place,
+  'prescription': ?instance.prescription,
   'previous': ?instance.previous,
   'printSettings': ?instance.printSettings,
   'rates': ?instance.rates,
@@ -344,6 +362,10 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.duplicateDrug: 'duplicate_drug',
   ErrorCode.needsDrugList: 'needs_drug_list',
   ErrorCode.fileUnreadable: 'file_unreadable',
+  ErrorCode.documentIssued: 'document_issued',
+  ErrorCode.allergyUnacknowledged: 'allergy_unacknowledged',
+  ErrorCode.draftPrescription: 'draft_prescription',
+  ErrorCode.alreadyCancelled: 'already_cancelled',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -361,6 +383,8 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.payment: 'payment',
   CurrencyLockReason.deposit: 'deposit',
 };
+
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
 
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
@@ -386,5 +410,3 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
