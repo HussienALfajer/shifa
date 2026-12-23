@@ -24,7 +24,7 @@ Estimated hand-written lines: ~4,300 (two checkpoints: «إرفاق ملف» wit
 Done (2026-12-23): every plan step.
 
 ## Evidence
-- `pnpm verify` VERIFY_PENDING
+- `pnpm verify` all green on the final tree (fast, affected since `origin/main`)
 - Isolation suite: n/a (no route, table or permission changed)
 - Journey: `e2e/tests/clinic-web-a07-files.spec.ts`, 4 passed against the built API, a real database and a real Garage (`e2e/scripts/backend.ts` starts one): the line is cut after the first chunk, the files wait on the device, go on from 33 % and no chunk is sent twice; the doctor attaches on the visit and reads all; hide, «تراجع», and restore by the owner over the chart's live channel; an expense with its receipt. Axe clean in light and dark at 1280, 768 and 390 px.
 - Reviewer findings fixed: independent review, 2 blocking and 7 others: the queue asks whose session answers before a file begins and before it believes a refusal (`queue-owner.ts`); 502, 503 and 504 are a cut line, never a file's failure; a file removed after its answer was lost says that it may be in the chart; one unreadable file stops itself alone; «عدّله شخص آخر» stays over the newer form; the timeline is read once for files attached together, and only while it is shown; the tab that chose the files says when they are in; a second start is counted apart. Security review, 3 medium and 2 low: M1 is the session check above (a small race remains until the server is told the expected member, backlog); M2 the browser asks before a link in a PDF takes the tab; L1 a PDF opens in its own window only where there is no reader; L2 a small picture that carries its place or device is drawn again

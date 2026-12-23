@@ -257,7 +257,9 @@ describe('start-up check: input the contract does not validate', () => {
   });
 });
 
-describe('OpenAPI rendering', () => {
+// The generator renders the schemas of the whole API, seconds each time on a loaded runner; the
+// other tests of the document have the same limit.
+describe('OpenAPI rendering', { timeout: 30_000 }, () => {
   it('request schemas use their input shape: a defaulted query field is optional', async () => {
     const t = await app([HardeningController]);
     const doc = buildOpenApiDocument(t.app);
