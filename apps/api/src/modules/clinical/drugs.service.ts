@@ -35,11 +35,17 @@ import {
   searchPlatform,
   visibleList,
 } from './drug-list.ts';
-
 import { activeHistory } from './history-store.ts';
 import { findPrescription, recentDrugs } from './prescription-store.ts';
 import { AllergyChecks, type ChartCheck } from './rx-safety.ts';
 import { type ClinicalWho, readableVisit } from './visit-access.ts';
+import { viewedLately, visitViewRow, writeView } from './visit-view.ts';
+
+/** The state alone: which allergy it is stands on the draft, whose reads are audited. */
+function safetyOf(check: ChartCheck, drug: Drug): DrugFound['safety'] {
+  const { state, cause } = check.of({ drug, freeText: null });
+  return { state, cause };
+}
 
 /** Injection tokens of the published versions, oldest first (production's by default). */
 export const RX_TEMPLATE_LISTS = Symbol('RX_TEMPLATE_LISTS');
@@ -76,6 +82,7 @@ export class DrugsService {
   search(
     who: ClinicalWho,
     { query, prescriptionId }: DrugSearchRequest,
+    requestId: string,
   ): Promise<DrugSearchResult> {
     const { scope } = who;
     if (!this.#limit.take(scope)) throw new ApiError(429, 'rate_limited');
@@ -86,11 +93,11 @@ export class DrugsService {
       const favourites = kept.map((f) => f.drug);
       const recent = me === null ? [] : await recentDrugs(tx, me, this.lists);
       const check =
-        prescriptionId === undefined ? null : await this.#check(tx, who, prescriptionId);
+        prescriptionId === undefined ? null : await this.#check(tx, who, prescriptionId, requestId);
       const found = (drug: Drug, favourite: boolean): DrugFound => ({
         drug,
         favourite,
-        safety: check && { ...check.of({ drug, freeText: null }), acknowledgement: null },
+        safety: check && safetyOf(check, drug),
       });
       const own = await tx.select().from(clinicDrug).where(isNull(clinicDrug.archivedAt));
       const isKept = (drug: Drug) => favourites.some((f) => sameDrug(f, drug));
@@ -112,11 +119,20 @@ export class DrugsService {
     });
   }
 
-  async #check(tx: Tx, who: ClinicalWho, prescriptionId: string): Promise<ChartCheck> {
+  async #check(
+    tx: Tx,
+    who: ClinicalWho,
+    prescriptionId: string,
+    requestId: string,
+  ): Promise<ChartCheck> {
     const row = await findPrescription(tx, prescriptionId);
     if (row?.state !== 'draft') throw new NotFoundException();
     const visit = await readableVisit(tx, who, row.visitId);
     if (visit.me !== visit.row.doctorMemberId) throw new NotFoundException();
+    // One row for a sitting, not one a letter: the draft's own reading usually wrote it.
+    if (!(await viewedLately(tx, who, visit.row))) {
+      await writeView(tx, who, visitViewRow(who, visit.row, requestId));
+    }
     return this.checks.forChart(tx, await activeHistory(tx, visit.chart.id));
   }
 

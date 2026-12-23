@@ -9,7 +9,7 @@
 //   (`clinical.notes.write`); a doctor changes only what they added. None is deleted.
 import { z } from 'zod';
 import { ClinicDrugState, Dose, Drug, DrugForm, DrugSource } from './clinical-drug-shapes.ts';
-import { LineSafety } from './clinical-prescription-shapes.ts';
+import { FoundSafety } from './clinical-prescription-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 
@@ -83,7 +83,7 @@ export const DrugFound = z
     drug: Drug,
     favourite: z.boolean(),
     /** Null when no prescription was named (A-08-03). */
-    safety: LineSafety.nullable(),
+    safety: FoundSafety.nullable(),
   })
   .meta({ id: 'DrugFound' });
 export type DrugFound = z.infer<typeof DrugFound>;

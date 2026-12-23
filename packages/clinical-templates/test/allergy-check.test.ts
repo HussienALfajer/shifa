@@ -60,7 +60,15 @@ describe('a drug that meets an allergy', () => {
     ['Aspirin', 'Naproxen', 'related'],
     ['Naproxen', 'Ibuprofen', 'related'],
     ['Naproxen', 'Aspirin', 'related'],
-    ['Naproxen', 'مضادات الالتهاب غير الستيروئيدية', 'related'],
+    ['Naproxen', 'مضادات الالتهاب غير الستيروئيدية', 'match'],
+    // A group no allergen stands for: another of it may share, and its own name is the group.
+    ['Enalapril', 'Captopril', 'related'],
+    ['Enalapril', 'ACE inhibitors', 'match'],
+    ['Enalapril', 'مثبطات الخميرة المحولة', 'match'],
+    ['Metronidazole', 'Tinidazole', 'related'],
+    ['Metronidazole', 'النتروإيميدازولات', 'match'],
+    ['Gentamicin', 'Aminoglycosides', 'match'],
+    ['Atorvastatin', 'Rosuvastatin', 'related'],
     ['Naproxen', 'نابروكسين', 'match'],
     ['Sulfamethoxazole + Trimethoprim', 'السلفا', 'match'],
     ['Sulfamethoxazole + Trimethoprim', 'البنسلين والسلفا', 'match'],
@@ -128,6 +136,17 @@ describe('what was not compared', () => {
       expect([nameAr, checker.knows(nameAr), checker.knows(nameEn)]).toEqual([nameAr, true, true]);
     }
   });
+});
+
+it('never calls a drug clear for an allergy to its own group', () => {
+  const silent = DRUGS_2026_1.items.filter((drug) => {
+    const others = DRUGS_2026_1.items.filter((d) => d.group === drug.group);
+    const group = DRUGS_2026_1.groups.find((g) => g.key === drug.group);
+    const agents = [...others.map((d) => d.nameLatin), group?.nameAr ?? '', group?.nameEn ?? ''];
+    const compared = { ...listed(drug.nameLatin), group: drug.group };
+    return agents.some((agent) => checker.check(compared, [{ agent }], true).state === 'clear');
+  });
+  expect(silent.map((d) => d.id)).toEqual([]);
 });
 
 describe('while a list is hidden', () => {

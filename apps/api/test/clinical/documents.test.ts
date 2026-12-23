@@ -5,10 +5,14 @@
 import { randomUUID } from 'node:crypto';
 import { DRUGS_2026_1 } from '@shifa/clinical-templates';
 import { LastPrescription } from '@shifa/contracts';
+import { historyItem } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { merged, previewed as mergePreviewed } from '../patients/merge-support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
+import { archive, registered } from '../patients/support.ts';
 import { type DayWorld, dayWorld, type Member, post } from '../queue/support.ts';
 import { enableList } from './diagnoses-support.ts';
 import { addOf, drugBody, drugged, listOf, okBody, startOf } from './drugs-support.ts';
@@ -189,20 +193,25 @@ describe('the current medications', () => {
     expect((await documentOf(w, doctor.cookie, first.id)).medicationsAdded).toBe(3);
     expect(history(await historyOf(w, doctor.cookie, patientId))).toBeDefined();
 
-    // Again from a second prescription: no second item, and still the first's.
+    // Again from a second prescription: no second item, and still the first's, until that goes.
     const again = [line(WARFARIN)];
     const second = await give(visitId, again, { medicationLineIds: again.map((l) => l.id) });
     expect(await medicines(patientId)).toHaveLength(4);
     expect((await documentOf(w, doctor.cookie, second.id)).medicationsAdded).toBe(0);
+    expect((await documentOf(w, doctor.cookie, first.id)).medicationsAdded).toBe(2);
 
+    // The blood thinner goes on: the second prescription still gives it.
     await cancel(first.id, { endMedications: true });
     const left = await medicines(patientId);
     const ended = left.filter((r) => r.endedOn !== null);
-    expect(ended.map((r) => r.endedOn)).toEqual([todayOf(w), todayOf(w), todayOf(w)]);
+    expect(ended.map((r) => r.endedOn)).toEqual([todayOf(w), todayOf(w)]);
     expect(ended[0]?.endedReason).toBe('أُلغيت الوصفة التي أضافته');
-    expect(left.filter((r) => r.endedOn === null).map((r) => r.fields.drugId)).toEqual([
-      PARACETAMOL,
-    ]);
+    const active = async () =>
+      (await medicines(patientId)).filter((r) => r.endedOn === null).map((r) => r.fields.drugId);
+    expect(new Set(await active())).toEqual(new Set([PARACETAMOL, WARFARIN]));
+    expect((await documentOf(w, doctor.cookie, second.id)).medicationsAdded).toBe(1);
+    await cancel(second.id, { endMedications: true });
+    expect(await active()).toEqual([PARACETAMOL]);
   });
 
   it('stay when the doctor keeps them, and follow the replacement', async () => {
@@ -217,6 +226,39 @@ describe('the current medications', () => {
       await issueRaw(w, doctor.cookie, prescription.id, 1, { medicationLineIds }),
     );
     expect((await medicines(patientId)).map((r) => r.fields.documentId)).toEqual([next.id]);
+  });
+});
+
+describe('the current medications of', () => {
+  it('an archived chart are left as they are', async () => {
+    const chart = await registered(w.world, w.owner);
+    const { visitId, patientId } = await visitFor(w, doctor, chart.id);
+    const lines = [line(CEFIXIME)];
+    const medicationLineIds = lines.map((l) => l.id);
+    const { id } = await give(visitId, lines, { medicationLineIds });
+    const { id: draftId } = await draftOf(w, doctor.cookie, visitId, lines);
+    const archived = await archive(w.world, w.owner, patientId, chart.updatedAt);
+    expect(archived.statusCode).toBeLessThan(300);
+    const ticked = await issueRaw(w, doctor.cookie, draftId, 2, { medicationLineIds });
+    expect(refused(ticked).code).toBe('patient_archived');
+    expect(refused(await cancel(id, { endMedications: true })).code).toBe('patient_archived');
+    expect((await medicines(patientId)).map((r) => r.endedOn)).toEqual([null]);
+    expect(cancelled(await cancel(id)).document.state).toBe('cancelled');
+  });
+
+  it('a chart, once confirmed, are confirmed again after a new dose', async () => {
+    const { visitId, patientId } = await visitFor(w, doctor);
+    const typed = { type: 'medication', flagged: false, name: 'Cefixime', dose: 'حبة يوميًا' };
+    const { id } = item(await addItemOf(w, doctor.cookie, patientId, typed));
+    await superuserDb(workerDatabaseName())
+      .update(historyItem)
+      .set({ confirmedBy: other.userId, confirmedAt: w.clock.now() })
+      .where(eq(historyItem.id, id));
+    const lines = [line(CEFIXIME)];
+    await give(visitId, lines, { medicationLineIds: lines.map((l) => l.id) });
+    const [row, more] = await medicines(patientId);
+    expect(row).toMatchObject({ id, confirmedBy: null, confirmedAt: null });
+    expect(more).toBeUndefined();
   });
 });
 

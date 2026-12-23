@@ -4,6 +4,9 @@
 // the allergies it was given for and no other; the search, recent drugs and the visit follow.
 import { randomUUID } from 'node:crypto';
 import { DRUGS_2026_1, PUBLISHED_ALLERGENS } from '@shifa/clinical-templates';
+import { auditEvent } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
@@ -179,7 +182,12 @@ describe('a draft', () => {
     const mine = [line(PARACETAMOL)];
     const commandId = randomUUID();
     const first = saved(await save(id, 1, mine, { commandId }));
+    const views = async () =>
+      (await clinicalAudit(w.clinic.clinicId, 'clinical.visit_viewed')).length;
+    const before = await views();
     expect(saved(await save(id, 1, mine, { commandId }))).toEqual(first);
+    // What the server holds now was read once more.
+    expect(await views()).toBe(before + 1);
     expect(refused(await save(id, 1, [], { commandId })).code).toBe('command_id_taken');
     const stale = refused(await save(id, 1, [line(CEFIXIME)]));
     expect([stale.status, stale.code, stale.prescription]).toEqual([409, 'stale', first]);
@@ -331,11 +339,28 @@ describe('the allergy check', () => {
     const { visitId, patientId } = await visitFor(w, doctor);
     await allergic(patientId, 'البنسلين');
     const { id: prescriptionId } = await begun(w, doctor.cookie, visitId);
+    const views = async () =>
+      (await clinicalAudit(w.clinic.clinicId, 'clinical.visit_viewed')).filter(
+        (v) => v.targetId === patientId && v.actorId === doctor.userId,
+      ).length;
+    // The visit was opened a while ago (the log is append-only for everybody else).
+    await superuserDb(workerDatabaseName()).transaction(async (tx) => {
+      await tx.execute(sql`set local session_replication_role = replica`);
+      await tx
+        .update(auditEvent)
+        .set({ at: sql`${auditEvent.at} - interval '11 minutes'` })
+        .where(eq(auditEvent.targetId, patientId));
+    });
+    const before = await views();
     const search = (cookie: string, body: Record<string, unknown>) =>
       post(w.world.app, '/clinical/drugs/search', { query: 'amoxicillin', ...body }, cookie);
     const { DrugSearchResult } = await import('@shifa/contracts');
     const found = DrugSearchResult.parse(okBody(await search(doctor.cookie, { prescriptionId })));
-    expect(new Set(found.items.map((i) => i.safety?.state))).toEqual(new Set(['match']));
+    expect(found.items.length).toBeGreaterThan(0);
+    for (const { safety } of found.items) expect(safety).toEqual({ state: 'match', cause: null });
+    // It reads the chart: one row, not one for each letter typed.
+    await search(doctor.cookie, { prescriptionId });
+    expect(await views()).toBe(before + 1);
     const plain = DrugSearchResult.parse(okBody(await search(doctor.cookie, {})));
     expect(plain.items.every((i) => i.safety === null)).toBe(true);
     expect((await search(other.cookie, { prescriptionId })).statusCode).toBe(404);

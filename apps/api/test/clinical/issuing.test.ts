@@ -4,6 +4,7 @@
 // changes it, whichever tab asks again.
 import { randomUUID } from 'node:crypto';
 import { DRUGS_2026_1, PUBLISHED_ALLERGENS } from '@shifa/clinical-templates';
+import { PRESCRIPTION_RULES } from '@shifa/contracts';
 import { clinicalDocument } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
@@ -20,7 +21,8 @@ import {
 } from '../print/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { addOf as addDiagnosis, diagnosed, enableList, typed } from './diagnoses-support.ts';
-import { addItemOf, item, stateNoneOf } from './history-support.ts';
+import { addOf, changeOf, drugBody, drugged } from './drugs-support.ts';
+import { addItemOf, changeItemOf, item, stateNoneOf } from './history-support.ts';
 import {
   AMOXICILLIN,
   acknowledged,
@@ -142,6 +144,8 @@ describe('issuing', () => {
           prescriptionId: draft.id,
           kind: 'prescription',
           signing: 'hand',
+          diagnosis: false,
+          medications: 0,
           layoutVersion: 0,
           replacesDocumentId: null,
         },
@@ -208,6 +212,42 @@ describe('issuing', () => {
     expect(JSON.stringify(page)).not.toContain('البنسلين');
   });
 
+  it('asks again when an allergy already answered is corrected', async () => {
+    const { visitId, patientId } = await visitFor(w, doctor);
+    const allergy = { type: 'allergy', flagged: false, agent: 'السيفالوسبورينات' };
+    const held = item(await addItemOf(w, doctor.cookie, patientId, allergy));
+    const lines = [line(AMOXICILLIN)];
+    const { id } = await draftOf(w, doctor.cookie, visitId, lines);
+    const answer = { expectVersion: 2, reason: 'سبب تجريبي' };
+    const res = await acknowledgeRaw(w, doctor.cookie, id, lines[0]?.id ?? '', answer);
+    const { line: answered, version } = acknowledged(res);
+    expect([answered.safety.state, answered.safety.acknowledgement?.reason]).toEqual([
+      'related',
+      'سبب تجريبي',
+    ]);
+    const next = { flagged: false, agent: 'البنسلين', expectVersion: 1 };
+    item(await changeItemOf(w, doctor.cookie, held.id, next));
+    const stopped = refused(await issue(id, version));
+    expect([stopped.code, stopped.lineAllergies?.[0]?.state]).toEqual([
+      'allergy_unacknowledged',
+      'match',
+    ]);
+  });
+
+  it('shows the draft again when a clinic drug in it was changed since', async () => {
+    const { visitId } = await visitFor(w, doctor);
+    const own = drugged(await addOf(w, doctor.cookie, drugBody('Shifazol')));
+    const lines = [line('', { drug: { source: 'clinic', id: own.drug.id } })];
+    const { id } = await draftOf(w, doctor.cookie, visitId, lines);
+    w.clock.advanceBy(1000);
+    const next = { expectVersion: 1, name: 'Othercillin', strength: '1000 mg' };
+    drugged(await changeOf(w, doctor.cookie, own.drug.id, next));
+    const stale = refused(await issue(id, 2));
+    expect([stale.status, stale.code, stale.prescription?.version]).toEqual([409, 'stale', 3]);
+    expect(stale.prescription?.lines[0]?.drug?.nameLatin).toBe('Othercillin');
+    expect(issued(await issue(id, 3)).state).toBe('issued');
+  });
+
   it('numbers are the clinic’s own, one after another, when doctors issue at once', async () => {
     const before = (await documentRows(tenantId())).length;
     const drafts = await Promise.all(
@@ -228,6 +268,15 @@ describe('issuing', () => {
     expect(one).toBe(two);
     expect(await documentRows(tenantId())).toHaveLength(before + 7);
   });
+});
+
+it('is limited for each member', async () => {
+  const quick = await w.doctor();
+  const press = () => issueRaw(w, quick.cookie, randomUUID(), 1);
+  for (let i = 0; i < PRESCRIPTION_RULES.issuesPerMinute; i += 1) {
+    expect((await press()).statusCode).toBe(404);
+  }
+  expect(refused(await press()).code).toBe('rate_limited');
 });
 
 describe('what a document freezes', () => {

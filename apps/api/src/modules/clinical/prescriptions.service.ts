@@ -47,10 +47,10 @@ import {
   staleDraft,
 } from './prescription-writes.ts';
 import { assertLines, contentOf, drugBook, saidOf } from './rx-lines.ts';
-import { AllergyChecks, meets } from './rx-safety.ts';
+import { AllergyChecks } from './rx-safety.ts';
 import { assertOwn, type ClinicalWho, mayRead, readable, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
-import { visitViewRow } from './visit-view.ts';
+import { visitViewRow, writeView } from './visit-view.ts';
 import { lastWeightOf } from './vitals-store.ts';
 
 @Injectable()
@@ -84,6 +84,7 @@ export class PrescriptionsService {
         const begun = same ? await findPrescription(tx, command.targetId) : undefined;
         if (!begun) throw new ApiError(409, 'command_id_taken');
         if (begun.documentId !== null) throw documentIssued(begun.documentId);
+        await writeView(tx, who, visitViewRow(who, visit.row, requestId));
         return prescriptionView(tx, this, who, visit, begun);
       }
       if (visit.row.state !== 'draft') throw new ApiError(409, 'visit_signed');
@@ -145,6 +146,7 @@ export class PrescriptionsService {
           command.userId === userId &&
           command.result.body === hash;
         if (!same) throw new ApiError(409, 'command_id_taken');
+        await writeView(tx, who, visitViewRow(who, visit.row, requestId));
         return { answer: await current(), visit };
       }
       if (held.row.version !== expectVersion) return { answer: staleDraft(await current()), visit };
@@ -202,14 +204,17 @@ export class PrescriptionsService {
       if (held.row.version !== expectVersion) return { answer: staleDraft(before), visit };
       const met = before.lines.find((l) => l.id === lineId);
       if (!met) throw new NotFoundException();
-      if (!meets(met.safety)) {
+      const { state, allergies } = met.safety;
+      if (state !== 'match' && state !== 'related') {
         throw new RequestValidationError([
           { path: 'params.lineId', code: 'custom', reason: 'nothing_to_acknowledge' },
         ]);
       }
       const actor = this.#actor(who, requestId);
-      const itemIds = met.safety.allergies.map((a) => a.historyItemId);
-      await acknowledgeLine(tx, actor, { prescriptionId: id, id: lineId }, reason, itemIds);
+      const itemIds = allergies.map((a) => a.historyItemId);
+      const history = await activeHistory(tx, visit.chart.id);
+      const items = history.filter((r) => itemIds.includes(r.id));
+      await acknowledgeLine(tx, actor, { prescriptionId: id, id: lineId }, reason, state, items);
       const row = await touchPrescription(tx, actor, id);
       await auditRx(tx, actor, 'clinical.allergy_acknowledged', id, {
         visitId: row.visitId,

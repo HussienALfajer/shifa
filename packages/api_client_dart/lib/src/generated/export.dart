@@ -316,6 +316,7 @@ export 'models/flag_view.dart';
 export 'models/float_adjustment_request.dart';
 export 'models/follow_up_appointment.dart';
 export 'models/follow_up_interval.dart';
+export 'models/found_safety.dart';
 export 'models/free_slot.dart';
 export 'models/free_time.dart';
 export 'models/free_time_day.dart';

@@ -106,6 +106,8 @@ interface Understood {
   readonly agentIds: ReadonlySet<string>;
   /** Its own drug group or groups. */
   readonly groups: ReadonlySet<string>;
+  /** Those it names themselves: «الأمينوغليكوزيدات». */
+  readonly named: ReadonlySet<string>;
   readonly known: boolean;
 }
 
@@ -120,7 +122,11 @@ export interface AllergyChecker {
   ) => AllergyFinding<A>;
 }
 
-export function allergyChecker(tables: AllergyTables): AllergyChecker {
+/** A checker for one chart: what it understood of the allergies typed there goes with it. */
+export const allergyChecker = (tables: AllergyTables): AllergyChecker => allergyCheckers(tables)();
+
+/** The tables prepared once, and a checker of its own for each chart. */
+export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
   const { fold, namesOnly } = tables;
   const phrases = (names: readonly string[]) => names.map((n) => phraseOf(fold, n));
   const agents: readonly Agent[] = tables.agents.map(({ id, nameAr, nameEn }) => ({
@@ -163,21 +169,13 @@ export function allergyChecker(tables: AllergyTables): AllergyChecker {
       names: [own, ...found.flatMap((a) => a.phrases), ...named.parts],
       agentIds,
       groups: inGroups,
+      named: new Set(typed),
       known:
         agentIds.size > 0 ||
         inGroups.size > 0 ||
         // Part of a listed drug's name, such as one substance of two.
         (!namesOnly && listed.some((d) => [...d.names, ...d.trades].some((n) => holds(n, own)))),
     };
-  }
-
-  const memo = new Map<string, Understood>();
-  function understood(agent: string): Understood {
-    const held = memo.get(agent);
-    if (held) return held;
-    const made = understand(agent);
-    memo.set(agent, made);
-    return made;
   }
 
   /** The agents that are medicines of each group: naproxen is of ibuprofen's. */
@@ -193,9 +191,10 @@ export function allergyChecker(tables: AllergyTables): AllergyChecker {
     const group = groups.get(key);
     if (!group) return null;
     if (group.agents.some((id) => agent.agentIds.has(id))) return 'match';
-    // Another medicine of a group that is itself an agent; of a looser one, it may share.
-    if (agent.groups.has(key) && group.agents.length > 0) return 'match';
-    if (agent.groups.has(key) && group.related.length > 0) return 'related';
+    // The group by its name, or a medicine of one that is itself an agent; of a looser group, another
+    // medicine may share: it is never called clear.
+    if (agent.named.has(key)) return 'match';
+    if (agent.groups.has(key)) return group.agents.length > 0 ? 'match' : 'related';
     const of = new Set(agent.agentIds);
     for (const g of agent.groups) {
       for (const id of [...(groups.get(g)?.agents ?? []), ...(membersOf.get(g) ?? [])]) of.add(id);
@@ -210,37 +209,45 @@ export function allergyChecker(tables: AllergyTables): AllergyChecker {
     return found.includes('match') ? 'match' : found.includes('related') ? 'related' : null;
   }
 
-  return {
-    knows: (agent) => understood(agent).known,
-    check(drug, allergies, recorded) {
-      const names = phrases(drug.names.flatMap(aliasesOf));
-      // Without a group of its own, one its name says is used to warn, never to call it clear.
-      const guessed = namesOnly ? [] : names.flatMap((n) => [...drugsNamed(n).groups]);
-      const keys = namesOnly ? [] : drug.group === null ? guessed : [drug.group];
-      const found = allergies.map((allergy) => ({
-        allergy,
-        state: meets(names, keys, understood(allergy.agent)),
-      }));
-      for (const state of ['match', 'related'] as const) {
-        const met = found.filter((f) => f.state === state);
-        if (met.length > 0) {
-          // The other kind is told as well: a patient may have both.
-          const all = found.filter((f) => f.state !== null);
-          return { state, cause: null, met: all.map((f) => f.allergy) };
+  return () => {
+    const memo = new Map<string, Understood>();
+    const understood = (agent: string): Understood => {
+      const held = memo.get(agent) ?? understand(agent);
+      memo.set(agent, held);
+      return held;
+    };
+    return {
+      knows: (agent) => understood(agent).known,
+      check(drug, allergies, recorded) {
+        const names = phrases(drug.names.flatMap(aliasesOf));
+        // Without a group of its own, one its name says is used to warn, never to call it clear.
+        const guessed = namesOnly ? [] : names.flatMap((n) => [...drugsNamed(n).groups]);
+        const keys = namesOnly ? [] : drug.group === null ? guessed : [drug.group];
+        const found = allergies.map((allergy) => ({
+          allergy,
+          state: meets(names, keys, understood(allergy.agent)),
+        }));
+        for (const state of ['match', 'related'] as const) {
+          const met = found.filter((f) => f.state === state);
+          if (met.length > 0) {
+            // The other kind is told as well: a patient may have both.
+            const all = found.filter((f) => f.state !== null);
+            return { state, cause: null, met: all.map((f) => f.allergy) };
+          }
         }
-      }
-      const cause: UncheckedCause | null = drug.free
-        ? 'free_text'
-        : !recorded
-          ? 'allergy_not_recorded'
-          : namesOnly
-            ? 'list_hidden'
-            : drug.group === null || !groups.has(drug.group)
-              ? 'no_group'
-              : allergies.some((a) => !understood(a.agent).known)
-                ? 'unknown_agent'
-                : null;
-      return { state: cause === null ? 'clear' : 'unchecked', cause, met: [] };
-    },
+        const cause: UncheckedCause | null = drug.free
+          ? 'free_text'
+          : !recorded
+            ? 'allergy_not_recorded'
+            : namesOnly
+              ? 'list_hidden'
+              : drug.group === null || !groups.has(drug.group)
+                ? 'no_group'
+                : allergies.some((a) => !understood(a.agent).known)
+                  ? 'unknown_agent'
+                  : null;
+        return { state: cause === null ? 'clear' : 'unchecked', cause, met: [] };
+      },
+    };
   };
 }

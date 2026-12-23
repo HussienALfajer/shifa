@@ -11,7 +11,7 @@ DrugFound _$DrugFoundFromJson(Map<String, dynamic> json) => DrugFound(
   favourite: json['favourite'] as bool,
   safety: json['safety'] == null
       ? null
-      : LineSafety.fromJson(json['safety'] as Map<String, dynamic>),
+      : FoundSafety.fromJson(json['safety'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$DrugFoundToJson(DrugFound instance) => <String, dynamic>{

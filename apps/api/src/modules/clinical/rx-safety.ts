@@ -4,7 +4,7 @@
 // names alone to compare, and the summary says so. It says what was compared and what was not; it
 // never says a drug is safe, and nothing here looks at interactions or doses (criterion 16).
 import { Inject, Injectable } from '@nestjs/common';
-import { type AllergyChecker, allergyChecker } from '@shifa/clinical-templates/allergy-check';
+import { type AllergyChecker, allergyCheckers } from '@shifa/clinical-templates/allergy-check';
 import {
   type AllergyRecordState,
   foldArabic,
@@ -30,6 +30,8 @@ export interface ChartCheck {
   /** Agents no list knows, as they were typed. */
   readonly agentsUnknown: readonly string[];
   readonly namesOnly: boolean;
+  /** How often each active allergy was changed, by its id. */
+  readonly revisions: ReadonlyMap<string, number>;
 }
 
 /** Whether a finding needs the doctor's reason before the drug is issued. */
@@ -39,7 +41,7 @@ export const meets = ({ state }: Pick<Finding, 'state'>): boolean =>
 @Injectable()
 export class AllergyChecks {
   /** By the version of the drug list in force; '' while names alone are compared. */
-  readonly #checkers = new Map<string, AllergyChecker>();
+  readonly #checkers = new Map<string, () => AllergyChecker>();
 
   constructor(
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
@@ -90,36 +92,45 @@ export class AllergyChecks {
         ).values(),
       ],
       namesOnly: list === null,
+      revisions: new Map(active.map((r) => [r.id, r.revisions])),
     };
   }
 
   #checker(list: DrugLists[number] | null): AllergyChecker {
     const key = list?.version ?? '';
     const held = this.#checkers.get(key);
-    if (held) return held;
-    const checker = allergyChecker({
+    if (held) return held();
+    const made = allergyCheckers({
       agents: this.allergens.flatMap((l) => l.items),
       drugs: list?.items ?? [],
       groups: list?.groups ?? [],
       namesOnly: list === null,
       fold: foldArabic,
     });
-    this.#checkers.set(key, checker);
-    return checker;
+    this.#checkers.set(key, made);
+    return made();
   }
 }
 
-/** The finding with the reason given for it, while that answers every allergy it meets. */
+/**
+ * The finding with the reason given for it, while that answers every allergy it meets as the chart
+ * has it now: one added or changed since, or a `related` drug that is now a `match`, asks again.
+ */
 export function answered(
   finding: Finding,
-  { ackReason, ackAt, ackItemIds }: Pick<LineRow, 'ackReason' | 'ackAt' | 'ackItemIds'>,
+  row: Pick<LineRow, 'ackReason' | 'ackAt' | 'ackItemIds' | 'ackItemRevisions' | 'ackState'>,
+  { revisions }: Pick<ChartCheck, 'revisions'>,
 ): LineSafety {
-  const said = new Set(ackItemIds ?? []);
+  const { ackReason, ackAt, ackItemIds, ackItemRevisions, ackState } = row;
+  const said = new Map((ackItemIds ?? []).map((id, i) => [id, ackItemRevisions?.[i]]));
   const holds =
     meets(finding) &&
     ackReason !== null &&
     ackAt !== null &&
-    finding.allergies.every((a) => said.has(a.historyItemId));
+    (finding.state === 'related' || ackState === 'match') &&
+    finding.allergies.every(
+      ({ historyItemId: id }) => said.has(id) && said.get(id) === revisions.get(id),
+    );
   const acknowledgement = holds ? { reason: ackReason, at: ackAt.toISOString() } : null;
   return { ...finding, acknowledgement };
 }

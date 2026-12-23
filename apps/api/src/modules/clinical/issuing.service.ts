@@ -6,14 +6,15 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { missingParts } from '@shifa/clinical-templates/instruction';
-import type {
-  DocumentHead,
-  IssuePrescriptionRequest,
-  Prescription,
-  PrescriptionLine,
-  PrescriptionPreview,
-  SigningChoice,
-  ValidationIssue,
+import {
+  type DocumentHead,
+  type IssuePrescriptionRequest,
+  PRESCRIPTION_RULES,
+  type Prescription,
+  type PrescriptionLine,
+  type PrescriptionPreview,
+  type SigningChoice,
+  type ValidationIssue,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -22,6 +23,7 @@ import { type ErrorFigures, RequestValidationError } from '../../platform/contra
 import { ApiError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { auditedRead } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { type Page, prescriptionPage } from './document-page.ts';
@@ -35,7 +37,12 @@ import {
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { addMedications } from './prescribed-medications.ts';
-import { findPrescription, touchPrescription } from './prescription-store.ts';
+import {
+  drugsChangedSince,
+  findPrescription,
+  tickMedications,
+  touchPrescription,
+} from './prescription-store.ts';
 import { prescriptionView } from './prescription-view.ts';
 import {
   assertDraft,
@@ -81,6 +88,8 @@ function unacknowledged(lines: readonly PrescriptionLine[]): Refusal | null {
 
 @Injectable()
 export class IssuingService {
+  readonly #limit: MemberLimit;
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) readonly clock: Clock,
@@ -89,7 +98,10 @@ export class IssuingService {
     @Inject(DRUG_LISTS) readonly drugs: DrugLists,
     @Inject(AllergyChecks) readonly checks: AllergyChecks,
     @Inject(StoredFiles) readonly files: StoredFiles,
-  ) {}
+  ) {
+    const max = PRESCRIPTION_RULES.issuesPerMinute;
+    this.#limit = new MemberLimit({ max, windowMs: 60_000 }, clock);
+  }
 
   /** «إصدار الوصفة» before the press: the page without its number; nothing is written. */
   preview(
@@ -132,6 +144,7 @@ export class IssuingService {
     requestId: string,
   ): Promise<DocumentHead> {
     const { tenantId, userId } = who.scope;
+    if (!this.#limit.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const { commandId, expectVersion, signing, diagnosis, medicationLineIds } = body;
     const hash = this.hashes.of([expectVersion, signing, diagnosis, medicationLineIds]);
     return settled(this.tenants, who, requestId, async (tx) => {
@@ -156,12 +169,20 @@ export class IssuingService {
       await lockHistory(tx, visit.chart.id);
       const draft = await prescriptionView(tx, this, who, visit, row);
       if (row.version !== expectVersion) return { answer: staleDraft(draft), visit };
+      if (await drugsChangedSince(tx, row)) {
+        // Another version, so the doctor reads the lines as they would be printed now.
+        const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
+        const next = await touchPrescription(tx, actor, id);
+        await signalRx(tx, tenantId, next);
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, next)), visit };
+      }
       this.#assertReady(draft, medicationLineIds);
       const refused = unacknowledged(draft.lines);
       if (refused) return { answer: refused, visit };
       const page = await prescriptionPage(tx, this, who, visit, row, draft.lines, body);
       const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
-      const documentId = await this.#write(tx, actor, held, page);
+      await tickMedications(tx, id, medicationLineIds);
+      const documentId = await this.#write(tx, actor, held, page, medicationLineIds.length);
       const ticked = draft.lines.filter((l) => medicationLineIds.includes(l.id));
       if (ticked.length > 0) {
         if (visit.chart.state === 'archived') throw new ApiError(409, 'patient_archived');
@@ -198,6 +219,7 @@ export class IssuingService {
     actor: RxActor,
     { row, visit }: HeldPrescription,
     { frozen, signer }: Page,
+    medications: number,
   ): Promise<string> {
     const { tenantId, userId, at } = actor;
     const id = randomUUID();
@@ -235,6 +257,8 @@ export class IssuingService {
       prescriptionId: row.id,
       kind: 'prescription',
       signing: frozen.signing,
+      diagnosis: frozen.diagnosis !== null,
+      medications,
       layoutVersion: frozen.layoutVersion,
       replacesDocumentId: row.replacesDocumentId,
     });

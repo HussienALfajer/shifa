@@ -195,7 +195,7 @@ export const DocumentView = z
     visitId: z.uuid().nullable(),
     /** Newest first; empty until A-08-04. */
     prints: z.array(DocumentPrint),
-    /** The current medications it added that are still active. */
+    /** The current medications that would end with it: active, and no other document's too. */
     medicationsAdded: z.int().min(0),
   })
   .meta({ id: 'DocumentView' });
@@ -220,11 +220,12 @@ export const clinicalPrescriptionIssue = defineContract({
   summary:
     'Issue one’s own draft: a number, frozen content; issued already, it answers its document',
   // 409 `allergy_unacknowledged` with `lineIds` and `lineAllergies` (checked against the chart as it
-  // is now), `stale` with `prescription`, `visit_signed`; 400 `validation_failed`
+  // is now), `stale` with `prescription` (also when one of the clinic's own drugs in it was changed
+  // since), `patient_archived` (medicines ticked), `visit_signed`; 400 `validation_failed`
   // (`incomplete_line` with `lineIds`; `empty_prescription`, `no_signature_image`, `unknown_line`,
-  // `history_full`: the chart takes no more current medications).
+  // `history_full`: the chart takes no more current medications); 429 `rate_limited`.
   request: { params: PrescriptionParams, body: IssuePrescriptionRequest },
-  responses: { 200: DocumentHead, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: { 200: DocumentHead, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 export const clinicalDocumentGet = defineContract({

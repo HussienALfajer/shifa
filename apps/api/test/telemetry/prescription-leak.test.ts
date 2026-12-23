@@ -161,6 +161,8 @@ it('nothing a prescription says leaves its own tables', async () => {
   const db = superuserDb(workerDatabaseName());
   const decode = (bytes: Uint8Array | undefined) =>
     new TextDecoder().decode(bytes ?? new Uint8Array());
+  // Fewer would mean the queries were not recorded, and nothing was proved.
+  expect((await test.spans()).length).toBeGreaterThan(30);
   const places = {
     logs: w.world.app.logs.text(),
     spans: decode(JsonTraceSerializer.serializeRequest(await test.spans())),

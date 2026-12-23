@@ -99,6 +99,8 @@ export const prescriptionLineCase = defineIsolationCase({
       ackAt: AT,
       ackBy: ACTOR,
       ackItemIds: [fixtureId('isolation allergy')],
+      ackItemRevisions: [0],
+      ackState: 'match',
     });
   },
   paths: {

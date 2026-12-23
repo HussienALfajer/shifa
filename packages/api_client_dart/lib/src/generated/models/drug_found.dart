@@ -5,7 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'drug.dart';
-import 'line_safety.dart';
+import 'found_safety.dart';
 
 part 'drug_found.g.dart';
 
@@ -23,7 +23,7 @@ class DrugFound {
   final Drug drug;
   final bool favourite;
   @JsonKey(includeIfNull: true)
-  final LineSafety? safety;
+  final FoundSafety? safety;
 
   Map<String, Object?> toJson() => _$DrugFoundToJson(this);
 }

@@ -88,6 +88,8 @@ it('refuses a line a prescription refuses, and no line at all', async () => {
     'too_many_lines',
   );
   expect((await add([line('no-such-drug')])).reason).toBe('unknown_drug');
+  const nameless = await addTemplate(w, doctor.cookie, 'ـــ', [line(PARACETAMOL)]);
+  expect(refused(nameless).code).toBe('validation_failed');
   const syrup = { dose: { ...DOSE, unit: 'ml' }, quantity: { value: 2, computed: false } };
   expect((await add([line(PARACETAMOL, syrup)])).reason).toBe('not_countable');
 });

@@ -23,6 +23,8 @@ export const PRESCRIPTION_RULES = {
   cancelNoteMax: 200,
   templatesMax: 100,
   templateNameMax: 80,
+  /** Per member. */
+  issuesPerMinute: 30,
   /** Drugs offered as recent. */
   recentMax: 10,
 } as const;
@@ -108,6 +110,11 @@ export const LineSafety = z
   })
   .meta({ id: 'LineSafety' });
 export type LineSafety = z.infer<typeof LineSafety>;
+
+/** Of a drug found by the search: the check's word alone, the allergies are on the draft. */
+export const FoundSafety = z
+  .object({ state: SafetyState, cause: UncheckedCause.nullable() })
+  .meta({ id: 'FoundSafety' });
 
 export const PrescriptionLine = z
   .object({

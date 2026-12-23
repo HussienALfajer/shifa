@@ -8274,7 +8274,7 @@
           "safety": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LineSafety"
+                "$ref": "#/components/schemas/FoundSafety"
               },
               {
                 "type": "null"
@@ -9752,6 +9752,28 @@
           "other"
         ],
         "type": "string"
+      },
+      "FoundSafety": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UncheckedCause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SafetyState"
+          }
+        },
+        "required": [
+          "state",
+          "cause"
+        ],
+        "type": "object"
       },
       "FreeSlot": {
         "properties": {
@@ -38195,6 +38217,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Issue one’s own draft: a number, frozen content; issued already, it answers its document",

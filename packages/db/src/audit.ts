@@ -321,7 +321,8 @@ export const TENANT_EVENTS = [
   // A-08-03 (criterion 35): a prescription's draft begun, saved (its version and how many lines) or
   // deleted, and a drug that meets a recorded allergy kept with a reason (the prescription is the
   // target; the line's and the history items' ids); a document issued (its kind, how it is signed,
-  // whether the diagnosis is printed, how many medications it added), cancelled (the reason's key,
+  // its layout's version, whether the diagnosis
+  // is printed, how many medications were ticked, the document it replaces), cancelled (the reason's key,
   // whether it is replaced, how many medications it ended), moved by a chart merge (both charts'
   // ids) (the document is the target) and opened (the chart is the target). Never a drug, a dose, a
   // reason's words or a document's number

@@ -112,6 +112,8 @@ export const prescription = pgTable(
   ],
 );
 
+export const ACK_STATES = ['match', 'related'] as const;
+
 export const prescriptionLine = pgTable(
   'prescription_line',
   {
@@ -144,6 +146,12 @@ export const prescriptionLine = pgTable(
     ackBy: uuid('ack_by'),
     /** The history items the reason answered. */
     ackItemIds: uuid('ack_item_ids').array(),
+    /** How often each of them had been changed then: a changed one is asked about again. */
+    ackItemRevisions: integer('ack_item_revisions').array(),
+    /** What the drug was found to be then: a reason for `related` does not answer `match`. */
+    ackState: text('ack_state').$type<(typeof ACK_STATES)[number]>(),
+    /** Ticked for «الأدوية الحالية» when it was issued. */
+    toMedications: boolean('to_medications').notNull().default(false),
   },
   (t) => [
     primaryKey({ name: 'prescription_line_pkey', columns: [t.tenantId, t.prescriptionId, t.id] }),
@@ -184,7 +192,7 @@ export const prescriptionLine = pgTable(
     ),
     check(
       'prescription_line_ack_check',
-      sql`num_nulls(${t.ackReason}, ${t.ackAt}, ${t.ackBy}, ${t.ackItemIds}) in (0, 4) and (${t.ackReason} is null or (char_length(${t.ackReason}) between 1 and 200 and cardinality(${t.ackItemIds}) between 1 and 300))`,
+      sql`num_nulls(${t.ackReason}, ${t.ackAt}, ${t.ackBy}, ${t.ackItemIds}, ${t.ackItemRevisions}, ${t.ackState}) in (0, 6) and (${t.ackReason} is null or (char_length(${t.ackReason}) between 1 and 200 and cardinality(${t.ackItemIds}) between 1 and 300 and cardinality(${t.ackItemRevisions}) = cardinality(${t.ackItemIds}) and ${t.ackState} in (${words(ACK_STATES)})))`,
     ),
   ],
 );

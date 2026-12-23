@@ -6709,7 +6709,7 @@ export interface components {
         DrugFound: {
             drug: components["schemas"]["Drug"];
             favourite: boolean;
-            safety: components["schemas"]["LineSafety"] | null;
+            safety: components["schemas"]["FoundSafety"] | null;
         };
         DrugRef: {
             id: string;
@@ -6996,6 +6996,10 @@ export interface components {
         };
         /** @enum {string} */
         FollowUpInterval: "1w" | "2w" | "1m" | "3m" | "other";
+        FoundSafety: {
+            cause: components["schemas"]["UncheckedCause"] | null;
+            state: components["schemas"]["SafetyState"];
+        };
         FreeSlot: {
             freeRoomIds: string[];
             shiftId: components["schemas"]["WallTime"];
@@ -18297,6 +18301,15 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -25,8 +25,9 @@ import {
   numberOf,
   numberOfDocument,
 } from './documents-store.ts';
+import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
-import { endMedications, medicationsAddedBy } from './prescribed-medications.ts';
+import { endingWith, endMedications } from './prescribed-medications.ts';
 import {
   insertPrescription,
   linesOf,
@@ -45,6 +46,7 @@ export class DocumentsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
+    @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
   ) {}
 
   get(who: ClinicalWho, id: string, requestId: string): Promise<DocumentView> {
@@ -69,7 +71,7 @@ export class DocumentsService {
         patientId: row.patientId,
         visitId: row.visitId,
         prints: [],
-        medicationsAdded: (await medicationsAddedBy(tx, id)).length,
+        medicationsAdded: await endingWith(tx, this.drugs, row),
       };
       return { answer, row: documentOpenedRow(who, row.patientId, id, requestId) };
     });
@@ -86,7 +88,7 @@ export class DocumentsService {
     const hash = this.hashes.of([id, reasonKey, note, body.endMedications, replace]);
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
-      const { row, visitId, me } = await this.#own(tx, who, id);
+      const { row, visitId, me, archived } = await this.#own(tx, who, id);
       if (command) {
         const same =
           command.kind === 'document_cancel' &&
@@ -99,11 +101,12 @@ export class DocumentsService {
       }
       if (row.state === 'cancelled') throw new ApiError(409, 'already_cancelled');
       const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
+      if (body.endMedications && archived) throw new ApiError(409, 'patient_archived');
       const cancelled = await cancelDocument(tx, actor, id, { reasonKey, note });
       let ended = 0;
       if (body.endMedications) {
         await lockHistory(tx, row.patientId);
-        ended = await endMedications(tx, { ...actor, today: clinicDay(actor.at) }, id);
+        ended = await endMedications(tx, { ...actor, today: clinicDay(actor.at) }, this.drugs, row);
       }
       const { patientId, version } = cancelled;
       await auditRx(tx, actor, 'clinical.document_cancelled', id, {
@@ -133,19 +136,19 @@ export class DocumentsService {
     tx: Tx,
     who: ClinicalWho,
     id: string,
-  ): Promise<{ row: DocumentRow; visitId: string; me: string }> {
+  ): Promise<{ row: DocumentRow; visitId: string; me: string; archived: boolean }> {
     const found = await findDocument(tx, id);
     // A report written from the chart has no visit; its routes come with A-08-05.
     const visitId = found?.visitId;
     if (!visitId) throw new NotFoundException();
-    const { me } = await readable(tx, who, await lockVisit(tx, visitId));
+    const { me, chart } = await readable(tx, who, await lockVisit(tx, visitId));
     // Again under the lock: another tab may have cancelled it.
     const row = await findDocument(tx, id);
     if (!row) throw new NotFoundException();
     if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
       throw new ApiError(403, 'forbidden');
     }
-    return { row, visitId, me };
+    return { row, visitId, me, archived: chart.state === 'archived' };
   }
 
   /** «إصدار بديل»: a draft of its lines and advice that names it; no reason given is copied. */

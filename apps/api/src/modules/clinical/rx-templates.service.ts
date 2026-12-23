@@ -15,6 +15,7 @@ import { prescriptionTemplate, type Tx } from '@shifa/db';
 import { and, asc, count, desc, eq, ne, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
@@ -181,6 +182,10 @@ export class RxTemplatesService {
   }
 
   async #assertName(tx: Tx, me: string, name: string, id?: string): Promise<void> {
+    // «ـــ» is no name.
+    if (squashed(name) === '') {
+      throw new RequestValidationError([{ path: 'body.name', code: 'custom' }]);
+    }
     const [held] = await tx
       .select({ name: prescriptionTemplate.name })
       .from(prescriptionTemplate)

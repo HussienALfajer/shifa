@@ -6,13 +6,14 @@ import type { Drug, RxLineInput } from '@shifa/contracts';
 import { PRESCRIPTION_RULES } from '@shifa/contracts';
 import {
   clinicalDocument,
+  clinicDrug,
   type PrescriptionStateName,
   prescription,
   prescriptionLine,
   prescriptionTemplate,
   type Tx,
 } from '@shifa/db';
-import { and, asc, countDistinct, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, countDistinct, desc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { type DrugLists, sameDrug } from './drug-list.ts';
 import {
   columnsOf,
@@ -133,6 +134,8 @@ export async function writeLines(
         ackAt: kept?.ackAt ?? null,
         ackBy: kept?.ackBy ?? null,
         ackItemIds: kept?.ackItemIds ?? null,
+        ackItemRevisions: kept?.ackItemRevisions ?? null,
+        ackState: kept?.ackState ?? null,
       };
     }),
   );
@@ -146,12 +149,73 @@ export async function acknowledgeLine(
   { userId, at }: Writer,
   { prescriptionId, id }: Pick<LineRow, 'prescriptionId' | 'id'>,
   reason: string,
-  itemIds: readonly string[],
+  state: 'match' | 'related',
+  items: readonly { id: string; revisions: number }[],
 ): Promise<void> {
   await tx
     .update(prescriptionLine)
-    .set({ ackReason: reason, ackAt: at, ackBy: userId, ackItemIds: [...itemIds] })
+    .set({
+      ackReason: reason,
+      ackAt: at,
+      ackBy: userId,
+      ackItemIds: items.map((i) => i.id),
+      ackItemRevisions: items.map((i) => i.revisions),
+      ackState: state,
+    })
     .where(lineAt(prescriptionId, id));
+}
+
+/**
+ * Whether one of the clinic's own drugs in the draft was changed after the draft was: its lines are
+ * looked up as they are now, and would print what the doctor has not read.
+ */
+export async function drugsChangedSince(
+  tx: Tx,
+  { id, updatedAt }: Pick<PrescriptionRow, 'id' | 'updatedAt'>,
+): Promise<boolean> {
+  const [changed] = await tx
+    .select({ id: clinicDrug.id })
+    .from(prescriptionLine)
+    .innerJoin(clinicDrug, eq(clinicDrug.id, prescriptionLine.clinicDrugId))
+    .where(and(eq(prescriptionLine.prescriptionId, id), gt(clinicDrug.updatedAt, updatedAt)))
+    .limit(1);
+  return changed !== undefined;
+}
+
+/** Marks the lines ticked for «الأدوية الحالية», before the draft closes. */
+export async function tickMedications(
+  tx: Tx,
+  prescriptionId: string,
+  ids: readonly string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  await tx
+    .update(prescriptionLine)
+    .set({ toMedications: true })
+    .where(
+      and(
+        eq(prescriptionLine.prescriptionId, prescriptionId),
+        inArray(prescriptionLine.id, [...ids]),
+      ),
+    );
+}
+
+/** The ticked lines of the chart's other issued documents, the latest document's first. */
+export function tickedElsewhere(tx: Tx, patientId: string, documentId: string) {
+  return tx
+    .select({ documentId: clinicalDocument.id, line: prescriptionLine })
+    .from(clinicalDocument)
+    .innerJoin(prescription, eq(prescription.documentId, clinicalDocument.id))
+    .innerJoin(prescriptionLine, eq(prescriptionLine.prescriptionId, prescription.id))
+    .where(
+      and(
+        eq(clinicalDocument.patientId, patientId),
+        eq(clinicalDocument.state, 'issued'),
+        ne(clinicalDocument.id, documentId),
+        eq(prescriptionLine.toMedications, true),
+      ),
+    )
+    .orderBy(desc(clinicalDocument.issuedAt), desc(clinicalDocument.id));
 }
 
 export async function deletePrescription(tx: Tx, id: string): Promise<void> {

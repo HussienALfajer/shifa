@@ -57,7 +57,7 @@ export async function lineViews(
       {
         id: row.id,
         ...content,
-        safety: answered(check.of(content), row),
+        safety: answered(check.of(content), row, check),
         duplicate: twice[i] ?? false,
         position: row.position,
       },
