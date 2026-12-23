@@ -47,6 +47,54 @@
         ],
         "type": "object"
       },
+      "AddAddendumRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "linkId": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "otherReason": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AddendumReason"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "reason",
+          "text"
+        ],
+        "type": "object"
+      },
       "AddDiagnosisRequest": {
         "additionalProperties": false,
         "properties": {
@@ -350,6 +398,114 @@
           "ticket"
         ],
         "type": "object"
+      },
+      "Addendum": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/AddendumAuthor"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "linkId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "otherReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AddendumReason"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "otherReason",
+          "linkId",
+          "text",
+          "author",
+          "at"
+        ],
+        "type": "object"
+      },
+      "AddendumAuthor": {
+        "properties": {
+          "memberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AddendumNotice": {
+        "properties": {
+          "addendumId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/UnsignedPatient"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AddendumReason"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addendumId",
+          "visitId",
+          "patient",
+          "authorName",
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
+      "AddendumReason": {
+        "enum": [
+          "correction",
+          "late_entry",
+          "result",
+          "other"
+        ],
+        "type": "string"
       },
       "AffectedByDoctor": {
         "properties": {
@@ -5967,6 +6123,38 @@
         ],
         "type": "object"
       },
+      "DeleteEmptyVisitsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "visitIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "visitIds"
+        ],
+        "type": "object"
+      },
+      "DeletedVisits": {
+        "properties": {
+          "deleted": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
       "DeviceRef": {
         "properties": {
           "deviceId": {
@@ -6933,6 +7121,14 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
+          },
+          "visitIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -7113,7 +7309,9 @@
           "discount_exceeds",
           "duplicate_phrase",
           "phrase_limit",
-          "gone"
+          "gone",
+          "visit_not_signed",
+          "not_empty"
         ],
         "type": "string"
       },
@@ -16250,6 +16448,18 @@
               }
             ]
           },
+          "newAddendaCount": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "nextOccurrence": {
             "anyOf": [
               {
@@ -16267,13 +16477,27 @@
           },
           "timeZone": {
             "type": "string"
+          },
+          "unsignedCount": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "timeZone",
           "now",
           "card",
-          "nextOccurrence"
+          "nextOccurrence",
+          "unsignedCount",
+          "newAddendaCount"
         ],
         "type": "object"
       },
@@ -21394,6 +21618,26 @@
         ],
         "type": "object"
       },
+      "SignVisitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectServices": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "expectServices"
+        ],
+        "type": "object"
+      },
       "SignedAmountMinor": {
         "pattern": "^-?[1-9]\\d{0,14}$",
         "type": "string"
@@ -22093,6 +22337,166 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "UnsignedByDoctor": {
+        "properties": {
+          "afterHours": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/UnsignedDoctor"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "afterHours",
+          "doctors"
+        ],
+        "type": "object"
+      },
+      "UnsignedDoctor": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "memberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "oldestHours": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "memberId",
+          "name",
+          "active",
+          "count",
+          "oldestHours"
+        ],
+        "type": "object"
+      },
+      "UnsignedPatient": {
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "fileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "fileNumber"
+        ],
+        "type": "object"
+      },
+      "UnsignedVisit": {
+        "properties": {
+          "ageHours": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/UnsignedPatient"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "visitType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "visitId",
+          "patient",
+          "branchId",
+          "startedAt",
+          "visitType",
+          "ageHours",
+          "ready"
+        ],
+        "type": "object"
+      },
+      "UnsignedVisits": {
+        "properties": {
+          "afterHours": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "empty": {
+            "items": {
+              "$ref": "#/components/schemas/UnsignedVisit"
+            },
+            "type": "array"
+          },
+          "newAddenda": {
+            "items": {
+              "$ref": "#/components/schemas/AddendumNotice"
+            },
+            "type": "array"
+          },
+          "overdue": {
+            "items": {
+              "$ref": "#/components/schemas/UnsignedVisit"
+            },
+            "type": "array"
+          },
+          "today": {
+            "items": {
+              "$ref": "#/components/schemas/UnsignedVisit"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "afterHours",
+          "overdue",
+          "today",
+          "empty",
+          "newAddenda"
         ],
         "type": "object"
       },
@@ -23179,12 +23583,20 @@
           "history_full",
           "not_copied",
           "ids_mismatch",
-          "follow_up_patient"
+          "follow_up_patient",
+          "empty_visit",
+          "missing_other_reason"
         ],
         "type": "string"
       },
       "Visit": {
         "properties": {
+          "addenda": {
+            "items": {
+              "$ref": "#/components/schemas/Addendum"
+            },
+            "type": "array"
+          },
           "alerts": {
             "items": {
               "$ref": "#/components/schemas/AlertChip"
@@ -23255,7 +23667,7 @@
           },
           "sections": {
             "items": {
-              "$ref": "#/components/schemas/VisitSection"
+              "$ref": "#/components/schemas/VisitNoteSection"
             },
             "type": "array"
           },
@@ -23264,6 +23676,19 @@
               "$ref": "#/components/schemas/VisitService"
             },
             "type": "array"
+          },
+          "servicesVersion": {
+            "type": "string"
+          },
+          "signed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitSigned"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "state": {
             "$ref": "#/components/schemas/VisitState"
@@ -23316,7 +23741,10 @@
           "vitals",
           "diagnoses",
           "services",
+          "servicesVersion",
           "followUp",
+          "signed",
+          "addenda",
           "alerts",
           "summary",
           "version",
@@ -23510,6 +23938,44 @@
         ],
         "type": "object"
       },
+      "VisitNoteSection": {
+        "properties": {
+          "addendaCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "copiedFrom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SectionCopiedFrom"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linkId",
+          "text",
+          "version",
+          "copiedFrom",
+          "addendaCount"
+        ],
+        "type": "object"
+      },
       "VisitSection": {
         "properties": {
           "copiedFrom": {
@@ -23688,6 +24154,23 @@
           "items",
           "typeServiceId",
           "frequentIds"
+        ],
+        "type": "object"
+      },
+      "VisitSigned": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "byName"
         ],
         "type": "object"
       },
@@ -32042,6 +32525,163 @@
         "x-permission": "clinical.notes.view"
       }
     },
+    "/clinical/visits/delete-empty": {
+      "post": {
+        "operationId": "clinicalDeleteEmpty",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteEmptyVisitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedVisits"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Delete one’s own empty drafts",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/visits/unsigned": {
+      "get": {
+        "operationId": "clinicalUnsigned",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsignedVisits"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "One’s own drafts to sign, those that are empty, and new addenda on one’s visits",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/visits/unsigned/by-doctor": {
+      "get": {
+        "operationId": "clinicalUnsignedByDoctor",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsignedByDoctor"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "How many overdue drafts each doctor of the clinic has, those who left too",
+        "x-permission": "clinical.setup.manage"
+      }
+    },
     "/clinical/visits/{id}": {
       "get": {
         "operationId": "clinicalVisitGet",
@@ -32111,6 +32751,97 @@
         },
         "summary": "One visit with its note (writes one `clinical.visit_viewed` audit row)",
         "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/visits/{id}/addenda": {
+      "post": {
+        "operationId": "clinicalAddendumAdd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddAddendumRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Addendum"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Write an addendum on a signed visit; it never changes, and its doctor is told",
+        "x-permission": "clinical.notes.write"
       }
     },
     "/clinical/visits/{id}/brief": {
@@ -32893,6 +33624,97 @@
           }
         },
         "summary": "Remove a service a doctor added, while its invoice is a draft",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/visits/{id}/sign": {
+      "post": {
+        "operationId": "clinicalVisitSign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Sign one’s own visit: its content is locked and its active diagnoses join the problems",
         "x-permission": "clinical.notes.write"
       }
     },

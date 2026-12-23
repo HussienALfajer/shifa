@@ -14439,6 +14439,10 @@
   "@errorsNotDraft": {
     "description": "errors.not_draft"
   },
+  "errorsNotEmpty": "أُضيف شيء إلى بعض هذه المسودات. راجعها قبل حذف الباقي.",
+  "@errorsNotEmpty": {
+    "description": "errors.not_empty"
+  },
   "errorsNotFound": "العنصر المطلوب غير موجود.",
   "@errorsNotFound": {
     "description": "errors.not_found"
@@ -14742,6 +14746,10 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "errorsVisitNotSigned": "هذه الزيارة مسودة. عدّلها مباشرة، فالملحق للزيارة الموقّعة.",
+  "@errorsVisitNotSigned": {
+    "description": "errors.visit_not_signed"
   },
   "errorsVisitSigned": "الزيارة موقّعة ولا تتغير. أضف ملحقاً للتصحيح.",
   "@errorsVisitSigned": {

@@ -48,6 +48,7 @@ export const CLINICAL_COMMAND_KINDS = [
   'diagnosis_add',
   'service_add',
   'phrase_used',
+  'addendum_add',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -73,8 +74,15 @@ export const visit = pgTable(
     templateUrl: text('template_url').notNull(),
     templateVersion: integer('template_version').notNull(),
     version: integer('version').notNull().default(1),
-    /** Written by signing (A-07-07). */
+    /** Written by signing (A-07-07), both: from then on only a chart merge moves the visit. */
     signedAt: at('signed_at'),
+    signedBy: uuid('signed_by'),
+    /**
+     * An empty draft its doctor deleted (gap 14), both: no screen shows it, and its appointment
+     * may open another. The row stays, with whatever was typed and taken back.
+     */
+    discardedAt: at('discarded_at'),
+    discardedBy: uuid('discarded_by'),
     /** User ids (audit actors; no foreign key); null when the system made the change. */
     createdBy: uuid('created_by'),
     updatedBy: uuid('updated_by'),
@@ -85,8 +93,12 @@ export const visit = pgTable(
     primaryKey({ name: 'visit_pkey', columns: [t.tenantId, t.id] }),
     uniqueIndex('visit_tenant_id_appointment_id_key')
       .on(t.tenantId, t.appointmentId)
-      .where(sql`${t.appointmentId} is not null`),
+      .where(sql`${t.appointmentId} is not null and ${t.discardedAt} is null`),
     index('visit_tenant_id_patient_id_created_at_idx').on(t.tenantId, t.patientId, t.createdAt),
+    // «بانتظار التوقيع»: a doctor's drafts, and the clinic's by doctor.
+    index('visit_tenant_id_doctor_member_id_drafts_idx')
+      .on(t.tenantId, t.doctorMemberId, t.createdAt)
+      .where(sql`${t.state} = 'draft' and ${t.discardedAt} is null`),
     foreignKey({
       name: 'visit_patient_fk',
       columns: [t.tenantId, t.patientId],
@@ -118,7 +130,14 @@ export const visit = pgTable(
       foreignColumns: [appointmentType.tenantId, appointmentType.id],
     }),
     check('visit_state_check', sql`${t.state} in (${words(VISIT_STATES)})`),
-    check('visit_signed_check', sql`(${t.state} = 'signed') = (${t.signedAt} is not null)`),
+    check(
+      'visit_signed_check',
+      sql`(${t.state} = 'signed') = (${t.signedAt} is not null) and (${t.signedAt} is null) = (${t.signedBy} is null)`,
+    ),
+    check(
+      'visit_discarded_check',
+      sql`(${t.discardedAt} is null) = (${t.discardedBy} is null) and (${t.discardedAt} is null or ${t.state} = 'draft')`,
+    ),
     check(
       'visit_template_check',
       sql`char_length(${t.templateUrl}) between 1 and 200 and ${t.templateVersion} >= 1`,
@@ -243,7 +262,7 @@ export const clinicalCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<ClinicalCommandKind>().notNull(),
-    /** The visit, set of vitals, diagnosis, invoice line or phrase the command acted on. */
+    /** The visit, set of vitals, diagnosis, invoice line, phrase or addendum acted on. */
     targetId: uuid('target_id').notNull(),
     result: jsonb('result').$type<ClinicalCommandResult>().notNull().default({}),
     userId: uuid('user_id').notNull(),

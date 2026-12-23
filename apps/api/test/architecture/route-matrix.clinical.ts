@@ -91,6 +91,12 @@ export const CLINICAL_ROWS: Matrix = {
   'POST /me/phrases/:id/used': noteWriters,
   'PUT /me/phrases/platform/:phraseId/hidden': noteWriters,
   'DELETE /me/phrases/platform/:phraseId/hidden': { ...noteWriters, doctor: 200 },
+  // A-07-07: signing, addenda, «بانتظار التوقيع». The samples name no visit; the lists are empty.
+  'POST /clinical/visits/:id/sign': noteWriters,
+  'POST /clinical/visits/:id/addenda': noteWriters,
+  'GET /clinical/visits/unsigned': { ...noteWriters, doctor: 200 },
+  'POST /clinical/visits/delete-empty': noteWriters,
+  'GET /clinical/visits/unsigned/by-doctor': { ...ownerOnly, owner: 200 },
   // The super admin's lists. The writes name no version, or a list never enabled: nothing changes.
   'GET /platform/clinical-lists': superAdmin,
   'GET /platform/clinical-lists/:key/versions': superAdmin,
@@ -215,6 +221,15 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   'DELETE /clinical/visits/:id/services/:invoiceLineId': () => ({
     url: `/clinical/visits/${randomUUID()}/services/${randomUUID()}`,
   }),
+  'POST /clinical/visits/:id/sign': () => ({
+    url: `/clinical/visits/${randomUUID()}/sign`,
+    body: { expectVersion: 1, expectServices: 'none' },
+  }),
+  'POST /clinical/visits/:id/addenda': () => ({
+    url: `/clinical/visits/${randomUUID()}/addenda`,
+    body: { commandId: randomUUID(), reason: 'correction', text: 'مصفوفة' },
+  }),
+  'POST /clinical/visits/delete-empty': () => ({ body: { visitIds: [randomUUID()] } }),
   'GET /me/phrases': () => ({ url: '/me/phrases?template=shifa:core/visit-note' }),
   'POST /me/phrases': () => ({ body: { linkId: 'none', text: 'مصفوفة' } }),
   'PATCH /me/phrases/:id': () => ({

@@ -57,8 +57,7 @@ beforeAll(async () => {
   }
   await su().execute(sql`
     insert into visit select (jsonb_populate_record(v, jsonb_build_object('id', uuidv7(),
-      'state', 'signed', 'created_at', v.created_at - n * interval '7 days',
-      'signed_at', v.created_at - n * interval '7 days'))).*
+      'created_at', v.created_at - n * interval '7 days'))).*
     from visit v, generate_series(1, ${VISITS - 1}) n where v.id = ${visitId}::uuid`);
   await su().execute(sql`
     insert into vital_set select (jsonb_populate_record(s, jsonb_build_object('id', uuidv7(),
@@ -70,6 +69,9 @@ beforeAll(async () => {
       'visit_id', v.id))).*
     from visit_diagnosis d, visit v
     where d.visit_id = ${visitId}::uuid and v.patient_id = ${patientId}::uuid and v.id <> d.visit_id`);
+  await su().execute(sql`
+    update visit set state = 'signed', signed_at = created_at, signed_by = created_by
+    where patient_id = ${patientId}::uuid and id <> ${visitId}::uuid`);
   for (let n = 0; n < 20; n += 1) {
     const from = { tenantId: w.clinic.clinicId, patientId, fromVisitId: visitId };
     const named = { kind: 'free_text' as const, code: null, listVersion: null };

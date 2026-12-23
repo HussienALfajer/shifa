@@ -159,9 +159,16 @@ export function favouritesOf(tx: Tx, memberId: string): Promise<FavouriteRow[]> 
     .orderBy(desc(doctorDiagnosisFavourite.createdAt), desc(doctorDiagnosisFavourite.id));
 }
 
-/** A chart's active problems, newest first; one combined into another by a merge is that one. */
-export function activeProblems(tx: Tx, patientId: string): Promise<ProblemRow[]> {
-  return tx
+/**
+ * A chart's active problems, newest first; one combined into another by a merge is that one.
+ * `lock`: held until the transaction ends, for a write that decides on them.
+ */
+export function activeProblems(
+  tx: Tx,
+  patientId: string,
+  { lock = false }: { lock?: boolean } = {},
+): Promise<ProblemRow[]> {
+  const rows = tx
     .select()
     .from(chartProblem)
     .where(
@@ -172,6 +179,7 @@ export function activeProblems(tx: Tx, patientId: string): Promise<ProblemRow[]>
       ),
     )
     .orderBy(desc(chartProblem.since), desc(chartProblem.id));
+  return lock ? rows.for('update') : rows;
 }
 
 export async function findProblem(tx: Tx, id: string): Promise<ProblemRow | undefined> {

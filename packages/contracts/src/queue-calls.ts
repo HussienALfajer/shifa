@@ -109,6 +109,12 @@ export const QueueMine = z
     now: z.iso.datetime(),
     card: QueueCard.nullable(),
     nextOccurrence: QueueNextOccurrence.nullable(),
+    /**
+     * «بانتظار التوقيع» (A-07-07): the member's written drafts older than the clinic's setting, and
+     * the addenda of others on their visits they have not opened; null for who writes no notes.
+     */
+    unsignedCount: z.int().min(0).nullable(),
+    newAddendaCount: z.int().min(0).nullable(),
   })
   .meta({ id: 'QueueMine' });
 export type QueueMine = z.infer<typeof QueueMine>;

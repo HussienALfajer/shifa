@@ -30,6 +30,13 @@ export const CLINICAL_TABLES: TableClassification = {
   // A-07-06: the follow-ups booked from a visit (append-only), and «عباراتي», the clinical record's
   // person-level tables: a doctor's own phrases and the platform phrases they hid.
   visit_follow_up: { kind: 'tenant', access: 'append-only' },
+  // A-07-07: what a visit was signed with (its services, and its vitals and diagnoses as records),
+  // its addenda (all append-only) and the notice of one to the visit's doctor, marked seen.
+  visit_service: { kind: 'tenant', access: 'append-only' },
+  visit_observation: { kind: 'tenant', access: 'append-only' },
+  visit_condition: { kind: 'tenant', access: 'append-only' },
+  visit_addendum: { kind: 'tenant', access: 'append-only' },
+  visit_addendum_notice: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

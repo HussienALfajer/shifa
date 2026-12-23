@@ -16,9 +16,10 @@ import { membership, type Tx, visit, visitDiagnosis, vitalSet } from '@shifa/db'
 import { and, asc, desc, eq, inArray, lt, ne, or, type SQL, sql } from 'drizzle-orm';
 import { fileNumbersOf } from '../patients/index.ts';
 import { typeRefs } from '../scheduling/index.ts';
+import { visitsWithAddenda } from './addenda-store.ts';
 import { type DiagnosisLists, namedOf } from './diagnosis-list.ts';
 import { type ClinicalWho, mayRead } from './visit-access.ts';
-import type { VisitRow } from './visit-store.ts';
+import { standing, type VisitRow } from './visit-store.ts';
 import { type RangesInForce, rangeOf } from './vital-ranges.ts';
 
 /** The branches of the chart's visits where the member reads them. */
@@ -30,7 +31,7 @@ export async function readableBranches(
   const rows = await tx
     .selectDistinct({ branchId: visit.branchId })
     .from(visit)
-    .where(eq(visit.patientId, patientId));
+    .where(and(eq(visit.patientId, patientId), standing));
   return rows.map((r) => r.branchId).filter((branchId) => mayRead(who, branchId));
 }
 
@@ -66,6 +67,7 @@ export async function chartVisitRows(
   const where: (SQL | undefined)[] = [
     eq(visit.patientId, patientId),
     inArray(visit.branchId, [...branches]),
+    standing,
   ];
   if (doctorId !== undefined) where.push(eq(visit.doctorMemberId, doctorId));
   if (before) {
@@ -102,7 +104,7 @@ export async function chartDoctors(
     .selectDistinct({ memberId: membership.id, name: membership.displayName })
     .from(visit)
     .innerJoin(membership, eq(membership.id, visit.doctorMemberId))
-    .where(and(eq(visit.patientId, patientId), inArray(visit.branchId, [...branches])))
+    .where(and(eq(visit.patientId, patientId), inArray(visit.branchId, [...branches]), standing))
     .orderBy(asc(membership.displayName), asc(membership.id));
 }
 
@@ -141,6 +143,10 @@ export async function chartVisits(
     tx,
     rows.map((r) => r.fromPatientId),
   );
+  const withAddenda = await visitsWithAddenda(
+    tx,
+    rows.map((r) => r.id),
+  );
   return rows.map((row) => {
     const type = types.get(row.typeId);
     const doctor = doctors.find((d) => d.id === row.doctorMemberId);
@@ -153,8 +159,7 @@ export async function chartVisits(
       doctorMemberId: doctor.id,
       doctorName: doctor.name,
       state: row.state,
-      // Addenda come with signing (A-07-07).
-      hasAddenda: false,
+      hasAddenda: withAddenda.has(row.id),
       diagnosisLabel: own[0] ? labelOf(lists, own[0]) : null,
       diagnosisCount: own.length,
       fromFileNumber: row.fromPatientId === null ? null : (files.get(row.fromPatientId) ?? null),

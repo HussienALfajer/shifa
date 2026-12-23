@@ -24,6 +24,9 @@ import { NoteService } from './note.service.ts';
 import { PhrasesController } from './phrases.controller.ts';
 import { PHRASE_LISTS, PhrasesService } from './phrases.service.ts';
 import { ProblemsService } from './problems.service.ts';
+import { SigningController } from './signing.controller.ts';
+import { SigningService } from './signing.service.ts';
+import { UnsignedService } from './unsigned.service.ts';
 import { VisitChannels } from './visit-channels.ts';
 import { VisitExtrasController } from './visit-extras.controller.ts';
 import { VisitExtrasService } from './visit-extras.service.ts';
@@ -54,6 +57,7 @@ export class ClinicalModule {
       global: true,
       imports: [identity],
       controllers: [
+        SigningController,
         VisitsController,
         VitalsController,
         ClinicalSettingsController,
@@ -74,6 +78,8 @@ export class ClinicalModule {
         ChartService,
         HistoryService,
         VisitExtrasService,
+        SigningService,
+        UnsignedService,
         PhrasesService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },

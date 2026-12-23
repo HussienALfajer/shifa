@@ -255,8 +255,8 @@ describe('refusals', () => {
     const res = await save([section('plan', 'بعد التوقيع', 2)]);
     expect([res.statusCode, errorOf(res).code]).toEqual([409, 'visit_signed']);
     expect(await sectionRows(id)).toEqual(before);
-    // A follow-up is booked from a signed visit too (A-07-06).
-    expect((await read()).allowed).toEqual(['book_follow_up']);
+    // A follow-up is booked from a signed visit too (A-07-06), and an addendum written (A-07-07).
+    expect((await read()).allowed).toEqual(['add_addendum', 'book_follow_up']);
     expect((await visitsOf(w.clinic.clinicId)).find((v) => v.id === id)?.state).toBe('signed');
   });
 });

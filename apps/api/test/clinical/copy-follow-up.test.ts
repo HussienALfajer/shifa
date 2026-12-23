@@ -52,13 +52,19 @@ const reasons = (res: Parameters<typeof errorOf>[0]) =>
   errorOf(res).details?.map((d) => [d.path, d.reason]);
 
 /** A signed visit of `m` on `day` with these sections. */
-async function signedOn(patientId: string, day: string, texts: Record<string, string>, m = other) {
+async function signedOn(
+  patientId: string,
+  day: string,
+  texts: Record<string, string>,
+  m = other,
+  where: { branchId?: string } = {},
+) {
   const { id } = await open(patientId, m);
   const sections = Object.entries(texts).map(([linkId, text]) => section(linkId, text));
   if (sections.length > 0) noted(await saveOf(w, m.cookie, id, sections));
   await db()
     .update(visit)
-    .set({ createdAt: new Date(`${day}T09:00:00.000Z`) })
+    .set({ createdAt: new Date(`${day}T09:00:00.000Z`), ...where })
     .where(eq(visit.id, id));
   await signDirectly(id, new Date(`${day}T10:00:00.000Z`));
   return id;
@@ -165,9 +171,8 @@ describe('«نفس الزيارة السابقة» (criterion 34)', () => {
 
   it('names no visit of a branch the reader does not read', async () => {
     const chart = await newChart();
-    const source = await signedOn(chart, '2026-08-05', { plan: 'راحة' });
     const branchId = await addBranch(w.clinic.clinicId, 'فرع بعيد');
-    await db().update(visit).set({ branchId }).where(eq(visit.id, source));
+    const source = await signedOn(chart, '2026-08-05', { plan: 'راحة' }, other, { branchId });
     const { id } = await open(chart);
     noted(await saveOf(w, doctor.cookie, id, [section('plan', 'راحة', 0, source)]));
     const markFor = async (cookie: string) =>
@@ -219,7 +224,7 @@ describe('«موعد متابعة» (criterion 18)', () => {
 
     await signDirectly(before.id);
     const signed = await read(before.id);
-    expect(signed.allowed).toEqual(['book_follow_up']);
+    expect(signed.allowed).toEqual(['add_addendum', 'book_follow_up']);
     expect((await follow(chart, before.id, NEXT_DAY, '09:00')).statusCode).toBe(201);
     expect((await read(before.id)).followUp).toMatchObject({ interval: 'other', date: NEXT_DAY });
   });

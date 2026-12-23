@@ -173,7 +173,11 @@ enum ValidationIssueReason {
   @JsonValue('ids_mismatch')
   idsMismatch('ids_mismatch'),
   @JsonValue('follow_up_patient')
-  followUpPatient('follow_up_patient');
+  followUpPatient('follow_up_patient'),
+  @JsonValue('empty_visit')
+  emptyVisit('empty_visit'),
+  @JsonValue('missing_other_reason')
+  missingOtherReason('missing_other_reason');
 
   const ValidationIssueReason(this.json);
 

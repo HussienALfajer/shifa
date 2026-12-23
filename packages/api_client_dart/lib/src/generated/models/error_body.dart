@@ -35,7 +35,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.existingName,
+    this.fieldKeys,
     this.candidates,
     this.cap,
     this.card,
@@ -46,8 +46,8 @@ class ErrorBody {
     this.currency,
     this.details,
     this.difference,
+    this.existingName,
     this.accessReason,
-    this.fieldKeys,
     this.fields,
     this.firstPostingAt,
     this.invoice,
@@ -58,8 +58,8 @@ class ErrorBody {
     this.maxPct,
     this.call,
     this.paid,
-    this.until,
-    this.previous,
+    this.place,
+    this.visitIds,
     this.rates,
     this.reason,
     this.savedSections,
@@ -72,7 +72,8 @@ class ErrorBody {
     this.state,
     this.status,
     this.supportEnded,
-    this.place,
+    this.until,
+    this.previous,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -156,6 +157,8 @@ class ErrorBody {
   final SupportEnded? supportEnded;
   @JsonKey(includeIfNull: false)
   final DateTime? until;
+  @JsonKey(includeIfNull: false)
+  final List<String>? visitIds;
 
   Map<String, Object?> toJson() => _$ErrorBodyToJson(this);
 }

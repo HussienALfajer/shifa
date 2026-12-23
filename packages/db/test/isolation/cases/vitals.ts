@@ -16,7 +16,7 @@ import { chartId } from './patients.ts';
 import { prepareVisit, VISIT } from './visit.ts';
 
 const ACTOR = fixtureId('isolation vitals author');
-const VITALS = fixtureId('isolation vitals');
+export const VITALS = fixtureId('isolation vitals');
 const AT = new Date('2026-12-23T08:00:00Z');
 
 const setRow = (tenantId: string) => ({
@@ -33,7 +33,7 @@ const setRow = (tenantId: string) => ({
   updatedBy: ACTOR,
 });
 
-async function prepareVitals(ctx: PrepareContext): Promise<void> {
+export async function prepareVitals(ctx: PrepareContext): Promise<void> {
   await prepareVisit(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => tx.insert(vitalSet).values(setRow(tenantId)));

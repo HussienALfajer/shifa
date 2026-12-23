@@ -26,6 +26,12 @@ export const CLINICAL_OWNED: readonly string[] = [
   'visitFollowUp',
   'doctorPhrase',
   'doctorHiddenPhrase',
+  // A-07-07: what a visit was signed with, its addenda and their notice to its doctor
+  'visitService',
+  'visitObservation',
+  'visitCondition',
+  'visitAddendum',
+  'visitAddendumNotice',
   'auditEvent',
 ];
 

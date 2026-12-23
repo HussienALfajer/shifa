@@ -14,7 +14,7 @@ import {
   stopErrorReporting,
 } from '../../src/telemetry/errors.ts';
 import { enableList, problemOn } from '../clinical/diagnoses-support.ts';
-import { openOf, saveOf, section, signDirectly, visited, visitOf } from '../clinical/support.ts';
+import { openOf, saveOf, section, visited, visitOf } from '../clinical/support.ts';
 import { registered } from '../patients/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { type ErrorSink, errorSink, TEST_DSN } from './error-sink.ts';
@@ -47,7 +47,13 @@ const LABEL = 'مضمضة مالحة';
 const PHRASE = 'مضمضة بماء مالح ثلاث مرات';
 const OTHER_PHRASE = 'مضمضة بماء فاتر مرتين يومياً';
 const FAILED_PHRASE = 'عبارة لم تصل إلى القاعدة';
+const ADDENDUM = 'تبيّن لاحقاً كسر في الجذر الوحشي';
+const OTHER_REASON = 'رسالة من طبيب الأشعة';
+const FAILED_ADDENDUM = 'ملحق لم يصل إلى القاعدة';
 const SECRETS = [
+  ADDENDUM,
+  OTHER_REASON,
+  FAILED_ADDENDUM,
   LABEL,
   PHRASE,
   OTHER_PHRASE,
@@ -243,11 +249,32 @@ beforeAll(async () => {
   await db.execute(sql`alter table doctor_phrase drop constraint refused`);
   expect((await send('DELETE', mine)).status).toBe(204);
   expect((await send('POST', `${mine}/restore`)).status).toBe(200);
-  await signDirectly(visit.id);
-  // The world's clock stands still, and only a visit written earlier is a previous one.
+  // A-07-07: the visit signed with all it holds; an addendum written, refused twice, failing in the
+  // database; then the visit with it, and the lists. The world's clock stands still, and only a
+  // visit written earlier is a previous one, so this one is moved back while it is a draft.
   await db.execute(
     sql`update visit set created_at = created_at - interval '1 day' where id = ${visit.id}`,
   );
+  const sign = `/clinical/visits/${visit.id}/sign`;
+  const { version, servicesVersion: expectServices } = visited(
+    await visitOf(w, doctor.cookie, visit.id),
+  );
+  expect((await send('POST', sign, { expectVersion: 1, expectServices })).status).toBe(409);
+  expect((await send('POST', sign, { expectVersion: version, expectServices })).status).toBe(200);
+  const addenda = `/clinical/visits/${visit.id}/addenda`;
+  const addendum = { reason: 'other', otherReason: OTHER_REASON, text: ADDENDUM };
+  const write = (body: object) =>
+    send('POST', addenda, { commandId: randomUUID(), ...addendum, ...body });
+  expect((await write({})).status).toBe(200);
+  expect((await write({ linkId: 'none' })).status).toBe(400);
+  expect((await write({ reason: 'result' })).status).toBe(400);
+  await db.execute(
+    sql`alter table visit_addendum add constraint refused check (link_id <> 'assessment')`,
+  );
+  expect((await write({ linkId: 'assessment', text: FAILED_ADDENDUM })).status).toBe(500);
+  await db.execute(sql`alter table visit_addendum drop constraint refused`);
+  expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
+  expect((await send('GET', '/clinical/visits/unsigned')).status).toBe(200);
   const next = visited(
     await openOf(w, doctor.cookie, {
       patientId: chart.id,
@@ -290,6 +317,8 @@ describe('clinical leak test (A-07-02)', () => {
         'clinical.history_changed',
         'clinical.history_ended',
         'clinical.chart_viewed',
+        'clinical.visit_signed',
+        'clinical.addendum_added',
       ]),
     );
     // The texts are where they belong, so the searches below look for what was really written.

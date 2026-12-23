@@ -25,6 +25,9 @@ export {
   addVisitService,
   hasVisitServices,
   removeVisitService,
+  type VisitLine,
+  visitLines,
+  visitLineViews,
   visitServiceChoices,
-  visitServices,
+  visitsWithServices,
 } from './visit-services.ts';

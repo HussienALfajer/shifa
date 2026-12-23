@@ -85,19 +85,24 @@ export const bookable = (who: ClinicalWho, visit: ReadableVisit): boolean =>
 
 /**
  * What the member may do with the visit now (criterion 29); `copyable`: the chart's last signed
- * visit has a section to copy.
+ * visit has a section to copy; `empty`: the visit holds nothing. `sign` is there before the visit
+ * is ready, so the screen can say what is missing.
  */
 export function allowedOn(
   who: ClinicalWho,
   visit: ReadableVisit,
-  copyable: boolean,
+  { copyable, empty }: { copyable: boolean; empty: boolean },
 ): ClinicalAction[] {
   const allowed: ClinicalAction[] = [];
   const draft = visit.row.state === 'draft';
   if (draft && ownWritable(who, visit)) {
     allowed.push('edit_note');
     if (copyable) allowed.push('copy_previous');
-    allowed.push('add_diagnosis', 'edit_diagnosis', 'add_service', 'remove_service');
+    allowed.push('add_diagnosis', 'edit_diagnosis', 'add_service', 'remove_service', 'sign');
+    if (empty) allowed.push('delete_empty');
+  }
+  if (!draft && visit.me !== null && mayWrite(who, visit.row.branchId)) {
+    allowed.push('add_addendum');
   }
   if (draft && mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
   if (bookable(who, visit)) allowed.push('book_follow_up');

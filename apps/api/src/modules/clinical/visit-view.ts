@@ -8,9 +8,9 @@ import { auditEvent, membership, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import type { ReadAudit } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
-import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
-import { visitServices } from '../billing/index.ts';
+import { entriesByAppointment, findAppointment, namesByUser } from '../appointments/index.ts';
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
+import { addendaOf } from './addenda-store.ts';
 import { headOf } from './age.ts';
 import { alertsOf, fileOf } from './alerts.ts';
 import { copiedMarks, hasCopyable, previousSigned } from './copied-sections.ts';
@@ -18,6 +18,7 @@ import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
+import { servicesOf, servicesVersion } from './signing-store.ts';
 import { chartVisits } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
 import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
@@ -71,8 +72,18 @@ export async function visitView(
     who,
     [...sections.values()].map((s) => s.copiedFromVisitId),
   );
-  const services = await visitServices(tx, who, row);
+  const services = await servicesOf(tx, who, row);
   const followUp = await followUpOf(tx, row, branch.timeZone);
+  const addenda = row.state === 'signed' ? await addendaOf(tx, row.id) : [];
+  const signer = await namesByUser(tx, [row.signedBy]);
+  // Nothing written or recorded yet (gap 14). Reception's own lines on an appointment's invoice are
+  // not the visit's; without an appointment the invoice is the visit's own (`visitsWithServices`).
+  const empty =
+    isUnwritten(sections) &&
+    vitals.length === 0 &&
+    diagnoses.length === 0 &&
+    services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
+    followUp === null;
   return {
     id: row.id,
     patient: headOf(chart, today),
@@ -87,31 +98,31 @@ export async function visitView(
     visitType: { id: type.id, name: type.name },
     reasonForVisit: reason,
     state: row.state,
-    // Nothing written or recorded yet (later slices add their rows here; gap 14).
-    // Reception's own invoice lines are not the visit's.
-    empty:
-      isUnwritten(sections) &&
-      vitals.length === 0 &&
-      diagnoses.length === 0 &&
-      services.every((s) => s.addedByName === null) &&
-      followUp === null,
+    empty,
     template,
     sections: renderNote({ template, answers: [...sections.values()] }).map((s) => ({
       linkId: s.linkId,
       text: s.text,
       version: sections.get(s.linkId)?.version ?? 0,
       copiedFrom: marks.get(sections.get(s.linkId)?.copiedFromVisitId ?? '') ?? null,
+      addendaCount: addenda.filter((a) => a.linkId === s.linkId).length,
     })),
     vitals: await vitalsViews(tx, vitals),
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
     services,
+    servicesVersion: servicesVersion(services),
     followUp,
+    signed: row.signedAt && {
+      at: row.signedAt.toISOString(),
+      byName: signer.get(row.signedBy ?? '') ?? doctor.name,
+    },
+    addenda,
     alerts: alertsOf(lists, history, today),
     summary: { ...fileOf(lists, history), lastVisit: lastVisit ?? null },
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-    allowed: allowedOn(who, visit, await hasCopyable(tx, last)),
+    allowed: allowedOn(who, visit, { copyable: await hasCopyable(tx, last), empty }),
     supportSession: who.principal.support !== undefined,
   };
 }

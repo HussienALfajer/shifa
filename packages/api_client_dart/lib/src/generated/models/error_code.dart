@@ -346,7 +346,11 @@ enum ErrorCode {
   @JsonValue('phrase_limit')
   phraseLimit('phrase_limit'),
   @JsonValue('gone')
-  gone('gone');
+  gone('gone'),
+  @JsonValue('visit_not_signed')
+  visitNotSigned('visit_not_signed'),
+  @JsonValue('not_empty')
+  notEmpty('not_empty');
 
   const ErrorCode(this.json);
 

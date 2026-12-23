@@ -5145,7 +5145,8 @@
             "linkId": "chief_complaint",
             "text": "نص تجريبي",
             "version": 2,
-            "copiedFrom": null
+            "copiedFrom": null,
+            "addendaCount": 0
           },
           {
             "linkId": "plan",
@@ -5155,7 +5156,8 @@
               "visitId": "01960000-0000-7000-8000-0000000000e3",
               "doctorName": "د. سامر",
               "signedAt": "2026-11-20T08:00:00.000Z"
-            }
+            },
+            "addendaCount": 0
           }
         ],
         "vitals": [
@@ -5237,6 +5239,7 @@
             "removable": true
           }
         ],
+        "servicesVersion": "3b1f0c5d2a94e87716c0d5b8a2f4e693",
         "followUp": {
           "interval": "2w",
           "date": "2027-01-06",
@@ -5246,6 +5249,8 @@
             "state": "booked"
           }
         },
+        "signed": null,
+        "addenda": [],
         "alerts": [
           {
             "kind": "allergy",
@@ -5339,11 +5344,35 @@
         "state": "signed",
         "empty": true,
         "template": { "url": "shifa:core/visit-note", "version": 1 },
-        "sections": [],
+        "sections": [
+          {
+            "linkId": "plan",
+            "text": "نص تجريبي",
+            "version": 3,
+            "copiedFrom": null,
+            "addendaCount": 1
+          }
+        ],
         "vitals": [],
         "diagnoses": [],
         "services": [],
+        "servicesVersion": "4f53cda18c2baa0c0354bb5f9a3ecbe5",
         "followUp": null,
+        "signed": { "at": "2026-12-22T07:30:00.000Z", "byName": "د. سامر" },
+        "addenda": [
+          {
+            "id": "01960000-0000-7000-8000-000000000ad1",
+            "reason": "other",
+            "otherReason": "سبب تجريبي",
+            "linkId": "plan",
+            "text": "ملحق تجريبي",
+            "author": {
+              "memberId": "01960000-0000-7000-8000-000000000d02",
+              "name": "د. لينا"
+            },
+            "at": "2026-12-23T07:06:00.000Z"
+          }
+        ],
         "alerts": [
           {
             "kind": "allergy_not_recorded",
@@ -5401,6 +5430,99 @@
           "savedSections": [
             { "linkId": "examination", "text": "نص تجريبي", "version": 1, "copiedFrom": null }
           ]
+        }
+      }
+    },
+    {
+      "name": "an addendum on the whole visit",
+      "schema": "Addendum",
+      "body": {
+        "id": "01960000-0000-7000-8000-000000000ad2",
+        "reason": "result",
+        "otherReason": null,
+        "linkId": null,
+        "text": "ملحق تجريبي",
+        "author": { "memberId": "01960000-0000-7000-8000-000000000d02", "name": "د. لينا" },
+        "at": "2026-12-23T07:06:00.000Z"
+      }
+    },
+    {
+      "name": "the visits a doctor has to sign",
+      "schema": "UnsignedVisits",
+      "body": {
+        "afterHours": 24,
+        "overdue": [
+          {
+            "visitId": "01960000-0000-7000-8000-0000000000e5",
+            "patient": {
+              "id": "01960000-0000-7000-8000-0000000000c1",
+              "displayName": "مريض تجريبي",
+              "fileNumber": 118
+            },
+            "branchId": "01960000-0000-7000-8000-0000000000b1",
+            "startedAt": "2026-12-21T07:06:00.000Z",
+            "visitType": "استشارة",
+            "ageHours": 48,
+            "ready": true
+          }
+        ],
+        "today": [],
+        "empty": [],
+        "newAddenda": [
+          {
+            "addendumId": "01960000-0000-7000-8000-000000000ad1",
+            "visitId": "01960000-0000-7000-8000-0000000000e2",
+            "patient": {
+              "id": "01960000-0000-7000-8000-0000000000c1",
+              "displayName": "مريض تجريبي",
+              "fileNumber": 118
+            },
+            "authorName": "د. لينا",
+            "reason": "correction",
+            "at": "2026-12-23T07:06:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "overdue drafts by doctor, one who left",
+      "schema": "UnsignedByDoctor",
+      "body": {
+        "afterHours": 24,
+        "doctors": [
+          {
+            "memberId": "01960000-0000-7000-8000-000000000d03",
+            "name": "د. سامر",
+            "active": false,
+            "count": 3,
+            "oldestHours": 260
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty drafts deleted",
+      "schema": "DeletedVisits",
+      "body": { "deleted": 2 }
+    },
+    {
+      "name": "error visit_not_signed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "visit_not_signed",
+          "message": "An addendum is written on a signed visit"
+        }
+      }
+    },
+    {
+      "name": "error not_empty with the drafts kept",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_empty",
+          "message": "Some of these drafts are not empty",
+          "visitIds": ["01960000-0000-7000-8000-0000000000e5"]
         }
       }
     },

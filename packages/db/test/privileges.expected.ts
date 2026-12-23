@@ -41,6 +41,13 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   visit_follow_up: ['SELECT', 'INSERT'],
   doctor_phrase: DML,
   doctor_hidden_phrase: ['SELECT', 'INSERT', 'DELETE'],
+  // A-07-07: what a visit was signed with and its addenda append-only; a notice is marked seen by a
+  // column grant (privileges-columns.test.ts)
+  visit_service: ['SELECT', 'INSERT'],
+  visit_observation: ['SELECT', 'INSERT'],
+  visit_condition: ['SELECT', 'INSERT'],
+  visit_addendum: ['SELECT', 'INSERT'],
+  visit_addendum_notice: ['SELECT', 'INSERT'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

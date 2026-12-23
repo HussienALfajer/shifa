@@ -1,6 +1,6 @@
 # A-07-06 Phrases, «نفس الزيارة السابقة», services and follow-up
 
-Status: In review · Tier: T0 (money: lines on invoices) · Branch: `feat/A-07-06-phrases-services-and-follow-up`
+Status: Merged ([#301](https://github.com/HussienALfajer/shifa/pull/301)) · Tier: T0 (money: lines on invoices) · Branch: `feat/A-07-06-phrases-services-and-follow-up`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 6, 17, 18, 28, 29 · Requirements: CLN-07, CLN-37 · Decisions: OD-187, OD-235
 
 ## Goal
@@ -38,7 +38,7 @@ Estimated hand-written lines: ~3,900 (plus ~300 lines of phrase seed); re-estima
 - Contract rows as built: see "As built, A-07-06" in the [contract](../specs/clinical/A-07-screen-contract.md).
 
 ## Stopped at
-Built; in review (2026-12-23).
+Merged ([#301](https://github.com/HussienALfajer/shifa/pull/301)), 2026-12-23.
 
 ## Evidence
 - `pnpm verify` (affected packages, 2026-12-23): all green; after it only `packages/ui/.storybook/preview.tsx` changed, checked by its typecheck, lint and Storybook run (520 stories).

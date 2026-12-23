@@ -92,6 +92,8 @@ describe('reading a visit', () => {
         'edit_diagnosis',
         'add_service',
         'remove_service',
+        'sign',
+        'delete_empty',
         'add_vitals',
         'book_follow_up',
       ],

@@ -11,7 +11,8 @@
 // * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
 //   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
 //   A-06-03), `billing.invoice` (an invoice changed; A-06-04b), `billing.session` (a cash session
-//   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02), `clinical.unsigned`
+//   (a doctor's list to sign; A-07-07). `screen`, `call` and `test` go to a screen's own channel and are published by
 //   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -64,6 +65,14 @@ export const ClinicalVisitSignal = z
   .object({ kind: z.literal('clinical.visit'), visitId: z.uuid(), version })
   .strict()
   .meta({ id: 'ClinicalVisitSignal' });
+/**
+ * A doctor's drafts to sign or new addenda changed (A-07-07), on the branch's channel: that member
+ * refetches `GET /queue/mine` and `GET /clinical/visits/unsigned`.
+ */
+export const ClinicalUnsignedSignal = z
+  .object({ kind: z.literal('clinical.unsigned'), memberId: z.uuid() })
+  .strict()
+  .meta({ id: 'ClinicalUnsignedSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -78,6 +87,7 @@ export const RealtimeSignal = z
     BillingInvoiceSignal,
     BillingSessionSignal,
     ClinicalVisitSignal,
+    ClinicalUnsignedSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -94,6 +104,7 @@ export const StaffSignal = z
     BillingInvoiceSignal,
     BillingSessionSignal,
     ClinicalVisitSignal,
+    ClinicalUnsignedSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;

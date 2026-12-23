@@ -42,6 +42,16 @@ export async function findAppointment(tx: Tx, id: string): Promise<AppointmentRo
   return row;
 }
 
+/** Which of these appointments have their patient in the room now (A-07-07). */
+export async function appointmentsInRoom(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await tx
+    .select({ id: appointment.id })
+    .from(appointment)
+    .where(and(inArray(appointment.id, [...ids]), eq(appointment.status, 'in_room')));
+  return new Set(rows.map((r) => r.id));
+}
+
 /**
  * Active, not overbooked, slot bookings (what the exclusion constraints hold): a walk-in holds no
  * calendar time (A-05-03, OD-174).

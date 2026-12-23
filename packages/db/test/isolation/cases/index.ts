@@ -83,6 +83,13 @@ import {
 import { serviceBranchPriceCase, serviceCase, servicePriceEventCase } from './service.ts';
 import { settingValueCase } from './setting-value.ts';
 import { setupLinkCase } from './setup-link.ts';
+import {
+  visitAddendumCase,
+  visitAddendumNoticeCase,
+  visitConditionCase,
+  visitObservationCase,
+  visitServiceCase,
+} from './signing.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
 import {
   clinicalCommandCase,
@@ -185,4 +192,9 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,
+  visitServiceCase,
+  visitObservationCase,
+  visitConditionCase,
+  visitAddendumCase,
+  visitAddendumNoticeCase,
 ];

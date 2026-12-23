@@ -263,6 +263,10 @@ export const ErrorCode = z
     'duplicate_phrase',
     'phrase_limit',
     'gone',
+    // signing (A-07-07): an addendum on a draft; an empty draft that holds something now (with
+    // `visitIds`)
+    'visit_not_signed',
+    'not_empty',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -424,6 +428,10 @@ export const ValidationIssueReason = z
     'not_copied',
     'ids_mismatch',
     'follow_up_patient',
+    // signing (A-07-07): a visit with no chief complaint and no diagnosis; an addendum's own
+    // reason missing, or given with one of the list's
+    'empty_visit',
+    'missing_other_reason',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -539,6 +547,8 @@ export const ErrorBody = z
     savedSections: z.array(VisitSection).optional(),
     /** The values refused and their limits: only with `vital_implausible` (A-07-03). */
     fields: z.array(VitalOutsideLimits).optional(),
+    /** The drafts that are not empty: only with `not_empty` (A-07-07). */
+    visitIds: z.array(z.uuid()).optional(),
     /** Why reading is refused: only with `forbidden` on a clinical read (A-07-05, gap 18). */
     accessReason: AccessReason.optional(),
   })

@@ -316,7 +316,11 @@ export async function moveHistory(tx: Tx, merge: MergeContext): Promise<void> {
 /** The preview's counts: numbers alone, for an owner who may not read the record. */
 export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeClinicalCounts> {
   const n = { n: count() };
-  const [visits] = await tx.select(n).from(visit).where(eq(visit.patientId, chartId));
+  // Not the empty drafts their doctor deleted (A-07-07).
+  const [visits] = await tx
+    .select(n)
+    .from(visit)
+    .where(and(eq(visit.patientId, chartId), isNull(visit.discardedAt)));
   const [problems] = await tx
     .select(n)
     .from(chartProblem)

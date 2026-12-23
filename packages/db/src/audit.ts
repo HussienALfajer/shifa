@@ -289,6 +289,15 @@ export const TENANT_EVENTS = [
   'clinical.service_added',
   'clinical.service_removed',
   'clinical.follow_up_booked',
+  // A-07-07: a visit signed (the visit is the target; how many vitals sets, diagnoses and services
+  // it locked), the chart's problem list gaining one of its diagnoses, or confirming one it had
+  // (the problem is the target), an addendum written (the visit is the target; its id, reason
+  // key and section key) and an empty draft deleted; never a text, a value or a name
+  'clinical.visit_signed',
+  'clinical.problem_added',
+  'clinical.problem_confirmed',
+  'clinical.addendum_added',
+  'clinical.visit_discarded',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

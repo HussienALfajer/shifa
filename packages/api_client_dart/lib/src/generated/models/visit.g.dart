@@ -7,6 +7,9 @@ part of 'visit.dart';
 // **************************************************************************
 
 Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
+  addenda: (json['addenda'] as List<dynamic>)
+      .map((e) => Addendum.fromJson(e as Map<String, dynamic>))
+      .toList(),
   alerts: (json['alerts'] as List<dynamic>)
       .map((e) => AlertChip.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -30,11 +33,15 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
   patient: PatientHead.fromJson(json['patient'] as Map<String, dynamic>),
   reasonForVisit: json['reasonForVisit'] as String?,
   sections: (json['sections'] as List<dynamic>)
-      .map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
+      .map((e) => VisitNoteSection.fromJson(e as Map<String, dynamic>))
       .toList(),
   services: (json['services'] as List<dynamic>)
       .map((e) => VisitService.fromJson(e as Map<String, dynamic>))
       .toList(),
+  servicesVersion: json['servicesVersion'] as String,
+  signed: json['signed'] == null
+      ? null
+      : VisitSigned.fromJson(json['signed'] as Map<String, dynamic>),
   state: $enumDecode(_$VisitStateEnumMap, json['state']),
   summary: VisitChartSummary.fromJson(json['summary'] as Map<String, dynamic>),
   supportSession: json['supportSession'] as bool,
@@ -49,6 +56,7 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
 );
 
 Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
+  'addenda': instance.addenda,
   'alerts': instance.alerts,
   'allowed': instance.allowed,
   'appointment': instance.appointment,
@@ -63,6 +71,8 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'reasonForVisit': instance.reasonForVisit,
   'sections': instance.sections,
   'services': instance.services,
+  'servicesVersion': instance.servicesVersion,
+  'signed': instance.signed,
   'state': instance.state,
   'summary': instance.summary,
   'supportSession': instance.supportSession,

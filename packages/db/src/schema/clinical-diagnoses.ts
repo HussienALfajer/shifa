@@ -50,14 +50,14 @@ const tenantId = () =>
 const at = (name: string) => timestamp(name, { withTimezone: true });
 
 /** What is diagnosed: a code of a list version, or free text. */
-const named = () => ({
+export const named = () => ({
   kind: text('kind').$type<DiagnosisKindName>().notNull(),
   code: text('code'),
   listVersion: text('list_version'),
   text: text('text'),
 });
 /** How: the side and how sure. */
-const qualified = () => ({
+export const qualified = () => ({
   laterality: text('laterality').$type<LateralityName>(),
   certainty: text('certainty').$type<CertaintyName>().notNull(),
 });
@@ -68,9 +68,9 @@ interface Named {
   listVersion: ReturnType<typeof text>;
   text: ReturnType<typeof text>;
 }
-const namedRule = (t: { [K in keyof Named]: unknown }) =>
+export const namedRule = (t: { [K in keyof Named]: unknown }) =>
   sql`case ${t.kind} when 'list' then ${t.code} ~ '^[A-Z][0-9]{2}(\\.[0-9])?$' and char_length(${t.listVersion}) between 1 and 20 and ${t.text} is null when 'free_text' then ${t.code} is null and ${t.listVersion} is null and char_length(${t.text}) between 1 and 200 else false end is true`;
-const qualifiedRule = (t: { laterality: unknown; certainty: unknown }) =>
+export const qualifiedRule = (t: { laterality: unknown; certainty: unknown }) =>
   sql`(${t.laterality} is null or ${t.laterality} in (${words(LATERALITIES)})) and ${t.certainty} in (${words(CERTAINTIES)})`;
 
 export const visitDiagnosis = pgTable(

@@ -165,7 +165,11 @@ export async function lockAwaited(): Promise<void> {
   }
 }
 
-/** Marks a visit signed as the superuser (the signing route is A-07-07's). */
+/** Marks a visit signed as the superuser, whatever it holds, extracting nothing. */
 export async function signDirectly(visitId: string, signedAt = new Date()): Promise<void> {
-  await db().update(visit).set({ state: 'signed', signedAt }).where(eq(visit.id, visitId));
+  const signedBy = '00000000-0000-4000-8000-00000000ad02';
+  await db()
+    .update(visit)
+    .set({ state: 'signed', signedAt, signedBy })
+    .where(eq(visit.id, visitId));
 }
