@@ -27,8 +27,22 @@ export function drawerWrites(api: Api) {
       sendBilling(() => api.POST('/billing/sessions', { body: { branchId, float } })),
     expense: (
       sessionId: string,
-      body: { currency: Wire['currency']; amount: string; categoryId: string; note?: string },
+      body: {
+        currency: Wire['currency'];
+        amount: string;
+        categoryId: string;
+        note?: string;
+        photoFileId?: string;
+      },
     ) => sendBilling(() => api.POST('/billing/sessions/{id}/expenses', { ...id(sessionId), body })),
+    /** The photo of an expense's paper, attached later (A-07-14). */
+    photo: (movementId: string, fileId: string) =>
+      sendBilling(() =>
+        api.PUT('/billing/movements/{id}/photo', { ...id(movementId), body: { fileId } }),
+      ),
+    /** A link that opens it: one audit row each. */
+    photoLink: (movementId: string) =>
+      sendBilling(() => api.POST('/billing/movements/{id}/photo/link', id(movementId))),
     safe: (
       sessionId: string,
       body: { currency: Wire['currency']; amount: string; note?: string },

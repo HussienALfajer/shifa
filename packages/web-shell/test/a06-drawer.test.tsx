@@ -148,14 +148,13 @@ describe('open, blind before the count (OD-197)', () => {
     expect(list[4]).toContain('إلى الخزنة');
   });
 
-  it('records an expense with its currency, category and note, no photo (OD-196)', async () => {
+  it('records an expense with its currency, category and note, without a photo', async () => {
     const api = drawerApi();
     api.answers[`/api/billing/sessions/${SESSION_ID}/expenses`] = () =>
       json(201, { session: session(), movement: BLIND_MOVES[1] });
     const root = await openPage(api, DRAWER);
     await click(buttonNamed(root, 'مصروف'));
     const dlg = dialog();
-    expect(dlg.textContent).not.toContain('صورة');
     await type(field(dlg, 'المبلغ'), '1500');
     await chooseOption(dlg, 'الفئة', 'قرطاسية');
     await type(field(dlg, 'ملاحظة'), 'ورق طابعة');

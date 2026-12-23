@@ -3587,9 +3587,21 @@
   "@billingExpenseGo": {
     "description": "billing.expenseGo"
   },
+  "billingExpenseGoWithoutPhoto": "احفظ دون الصورة",
+  "@billingExpenseGoWithoutPhoto": {
+    "description": "billing.expenseGoWithoutPhoto"
+  },
   "billingExpenseNoCategories": "لا فئات مصروف بعد. يضيفها المالك في «إعدادات الفوترة».",
   "@billingExpenseNoCategories": {
     "description": "billing.expenseNoCategories"
+  },
+  "billingExpenseNoPhotoText": "الصورة لا توقف المصروف. أرفقها لاحقًا من سطره في «الحركات».",
+  "@billingExpenseNoPhotoText": {
+    "description": "billing.expenseNoPhotoText"
+  },
+  "billingExpenseNoPhotoTitle": "المصروف يُحفظ دون الصورة إن شئت:",
+  "@billingExpenseNoPhotoTitle": {
+    "description": "billing.expenseNoPhotoTitle"
   },
   "billingExpenseNote": "ملاحظة",
   "@billingExpenseNote": {
@@ -3598,6 +3610,38 @@
   "billingExpenseNoteHint": "ما الذي اشتُري؛ دون أسماء مرضى.",
   "@billingExpenseNoteHint": {
     "description": "billing.expenseNoteHint"
+  },
+  "billingExpensePhoto": "صورة الإيصال (اختياري)",
+  "@billingExpensePhoto": {
+    "description": "billing.expensePhoto"
+  },
+  "billingExpensePhotoAttach": "أرفق الإيصال",
+  "@billingExpensePhotoAttach": {
+    "description": "billing.expensePhotoAttach"
+  },
+  "billingExpensePhotoClosed": "أُغلق الصندوق، فلا تُرفق صورة بعد الآن.",
+  "@billingExpensePhotoClosed": {
+    "description": "billing.expensePhotoClosed"
+  },
+  "billingExpensePhotoGo": "حفظ الصورة",
+  "@billingExpensePhotoGo": {
+    "description": "billing.expensePhotoGo"
+  },
+  "billingExpensePhotoLater": "دون الصورة: أرفقها من سطره في «الحركات»",
+  "@billingExpensePhotoLater": {
+    "description": "billing.expensePhotoLater"
+  },
+  "billingExpensePhotoOpen": "الإيصال",
+  "@billingExpensePhotoOpen": {
+    "description": "billing.expensePhotoOpen"
+  },
+  "billingExpensePhotoTitle": "صورة الإيصال",
+  "@billingExpensePhotoTitle": {
+    "description": "billing.expensePhotoTitle"
+  },
+  "billingExpenseSaved": "سُجّل المصروف",
+  "@billingExpenseSaved": {
+    "description": "billing.expenseSaved"
   },
   "billingExpenseSub": "يخرج من صندوق {name}",
   "@billingExpenseSub": {
@@ -3611,6 +3655,14 @@
   "billingExpenseTitle": "مصروف من الصندوق",
   "@billingExpenseTitle": {
     "description": "billing.expenseTitle"
+  },
+  "billingExpenseWaitsPhoto": "ينتظر الصورة…",
+  "@billingExpenseWaitsPhoto": {
+    "description": "billing.expenseWaitsPhoto"
+  },
+  "billingExpenseWithPhoto": "مع صورة الإيصال",
+  "@billingExpenseWithPhoto": {
+    "description": "billing.expenseWithPhoto"
   },
   "billingFieldCategories": "فئات المصروف",
   "@billingFieldCategories": {
@@ -8361,6 +8413,211 @@
       }
     }
   },
+  "clinicalAttachArchived": "الملف مؤرشف أو مدموج في ملف آخر، فلا يقبل ملفات جديدة.",
+  "@clinicalAttachArchived": {
+    "description": "clinical.attachArchived"
+  },
+  "clinicalAttachBackground": "يمكنك إغلاق النافذة: يستمر الرفع، وتراه في الشريط أعلى الصفحة.",
+  "@clinicalAttachBackground": {
+    "description": "clinical.attachBackground"
+  },
+  "clinicalAttachButton": "إرفاق ملف",
+  "@clinicalAttachButton": {
+    "description": "clinical.attachButton"
+  },
+  "clinicalAttachCamera": "التقاط صورة",
+  "@clinicalAttachCamera": {
+    "description": "clinical.attachCamera"
+  },
+  "clinicalAttachCameraText": "كاميرا الجهاز",
+  "@clinicalAttachCameraText": {
+    "description": "clinical.attachCameraText"
+  },
+  "clinicalAttachCancel": "إلغاء",
+  "@clinicalAttachCancel": {
+    "description": "clinical.attachCancel"
+  },
+  "clinicalAttachClose": "إغلاق",
+  "@clinicalAttachClose": {
+    "description": "clinical.attachClose"
+  },
+  "clinicalAttachDamaged": "تعذّرت قراءة الملف. قد يكون تالفًا: صوّره من جديد.",
+  "@clinicalAttachDamaged": {
+    "description": "clinical.attachDamaged"
+  },
+  "clinicalAttachDate": "تاريخ الورقة",
+  "@clinicalAttachDate": {
+    "description": "clinical.attachDate"
+  },
+  "clinicalAttachDateFuture": "تاريخ الورقة لا يكون بعد اليوم.",
+  "@clinicalAttachDateFuture": {
+    "description": "clinical.attachDateFuture"
+  },
+  "clinicalAttachDateHint": "تاريخ التحليل أو التقرير، لا تاريخ الرفع.",
+  "@clinicalAttachDateHint": {
+    "description": "clinical.attachDateHint"
+  },
+  "clinicalAttachDateMissing": "اكتب تاريخ الورقة.",
+  "@clinicalAttachDateMissing": {
+    "description": "clinical.attachDateMissing"
+  },
+  "clinicalAttachFiles": "الملفات",
+  "@clinicalAttachFiles": {
+    "description": "clinical.attachFiles"
+  },
+  "clinicalAttachGo": "{count, plural, zero {ارفع} one {ارفع الملف} two {ارفع ملفين} few {ارفع {count} ملفات} many {ارفع {count} ملفًا} other {ارفع {count} ملف}}",
+  "@clinicalAttachGo": {
+    "description": "clinical.attachGo",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalAttachGoing": "يُرفع…",
+  "@clinicalAttachGoing": {
+    "description": "clinical.attachGoing"
+  },
+  "clinicalAttachHeic": "صيغة غير مدعومة. صوّرها من نافذة «التقاط صورة» أو احفظها JPEG.",
+  "@clinicalAttachHeic": {
+    "description": "clinical.attachHeic"
+  },
+  "clinicalAttachLeftTitle": "بقي لهذا المريض اليوم {left} من {limit} ملفًا:",
+  "@clinicalAttachLeftTitle": {
+    "description": "clinical.attachLeftTitle",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachLimitText": "أرفق الباقي غدًا، أو اجمع الصفحات في ملف PDF واحد.",
+  "@clinicalAttachLimitText": {
+    "description": "clinical.attachLimitText"
+  },
+  "clinicalAttachLimitTitle": "{limit} ملفًا لهذا المريض اليوم، وهو الحد:",
+  "@clinicalAttachLimitTitle": {
+    "description": "clinical.attachLimitTitle",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachNoRoom": "لا مساحة على هذا الجهاز لحفظ الملفات. احذف ملفات أو أرفق عددًا أقل.",
+  "@clinicalAttachNoRoom": {
+    "description": "clinical.attachNoRoom"
+  },
+  "clinicalAttachNotAllowed": "لا تملك صلاحية إرفاق ملف.",
+  "@clinicalAttachNotAllowed": {
+    "description": "clinical.attachNotAllowed"
+  },
+  "clinicalAttachNotKept": "هذا المتصفح لا يحفظ الملفات على الجهاز: أبقِ الصفحة مفتوحة حتى يكتمل الرفع.",
+  "@clinicalAttachNotKept": {
+    "description": "clinical.attachNotKept"
+  },
+  "clinicalAttachPick": "اختيار ملف",
+  "@clinicalAttachPick": {
+    "description": "clinical.attachPick"
+  },
+  "clinicalAttachPickPhoto": "صورة أو PDF حتى {max} MB",
+  "@clinicalAttachPickPhoto": {
+    "description": "clinical.attachPickPhoto",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachPickText": "حتى {max} ملفات معًا",
+  "@clinicalAttachPickText": {
+    "description": "clinical.attachPickText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachPreparing": "يُجهَّز…",
+  "@clinicalAttachPreparing": {
+    "description": "clinical.attachPreparing"
+  },
+  "clinicalAttachText": "JPEG أو PNG أو WebP أو PDF، حتى {max} MB للملف. تُصغَّر الصور قبل الرفع.",
+  "@clinicalAttachText": {
+    "description": "clinical.attachText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachTitle": "إرفاق ملف: {name}",
+  "@clinicalAttachTitle": {
+    "description": "clinical.attachTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachTooLarge": "أكبر من {max} MB. صغّره أو قسّمه إلى ملفين.",
+  "@clinicalAttachTooLarge": {
+    "description": "clinical.attachTooLarge",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachTooMany": "أُخذت أول {max} ملفات. أرفق الباقي في مرة ثانية.",
+  "@clinicalAttachTooMany": {
+    "description": "clinical.attachTooMany",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachType": "النوع",
+  "@clinicalAttachType": {
+    "description": "clinical.attachType"
+  },
+  "clinicalAttachVisit": "الزيارة (اختياري)",
+  "@clinicalAttachVisit": {
+    "description": "clinical.attachVisit"
+  },
+  "clinicalAttachVisitNone": "بلا زيارة",
+  "@clinicalAttachVisitNone": {
+    "description": "clinical.attachVisitNone"
+  },
+  "clinicalAttachVisitNow": "زيارة المريض الآن، إن كان في الغرفة",
+  "@clinicalAttachVisitNow": {
+    "description": "clinical.attachVisitNow"
+  },
+  "clinicalAttachVisitThis": "هذه الزيارة",
+  "@clinicalAttachVisitThis": {
+    "description": "clinical.attachVisitThis"
+  },
+  "clinicalAttachVisitToday": "زيارة اليوم",
+  "@clinicalAttachVisitToday": {
+    "description": "clinical.attachVisitToday"
+  },
+  "clinicalAttachVisitTodayAt": "اليوم {time}",
+  "@clinicalAttachVisitTodayAt": {
+    "description": "clinical.attachVisitTodayAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAttachWrongType": "صيغة غير مدعومة. المقبول: JPEG وPNG وWebP وPDF.",
+  "@clinicalAttachWrongType": {
+    "description": "clinical.attachWrongType"
+  },
   "clinicalBack": "رجوع",
   "@clinicalBack": {
     "description": "clinical.back"
@@ -8586,11 +8843,109 @@
       }
     }
   },
-  "clinicalFileFilm": "صورة فيلم",
+  "clinicalFileChangeFailed": "لم يُحفظ. أعد المحاولة.",
+  "@clinicalFileChangeFailed": {
+    "description": "clinical.fileChangeFailed"
+  },
+  "clinicalFileChangeRefused": "لا يمكنك تعديل هذا الملف الآن: التعديل لمن أرفقه أو لطبيب المريض.",
+  "@clinicalFileChangeRefused": {
+    "description": "clinical.fileChangeRefused"
+  },
+  "clinicalFileEdit": "تعديل البيانات",
+  "@clinicalFileEdit": {
+    "description": "clinical.fileEdit"
+  },
+  "clinicalFileEditSave": "حفظ",
+  "@clinicalFileEditSave": {
+    "description": "clinical.fileEditSave"
+  },
+  "clinicalFileEditText": "النوع والتاريخ والزيارة. يُسجَّل ما كان قبل التعديل وما بعده.",
+  "@clinicalFileEditText": {
+    "description": "clinical.fileEditText"
+  },
+  "clinicalFileEdited": "حُفظت بيانات الملف",
+  "@clinicalFileEdited": {
+    "description": "clinical.fileEdited"
+  },
+  "clinicalFileFilm": "صورة شعاعية",
   "@clinicalFileFilm": {
     "description": "clinical.fileFilm"
   },
-  "clinicalFileLab": "نتيجة مخبر",
+  "clinicalFileHiddenToast": "أُخفي الملف",
+  "@clinicalFileHiddenToast": {
+    "description": "clinical.fileHiddenToast"
+  },
+  "clinicalFileHiddenToastText": "يراه المالك ويستطيع إعادته.",
+  "@clinicalFileHiddenToastText": {
+    "description": "clinical.fileHiddenToastText"
+  },
+  "clinicalFileHide": "أُرفق خطأً…",
+  "@clinicalFileHide": {
+    "description": "clinical.fileHide"
+  },
+  "clinicalFileHideBack": "رجوع",
+  "@clinicalFileHideBack": {
+    "description": "clinical.fileHideBack"
+  },
+  "clinicalFileHideDuplicate": "مكرر",
+  "@clinicalFileHideDuplicate": {
+    "description": "clinical.fileHideDuplicate"
+  },
+  "clinicalFileHideGo": "أخفِه",
+  "@clinicalFileHideGo": {
+    "description": "clinical.fileHideGo"
+  },
+  "clinicalFileHideLate": "مضت {hours} ساعة على إرفاقه: يخفيه الآن طبيب المريض.",
+  "@clinicalFileHideLate": {
+    "description": "clinical.fileHideLate",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalFileHideNote": "ما السبب؟",
+  "@clinicalFileHideNote": {
+    "description": "clinical.fileHideNote"
+  },
+  "clinicalFileHideNoteMissing": "اكتب السبب.",
+  "@clinicalFileHideNoteMissing": {
+    "description": "clinical.fileHideNoteMissing"
+  },
+  "clinicalFileHideOther": "سبب آخر",
+  "@clinicalFileHideOther": {
+    "description": "clinical.fileHideOther"
+  },
+  "clinicalFileHideOtherPatient": "ورقة مريض آخر",
+  "@clinicalFileHideOtherPatient": {
+    "description": "clinical.fileHideOtherPatient"
+  },
+  "clinicalFileHideReason": "السبب",
+  "@clinicalFileHideReason": {
+    "description": "clinical.fileHideReason"
+  },
+  "clinicalFileHideText": "يختفي من الملف ولا يُحذف. يراه المالك ويستطيع إعادته. يُسجَّل باسمك.",
+  "@clinicalFileHideText": {
+    "description": "clinical.fileHideText"
+  },
+  "clinicalFileHideTitle": "أُرفق خطأً؟",
+  "@clinicalFileHideTitle": {
+    "description": "clinical.fileHideTitle"
+  },
+  "clinicalFileHideUnreadable": "صورة غير مقروءة",
+  "@clinicalFileHideUnreadable": {
+    "description": "clinical.fileHideUnreadable"
+  },
+  "clinicalFileHideWho": "يخفيه من أرفقه خلال {hours} ساعة، أو طبيب المريض في أي وقت.",
+  "@clinicalFileHideWho": {
+    "description": "clinical.fileHideWho",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalFileLab": "نتيجة تحليل",
   "@clinicalFileLab": {
     "description": "clinical.fileLab"
   },
@@ -8602,7 +8957,11 @@
   "@clinicalFileLate": {
     "description": "clinical.fileLate"
   },
-  "clinicalFileOther": "ملف آخر",
+  "clinicalFileOpen": "عرض",
+  "@clinicalFileOpen": {
+    "description": "clinical.fileOpen"
+  },
+  "clinicalFileOther": "أخرى",
   "@clinicalFileOther": {
     "description": "clinical.fileOther"
   },
@@ -8610,13 +8969,46 @@
   "@clinicalFilePhoto": {
     "description": "clinical.filePhoto"
   },
-  "clinicalFileReport": "تقرير خارجي",
+  "clinicalFileReport": "تقرير من خارج العيادة",
   "@clinicalFileReport": {
     "description": "clinical.fileReport"
+  },
+  "clinicalFileRestore": "أعِده",
+  "@clinicalFileRestore": {
+    "description": "clinical.fileRestore"
+  },
+  "clinicalFileRestoreFailed": "لم يعد الملف. أعد المحاولة، أو اطلبه من المالك.",
+  "@clinicalFileRestoreFailed": {
+    "description": "clinical.fileRestoreFailed"
+  },
+  "clinicalFileRestored": "عاد الملف",
+  "@clinicalFileRestored": {
+    "description": "clinical.fileRestored"
+  },
+  "clinicalFileRestoredText": "يظهر من جديد لكل من يقرأ ملف المريض.",
+  "@clinicalFileRestoredText": {
+    "description": "clinical.fileRestoredText"
+  },
+  "clinicalFileStale": "عدّله شخص آخر قبلك. راجع ما تغيّر ثم أعد المحاولة.",
+  "@clinicalFileStale": {
+    "description": "clinical.fileStale"
+  },
+  "clinicalFileUndo": "تراجع",
+  "@clinicalFileUndo": {
+    "description": "clinical.fileUndo"
   },
   "clinicalFileUntitled": "ملف بلا اسم",
   "@clinicalFileUntitled": {
     "description": "clinical.fileUntitled"
+  },
+  "clinicalFileVisitLocked": "الزيارة موقّعة ومضت {hours} ساعة على الإرفاق: يغيّرها طبيب المريض.",
+  "@clinicalFileVisitLocked": {
+    "description": "clinical.fileVisitLocked",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
   },
   "clinicalFiles": "ملفات الزيارة",
   "@clinicalFiles": {
@@ -8649,6 +9041,76 @@
   "clinicalFromFileText": "ما يلزم بجانب الملاحظة",
   "@clinicalFromFileText": {
     "description": "clinical.fromFileText"
+  },
+  "clinicalGalleryAll": "كل الأنواع",
+  "@clinicalGalleryAll": {
+    "description": "clinical.galleryAll"
+  },
+  "clinicalGalleryEmpty": "لا ملفات بعد",
+  "@clinicalGalleryEmpty": {
+    "description": "clinical.galleryEmpty"
+  },
+  "clinicalGalleryEmptyText": "أوراق التحاليل والتقارير والصور تظهر هنا بعد إرفاقها.",
+  "@clinicalGalleryEmptyText": {
+    "description": "clinical.galleryEmptyText"
+  },
+  "clinicalGalleryFailed": "تعذّر تحميل الملفات",
+  "@clinicalGalleryFailed": {
+    "description": "clinical.galleryFailed"
+  },
+  "clinicalGalleryFailedText": "تحقق من الاتصال ثم أعد المحاولة.",
+  "@clinicalGalleryFailedText": {
+    "description": "clinical.galleryFailedText"
+  },
+  "clinicalGalleryLoading": "جارٍ تحميل الملفات",
+  "@clinicalGalleryLoading": {
+    "description": "clinical.galleryLoading"
+  },
+  "clinicalGalleryNoneOfType": "لا ملفات من هذا النوع",
+  "@clinicalGalleryNoneOfType": {
+    "description": "clinical.galleryNoneOfType"
+  },
+  "clinicalGalleryNoneOfTypeText": "اختر نوعًا آخر أو اعرض كل الأنواع.",
+  "@clinicalGalleryNoneOfTypeText": {
+    "description": "clinical.galleryNoneOfTypeText"
+  },
+  "clinicalGalleryOffline": "الملفات تُفتح بروابط قصيرة العمر من الخادم، فلا تُعرض دون اتصال.",
+  "@clinicalGalleryOffline": {
+    "description": "clinical.galleryOffline"
+  },
+  "clinicalGalleryOwnText": "ما أرفقته أنت. لا ترى محتوى الملفات بعد رفعها.",
+  "@clinicalGalleryOwnText": {
+    "description": "clinical.galleryOwnText"
+  },
+  "clinicalGalleryShow": "العرض",
+  "@clinicalGalleryShow": {
+    "description": "clinical.galleryShow"
+  },
+  "clinicalGalleryText": "الأحدث أولًا. كل فتح مسجّل.",
+  "@clinicalGalleryText": {
+    "description": "clinical.galleryText"
+  },
+  "clinicalGalleryTitle": "الملفات · {count}",
+  "@clinicalGalleryTitle": {
+    "description": "clinical.galleryTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalGalleryVisible": "الظاهرة",
+  "@clinicalGalleryVisible": {
+    "description": "clinical.galleryVisible"
+  },
+  "clinicalGalleryWithHidden": "مع المخفية · {count}",
+  "@clinicalGalleryWithHidden": {
+    "description": "clinical.galleryWithHidden",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "clinicalKeepMine": "أبقِ نصّي",
   "@clinicalKeepMine": {
@@ -9642,6 +10104,265 @@
   "clinicalUnsavedCardText": "يبقى هنا ما دامت الصفحة مفتوحة.",
   "@clinicalUnsavedCardText": {
     "description": "clinical.unsavedCardText"
+  },
+  "clinicalUploadArchived": "لم يُرفع: ملف المريض مؤرشف أو مدموج في ملف آخر.",
+  "@clinicalUploadArchived": {
+    "description": "clinical.uploadArchived"
+  },
+  "clinicalUploadDone": "{count, plural, zero {رُفع الملف إلى ملف {name}} one {رُفع الملف إلى ملف {name}} two {رُفع ملفان إلى ملف {name}} few {رُفعت {count} ملفات إلى ملف {name}} many {رُفع {count} ملفًا إلى ملف {name}} other {رُفع {count} ملف إلى ملف {name}}}",
+  "@clinicalUploadDone": {
+    "description": "clinical.uploadDone",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalUploadLimit": "بلغ هذا المريض حد اليوم. الملف محفوظ على الجهاز: أعد المحاولة غدًا.",
+  "@clinicalUploadLimit": {
+    "description": "clinical.uploadLimit"
+  },
+  "clinicalUploadNotAllowed": "لم يُرفع: لم تعد لك صلاحية على هذا الملف.",
+  "@clinicalUploadNotAllowed": {
+    "description": "clinical.uploadNotAllowed"
+  },
+  "clinicalUploadOffline": "غير متصل:",
+  "@clinicalUploadOffline": {
+    "description": "clinical.uploadOffline"
+  },
+  "clinicalUploadOfflineText": "الملفات تنتظر على هذا الجهاز وتُرفع وحدها عند عودة الاتصال.",
+  "@clinicalUploadOfflineText": {
+    "description": "clinical.uploadOfflineText"
+  },
+  "clinicalUploadQueued": "في الطابور على هذا الجهاز · يُرفع عند الاتصال",
+  "@clinicalUploadQueued": {
+    "description": "clinical.uploadQueued"
+  },
+  "clinicalUploadRefusedDate": "لم يُرفع: تاريخ الورقة بعد اليوم. أزله وأرفقه من جديد.",
+  "@clinicalUploadRefusedDate": {
+    "description": "clinical.uploadRefusedDate"
+  },
+  "clinicalUploadRefusedType": "لم يقبله الخادم: الملف تالف أو صيغته غير مدعومة.",
+  "@clinicalUploadRefusedType": {
+    "description": "clinical.uploadRefusedType"
+  },
+  "clinicalUploadResumed": "استُؤنف من {from}%",
+  "@clinicalUploadResumed": {
+    "description": "clinical.uploadResumed",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalUploadServer": "لم يُرفع: ردّ الخادم بخطأ. الملف محفوظ على الجهاز.",
+  "@clinicalUploadServer": {
+    "description": "clinical.uploadServer"
+  },
+  "clinicalUploadServerPhoto": "لم تُرفع: ردّ الخادم بخطأ.",
+  "@clinicalUploadServerPhoto": {
+    "description": "clinical.uploadServerPhoto"
+  },
+  "clinicalUploadTray": "ملفات الرفع",
+  "@clinicalUploadTray": {
+    "description": "clinical.uploadTray"
+  },
+  "clinicalUploadTrayFailed": "{count, plural, zero {رُفع كل شيء} one {ملف لم يُرفع} two {ملفان لم يُرفعا} few {{count} ملفات لم تُرفع} many {{count} ملفًا لم يُرفع} other {{count} ملف لم يُرفع}}",
+  "@clinicalUploadTrayFailed": {
+    "description": "clinical.uploadTrayFailed",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalUploadTrayFor": "إلى ملف {name}",
+  "@clinicalUploadTrayFor": {
+    "description": "clinical.uploadTrayFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalUploadTrayMoving": "يُرفع {current} من {total} · {percent}%",
+  "@clinicalUploadTrayMoving": {
+    "description": "clinical.uploadTrayMoving",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalUploadTrayWaiting": "{count, plural, zero {لا ملفات في الطابور} one {ملف في الطابور} two {ملفان في الطابور} few {{count} ملفات في الطابور} many {{count} ملفًا في الطابور} other {{count} ملف في الطابور}}",
+  "@clinicalUploadTrayWaiting": {
+    "description": "clinical.uploadTrayWaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalUploadWaiting": "ينتظر دوره",
+  "@clinicalUploadWaiting": {
+    "description": "clinical.uploadWaiting"
+  },
+  "clinicalViewerBy": "أرفقه",
+  "@clinicalViewerBy": {
+    "description": "clinical.viewerBy"
+  },
+  "clinicalViewerClose": "إغلاق العارض",
+  "@clinicalViewerClose": {
+    "description": "clinical.viewerClose"
+  },
+  "clinicalViewerDetails": "تفاصيل الملف",
+  "@clinicalViewerDetails": {
+    "description": "clinical.viewerDetails"
+  },
+  "clinicalViewerFailed": "تعذّر فتح الملف",
+  "@clinicalViewerFailed": {
+    "description": "clinical.viewerFailed"
+  },
+  "clinicalViewerFailedText": "انتهت صلاحية الرابط أو انقطع الاتصال. نجلب رابطًا جديدًا عند المحاولة.",
+  "@clinicalViewerFailedText": {
+    "description": "clinical.viewerFailedText"
+  },
+  "clinicalViewerFile": "صورة الملف",
+  "@clinicalViewerFile": {
+    "description": "clinical.viewerFile"
+  },
+  "clinicalViewerFit": "ملاءمة",
+  "@clinicalViewerFit": {
+    "description": "clinical.viewerFit"
+  },
+  "clinicalViewerFrom": "من ملف مدموج",
+  "@clinicalViewerFrom": {
+    "description": "clinical.viewerFrom"
+  },
+  "clinicalViewerFull": "ملء الشاشة",
+  "@clinicalViewerFull": {
+    "description": "clinical.viewerFull"
+  },
+  "clinicalViewerGone": "لم يعد هذا الملف متاحًا لك. حدّث القائمة.",
+  "@clinicalViewerGone": {
+    "description": "clinical.viewerGone"
+  },
+  "clinicalViewerHidden": "مخفي",
+  "@clinicalViewerHidden": {
+    "description": "clinical.viewerHidden"
+  },
+  "clinicalViewerHiddenText": "«{reason}» · أخفاه {name} {time}. لا يراه إلا المالك.",
+  "@clinicalViewerHiddenText": {
+    "description": "clinical.viewerHiddenText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalViewerHiddenTitle": "مخفي: أُرفق خطأً",
+  "@clinicalViewerHiddenTitle": {
+    "description": "clinical.viewerHiddenTitle"
+  },
+  "clinicalViewerLoading": "جارٍ فتح الملف",
+  "@clinicalViewerLoading": {
+    "description": "clinical.viewerLoading"
+  },
+  "clinicalViewerName": "اسم الملف",
+  "@clinicalViewerName": {
+    "description": "clinical.viewerName"
+  },
+  "clinicalViewerNext": "الملف التالي",
+  "@clinicalViewerNext": {
+    "description": "clinical.viewerNext"
+  },
+  "clinicalViewerPage": "صفحة {page} من {pages}",
+  "@clinicalViewerPage": {
+    "description": "clinical.viewerPage",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalViewerPageAlone": "صفحة {page}",
+  "@clinicalViewerPageAlone": {
+    "description": "clinical.viewerPageAlone",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalViewerPageNext": "الصفحة التالية",
+  "@clinicalViewerPageNext": {
+    "description": "clinical.viewerPageNext"
+  },
+  "clinicalViewerPagePrevious": "الصفحة السابقة",
+  "@clinicalViewerPagePrevious": {
+    "description": "clinical.viewerPagePrevious"
+  },
+  "clinicalViewerPdfOpen": "افتح في نافذة جديدة",
+  "@clinicalViewerPdfOpen": {
+    "description": "clinical.viewerPdfOpen"
+  },
+  "clinicalViewerPdfOutside": "هذا المتصفح لا يعرض ملفات PDF داخل الصفحة",
+  "@clinicalViewerPdfOutside": {
+    "description": "clinical.viewerPdfOutside"
+  },
+  "clinicalViewerPdfOutsideText": "افتحه في نافذة جديدة ليعرضه قارئ جهازك.",
+  "@clinicalViewerPdfOutsideText": {
+    "description": "clinical.viewerPdfOutsideText"
+  },
+  "clinicalViewerPlace": "{current} من {total}",
+  "@clinicalViewerPlace": {
+    "description": "clinical.viewerPlace",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalViewerPrevious": "الملف السابق",
+  "@clinicalViewerPrevious": {
+    "description": "clinical.viewerPrevious"
+  },
+  "clinicalViewerVisit": "الزيارة",
+  "@clinicalViewerVisit": {
+    "description": "clinical.viewerVisit"
+  },
+  "clinicalViewerVisitLinked": "مرتبط بزيارة",
+  "@clinicalViewerVisitLinked": {
+    "description": "clinical.viewerVisitLinked"
+  },
+  "clinicalViewerZoomIn": "تكبير",
+  "@clinicalViewerZoomIn": {
+    "description": "clinical.viewerZoomIn"
+  },
+  "clinicalViewerZoomOut": "تصغير",
+  "@clinicalViewerZoomOut": {
+    "description": "clinical.viewerZoomOut"
   },
   "clinicalVisit": "الزيارة",
   "@clinicalVisit": {
