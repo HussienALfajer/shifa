@@ -83,6 +83,9 @@ export interface PopoverContentProps {
   children?: ReactNode;
 }
 
+/** On a phone it keeps its `collisionPadding` on both sides. */
+const NARROW = { maxWidth: 'calc(100% - var(--shifa-space-2) * 2)' } as const;
+
 export function PopoverContent({ title, className, children }: PopoverContentProps) {
   return (
     <BasePopoverContent
@@ -90,11 +93,8 @@ export function PopoverContent({ title, className, children }: PopoverContentPro
       align="start"
       sideOffset={8}
       collisionPadding={8}
-      className={cn(
-        FLOATING_BOX,
-        'flex w-(--shifa-size-popover) max-w-full flex-col gap-3 p-4',
-        className,
-      )}
+      className={cn(FLOATING_BOX, 'flex w-(--shifa-size-popover) flex-col gap-3 p-4', className)}
+      style={NARROW}
     >
       <PopoverTitle className="m-0 text-body font-medium leading-heading">{title}</PopoverTitle>
       {children}

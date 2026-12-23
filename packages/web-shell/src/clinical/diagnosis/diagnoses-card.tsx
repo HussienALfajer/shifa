@@ -15,11 +15,15 @@ import {
 import { useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult, type Visit } from '../data.ts';
+import { KeptRow } from '../device/kept-row.tsx';
+import { useKeptRemoval } from '../device/removal.tsx';
+import { useKeptWrites } from '../device/use-kept-writes.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { SIDE_WORD, useClinicalText } from '../text.ts';
+import { CERTAINTY_WORD } from './chosen.tsx';
 import { type StartRead, useFavourite } from './data.ts';
 import { type Diagnosis, isSame, nameOf } from './model.ts';
-import { CERTAINTY_WORD, DiagnosisPicker, listLine } from './picker.tsx';
+import { DiagnosisPicker, listLine } from './picker.tsx';
 
 const SIDES = ['right', 'left', 'both'] as const;
 type Change = Partial<Pick<Diagnosis, 'certainty' | 'laterality' | 'status'>>;
@@ -136,6 +140,8 @@ export function DiagnosesCard({
   const text = useClinicalText();
   const toast = useToast();
   const { shell } = useShell();
+  const kept = useKeptWrites(visit.id);
+  const removal = useKeptRemoval();
   const favour = useFavourite(tenantId, visit.patient.id);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -208,7 +214,7 @@ export function DiagnosesCard({
           <Button
             variant="secondary"
             startIcon="plus"
-            disabled={!online}
+            disabled={!online && kept.device === null}
             onClick={() => {
               setPicking(true);
             }}
@@ -218,12 +224,13 @@ export function DiagnosesCard({
         )
       }
     >
-      {visit.diagnoses.length === 0 ? (
+      {visit.diagnoses.length === 0 && kept.diagnoses.length === 0 && (
         <Nothing>
           {/* What signing needs is said to who can sign. */}
           {text(visit.allowed.includes('sign') ? 'diagnosisNone' : 'diagnosisNoneSigned')}
         </Nothing>
-      ) : (
+      )}
+      {visit.diagnoses.length > 0 && (
         <ul className="m-0 flex list-none flex-col p-0">
           {visit.diagnoses.map((d) => (
             <Row
@@ -244,11 +251,37 @@ export function DiagnosesCard({
           ))}
         </ul>
       )}
+      {kept.diagnoses.length > 0 && (
+        <ul aria-label={text('keptTray')} className="m-0 flex list-none flex-col p-0">
+          {kept.diagnoses.map(({ id, named, body, problem }) => (
+            <KeptRow
+              key={id}
+              name={nameOf(named)}
+              problem={problem}
+              onRetry={() => void kept.device?.retry(id)}
+              onRemove={() => {
+                removal.ask(nameOf(named), () => kept.device?.remove('write', id));
+              }}
+            >
+              <strong className="text-data leading-body">{nameOf(named)}</strong>
+              <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
+                {named.list === null && <Badge tone="outline">{text('diagnosisFreeText')}</Badge>}
+                {[
+                  text(CERTAINTY_WORD[body.certainty]),
+                  ...(body.laterality === null ? [] : [text(SIDE_WORD[body.laterality])]),
+                ].join(' · ')}
+              </span>
+            </KeptRow>
+          ))}
+        </ul>
+      )}
+      {removal.question}
       {picking && (
         <DiagnosisPicker
           tenantId={tenantId}
           visit={visit}
           start={start}
+          kept={kept}
           around={around}
           onClose={() => {
             setPicking(false);

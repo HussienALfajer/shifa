@@ -104,6 +104,7 @@ import '../models/create_schedule_exception_request.dart';
 import '../models/create_service_request.dart';
 import '../models/delete_empty_visits_request.dart';
 import '../models/deleted_visits.dart';
+import '../models/device_key.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
 import '../models/diagnosis_search_request.dart';
@@ -1197,6 +1198,10 @@ abstract class CoreClient {
   /// The signed-in person’s clinics and pending invitations (clinic chooser)
   @GET('/me/clinics')
   Future<MyClinics> meClinics();
+
+  /// The key of what this member’s browser keeps until the server takes it (ADR-0057)
+  @GET('/me/device-key')
+  Future<DeviceKey> meDeviceKey();
 
   /// Keep a free-text diagnosis among one’s favourites in this clinic (the same text once)
   @POST('/me/diagnosis-favourites')

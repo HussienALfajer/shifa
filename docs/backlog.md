@@ -581,3 +581,8 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Enabling answers whatever is live now** (security review): two admins can enable two versions one after the other. An `expectLive` with 409 would stop the second.
 - **Enabling a newer version after hiding vital ranges** brings back the hidden version too for the clinics that follow it (OD-247's rule); decide whether a version withdrawn for an error should stay off for them.
 - **Writes of the other settings pages do not name their clinic**: check `billing/settings` and the queue settings for a save that lands in another clinic after a switch in another tab, as fixed here with `clinicId`.
+
+## From A-07-16 (what waits on the device)
+- An epoch per member in the device key, with an audit event when it changes, so one member's key can be replaced alone (security review L1; ADR-0057).
+- The offline banner's «منذ» time, range marks on kept vitals and the icon on «احذف واخرج», as drawn.
+- A rotation runbook for `AUTH_HMAC_KEY`: end every session with it (ADR-0057).

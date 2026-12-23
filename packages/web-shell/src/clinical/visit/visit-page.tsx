@@ -18,6 +18,7 @@ import { useBelowDesktop } from '../../auth/media.ts';
 import { holds } from '../../patients/data.ts';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
 import { useVisit, VisitDenied, VisitMissing } from '../data.ts';
+import { KeptText } from '../device/kept-text.tsx';
 import { useClinicalText } from '../text.ts';
 import { VisitView } from './visit-view.tsx';
 
@@ -107,7 +108,13 @@ function OneVisit({ id }: { id: string }) {
   let body: ReactNode;
   if (visit.data)
     body = <VisitView tenantId={tenantId} visit={visit.data} refetch={refetch} gone={gone} />;
-  else if (gone !== null) body = gone;
+  else if (gone !== null)
+    body = (
+      <div className="flex flex-col gap-5">
+        {gone}
+        <KeptText visitId={id} />
+      </div>
+    );
   else if (visit.isError)
     body = (
       <Whole>

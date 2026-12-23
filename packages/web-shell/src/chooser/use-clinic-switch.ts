@@ -5,12 +5,18 @@
 // (the card turns suspended), 403 `branch_not_held` and 409 `branch_archived` (the list reloaded,
 // an archived branch leaves it at once), 400 `branch_required` (the branch step), 404 (the list
 // reloaded); no answer or a 5xx keeps the choice for «إعادة المحاولة». One switch at a time.
+import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { errorFacts } from '../client.ts';
+import { useDevice } from '../clinical/device/provider.tsx';
+import { useClinicalText } from '../clinical/text.ts';
 import { useShell } from '../providers.tsx';
-import { fetchSession, sessionQueryKey } from '../session.ts';
+import { fetchSession, sessionQueryKey, useSession } from '../session.ts';
+
+/** How long the words being typed may take to be saved before the switch. */
+const SETTLE_MS = 3000;
 
 export type SwitchProblem =
   | 'suspended'
@@ -18,6 +24,8 @@ export type SwitchProblem =
   | 'archived'
   | 'gone'
   | 'refused'
+  /** Words of an open visit are neither saved nor kept on this device (A-07-16). */
+  | 'unsaved'
   | 'network'
   | 'server';
 
@@ -43,6 +51,13 @@ export function useClinicSwitch({
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const session = useSession(shell);
+  const { device } = useDevice();
+  const text = useClinicalText();
+  const toast = useToast();
+  const tenantId = session?.kind === 'signed-in' ? session.session.tenantId : null;
+  const kept = useRef({ device, tenantId });
+  kept.current = { device, tenantId };
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<SwitchProblem | undefined>();
   const [suspended, setSuspended] = useState<ReadonlySet<string>>(new Set());
@@ -57,6 +72,14 @@ export function useClinicSwitch({
     setBusy(true);
     setProblem(undefined);
     try {
+      // What is being typed is saved, or kept here for this clinic, before it is left (A-07-16).
+      const leaves = kept.current.tenantId !== choice.tenantId;
+      if (leaves && (await kept.current.device?.settle(SETTLE_MS)) === false) {
+        // Neither on the server nor here: the switch would lose it.
+        setProblem('unsaved');
+        return;
+      }
+      const waits = leaves && (kept.current.device?.waiting() ?? false);
       const body =
         choice.branchId === null
           ? { tenantId: choice.tenantId }
@@ -66,6 +89,12 @@ export function useClinicSwitch({
         const next = await fetchSession(shell);
         queryClient.setQueryData(sessionQueryKey, next);
         onSwitched?.(choice.tenantId, choice.branchId);
+        if (waits)
+          toast.show({
+            type: 'warning',
+            title: text('keptSwitched'),
+            description: text('keptSwitchedText'),
+          });
         await navigate({ to: '/' });
         return;
       }

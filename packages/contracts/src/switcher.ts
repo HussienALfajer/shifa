@@ -77,6 +77,29 @@ export const meClinics = defineContract({
   responses: { 200: MyClinics, 404: ErrorEnvelope },
 });
 
+export const DeviceKey = z
+  .object({
+    /**
+     * Whose key it is: a session that another tab switched or signed in answers for another clinic
+     * or member, and nothing of this one may be opened or judged with that key.
+     */
+    tenantId: z.uuid(),
+    userId: z.uuid(),
+    /** 32 bytes as base64 (AES-GCM). Kept in the page's memory only, never written to the device. */
+    key: z.base64().length(44),
+  })
+  .meta({ id: 'DeviceKey' });
+export type DeviceKey = z.infer<typeof DeviceKey>;
+
+export const meDeviceKey = defineContract({
+  operationId: 'meDeviceKey',
+  method: 'GET',
+  path: '/me/device-key',
+  summary: 'The key of what this member’s browser keeps until the server takes it (ADR-0057)',
+  // 403 also without an active clinic and in a support session.
+  responses: { 200: DeviceKey },
+});
+
 export const meSwitch = defineContract({
   operationId: 'meSwitch',
   method: 'POST',

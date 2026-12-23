@@ -309,8 +309,8 @@ Total estimate ~52,500 hand-written lines: design ~1,900, eight API slices (~28,
 | A-07-12 | UI code 2: vitals dialog, diagnosis picker and problems, services, follow-up, «بانتظار التوقيع» ([slice](slices/A-07-12-ui-vitals-diagnoses-services.md)); ~4,300 lines | T0 | Merged ([#306](https://github.com/HussienALfajer/shifa/pull/306)) |
 | A-07-13 | UI code 3: chart summary cards, alert chips, timeline, history editors ([slice](slices/A-07-13-ui-chart-history-timeline.md)); ~3,900 lines | T1 | Merged ([#307](https://github.com/HussienALfajer/shifa/pull/307)) |
 | A-07-14 | UI code 4: «إرفاق ملف» with resume and the device queue, gallery, viewer, hide and restore, expense photo ([slice](slices/A-07-14-ui-attachments-and-upload.md)); ~4,300 lines | T0 | Merged ([#308](https://github.com/HussienALfajer/shifa/pull/308)) |
-| A-07-15 | UI code 5: «الإعدادات السريرية» and admin «القوائم السريرية» ([slice](slices/A-07-15-ui-offline-draft-and-settings.md)); criteria 9, 21, 56, 60, 61 on screen; ~2,400 lines | T0 | In review |
-| A-07-16 | UI code 6: the offline draft and the sign-out warning ([slice](slices/A-07-16-ui-offline-draft.md)), split from A-07-15 on 2026-12-23 because it waits for A-07-13 and A-07-14; criteria 27, 39, 43, 50, 55, 58; ~2,500 lines | T0 | Planned |
+| A-07-15 | UI code 5: «الإعدادات السريرية» and admin «القوائم السريرية» ([slice](slices/A-07-15-ui-offline-draft-and-settings.md)); criteria 9, 21, 56, 60, 61 on screen; ~2,400 lines | T0 | Merged ([#309](https://github.com/HussienALfajer/shifa/pull/309)) |
+| A-07-16 | UI code 6: the offline draft and the sign-out warning ([slice](slices/A-07-16-ui-offline-draft.md)), split from A-07-15 on 2026-12-23 because it waits for A-07-13 and A-07-14; criteria 27, 39, 43, 50, 55, 58 ([ADR-0057](adr/0057-device-key-for-what-waits-offline.md)); ~4,000 lines | T0 | In review |
 
 ## After Release 1 (candidates)
 

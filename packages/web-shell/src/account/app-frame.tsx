@@ -30,6 +30,7 @@ import { useNeedsMovingCount } from '../appointments/data.ts';
 import { useAppointmentText } from '../appointments/text.ts';
 import { useIsPhone } from '../auth/media.ts';
 import { BRANCHES, useLimit } from '../capabilities.ts';
+import { KeptTray } from '../clinical/device/tray.tsx';
 import { UploadTray } from '../clinical/files/tray.tsx';
 import { isSupport } from '../guard.ts';
 import { schedulingAccess } from '../scheduling/data.ts';
@@ -228,6 +229,7 @@ export function AppFrame({
           session && <ClinicSwitcher session={session} />
         )}
         <span className="flex-1" />
+        <KeptTray />
         <UploadTray />
         {session && <CodesBadge userId={userId} />}
         {/* Once the name is known: an image named "" fails axe (role-img-alt) while GET /me runs. */}

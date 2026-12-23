@@ -297,6 +297,7 @@ describe('OpenAPI document', () => {
       '/me/announcements',
       '/me/announcements/{id}/dismiss',
       '/me/clinics',
+      '/me/device-key',
       ...FAVOURITE_PATHS,
       '/me/switch',
       '/offline/changes',

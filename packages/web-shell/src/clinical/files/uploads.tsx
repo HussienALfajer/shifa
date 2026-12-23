@@ -17,6 +17,7 @@ import { fullDate } from '../../appointments/time.ts';
 import { holds } from '../../patients/data.ts';
 import { useShell } from '../../providers.tsx';
 import { useSession } from '../../session.ts';
+import { useDeviceKey } from '../device/provider.tsx';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import type { Finished, QueueView } from './queue-view.ts';
 import type { UploadQueue } from './upload-queue.ts';
@@ -69,8 +70,9 @@ export function UploadsProvider({ children }: { children: ReactNode }) {
   const userId = session?.userId ?? '';
   const [queue, setQueue] = useState<UploadQueue | null>(null);
 
+  const key = useDeviceKey();
   useEffect(() => {
-    if (tenantId === null) return;
+    if (tenantId === null || key === undefined) return;
     let left = false;
     let opened: UploadQueue | null = null;
     const owner = { tenantId, userId };
@@ -79,7 +81,7 @@ export function UploadsProvider({ children }: { children: ReactNode }) {
         import('./upload-queue.ts'),
         import('./queue-store.ts'),
       ]);
-      const store = await openUploadStore(owner);
+      const store = await openUploadStore(owner, key);
       if (left) {
         store.close();
         return;
@@ -94,7 +96,7 @@ export function UploadsProvider({ children }: { children: ReactNode }) {
       opened?.close();
       setQueue(null);
     };
-  }, [shell, tenantId, userId]);
+  }, [shell, tenantId, userId, key]);
 
   useEffect(() => {
     if (online) queue?.wake();

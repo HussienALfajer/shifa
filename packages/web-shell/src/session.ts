@@ -6,6 +6,7 @@ import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
 import { forgetRememberedPhone } from './auth/remembered-phone.ts';
 import { errorFacts, type ShellClient } from './client.ts';
 import { isSupport, type SignInReason } from './guard.ts';
+import { anyOwed, forgetOwed, isOwed, rememberOwed } from './owed-sign-out.ts';
 import { rememberSupportEnd } from './support/state.ts';
 import { announceSignOut } from './tabs.ts';
 
@@ -21,11 +22,39 @@ export class SessionLoadError extends Error {
   override name = 'SessionLoadError';
 }
 
-export async function fetchSession(shell: ShellClient): Promise<SessionState> {
+/** The read that may finish a sign-out the server did not hear; one at a time. */
+let finishing: Promise<SessionState> | null = null;
+
+export function fetchSession(shell: ShellClient): Promise<SessionState> {
+  if (!anyOwed()) return readSession(shell);
+  finishing ??= readSession(shell).finally(() => {
+    finishing = null;
+  });
+  return finishing;
+}
+
+/** Before a sign-in: a sign-out still on its way would end the new session instead. */
+export async function owedSettled(): Promise<void> {
+  await finishing?.catch(() => undefined);
+}
+
+async function readSession(shell: ShellClient): Promise<SessionState> {
   const { data, error, response } = await shell.api.GET('/auth/session');
+  if (data && isOwed(data.sessionId)) {
+    // Left without a connection: ended now, and never shown to whoever opened the browser.
+    const { response: left } = await shell.api.POST('/auth/sign-out');
+    if (!left.ok && left.status !== 401)
+      throw new SessionLoadError(`POST /auth/sign-out answered ${String(left.status)}`);
+    forgetOwed();
+    // Asked again: the 401 takes a page still open on that session to sign-in.
+    return readSession(shell);
+  }
+  // A support session answers before the clinic's own, which may still be there after it.
+  if (data && data.support === null) forgetOwed();
   if (data) return { kind: 'signed-in', session: data };
   if (response.status === 401) {
     const { code, reason } = errorFacts(error);
+    if (reason !== 'support_ended') forgetOwed();
     return reason === undefined
       ? { kind: 'signed-out', code }
       : { kind: 'signed-out', code, reason };
@@ -144,13 +173,19 @@ export async function signOut(
   await closeOfflineStores(queryClient, discard);
   // A support session's one write is the end of its own grant: «خروج» ends it (A-02-10).
   const support = cachedSupport(queryClient);
+  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+  // Until the server hears it, the session is ended the next time it answers (A-07-16).
+  const owed = known?.kind === 'signed-in' && !support ? known.session.sessionId : null;
+  if (owed !== null) rememberOwed(owed);
   try {
     const { response } = support
       ? await shell.api.POST('/auth/support/end')
       : await shell.api.POST('/auth/sign-out');
     if (support && response.ok) rememberSupportEnd({ kind: 'self', endedAt: Date.now() });
     // 401: the session had already ended on the server, which is what was asked.
-    return response.ok || response.status === 401;
+    const ended = response.ok || response.status === 401;
+    if (ended && owed !== null) forgetOwed();
+    return ended;
   } catch {
     return false;
   } finally {

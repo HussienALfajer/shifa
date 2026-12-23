@@ -6530,6 +6530,34 @@
         ],
         "type": "object"
       },
+      "DeviceKey": {
+        "properties": {
+          "key": {
+            "contentEncoding": "base64",
+            "format": "base64",
+            "maxLength": 44,
+            "minLength": 44,
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
+            "type": "string"
+          },
+          "tenantId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "userId",
+          "key"
+        ],
+        "type": "object"
+      },
       "DeviceRef": {
         "properties": {
           "deviceId": {
@@ -36568,6 +36596,45 @@
           }
         },
         "summary": "The signed-in person’s clinics and pending invitations (clinic chooser)",
+        "x-signed-in": true
+      }
+    },
+    "/me/device-key": {
+      "get": {
+        "operationId": "meDeviceKey",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceKey"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The key of what this member’s browser keeps until the server takes it (ADR-0057)",
         "x-signed-in": true
       }
     },

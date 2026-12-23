@@ -1,4 +1,5 @@
-// The queue of files on a device over the fake file server (slice A-07-14).
+// The queue of files on a device over the fake file server (slice A-07-14), and the key each member
+// closes it with (A-07-16).
 import { openUploadStore, type QueueOwner, queueName } from '../src/clinical/files/queue-store.ts';
 import { UploadQueue } from '../src/clinical/files/upload-queue.ts';
 import { apiOf, bytesOf, CHUNK, type FileServer } from './a07-files-support.ts';
@@ -14,6 +15,13 @@ export const owner = (): QueueOwner => {
   member += 1;
   return { tenantId: 'tenant', userId: `member-${String(member)}` };
 };
+
+/** The same member and clinic: the same key, as the server gives it. */
+export async function keyOf({ tenantId, userId }: QueueOwner): Promise<CryptoKey> {
+  const seed = new TextEncoder().encode(`${tenantId}|${userId}`);
+  const raw = await crypto.subtle.digest('SHA-256', seed);
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
 
 export const bytes = (size = CHUNK) => bytesOf('application/pdf', size).buffer;
 
@@ -32,7 +40,7 @@ export async function queueOf(
   server.who = who;
   const queue = new UploadQueue({
     api: apiOf(server),
-    store: await openUploadStore(who),
+    store: await openUploadStore(who, await keyOf(who)),
     name: queueName(who),
     owner: who,
     online: () => online.on,

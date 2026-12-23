@@ -6,7 +6,8 @@
 //   save that did land is never written twice nor taken for another device's change;
 // * a section changed elsewhere keeps both texts until the doctor picks one; the others stay saved;
 // * a copied text keeps its mark until its first edit, which clears it on the server too.
-// Nothing is kept on the device here (A-07-15).
+// What is not saved is kept on the device by `device/open-note.ts` (A-07-16): `kept()` says what,
+// `restore()` takes it back as it was typed, over the versions it was typed on.
 import type { Schemas } from '@shifa/api-client-ts';
 
 export type NoteSource = Schemas['SectionCopiedFrom'];
@@ -66,6 +67,12 @@ interface Held {
 
 interface Section extends Omit<NoteDraft, 'unsaved'> {
   held: Held;
+}
+
+/** What the server has not taken: the words, what they were typed over, a save without an answer. */
+export interface KeptNote {
+  sections: { linkId: string; text: string; copiedFrom: NoteSource | null; held: Held }[];
+  command: SaveBody | null;
 }
 
 const sourceId = (source: NoteSource | null) => source?.visitId ?? null;
@@ -134,6 +141,43 @@ export class NoteSaver {
   /** Something typed here has not reached the server. */
   get unsaved(): boolean {
     return this.#command !== null || this.#sections.some((s) => changed(s) || s.conflict !== null);
+  }
+
+  /** The last save the server told of. */
+  get savedAt(): string {
+    return this.#savedAt;
+  }
+
+  /** What is to be kept on the device now; null when the server has everything. */
+  kept(): KeptNote | null {
+    if (!this.unsaved) return null;
+    const sections = this.#sections
+      .filter((s) => changed(s) || s.conflict !== null || this.#sends(s.linkId))
+      .map(({ linkId, text, copiedFrom, held }) => ({ linkId, text, copiedFrom, held }));
+    return { sections, command: this.#command };
+  }
+
+  /**
+   * Takes back what the device kept. The words go over the versions they were typed on, so one that
+   * changed elsewhere since is a conflict; what is being typed here already stays, after them.
+   */
+  restore({ sections, command }: KeptNote): void {
+    const kept = new Map(sections.map((s) => [s.linkId, s]));
+    const free = this.#command === null && this.#running === null;
+    const next = this.#sections.map((s) => {
+      const was = kept.get(s.linkId);
+      if (!was || was.text === s.text || (changed(s) && s.text.includes(was.text))) return s;
+      if (changed(s) || s.conflict !== null)
+        return { ...s, text: `${was.text}\n${s.text}`, copiedFrom: null, beforeCopy: null };
+      return { ...s, text: was.text, copiedFrom: was.copiedFrom, beforeCopy: null, held: was.held };
+    });
+    const again = free && command !== null;
+    if (!again && next.every((s) => this.#sections.includes(s))) return;
+    this.#sections = next;
+    // It may have landed: the same command again says so, also when its words were taken back since.
+    if (again) this.#command = command;
+    this.#firstUnsavedAt ??= Date.now();
+    this.#publish();
   }
 
   get busy(): boolean {

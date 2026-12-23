@@ -4,7 +4,6 @@
 // again (one `commandId` per diagnosis), so none is added twice.
 import { DIAGNOSIS_RULES } from '@shifa/contracts';
 import {
-  Badge,
   Button,
   Callout,
   Dialog,
@@ -12,7 +11,6 @@ import {
   DialogContent,
   EmptyState,
   GroupedPicker,
-  SegmentedControl,
   useToast,
 } from '@shifa/ui';
 import { useRef, useState } from 'react';
@@ -21,13 +19,17 @@ import { fullDate } from '../../appointments/time.ts';
 import { useIsTouch } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult, type Visit } from '../data.ts';
+import type { KeptWrites } from '../device/use-kept-writes.ts';
 import { type ClinicalText, SIDE_WORD, useClinicalText } from '../text.ts';
+import { CERTAINTY_WORD, type Certainty, Chosen, type Side } from './chosen.tsx';
 import { type StartRead, useListSearch, useStartChange } from './data.ts';
 import {
   type Diagnosis,
   type DiagnosisStart,
   freeText,
+  isSame,
   type NamedDiagnosis,
+  named,
   nameOf,
   type Offer,
   offerOf,
@@ -35,18 +37,6 @@ import {
   shownGroups,
   withRecent,
 } from './model.ts';
-
-type Side = NonNullable<Diagnosis['laterality']>;
-type Certainty = Diagnosis['certainty'];
-
-/** The chosen side among the options of the control, which always shows one. */
-const NO_SIDE = 'none';
-const SIDES = ['right', 'left', 'both'] as const;
-
-export const CERTAINTY_WORD = {
-  confirmed: 'diagnosisConfirmed',
-  provisional: 'diagnosisProvisional',
-} as const;
 
 /** «قائمة شفاء العامة · الإصدار …», or that it is not live. */
 export function listLine(text: ClinicalText, start: DiagnosisStart | undefined): string | null {
@@ -90,17 +80,24 @@ function problemOf(
 function Notice({
   start,
   online,
+  keeping,
   searchFailed,
 }: {
   start: StartRead;
   online: boolean;
+  /** What is added now waits on the device. */
+  keeping: boolean;
   searchFailed: boolean;
 }) {
   const text = useClinicalText();
   if (!online)
     return (
-      <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
-        {text('diagnosisOfflineText')}
+      <Callout
+        tone="warning"
+        icon="wifi-slash"
+        title={text(keeping ? 'diagnosisKeepTitle' : 'offlineTitle')}
+      >
+        {text(keeping ? 'diagnosisKeepText' : 'diagnosisOfflineText')}
       </Callout>
     );
   if (start.isError)
@@ -132,101 +129,19 @@ function Notice({
   return null;
 }
 
-/** What was chosen, with how sure and which side. */
-function Chosen({
-  diagnosis,
-  certainty,
-  side,
-  disabled,
-  onCertainty,
-  onSide,
-  onOther,
-}: {
-  diagnosis: NamedDiagnosis;
-  certainty: Certainty;
-  side: Side | null;
-  disabled: boolean;
-  onCertainty: (certainty: Certainty) => void;
-  onSide: (side: Side | null) => void;
-  onOther: () => void;
-}) {
-  const text = useClinicalText();
-  const { list } = diagnosis;
-  return (
-    <div
-      data-testid="diagnosis-chosen"
-      className="flex flex-col gap-4 rounded-control border border-border-default bg-bg-surface-raised p-4"
-    >
-      <div className="flex flex-wrap items-start gap-3">
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <strong className="text-body leading-body">{nameOf(diagnosis)}</strong>
-          {list === null ? (
-            <span>
-              <Badge tone="outline">{text('diagnosisFreeText')}</Badge>
-            </span>
-          ) : (
-            <bdi dir="ltr" className="text-caption leading-body text-text-muted rtl:text-end">
-              {list.code} · {list.nameEn}
-            </bdi>
-          )}
-        </span>
-        <Button variant="ghost" size="sm" disabled={disabled} onClick={onOther}>
-          {text('diagnosisOtherOne')}
-        </Button>
-      </div>
-      <div className="flex flex-wrap gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
-          <span className="text-data font-medium">{text('certainty')}</span>
-          <SegmentedControl
-            aria-label={text('certainty')}
-            value={certainty}
-            disabled={disabled}
-            items={(['confirmed', 'provisional'] as const).map((value) => ({
-              value,
-              label: text(CERTAINTY_WORD[value]),
-            }))}
-            onValueChange={(value) => {
-              onCertainty(value === 'provisional' ? 'provisional' : 'confirmed');
-            }}
-          />
-        </div>
-        {list?.lateral === true && (
-          <div className="flex min-w-0 flex-col gap-2">
-            <span className="text-data font-medium">{text('side')}</span>
-            <SegmentedControl
-              aria-label={text('side')}
-              value={side ?? NO_SIDE}
-              disabled={disabled}
-              items={[
-                ...SIDES.map((value) => ({ value, label: text(SIDE_WORD[value]) })),
-                { value: NO_SIDE, label: text('sideNone') },
-              ]}
-              onValueChange={(value) => {
-                onSide(SIDES.find((s) => s === value) ?? null);
-              }}
-            />
-          </div>
-        )}
-      </div>
-      {list?.lateral === false && (
-        <span className="text-caption leading-body text-text-muted">
-          {text('diagnosisNotLateral')}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function DiagnosisPicker({
   tenantId,
   visit,
   start,
+  kept,
   around,
   onClose,
 }: {
   tenantId: string;
   visit: Visit;
   start: StartRead;
+  /** What waits on the device for this visit. */
+  kept: KeptWrites;
   /** Runs a write; when it answers true the visit is read again. */
   around: (write: () => Promise<boolean>) => Promise<boolean>;
   onClose: () => void;
@@ -235,6 +150,7 @@ export function DiagnosisPicker({
   const toast = useToast();
   const { shell } = useShell();
   const online = useOnline();
+  const keeping = !online && kept.device !== null;
   const change = useStartChange(tenantId, visit.patient.id);
   const live = start.data?.list.state === 'live' && online;
   const search = useListSearch(visit.id, live, () => {
@@ -253,7 +169,8 @@ export function DiagnosisPicker({
     start: start.data,
     query: words,
     found: search.found,
-    visit,
+    inVisit: [...visit.diagnoses, ...kept.diagnoses.map((d) => d.named)],
+    offline: keeping,
   });
   const nothing = groups.every((g) => g.options.length === 0);
 
@@ -269,26 +186,72 @@ export function DiagnosisPicker({
     setChosen(offer.diagnosis);
   };
 
+  const bodyOf = (d: NamedDiagnosis) => ({
+    commandId: commandId.current,
+    deviceTime: new Date().toISOString(),
+    ...(d.list === null
+      ? { kind: 'free_text' as const, text: nameOf(d) }
+      : { kind: 'list' as const, code: d.list.code, listVersion: d.list.listVersion }),
+    laterality: side,
+    certainty,
+  });
+
+  /** Without a connection it waits on the device (criterion 39); its card shows it. */
+  const keep = async (d: NamedDiagnosis) => {
+    const name = nameOf(d);
+    // The server's own rule, which it could only say much later.
+    if ([...visit.diagnoses, ...kept.diagnoses.map((k) => k.named)].some((v) => isSame(v, d))) {
+      setProblem({
+        tone: 'warning',
+        title: text('diagnosisDuplicateTitle', { name }),
+        body: text('diagnosisDuplicateText'),
+      });
+      return;
+    }
+    try {
+      await kept.device?.add({
+        kind: 'diagnosis',
+        id: commandId.current,
+        at: Date.now(),
+        patientName: visit.patient.displayName,
+        visitId: visit.id,
+        problem: null,
+        named: named(d),
+        body: bodyOf(d),
+      });
+    } catch {
+      setProblem({
+        tone: 'danger',
+        title: text('diagnosisLostTitle'),
+        body: text('diagnosisKeepFailed'),
+      });
+      return;
+    }
+    change((s) => withRecent(s, d));
+    toast.show({
+      type: 'success',
+      title: text('diagnosisAdded', { name }),
+      description: text('keptWaits'),
+    });
+    onClose();
+  };
+
   const add = async () => {
     if (chosen === null) return;
     setBusy(true);
     setProblem(null);
-    const { list } = chosen;
+    if (keeping) {
+      await keep(chosen);
+      setBusy(false);
+      return;
+    }
     const name = nameOf(chosen);
     const held: { added: boolean } = { added: false };
     await around(async () => {
       const result = await clinicalResult(() =>
         shell.api.POST('/clinical/visits/{id}/diagnoses', {
           params: { path: { id: visit.id } },
-          body: {
-            commandId: commandId.current,
-            deviceTime: new Date().toISOString(),
-            ...(list === null
-              ? { kind: 'free_text', text: name }
-              : { kind: 'list', code: list.code, listVersion: list.listVersion }),
-            laterality: side,
-            certainty,
-          },
+          body: bodyOf(chosen),
         }),
       );
       held.added = result.kind === 'ok';
@@ -346,7 +309,12 @@ export function DiagnosisPicker({
               loading={search.searching || start.isPending}
               loadingLabel={text('diagnosisSearching')}
               notice={
-                <Notice start={start} online={online} searchFailed={search.failed && online} />
+                <Notice
+                  start={start}
+                  online={online}
+                  keeping={keeping}
+                  searchFailed={search.failed && online}
+                />
               }
               emptyState={
                 live && !search.failed && words.length >= DIAGNOSIS_RULES.queryMin ? (
@@ -411,7 +379,7 @@ export function DiagnosisPicker({
             variant="primary"
             startIcon="plus"
             loading={busy}
-            disabled={chosen === null || !online}
+            disabled={chosen === null || !(online || keeping)}
             onClick={() => add()}
           >
             {text('diagnosisAddToVisit')}

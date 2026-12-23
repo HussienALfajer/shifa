@@ -23,7 +23,7 @@ import { NoteCard } from './note-card.tsx';
 import { UnsavedText, VisitNotices } from './notices.tsx';
 import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
-import { useNote, useNoteView, useVisitSignals } from './use-note.ts';
+import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, VisitHeader } from './visit-head.tsx';
@@ -101,6 +101,7 @@ export function VisitView({
   const session = useSignedIn();
   const online = useOnline();
   const saver = useNote(visit);
+  const kept = useKept(visit, saver);
   const view = useNoteView(saver);
   const { reread, during, filesChanged } = useVisitSignals(tenantId, visit, saver);
   const refused = view.state.kind === 'refused';
@@ -133,16 +134,30 @@ export function VisitView({
     return (
       <div className="flex flex-col gap-5">
         {gone}
-        <UnsavedText view={view} />
-        <LeaveQuestion saver={saver} view={view} />
+        <UnsavedText view={view} kept={kept} />
+        <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />
       </div>
     );
   return (
     <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
       <VisitCrumbs visit={visit} canOpen={canOpen} />
       <VisitHeader visit={visit} />
-      <AlertsAndSave visit={visit} state={view.state} writing={writing} online={online} />
-      <VisitNotices visit={visit} view={view} writing={writing} online={online} session={session} />
+      <AlertsAndSave
+        visit={visit}
+        state={view.state}
+        writing={writing}
+        online={online}
+        keeps={kept.keeps}
+      />
+      <VisitNotices
+        visit={visit}
+        view={view}
+        writing={writing}
+        online={online}
+        session={session}
+        kept={kept}
+        savedAt={saver.savedAt}
+      />
       {writing && problem !== null && <SignNotice problem={problem} />}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
@@ -202,7 +217,7 @@ export function VisitView({
         problem={problem}
         next={next}
       />
-      <LeaveQuestion saver={saver} view={view} />
+      <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />
     </div>
   );
 }
