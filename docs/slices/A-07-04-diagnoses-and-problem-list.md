@@ -28,8 +28,11 @@ Estimated hand-written lines: ~4,400 (plus ~600 lines of seed data; two checkpoi
 - **Search** runs in memory over the live version: every typed word must start a word of the Arabic or the English name (spelling folded, «ال» optional), or the text is a code with or without its dot. Codes first, then names that begin with it, then shorter names.
 - **The same diagnosis twice** in a visit is refused by code or by folded name, free text against list names too.
 - **A code stays usable** once its version was enabled: a device's offline additions and favourites are saved while the list is hidden or replaced.
-- **Vital ranges follow the lists' framework:** the first published version is in force until the super admin enables one; a later one reaches clinics when enabled and waits for the owner; hiding the list leaves the clinic's own ranges only.
-- **Resolving a problem** is open to any doctor who sees the chart, from the day it was recorded to today in the recording visit's branch.
+- **Vital ranges follow the lists' framework:** the first published version is in force until the super admin enables one; a later one reaches clinics when enabled and waits for the owner; hiding the list, before any enabling too, leaves the clinic's own ranges only.
+- **Resolving a problem** is open to any doctor who sees the chart, from the day it was recorded to today in the recording visit's branch. A doctor whose `clinical.notes.view` was switched off neither sees nor resolves problems, as with visits.
+- **`inVisit` in a search** is only for the visit's own doctor, who opened it through the audited read; another doctor's `visitId` answers 403.
+- **A merge** moves the problems with an audit row each (`clinical.problem_moved`); a chart merged away answers the picker with the kept chart's problems.
+- **At most 50 diagnoses** in a visit (`diagnosis_limit`), so that comparing them stays quick.
 - A draft with a diagnosis counts as written: it no longer follows its appointment to another doctor.
 - Migrations: `20261223031455_a07_diagnoses` (tables), `20261223031458_a07_diagnosis_policies` (row security, grants).
 
@@ -38,8 +41,8 @@ Built; in review (2026-12-23).
 
 ## Evidence
 - Slice tests: search golden set, diagnoses, favourites and problems, platform lists, leak test, route matrix, table access and isolation cases pass.
-- `verify` (affected packages): PENDING
-- Reviewer and security-reviewer: PENDING
+- `verify` (affected packages, 2026-12-23): passes. Its first run found calendar days sent as a `date` format, which the Dart client turned into timestamps; they are `CalendarDate` now as elsewhere.
+- `reviewer` and `security-reviewer` (2026-12-23): two blocking findings, found by both and fixed with tests (problems open to a doctor without `clinical.notes.view`; `inVisit` of another doctor's visit without an audit row). The other findings are fixed too: hiding the vital ranges before any enabling, a typed «ال» in the bold range, an emoji reason, the merge's audit rows, a merged chart's problems, the limit per visit, a test of the visit's signal.
 
 ## Notes for the next session
 - Signing (A-07-07) adds the visit's active diagnoses to `chart_problem` (`since`: the visit's day in its branch) and must make a signed visit's diagnoses immutable in the database too.

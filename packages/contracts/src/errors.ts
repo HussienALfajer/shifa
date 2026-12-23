@@ -237,9 +237,10 @@ export const ErrorCode = z
     'visit_signed',
     // vitals (A-07-03): values outside the plausible limits (with `fields`)
     'vital_implausible',
-    // diagnoses (A-07-04): the same one twice in a visit; the curated list not live for clinics;
-    // a doctor's favourites full
+    // diagnoses (A-07-04): the same one twice in a visit, or the visit full; the curated list not
+    // live for clinics; a doctor's favourites full
     'duplicate_diagnosis',
+    'diagnosis_limit',
     'list_hidden',
     'favourite_limit',
     // the platform's clinical lists (A-07-04): a version's review recorded already, or missing

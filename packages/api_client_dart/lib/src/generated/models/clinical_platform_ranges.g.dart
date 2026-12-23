@@ -11,9 +11,7 @@ ClinicalPlatformRanges _$ClinicalPlatformRangesFromJson(
 ) => ClinicalPlatformRanges(
   newVersion: json['newVersion'] as String?,
   reviewedByName: json['reviewedByName'] as String?,
-  reviewedOn: json['reviewedOn'] == null
-      ? null
-      : DateTime.parse(json['reviewedOn'] as String),
+  reviewedOn: json['reviewedOn'] as String?,
   version: json['version'] as String,
 );
 
@@ -22,6 +20,6 @@ Map<String, dynamic> _$ClinicalPlatformRangesToJson(
 ) => <String, dynamic>{
   'newVersion': instance.newVersion,
   'reviewedByName': instance.reviewedByName,
-  'reviewedOn': instance.reviewedOn?.toIso8601String(),
+  'reviewedOn': instance.reviewedOn,
   'version': instance.version,
 };

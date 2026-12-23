@@ -9,9 +9,7 @@ part of 'diagnosis_list_state.dart';
 DiagnosisListState _$DiagnosisListStateFromJson(Map<String, dynamic> json) =>
     DiagnosisListState(
       reviewedByName: json['reviewedByName'] as String?,
-      reviewedOn: json['reviewedOn'] == null
-          ? null
-          : DateTime.parse(json['reviewedOn'] as String),
+      reviewedOn: json['reviewedOn'] as String?,
       state: $enumDecode(_$DiagnosisListVisibilityEnumMap, json['state']),
       version: json['version'] as String?,
     );
@@ -19,7 +17,7 @@ DiagnosisListState _$DiagnosisListStateFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$DiagnosisListStateToJson(DiagnosisListState instance) =>
     <String, dynamic>{
       'reviewedByName': instance.reviewedByName,
-      'reviewedOn': instance.reviewedOn?.toIso8601String(),
+      'reviewedOn': instance.reviewedOn,
       'state': instance.state,
       'version': instance.version,
     };

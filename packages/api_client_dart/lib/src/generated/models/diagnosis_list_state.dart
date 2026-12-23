@@ -23,7 +23,7 @@ class DiagnosisListState {
   @JsonKey(includeIfNull: true)
   final String? reviewedByName;
   @JsonKey(includeIfNull: true)
-  final DateTime? reviewedOn;
+  final String? reviewedOn;
   final DiagnosisListVisibility state;
   @JsonKey(includeIfNull: true)
   final String? version;

@@ -3,8 +3,10 @@
 // compared, given their clinical review, enabled for every clinic (one live version at a time) and
 // hidden (a kill switch). Every list answers with the same item shape, so one screen shows all four.
 import { z } from 'zod';
+import { RealDate } from './billing-dates.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -39,7 +41,7 @@ export const ClinicalListSource = z
 export type ClinicalListSource = z.infer<typeof ClinicalListSource>;
 
 export const ClinicalListReview = z
-  .object({ reviewerName: z.string(), reviewedOn: z.iso.date(), note: z.string().nullable() })
+  .object({ reviewerName: z.string(), reviewedOn: CalendarDate, note: z.string().nullable() })
   .meta({ id: 'ClinicalListReview' });
 
 export const ClinicalListEnabling = z
@@ -144,7 +146,7 @@ const typed = (max: number) =>
 export const ReviewClinicalListRequest = z
   .strictObject({
     reviewerName: typed(CLINICAL_LIST_RULES.reviewerMax),
-    reviewedOn: z.iso.date(),
+    reviewedOn: RealDate,
     note: typed(CLINICAL_LIST_RULES.noteMax).optional(),
   })
   .meta({ id: 'ReviewClinicalListRequest' });
@@ -153,7 +155,8 @@ export type ReviewClinicalListRequest = z.infer<typeof ReviewClinicalListRequest
 export const ClinicalListReasonRequest = z
   .strictObject({
     reason: typed(CLINICAL_LIST_RULES.reasonMax).refine(
-      (r) => r.length >= CLINICAL_LIST_RULES.reasonMin,
+      // Characters, as the database counts them (an emoji is one).
+      (r) => Array.from(r).length >= CLINICAL_LIST_RULES.reasonMin,
       { params: { reason: 'reason_too_short' } },
     ),
   })

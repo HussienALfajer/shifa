@@ -82,11 +82,20 @@ async function keepRevision(
   row: DiagnosisRow,
   removed: boolean,
 ): Promise<void> {
-  const { id, addedBy: _by, addedAt: _at, ...was } = row;
   await tx.insert(visitDiagnosisRevision).values({
-    ...was,
     tenantId,
-    diagnosisId: id,
+    visitId: row.visitId,
+    diagnosisId: row.id,
+    version: row.version,
+    kind: row.kind,
+    code: row.code,
+    listVersion: row.listVersion,
+    text: row.text,
+    laterality: row.laterality,
+    certainty: row.certainty,
+    status: row.status,
+    savedBy: row.savedBy,
+    savedAt: row.savedAt,
     removed,
     replacedBy: userId,
     replacedAt: at,

@@ -59,7 +59,10 @@ export class ProblemsService {
 
   start(who: ClinicalWho, patientId: string, requestId: string): Promise<DiagnosisStart> {
     return this.tenants.run(who.scope, async (tx) => {
-      const chart = await this.#chart(tx, who, patientId);
+      // A chart merged away holds no problems: a screen opened before the merge must not read as
+      // "none", so it answers with the kept chart's.
+      let chart = await this.#chart(tx, who, patientId);
+      while (chart.mergedInto) chart = await this.#chart(tx, who, chart.mergedInto.id);
       const live = await liveList(tx, this.lists);
       const review = live ? await reviewOf(tx, 'diagnoses', live.version) : null;
       const me = await memberOfUser(tx, who.scope.userId);
@@ -172,8 +175,14 @@ export class ProblemsService {
     });
   }
 
-  /** The chart the member may see through any role they hold, or 404. */
+  /**
+   * The chart the member may see through any role they hold, or 404. Problems are clinical content:
+   * a doctor whose `clinical.notes.view` was switched off gets 403, as on a visit.
+   */
   async #chart(tx: Tx, who: ClinicalWho, patientId: string): Promise<ClinicalChart> {
+    if (!who.permissions.holds(who.principal, 'clinical.notes.view')) {
+      throw new ApiError(403, 'forbidden');
+    }
     const roles = [...new Set(clinicRoles(who.principal))].sort();
     const chart = await clinicalChart(tx, who.scope, roles, patientId);
     if (!chart) throw new NotFoundException();

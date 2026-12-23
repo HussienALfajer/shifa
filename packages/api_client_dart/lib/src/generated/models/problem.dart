@@ -28,7 +28,7 @@ class Problem {
   final String id;
   @JsonKey(includeIfNull: true)
   final ProblemResolution? resolved;
-  final DateTime since;
+  final String since;
   final int version;
 
   Map<String, Object?> toJson() => _$ProblemToJson(this);

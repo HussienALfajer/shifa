@@ -5292,6 +5292,52 @@
       }
     },
     {
+      "name": "error duplicate_diagnosis",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "duplicate_diagnosis",
+          "message": "The visit already has this diagnosis"
+        }
+      }
+    },
+    {
+      "name": "error diagnosis_limit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "diagnosis_limit",
+          "message": "The visit has the most diagnoses it can hold"
+        }
+      }
+    },
+    {
+      "name": "error list_hidden",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "list_hidden", "message": "The list is not live for clinics" }
+      }
+    },
+    {
+      "name": "error favourite_limit",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "favourite_limit", "message": "The favourites are full" } }
+    },
+    {
+      "name": "error already_reviewed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_reviewed", "message": "The version has its review" }
+      }
+    },
+    {
+      "name": "error not_reviewed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_reviewed", "message": "The version has no review yet" }
+      }
+    },
+    {
       "name": "vitals recorded, marked by the clinic's ranges",
       "schema": "VitalsSaved",
       "body": {

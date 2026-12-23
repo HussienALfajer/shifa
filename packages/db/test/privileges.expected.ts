@@ -11,6 +11,28 @@ export type Priv =
   | 'TRIGGER';
 export const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 
+/** What shifa_app holds on the clinical tables (A-07). */
+export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
+  // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
+  // and the command ids of clinical writes append-only
+  visit: ['SELECT', 'INSERT', 'UPDATE'],
+  visit_section: ['SELECT', 'INSERT', 'UPDATE'],
+  visit_section_revision: ['SELECT', 'INSERT'],
+  clinical_command: ['SELECT', 'INSERT'],
+  // A-07-03: vitals corrected in place, the replaced values append-only; ranges restored in
+  // place and the clinic's settings row, never deleted
+  vital_set: ['SELECT', 'INSERT', 'UPDATE'],
+  vital_set_revision: ['SELECT', 'INSERT'],
+  vital_range: ['SELECT', 'INSERT', 'UPDATE'],
+  clinical_setup: ['SELECT', 'INSERT', 'UPDATE'],
+  // A-07-04: diagnoses changed and removed while a draft, what they were append-only; problems
+  // resolved in place; favourites added and removed. The platform lists by column
+  visit_diagnosis: DML,
+  visit_diagnosis_revision: ['SELECT', 'INSERT'],
+  chart_problem: ['SELECT', 'INSERT', 'UPDATE'],
+  doctor_diagnosis_favourite: ['SELECT', 'INSERT', 'DELETE'],
+};
+
 export const AUTH_AND_PLATFORM: Readonly<
   Record<string, Readonly<Record<string, readonly Priv[]>>>
 > = {

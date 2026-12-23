@@ -5,6 +5,7 @@
 // visit's own doctor, only while it is a draft; every write leaves an audit row of ids alone.
 import { randomUUID } from 'node:crypto';
 import { DIAGNOSES_2026_1, type DiagnosisList } from '@shifa/clinical-templates';
+import { DIAGNOSIS_RULES } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { chartId } from '../appointments/support.ts';
@@ -248,6 +249,15 @@ describe('with a live version', () => {
     diagnosed(await addOf(w, doctor.cookie, id, listed(STYE)));
   });
 
+  it('ends at fifty in a visit', async () => {
+    const id = await newVisit();
+    for (let n = 1; n <= DIAGNOSIS_RULES.visitMax; n += 1) {
+      diagnosed(await addOf(w, doctor.cookie, id, typed(`تشخيص تجريبي ${String(n)}`)));
+    }
+    const more = await addOf(w, doctor.cookie, id, typed('تشخيص زائد'));
+    expect(refusal(more)).toEqual([409, 'diagnosis_limit']);
+  });
+
   it('is the visit’s own doctor’s, and ends with its signing (criterion 29)', async () => {
     const id = await newVisit();
     const one = diagnosed(await addOf(w, doctor.cookie, id, listed(ASTHMA)));
@@ -259,6 +269,9 @@ describe('with a live version', () => {
     for (const m of [other, assistant]) {
       expect(await everyWrite(m.cookie)).toEqual(Array(3).fill([403, 'forbidden']));
     }
+    // Nor does a search tell another doctor what the visit holds.
+    const asked = await searchOf(w, other.cookie, { query: ASTHMA, visitId: id });
+    expect(refusal(asked)).toEqual([403, 'forbidden']);
     // A diagnosis of another visit is unknown here.
     const elsewhere = await newVisit();
     expect((await removeOf(w, doctor.cookie, elsewhere, one)).statusCode).toBe(404);

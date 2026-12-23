@@ -80,6 +80,8 @@ describe('what matched', () => {
     expect(bold('شقيق', 'G43.9')).toEqual(['شقيق']);
     expect(bold('الشقيقه', 'G43.9')).toEqual(['الشقيقة']);
     expect(bold('قدم سعف', 'B35.3')).toEqual(['سعف', 'قدم']);
+    // The article typed, and none in the name.
+    expect(bold('المع', 'B82.9')).toEqual(['مع']);
     expect(bold('migr', 'G43.9')).toEqual(['Migr']);
     expect(bold('k219', 'K21.9')).toEqual(['K21.9']);
     expect(bold('k21', 'K21.9')).toEqual(['K21']);

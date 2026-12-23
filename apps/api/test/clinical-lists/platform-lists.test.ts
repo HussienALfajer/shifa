@@ -12,6 +12,7 @@ import {
   ClinicalLists,
   ClinicalListVersion,
   ClinicalListVersions,
+  ClinicalSettings,
 } from '@shifa/contracts';
 import { auditEvent } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
@@ -80,7 +81,8 @@ describe('browsing', () => {
     expect(lists).toEqual(
       ['diagnoses', 'allergens', 'phrases', 'vital_ranges'].map((key) => ({
         key,
-        live: null,
+        // The first ranges are in force before any review (OD-247).
+        live: key === 'vital_ranges' ? '2026.1' : null,
         hidden: false,
       })),
     );
@@ -207,6 +209,26 @@ describe('review, enable, hide (criterion 60)', () => {
     expect(await enable('2026.1')).toMatchObject({ hidden: false });
   });
 
+  it('hides the first vital ranges too, in force before any review; their return needs one', async () => {
+    const settings = () => get(world.app, '/clinical/settings', clinic.owner.cookie);
+    const pulse = async () =>
+      ClinicalSettings.parse(ok(await settings())).ranges.find(
+        (r) => r.vital === 'pulse' && r.band === 'adult',
+      )?.low;
+    expect(await pulse()).toBe('60');
+    // Counted in characters, as the database counts them.
+    const emoji = await write('/vital_ranges/hide', { reason: '😀😀😀😀😀' });
+    expect(emoji.statusCode).toBe(400);
+    const hidden = ClinicalList.parse(ok(await write('/vital_ranges/hide', { reason: REASON })));
+    expect(hidden).toEqual({ key: 'vital_ranges', live: '2026.1', hidden: true });
+    expect(await pulse()).toBeNull();
+    const enable = () => write('/vital_ranges/versions/2026.1/enable', { reason: REASON });
+    expect(refusal(await enable())).toEqual([409, 'not_reviewed']);
+    ok(await write('/vital_ranges/versions/2026.1/review', REVIEW));
+    ok(await enable());
+    expect(await pulse()).toBe('60');
+  });
+
   it('leaves audit rows of the list and version, without the reason or the reviewer', async () => {
     const rows = await audit();
     expect(new Set(rows.map((r) => r.event))).toEqual(
@@ -220,7 +242,7 @@ describe('review, enable, hide (criterion 60)', () => {
     );
     expect(new Set(rows.map((r) => r.actorId)).size).toBe(1);
     const enabled = rows.findLast((r) => r.event === 'clinical_list.enabled');
-    expect(enabled?.data).toMatchObject({ list: 'diagnoses', version: '2026.1' });
+    expect(enabled?.data).toMatchObject({ list: 'vital_ranges', version: '2026.1' });
     const text = JSON.stringify(rows) + world.app.logs.text();
     for (const secret of [REASON, REVIEW.reviewerName, REVIEW.note]) {
       expect(text.includes(secret)).toBe(false);

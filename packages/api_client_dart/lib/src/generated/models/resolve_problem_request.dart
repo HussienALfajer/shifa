@@ -23,7 +23,7 @@ class ResolveProblemRequest {
 
   /// The name has been replaced because it contains a keyword. Original name: `on`.
   @JsonKey(name: 'on')
-  final DateTime onValue;
+  final String onValue;
 
   Map<String, Object?> toJson() => _$ResolveProblemRequestToJson(this);
 }

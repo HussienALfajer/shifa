@@ -266,11 +266,13 @@ export const TENANT_EVENTS = [
   'clinical.settings_changed',
   // A-07-04: a diagnosis added to a visit, changed (which of its fields) or removed (the visit is
   // the target; the diagnosis row's id and version), and a chart's problem resolved (the problem
-  // is the target; its chart's id); never a code, a name or a text
+  // is the target; its chart's id) or moved by a chart merge (both charts' ids); never a code, a
+  // name or a text
   'clinical.diagnosis_added',
   'clinical.diagnosis_changed',
   'clinical.diagnosis_removed',
   'clinical.problem_resolved',
+  'clinical.problem_moved',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

@@ -14183,6 +14183,10 @@
   "@errorsDeviceRequired": {
     "description": "errors.device_required"
   },
+  "errorsDiagnosisLimit": "بلغت الزيارة أكبر عدد من التشخيصات. أزل تشخيصاً منها ثم أضف غيره.",
+  "@errorsDiagnosisLimit": {
+    "description": "errors.diagnosis_limit"
+  },
   "errorsDiscountAboveLimit": "الخصم أعلى من حد العيادة. يحتاج صلاحية الخصم الأعلى.",
   "@errorsDiscountAboveLimit": {
     "description": "errors.discount_above_limit"

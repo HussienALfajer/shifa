@@ -5,12 +5,13 @@
 // live; a code is taken from any version clinics were ever given, so what a device kept offline and
 // the favourites of a hidden list still save (gap 9). A repeated command answers what it added.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  AddDiagnosisRequest,
-  ChangeDiagnosisRequest,
-  Diagnosis,
-  DiagnosisSearchRequest,
-  DiagnosisSearchResult,
+import {
+  type AddDiagnosisRequest,
+  type ChangeDiagnosisRequest,
+  DIAGNOSIS_RULES,
+  type Diagnosis,
+  type DiagnosisSearchRequest,
+  type DiagnosisSearchResult,
 } from '@shifa/contracts';
 import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -74,6 +75,8 @@ export class DiagnosesService {
   ): Promise<DiagnosisSearchResult> {
     return this.tenants.run(who.scope, async (tx) => {
       const visit = visitId === undefined ? null : await readableVisit(tx, who, visitId);
+      // `inVisit` tells what the visit holds: only to the doctor writing it, who opened it.
+      if (visit) assertOwn(who, visit);
       const live = await liveList(tx, this.lists);
       if (!live) throw new ApiError(409, 'list_hidden');
       const me = visit ? visit.me : await memberOfUser(tx, who.scope.userId);
@@ -124,6 +127,7 @@ export class DiagnosesService {
       if (held.some((d) => sameDiagnosis(namedOf(this.lists, d), view))) {
         throw new ApiError(409, 'duplicate_diagnosis');
       }
+      if (held.length >= DIAGNOSIS_RULES.visitMax) throw new ApiError(409, 'diagnosis_limit');
       const actor: Actor = { tenantId, userId, requestId, at: this.clock.now() };
       const { laterality, certainty } = body;
       const added = await insertDiagnosis(tx, actor, visitId, { ...named, laterality, certainty });

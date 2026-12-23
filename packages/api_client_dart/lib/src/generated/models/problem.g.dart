@@ -15,7 +15,7 @@ Problem _$ProblemFromJson(Map<String, dynamic> json) => Problem(
   resolved: json['resolved'] == null
       ? null
       : ProblemResolution.fromJson(json['resolved'] as Map<String, dynamic>),
-  since: DateTime.parse(json['since'] as String),
+  since: json['since'] as String,
   version: (json['version'] as num).toInt(),
 );
 
@@ -24,6 +24,6 @@ Map<String, dynamic> _$ProblemToJson(Problem instance) => <String, dynamic>{
   'fromVisitId': instance.fromVisitId,
   'id': instance.id,
   'resolved': instance.resolved,
-  'since': instance.since.toIso8601String(),
+  'since': instance.since,
   'version': instance.version,
 };

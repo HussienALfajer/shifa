@@ -9,7 +9,7 @@ import { doctorDiagnosisFavourite, visitDiagnosis } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { chartId } from '../appointments/support.ts';
+import { chartId, memberWith } from '../appointments/support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
@@ -191,6 +191,16 @@ describe('the problem list', () => {
     await setMyPatientsOnly(w.world, w.clinic, false);
   });
 
+  it('is closed to a doctor whose reading of notes was switched off', async () => {
+    const id = await problem();
+    const { cookie } = await memberWith(w.world, w.clinic, 'doctor', [
+      { key: 'clinical.notes.view', granted: false },
+    ]);
+    expect(refusal(await startOf(w, cookie, patientId))).toEqual([403, 'forbidden']);
+    const body = { expectVersion: 1, on: DAY };
+    expect(refusal(await resolveOf(w, cookie, id, body))).toEqual([403, 'forbidden']);
+  });
+
   it('goes to the kept chart of a merge, resolved ones too', async () => {
     const left = await chartId(w.world, w.clinic);
     const keep = await chartId(w.world, w.clinic);
@@ -199,6 +209,13 @@ describe('the problem list', () => {
     await merged(w.world, w.owner, keep, left);
     const { problems } = await start(doctor.cookie, keep);
     expect(problems.map((p) => [p.id, p.version])).toEqual([[id, 2]]);
+    // A screen still on the merged chart sees them too.
+    expect((await start(doctor.cookie, left)).problems).toEqual(problems);
+    expect((await clinicalAudit(tenantId(), 'clinical.chart_viewed')).at(-1)?.targetId).toBe(keep);
+    const moved = await clinicalAudit(tenantId(), 'clinical.problem_moved');
+    expect(moved.map((r) => [r.targetId, r.data])).toEqual([
+      [id, { patientId: keep, fromPatientId: left }],
+    ]);
     expect(refusal(await resolveOf(w, doctor.cookie, id, { expectVersion: 1, on: DAY }))).toEqual([
       409,
       'stale',

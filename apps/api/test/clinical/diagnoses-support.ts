@@ -95,14 +95,8 @@ export const listed = (code: string, extra: Body = {}, listVersion = '2026.1') =
 });
 export const typed = (text: string, extra: Body = {}) => ({ kind: 'free_text', text, ...extra });
 
-export const changeOf = (
-  w: DayWorld,
-  cookie: string,
-  visitId: string,
-  id: string,
-  body: Body,
-  // eslint-disable-next-line max-params -- a test helper reads best flat
-) => patch(w.world.app, `/clinical/visits/${visitId}/diagnoses/${id}`, body, cookie);
+export const changeOf = (w: DayWorld, cookie: string, visitId: string, id: string, body: Body) =>
+  patch(w.world.app, `/clinical/visits/${visitId}/diagnoses/${id}`, body, cookie);
 
 export const removeOf = (
   w: DayWorld,

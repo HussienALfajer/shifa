@@ -317,6 +317,8 @@ enum ErrorCode {
   vitalImplausible('vital_implausible'),
   @JsonValue('duplicate_diagnosis')
   duplicateDiagnosis('duplicate_diagnosis'),
+  @JsonValue('diagnosis_limit')
+  diagnosisLimit('diagnosis_limit'),
   @JsonValue('list_hidden')
   listHidden('list_hidden'),
   @JsonValue('favourite_limit')

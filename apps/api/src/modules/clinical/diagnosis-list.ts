@@ -130,8 +130,9 @@ function matchName(name: readonly Word[], query: readonly string[]): Range[] | n
     );
     if (!word) return null;
     used.add(word);
-    const offset = word.full.startsWith(q) ? 0 : word.full.length - word.key.length;
-    const length = offset === 0 ? q.length : offset + bare(q).length;
+    const asTyped = word.full.startsWith(q);
+    const offset = asTyped ? 0 : word.full.length - word.key.length;
+    const length = asTyped ? q.length : offset + bare(q).length;
     ranges.push({
       start: word.start + rawLength(word.raw, offset),
       end: word.start + rawLength(word.raw, length),

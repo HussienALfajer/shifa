@@ -155,7 +155,7 @@ beforeAll(async () => {
   const added = await send('POST', path, typedOnce);
   expect([added.status, (await send('POST', path, typedOnce)).status]).toEqual([200, 200]);
   expect((await send('POST', path, diagnosis(DIAGNOSIS))).status).toBe(409);
-  const row = `${path}/${added.id}`;
+  const row = `${path}/${added.id ?? ''}`;
   expect((await send('PATCH', row, { expectVersion: 1, laterality: 'left' })).status).toBe(200);
   expect((await send('PATCH', row, { expectVersion: 1, laterality: 'both' })).status).toBe(409);
   expect((await send('POST', '/me/diagnosis-favourites', { text: DIAGNOSIS })).status).toBe(200);

@@ -205,13 +205,29 @@ async function moveVisits(
 
 /**
  * The problem list (A-07-04): the other chart's problems, active and resolved, join the kept
- * chart's as they are. The version moves, so a problem opened before the merge answers 409 `stale`.
+ * chart's as they are. The version moves, so a problem opened before the merge answers 409 `stale`;
+ * an audit row each keeps the chart it came from, as for visits.
  */
-async function moveProblems(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
-  await tx
+async function moveProblems(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId, requestId }: MergeContext,
+): Promise<void> {
+  const moved = await tx
     .update(chartProblem)
     .set({ patientId: keepId, version: sql`${chartProblem.version} + 1` })
-    .where(and(eq(chartProblem.tenantId, tenantId), eq(chartProblem.patientId, otherId)));
+    .where(and(eq(chartProblem.tenantId, tenantId), eq(chartProblem.patientId, otherId)))
+    .returning({ id: chartProblem.id });
+  if (moved.length === 0) return;
+  await tx.insert(auditEvent).values(
+    moved.map((p) => ({
+      tenantId,
+      actorId,
+      targetId: p.id,
+      event: 'clinical.problem_moved' as const,
+      requestId,
+      data: { patientId: keepId, fromPatientId: otherId },
+    })),
+  );
 }
 
 export const MERGE_STEPS: readonly MergeStep[] = [

@@ -2,8 +2,7 @@
 // `Diagnosis` and `Problem`), apart from the routes so a visit can carry its diagnoses. A diagnosis
 // is an item of the platform's curated list or free text; names are data, not labels.
 import { z } from 'zod';
-
-const Day = z.iso.date();
+import { CalendarDate as Day } from './patient-input.ts';
 
 export const DiagnosisKind = z.enum(['list', 'free_text']).meta({ id: 'DiagnosisKind' });
 export type DiagnosisKind = z.infer<typeof DiagnosisKind>;

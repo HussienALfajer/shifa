@@ -104,7 +104,7 @@ export class PlatformClinicalLists {
     return this.#run(principal, 'clinical_list.listed', requestId, {}, async (tx) => {
       const lists: ClinicalList[] = [];
       for (const key of ClinicalListKey.options)
-        lists.push(listView(key, await listState(tx, key)));
+        lists.push(listView(key, await this.#inForce(tx, key)));
       return { lists };
     });
   }
@@ -115,7 +115,7 @@ export class PlatformClinicalLists {
     requestId: string,
   ): Promise<ClinicalListVersions> {
     return this.#run(principal, 'clinical_list.viewed', requestId, { list: key }, async (tx) => {
-      const state = await listState(tx, key);
+      const state = await this.#inForce(tx, key);
       const reviews = await tx
         .select()
         .from(clinicalListReview)
@@ -171,7 +171,7 @@ export class PlatformClinicalLists {
       requestId,
       { list: key, version },
       async (tx) => {
-        const { live } = await listState(tx, key);
+        const { live } = await this.#inForce(tx, key);
         const held = versionsOf(this.content, key).find((v) => v.version === live);
         return diffOf(base ?? held ?? null, to);
       },
@@ -209,7 +209,7 @@ export class PlatformClinicalLists {
         .onConflictDoNothing()
         .returning();
       if (!row) throw new ApiError(409, 'already_reviewed');
-      return versionView(found, await listState(tx, key), row, undefined);
+      return versionView(found, await this.#inForce(tx, key), row, undefined);
     });
   }
 
@@ -252,7 +252,8 @@ export class PlatformClinicalLists {
     const name = await this.#nameOf(principal);
     const data = { list: key };
     return this.#run(principal, 'clinical_list.hidden', requestId, data, async (tx) => {
-      const { live, hidden } = await this.#locked(tx, key);
+      await this.#locked(tx, key);
+      const { live, hidden } = await this.#inForce(tx, key);
       if (live === null || hidden) throw new ApiError(409, 'list_hidden');
       await this.#change(tx, principal, name, {
         listKey: key,
@@ -268,6 +269,16 @@ export class PlatformClinicalLists {
     const found = versionsOf(this.content, key).find((v) => v.version === version);
     if (!found) throw new NotFoundException();
     return found;
+  }
+
+  /**
+   * What clinics have now: the state recorded, and before any the first published vital ranges,
+   * which are in force without an enabling (OD-247; clinical/vital-ranges.ts) and may be hidden.
+   */
+  async #inForce(tx: PlatformTx, key: ClinicalListKey): Promise<ListState> {
+    const state = await listState(tx, key);
+    if (state.live !== null || key !== 'vital_ranges') return state;
+    return { live: versionsOf(this.content, key)[0]?.version ?? null, hidden: false };
   }
 
   async #nameOf({ userId }: Principal): Promise<string> {

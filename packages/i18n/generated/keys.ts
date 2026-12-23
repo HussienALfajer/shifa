@@ -2616,6 +2616,7 @@ export type ErrorsKey =
   | 'cursor_too_old'
   | 'device_mismatch'
   | 'device_required'
+  | 'diagnosis_limit'
   | 'discount_above_limit'
   | 'doctor_not_member'
   | 'duplicate_diagnosis'

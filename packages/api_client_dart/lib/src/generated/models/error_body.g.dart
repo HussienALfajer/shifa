@@ -287,6 +287,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.visitSigned: 'visit_signed',
   ErrorCode.vitalImplausible: 'vital_implausible',
   ErrorCode.duplicateDiagnosis: 'duplicate_diagnosis',
+  ErrorCode.diagnosisLimit: 'diagnosis_limit',
   ErrorCode.listHidden: 'list_hidden',
   ErrorCode.favouriteLimit: 'favourite_limit',
   ErrorCode.alreadyReviewed: 'already_reviewed',

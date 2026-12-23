@@ -6,6 +6,7 @@
 //   code of the public classification, no patient's.
 // * Additions carry `commandId` and `deviceTime`, so a device replays the ones it kept offline.
 import { z } from 'zod';
+import { RealDate } from './billing-dates.ts';
 import {
   Certainty,
   Diagnosis,
@@ -19,6 +20,7 @@ import {
 import { VisitParams } from './clinical-visits.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -31,6 +33,8 @@ export const DIAGNOSIS_RULES = {
   recentMax: 10,
   recentDays: 90,
   favouritesMax: 100,
+  /** Diagnoses in one visit. */
+  visitMax: 50,
   resolveNoteMax: 200,
 } as const;
 
@@ -56,7 +60,7 @@ export const DiagnosisListState = z
     /** Null, all three, while hidden. */
     version: z.string().nullable(),
     reviewedByName: z.string().nullable(),
-    reviewedOn: z.iso.date().nullable(),
+    reviewedOn: CalendarDate.nullable(),
   })
   .meta({ id: 'DiagnosisListState' });
 export type DiagnosisListState = z.infer<typeof DiagnosisListState>;
@@ -175,7 +179,7 @@ export const ResolveProblemRequest = z
   .strictObject({
     expectVersion: z.int().min(1),
     /** A calendar date in the zone of the branch that recorded the problem, not after today. */
-    on: z.iso.date(),
+    on: RealDate,
     note: typed(DIAGNOSIS_RULES.resolveNoteMax).optional(),
   })
   .meta({ id: 'ResolveProblemRequest' });
@@ -197,7 +201,7 @@ export const clinicalDiagnosesSearch = defineContract({
   method: 'POST',
   path: '/clinical/diagnoses/search',
   summary: 'Search the live curated list by Arabic name (normalised), English name or code',
-  // 409 `list_hidden`; 404 a `visitId` the member may not read.
+  // 409 `list_hidden`; 404 a `visitId` the member may not read; 403 `forbidden` another doctor's.
   request: { body: DiagnosisSearchRequest },
   responses: { 200: DiagnosisSearchResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -207,7 +211,8 @@ export const clinicalDiagnosisAdd = defineContract({
   method: 'POST',
   path: '/clinical/visits/:id/diagnoses',
   summary: 'Add a diagnosis to one’s own draft visit, from the list or as free text',
-  // 409 `duplicate_diagnosis`, `visit_signed`, `command_id_taken`; 400 `validation_failed`
+  // 409 `duplicate_diagnosis`, `diagnosis_limit`, `visit_signed`, `command_id_taken`; 400
+  // `validation_failed`
   // (`not_lateral`, `unknown_diagnosis`: a code or version no clinic was ever given); 403
   // `forbidden` (another doctor's visit); 404 as for a visit's read.
   request: { params: VisitParams, body: AddDiagnosisRequest },

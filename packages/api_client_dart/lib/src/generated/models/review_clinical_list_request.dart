@@ -19,7 +19,7 @@ class ReviewClinicalListRequest {
 
   @JsonKey(includeIfNull: false)
   final String? note;
-  final DateTime reviewedOn;
+  final String reviewedOn;
   final String reviewerName;
 
   Map<String, Object?> toJson() => _$ReviewClinicalListRequestToJson(this);
