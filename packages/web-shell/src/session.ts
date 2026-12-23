@@ -50,8 +50,10 @@ async function readSession(shell: ShellClient): Promise<SessionState> {
     return readSession(shell);
   }
   // A support session answers before the clinic's own, which may still be there after it.
-  if (data && data.support === null) forgetOwed();
-  if (data) return { kind: 'signed-in', session: data };
+  if (data) {
+    if (data.support === null) forgetOwed();
+    return { kind: 'signed-in', session: data };
+  }
   if (response.status === 401) {
     const { code, reason } = errorFacts(error);
     if (reason !== 'support_ended') forgetOwed();

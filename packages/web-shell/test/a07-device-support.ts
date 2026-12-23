@@ -26,6 +26,25 @@ import { type FakeApi, fakeApi, json, SESSION } from './support.ts';
 export const NAME = 'مريض تجريبي';
 export const WORDS = 'راحة وسوائل دافئة';
 
+/** `GET /me/clinics` of a doctor of the clinic `here` and of `there`. */
+export const twoClinics = (here: string | null, there: string) => ({
+  clinics: [
+    { id: here, name: 'عيادة أولى' },
+    { id: there, name: 'عيادة ثانية' },
+  ].map(({ id, name }) => ({
+    tenantId: id,
+    name,
+    status: 'active',
+    selectable: true,
+    roles: ['doctor'],
+    tenantWide: false,
+    lastActiveAt: null,
+    solo: true,
+    branches: [],
+  })),
+  invitations: [],
+});
+
 let member = 0;
 /** Another member at each call. */
 export const someone = (): QueueOwner => {

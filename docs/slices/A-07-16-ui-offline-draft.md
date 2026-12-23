@@ -16,9 +16,9 @@ A doctor who loses the connection keeps typing («غير متصل · حُفظ ع
 5. **End-to-end:** `clinic-web-a07-offline.spec.ts`.
 
 ## Evidence
-- Slice tests: `apps/api/test/identity/device-key.test.ts`; web-shell `a07-device` (store, key, queue), `a07-offline` (pages), `a07-owed-sign-out`.
+- Slice tests: `apps/api/test/identity/device-key.test.ts`; web-shell `a07-device` (store, key, queue), `a07-device-cleanup`, `a07-offline` (pages), `a07-owed-sign-out`.
 - Journey: 4 passed against the built API and a real database: typed offline, kept unreadable on the disk, sent by itself on reconnect; the same section written on another device shows both texts; an offline sign-out closes the visit here and on the server at the next answer, another member sees nothing and the same doctor finds the text; send then leave, and delete after a second question. Axe clean in light and dark at 1280, 768 and 390 px.
-- `verify` (full): —
+- `verify`: every affected typecheck, lint and test was run once: 88 of 90 tasks passed. The other two were `web-shell` lint (two test files over 400 lines, one style error) and two API tests: `route-matrix` timed out in its setup while the rest ran beside it and passes alone; `signing` compared the branch's day with the UTC day and failed in the evening. Each was fixed and re-run by path; CI is the full gate.
 
 ## Decisions on screen
 - **Kept rows open only for their member** (ADR-0057). Without a connection a reloaded page cannot ask for the key, so the text comes back when the line does.
@@ -29,6 +29,7 @@ A doctor who loses the connection keeps typing («غير متصل · حُفظ ع
 ## Found while building
 - A sign-out without a connection left the session open on the server, and the next page load in that browser used it; and the page that was left stayed on the screen until the line came back. Both are older than A-07 and are fixed here.
 
+- `apps/api/test/clinical/signing.test.ts` (A-07-07) failed when the branch's day was not the UTC one; it now takes the branch's day.
 - `test/a07-upload.test.ts` asserted that the upload key cannot be exported; it now asserts that no key is stored at all.
 
 ## Reviews (one round each: `reviewer`, `security-reviewer`, `critic`)

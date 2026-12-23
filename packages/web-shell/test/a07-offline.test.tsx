@@ -23,7 +23,7 @@ import {
 } from './a05d-support.ts';
 import { commandOf } from './a05o-support.ts';
 import { until } from './a06o-support.ts';
-import { draft, NAME, vitals, WORDS } from './a07-device-support.ts';
+import { draft, NAME, twoClinics, vitals, WORDS } from './a07-device-support.ts';
 import { ADD_API, FREE, START_API, start, writable } from './a07-diagnosis-support.ts';
 import {
   a07Api,
@@ -259,23 +259,6 @@ describe('vitals and diagnoses without a connection', () => {
 
 describe('a switch to another clinic', () => {
   const other = '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0f01';
-  const twoClinics = (tenantId: string | null) => ({
-    clinics: [
-      { id: tenantId, name: 'عيادة أولى' },
-      { id: other, name: 'عيادة ثانية' },
-    ].map(({ id, name }) => ({
-      tenantId: id,
-      name,
-      status: 'active',
-      selectable: true,
-      roles: ['doctor'],
-      tenantWide: false,
-      lastActiveAt: null,
-      solo: true,
-      branches: [],
-    })),
-    invitations: [],
-  });
   const toTheOther = async () => {
     await click(one('[data-testid="clinic-switcher"]'));
     await flush(80);
@@ -288,7 +271,7 @@ describe('a switch to another clinic', () => {
   it('leaves what was not sent here, and says so', async () => {
     api = bench();
     const { tenantId } = must(api.session, 'session');
-    api.answers['/api/me/clinics'] = () => json(200, twoClinics(tenantId));
+    api.answers['/api/me/clinics'] = () => json(200, twoClinics(tenantId, other));
     api.answers['/api/me/switch'] = () => {
       api.session = { ...must(api.session, 'session'), tenantId: other };
       return json(200, { tenantId: other, branchId: null });
@@ -311,7 +294,7 @@ describe('a switch to another clinic', () => {
     api = bench();
     const { tenantId } = must(api.session, 'session');
     api.answers['/api/me/device-key'] = () => errorAnswer(403, 'forbidden');
-    api.answers['/api/me/clinics'] = () => json(200, twoClinics(tenantId));
+    api.answers['/api/me/clinics'] = () => json(200, twoClinics(tenantId, other));
     api.answers[NOTE_API] = lost;
     await openPage(api, VISIT_PAGE);
     await until(() => document.querySelector('[data-testid="clinic-switcher"]') !== null, 'menu');
