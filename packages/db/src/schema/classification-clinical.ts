@@ -27,6 +27,19 @@ export const CLINICAL_TABLES: TableClassification = {
   history_item: { kind: 'tenant' },
   history_item_revision: { kind: 'tenant', access: 'append-only' },
   history_review: { kind: 'tenant', access: 'append-only' },
+  // A-07-06: the follow-ups booked from a visit (append-only), and «عباراتي», the clinical record's
+  // person-level tables: a doctor's own phrases and the platform phrases they hid.
+  visit_follow_up: { kind: 'tenant', access: 'append-only' },
+  doctor_phrase: {
+    kind: 'global',
+    reason:
+      'a doctor’s own phrases across their clinics (A-07 criterion 41, gap 11): only text the doctor typed for themselves; readable and writable only as app.user_id, whatever the clinic; no other role reads it',
+  },
+  doctor_hidden_phrase: {
+    kind: 'global',
+    reason:
+      'the platform phrases a doctor hid from their own suggestions (A-07 criterion 41): user id and phrase id; readable and writable only as app.user_id; no other role reads it',
+  },
   // A-07-04: what the super admin decided about the platform's clinical lists; the lists' content
   // is code. shifa_app reads which version is live and its review, not who decided or why.
   clinical_list_review: {

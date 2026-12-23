@@ -1,0 +1,1323 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2fceea24-f423-48c2-893f-3b272bfe953e",
+  "prevIds": [
+    "b9568410-0d52-4dff-8884-9783e3aaefe3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_hidden_phrase"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_hidden_phrase",
+        "n|tbl|public.doctor_hidden_phrase",
+        "e|tbl|public.doctor_hidden_phrase",
+        "n|rel|public.doctor_hidden_phrase",
+        "n|type|public.doctor_hidden_phrase",
+        "n|rel|public.doctor_hidden_phrase_pkey",
+        "n|rel|public.doctor_hidden_phrase_user_id_phrase_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_phrase"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_phrase",
+        "n|tbl|public.doctor_phrase",
+        "e|tbl|public.doctor_phrase",
+        "n|rel|public.doctor_phrase",
+        "n|type|public.doctor_phrase",
+        "n|rel|public.doctor_phrase_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up"
+      ],
+      "writes": [
+        "s|tbl|public.visit_follow_up",
+        "n|tbl|public.visit_follow_up",
+        "e|tbl|public.visit_follow_up",
+        "n|rel|public.visit_follow_up",
+        "n|type|public.visit_follow_up",
+        "n|rel|public.visit_follow_up_pkey",
+        "n|rel|public.visit_follow_up_tenant_id_appointment_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice",
+        "visit_id"
+      ],
+      "writes": [
+        "s|col|public.invoice.visit_id",
+        "n|col|public.invoice.visit_id",
+        "e|col|public.invoice.visit_id"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_line",
+        "added_by_member_id"
+      ],
+      "writes": [
+        "s|col|public.invoice_line.added_by_member_id",
+        "n|col|public.invoice_line.added_by_member_id",
+        "e|col|public.invoice_line.added_by_member_id"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit",
+        "signed_at"
+      ],
+      "writes": [
+        "s|col|public.visit.signed_at",
+        "n|col|public.visit.signed_at",
+        "e|col|public.visit.signed_at"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit_section",
+        "copied_from_visit_id"
+      ],
+      "writes": [
+        "s|col|public.visit_section.copied_from_visit_id",
+        "n|col|public.visit_section.copied_from_visit_id",
+        "e|col|public.visit_section.copied_from_visit_id"
+      ],
+      "reads": [
+        "n|tbl|public.visit_section",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_visit_id_draft_key"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "n|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "e|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "n|rel|public.invoice_tenant_id_visit_id_draft_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_visit_id_idx",
+        "n|idx|public.invoice_tenant_id_visit_id_idx",
+        "e|idx|public.invoice_tenant_id_visit_id_idx",
+        "n|rel|public.invoice_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_follow_up",
+        "visit_follow_up_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_follow_up_tenant_id_visit_id_idx",
+        "n|idx|public.visit_follow_up_tenant_id_visit_id_idx",
+        "e|idx|public.visit_follow_up_tenant_id_visit_id_idx",
+        "n|rel|public.visit_follow_up_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up",
+        "n|sch|public",
+        "n|col|public.visit_follow_up.tenant_id",
+        "n|col|public.visit_follow_up.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_hidden_phrase"
+      ],
+      "writes": [
+        "s|fk|public.doctor_hidden_phrase.doctor_hidden_phrase_user_id_user_id_fkey",
+        "n|fk|public.doctor_hidden_phrase.doctor_hidden_phrase_user_id_user_id_fkey",
+        "e|fk|public.doctor_hidden_phrase.doctor_hidden_phrase_user_id_user_id_fkey",
+        "n|con|public.doctor_hidden_phrase.doctor_hidden_phrase_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_hidden_phrase",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.doctor_hidden_phrase.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_phrase"
+      ],
+      "writes": [
+        "s|fk|public.doctor_phrase.doctor_phrase_user_id_user_id_fkey",
+        "n|fk|public.doctor_phrase.doctor_phrase_user_id_user_id_fkey",
+        "e|fk|public.doctor_phrase.doctor_phrase_user_id_user_id_fkey",
+        "n|con|public.doctor_phrase.doctor_phrase_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_phrase",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.doctor_phrase.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_visit_fk",
+        "n|fk|public.invoice.invoice_visit_fk",
+        "e|fk|public.invoice.invoice_visit_fk",
+        "n|con|public.invoice.invoice_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line.invoice_line_added_by_fk",
+        "n|fk|public.invoice_line.invoice_line_added_by_fk",
+        "e|fk|public.invoice_line.invoice_line_added_by_fk",
+        "n|con|public.invoice_line.invoice_line_added_by_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.added_by_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up"
+      ],
+      "writes": [
+        "s|fk|public.visit_follow_up.visit_follow_up_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_follow_up.visit_follow_up_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_follow_up.visit_follow_up_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_follow_up.visit_follow_up_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_follow_up.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up"
+      ],
+      "writes": [
+        "s|fk|public.visit_follow_up.visit_follow_up_visit_fk",
+        "n|fk|public.visit_follow_up.visit_follow_up_visit_fk",
+        "e|fk|public.visit_follow_up.visit_follow_up_visit_fk",
+        "n|con|public.visit_follow_up.visit_follow_up_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_follow_up.tenant_id",
+        "n|col|public.visit_follow_up.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up"
+      ],
+      "writes": [
+        "s|fk|public.visit_follow_up.visit_follow_up_appointment_fk",
+        "n|fk|public.visit_follow_up.visit_follow_up_appointment_fk",
+        "e|fk|public.visit_follow_up.visit_follow_up_appointment_fk",
+        "n|con|public.visit_follow_up.visit_follow_up_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.visit_follow_up.tenant_id",
+        "n|col|public.visit_follow_up.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_section"
+      ],
+      "writes": [
+        "s|fk|public.visit_section.visit_section_copied_from_fk",
+        "n|fk|public.visit_section.visit_section_copied_from_fk",
+        "e|fk|public.visit_section.visit_section_copied_from_fk",
+        "n|con|public.visit_section.visit_section_copied_from_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_section",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_section.tenant_id",
+        "n|col|public.visit_section.copied_from_visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|ck|public.invoice_line.invoice_line_added_by_check",
+        "n|ck|public.invoice_line.invoice_line_added_by_check",
+        "e|ck|public.invoice_line.invoice_line_added_by_check",
+        "n|con|public.invoice_line.invoice_line_added_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line.source",
+        "n|col|public.invoice_line.added_by_member_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit"
+      ],
+      "writes": [
+        "s|ck|public.visit.visit_signed_check",
+        "n|ck|public.visit.visit_signed_check",
+        "e|ck|public.visit.visit_signed_check",
+        "n|con|public.visit.visit_signed_check"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit.state",
+        "n|col|public.visit.signed_at"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|ck|public.invoice_line.invoice_line_codes_check"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line.source",
+        "n|col|public.invoice_line.price_source",
+        "n|col|public.invoice_line.unit_currency",
+        "e|col|public.invoice_line.source",
+        "e|col|public.invoice_line.price_source",
+        "e|col|public.invoice_line.unit_currency"
+      ],
+      "sqlHash": "600f7e3b993af2a4"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "e90524ad4fc4790a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_hidden_phrase",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_phrase",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_follow_up",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "phrase_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "hidden_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "link_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "use_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "added_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "signed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "booked_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "booked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_section",
+        "name": "copied_from_visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_visit_id_draft_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'draft' and \"visit_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "doctor_hidden_phrase_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "doctor_phrase_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_added_by_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "added_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_section",
+        "name": "visit_section_copied_from_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "copied_from_visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "doctor_hidden_phrase_pkey",
+        "columns": [
+          "user_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "doctor_phrase_pkey",
+        "columns": [
+          "user_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "doctor_hidden_phrase_user_id_phrase_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "user_id",
+          "phrase_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up",
+        "name": "visit_follow_up_tenant_id_appointment_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_hidden_phrase",
+        "name": "doctor_hidden_phrase_check",
+        "value": "\"phrase_id\" ~ '^[a-z0-9_:-]{1,80}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "doctor_phrase_check",
+        "value": "\"link_id\" ~ '^[a-z][a-z0-9_]{0,63}$' and char_length(\"text\") between 1 and 500 and (\"label\" is null or char_length(\"label\") between 1 and 24)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_phrase",
+        "name": "doctor_phrase_counts_check",
+        "value": "\"position\" >= 0 and \"use_count\" >= 0 and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_added_by_check",
+        "value": "(\"source\" = 'visit') = (\"added_by_member_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "visit_signed_check",
+        "value": "(\"state\" = 'signed') = (\"signed_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"invoice_line\",\"invoice_line_codes_check\"]",
+      "set": {
+        "value": "\"source\" in ('appointment_type', 'price_list', 'frequent', 'visit') and \"price_source\" in ('branch', 'clinic') and \"unit_currency\" in ('SYP', 'TRY', 'USD')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used')"
+      }
+    }
+  ]
+}

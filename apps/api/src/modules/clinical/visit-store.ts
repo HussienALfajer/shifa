@@ -44,12 +44,14 @@ export async function visitOfAppointment(
 /**
  * The visit locked until the transaction ends: its writes run one at a time. Decide on the row
  * answered, never on one read before: it may have moved to another doctor, been signed or merged.
+ * `no key update`: a row that only names the visit (a voided invoice opened again) does not wait
+ * for it, so it cannot wait in a circle with a doctor's add.
  */
 export async function lockVisit(tx: Tx, id: string): Promise<VisitRow | undefined> {
   const found = await findVisit(tx, id);
   if (!found) return undefined;
   await holdChart(tx, found.patientId);
-  const [row] = await tx.select().from(visit).where(eq(visit.id, id)).for('update');
+  const [row] = await tx.select().from(visit).where(eq(visit.id, id)).for('no key update');
   return row;
 }
 
@@ -110,19 +112,18 @@ export async function touchVisit(
  * Writes a section over the version read under the visit's lock and returns the new version. The
  * text it replaces is kept unless the new one only continues it (its words are then all still in
  * the new text), so nothing a doctor wrote over is lost and typing keeps no row per save.
+ * `copiedFrom`: the signed visit the text is, word for word, or null (copied-sections.ts).
  */
 export async function writeSection(
   tx: Tx,
   { tenantId, userId, at }: { tenantId: string; userId: string; at: Date },
   visitId: string,
-  linkId: string,
-  text: string,
+  { linkId, text, copiedFrom }: { linkId: string; text: string; copiedFrom: string | null },
   current: SectionRow | undefined,
 ): Promise<number> {
+  const set = { text, copiedFromVisitId: copiedFrom, savedAt: at, savedBy: userId };
   if (!current) {
-    await tx
-      .insert(visitSection)
-      .values({ tenantId, visitId, linkId, text, version: 1, savedAt: at, savedBy: userId });
+    await tx.insert(visitSection).values({ tenantId, visitId, linkId, version: 1, ...set });
     return 1;
   }
   if (!text.startsWith(current.text)) {
@@ -141,7 +142,7 @@ export async function writeSection(
   const version = current.version + 1;
   await tx
     .update(visitSection)
-    .set({ text, version, savedAt: at, savedBy: userId })
+    .set({ ...set, version })
     .where(eq(visitSection.id, current.id));
   return version;
 }

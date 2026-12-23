@@ -76,6 +76,21 @@ export const CLINICAL_ROWS: Matrix = {
   'PUT /me/diagnosis-favourites/:code': noteWriters,
   'POST /me/diagnosis-favourites': { ...noteWriters, doctor: 403 },
   'DELETE /me/diagnosis-favourites/:code': { ...noteWriters, doctor: 403 },
+  // A-07-06: copying, services and «عباراتي». Past the permission the samples name no visit and no
+  // phrase, or a section no template has; hiding is of no phrase, showing changes nothing.
+  'GET /clinical/visits/:id/previous-section/:linkId': noteWriters,
+  'GET /clinical/visits/:id/services/choices': noteWriters,
+  'POST /clinical/visits/:id/services': noteWriters,
+  'DELETE /clinical/visits/:id/services/:invoiceLineId': noteWriters,
+  'GET /me/phrases': { ...noteWriters, doctor: 200 },
+  'POST /me/phrases': { ...noteWriters, doctor: 400 },
+  'PATCH /me/phrases/:id': noteWriters,
+  'PUT /me/phrases/order': { ...noteWriters, doctor: 400 },
+  'DELETE /me/phrases/:id': noteWriters,
+  'POST /me/phrases/:id/restore': { ...noteWriters, doctor: 410 },
+  'POST /me/phrases/:id/used': noteWriters,
+  'PUT /me/phrases/platform/:phraseId/hidden': noteWriters,
+  'DELETE /me/phrases/platform/:phraseId/hidden': { ...noteWriters, doctor: 200 },
   // The super admin's lists. The writes name no version, or a list never enabled: nothing changes.
   'GET /platform/clinical-lists': superAdmin,
   'GET /platform/clinical-lists/:key/versions': superAdmin,
@@ -187,6 +202,38 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   'PUT /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
   'POST /me/diagnosis-favourites': () => ({ body: { text: 'مصفوفة' } }),
   'DELETE /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
+  'GET /clinical/visits/:id/previous-section/:linkId': () => ({
+    url: `/clinical/visits/${randomUUID()}/previous-section/plan`,
+  }),
+  'GET /clinical/visits/:id/services/choices': () => ({
+    url: `/clinical/visits/${randomUUID()}/services/choices`,
+  }),
+  'POST /clinical/visits/:id/services': () => ({
+    url: `/clinical/visits/${randomUUID()}/services`,
+    body: { commandId: randomUUID(), serviceId: randomUUID(), quantity: 1 },
+  }),
+  'DELETE /clinical/visits/:id/services/:invoiceLineId': () => ({
+    url: `/clinical/visits/${randomUUID()}/services/${randomUUID()}`,
+  }),
+  'GET /me/phrases': () => ({ url: '/me/phrases?template=shifa:core/visit-note' }),
+  'POST /me/phrases': () => ({ body: { linkId: 'none', text: 'مصفوفة' } }),
+  'PATCH /me/phrases/:id': () => ({
+    url: `/me/phrases/${randomUUID()}`,
+    body: { expectVersion: 1, text: 'مصفوفة' },
+  }),
+  'PUT /me/phrases/order': () => ({ body: { linkId: 'none', ids: [] } }),
+  'DELETE /me/phrases/:id': () => ({ url: `/me/phrases/${randomUUID()}` }),
+  'POST /me/phrases/:id/restore': () => ({ url: `/me/phrases/${randomUUID()}/restore` }),
+  'POST /me/phrases/:id/used': () => ({
+    url: `/me/phrases/${randomUUID()}/used`,
+    body: { commandId: randomUUID() },
+  }),
+  'PUT /me/phrases/platform/:phraseId/hidden': () => ({
+    url: '/me/phrases/platform/plan:none/hidden',
+  }),
+  'DELETE /me/phrases/platform/:phraseId/hidden': () => ({
+    url: '/me/phrases/platform/plan:none/hidden',
+  }),
   'GET /platform/clinical-lists/:key/versions': () => ({ url: VERSIONS }),
   'GET /platform/clinical-lists/:key/versions/:version/items': () => ({
     url: `${VERSIONS}/2026.1/items`,

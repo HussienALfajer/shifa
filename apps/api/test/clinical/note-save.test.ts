@@ -60,8 +60,8 @@ describe('saving the draft', () => {
     const before = await read();
     const res = noted(await save([section('chief_complaint', 'ألم ضرس'), section('plan', 'حشوة')]));
     expect(res.sections).toEqual([
-      { linkId: 'chief_complaint', text: 'ألم ضرس', version: 1 },
-      { linkId: 'plan', text: 'حشوة', version: 1 },
+      { linkId: 'chief_complaint', text: 'ألم ضرس', version: 1, copiedFrom: null },
+      { linkId: 'plan', text: 'حشوة', version: 1, copiedFrom: null },
     ]);
     const after = await read();
     expect(after.version).toBe(before.version + 1);
@@ -118,7 +118,9 @@ describe('a section changed elsewhere since (criterion 31)', () => {
         },
       },
     ]);
-    expect(error.savedSections).toEqual([{ linkId: 'assessment', text: 'تسوس', version: 1 }]);
+    expect(error.savedSections).toEqual([
+      { linkId: 'assessment', text: 'تسوس', version: 1, copiedFrom: null },
+    ]);
     // The answer carried note text: one read row (criterion 28), beside the one `read` above wrote.
     const rows = (await clinicalAudit(w.clinic.clinicId, 'clinical.visit_viewed')).slice(viewed);
     expect(rows).toHaveLength(2);
@@ -134,13 +136,13 @@ describe('a section changed elsewhere since (criterion 31)', () => {
 
   it('is settled by saving over the server’s version', async () => {
     const res = noted(await save([section('plan', 'قلع', 1)]));
-    expect(res.sections).toEqual([{ linkId: 'plan', text: 'قلع', version: 2 }]);
+    expect(res.sections).toEqual([{ linkId: 'plan', text: 'قلع', version: 2, copiedFrom: null }]);
   });
 
   it('is no conflict when the text is the server’s already, and moves nothing', async () => {
     const before = await read();
     const res = noted(await save([section('plan', 'قلع', 0)]));
-    expect(res.sections).toEqual([{ linkId: 'plan', text: 'قلع', version: 2 }]);
+    expect(res.sections).toEqual([{ linkId: 'plan', text: 'قلع', version: 2, copiedFrom: null }]);
     expect((await read()).version).toBe(before.version);
   });
 
@@ -253,7 +255,8 @@ describe('refusals', () => {
     const res = await save([section('plan', 'بعد التوقيع', 2)]);
     expect([res.statusCode, errorOf(res).code]).toEqual([409, 'visit_signed']);
     expect(await sectionRows(id)).toEqual(before);
-    expect((await read()).allowed).toEqual([]);
+    // A follow-up is booked from a signed visit too (A-07-06).
+    expect((await read()).allowed).toEqual(['book_follow_up']);
     expect((await visitsOf(w.clinic.clinicId)).find((v) => v.id === id)?.state).toBe('signed');
   });
 });

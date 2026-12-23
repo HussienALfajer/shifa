@@ -252,6 +252,17 @@ export const ErrorCode = z
     'duplicate_agent',
     'allergies_recorded',
     'not_self_reported',
+    // services, copying and phrases (A-07-06): nothing to copy from an earlier visit; a service
+    // of an invoice that is issued; an invoice with the most lines it holds, or one whose
+    // discount would be more than what is left; the same phrase twice in a section, or the
+    // section full; an undo after its time
+    'no_previous',
+    'invoice_not_draft',
+    'invoice_full',
+    'discount_exceeds',
+    'duplicate_phrase',
+    'phrase_limit',
+    'gone',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -408,6 +419,11 @@ export const ValidationIssueReason = z
     'future_year',
     'missing_reason',
     'history_full',
+    // copying, phrases and the follow-up (A-07-06): a text that is not the named visit's; an
+    // order that is not exactly the section's phrases; a follow-up for another patient's visit
+    'not_copied',
+    'ids_mismatch',
+    'follow_up_patient',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

@@ -12,12 +12,15 @@ class NoteSectionInput {
     required this.baseVersion,
     required this.linkId,
     required this.text,
+    this.copiedFrom,
   });
 
   factory NoteSectionInput.fromJson(Map<String, Object?> json) =>
       _$NoteSectionInputFromJson(json);
 
   final int baseVersion;
+  @JsonKey(includeIfNull: false)
+  final String? copiedFrom;
   final String linkId;
   final String text;
 

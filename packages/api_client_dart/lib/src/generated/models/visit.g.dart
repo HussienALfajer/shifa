@@ -23,11 +23,17 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       .toList(),
   doctor: VisitDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   empty: json['empty'] as bool,
+  followUp: json['followUp'] == null
+      ? null
+      : VisitFollowUp.fromJson(json['followUp'] as Map<String, dynamic>),
   id: json['id'] as String,
   patient: PatientHead.fromJson(json['patient'] as Map<String, dynamic>),
   reasonForVisit: json['reasonForVisit'] as String?,
   sections: (json['sections'] as List<dynamic>)
       .map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  services: (json['services'] as List<dynamic>)
+      .map((e) => VisitService.fromJson(e as Map<String, dynamic>))
       .toList(),
   state: $enumDecode(_$VisitStateEnumMap, json['state']),
   summary: VisitChartSummary.fromJson(json['summary'] as Map<String, dynamic>),
@@ -51,10 +57,12 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'diagnoses': instance.diagnoses,
   'doctor': instance.doctor,
   'empty': instance.empty,
+  'followUp': instance.followUp,
   'id': instance.id,
   'patient': instance.patient,
   'reasonForVisit': instance.reasonForVisit,
   'sections': instance.sections,
+  'services': instance.services,
   'state': instance.state,
   'summary': instance.summary,
   'supportSession': instance.supportSession,

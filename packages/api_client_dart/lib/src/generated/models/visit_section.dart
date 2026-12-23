@@ -4,11 +4,14 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'section_copied_from.dart';
+
 part 'visit_section.g.dart';
 
 @JsonSerializable()
 class VisitSection {
   const VisitSection({
+    required this.copiedFrom,
     required this.linkId,
     required this.text,
     required this.version,
@@ -17,6 +20,8 @@ class VisitSection {
   factory VisitSection.fromJson(Map<String, Object?> json) =>
       _$VisitSectionFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final SectionCopiedFrom? copiedFrom;
   final String linkId;
   final String text;
   final int version;

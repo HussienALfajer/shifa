@@ -11,6 +11,8 @@ import '../models/add_diagnosis_request.dart';
 import '../models/add_favourite_text_request.dart';
 import '../models/add_history_item_request.dart';
 import '../models/add_member_request.dart';
+import '../models/add_phrase_request.dart';
+import '../models/add_visit_service_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
 import '../models/allergen_list.dart';
@@ -42,6 +44,7 @@ import '../models/change_billing_base_request.dart';
 import '../models/change_diagnosis_request.dart';
 import '../models/change_history_item_request.dart';
 import '../models/change_password_request.dart';
+import '../models/change_phrase_request.dart';
 import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
 import '../models/chart_summary.dart';
@@ -92,6 +95,7 @@ import '../models/diagnosis_search_request.dart';
 import '../models/diagnosis_search_result.dart';
 import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
+import '../models/doctor_phrase.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
 import '../models/end_history_item_request.dart';
@@ -149,6 +153,7 @@ import '../models/open_session_request.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/open_visit_request.dart';
 import '../models/opened_support_grant.dart';
+import '../models/order_phrases_request.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
@@ -179,9 +184,11 @@ import '../models/payment_preview_request.dart';
 import '../models/payment_request.dart';
 import '../models/payment_result.dart';
 import '../models/permission_defaults.dart';
+import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
 import '../models/plan_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/previous_section.dart';
 import '../models/problem.dart';
 import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
@@ -299,8 +306,11 @@ import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
+import '../models/used_phrase_request.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
+import '../models/visit_service.dart';
+import '../models/visit_service_choices.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/void_invoice_request.dart';
@@ -950,6 +960,33 @@ abstract class CoreClient {
     @Body() required SaveNoteRequest body,
   });
 
+  /// A section of the chart’s last signed visit before one’s own draft (writes one `clinical.visit_viewed` audit row of that visit)
+  @GET('/clinical/visits/{id}/previous-section/{linkId}')
+  Future<PreviousSection> clinicalPreviousSection({
+    @Path('id') required String id,
+    @Path('linkId') required String linkId,
+  });
+
+  /// Add a service to one’s own draft visit: a line of its draft invoice, opened if none
+  @POST('/clinical/visits/{id}/services')
+  Future<VisitService> clinicalServiceAdd({
+    @Path('id') required String id,
+    @Body() required AddVisitServiceRequest body,
+  });
+
+  /// The active services a doctor may add to their visit, with the usual ones named
+  @GET('/clinical/visits/{id}/services/choices')
+  Future<VisitServiceChoices> clinicalServiceChoices({
+    @Path('id') required String id,
+  });
+
+  /// Remove a service a doctor added, while its invoice is a draft
+  @DELETE('/clinical/visits/{id}/services/{invoiceLineId}')
+  Future<void> clinicalServiceRemove({
+    @Path('id') required String id,
+    @Path('invoiceLineId') required String invoiceLineId,
+  });
+
   /// Record a set of vitals in a draft visit, opening the appointment’s visit if it has none
   @POST('/clinical/vitals')
   Future<VitalsSaved> clinicalVitalsRecord({
@@ -1032,6 +1069,52 @@ abstract class CoreClient {
   /// Keep a list diagnosis among one’s favourites in this clinic
   @PUT('/me/diagnosis-favourites/{code}')
   Future<void> meDiagnosisFavouriteAdd({@Path('code') required String code});
+
+  /// One’s own phrases and the platform’s, by section of a note template
+  @GET('/me/phrases')
+  Future<PhraseBook> mePhrases({@Query('template') required String template});
+
+  /// Keep a phrase in a section, last in one’s order
+  @POST('/me/phrases')
+  Future<DoctorPhrase> mePhraseAdd({@Body() required AddPhraseRequest body});
+
+  /// Put a section’s phrases in one’s own order
+  @PUT('/me/phrases/order')
+  Future<void> mePhrasesOrder({@Body() required OrderPhrasesRequest body});
+
+  /// Show a platform phrase again
+  @DELETE('/me/phrases/platform/{phraseId}/hidden')
+  Future<void> mePlatformPhraseShow({
+    @Path('phraseId') required String phraseId,
+  });
+
+  /// Hide a platform phrase from one’s own suggestions
+  @PUT('/me/phrases/platform/{phraseId}/hidden')
+  Future<void> mePlatformPhraseHide({
+    @Path('phraseId') required String phraseId,
+  });
+
+  /// Delete one’s phrase; it can be restored for ten seconds
+  @DELETE('/me/phrases/{id}')
+  Future<void> mePhraseRemove({@Path('id') required String id});
+
+  /// Change one’s phrase or move it to another section; notes written with it stay
+  @PATCH('/me/phrases/{id}')
+  Future<DoctorPhrase> mePhraseChange({
+    @Path('id') required String id,
+    @Body() required ChangePhraseRequest body,
+  });
+
+  /// Undo a phrase’s deletion, back in its place
+  @POST('/me/phrases/{id}/restore')
+  Future<DoctorPhrase> mePhraseRestore({@Path('id') required String id});
+
+  /// Count one use of one’s phrase (once per command)
+  @POST('/me/phrases/{id}/used')
+  Future<void> mePhraseUsed({
+    @Path('id') required String id,
+    @Body() required UsedPhraseRequest body,
+  });
 
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')

@@ -9,13 +9,16 @@ import { eq } from 'drizzle-orm';
 import type { ReadAudit } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
+import { visitServices } from '../billing/index.ts';
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
 import { alertsOf, fileOf } from './alerts.ts';
+import { copiedMarks, hasCopyable, previousSigned } from './copied-sections.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
+import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
-import { chartVisitRows, chartVisits, readableBranches } from './timeline.ts';
+import { chartVisits } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
 import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
@@ -61,9 +64,15 @@ export async function visitView(
   const today = todayIn(branch.timeZone, clock);
   const { appointment, reason } = await appointmentOf(tx, row.appointmentId);
   const history = await activeHistory(tx, chart.id);
-  const branches = await readableBranches(tx, who, chart.id);
-  const last = await chartVisitRows(tx, chart.id, branches, { signedBefore: row, limit: 1 });
-  const [lastVisit] = await chartVisits(tx, lists, last);
+  const last = await previousSigned(tx, who, visit);
+  const [lastVisit] = await chartVisits(tx, lists, last ? [last] : []);
+  const marks = await copiedMarks(
+    tx,
+    who,
+    [...sections.values()].map((s) => s.copiedFromVisitId),
+  );
+  const services = await visitServices(tx, who, row);
+  const followUp = await followUpOf(tx, row, branch.timeZone);
   return {
     id: row.id,
     patient: headOf(chart, today),
@@ -79,21 +88,30 @@ export async function visitView(
     reasonForVisit: reason,
     state: row.state,
     // Nothing written or recorded yet (later slices add their rows here; gap 14).
-    empty: isUnwritten(sections) && vitals.length === 0 && diagnoses.length === 0,
+    // Reception's own invoice lines are not the visit's.
+    empty:
+      isUnwritten(sections) &&
+      vitals.length === 0 &&
+      diagnoses.length === 0 &&
+      services.every((s) => s.addedByName === null) &&
+      followUp === null,
     template,
     sections: renderNote({ template, answers: [...sections.values()] }).map((s) => ({
       linkId: s.linkId,
       text: s.text,
       version: sections.get(s.linkId)?.version ?? 0,
+      copiedFrom: marks.get(sections.get(s.linkId)?.copiedFromVisitId ?? '') ?? null,
     })),
     vitals: await vitalsViews(tx, vitals),
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
+    services,
+    followUp,
     alerts: alertsOf(lists, history, today),
     summary: { ...fileOf(lists, history), lastVisit: lastVisit ?? null },
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-    allowed: allowedOn(who, visit),
+    allowed: allowedOn(who, visit, await hasCopyable(tx, last)),
     supportSession: who.principal.support !== undefined,
   };
 }

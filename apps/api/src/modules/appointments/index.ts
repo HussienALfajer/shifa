@@ -13,6 +13,7 @@ export {
 export { AppointmentsModule } from './appointments.module.ts';
 export { assertCalendar, type BookingReach, bookingReach, clinicRoles } from './booking-access.ts';
 export { isIdTaken, isMergedChart } from './db-errors.ts';
+export { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
 export { lastEventOf, lockAppointment, namesByUser } from './lifecycle-store.ts';
 export {

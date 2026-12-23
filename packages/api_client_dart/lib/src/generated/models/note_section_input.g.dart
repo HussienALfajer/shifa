@@ -11,11 +11,13 @@ NoteSectionInput _$NoteSectionInputFromJson(Map<String, dynamic> json) =>
       baseVersion: (json['baseVersion'] as num).toInt(),
       linkId: json['linkId'] as String,
       text: json['text'] as String,
+      copiedFrom: json['copiedFrom'] as String?,
     );
 
 Map<String, dynamic> _$NoteSectionInputToJson(NoteSectionInput instance) =>
     <String, dynamic>{
       'baseVersion': instance.baseVersion,
+      'copiedFrom': ?instance.copiedFrom,
       'linkId': instance.linkId,
       'text': instance.text,
     };

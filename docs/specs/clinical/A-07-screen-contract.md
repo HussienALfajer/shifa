@@ -246,3 +246,12 @@ No name, file number, clinical text or file name in any signal; a client refetch
 8. **Settings**: `clinical.unsigned_after_hours` lives in the settings cascade (A-02), read and written only through `/clinical/settings`, so the generic `/clinic/settings` stays for its own keys (as billing did).
 9. **Super admin routes** follow `/platform/...` (A-02) and the platform audit; no tenant context is set on them.
 10. **A-01's sign-out** is unchanged on the server; the warning is client-only (A-07-15).
+
+## As built, A-07-06 (2026-12-23)
+Where this differs from a row above, this holds.
+- **Phrases:** the visit's chips and «عباراتي» read one route, `GET /me/phrases`; `GET /clinical/phrases` is not built.
+- **Copying:** the save sends the source visit's id in `copiedFrom`, or null. Text that is not that section word for word is 400 with `reason: not_copied`, so the client drops `copiedFrom` at the first edit. The mark is null for a reader who does not read the source's branch.
+- **Services:** `GET /clinical/visits/:id/services/choices` gives the doctor the quick chips and the price list in one read, with prices only for `billing.view`; the screen does not call the billing routes. Refusals beside those listed: 409 `invoice_full`, 409 `discount_exceeds` (a removal would leave the discount larger than the bill), 403 `own_line` (the doctor's own line on which reception wrote a lab cost; a line reception added is 403 `forbidden`), 409 `no_rate_today`. The type's service is not charged for an appointment cancelled or missed.
+- **Signals:** `clinical.visit` also follows reception's opening, saving, issuing or voiding of the visit's invoice, with the visit's version as it was: refetch at an equal version too.
+- **Follow-up:** `followUp` is null or carries its `appointment`, never an interval alone. A booking for another patient's visit is refused with `follow_up_patient`.
+- **`empty`** is also false once the doctor added a service or booked the follow-up.

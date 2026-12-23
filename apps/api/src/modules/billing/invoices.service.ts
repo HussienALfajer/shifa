@@ -15,10 +15,10 @@
 // Every write raises the version and writes the `billing.invoice` signal.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Invoice, OpenInvoiceRequest, UpdateInvoiceRequest } from '@shifa/contracts';
-import { billingSetup, invoice, type Tx } from '@shifa/db';
+import { billingSetup, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { dec } from '@shifa/money';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
@@ -42,6 +42,7 @@ import {
   discountApproval,
   storedDiscount,
 } from './invoice-checks.ts';
+import { insertDraft, lineOf, openDraftOf, typeService } from './invoice-drafts.ts';
 import { baseTotalOf, type Discount } from './invoice-rules.ts';
 import {
   type BranchMoney,
@@ -59,23 +60,22 @@ import {
   keptLine,
   movedAmount,
   nextNumber,
-  type PricedLine,
   priced,
   pricedLines,
   replayOf,
   saveInvoice,
-  signalInvoice,
   totalsSet,
   writeLines,
 } from './invoices-writes.ts';
-import { branchServices } from './services-store.ts';
 import { activeBranches, billingValues, lockSetup } from './settings-store.ts';
+import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 
 @Injectable()
 export class BillingInvoicesService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(VISIT_INVOICES_PORT) private readonly visits: VisitInvoicesPort,
   ) {}
 
   open(who: Who, body: OpenInvoiceRequest): Promise<Invoice> {
@@ -115,61 +115,30 @@ export class BillingInvoicesService {
           throw new NotFoundException();
         }
         typeId = appointment.typeId;
-        // At most one open draft per appointment (a partial unique index); voided ones stay.
-        const [open] = await tx
-          .select()
-          .from(invoice)
-          .where(and(eq(invoice.appointmentId, body.appointmentId), eq(invoice.state, 'draft')));
-        if (open) {
-          await keepCommand(tx, scope, { ...body, kind: 'invoice_open', targetId: open.id });
-          return this.#view(tx, open);
-        }
       }
-      const m = await moneyOf(tx, scope.tenantId, body.branchId, this.clock);
-      const lines: PricedLine[] = [];
-      if (typeId !== null) {
-        const svc = (await branchServices(tx, body.branchId)).find((s) =>
-          s.appointmentTypeIds.includes(typeId),
+      const { patientId, branchId, doctorMemberId } = body;
+      const subject = { appointmentId: body.appointmentId ?? null, visitId: null };
+      const opened = async () => {
+        const type = typeId === null ? null : await typeService(tx, branchId, typeId);
+        const first = { source: 'appointment_type', quantity: 1 } as const;
+        return insertDraft(
+          tx,
+          scope,
+          { ...subject, patientId, branchId, doctorMemberId },
+          type ? [lineOf(type, { ...first, doctorMemberId, addedByMemberId: null })] : [],
+          {
+            m: await moneyOf(tx, scope.tenantId, branchId, this.clock),
+            at: this.clock.now(),
+          },
         );
-        if (svc) {
-          lines.push({
-            serviceId: svc.id,
-            name: svc.name,
-            source: 'appointment_type',
-            priceSource: svc.priceSource,
-            unitCurrency: svc.currency,
-            unitPriceMinor: BigInt(svc.price.minor),
-            quantity: 1,
-            discount: null,
-            labCostMinor: null,
-            doctorMemberId: body.doctorMemberId,
-          });
-        }
-      }
-      const currency: Currency = lines[0]?.unitCurrency ?? m.base;
-      const p = priced(lines, null, currency, m);
-      const at = this.clock.now();
-      const [row] = await tx
-        .insert(invoice)
-        .values({
-          tenantId: scope.tenantId,
-          patientId: body.patientId,
-          branchId: body.branchId,
-          doctorMemberId: body.doctorMemberId,
-          appointmentId: body.appointmentId ?? null,
-          currency,
-          currencyChosen: lines.length > 0,
-          ...totalsSet(p, m),
-          createdBy: scope.userId,
-          updatedBy: scope.userId,
-          createdAt: at,
-          updatedAt: at,
-        })
-        .returning();
+      };
+      // At most one open draft per appointment (a partial unique index), whoever opens it first:
+      // reception here or the doctor's services (A-07-06); voided ones stay.
+      const row =
+        (await openDraftOf(tx, subject)) ?? (await opened()) ?? (await openDraftOf(tx, subject));
       if (!row) throw new Error('invoice not written');
-      await writeLines(tx, row, lines, p);
+      await this.visits.changed(tx, row);
       await keepCommand(tx, scope, { ...body, kind: 'invoice_open', targetId: row.id });
-      await signalInvoice(tx, row);
       return this.#view(tx, row);
     });
   }
@@ -222,6 +191,7 @@ export class BillingInvoicesService {
         ...approval,
         ...totalsSet(p, m),
       });
+      await this.visits.changed(tx, saved);
       return this.#view(tx, saved, m);
     });
   }
@@ -335,6 +305,7 @@ export class BillingInvoicesService {
         issuedBy: scope.userId,
         ...rebased,
       });
+      await this.visits.changed(tx, saved);
       await keepCommand(tx, scope, { ...body, kind: 'invoice_issue', targetId: row.id });
       await auditInvoice(tx, scope, {
         requestId,

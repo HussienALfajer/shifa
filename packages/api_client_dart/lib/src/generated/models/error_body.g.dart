@@ -300,6 +300,13 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.duplicateAgent: 'duplicate_agent',
   ErrorCode.allergiesRecorded: 'allergies_recorded',
   ErrorCode.notSelfReported: 'not_self_reported',
+  ErrorCode.noPrevious: 'no_previous',
+  ErrorCode.invoiceNotDraft: 'invoice_not_draft',
+  ErrorCode.invoiceFull: 'invoice_full',
+  ErrorCode.discountExceeds: 'discount_exceeds',
+  ErrorCode.duplicatePhrase: 'duplicate_phrase',
+  ErrorCode.phraseLimit: 'phrase_limit',
+  ErrorCode.gone: 'gone',
 };
 
 const _$BillingCurrencyEnumMap = {

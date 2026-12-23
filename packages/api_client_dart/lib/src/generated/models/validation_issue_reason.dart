@@ -167,7 +167,13 @@ enum ValidationIssueReason {
   @JsonValue('missing_reason')
   missingReason('missing_reason'),
   @JsonValue('history_full')
-  historyFull('history_full');
+  historyFull('history_full'),
+  @JsonValue('not_copied')
+  notCopied('not_copied'),
+  @JsonValue('ids_mismatch')
+  idsMismatch('ids_mismatch'),
+  @JsonValue('follow_up_patient')
+  followUpPatient('follow_up_patient');
 
   const ValidationIssueReason(this.json);
 

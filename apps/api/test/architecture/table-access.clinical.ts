@@ -22,6 +22,10 @@ export const CLINICAL_OWNED: readonly string[] = [
   'historyItem',
   'historyItemRevision',
   'historyReview',
+  // A-07-06: follow-ups booked from a visit; a doctor's own phrases and the platform's they hid
+  'visitFollowUp',
+  'doctorPhrase',
+  'doctorHiddenPhrase',
   'auditEvent',
 ];
 

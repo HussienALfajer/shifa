@@ -332,7 +332,21 @@ enum ErrorCode {
   @JsonValue('allergies_recorded')
   allergiesRecorded('allergies_recorded'),
   @JsonValue('not_self_reported')
-  notSelfReported('not_self_reported');
+  notSelfReported('not_self_reported'),
+  @JsonValue('no_previous')
+  noPrevious('no_previous'),
+  @JsonValue('invoice_not_draft')
+  invoiceNotDraft('invoice_not_draft'),
+  @JsonValue('invoice_full')
+  invoiceFull('invoice_full'),
+  @JsonValue('discount_exceeds')
+  discountExceeds('discount_exceeds'),
+  @JsonValue('duplicate_phrase')
+  duplicatePhrase('duplicate_phrase'),
+  @JsonValue('phrase_limit')
+  phraseLimit('phrase_limit'),
+  @JsonValue('gone')
+  gone('gone');
 
   const ErrorCode(this.json);
 

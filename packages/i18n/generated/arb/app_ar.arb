@@ -14207,6 +14207,10 @@
   "@errorsDiscountAboveLimit": {
     "description": "errors.discount_above_limit"
   },
+  "errorsDiscountExceeds": "حسم الفاتورة أكبر مما سيبقى فيها. اطلب من الاستقبال تعديل الحسم أولاً.",
+  "@errorsDiscountExceeds": {
+    "description": "errors.discount_exceeds"
+  },
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
@@ -14218,6 +14222,10 @@
   "errorsDuplicateDiagnosis": "هذا التشخيص موجود في الزيارة. غيّر الدقة أو الجهة في سطره.",
   "@errorsDuplicateDiagnosis": {
     "description": "errors.duplicate_diagnosis"
+  },
+  "errorsDuplicatePhrase": "هذه العبارة موجودة في القسم.",
+  "@errorsDuplicatePhrase": {
+    "description": "errors.duplicate_phrase"
   },
   "errorsEmptyInvoice": "أضف بندًا واحدًا على الأقل قبل إصدار الفاتورة.",
   "@errorsEmptyInvoice": {
@@ -14255,6 +14263,10 @@
   "@errorsForbidden": {
     "description": "errors.forbidden"
   },
+  "errorsGone": "انتهت مهلة التراجع.",
+  "@errorsGone": {
+    "description": "errors.gone"
+  },
   "errorsHasPayments": "على الفاتورة دفعات. استردّها أو حوّلها رصيدًا قبل الإلغاء.",
   "@errorsHasPayments": {
     "description": "errors.has_payments"
@@ -14278,6 +14290,14 @@
   "errorsInvitationOtherPhone": "هذه الدعوة مرسلة إلى رقم آخر. اخرج وادخل برقم الدعوة.",
   "@errorsInvitationOtherPhone": {
     "description": "errors.invitation_other_phone"
+  },
+  "errorsInvoiceFull": "بلغت الفاتورة أكبر عدد من الخدمات. اطلب من الاستقبال إصدارها أولاً.",
+  "@errorsInvoiceFull": {
+    "description": "errors.invoice_full"
+  },
+  "errorsInvoiceNotDraft": "صدرت فاتورة هذه الخدمة. اطلب التعديل من الاستقبال.",
+  "@errorsInvoiceNotDraft": {
+    "description": "errors.invoice_not_draft"
   },
   "errorsInvoiceNotPayable": "لا تقبل هذه الفاتورة دفعة في حالتها الحالية.",
   "@errorsInvoiceNotPayable": {
@@ -14378,6 +14398,10 @@
   "errorsNoOpenSession": "افتح صندوقك في هذا الفرع قبل قبض أي دفعة.",
   "@errorsNoOpenSession": {
     "description": "errors.no_open_session"
+  },
+  "errorsNoPrevious": "لا توجد زيارة سابقة موقّعة كُتب فيها هذا القسم.",
+  "@errorsNoPrevious": {
+    "description": "errors.no_previous"
   },
   "errorsNoRateToday": "لم يُدخل سعر صرف اليوم لهذه العملة.",
   "@errorsNoRateToday": {
@@ -14550,6 +14574,10 @@
   "errorsPhoneLocked": "محاولات دخول خاطئة كثيرة لهذا الرقم. أُوقف الدخول به مؤقتًا.",
   "@errorsPhoneLocked": {
     "description": "errors.phone_locked"
+  },
+  "errorsPhraseLimit": "بلغ القسم أكبر عدد من العبارات. احذف عبارة منه ثم أضف غيرها.",
+  "@errorsPhraseLimit": {
+    "description": "errors.phrase_limit"
   },
   "errorsPlaceArchived": "هذا المكان مؤرشف ولا يمكن اختياره.",
   "@errorsPlaceArchived": {

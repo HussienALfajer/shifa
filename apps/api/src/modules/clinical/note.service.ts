@@ -21,7 +21,8 @@ import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { visitSignal } from '../realtime/index.ts';
-import { assertOwn, type ClinicalWho, readable } from './visit-access.ts';
+import { copiedMarks, isCopyOf } from './copied-sections.ts';
+import { assertOwn, type ClinicalWho, type ReadableVisit, readable } from './visit-access.ts';
 import {
   auditVisit,
   type ClinicalActor,
@@ -56,6 +57,42 @@ function assertAnswers(row: VisitRow, sections: readonly Sent[]): void {
   if (issues.length > 0) throw new RequestValidationError(issues);
 }
 
+/** 400 `not_copied` for each section marked as a copy that is not one (criterion 34). */
+async function assertCopies(
+  tx: Tx,
+  who: ClinicalWho,
+  visit: ReadableVisit,
+  sections: readonly Sent[],
+): Promise<void> {
+  const issues: { path: string; code: 'custom'; reason: 'not_copied' }[] = [];
+  for (const [i, { linkId, text, copiedFrom }] of sections.entries()) {
+    if (!copiedFrom) continue;
+    if (await isCopyOf(tx, who, visit, { linkId, text, sourceId: copiedFrom })) continue;
+    const path = `body.sections.${String(i)}.copiedFrom`;
+    issues.push({ path, code: 'custom', reason: 'not_copied' });
+  }
+  if (issues.length > 0) throw new RequestValidationError(issues);
+}
+
+/** A saved section with the id of the visit it was copied from. */
+type SavedSection = Omit<VisitSection, 'copiedFrom'> & { source: string | null };
+
+async function marked(
+  tx: Tx,
+  who: ClinicalWho,
+  saved: readonly SavedSection[],
+): Promise<VisitSection[]> {
+  const marks = await copiedMarks(
+    tx,
+    who,
+    saved.map((s) => s.source),
+  );
+  return saved.map(({ source, ...section }) => ({
+    ...section,
+    copiedFrom: marks.get(source ?? '') ?? null,
+  }));
+}
+
 /** The stale sections as the server holds them. */
 async function conflictsOf(
   tx: Tx,
@@ -88,7 +125,13 @@ export class NoteService {
 
   /** What makes a repeat of a command the same save: its sections as sent. */
   #hash(sections: readonly Sent[]): string {
-    return this.hashes.of(sections.map((s) => [s.linkId, s.baseVersion, s.text]));
+    return this.hashes.of(
+      sections.map(({ linkId, baseVersion, text, copiedFrom }) =>
+        copiedFrom === undefined
+          ? [linkId, baseVersion, text]
+          : [linkId, baseVersion, text, copiedFrom],
+      ),
+    );
   }
 
   async save(
@@ -132,28 +175,35 @@ export class NoteService {
         command.userId === userId &&
         command.result.body === hash;
       if (!same) throw new ApiError(409, 'command_id_taken');
-      const again = await this.#again(tx, row, body, command.result);
+      const again = await this.#again(tx, who, row, body, command.result);
       if (again.conflicts.length > 0) await writeView(tx, who, viewed);
       return again;
     }
     if (row.state !== 'draft') throw new ApiError(409, 'visit_signed');
     assertAnswers(row, body.sections);
+    await assertCopies(tx, who, locked, body.sections);
 
     const actor = { tenantId, userId, requestId, at: this.clock.now() };
     const held = await sectionsOf(tx, id);
-    const saved: VisitSection[] = [];
+    const kept: SavedSection[] = [];
     const written: Record<string, number> = {};
     const stale: string[] = [];
-    for (const { linkId, text, baseVersion } of body.sections) {
+    for (const { linkId, text, baseVersion, copiedFrom } of body.sections) {
       const current = held.get(linkId);
       const version = current?.version ?? 0;
-      if (text === (current?.text ?? '')) saved.push({ linkId, text, version });
-      else if (baseVersion !== version) stale.push(linkId);
+      const mark = current?.copiedFromVisitId ?? null;
+      const sameText = text === (current?.text ?? '');
+      if (sameText && (copiedFrom === undefined || copiedFrom === mark)) {
+        kept.push({ linkId, text, version, source: mark });
+      } else if (baseVersion !== version) stale.push(linkId);
       else {
-        written[linkId] = await writeSection(tx, actor, id, linkId, text, current);
-        saved.push({ linkId, text, version: written[linkId] });
+        const source = copiedFrom ?? null;
+        const next = { linkId, text, copiedFrom: source };
+        written[linkId] = await writeSection(tx, actor, id, next, current);
+        kept.push({ linkId, text, version: written[linkId], source });
       }
     }
+    const saved = await marked(tx, who, kept);
     const updatedAt =
       Object.keys(written).length > 0
         ? await this.#changed(tx, actor, row, written)
@@ -195,16 +245,23 @@ export class NoteService {
   /** The answer of a command already made: what it saved, and the stale sections as held now. */
   async #again(
     tx: Tx,
+    who: ClinicalWho,
     row: VisitRow,
     body: SaveNoteRequest,
     { sections = {}, stale = [] }: ClinicalCommandResult,
   ): Promise<Outcome> {
+    const held = await sectionsOf(tx, row.id);
+    const saved = body.sections.flatMap(({ linkId, text }) => {
+      const version = sections[linkId];
+      if (version === undefined) return [];
+      // The mark as it was then: the row's while nothing was saved over it since.
+      const now = held.get(linkId);
+      const source = now?.version === version ? now.copiedFromVisitId : null;
+      return [{ linkId, text, version, source }];
+    });
     return {
-      saved: body.sections.flatMap(({ linkId, text }) => {
-        const version = sections[linkId];
-        return version === undefined ? [] : [{ linkId, text, version }];
-      }),
-      conflicts: await conflictsOf(tx, await sectionsOf(tx, row.id), stale),
+      saved: await marked(tx, who, saved),
+      conflicts: await conflictsOf(tx, held, stale),
       updatedAt: row.updatedAt,
     };
   }

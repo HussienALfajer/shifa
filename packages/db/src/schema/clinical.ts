@@ -9,6 +9,8 @@
 // * visit_section_revision: append-only; the text a save replaced, kept whenever the new text does
 //   not simply continue it, so what a draft said before a correction is never lost (audit rows
 //   hold ids and versions, never text).
+// * visit_follow_up: append-only; each appointment booked from the visit as its follow-up, apart
+//   from the visit so booking one never touches what was signed.
 // * clinical_command: each `commandId` a clinical write was made with and the versions it answered,
 //   so a repeat answers the same and another write's id is refused. Append-only.
 // Every text here is the patient's record: never in audit data, logs, errors or signals.
@@ -44,6 +46,8 @@ export const CLINICAL_COMMAND_KINDS = [
   'vitals_record',
   'vitals_correct',
   'diagnosis_add',
+  'service_add',
+  'phrase_used',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -69,6 +73,8 @@ export const visit = pgTable(
     templateUrl: text('template_url').notNull(),
     templateVersion: integer('template_version').notNull(),
     version: integer('version').notNull().default(1),
+    /** Written by signing (A-07-07). */
+    signedAt: at('signed_at'),
     /** User ids (audit actors; no foreign key); null when the system made the change. */
     createdBy: uuid('created_by'),
     updatedBy: uuid('updated_by'),
@@ -112,6 +118,7 @@ export const visit = pgTable(
       foreignColumns: [appointmentType.tenantId, appointmentType.id],
     }),
     check('visit_state_check', sql`${t.state} in (${words(VISIT_STATES)})`),
+    check('visit_signed_check', sql`(${t.state} = 'signed') = (${t.signedAt} is not null)`),
     check(
       'visit_template_check',
       sql`char_length(${t.templateUrl}) between 1 and 200 and ${t.templateVersion} >= 1`,
@@ -131,11 +138,18 @@ export const visitSection = pgTable(
     linkId: linkId(),
     text: text('text').notNull(),
     version: integer('version').notNull(),
+    /** The signed visit «نفس الزيارة السابقة» copied it from, until its first edit (A-07-06). */
+    copiedFromVisitId: uuid('copied_from_visit_id'),
     savedAt: at('saved_at').notNull(),
     savedBy: uuid('saved_by').notNull(),
   },
   (t) => [
     primaryKey({ name: 'visit_section_pkey', columns: [t.tenantId, t.id] }),
+    foreignKey({
+      name: 'visit_section_copied_from_fk',
+      columns: [t.tenantId, t.copiedFromVisitId],
+      foreignColumns: [visit.tenantId, visit.id],
+    }),
     unique('visit_section_tenant_id_visit_id_link_id_key').on(t.tenantId, t.visitId, t.linkId),
     foreignKey({
       name: 'visit_section_visit_fk',
@@ -184,6 +198,34 @@ export const visitSectionRevision = pgTable(
   ],
 );
 
+/** The appointments «موعد متابعة» booked from a visit (criterion 18; A-07-06). Append-only. */
+export const visitFollowUp = pgTable(
+  'visit_follow_up',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
+    visitId: uuid('visit_id').notNull(),
+    appointmentId: uuid('appointment_id').notNull(),
+    bookedBy: uuid('booked_by').notNull(),
+    bookedAt: at('booked_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'visit_follow_up_pkey', columns: [t.tenantId, t.id] }),
+    unique('visit_follow_up_tenant_id_appointment_id_key').on(t.tenantId, t.appointmentId),
+    index('visit_follow_up_tenant_id_visit_id_idx').on(t.tenantId, t.visitId),
+    foreignKey({
+      name: 'visit_follow_up_visit_fk',
+      columns: [t.tenantId, t.visitId],
+      foreignColumns: [visit.tenantId, visit.id],
+    }),
+    foreignKey({
+      name: 'visit_follow_up_appointment_fk',
+      columns: [t.tenantId, t.appointmentId],
+      foreignColumns: [appointment.tenantId, appointment.id],
+    }),
+  ],
+);
+
 /** What a clinical write answered: ids, versions and a keyed hash, never text. */
 export interface ClinicalCommandResult {
   /** Keyed hash of what was sent (a save's sections, an opening's ids): the id answers that only. */
@@ -201,7 +243,7 @@ export const clinicalCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<ClinicalCommandKind>().notNull(),
-    /** The visit, the set of vitals or the diagnosis the command acted on. */
+    /** The visit, set of vitals, diagnosis, invoice line or phrase the command acted on. */
     targetId: uuid('target_id').notNull(),
     result: jsonb('result').$type<ClinicalCommandResult>().notNull().default({}),
     userId: uuid('user_id').notNull(),

@@ -6,9 +6,11 @@
 import { visitNoteTemplate } from '@shifa/clinical-templates';
 import { type Tx, visit } from '@shifa/db';
 import type { AppointmentRow } from '../appointments/index.ts';
+import { hasVisitServices } from '../billing/index.ts';
 import { joinTreatingDoctor } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
+import { hasFollowUp } from './follow-ups.ts';
 import {
   auditVisit,
   type ClinicalActor,
@@ -81,7 +83,7 @@ export async function openVisit(
 /**
  * The visit of an appointment that is going into the room (or is there): opened now, or the one it
  * has. An unwritten draft follows an appointment that moved to another doctor, branch or type since,
- * with any vitals; one with a word or a diagnosis stays its author's.
+ * with any vitals; one with a word, a diagnosis, a follow-up or a service its doctor added stays its author's.
  */
 export async function openVisitForAppointment(
   tx: Tx,
@@ -108,6 +110,8 @@ export async function openVisitForAppointment(
   if (follows(held) || held.state !== 'draft') return held;
   if (!isUnwritten(await sectionsOf(tx, held.id))) return held;
   if ((await diagnosesOf(tx, held.id)).length > 0) return held;
+  if (await hasVisitServices(tx, held)) return held;
+  if (await hasFollowUp(tx, held.id)) return held;
   const moved = await touchVisit(tx, actor, held.id, {
     doctorMemberId: appointment.memberId,
     branchId: appointment.branchId,

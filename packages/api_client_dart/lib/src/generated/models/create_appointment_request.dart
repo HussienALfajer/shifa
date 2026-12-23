@@ -23,6 +23,7 @@ class CreateAppointmentRequest {
     required this.source,
     required this.start,
     required this.typeId,
+    this.followUpOfVisitId,
   });
 
   factory CreateAppointmentRequest.fromJson(Map<String, Object?> json) =>
@@ -30,6 +31,8 @@ class CreateAppointmentRequest {
 
   final String branchId;
   final String doctorId;
+  @JsonKey(includeIfNull: false)
+  final String? followUpOfVisitId;
   final String id;
   @JsonKey(includeIfNull: true)
   final String? note;

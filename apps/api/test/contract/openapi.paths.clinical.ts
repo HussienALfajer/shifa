@@ -25,13 +25,26 @@ export const CLINICAL_PATHS = [
   '/clinical/visits/{id}/diagnoses',
   '/clinical/visits/{id}/diagnoses/{diagnosisId}',
   '/clinical/visits/{id}/note',
+  '/clinical/visits/{id}/previous-section/{linkId}',
+  '/clinical/visits/{id}/services',
+  '/clinical/visits/{id}/services/choices',
+  '/clinical/visits/{id}/services/{invoiceLineId}',
   '/clinical/vitals',
   '/clinical/vitals/context',
   '/clinical/vitals/{id}',
 ];
 
-/** A doctor's favourite diagnoses (A-07-04). */
-export const FAVOURITE_PATHS = ['/me/diagnosis-favourites', '/me/diagnosis-favourites/{code}'];
+/** A doctor's favourite diagnoses (A-07-04) and own phrases (A-07-06). */
+export const FAVOURITE_PATHS = [
+  '/me/diagnosis-favourites',
+  '/me/diagnosis-favourites/{code}',
+  '/me/phrases',
+  '/me/phrases/order',
+  '/me/phrases/platform/{phraseId}/hidden',
+  '/me/phrases/{id}',
+  '/me/phrases/{id}/restore',
+  '/me/phrases/{id}/used',
+];
 
 /** The super admin's clinical lists (A-07-04). */
 export const CLINICAL_LIST_PATHS = [

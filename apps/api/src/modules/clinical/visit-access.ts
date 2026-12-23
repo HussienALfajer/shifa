@@ -78,11 +78,28 @@ export function assertOwn(who: ClinicalWho, visit: ReadableVisit): void {
   if (!ownWritable(who, visit)) throw new ApiError(403, 'forbidden');
 }
 
-/** What the member may do with the visit now (criterion 29). */
-export function allowedOn(who: ClinicalWho, visit: ReadableVisit): ClinicalAction[] {
+/** «موعد متابعة»: from one's own visit, signed too, by a doctor who books (criterion 18). */
+export const bookable = (who: ClinicalWho, visit: ReadableVisit): boolean =>
+  ownWritable(who, visit) &&
+  who.permissions.holdsIn(who.principal, 'appointments.manage', visit.row.branchId);
+
+/**
+ * What the member may do with the visit now (criterion 29); `copyable`: the chart's last signed
+ * visit has a section to copy.
+ */
+export function allowedOn(
+  who: ClinicalWho,
+  visit: ReadableVisit,
+  copyable: boolean,
+): ClinicalAction[] {
   const allowed: ClinicalAction[] = [];
-  if (visit.row.state !== 'draft') return allowed;
-  if (ownWritable(who, visit)) allowed.push('edit_note', 'add_diagnosis', 'edit_diagnosis');
-  if (mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
+  const draft = visit.row.state === 'draft';
+  if (draft && ownWritable(who, visit)) {
+    allowed.push('edit_note');
+    if (copyable) allowed.push('copy_previous');
+    allowed.push('add_diagnosis', 'edit_diagnosis', 'add_service', 'remove_service');
+  }
+  if (draft && mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
+  if (bookable(who, visit)) allowed.push('book_follow_up');
   return allowed;
 }

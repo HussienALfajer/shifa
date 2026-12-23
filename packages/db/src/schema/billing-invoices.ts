@@ -12,7 +12,8 @@
 // * invoice_line: a line with its price kept from when it was added (criterion 51), its discount,
 //   the receive rate it was converted at (`rate_id`, `rate`) and its lab cost (gap 61). A draft's
 //   lines are replaced freely; an issued invoice's lines change only in their lab cost (the API
-//   enforces it).
+//   enforces it). A line a doctor added in their visit (A-07-06) has the source `visit` and names
+//   them.
 // * invoice_counter: the last number of a clinic's year. Updated in place, never deleted.
 // * billing_command: each `commandId` a billing write was made with, so a repeat answers the same
 //   invoice and another write's id is refused (contract, "One service for online and offline").
@@ -39,6 +40,7 @@ import { appointment, memberDevice } from './appointments.ts';
 import { BILLING_CURRENCIES, type BillingCurrency } from './billing.ts';
 import { exchangeRate } from './billing-rates.ts';
 import { service } from './billing-services.ts';
+import { visit } from './clinical.ts';
 import { createdAt, updatedAt } from './columns.ts';
 import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
@@ -63,7 +65,7 @@ export const VOID_REASON_CODES = [
   'duplicate',
   'other',
 ] as const;
-export const LINE_SOURCES = ['appointment_type', 'price_list', 'frequent'] as const;
+export const LINE_SOURCES = ['appointment_type', 'price_list', 'frequent', 'visit'] as const;
 export const PRICE_SOURCES = ['branch', 'clinic'] as const;
 export const CURRENCY_LOCKS = ['payment', 'deposit'] as const;
 export const BILLING_COMMAND_KINDS = [
@@ -90,6 +92,8 @@ export const invoice = pgTable(
     branchId: uuid('branch_id').notNull(),
     doctorMemberId: uuid('doctor_member_id').notNull(),
     appointmentId: uuid('appointment_id'),
+    /** The visit a doctor's services opened it for (A-07-06). */
+    visitId: uuid('visit_id'),
     state: text('state').$type<InvoiceStateName>().notNull().default('draft'),
     currency: text('currency').$type<BillingCurrency>().notNull(),
     /** False until a line or a currency change fixes the currency (an empty draft follows its first line). */
@@ -145,6 +149,10 @@ export const invoice = pgTable(
     index('invoice_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
     index('invoice_tenant_id_branch_id_created_at_idx').on(t.tenantId, t.branchId, t.createdAt),
     index('invoice_tenant_id_appointment_id_idx').on(t.tenantId, t.appointmentId),
+    uniqueIndex('invoice_tenant_id_visit_id_draft_key')
+      .on(t.tenantId, t.visitId)
+      .where(sql`${t.state} = 'draft' and ${t.visitId} is not null`),
+    index('invoice_tenant_id_visit_id_idx').on(t.tenantId, t.visitId),
     uniqueIndex('invoice_tenant_id_provisional_key')
       .on(t.tenantId, t.provisionalDeviceId, t.provisionalNumber)
       .where(sql`${t.provisionalNumber} is not null`),
@@ -176,6 +184,11 @@ export const invoice = pgTable(
       name: 'invoice_appointment_fk',
       columns: [t.tenantId, t.appointmentId],
       foreignColumns: [appointment.tenantId, appointment.id],
+    }),
+    foreignKey({
+      name: 'invoice_visit_fk',
+      columns: [t.tenantId, t.visitId],
+      foreignColumns: [visit.tenantId, visit.id],
     }),
     foreignKey({
       name: 'invoice_base_rate_fk',
@@ -250,6 +263,8 @@ export const invoiceLine = pgTable(
     rate: numeric('rate'),
     labCostMinor: minor('lab_cost_minor'),
     doctorMemberId: uuid('doctor_member_id').notNull(),
+    /** The doctor who added it in the visit (A-07-06); null for reception's lines. */
+    addedByMemberId: uuid('added_by_member_id'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -276,6 +291,15 @@ export const invoiceLine = pgTable(
       columns: [t.tenantId, t.doctorMemberId],
       foreignColumns: [membership.tenantId, membership.id],
     }),
+    foreignKey({
+      name: 'invoice_line_added_by_fk',
+      columns: [t.tenantId, t.addedByMemberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    check(
+      'invoice_line_added_by_check',
+      sql`(${t.source} = 'visit') = (${t.addedByMemberId} is not null)`,
+    ),
     check(
       'invoice_line_codes_check',
       sql`${t.source} in (${words(LINE_SOURCES)}) and ${t.priceSource} in (${words(PRICE_SOURCES)}) and ${t.unitCurrency} in (${CURRENCY_CHECK})`,

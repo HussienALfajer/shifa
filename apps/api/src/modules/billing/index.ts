@@ -20,3 +20,11 @@ export {
   offlineBilling,
 } from './offline-snapshot.ts';
 export { appointmentInvoices } from './queue-invoices.ts';
+export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
+export {
+  addVisitService,
+  hasVisitServices,
+  removeVisitService,
+  visitServiceChoices,
+  visitServices,
+} from './visit-services.ts';
