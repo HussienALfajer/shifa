@@ -1,0 +1,236 @@
+// The tabs of «ملف المريض» (slice A-07-13; `A07Chart`, approved 2026-12-16): «البيانات» as A-03 drew
+// it, «السجل السريري» and «التاريخ المرضي» (A-07), «المواعيد» (A-04), «الفواتير» (A-06). The open tab
+// is in the address (`?tab=`), so a link leads to it. A doctor and an assistant open on the
+// clinical record, the rest on the data. The clinical tabs stand for everyone and say why they are
+// closed; the other two only for who reads them. The alert chips stand over every tab.
+import { Button, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { type ReactNode, useState } from 'react';
+import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
+import { accountAccess, BalanceReadError, usePatientBalance } from '../../billing/account-data.ts';
+import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
+import { BalanceCard } from '../../billing/balance/balance-card.tsx';
+import type { Alert } from '../../clinical/alerts.tsx';
+import { ChartAlerts } from '../../clinical/chart/chart-alerts.tsx';
+import { ClinicalTab } from '../../clinical/chart/clinical-tab.tsx';
+import { readsRecord } from '../../clinical/chart/data.ts';
+import { RecordClosed } from '../../clinical/chart/denied.tsx';
+import { useChartRecord } from '../../clinical/chart/use-chart-record.ts';
+import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
+import { Panel } from '../../clinical/panel.tsx';
+import { useClinicalText } from '../../clinical/text.ts';
+import type { SessionView } from '../../session.ts';
+import { holds, type PatientChart } from '../data.ts';
+
+const TABS = ['data', 'clinical', 'history', 'appointments', 'billing'] as const;
+type ChartTab = (typeof TABS)[number];
+
+const TAB_WORD = {
+  data: 'chartTabData',
+  clinical: 'chartTabClinical',
+  history: 'chartTabHistory',
+  appointments: 'chartTabAppointments',
+  billing: 'chartTabBilling',
+} as const;
+
+const CLINICIANS: ReadonlySet<string> = new Set(['doctor', 'assistant']);
+
+function useTab(session: SessionView | undefined) {
+  const search: Record<string, unknown> = useSearch({ strict: false });
+  const navigate = useNavigate();
+  const shown = TABS.filter(
+    (tab) =>
+      (tab !== 'appointments' || holds(session, 'appointments.view')) &&
+      (tab !== 'billing' || accountAccess(session).view),
+  );
+  const clinician =
+    readsRecord(session) && session?.roles.some((r) => CLINICIANS.has(r.role)) === true;
+  const tab: ChartTab = shown.find((t) => t === search['tab']) ?? (clinician ? 'clinical' : 'data');
+  const go = (next: string) => {
+    void navigate({ to: '.', search: { tab: next }, replace: true });
+  };
+  return { tab, shown, go };
+}
+
+/** A merged chart holds no record of its own: it went to the kept one. */
+function MergedRecord({
+  title,
+  into,
+  onOpen,
+}: {
+  title: string;
+  into: NonNullable<PatientChart['mergedInto']>;
+  onOpen: () => void;
+}) {
+  const text = useClinicalText();
+  const number = String(into.fileNumber);
+  return (
+    <Panel title={title} data-testid="record-merged">
+      <EmptyState
+        icon="copy"
+        title={text('chartMovedTitle', { number })}
+        description={text('chartMovedText')}
+        actions={
+          <Button variant="primary" onClick={onOpen}>
+            {text('chartMovedOpen', { number })}
+          </Button>
+        }
+      />
+    </Panel>
+  );
+}
+
+/** «الفواتير»; a doctor reads the account of their own patients only (404 otherwise, A-06). */
+function BillingTab({ tenantId, patientId }: { tenantId: string; patientId: string }) {
+  const text = useClinicalText();
+  const { error } = usePatientBalance(tenantId, patientId, true);
+  if (error instanceof BalanceReadError && error.status === 404)
+    return (
+      <Panel title={text('chartTabBilling')}>
+        <EmptyState
+          icon="eye-slash"
+          title={text('chartBillingClosedTitle')}
+          description={text('chartBillingClosedText')}
+        />
+      </Panel>
+    );
+  return (
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+      {/* On a phone what is owed comes before the lists. */}
+      <div className="min-w-0 lg:order-last">
+        <BalanceCard tenantId={tenantId} patientId={patientId} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+        <OpenInvoicesCard tenantId={tenantId} patientId={patientId} />
+        <MovementsCard tenantId={tenantId} patientId={patientId} />
+      </div>
+    </div>
+  );
+}
+
+export function ChartTabs({
+  session,
+  chart,
+  data,
+}: {
+  session: SessionView | undefined;
+  chart: PatientChart;
+  /** «البيانات». */
+  data: ReactNode;
+}) {
+  const text = useClinicalText();
+  const navigate = useNavigate();
+  const tenantId = session?.tenantId ?? '';
+  const patientId = chart.id;
+  const { tab, shown, go } = useTab(session);
+  const [target, setTarget] = useState<HistoryTarget | null>(null);
+  const into = chart.mergedInto;
+  const may = readsRecord(session);
+  const record = useChartRecord({ tenantId, patientId, reads: may && into === null, tab });
+  const closed = !may || record.denied !== undefined;
+  const ownerOff =
+    record.denied?.ownerOff ?? session?.roles.some((r) => r.role === 'owner') === true;
+
+  const toHistory = (next: HistoryTarget | null) => {
+    setTarget(next);
+    go('history');
+  };
+  const onAlert = (alert: Alert) => {
+    // «لا حساسية معروفة» is no item of the lists: its card says it.
+    toHistory({ itemId: alert.kind === 'no_known_allergy' ? null : alert.historyItemId });
+  };
+  /** A clinical tab, or why there is none. */
+  const clinical = (name: 'clinical' | 'history', body: ReactNode) => {
+    const title = text(TAB_WORD[name]);
+    if (closed)
+      return (
+        <RecordClosed
+          title={title}
+          ownerOff={ownerOff}
+          patientId={patientId}
+          name={chart.displayName}
+        />
+      );
+    if (into !== null)
+      return (
+        <MergedRecord
+          title={title}
+          into={into}
+          onOpen={() => {
+            void navigate({
+              to: '/patients/$id',
+              params: { id: into.id },
+              search: { tab: name },
+            });
+          }}
+        />
+      );
+    return body;
+  };
+
+  return (
+    <>
+      {may && into === null && <ChartAlerts read={record.alerts} onSelect={onAlert} />}
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          setTarget(null);
+          go(next);
+        }}
+      >
+        <TabList aria-label={text('chartTabs')}>
+          {shown.map((t) => (
+            <Tab key={t} value={t}>
+              {text(TAB_WORD[t])}
+            </Tab>
+          ))}
+        </TabList>
+        <TabPanel value="data">
+          <div className="flex flex-col gap-5">{data}</div>
+        </TabPanel>
+        <TabPanel value="clinical">
+          {clinical(
+            'clinical',
+            <ClinicalTab
+              tenantId={tenantId}
+              patientId={patientId}
+              name={chart.displayName}
+              record={record}
+              onHistory={() => {
+                toHistory(null);
+              }}
+            />,
+          )}
+        </TabPanel>
+        <TabPanel value="history">
+          {clinical(
+            'history',
+            <HistoryTab
+              tenantId={tenantId}
+              patientId={patientId}
+              sex={chart.sex}
+              record={record}
+              target={target}
+            />,
+          )}
+        </TabPanel>
+        {shown.includes('appointments') && (
+          <TabPanel value="appointments">
+            <AppointmentsCard
+              patient={{
+                id: patientId,
+                displayName: chart.displayName,
+                fileNumber: chart.fileNumber,
+              }}
+            />
+          </TabPanel>
+        )}
+        {shown.includes('billing') && (
+          <TabPanel value="billing">
+            <BillingTab tenantId={tenantId} patientId={patientId} />
+          </TabPanel>
+        )}
+      </Tabs>
+    </>
+  );
+}

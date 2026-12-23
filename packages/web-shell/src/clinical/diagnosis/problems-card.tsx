@@ -15,7 +15,7 @@ import {
   SkeletonText,
   useToast,
 } from '@shifa/ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { fullDate, todayIn } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
@@ -24,6 +24,51 @@ import { Nothing, Panel } from '../panel.tsx';
 import { SIDE_WORD, useClinicalText } from '../text.ts';
 import { type StartRead, useStartChange } from './data.ts';
 import { nameOf, type Problem } from './model.ts';
+
+/** One active problem, beside a draft and on the chart's own card. */
+export function ProblemLine({
+  problem,
+  badge,
+  disabled,
+  onResolve,
+}: {
+  problem: Problem;
+  badge?: ReactNode;
+  disabled: boolean;
+  /** Null for who does not say when a problem was resolved. */
+  onResolve: (() => void) | null;
+}) {
+  const text = useClinicalText();
+  const { list, laterality, certainty } = problem.diagnosis;
+  const name = nameOf(problem.diagnosis);
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0">
+      <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
+        <strong className="text-data leading-body">{name}</strong>
+        <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
+          {list !== null && <bdi dir="ltr">{list.code}</bdi>}
+          {laterality !== null && <span>{text(SIDE_WORD[laterality])}</span>}
+          <span>{text('problemSince', { date: fullDate(problem.since) })}</span>
+          {certainty === 'provisional' && (
+            <Badge tone="neutral">{text('diagnosisProvisional')}</Badge>
+          )}
+        </span>
+      </span>
+      {badge}
+      {onResolve !== null && (
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={disabled}
+          aria-label={text('problemResolveOf', { name })}
+          onClick={onResolve}
+        >
+          {text('problemResolve')}
+        </Button>
+      )}
+    </li>
+  );
+}
 
 export function ProblemsCard({
   tenantId,
@@ -63,39 +108,16 @@ export function ProblemsCard({
       {problems?.length === 0 && <Nothing>{text('problemsNone')}</Nothing>}
       {problems !== undefined && problems.length > 0 && (
         <ul className="m-0 flex list-none flex-col p-0">
-          {problems.map((p) => {
-            const name = nameOf(p.diagnosis);
-            const side = p.diagnosis.laterality;
-            return (
-              <li
-                key={p.id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0"
-              >
-                <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
-                  <strong className="text-data leading-body">{name}</strong>
-                  <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
-                    {p.diagnosis.list !== null && <bdi dir="ltr">{p.diagnosis.list.code}</bdi>}
-                    {side !== null && <span>{text(SIDE_WORD[side])}</span>}
-                    <span>{text('problemSince', { date: fullDate(p.since) })}</span>
-                    {p.diagnosis.certainty === 'provisional' && (
-                      <Badge tone="neutral">{text('diagnosisProvisional')}</Badge>
-                    )}
-                  </span>
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={!online}
-                  aria-label={text('problemResolveOf', { name })}
-                  onClick={() => {
-                    setAsked(p);
-                  }}
-                >
-                  {text('problemResolve')}
-                </Button>
-              </li>
-            );
-          })}
+          {problems.map((p) => (
+            <ProblemLine
+              key={p.id}
+              problem={p}
+              disabled={!online}
+              onResolve={() => {
+                setAsked(p);
+              }}
+            />
+          ))}
         </ul>
       )}
       {asked !== null && (
