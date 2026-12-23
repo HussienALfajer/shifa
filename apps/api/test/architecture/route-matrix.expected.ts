@@ -475,6 +475,9 @@ export const EXPECTED_MATRIX: Matrix = {
   // the clinic chooser and switcher (A-01-05): the person's own clinics, any role
   'GET /me/clinics': signedIn,
   'POST /me/switch': signedIn,
+  // A-07-16: the key of what the member's browser keeps, for the session's clinic (the matrix's
+  // super admin has one; without a clinic 403, test/identity/device-key.test.ts)
+  'GET /me/device-key': signedIn,
   // probe
   'GET /__probe/public': everyone,
   'GET /__probe/read': {

@@ -23,6 +23,7 @@ import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
 import { useMyName } from '../../auth/me.ts';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
+import { useDevice } from '../device/provider.tsx';
 import { type ClinicalText, useClinicalText } from '../text.ts';
 import { useVitalsContext } from './data.ts';
 import {
@@ -110,12 +111,15 @@ function Notices({
   failed,
   onRetry,
   online,
+  keeping,
 }: {
   target: VitalsTarget;
   context: VitalsContext | undefined;
   failed: boolean;
   onRetry: () => void;
   online: boolean;
+  /** What is saved now waits on the device: said beside the button instead. */
+  keeping: boolean;
 }) {
   const text = useClinicalText();
   const { earlier, correct, timeZone } = target;
@@ -123,7 +127,7 @@ function Notices({
   const ranged = context?.ranges.some((r) => r.low !== null) === true;
   return (
     <>
-      {!online && (
+      {!online && !keeping && (
         <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
           {text('vitalsOfflineText')}
         </Callout>
@@ -191,6 +195,8 @@ export function VitalsDialog({
   const online = useOnline();
   const me = useMyName(useSignedIn()?.userId ?? '');
   const { patient, visitId, appointmentId, correct, timeZone } = target;
+  const { device, view } = useDevice();
+  const keeping = !online && view.ready && correct === null;
   const context = useVitalsContext(tenantId, patient.id, visitId);
   const [form, setForm] = useState<VitalsForm>(() => formOf(correct?.values ?? null));
   const [touched, setTouched] = useState(false);
@@ -216,21 +222,20 @@ export function VitalsDialog({
     else onClose();
   };
 
+  const bodyOf = (commandId: string, sent: SentValues) => ({
+    commandId,
+    deviceTime: new Date().toISOString(),
+    patientId: patient.id,
+    ...(visitId === null ? { appointmentId: appointmentId ?? '' } : { visitId }),
+    takenAt,
+    values: sent,
+  });
   const sendOne = async (commandId: string, sent: SentValues) => {
     unanswered.current = { commandId, values: sent };
     const onto = base.current;
     const result = await clinicalResult<Saved>(() =>
       onto === null
-        ? shell.api.POST('/clinical/vitals', {
-            body: {
-              commandId,
-              deviceTime: new Date().toISOString(),
-              patientId: patient.id,
-              ...(visitId === null ? { appointmentId: appointmentId ?? '' } : { visitId }),
-              takenAt,
-              values: sent,
-            },
-          })
+        ? shell.api.POST('/clinical/vitals', { body: bodyOf(commandId, sent) })
         : shell.api.PUT('/clinical/vitals/{id}', {
             params: { path: { id: onto.id } },
             body: { commandId, expectVersion: onto.version, takenAt, values: sent },
@@ -252,9 +257,42 @@ export function VitalsDialog({
     return again.kind === 'ok' && !same ? sendOne(crypto.randomUUID(), sent) : again;
   };
 
+  /** Without a connection a new set waits on the device, with its own time (criterion 43). */
+  const keep = async (sent: SentValues) => {
+    const held = unanswered.current;
+    // It may be on the server with other values: only the server can put that right.
+    if (held !== null && JSON.stringify(held.values) !== JSON.stringify(sent)) {
+      setFailure(text('vitalsFailedText'));
+      return;
+    }
+    const commandId = held?.commandId ?? crypto.randomUUID();
+    try {
+      await device?.add({
+        kind: 'vitals',
+        id: commandId,
+        at: Date.now(),
+        patientName: patient.displayName,
+        visitId,
+        problem: null,
+        body: bodyOf(commandId, sent),
+      });
+    } catch {
+      setFailure(text('vitalsKeepFailed'));
+      return;
+    }
+    toast.show({ type: 'success', title: text('vitalsKept'), description: text('vitalsKeptText') });
+    onClose();
+  };
+
   const save = async () => {
     if (values === null) return;
     setBusy(true);
+    if (keeping) {
+      setFailure(null);
+      await keep(values);
+      setBusy(false);
+      return;
+    }
     setFailure(null);
     const held: { set: VitalsSet | null } = { set: null };
     await around(async () => {
@@ -300,7 +338,7 @@ export function VitalsDialog({
             data-testid="vitals-form"
             onSubmit={(event) => {
               event.preventDefault();
-              if (online && !busy) void save();
+              if ((online || keeping) && !busy) void save();
             }}
           >
             <Notices
@@ -308,6 +346,7 @@ export function VitalsDialog({
               context={context.data}
               failed={context.isError}
               online={online}
+              keeping={keeping}
               onRetry={() => void context.refetch()}
             />
             <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
@@ -336,7 +375,12 @@ export function VitalsDialog({
               ))}
             </div>
             <BmiLine form={form} context={context.data} />
-            {failure !== null && online && (
+            {keeping && (
+              <Callout tone="warning" icon="wifi-slash" title={text('vitalsKeepTitle')}>
+                {text('vitalsKeepText')}
+              </Callout>
+            )}
+            {failure !== null && (online || keeping) && (
               <Callout data-testid="vitals-failed" tone="danger" title={text('vitalsFailedTitle')}>
                 {failure}
               </Callout>
@@ -361,9 +405,9 @@ export function VitalsDialog({
                 variant="primary"
                 startIcon="check"
                 loading={busy}
-                disabled={!online || values === null}
+                disabled={!(online || keeping) || values === null}
               >
-                {text('save')}
+                {text(keeping ? 'vitalsKeepSave' : 'save')}
               </Button>
             </DialogActions>
           </form>

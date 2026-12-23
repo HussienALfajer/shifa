@@ -12,8 +12,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { type KeyboardEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { errorFacts } from '../client.ts';
+import { forgetOwed } from '../owed-sign-out.ts';
 import { useShell } from '../providers.tsx';
-import { sessionQueryKey } from '../session.ts';
+import { owedSettled, sessionQueryKey } from '../session.ts';
 import { useErrorText, useText } from '../text.ts';
 import { AuthLayout } from './auth-layout.tsx';
 import { clockTime, remaining, serverOffset, useNow } from './lock.ts';
@@ -81,8 +82,11 @@ export function SignInPage() {
     inFlight.current = true;
     setBusy(true);
     try {
+      await owedSettled();
       const { data, error, response } = await shell.api.POST('/auth/sign-in', { body: values });
       if (data) {
+        // The server ended what this browser had before.
+        forgetOwed();
         // Never a super admin's phone, on clinic web either (checkpoint 5 security review L2).
         if (app === 'clinic' && !data.platformAdmin) writeRememberedPhone(values.phone);
         queryClient.setQueryData(sessionQueryKey, { kind: 'signed-in', session: data });

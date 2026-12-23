@@ -1,12 +1,21 @@
 // What the doctor must know above the note (slice A-07-11; `A07Visit`): no connection, a conflict, a
 // note the server takes no more, another doctor's draft, an appointment that did not go on, a
 // merged chart. The texts that never reached the server stay on the page to be copied.
-import { Callout } from '@shifa/ui';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  Button,
+  Callout,
+} from '@shifa/ui';
+import { useState } from 'react';
 import type { SessionView } from '../../session.ts';
 import { type Visit, writesNotes } from '../data.ts';
 import { Panel } from '../panel.tsx';
-import { sectionTitle, useClinicalText } from '../text.ts';
+import { momentOn, sectionTitle, useClinicalText } from '../text.ts';
 import type { NoteView } from './note-saver.ts';
+import type { KeptOnDevice } from './use-note.ts';
 
 export function VisitNotices({
   visit,
@@ -14,12 +23,17 @@ export function VisitNotices({
   writing,
   online,
   session,
+  kept,
+  savedAt,
 }: {
   visit: Visit;
   view: NoteView;
   writing: boolean;
   online: boolean;
   session: SessionView | undefined;
+  kept: KeptOnDevice;
+  /** The last save on the server. */
+  savedAt: string;
 }) {
   const text = useClinicalText();
   const conflicts = view.sections.filter((s) => s.conflict !== null);
@@ -28,8 +42,13 @@ export function VisitNotices({
   return (
     <>
       {!online && writing && (
-        <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
-          {text('offlineText')}
+        <Callout
+          data-testid="visit-offline"
+          tone="warning"
+          icon="wifi-slash"
+          title={text(kept.keeps ? 'keptTitle' : 'offlineTitle')}
+        >
+          {kept.keeps ? text('keptText', { time: momentOn(savedAt, visit) }) : text('offlineText')}
         </Callout>
       )}
       {writing && conflicts.length > 0 && (
@@ -42,7 +61,7 @@ export function VisitNotices({
           })}
         </Callout>
       )}
-      {view.state.kind === 'refused' && <Refused visit={visit} view={view} />}
+      {view.state.kind === 'refused' && <Refused visit={visit} view={view} kept={kept} />}
       {!visit.own && !signed && !visit.supportSession && (
         <Callout tone="info" icon="eye" title={text('otherDoctorTitle', { name: doctor.name })}>
           {text(writesNotes(session) ? 'otherDoctorAddendum' : 'otherDoctorText')}
@@ -70,7 +89,7 @@ export function VisitNotices({
   );
 }
 
-function Refused({ visit, view }: { visit: Visit; view: NoteView }) {
+function Refused({ visit, view, kept }: { visit: Visit; view: NoteView; kept: KeptOnDevice }) {
   const text = useClinicalText();
   const signed = visit.state === 'signed';
   return (
@@ -82,21 +101,63 @@ function Refused({ visit, view }: { visit: Visit; view: NoteView }) {
       >
         {text(signed ? 'refusedSignedText' : 'refusedText')}
       </Callout>
-      <UnsavedText view={view} />
+      <UnsavedText view={view} kept={kept} />
+    </>
+  );
+}
+
+function DeleteKept({ onDelete }: { onDelete: () => Promise<void> }) {
+  const text = useClinicalText();
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        startIcon="trash"
+        onClick={() => {
+          setAsking(true);
+        }}
+      >
+        {text('keptDelete')}
+      </Button>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent title={text('keptDeleteTitle')} description={text('keptDeleteText')}>
+          <AlertDialogCancel>{text('back')}</AlertDialogCancel>
+          <AlertDialogAction onAction={onDelete}>{text('keptDeleteConfirm')}</AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
 
 /** The words that never reached the server, to be copied; nothing when all did. */
-export function UnsavedText({ view }: { view: NoteView }) {
+export function UnsavedText({
+  view,
+  kept,
+}: {
+  view: Pick<NoteView, 'sections'>;
+  kept: Pick<KeptOnDevice, 'keeps' | 'discard'>;
+}) {
   const text = useClinicalText();
+  const [deleted, setDeleted] = useState(false);
   const left = view.sections.filter((s) => s.unsaved && s.text.trim() !== '');
-  if (left.length === 0) return null;
+  if (left.length === 0 || deleted) return null;
   return (
     <Panel
       data-testid="visit-unsaved"
       title={text('unsavedCard')}
-      caption={text('unsavedCardText')}
+      caption={text(kept.keeps ? 'keptUnsavedText' : 'unsavedCardText')}
+      action={
+        kept.keeps && (
+          <DeleteKept
+            onDelete={async () => {
+              await kept.discard();
+              setDeleted(true);
+            }}
+          />
+        )
+      }
     >
       <dl className="m-0 flex flex-col gap-3">
         {left.map((s) => (

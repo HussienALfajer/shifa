@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.ts';
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
+import { anyOwed, isOwed } from './owed-sign-out.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   closeOfflineStores,
@@ -98,8 +99,35 @@ const teamSearch = (search: Record<string, unknown>): TeamSearch => {
 const searchFor = (reason: string | undefined): SignInSearch =>
   reason === undefined || reason === 'unauthorized' ? {} : { reason };
 
+/** How long a sign-out the server did not hear may take to be heard before sign-in shows. */
+const UNHEARD_MS = 2000;
+
+/**
+ * The person here left and the server has not heard it (A-07-16): signed out, whatever it answers or
+ * does not. Waiting longer would leave the page they left on the screen, a patient's chart with it.
+ */
+async function leftUnheard(shell: ShellClient): Promise<SessionState> {
+  const left: SessionState = { kind: 'signed-out', code: 'unauthorized' };
+  if (!navigator.onLine) return left;
+  return Promise.race([
+    fetchSession(shell),
+    new Promise<SessionState>((resolve) => {
+      setTimeout(() => {
+        resolve(left);
+      }, UNHEARD_MS);
+    }),
+  ]).catch(() => left);
+}
+
 /** The session, asked again whenever the last answer was "signed out". */
 async function loadSession({ shell, queryClient }: ShellRouterContext): Promise<SessionState> {
+  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+  // Who signed in since is not who left.
+  const another = known?.kind === 'signed-in' && !isOwed(known.session.sessionId);
+  if (anyOwed() && !another) {
+    const left = await leftUnheard(shell);
+    if (left.kind === 'signed-out') return left;
+  }
   // The cached answer when there is one (staleTime 'static': never refetched here), else a fetch.
   const state = await queryClient.query({ ...sessionQuery(shell), staleTime: 'static' });
   if (state.kind === 'signed-out') queryClient.removeQueries({ queryKey: sessionQueryKey });
@@ -275,28 +303,40 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
   });
   // Another tab signed out: while this tab asks the server, a 401 names that tab's reason.
   let otherTab: string | undefined;
+  const forget = () => {
+    // The session ended mid-way (A-05-13): its empty offline stores go; pending changes stay.
+    void closeOfflineStores(queryClient);
+    queryClient.clear();
+  };
+  const toSignIn = (reason: string) =>
+    void router.navigate({ to: '/sign-in', search: searchFor(reason), ignoreBlocker: true });
   // Mid-session only: a 401 for a visitor who never had a session is the guard's business.
   const offEnded = shell.onSessionEnded((code, reason) => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in') return;
-    // The session ended mid-way (A-05-13): its empty offline stores go; pending changes stay.
-    void closeOfflineStores(queryClient);
-    queryClient.clear();
+    forget();
     // A support grant that ended: the page that says how, never sign-in (A-02-10).
     if (reason === 'support_ended' && app === 'clinic') {
       void router.navigate({ to: '/support/ended', ignoreBlocker: true });
       return;
     }
-    void router.navigate({
-      to: '/sign-in',
-      search: searchFor(reason ?? otherTab ?? code),
-      ignoreBlocker: true,
-    });
+    toSignIn(reason ?? otherTab ?? code);
   });
-  // Never on the message alone: the server's answer decides (tabs.ts).
+  /**
+   * The other tab's sign-out did not reach the server (A-07-16): this tab shows the same person's
+   * session, so it closes too, without asking. What was typed here stays on the device.
+   */
+  const leftUnheardHere = (reason: string): boolean => {
+    const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+    if (known?.kind !== 'signed-in' || !isOwed(known.session.sessionId)) return false;
+    forget();
+    toSignIn(reason);
+    return true;
+  };
+  // Never on the message alone: the server's answer decides (tabs.ts), or what that tab left owed.
   const offTabs = onOtherTabSignOut((tabReason) => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
-    if (known?.kind !== 'signed-in') return;
+    if (known?.kind !== 'signed-in' || leftUnheardHere(tabReason)) return;
     otherTab = tabReason;
     const asked = signOutCount();
     void fetchSession(shell)
@@ -305,7 +345,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
           queryClient.setQueryData(sessionQueryKey, state);
         }
       })
-      .catch(() => undefined)
+      .catch(() => leftUnheardHere(tabReason))
       .finally(() => {
         otherTab = undefined;
       });

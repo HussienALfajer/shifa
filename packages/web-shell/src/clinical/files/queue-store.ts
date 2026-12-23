@@ -2,11 +2,13 @@
 // «Offline queued» row): the files a member attached and the server has not taken yet, in IndexedDB,
 // one database per clinic × member (`shifa-uploads:<tenant>:<user>`), opened only in a session of
 // that member there. A file and everything that says whose it is (patient, file name, type, date,
-// visit) are kept encrypted (AES-GCM) under a key of this database that no script can read out; the
-// rest is ids and numbers. A file leaves once it is attached or its member removes it.
-// Where the browser refuses storage the queue lives in memory: `durable` is then false.
+// visit) are kept encrypted (AES-GCM) under the member's own key, which the server gives to their
+// session only and this page never writes down (A-07-16, ADR-0057); the rest is ids and numbers. A
+// file leaves once it is attached or its member removes it. Where the browser refuses storage the
+// queue lives in memory: `durable` is then false.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
+import { type Box, seal, sealJson, unseal, unsealJson } from '../device/box.ts';
 import type { Mime } from './formats.ts';
 
 export type AttachmentType = Schemas['AttachmentType'];
@@ -78,75 +80,38 @@ export interface UploadStore {
   close: () => void;
 }
 
-interface Box {
-  iv: Uint8Array<ArrayBuffer>;
-  data: ArrayBuffer;
-}
-
 interface Schema extends DBSchema {
-  keys: { key: string; value: CryptoKey };
   files: { key: string; value: QueuedRow & { box: Box } };
   bytes: { key: string; value: Box };
 }
 type Db = IDBPDatabase<Schema>;
 
-const PREFIX = 'shifa-uploads:';
+export const PREFIX = 'shifa-uploads:';
 export const queueName = ({ tenantId, userId }: QueueOwner) => `${PREFIX}${tenantId}:${userId}`;
 
 const open = (owner: QueueOwner): Promise<Db> =>
-  openDB<Schema>(queueName(owner), 1, {
-    upgrade(db) {
-      db.createObjectStore('keys');
+  openDB<Schema>(queueName(owner), 2, {
+    upgrade(db, old) {
+      // The first ones kept their key beside the files (before A-07-16): nothing of them stays.
+      if (old > 0) for (const name of [...db.objectStoreNames]) db.deleteObjectStore(name);
       db.createObjectStore('files', { keyPath: 'id' });
       db.createObjectStore('bytes');
     },
   });
 
-async function keyOf(db: Db): Promise<CryptoKey> {
-  const kept = await db.get('keys', 'files');
-  if (kept) return kept;
-  const made = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
-    'encrypt',
-    'decrypt',
-  ]);
-  // Two tabs may open it at once: the first key written is the one both use.
-  const tx = db.transaction('keys', 'readwrite');
-  const first = await tx.store.get('files');
-  if (!first) await tx.store.put(made, 'files');
-  await tx.done;
-  return first ?? made;
-}
-
-/** `name` ties the box to its place: one moved to another file does not open. */
-const algorithm = (iv: Uint8Array<ArrayBuffer>, name: string) => ({
-  name: 'AES-GCM',
-  iv,
-  additionalData: new TextEncoder().encode(name),
-});
-
-async function close(key: CryptoKey, name: string, data: BufferSource): Promise<Box> {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  return { iv, data: await crypto.subtle.encrypt(algorithm(iv, name), key, data) };
-}
-
-const unbox = (key: CryptoKey, name: string, { iv, data }: Box): Promise<ArrayBuffer> =>
-  crypto.subtle.decrypt(algorithm(iv, name), key, data);
-
 const bySeq = (a: QueuedRow, b: QueuedRow) => a.at - b.at || a.seq - b.seq;
 
-async function openDevice(owner: QueueOwner): Promise<UploadStore> {
+async function openDevice(owner: QueueOwner, key: CryptoKey): Promise<UploadStore> {
   const db = await open(owner);
-  const key = await keyOf(db);
   return {
     durable: true,
     all: async () => {
       const found: QueuedFile[] = [];
       for (const { box, ...row } of await db.getAll('files')) {
         try {
-          const words = new TextDecoder().decode(await unbox(key, `meta:${row.id}`, box));
-          found.push({ ...row, ...(JSON.parse(words) as QueuedMeta) });
+          found.push({ ...row, ...(await unsealJson<QueuedMeta>(key, `meta:${row.id}`, box)) });
         } catch {
-          // Damaged on the disk: nobody can read it any more.
+          // Damaged on the disk, or the server's key changed: nobody can read it any more.
           await db.delete('files', row.id);
           await db.delete('bytes', row.id);
         }
@@ -157,12 +122,8 @@ async function openDevice(owner: QueueOwner): Promise<UploadStore> {
       const boxes = await Promise.all(
         files.map(async ({ row, meta, bytes }) => ({
           row,
-          box: await close(
-            key,
-            `meta:${row.id}`,
-            new TextEncoder().encode(JSON.stringify(meta)) as BufferSource,
-          ),
-          bytes: await close(key, `bytes:${row.id}`, bytes),
+          box: await sealJson(key, `meta:${row.id}`, meta),
+          bytes: await seal(key, `bytes:${row.id}`, bytes),
         })),
       );
       // All of them or none: the dialog says which.
@@ -181,7 +142,7 @@ async function openDevice(owner: QueueOwner): Promise<UploadStore> {
     },
     bytes: async (id) => {
       const box = await db.get('bytes', id);
-      return box ? unbox(key, `bytes:${id}`, box).catch(() => null) : null;
+      return box ? unseal(key, `bytes:${id}`, box).catch(() => null) : null;
     },
     remove: async (id) => {
       const tx = db.transaction(['files', 'bytes'], 'readwrite');
@@ -223,9 +184,14 @@ function openMemory(): UploadStore {
   };
 }
 
-export async function openUploadStore(owner: QueueOwner): Promise<UploadStore> {
+/** `key`: the member's own (`device/key.ts`); without one the queue lives in this page. */
+export async function openUploadStore(
+  owner: QueueOwner,
+  key: CryptoKey | null,
+): Promise<UploadStore> {
+  if (key === null) return openMemory();
   try {
-    return await openDevice(owner);
+    return await openDevice(owner, key);
   } catch {
     return openMemory();
   }
@@ -256,8 +222,7 @@ export async function clearUploads(owner: QueueOwner): Promise<void> {
     if (!(await exists(owner))) return;
     // Emptied first, and its deletion not waited for: a tab that still has it open holds that up.
     const db = await open(owner);
-    const tx = db.transaction(['keys', 'files', 'bytes'], 'readwrite');
-    void tx.objectStore('keys').clear();
+    const tx = db.transaction(['files', 'bytes'], 'readwrite');
     void tx.objectStore('files').clear();
     void tx.objectStore('bytes').clear();
     await tx.done;

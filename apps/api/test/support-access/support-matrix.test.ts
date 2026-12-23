@@ -58,6 +58,8 @@ const NOT_IN_SUPPORT = new Set([
   // row and downloads charts with their phones)
   'GET /offline/snapshot',
   'GET /offline/changes',
+  // A-07-16: a support session writes nothing, so it keeps nothing on the device
+  'GET /me/device-key',
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07

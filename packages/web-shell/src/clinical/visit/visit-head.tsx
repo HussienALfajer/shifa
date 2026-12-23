@@ -112,7 +112,7 @@ interface Mark {
   aloud: boolean;
 }
 
-function useMark(visit: Visit, state: SaveState, writing: boolean, online: boolean): Mark {
+function useMark({ visit, state, writing, online, keeps }: SaveFacts): Mark {
   const text = useClinicalText();
   const time = (at: string) => ({ time: momentOn(at, visit) });
   const good = 'text-status-success-fg';
@@ -131,6 +131,14 @@ function useMark(visit: Visit, state: SaveState, writing: boolean, online: boole
   if (state.kind === 'conflict')
     return { icon: 'warning', words: text('saveConflict'), look: bad, aloud: true };
   if (state.kind === 'saved') {
+    // Nothing waits; the green word alone would read as «connected».
+    if (!online)
+      return {
+        icon: 'wifi-slash',
+        words: text('saveSavedOffline', time(state.at)),
+        look: 'text-status-warning-fg',
+        aloud: true,
+      };
     const opened = state.at === visit.createdAt;
     return {
       icon: 'cloud-check',
@@ -142,14 +150,14 @@ function useMark(visit: Visit, state: SaveState, writing: boolean, online: boole
   if (!online)
     return {
       icon: 'wifi-slash',
-      words: text('saveOffline'),
+      words: text(keeps ? 'keptState' : 'saveOffline'),
       look: 'text-status-warning-fg',
       aloud: true,
     };
   if (state.kind === 'waiting')
     return {
       icon: 'warning',
-      words: text('saveWaiting'),
+      words: text(keeps ? 'keptStateWaiting' : 'saveWaiting'),
       look: 'text-status-warning-fg',
       aloud: true,
     };
@@ -161,19 +169,19 @@ export function VisitAlerts({ visit }: { visit: Visit }) {
   return <AlertChips alerts={visit.alerts} />;
 }
 
-export function AlertsAndSave({
-  visit,
-  state,
-  writing,
-  online,
-}: {
+interface SaveFacts {
   visit: Visit;
   state: SaveState;
   writing: boolean;
   online: boolean;
-}) {
+  /** What is typed is on the device until it is sent. */
+  keeps: boolean;
+}
+
+export function AlertsAndSave(facts: SaveFacts) {
+  const { visit, state } = facts;
   const text = useClinicalText();
-  const mark = useMark(visit, state, writing, online);
+  const mark = useMark(facts);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-wrap items-center gap-2">

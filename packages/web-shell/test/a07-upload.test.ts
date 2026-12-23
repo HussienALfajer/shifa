@@ -303,9 +303,9 @@ describe('the queue on the device', () => {
     const raw = await openDB(queueName(who));
     const kept = (await raw.getAll('files')) as { box: { data: ArrayBuffer } }[];
     const [file] = (await raw.getAll('bytes')) as { data: ArrayBuffer }[];
-    const key = (await raw.get('keys', 'files')) as CryptoKey;
+    // No key beside them (A-07-16).
+    expect([...raw.objectStoreNames]).toEqual(['bytes', 'files']);
     raw.close();
-    expect(key.extractable).toBe(false);
     const text = new TextDecoder('latin1');
     expect(JSON.stringify(kept)).not.toContain(PATIENT.displayName);
     expect(JSON.stringify(kept)).not.toContain('cbc-result');

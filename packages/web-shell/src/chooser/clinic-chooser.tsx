@@ -71,6 +71,7 @@ const PROBLEM: Record<
   },
   gone: { tone: 'warning', title: 'switchGoneTitle', body: 'switchGoneText' },
   refused: { tone: 'warning', title: 'switchRefusedTitle', body: 'switchRefusedText' },
+  unsaved: { tone: 'warning', title: 'switchUnsavedTitle', body: 'switchUnsavedText', retry: true },
   network: { tone: 'danger', title: 'unreachableTitle', body: 'unreachableText', retry: true },
   server: { tone: 'danger', title: 'serverErrorTitle', body: 'serverErrorText', retry: true },
 };

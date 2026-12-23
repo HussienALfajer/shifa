@@ -41,6 +41,15 @@ export const SESSION: SessionView = {
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
+/** One key per member and clinic, as the server derives it; synthetic. */
+function deviceKeyOf(session: SessionView | null): Response {
+  if (!session?.tenantId) return json(403, { error: { code: 'forbidden', message: 'Forbidden' } });
+  const { tenantId, userId } = session;
+  const seed = `${userId}${tenantId}`.replaceAll('-', '');
+  const bytes = Array.from({ length: 32 }, (_, i) => seed.charCodeAt((i * 7) % seed.length));
+  return json(200, { tenantId, userId, key: btoa(String.fromCharCode(...bytes)) });
+}
+
 const error = (code: string, reason?: string) =>
   json(401, { error: { code, message: 'Unauthorized', ...(reason ? { reason } : {}) } });
 
@@ -84,6 +93,8 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
           api.session ? json(200, api.session) : error(api.signedOutCode, endedReason),
         );
       }
+      // The member's own key of what the device keeps (A-07-16); a page asks once per session.
+      if (path === '/api/me/device-key') return Promise.resolve(deviceKeyOf(api.session));
       return Promise.resolve(json(200, { clinics: [] }));
     },
   };

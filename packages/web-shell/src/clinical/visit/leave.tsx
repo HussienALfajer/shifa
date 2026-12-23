@@ -1,10 +1,12 @@
-// Leaving a visit (slice A-07-11): what was typed is saved on the way out, and the doctor is asked
-// only when that did not work. A session that ended is never held back.
+// Leaving a visit (slice A-07-11): what was typed is saved on the way out, or stays on the device
+// and goes from there (A-07-16); the doctor is asked only when neither worked. A session that ended
+// is never held back.
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useClinicalText } from '../text.ts';
 import type { NoteSaver, NoteView } from './note-saver.ts';
+import type { KeptOnDevice } from './use-note.ts';
 
 /** How long leaving waits for the last save before it asks. */
 const WAIT_MS = 3000;
@@ -19,12 +21,25 @@ const saved = (saver: NoteSaver): Promise<boolean> =>
     }),
   ]);
 
-export function LeaveQuestion({ saver, view }: { saver: NoteSaver; view: NoteView }) {
+export function LeaveQuestion({
+  saver,
+  view,
+  online,
+  kept,
+}: {
+  saver: NoteSaver;
+  view: NoteView;
+  online: boolean;
+  kept: KeptOnDevice;
+}) {
   const text = useClinicalText();
   const blocker = useBlocker({
     shouldBlockFn: async ({ next }) =>
-      next.pathname !== '/sign-in' && saver.unsaved && !(await saved(saver)),
-    enableBeforeUnload: () => saver.unsaved,
+      next.pathname !== '/sign-in' &&
+      saver.unsaved &&
+      !(online && (await saved(saver))) &&
+      !(await kept.persist()),
+    enableBeforeUnload: () => saver.unsaved && !kept.safe(),
     withResolver: true,
   });
   // Saved after all while the question was open.

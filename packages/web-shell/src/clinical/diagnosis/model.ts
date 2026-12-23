@@ -71,7 +71,8 @@ export function shownGroups({
   start,
   query,
   found,
-  visit,
+  inVisit,
+  offline = false,
 }: {
   text: ClinicalText;
   start: DiagnosisStart | undefined;
@@ -79,7 +80,10 @@ export function shownGroups({
   query: string;
   /** What the list search answered; null when none ran. */
   found: readonly SearchItem[] | null;
-  visit: Visit;
+  /** The visit's, and those that wait on the device for it. */
+  inVisit: readonly NamedDiagnosis[];
+  /** Without a connection: one's own come from the last read. */
+  offline?: boolean;
 }): Shown {
   const of = new Map<string, Offer>();
   const favourites = start?.favourites ?? [];
@@ -90,7 +94,7 @@ export function shownGroups({
   ): GroupedPickerOption => {
     const value = extra.value ?? keyOf(d);
     of.set(optionKey(group, value), offerOf(d));
-    const inVisit = visit.diagnoses.some((v) => isSame(v, d));
+    const there = inVisit.some((v) => isSame(v, d));
     const favourite = group !== 'favourites' && favourites.some((f) => isSame(f, d));
     return {
       value,
@@ -99,12 +103,12 @@ export function shownGroups({
       ...(d.list ? {} : { note: text('diagnosisFreeText') }),
       ...extra,
       badges: [
-        ...(inVisit
+        ...(there
           ? [{ label: text('diagnosisInVisit'), tone: 'neutral' as const, icon: 'check' as const }]
           : []),
         ...(favourite ? [{ label: text('diagnosisGroupFavourites'), tone: 'brand' as const }] : []),
       ],
-      ...(inVisit ? { disabled: true, disabledReason: text('diagnosisInVisitWhy') } : {}),
+      ...(there ? { disabled: true, disabledReason: text('diagnosisInVisitWhy') } : {}),
     };
   };
   const own = (list: readonly NamedDiagnosis[]) =>
@@ -134,12 +138,12 @@ export function shownGroups({
     },
     {
       id: 'favourites',
-      title: text('diagnosisGroupFavourites'),
+      title: text(offline ? 'diagnosisGroupFavouritesDevice' : 'diagnosisGroupFavourites'),
       options: own(favourites).map((d) => option('favourites', d)),
     },
     {
       id: 'recent',
-      title: text('diagnosisGroupRecent'),
+      title: text(offline ? 'diagnosisGroupRecentDevice' : 'diagnosisGroupRecent'),
       options: own(start?.recent ?? [])
         .filter((d) => query === '' || !favourites.some((f) => isSame(f, d)))
         .map((d) => option('recent', d)),

@@ -8642,7 +8642,7 @@
   "@clinicalBarDraftAlone": {
     "description": "clinical.barDraftAlone"
   },
-  "clinicalBarOffline": "التوقيع و«التالي» يحتاجان اتصالًا.",
+  "clinicalBarOffline": "التوقيع يحتاج اتصالًا. «التالي» يعمل من «دوري» عند الاستقبال.",
   "@clinicalBarOffline": {
     "description": "clinical.barOffline"
   },
@@ -9250,6 +9250,10 @@
   "@clinicalDiagnosisGroupFavourites": {
     "description": "clinical.diagnosisGroupFavourites"
   },
+  "clinicalDiagnosisGroupFavouritesDevice": "مفضلتي · على الجهاز",
+  "@clinicalDiagnosisGroupFavouritesDevice": {
+    "description": "clinical.diagnosisGroupFavouritesDevice"
+  },
   "clinicalDiagnosisGroupList": "من القائمة · {count}",
   "@clinicalDiagnosisGroupList": {
     "description": "clinical.diagnosisGroupList",
@@ -9267,6 +9271,10 @@
   "@clinicalDiagnosisGroupRecent": {
     "description": "clinical.diagnosisGroupRecent"
   },
+  "clinicalDiagnosisGroupRecentDevice": "آخر ما استعملت · على الجهاز",
+  "@clinicalDiagnosisGroupRecentDevice": {
+    "description": "clinical.diagnosisGroupRecentDevice"
+  },
   "clinicalDiagnosisHiddenText": "تنتظر مراجعة المستشار السريري. اكتب التشخيص كما تريده، أو اختر من مفضلتك وآخر ما استعملت.",
   "@clinicalDiagnosisHiddenText": {
     "description": "clinical.diagnosisHiddenText"
@@ -9282,6 +9290,18 @@
   "clinicalDiagnosisInVisitWhy": "في الزيارة. غيّر التأكيد أو الجهة من سطره.",
   "@clinicalDiagnosisInVisitWhy": {
     "description": "clinical.diagnosisInVisitWhy"
+  },
+  "clinicalDiagnosisKeepFailed": "تعذّر الحفظ على هذا الجهاز. اكتب التشخيص في الملاحظة.",
+  "@clinicalDiagnosisKeepFailed": {
+    "description": "clinical.diagnosisKeepFailed"
+  },
+  "clinicalDiagnosisKeepText": "مفضلتك وآخر ما استعملت محفوظة على الجهاز، والنص الحر يعمل. ما تضيفه يبقى على الجهاز حتى يُرسل.",
+  "@clinicalDiagnosisKeepText": {
+    "description": "clinical.diagnosisKeepText"
+  },
+  "clinicalDiagnosisKeepTitle": "البحث في القائمة يحتاج اتصالًا:",
+  "@clinicalDiagnosisKeepTitle": {
+    "description": "clinical.diagnosisKeepTitle"
   },
   "clinicalDiagnosisKeys": "الأسهم للتنقل، ومفتاح الإدخال للاختيار",
   "@clinicalDiagnosisKeys": {
@@ -10619,6 +10639,187 @@
       }
     }
   },
+  "clinicalKeptAppointment": "لم تُفتح زيارة: المريض ليس في الانتظار ولا في الغرفة اليوم.",
+  "@clinicalKeptAppointment": {
+    "description": "clinical.keptAppointment"
+  },
+  "clinicalKeptClock": "لم يُقبل وقت القياس: ليس من يوم الزيارة، أو أن ساعة هذا الجهاز غير صحيحة.",
+  "@clinicalKeptClock": {
+    "description": "clinical.keptClock"
+  },
+  "clinicalKeptConflict": "تغيّر النص على جهاز آخر. افتح الزيارة واختر النص الذي يبقى.",
+  "@clinicalKeptConflict": {
+    "description": "clinical.keptConflict"
+  },
+  "clinicalKeptDelete": "احذفه من هذا الجهاز",
+  "@clinicalKeptDelete": {
+    "description": "clinical.keptDelete"
+  },
+  "clinicalKeptDeleteConfirm": "احذف",
+  "@clinicalKeptDeleteConfirm": {
+    "description": "clinical.keptDeleteConfirm"
+  },
+  "clinicalKeptDeleteText": "لم يصل إلى الخادم، ولا يمكن استرجاعه بعد الحذف.",
+  "@clinicalKeptDeleteText": {
+    "description": "clinical.keptDeleteText"
+  },
+  "clinicalKeptDeleteTitle": "حذف هذا النص من الجهاز؟",
+  "@clinicalKeptDeleteTitle": {
+    "description": "clinical.keptDeleteTitle"
+  },
+  "clinicalKeptDiagnosis": "تشخيص: {name}",
+  "@clinicalKeptDiagnosis": {
+    "description": "clinical.keptDiagnosis",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptDuplicate": "التشخيص موجود في الزيارة.",
+  "@clinicalKeptDuplicate": {
+    "description": "clinical.keptDuplicate"
+  },
+  "clinicalKeptImplausible": "قيمة خارج الحدود الممكنة. احذفها وسجّل القياس من جديد.",
+  "@clinicalKeptImplausible": {
+    "description": "clinical.keptImplausible"
+  },
+  "clinicalKeptLimit": "بلغت الزيارة أكبر عدد من التشخيصات.",
+  "@clinicalKeptLimit": {
+    "description": "clinical.keptLimit"
+  },
+  "clinicalKeptMissing": "لم تعد هذه الزيارة متاحة لك.",
+  "@clinicalKeptMissing": {
+    "description": "clinical.keptMissing"
+  },
+  "clinicalKeptNote": "نص الملاحظة: {sections}",
+  "@clinicalKeptNote": {
+    "description": "clinical.keptNote",
+    "placeholders": {
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptOpenNow": "مفتوحة الآن في هذه الصفحة",
+  "@clinicalKeptOpenNow": {
+    "description": "clinical.keptOpenNow"
+  },
+  "clinicalKeptOpenVisit": "افتح الزيارة",
+  "@clinicalKeptOpenVisit": {
+    "description": "clinical.keptOpenVisit"
+  },
+  "clinicalKeptOpenVisitOf": "افتح زيارة {name}",
+  "@clinicalKeptOpenVisitOf": {
+    "description": "clinical.keptOpenVisitOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptRefused": "لم يقبله الخادم.",
+  "@clinicalKeptRefused": {
+    "description": "clinical.keptRefused"
+  },
+  "clinicalKeptRemoveOf": "احذف «{name}» من الجهاز",
+  "@clinicalKeptRemoveOf": {
+    "description": "clinical.keptRemoveOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptRemoveText": "{name}: لم يصل إلى الخادم، ولا يمكن استرجاعه بعد الحذف.",
+  "@clinicalKeptRemoveText": {
+    "description": "clinical.keptRemoveText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptSigned": "وُقّعت الزيارة قبل وصوله. انسخ ما يلزم وأضفه ملحقًا.",
+  "@clinicalKeptSigned": {
+    "description": "clinical.keptSigned"
+  },
+  "clinicalKeptState": "غير متصل · حُفظ على الجهاز",
+  "@clinicalKeptState": {
+    "description": "clinical.keptState"
+  },
+  "clinicalKeptStateWaiting": "على الجهاز: نعيد الإرسال",
+  "@clinicalKeptStateWaiting": {
+    "description": "clinical.keptStateWaiting"
+  },
+  "clinicalKeptSwitched": "بقي ما لم يُرسل على هذا الجهاز",
+  "@clinicalKeptSwitched": {
+    "description": "clinical.keptSwitched"
+  },
+  "clinicalKeptSwitchedText": "يُرسل وحده حين تعود إلى تلك العيادة على هذا الجهاز.",
+  "@clinicalKeptSwitchedText": {
+    "description": "clinical.keptSwitchedText"
+  },
+  "clinicalKeptText": "آخر حفظ على الخادم {time}. عند عودة الاتصال يُرسل نصّك بالنسخة التي بدأت منها؛ إن تغيّرت على جهاز آخر نعرض النصّين. التوقيع والخدمات والمتابعة وعرض الملفات تحتاج اتصالًا، وما ترفقه ينتظر على الجهاز.",
+  "@clinicalKeptText": {
+    "description": "clinical.keptText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptTitle": "غير متصل · حُفظ على الجهاز:",
+  "@clinicalKeptTitle": {
+    "description": "clinical.keptTitle"
+  },
+  "clinicalKeptTray": "ما لم يُرسل",
+  "@clinicalKeptTray": {
+    "description": "clinical.keptTray"
+  },
+  "clinicalKeptTrayDecide": "ما توقّف لا يُرسل وحده: اقرأ سببه وقرّر.",
+  "@clinicalKeptTrayDecide": {
+    "description": "clinical.keptTrayDecide"
+  },
+  "clinicalKeptTrayStopped": "{count, plural, zero {لا شيء ينتظر قرارك} one {واحد لم يُرسل وينتظر قرارك} two {اثنان لم يُرسلا وينتظران قرارك} few {{count} لم تُرسل وتنتظر قرارك} many {{count} لم تُرسل وتنتظر قرارك} other {{count} لم تُرسل وتنتظر قرارك}}",
+  "@clinicalKeptTrayStopped": {
+    "description": "clinical.keptTrayStopped",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalKeptTrayText": "محفوظ على هذا الجهاز، ويُرسل وحده عند عودة الاتصال.",
+  "@clinicalKeptTrayText": {
+    "description": "clinical.keptTrayText"
+  },
+  "clinicalKeptTrayWaiting": "{count, plural, zero {لا شيء بانتظار الإرسال} one {واحد بانتظار الإرسال} two {اثنان بانتظار الإرسال} few {{count} بانتظار الإرسال} many {{count} بانتظار الإرسال} other {{count} بانتظار الإرسال}}",
+  "@clinicalKeptTrayWaiting": {
+    "description": "clinical.keptTrayWaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalKeptUnsavedText": "يبقى على هذا الجهاز حتى تحذفه.",
+  "@clinicalKeptUnsavedText": {
+    "description": "clinical.keptUnsavedText"
+  },
+  "clinicalKeptVitals": "علامات حيوية {time}",
+  "@clinicalKeptVitals": {
+    "description": "clinical.keptVitals",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptWaits": "على الجهاز · بانتظار الإرسال",
+  "@clinicalKeptWaits": {
+    "description": "clinical.keptWaits"
+  },
   "clinicalLastVisit": "آخر زيارة",
   "@clinicalLastVisit": {
     "description": "clinical.lastVisit"
@@ -11538,6 +11739,15 @@
       }
     }
   },
+  "clinicalSaveSavedOffline": "غير متصل · على الخادم حتى {time}",
+  "@clinicalSaveSavedOffline": {
+    "description": "clinical.saveSavedOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clinicalSaveSaving": "يُحفظ…",
   "@clinicalSaveSaving": {
     "description": "clinical.saveSaving"
@@ -11793,6 +12003,182 @@
   "clinicalSignFailed": "لم يصل الرد من الخادم. أعد المحاولة.",
   "@clinicalSignFailed": {
     "description": "clinical.signFailed"
+  },
+  "clinicalSignOutDelete": "اخرج واحذفها من الجهاز",
+  "@clinicalSignOutDelete": {
+    "description": "clinical.signOutDelete"
+  },
+  "clinicalSignOutDeleteConfirm": "احذف واخرج",
+  "@clinicalSignOutDeleteConfirm": {
+    "description": "clinical.signOutDeleteConfirm"
+  },
+  "clinicalSignOutDeleteText": "يضيع: {lost}. لا يمكن استرجاعه.",
+  "@clinicalSignOutDeleteText": {
+    "description": "clinical.signOutDeleteText",
+    "placeholders": {
+      "lost": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutDeleteTitle": "حذف ما لم يُرسل؟",
+  "@clinicalSignOutDeleteTitle": {
+    "description": "clinical.signOutDeleteTitle"
+  },
+  "clinicalSignOutFiles": "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}}",
+  "@clinicalSignOutFiles": {
+    "description": "clinical.signOutFiles",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSignOutKeep": "اخرج وأبقِها على الجهاز",
+  "@clinicalSignOutKeep": {
+    "description": "clinical.signOutKeep"
+  },
+  "clinicalSignOutLeft": "لم يُرسل كل شيء. ما بقي ظاهر هنا: أرسله ثانية، أو ابقَ وراجعه.",
+  "@clinicalSignOutLeft": {
+    "description": "clinical.signOutLeft"
+  },
+  "clinicalSignOutLostDiagnosis": "تشخيص «{diagnosis}» في زيارة {name}",
+  "@clinicalSignOutLostDiagnosis": {
+    "description": "clinical.signOutLostDiagnosis",
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutLostFiles": "{count, plural, zero {لا ملفات} one {ملف لم يُرفع} two {ملفان لم يُرفعا} few {{count} ملفات لم تُرفع} many {{count} ملفًا لم يُرفع} other {{count} ملف لم يُرفع}}",
+  "@clinicalSignOutLostFiles": {
+    "description": "clinical.signOutLostFiles",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSignOutLostNote": "نص {sections} في زيارة {name}",
+  "@clinicalSignOutLostNote": {
+    "description": "clinical.signOutLostNote",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutLostVitals": "علامات {name}",
+  "@clinicalSignOutLostVitals": {
+    "description": "clinical.signOutLostVitals",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutNote": "ما يبقى على الجهاز مشفّر ومربوط بحسابك: لا يراه من يدخل بعدك، ويُرسل عند دخولك ثانية. ويُحذف إن لم تعد خلال {days} يومًا.",
+  "@clinicalSignOutNote": {
+    "description": "clinical.signOutNote",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutOfflineText": "إن خرجت الآن تبقى على هذا الجهاز وتُرسل حين تدخل عليه ثانية.",
+  "@clinicalSignOutOfflineText": {
+    "description": "clinical.signOutOfflineText"
+  },
+  "clinicalSignOutOfflineTitle": "غير متصل: لم يُرسل كل شيء",
+  "@clinicalSignOutOfflineTitle": {
+    "description": "clinical.signOutOfflineTitle"
+  },
+  "clinicalSignOutRowDiagnosis": "تشخيص لم يُرسل",
+  "@clinicalSignOutRowDiagnosis": {
+    "description": "clinical.signOutRowDiagnosis"
+  },
+  "clinicalSignOutRowFiles": "ملفات في الطابور",
+  "@clinicalSignOutRowFiles": {
+    "description": "clinical.signOutRowFiles"
+  },
+  "clinicalSignOutRowFilesOf": "ملف {name}",
+  "@clinicalSignOutRowFilesOf": {
+    "description": "clinical.signOutRowFilesOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutRowNote": "نص لم يُرسل",
+  "@clinicalSignOutRowNote": {
+    "description": "clinical.signOutRowNote"
+  },
+  "clinicalSignOutRowNoteAt": "آخر تعديل {time}",
+  "@clinicalSignOutRowNoteAt": {
+    "description": "clinical.signOutRowNoteAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutRowNoteOf": "زيارة {name} · {sections}",
+  "@clinicalSignOutRowNoteOf": {
+    "description": "clinical.signOutRowNoteOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutRowOf": "زيارة {name}",
+  "@clinicalSignOutRowOf": {
+    "description": "clinical.signOutRowOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignOutRowVitals": "علامات لم تُرسل",
+  "@clinicalSignOutRowVitals": {
+    "description": "clinical.signOutRowVitals"
+  },
+  "clinicalSignOutSend": "أرسلها ثم اخرج",
+  "@clinicalSignOutSend": {
+    "description": "clinical.signOutSend"
+  },
+  "clinicalSignOutSending": "يُرسل… ثم تخرج وحدك.",
+  "@clinicalSignOutSending": {
+    "description": "clinical.signOutSending"
+  },
+  "clinicalSignOutSendingLabel": "إرسال قبل الخروج",
+  "@clinicalSignOutSendingLabel": {
+    "description": "clinical.signOutSendingLabel"
+  },
+  "clinicalSignOutStay": "ابقَ",
+  "@clinicalSignOutStay": {
+    "description": "clinical.signOutStay"
+  },
+  "clinicalSignOutText": "أرسلها أولًا، فلا يبقى على هذا الجهاز شيء باسمك.",
+  "@clinicalSignOutText": {
+    "description": "clinical.signOutText"
+  },
+  "clinicalSignOutTitle": "لم يُرسل كل شيء بعد",
+  "@clinicalSignOutTitle": {
+    "description": "clinical.signOutTitle"
   },
   "clinicalSignText": "تُقفل الملاحظة والعلامات الحيوية والتشخيص والخدمات. أي تصحيح بعدها يكون ملحقًا بسببه.",
   "@clinicalSignText": {
@@ -12688,9 +13074,33 @@
   "@clinicalVitalsFailedTitle": {
     "description": "clinical.vitalsFailedTitle"
   },
-  "clinicalVitalsInVisit": "تُضاف إلى هذه الزيارة.يكفي قياس واحد للحفظ.",
+  "clinicalVitalsInVisit": "تُضاف إلى هذه الزيارة. يكفي قياس واحد للحفظ.",
   "@clinicalVitalsInVisit": {
     "description": "clinical.vitalsInVisit"
+  },
+  "clinicalVitalsKeepFailed": "تعذّر الحفظ على هذا الجهاز. القيم باقية في هذه النافذة.",
+  "@clinicalVitalsKeepFailed": {
+    "description": "clinical.vitalsKeepFailed"
+  },
+  "clinicalVitalsKeepSave": "احفظ على الجهاز",
+  "@clinicalVitalsKeepSave": {
+    "description": "clinical.vitalsKeepSave"
+  },
+  "clinicalVitalsKeepText": "فحص الحدود يعمل هنا. تُرسل مع وقت قياسها الحقيقي، والطبيب يراها «بعد المزامنة».",
+  "@clinicalVitalsKeepText": {
+    "description": "clinical.vitalsKeepText"
+  },
+  "clinicalVitalsKeepTitle": "تُحفظ على الجهاز:",
+  "@clinicalVitalsKeepTitle": {
+    "description": "clinical.vitalsKeepTitle"
+  },
+  "clinicalVitalsKept": "حُفظت العلامات على الجهاز",
+  "@clinicalVitalsKept": {
+    "description": "clinical.vitalsKept"
+  },
+  "clinicalVitalsKeptText": "تُرسل وحدها عند عودة الاتصال.",
+  "@clinicalVitalsKeptText": {
+    "description": "clinical.vitalsKeptText"
   },
   "clinicalVitalsLate": "بعد المزامنة",
   "@clinicalVitalsLate": {
@@ -17524,7 +17934,7 @@
   "@commonNoticeNotAdminTitle": {
     "description": "common.noticeNotAdminTitle"
   },
-  "commonNoticeSignOutFailedText": "قد تبقى الجلسة مفتوحة. أغلق المتصفح إن كان الجهاز مشتركًا.",
+  "commonNoticeSignOutFailedText": "خرجت من هذه الصفحة، وتُغلق الجلسة على الخادم حين يعود الاتصال ويُفتح التطبيق هنا. أغلق المتصفح إن كان الجهاز مشتركًا.",
   "@commonNoticeSignOutFailedText": {
     "description": "common.noticeSignOutFailedText"
   },
@@ -19569,6 +19979,14 @@
   "commonSwitchSuspendedTitle": "حساب هذه العيادة موقوف الآن",
   "@commonSwitchSuspendedTitle": {
     "description": "common.switchSuspendedTitle"
+  },
+  "commonSwitchUnsavedText": "لم يصل إلى الخادم ولم يُحفظ على هذا الجهاز، والتبديل الآن يضيّعه. احفظه أو انسخه، ثم بدّل العيادة.",
+  "@commonSwitchUnsavedText": {
+    "description": "common.switchUnsavedText"
+  },
+  "commonSwitchUnsavedTitle": "في زيارة مفتوحة نص لم يُحفظ",
+  "@commonSwitchUnsavedTitle": {
+    "description": "common.switchUnsavedTitle"
   },
   "commonSwitcherAllBranches": "كل الفروع",
   "@commonSwitcherAllBranches": {

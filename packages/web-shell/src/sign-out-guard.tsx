@@ -14,9 +14,14 @@
 // المزامنة» shows that store alone and the page drops another branch's store, so a send there
 // could bring back a conflict nobody sees. Another branch's store with changes is kept at
 // sign-out, trimmed, as at any sign-out, for its own branch to send.
+// A-07-16: notes, vitals, diagnoses and files that wait on this device are asked about first, in
+// their own dialog (`clinical/device/sign-out.tsx`); then the queue's changes, as above.
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import type { QueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useDevice } from './clinical/device/provider.tsx';
+import type { ClinicalAnswer, ClinicalSignOut } from './clinical/device/sign-out.tsx';
+import { useUploads } from './clinical/files/uploads.tsx';
 import { keptDevice } from './offline/device.ts';
 import type { Api } from './offline/pull.ts';
 import { useShell } from './providers.tsx';
@@ -46,7 +51,7 @@ interface Held {
   unreviewed: number;
 }
 
-type Asker = (held: Held, owner: Owner) => Promise<SignOutChoice>;
+type Asker = (owner: Owner) => Promise<SignOutChoice>;
 
 // The mounted warning (one per app, at the root); none mounted: nothing asks.
 let asker: Asker | null = null;
@@ -59,25 +64,40 @@ function ownerOf(queryClient: QueryClient): Owner | null {
 }
 
 /**
- * Before a chosen sign-out: `proceed` when nothing is pending and every row of «بعد المزامنة» is
- * reviewed, else the person's answer.
+ * Before a chosen sign-out: `proceed` when nothing clinical waits, nothing is pending and every row
+ * of «بعد المزامنة» is reviewed, else the person's answer.
  */
 export async function guardSignOut(queryClient: QueryClient): Promise<SignOutChoice> {
   const owner = ownerOf(queryClient);
-  if (owner === null || asker === null) return 'proceed';
-  const { pendingOf, unreviewedOf } = await import('./offline/lifetime.ts');
-  const pending = await pendingOf(owner.userId, owner.tenantId, owner.branchId);
+  return owner === null || asker === null ? 'proceed' : asker(owner);
+}
+
+async function heldBy({ userId, tenantId, branchId }: Owner): Promise<Held> {
+  // Not loaded (no connection and no service worker): nothing is deleted either (`signOut()`).
+  const lifetime = await import('./offline/lifetime.ts').catch(() => null);
+  if (lifetime === null) return { pending: 0, unreviewed: 0 };
+  const { pendingOf, unreviewedOf } = lifetime;
+  const pending = await pendingOf(userId, tenantId, branchId);
   // Storage refused: no row can be shown or deleted by us; the pending count decides.
-  const { rows } = await unreviewedOf(owner.userId, owner.tenantId, owner.branchId).catch(() => ({
-    rows: 0,
-  }));
-  return pending > 0 || rows > 0 ? asker({ pending, unreviewed: rows }, owner) : 'proceed';
+  const { rows } = await unreviewedOf(userId, tenantId, branchId).catch(() => ({ rows: 0 }));
+  return { pending, unreviewed: rows };
 }
 
 interface Asking extends Held {
   owner: Owner;
   answer: (choice: SignOutChoice) => void;
 }
+
+/** The clinical warning (A-07-16), loaded when something waits. */
+interface ClinicalAsking {
+  owner: Owner;
+  keeps: boolean;
+  Dialog: typeof ClinicalSignOut;
+  answer: (answer: ClinicalAnswer) => void;
+}
+
+/** How long the words being typed may take to be saved before the question. */
+const SETTLE_MS = 3000;
 
 /**
  * Sends the outbox of each of the person's stores of this clinic: how many changes are left, and
@@ -123,11 +143,45 @@ export function SignOutWarning() {
   const session = useSession(shell);
   const [asking, setAsking] = useState<Asking | null>(null);
 
+  const [clinical, setClinical] = useState<ClinicalAsking | null>(null);
+  const { device } = useDevice();
+  const { queue } = useUploads();
+  const kept = useRef({ device, queue });
+  kept.current = { device, queue };
+
   useEffect(() => {
-    const ask: Asker = (held, owner) =>
-      new Promise((resolve) => {
+    const askClinical = async (owner: Owner): Promise<ClinicalAnswer> => {
+      const { device, queue } = kept.current;
+      if (device === null && queue === null) return 'leave';
+      // Loaded with the device (`provider.tsx`); without it nobody is kept from leaving.
+      const loaded = await import('./clinical/device/sign-out.tsx').catch(() => null);
+      if (loaded === null) return 'leave';
+      const { ClinicalSignOut, keepable, leftOf } = loaded;
+      const keeps = await keepable(device, queue, SETTLE_MS);
+      const { notes, writes, files } = leftOf(device, queue);
+      if (notes.length + writes.length + files.length === 0) return 'leave';
+      return new Promise((resolve) => {
+        setClinical({ owner, keeps, Dialog: ClinicalSignOut, answer: resolve });
+      });
+    };
+    const askQueue = async (owner: Owner): Promise<SignOutChoice> => {
+      const held = await heldBy(owner);
+      if (held.pending === 0 && held.unreviewed === 0) return 'proceed';
+      return new Promise((resolve) => {
         setAsking({ ...held, owner, answer: resolve });
       });
+    };
+    const ask: Asker = async (owner) => {
+      const clinicalAnswer = await askClinical(owner);
+      if (clinicalAnswer === 'stay') return 'stay';
+      const choice = await askQueue(owner);
+      // Only once nothing keeps them here: who stays keeps what they wrote, and goes on writing.
+      if (clinicalAnswer === 'delete' && (choice === 'proceed' || choice === 'discard')) {
+        const { deleteLeft } = await import('./clinical/device/sign-out.tsx');
+        await deleteLeft(kept.current.device, owner);
+      }
+      return choice;
+    };
     asker = ask;
     return () => {
       if (asker === ask) asker = null;
@@ -142,8 +196,24 @@ export function SignOutWarning() {
     asking.answer('stay');
     setAsking(null);
   }, [ended, asking]);
+  const clinicalEnded = clinical !== null && signedIn?.userId !== clinical.owner.userId;
+  useEffect(() => {
+    if (!clinicalEnded) return;
+    clinical.answer('stay');
+    setClinical(null);
+  }, [clinicalEnded, clinical]);
 
   const online = navigator.onLine;
+  if (clinical && !clinicalEnded)
+    return (
+      <clinical.Dialog
+        keeps={clinical.keeps}
+        onAnswer={(answer) => {
+          clinical.answer(answer);
+          setClinical(null);
+        }}
+      />
+    );
   return (
     <AlertDialog
       open={asking !== null && !ended}
