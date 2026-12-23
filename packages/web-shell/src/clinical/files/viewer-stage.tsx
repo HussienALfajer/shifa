@@ -2,7 +2,14 @@
 // picture fitted or enlarged, a PDF by the browser's own reader one page at a time. The bytes live in
 // this page's memory while they are shown; the link they came by is not kept (criteria 24, 55).
 import { Button, EmptyState, IconButton, Skeleton, SkeletonGroup } from '@shifa/ui';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useClinicalText } from '../text.ts';
 import type { Opened } from './data.ts';
 import { pdfPages } from './pdf-pages.ts';
@@ -59,8 +66,25 @@ function FittedPicture({ url, zoom, name }: { url: string; zoom: Zoom; name: str
   }, []);
   const known = natural.width > 0 && room.width > 0;
   const fit = known ? Math.min(room.width / natural.width, room.height / natural.height, 1) : 1;
+  // Enlarged it scrolls: the keyboard reaches it, and its arrows move the picture, not the list.
+  const scrolls =
+    zoom === null
+      ? {}
+      : {
+          tabIndex: 0,
+          role: 'region',
+          'aria-label': name,
+          onKeyDown: (event: KeyboardEvent) => {
+            if (event.key.startsWith('Arrow')) event.stopPropagation();
+          },
+        };
   return (
-    <div ref={stage} className="flex size-full overflow-auto" data-testid="viewer-picture">
+    <div
+      ref={stage}
+      className="flex size-full overflow-auto -outline-offset-2 focus-visible:outline-2 focus-visible:outline-border-focus"
+      data-testid="viewer-picture"
+      {...scrolls}
+    >
       <img
         src={url}
         alt={name}

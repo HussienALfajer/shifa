@@ -467,6 +467,9 @@ importers:
       '@shifa/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@shifa/storage':
+        specifier: workspace:*
+        version: link:../packages/storage
       '@shifa/testing':
         specifier: workspace:*
         version: link:../packages/testing

@@ -77,12 +77,15 @@ function Details({
         </Detail>
         {file.fileName !== null && (
           <Detail name={text('viewerName')}>
-            <bdi>{file.fileName}</bdi>
+            {/* The line stays the page's: only the name goes its own way. */}
+            <span>
+              <bdi>{file.fileName}</bdi>
+            </span>
           </Detail>
         )}
         {file.fromFileNumber !== null && (
           <Detail name={text('viewerFrom')}>
-            <bdi className="tabular-nums">{file.fromFileNumber}</bdi>
+            <span className="tabular-nums">{file.fromFileNumber}</span>
           </Detail>
         )}
       </dl>

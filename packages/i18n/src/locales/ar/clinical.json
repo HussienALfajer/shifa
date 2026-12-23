@@ -557,7 +557,7 @@
   "attachDateMissing": "اكتب تاريخ الورقة.",
   "attachVisit": "الزيارة (اختياري)",
   "attachVisitNone": "بلا زيارة",
-  "attachVisitNow": "زيارة المريض الآن، إن كان في الغرفة",
+  "attachVisitNow": "زيارته الآن، إن كان في الغرفة",
   "attachVisitToday": "زيارة اليوم",
   "attachVisitTodayAt": "اليوم {time}",
   "attachVisitThis": "هذه الزيارة",

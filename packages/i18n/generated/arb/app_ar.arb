@@ -8593,7 +8593,7 @@
   "@clinicalAttachVisitNone": {
     "description": "clinical.attachVisitNone"
   },
-  "clinicalAttachVisitNow": "زيارة المريض الآن، إن كان في الغرفة",
+  "clinicalAttachVisitNow": "زيارته الآن، إن كان في الغرفة",
   "@clinicalAttachVisitNow": {
     "description": "clinical.attachVisitNow"
   },

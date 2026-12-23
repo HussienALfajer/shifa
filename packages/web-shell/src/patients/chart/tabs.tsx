@@ -1,12 +1,12 @@
 // The tabs of «ملف المريض» (slice A-07-13; `A07Chart`, approved 2026-12-16): «البيانات» as A-03 drew
 // it, «السجل السريري», «التاريخ المرضي» and «الملفات» (A-07; who attaches without reading sees their
-// own files there), «المواعيد» (A-04), «الفواتير» (A-06). The open tab
-// is in the address (`?tab=`), so a link leads to it. A doctor and an assistant open on the
-// clinical record, the rest on the data. The clinical tabs stand for everyone and say why they are
-// closed; the other two only for who reads them. The alert chips stand over every tab.
+// own files there), «المواعيد» (A-04), «الفواتير» (A-06). The open tab is in the address (`?tab=`),
+// so a link leads to it. A doctor and an assistant open on the clinical record, the rest on the
+// data. The clinical tabs stand for everyone and say why they are closed; the other two only for
+// who reads them. The alert chips stand over every tab.
 import { Button, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
 import { accountAccess, BalanceReadError, usePatientBalance } from '../../billing/account-data.ts';
 import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
@@ -54,6 +54,20 @@ function useTab(session: SessionView | undefined) {
     void navigate({ to: '.', search: { tab: next }, replace: true });
   };
   return { tab, shown, go };
+}
+
+/** On a phone the tabs scroll sideways: the open one is brought into view. */
+function useTabInView(index: number) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const open = place.current?.querySelectorAll('[role="tab"]').item(index);
+    const list = open?.closest('[role="tablist"]');
+    if (!open || !list) return;
+    const [seen, room] = [open.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (seen.left < room.left) list.scrollLeft += seen.left - room.left;
+    else if (seen.right > room.right) list.scrollLeft += seen.right - room.right;
+  }, [index]);
+  return place;
 }
 
 /** A merged chart holds no record of its own: it went to the kept one. */
@@ -127,6 +141,7 @@ export function ChartTabs({
   const tenantId = session?.tenantId ?? '';
   const patientId = chart.id;
   const { tab, shown, go } = useTab(session);
+  const tabs = useTabInView(shown.indexOf(tab));
   const [target, setTarget] = useState<HistoryTarget | null>(null);
   const into = chart.mergedInto;
   const may = readsRecord(session);
@@ -185,13 +200,15 @@ export function ChartTabs({
           go(next);
         }}
       >
-        <TabList aria-label={text('chartTabs')}>
-          {shown.map((t) => (
-            <Tab key={t} value={t}>
-              {text(TAB_WORD[t])}
-            </Tab>
-          ))}
-        </TabList>
+        <div ref={tabs}>
+          <TabList aria-label={text('chartTabs')}>
+            {shown.map((t) => (
+              <Tab key={t} value={t}>
+                {text(TAB_WORD[t])}
+              </Tab>
+            ))}
+          </TabList>
+        </div>
         <TabPanel value="data">
           <div className="flex flex-col gap-5">{data}</div>
         </TabPanel>

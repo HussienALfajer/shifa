@@ -117,7 +117,7 @@ describe('sending', () => {
   it('with no visit today offers the one the patient is in now, which the server finds', async () => {
     const made = filesBench();
     await openDialog(made);
-    expect(dialog().textContent).toContain('زيارة المريض الآن');
+    expect(dialog().textContent).toContain('زيارته الآن');
     await choose(dialog(), [pdfOf('a.pdf', 1, 2000)]);
     await click(buttonNamed(dialog(), 'ارفع الملف'));
     await until(noDialog, 'the dialog closes');
