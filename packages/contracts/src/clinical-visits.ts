@@ -9,13 +9,16 @@ import { z } from 'zod';
 import { Diagnosis } from './clinical-diagnosis-shapes.ts';
 import { AlertChip, VisitChartSummary } from './clinical-history-shapes.ts';
 import {
+  Addendum,
   ClinicalAction,
   PatientHead,
   VisitAppointment,
   VisitDoctor,
   VisitFollowUp,
+  VisitNoteSection,
   VisitSection,
   VisitService,
+  VisitSigned,
   VisitState,
   VisitTemplate,
   VisitType,
@@ -51,15 +54,24 @@ export const Visit = z
     state: VisitState,
     empty: z.boolean(),
     template: VisitTemplate,
-    sections: z.array(VisitSection),
+    sections: z.array(VisitNoteSection),
     /** The visit's sets, newest first (A-07-03). */
     vitals: z.array(VitalsSet),
     /** In the order they were added (A-07-04). */
     diagnoses: z.array(Diagnosis),
-    /** The lines of the visit's invoices that are not voided, oldest first (A-07-06). */
+    /**
+     * The lines of the visit's invoices that are not voided, oldest first (A-07-06); of a signed
+     * visit, as they were then (A-07-07).
+     */
     services: z.array(VisitService),
+    /** Changes with what `services` hold, not with their prices; sent back when signing (A-07-07). */
+    servicesVersion: z.string(),
     /** Null until one is booked from the visit (A-07-06). */
     followUp: VisitFollowUp.nullable(),
+    /** Null while a draft (A-07-07). */
+    signed: VisitSigned.nullable(),
+    /** Oldest first; only on a signed visit (A-07-07). */
+    addenda: z.array(Addendum),
     /** The chart's alert chips, critical first (A-07-05). */
     alerts: z.array(AlertChip),
     /** «من الملف» (criterion 35). */

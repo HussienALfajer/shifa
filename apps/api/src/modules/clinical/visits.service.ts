@@ -13,6 +13,7 @@ import { isMergedChart, lockAppointment } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { chartToBook, holdChart } from '../patients/index.ts';
 import { bookingBranch, bookingType, memberOfUser } from '../scheduling/index.ts';
+import { seeAddenda, unsignedSignal } from './addenda-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import {
   type ClinicalWho,
@@ -185,6 +186,23 @@ export class VisitsService {
     return row;
   }
 
+  /**
+   * The visit's doctor opened it, so they have read the addenda of others in the answer (gap 8); one
+   * written meanwhile stays new.
+   */
+  async #seen(
+    tx: Tx,
+    who: ClinicalWho,
+    { row, me }: ReadableVisit,
+    addenda: Visit['addenda'],
+  ): Promise<void> {
+    if (me !== row.doctorMemberId) return;
+    const addendumIds = addenda.map((a) => a.id);
+    if (await seeAddenda(tx, { addendumIds, memberId: me, at: this.clock.now() })) {
+      await unsignedSignal(tx, who.scope.tenantId, row);
+    }
+  }
+
   async #read(
     who: ClinicalWho,
     requestId: string,
@@ -192,8 +210,12 @@ export class VisitsService {
   ): Promise<Visit> {
     const support = who.scope.readOnly === true;
     const view = await this.tenants.run(who.scope, async (tx) => {
-      const visit = await visitView(tx, who, await find(tx), this);
-      if (!support) await writeView(tx, who, viewRow(who, visit, requestId));
+      const found = await find(tx);
+      const visit = await visitView(tx, who, found, this);
+      if (!support) {
+        await writeView(tx, who, viewRow(who, visit, requestId));
+        await this.#seen(tx, who, found, visit.addenda);
+      }
       return visit;
     });
     if (support) await this.tenants.recordRead(who.scope, viewRow(who, view, requestId));

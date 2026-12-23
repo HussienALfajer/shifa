@@ -32,6 +32,12 @@ export {
   type TemplateEngine,
 } from './engine.ts';
 export {
+  OBSERVATIONS_2026_1,
+  type ObservationValue,
+  type Observed,
+  observationsOf,
+} from './observations.ts';
+export {
   PHRASES_2026_1,
   type PhraseItem,
   type PhraseVersion,

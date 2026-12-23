@@ -2678,6 +2678,7 @@ export type ErrorsKey =
   | 'not_awaiting'
   | 'not_closed'
   | 'not_draft'
+  | 'not_empty'
   | 'not_found'
   | 'not_issued'
   | 'not_not_closed'
@@ -2754,6 +2755,7 @@ export type ErrorsKey =
   | 'unsupported_media_type'
   | 'uri_too_long'
   | 'validation_failed'
+  | 'visit_not_signed'
   | 'visit_signed'
   | 'vital_implausible'
   | 'voided';

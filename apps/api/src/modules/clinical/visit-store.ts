@@ -13,7 +13,7 @@ import {
   visitSection,
   visitSectionRevision,
 } from '@shifa/db';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { holdChart } from '../patients/index.ts';
 
 export type VisitRow = typeof visit.$inferSelect;
@@ -28,8 +28,16 @@ export interface ClinicalActor {
   at: Date;
 }
 
+export const CHIEF_COMPLAINT = 'chief_complaint';
+
+/** Not an empty draft its doctor deleted (A-07-07): every read of visits leaves those out. */
+export const standing = isNull(visit.discardedAt);
+
 export async function findVisit(tx: Tx, id: string): Promise<VisitRow | undefined> {
-  const [row] = await tx.select().from(visit).where(eq(visit.id, id));
+  const [row] = await tx
+    .select()
+    .from(visit)
+    .where(and(eq(visit.id, id), standing));
   return row;
 }
 
@@ -37,7 +45,10 @@ export async function visitOfAppointment(
   tx: Tx,
   appointmentId: string,
 ): Promise<VisitRow | undefined> {
-  const [row] = await tx.select().from(visit).where(eq(visit.appointmentId, appointmentId));
+  const [row] = await tx
+    .select()
+    .from(visit)
+    .where(and(eq(visit.appointmentId, appointmentId), standing));
   return row;
 }
 
@@ -51,7 +62,11 @@ export async function lockVisit(tx: Tx, id: string): Promise<VisitRow | undefine
   const found = await findVisit(tx, id);
   if (!found) return undefined;
   await holdChart(tx, found.patientId);
-  const [row] = await tx.select().from(visit).where(eq(visit.id, id)).for('no key update');
+  const [row] = await tx
+    .select()
+    .from(visit)
+    .where(and(eq(visit.id, id), standing))
+    .for('no key update');
   return row;
 }
 
@@ -64,7 +79,7 @@ export async function visitsByAppointment(
   const rows = await tx
     .select({ id: visit.id, state: visit.state, appointmentId: visit.appointmentId })
     .from(visit)
-    .where(inArray(visit.appointmentId, [...appointmentIds]));
+    .where(and(inArray(visit.appointmentId, [...appointmentIds]), standing));
   return new Map(
     rows.flatMap((r) =>
       r.appointmentId ? [[r.appointmentId, { id: r.id, state: r.state }] as const] : [],
@@ -91,7 +106,19 @@ export async function touchVisit(
   tx: Tx,
   actor: ClinicalActor,
   id: string,
-  set: Partial<Pick<VisitRow, 'doctorMemberId' | 'branchId' | 'typeId'>> = {},
+  set: Partial<
+    Pick<
+      VisitRow,
+      | 'doctorMemberId'
+      | 'branchId'
+      | 'typeId'
+      | 'state'
+      | 'signedAt'
+      | 'signedBy'
+      | 'discardedAt'
+      | 'discardedBy'
+    >
+  > = {},
 ): Promise<VisitRow> {
   const [row] = await tx
     .update(visit)

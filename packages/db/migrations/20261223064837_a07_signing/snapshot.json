@@ -1,0 +1,2538 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dfb27dde-2844-4595-a18e-a39a8ebf1163",
+  "prevIds": [
+    "0a8488ec-edfe-4bb0-896a-50c4f781b27f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum"
+      ],
+      "writes": [
+        "s|tbl|public.visit_addendum",
+        "n|tbl|public.visit_addendum",
+        "e|tbl|public.visit_addendum",
+        "n|rel|public.visit_addendum",
+        "n|type|public.visit_addendum",
+        "n|rel|public.visit_addendum_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum_notice"
+      ],
+      "writes": [
+        "s|tbl|public.visit_addendum_notice",
+        "n|tbl|public.visit_addendum_notice",
+        "e|tbl|public.visit_addendum_notice",
+        "n|rel|public.visit_addendum_notice",
+        "n|type|public.visit_addendum_notice",
+        "n|rel|public.visit_addendum_notice_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_condition"
+      ],
+      "writes": [
+        "s|tbl|public.visit_condition",
+        "n|tbl|public.visit_condition",
+        "e|tbl|public.visit_condition",
+        "n|rel|public.visit_condition",
+        "n|type|public.visit_condition",
+        "n|rel|public.visit_condition_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_observation"
+      ],
+      "writes": [
+        "s|tbl|public.visit_observation",
+        "n|tbl|public.visit_observation",
+        "e|tbl|public.visit_observation",
+        "n|rel|public.visit_observation",
+        "n|type|public.visit_observation",
+        "n|rel|public.visit_observation_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_service"
+      ],
+      "writes": [
+        "s|tbl|public.visit_service",
+        "n|tbl|public.visit_service",
+        "e|tbl|public.visit_service",
+        "n|rel|public.visit_service",
+        "n|type|public.visit_service",
+        "n|rel|public.visit_service_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit",
+        "signed_by"
+      ],
+      "writes": [
+        "s|col|public.visit.signed_by",
+        "n|col|public.visit.signed_by",
+        "e|col|public.visit.signed_by"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit",
+        "discarded_at"
+      ],
+      "writes": [
+        "s|col|public.visit.discarded_at",
+        "n|col|public.visit.discarded_at",
+        "e|col|public.visit.discarded_at"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit",
+        "discarded_by"
+      ],
+      "writes": [
+        "s|col|public.visit.discarded_by",
+        "n|col|public.visit.discarded_by",
+        "e|col|public.visit.discarded_by"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit",
+        "visit_tenant_id_appointment_id_key"
+      ],
+      "writes": [
+        "s|idx|public.visit_tenant_id_appointment_id_key",
+        "n|idx|public.visit_tenant_id_appointment_id_key",
+        "e|idx|public.visit_tenant_id_appointment_id_key",
+        "n|rel|public.visit_tenant_id_appointment_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.appointment_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "7d5fa6be8d9c12dc"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit",
+        "visit_tenant_id_doctor_member_id_drafts_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_tenant_id_doctor_member_id_drafts_idx",
+        "n|idx|public.visit_tenant_id_doctor_member_id_drafts_idx",
+        "e|idx|public.visit_tenant_id_doctor_member_id_drafts_idx",
+        "n|rel|public.visit_tenant_id_doctor_member_id_drafts_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.doctor_member_id",
+        "n|col|public.visit.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_addendum",
+        "visit_addendum_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_addendum_tenant_id_visit_id_idx",
+        "n|idx|public.visit_addendum_tenant_id_visit_id_idx",
+        "e|idx|public.visit_addendum_tenant_id_visit_id_idx",
+        "n|rel|public.visit_addendum_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum",
+        "n|sch|public",
+        "n|col|public.visit_addendum.tenant_id",
+        "n|col|public.visit_addendum.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_addendum_notice",
+        "visit_addendum_notice_tenant_id_member_id_unseen_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_addendum_notice_tenant_id_member_id_unseen_idx",
+        "n|idx|public.visit_addendum_notice_tenant_id_member_id_unseen_idx",
+        "e|idx|public.visit_addendum_notice_tenant_id_member_id_unseen_idx",
+        "n|rel|public.visit_addendum_notice_tenant_id_member_id_unseen_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum_notice",
+        "n|sch|public",
+        "n|col|public.visit_addendum_notice.tenant_id",
+        "n|col|public.visit_addendum_notice.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_condition",
+        "visit_condition_tenant_id_diagnosis_id_key"
+      ],
+      "writes": [
+        "s|idx|public.visit_condition_tenant_id_diagnosis_id_key",
+        "n|idx|public.visit_condition_tenant_id_diagnosis_id_key",
+        "e|idx|public.visit_condition_tenant_id_diagnosis_id_key",
+        "n|rel|public.visit_condition_tenant_id_diagnosis_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.visit_condition",
+        "n|sch|public",
+        "n|col|public.visit_condition.tenant_id",
+        "n|col|public.visit_condition.diagnosis_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_condition",
+        "visit_condition_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_condition_tenant_id_visit_id_idx",
+        "n|idx|public.visit_condition_tenant_id_visit_id_idx",
+        "e|idx|public.visit_condition_tenant_id_visit_id_idx",
+        "n|rel|public.visit_condition_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_condition",
+        "n|sch|public",
+        "n|col|public.visit_condition.tenant_id",
+        "n|col|public.visit_condition.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_condition",
+        "visit_condition_tenant_id_code_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_condition_tenant_id_code_idx",
+        "n|idx|public.visit_condition_tenant_id_code_idx",
+        "e|idx|public.visit_condition_tenant_id_code_idx",
+        "n|rel|public.visit_condition_tenant_id_code_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_condition",
+        "n|sch|public",
+        "n|col|public.visit_condition.tenant_id",
+        "n|col|public.visit_condition.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_observation",
+        "visit_observation_tenant_id_vital_set_id_observed_key"
+      ],
+      "writes": [
+        "s|idx|public.visit_observation_tenant_id_vital_set_id_observed_key",
+        "n|idx|public.visit_observation_tenant_id_vital_set_id_observed_key",
+        "e|idx|public.visit_observation_tenant_id_vital_set_id_observed_key",
+        "n|rel|public.visit_observation_tenant_id_vital_set_id_observed_key"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.visit_observation.vital_set_id",
+        "n|col|public.visit_observation.observed"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_observation",
+        "visit_observation_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_observation_tenant_id_visit_id_idx",
+        "n|idx|public.visit_observation_tenant_id_visit_id_idx",
+        "e|idx|public.visit_observation_tenant_id_visit_id_idx",
+        "n|rel|public.visit_observation_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.visit_observation.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_observation",
+        "visit_observation_tenant_id_observed_observed_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_observation_tenant_id_observed_observed_at_idx",
+        "n|idx|public.visit_observation_tenant_id_observed_observed_at_idx",
+        "e|idx|public.visit_observation_tenant_id_observed_observed_at_idx",
+        "n|rel|public.visit_observation_tenant_id_observed_observed_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.visit_observation.observed",
+        "n|col|public.visit_observation.observed_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_service",
+        "visit_service_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_service_tenant_id_visit_id_idx",
+        "n|idx|public.visit_service_tenant_id_visit_id_idx",
+        "e|idx|public.visit_service_tenant_id_visit_id_idx",
+        "n|rel|public.visit_service_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_service",
+        "n|sch|public",
+        "n|col|public.visit_service.tenant_id",
+        "n|col|public.visit_service.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum.visit_addendum_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_addendum.visit_addendum_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_addendum.visit_addendum_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_addendum.visit_addendum_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_addendum.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum.visit_addendum_visit_fk",
+        "n|fk|public.visit_addendum.visit_addendum_visit_fk",
+        "e|fk|public.visit_addendum.visit_addendum_visit_fk",
+        "n|con|public.visit_addendum.visit_addendum_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_addendum.tenant_id",
+        "n|col|public.visit_addendum.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum.visit_addendum_author_fk",
+        "n|fk|public.visit_addendum.visit_addendum_author_fk",
+        "e|fk|public.visit_addendum.visit_addendum_author_fk",
+        "n|con|public.visit_addendum.visit_addendum_author_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.visit_addendum.tenant_id",
+        "n|col|public.visit_addendum.author_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum_notice"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum_notice.visit_addendum_notice_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_addendum_notice.visit_addendum_notice_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_addendum_notice.visit_addendum_notice_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_addendum_notice.visit_addendum_notice_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum_notice",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_addendum_notice.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum_notice"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum_notice.visit_addendum_notice_addendum_fk",
+        "n|fk|public.visit_addendum_notice.visit_addendum_notice_addendum_fk",
+        "e|fk|public.visit_addendum_notice.visit_addendum_notice_addendum_fk",
+        "n|con|public.visit_addendum_notice.visit_addendum_notice_addendum_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum_notice",
+        "n|sch|public",
+        "n|tbl|public.visit_addendum",
+        "n|sch|public",
+        "n|col|public.visit_addendum_notice.tenant_id",
+        "n|col|public.visit_addendum_notice.addendum_id",
+        "n|col|public.visit_addendum.tenant_id",
+        "n|col|public.visit_addendum.id",
+        "e|uniqueness|public.visit_addendum.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum_notice"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum_notice.visit_addendum_notice_visit_fk",
+        "n|fk|public.visit_addendum_notice.visit_addendum_notice_visit_fk",
+        "e|fk|public.visit_addendum_notice.visit_addendum_notice_visit_fk",
+        "n|con|public.visit_addendum_notice.visit_addendum_notice_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum_notice",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_addendum_notice.tenant_id",
+        "n|col|public.visit_addendum_notice.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_addendum_notice"
+      ],
+      "writes": [
+        "s|fk|public.visit_addendum_notice.visit_addendum_notice_member_fk",
+        "n|fk|public.visit_addendum_notice.visit_addendum_notice_member_fk",
+        "e|fk|public.visit_addendum_notice.visit_addendum_notice_member_fk",
+        "n|con|public.visit_addendum_notice.visit_addendum_notice_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_addendum_notice",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.visit_addendum_notice.tenant_id",
+        "n|col|public.visit_addendum_notice.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_condition"
+      ],
+      "writes": [
+        "s|fk|public.visit_condition.visit_condition_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_condition.visit_condition_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_condition.visit_condition_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_condition.visit_condition_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_condition",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_condition.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_condition"
+      ],
+      "writes": [
+        "s|fk|public.visit_condition.visit_condition_visit_fk",
+        "n|fk|public.visit_condition.visit_condition_visit_fk",
+        "e|fk|public.visit_condition.visit_condition_visit_fk",
+        "n|con|public.visit_condition.visit_condition_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_condition",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_condition.tenant_id",
+        "n|col|public.visit_condition.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_observation"
+      ],
+      "writes": [
+        "s|fk|public.visit_observation.visit_observation_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_observation.visit_observation_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_observation.visit_observation_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_observation.visit_observation_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_observation"
+      ],
+      "writes": [
+        "s|fk|public.visit_observation.visit_observation_visit_fk",
+        "n|fk|public.visit_observation.visit_observation_visit_fk",
+        "e|fk|public.visit_observation.visit_observation_visit_fk",
+        "n|con|public.visit_observation.visit_observation_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.visit_observation.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_observation"
+      ],
+      "writes": [
+        "s|fk|public.visit_observation.visit_observation_vital_set_fk",
+        "n|fk|public.visit_observation.visit_observation_vital_set_fk",
+        "e|fk|public.visit_observation.visit_observation_vital_set_fk",
+        "n|con|public.visit_observation.visit_observation_vital_set_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_observation",
+        "n|sch|public",
+        "n|tbl|public.vital_set",
+        "n|sch|public",
+        "n|col|public.visit_observation.tenant_id",
+        "n|col|public.visit_observation.vital_set_id",
+        "n|col|public.vital_set.tenant_id",
+        "n|col|public.vital_set.id",
+        "e|uniqueness|public.vital_set.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_service"
+      ],
+      "writes": [
+        "s|fk|public.visit_service.visit_service_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_service.visit_service_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_service.visit_service_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_service.visit_service_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_service",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_service.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_service"
+      ],
+      "writes": [
+        "s|fk|public.visit_service.visit_service_visit_fk",
+        "n|fk|public.visit_service.visit_service_visit_fk",
+        "e|fk|public.visit_service.visit_service_visit_fk",
+        "n|con|public.visit_service.visit_service_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_service",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_service.tenant_id",
+        "n|col|public.visit_service.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_service"
+      ],
+      "writes": [
+        "s|fk|public.visit_service.visit_service_added_by_fk",
+        "n|fk|public.visit_service.visit_service_added_by_fk",
+        "e|fk|public.visit_service.visit_service_added_by_fk",
+        "n|con|public.visit_service.visit_service_added_by_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_service",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.visit_service.tenant_id",
+        "n|col|public.visit_service.added_by_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit"
+      ],
+      "writes": [
+        "s|ck|public.visit.visit_discarded_check",
+        "n|ck|public.visit.visit_discarded_check",
+        "e|ck|public.visit.visit_discarded_check",
+        "n|con|public.visit.visit_discarded_check"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit.discarded_at",
+        "n|col|public.visit.discarded_by",
+        "n|col|public.visit.state"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "afdd70e35815e0fd"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit"
+      ],
+      "writes": [
+        "s|ck|public.visit.visit_signed_check"
+      ],
+      "reads": [
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit.state",
+        "n|col|public.visit.signed_at",
+        "n|col|public.visit.signed_by",
+        "e|col|public.visit.state",
+        "e|col|public.visit.signed_at"
+      ],
+      "sqlHash": "45e22e53d87417a2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_addendum",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_addendum_notice",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_condition",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_observation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_service",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "signed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "discarded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "discarded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "link_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "other_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "author_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "written_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "addendum_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "diagnosis_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "list_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "laterality",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "certainty",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "recorded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "vital_set_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "observed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "definition_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "value",
+        "type": "numeric(6,1)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "mark",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "observed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "invoice_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "service_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "unit_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "unit_price_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "added_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "visit_tenant_id_doctor_member_id_drafts_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "doctor_member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'draft' and \"discarded_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_tenant_id_member_id_unseen_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"seen_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_tenant_id_diagnosis_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "diagnosis_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_tenant_id_code_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_tenant_id_vital_set_id_observed_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "vital_set_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "observed",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_tenant_id_observed_observed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "observed",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "observed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_author_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "author_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_addendum_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "addendum_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit_addendum",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_vital_set_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "vital_set_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vital_set",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_added_by_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "added_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum_notice",
+        "name": "visit_addendum_notice_pkey",
+        "columns": [
+          "tenant_id",
+          "addendum_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit",
+        "name": "visit_discarded_check",
+        "value": "(\"discarded_at\" is null) = (\"discarded_by\" is null) and (\"discarded_at\" is null or \"state\" = 'draft')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_check",
+        "value": "(\"link_id\" is null or \"link_id\" ~ '^[a-z][a-z0-9_]{0,63}$') and \"reason\" in ('correction', 'late_entry', 'result', 'other') and (\"reason\" = 'other') = (\"other_reason\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_addendum",
+        "name": "visit_addendum_text_check",
+        "value": "char_length(\"text\") between 1 and 2000 and (\"other_reason\" is null or char_length(\"other_reason\") between 1 and 80)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_named_check",
+        "value": "case \"kind\" when 'list' then \"code\" ~ '^[A-Z][0-9]{2}(\\.[0-9])?$' and char_length(\"list_version\") between 1 and 20 and \"text\" is null when 'free_text' then \"code\" is null and \"list_version\" is null and char_length(\"text\") between 1 and 200 else false end is true",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_qualified_check",
+        "value": "(\"laterality\" is null or \"laterality\" in ('right', 'left', 'both')) and \"certainty\" in ('confirmed', 'provisional')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_condition",
+        "name": "visit_condition_check",
+        "value": "\"status\" in ('active', 'resolved')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_observation",
+        "name": "visit_observation_check",
+        "value": "\"observed\" in ('systolic', 'diastolic', 'pulse', 'temperature', 'weight', 'height', 'spo2', 'bmi') and \"code\" ~ '^[0-9]{1,7}-[0-9]$' and char_length(\"unit\") between 1 and 20 and char_length(\"definition_version\") between 1 and 20 and (\"mark\" is null or \"mark\" in ('normal', 'high', 'low', 'unclassified'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_service",
+        "name": "visit_service_check",
+        "value": "\"position\" >= 0 and \"quantity\" >= 1 and \"unit_price_minor\" >= 0 and \"unit_currency\" in ('SYP', 'TRY', 'USD') and char_length(\"name\") between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"visit_tenant_id_appointment_id_key\"]",
+      "set": {
+        "where": "\"appointment_id\" is not null and \"discarded_at\" is null"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"visit\",\"visit_signed_check\"]",
+      "set": {
+        "value": "(\"state\" = 'signed') = (\"signed_at\" is not null) and (\"signed_at\" is null) = (\"signed_by\" is null)"
+      }
+    }
+  ]
+}

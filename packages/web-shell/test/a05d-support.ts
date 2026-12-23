@@ -25,7 +25,8 @@ export const ADD_PAGE = '/settings/screens/add';
 export const STAMP = '2026-12-01T08:00:00.000Z';
 
 export function mine(extra: Partial<Mine> = {}): Mine {
-  return { timeZone: ZONE, now: NOW, card: samerCard(), nextOccurrence: null, ...extra };
+  const counts = { unsignedCount: 0, newAddendaCount: 0 };
+  return { timeZone: ZONE, now: NOW, card: samerCard(), nextOccurrence: null, ...counts, ...extra };
 }
 
 /** 40 seconds before `NOW`: a patient who entered under a minute ago (I20). */

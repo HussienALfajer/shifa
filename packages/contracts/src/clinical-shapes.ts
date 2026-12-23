@@ -101,6 +101,12 @@ export const VisitSection = z
   .meta({ id: 'VisitSection' });
 export type VisitSection = z.infer<typeof VisitSection>;
 
+/** A section of a visit's answer: with how many of its addenda name it («عليه ملحق»; A-07-07). */
+export const VisitNoteSection = VisitSection.extend({ addendaCount: z.int().min(0) }).meta({
+  id: 'VisitNoteSection',
+});
+export type VisitNoteSection = z.infer<typeof VisitNoteSection>;
+
 /** What the server holds for a section saved from an older version (criterion 31). */
 export const VisitSectionSaved = z
   .object({
@@ -137,8 +143,8 @@ export const VisitAppointment = z
 export type VisitAppointment = z.infer<typeof VisitAppointment>;
 
 /**
- * A line of the visit's invoices, reception's too (criterion 17). `price` of one, in the service's
- * currency; absent for a member who may not see prices. `removable`: a doctor added it and its
+ * A line of the visit's invoices, reception's too (criterion 17); of a signed visit, as they were
+ * when it was signed. `price` of one, in the service's currency; absent for a member who may not see prices. `removable`: a doctor added it and its
  * invoice is a draft.
  */
 export const VisitService = z
@@ -155,6 +161,35 @@ export const VisitService = z
   })
   .meta({ id: 'VisitService' });
 export type VisitService = z.infer<typeof VisitService>;
+
+/** «تصحيح», «إدخال متأخر», «نتيجة», «أخرى» (criterion 20). */
+export const AddendumReason = z
+  .enum(['correction', 'late_entry', 'result', 'other'])
+  .meta({ id: 'AddendumReason' });
+export type AddendumReason = z.infer<typeof AddendumReason>;
+
+export const AddendumAuthor = z
+  .object({ memberId: z.uuid(), name: z.string() })
+  .meta({ id: 'AddendumAuthor' });
+
+/** What a doctor added to a signed visit (criteria 20, 38). It never changes. */
+export const Addendum = z
+  .object({
+    id: z.uuid(),
+    reason: AddendumReason,
+    /** The reason in words, only with `other`. */
+    otherReason: z.string().nullable(),
+    /** The section it is about, which then shows «عليه ملحق». */
+    linkId: z.string().nullable(),
+    text: z.string(),
+    author: AddendumAuthor,
+    at: Stamp,
+  })
+  .meta({ id: 'Addendum' });
+export type Addendum = z.infer<typeof Addendum>;
+
+/** Who signed the visit and when. */
+export const VisitSigned = z.object({ at: Stamp, byName: z.string() }).meta({ id: 'VisitSigned' });
 
 /** How long after the visit its follow-up is: one or two weeks, one or three months. */
 export const FollowUpInterval = z

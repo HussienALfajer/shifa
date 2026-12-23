@@ -73,6 +73,8 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app two_factor.id SELECT',
   'shifa_app two_factor.user_id SELECT',
   'shifa_app two_factor.verified SELECT',
+  // A-07-07: a doctor has read a colleague's addendum
+  'shifa_app visit_addendum_notice.seen_at UPDATE',
   'shifa_auth membership.status UPDATE',
   'shifa_auth membership.updated_at UPDATE',
   'shifa_auth membership.user_id UPDATE',

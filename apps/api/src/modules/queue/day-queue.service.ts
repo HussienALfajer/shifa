@@ -22,6 +22,7 @@ import { type AuditEventName, auditEvent, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { unsignedCounts } from '../clinical/index.ts';
 import { activeRooms, memberOfUser, scheduleBranchesOf } from '../scheduling/index.ts';
 import { viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
@@ -153,6 +154,7 @@ export class QueueDayService {
             ? await scheduleBranchesOf(tx, me)
             : [];
       const now = this.clock.now();
+      const unsigned = await unsignedCounts(tx, who, now);
       let fallback: QueueMine | null = null;
       for (const branch of branches) {
         const { here } = who.permissions.rolesGranting(who.principal, 'queue.call', branch);
@@ -182,13 +184,13 @@ export class QueueDayService {
                 bookedCount: day.rows.filter((r) => day.queueOf.get(r.id) === next.queueId).length,
               }
             : null,
+          ...unsigned,
         };
         if (card) return answer;
         fallback ??= answer;
       }
-      return (
-        fallback ?? { timeZone: 'UTC', now: now.toISOString(), card: null, nextOccurrence: null }
-      );
+      const none = { card: null, nextOccurrence: null };
+      return fallback ?? { timeZone: 'UTC', now: now.toISOString(), ...none, ...unsigned };
     });
   }
 

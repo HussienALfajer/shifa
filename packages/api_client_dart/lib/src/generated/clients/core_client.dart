@@ -7,6 +7,7 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/accept_platform_ranges_request.dart';
 import '../models/active_clinic.dart';
+import '../models/add_addendum_request.dart';
 import '../models/add_diagnosis_request.dart';
 import '../models/add_favourite_text_request.dart';
 import '../models/add_history_item_request.dart';
@@ -15,6 +16,7 @@ import '../models/add_phrase_request.dart';
 import '../models/add_visit_service_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
+import '../models/addendum.dart';
 import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
@@ -89,6 +91,8 @@ import '../models/create_queue_screen.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
 import '../models/create_service_request.dart';
+import '../models/delete_empty_visits_request.dart';
+import '../models/deleted_visits.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
 import '../models/diagnosis_search_request.dart';
@@ -271,6 +275,7 @@ import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
 import '../models/sign_in_request.dart';
+import '../models/sign_visit_request.dart';
 import '../models/starter_set_request.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
@@ -289,6 +294,8 @@ import '../models/totp_reenrol_start.dart';
 import '../models/type_preview.dart';
 import '../models/type_preview_request.dart';
 import '../models/unpaid_invoice_list.dart';
+import '../models/unsigned_by_doctor.dart';
+import '../models/unsigned_visits.dart';
 import '../models/update_announcement_request.dart';
 import '../models/update_appointment_type_request.dart';
 import '../models/update_billing_settings_request.dart';
@@ -922,9 +929,30 @@ abstract class CoreClient {
     @Path('appointmentId') required String appointmentId,
   });
 
+  /// Delete one’s own empty drafts
+  @POST('/clinical/visits/delete-empty')
+  Future<DeletedVisits> clinicalDeleteEmpty({
+    @Body() required DeleteEmptyVisitsRequest body,
+  });
+
+  /// One’s own drafts to sign, those that are empty, and new addenda on one’s visits
+  @GET('/clinical/visits/unsigned')
+  Future<UnsignedVisits> clinicalUnsigned();
+
+  /// How many overdue drafts each doctor of the clinic has, those who left too
+  @GET('/clinical/visits/unsigned/by-doctor')
+  Future<UnsignedByDoctor> clinicalUnsignedByDoctor();
+
   /// One visit with its note (writes one `clinical.visit_viewed` audit row)
   @GET('/clinical/visits/{id}')
   Future<Visit> clinicalVisitGet({@Path('id') required String id});
+
+  /// Write an addendum on a signed visit; it never changes, and its doctor is told
+  @POST('/clinical/visits/{id}/addenda')
+  Future<Addendum> clinicalAddendumAdd({
+    @Path('id') required String id,
+    @Body() required AddAddendumRequest body,
+  });
 
   /// A visit in its timeline row (writes one `clinical.visit_viewed` audit row)
   @GET('/clinical/visits/{id}/brief')
@@ -985,6 +1013,13 @@ abstract class CoreClient {
   Future<void> clinicalServiceRemove({
     @Path('id') required String id,
     @Path('invoiceLineId') required String invoiceLineId,
+  });
+
+  /// Sign one’s own visit: its content is locked and its active diagnoses join the problems
+  @POST('/clinical/visits/{id}/sign')
+  Future<Visit> clinicalVisitSign({
+    @Path('id') required String id,
+    @Body() required SignVisitRequest body,
   });
 
   /// Record a set of vitals in a draft visit, opening the appointment’s visit if it has none

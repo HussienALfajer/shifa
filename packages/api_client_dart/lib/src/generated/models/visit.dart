@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'addendum.dart';
 import 'alert_chip.dart';
 import 'clinical_action.dart';
 import 'diagnosis.dart';
@@ -12,8 +13,9 @@ import 'visit_appointment.dart';
 import 'visit_chart_summary.dart';
 import 'visit_doctor.dart';
 import 'visit_follow_up.dart';
-import 'visit_section.dart';
+import 'visit_note_section.dart';
 import 'visit_service.dart';
+import 'visit_signed.dart';
 import 'visit_state.dart';
 import 'visit_template.dart';
 import 'visit_type.dart';
@@ -24,6 +26,7 @@ part 'visit.g.dart';
 @JsonSerializable()
 class Visit {
   const Visit({
+    required this.addenda,
     required this.alerts,
     required this.allowed,
     required this.appointment,
@@ -38,6 +41,8 @@ class Visit {
     required this.reasonForVisit,
     required this.sections,
     required this.services,
+    required this.servicesVersion,
+    required this.signed,
     required this.state,
     required this.summary,
     required this.supportSession,
@@ -51,6 +56,7 @@ class Visit {
 
   factory Visit.fromJson(Map<String, Object?> json) => _$VisitFromJson(json);
 
+  final List<Addendum> addenda;
   final List<AlertChip> alerts;
   final List<ClinicalAction> allowed;
   @JsonKey(includeIfNull: true)
@@ -66,8 +72,11 @@ class Visit {
   final PatientHead patient;
   @JsonKey(includeIfNull: true)
   final String? reasonForVisit;
-  final List<VisitSection> sections;
+  final List<VisitNoteSection> sections;
   final List<VisitService> services;
+  final String servicesVersion;
+  @JsonKey(includeIfNull: true)
+  final VisitSigned? signed;
   final VisitState state;
   final VisitChartSummary summary;
   final bool supportSession;

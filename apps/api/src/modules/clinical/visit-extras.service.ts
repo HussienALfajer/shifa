@@ -13,15 +13,11 @@ import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import {
-  addVisitService,
-  removeVisitService,
-  visitServiceChoices,
-  visitServices,
-} from '../billing/index.ts';
+import { addVisitService, removeVisitService, visitServiceChoices } from '../billing/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { copiedMarks, copyableText, previousSigned } from './copied-sections.ts';
+import { servicesOf } from './signing-store.ts';
 import {
   assertOwn,
   type ClinicalWho,
@@ -147,7 +143,7 @@ export class VisitExtrasService {
   }
 
   async #line(tx: Tx, who: ClinicalWho, row: VisitRow, id: string) {
-    return (await visitServices(tx, who, row)).find((s) => s.invoiceLineId === id);
+    return (await servicesOf(tx, who, row)).find((s) => s.invoiceLineId === id);
   }
 
   /** The visit's next version, its audit row (ids and the quantity) and its signal. */

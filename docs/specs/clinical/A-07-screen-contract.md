@@ -255,3 +255,13 @@ Where this differs from a row above, this holds.
 - **Signals:** `clinical.visit` also follows reception's opening, saving, issuing or voiding of the visit's invoice, with the visit's version as it was: refetch at an equal version too.
 - **Follow-up:** `followUp` is null or carries its `appointment`, never an interval alone. A booking for another patient's visit is refused with `follow_up_patient`.
 - **`empty`** is also false once the doctor added a service or booked the follow-up.
+
+## As built, A-07-07 (2026-12-23)
+Where this differs from a row above, this holds.
+- **Signing:** `POST /clinical/visits/:id/sign` takes `expectVersion` and `expectServices`, the `version` and `servicesVersion` of the visit as last read (reception changes the services without moving the visit's version). Any change to the note, vitals, diagnoses or services since is 409 `stale`, whose body says who changed it and when, not the visit: refetch the visit before showing the confirmation, and again on `stale`. Prices alone are not part of it. A visit with neither a chief complaint nor a diagnosis is refused with `empty_visit`; `sign` is in `allowed` before the visit is ready, so the screen says what is missing.
+- **A signed visit** carries `signed` (who, when) and `addenda[]`. Its services are those recorded at signing, whatever happens to the invoice later.
+- **Sections** of a visit are `VisitNoteSection`, with `addendaCount`; the answer of a note save has plain sections without it.
+- **Addenda:** a missing `otherReason` is `missing_other_reason`; other wrong fields carry the generic validation codes. An addendum to a draft is 409 `visit_not_signed`.
+- **The notice (gap 8, OD-248):** `GET /clinical/visits/unsigned` also answers `newAddenda[]`, and `GET /queue/mine` answers `unsignedCount` and `newAddendaCount`. Opening the visit clears its notices for its doctor.
+- **`delete-empty`** deletes the empty ones, keeps every filled or meanwhile signed one and answers 409 `not_empty` with the kept `visitIds`; a visit already deleted counts as deleted, so a repeat is safe. A visit without an appointment whose own invoice still has a line is not `empty`: reception voids that invoice first.
+- **Signals:** `clinical.unsigned` tells the doctor's open screens to refetch the list and the counts; it carries no patient.

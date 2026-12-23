@@ -113,6 +113,15 @@ export {
 } from './clinical-lists.ts';
 export { doctorHiddenPhrase, doctorPhrase } from './clinical-phrases.ts';
 export {
+  type AddendumReasonName,
+  type ObservedName,
+  visitAddendum,
+  visitAddendumNotice,
+  visitCondition,
+  visitObservation,
+  visitService,
+} from './clinical-signing.ts';
+export {
   type BmiCategoryName,
   clinicalSetup,
   type RangeVital,

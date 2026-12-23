@@ -157,4 +157,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   duplicate_phrase: 'The section already has this phrase',
   phrase_limit: 'The section has the most phrases it can hold',
   gone: 'The time to undo is over',
+  visit_not_signed: 'An addendum is written on a signed visit',
+  not_empty: 'Some of these drafts are not empty',
 };

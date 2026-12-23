@@ -1,7 +1,8 @@
 // The services of a visit (spec A-07 criteria 17, 36; OD-187, OD-235; slice A-07-06), for the
 // clinical module inside its transaction, on a visit it locked and whose doctor it checked:
-// * `visitServices`: the lines of the visit's invoices that are not voided, reception's too; a
-//   price only for a member whose `billing.view` reaches the invoice;
+// * `visitLines`: the lines of the visit's invoices that are not voided, reception's too, which
+//   signing copies (A-07-07); `visitLineViews`: those, or a signed visit's copy, as a member sees
+//   them, a price only for one whose `billing.view` reaches the invoice;
 // * `addVisitService`: a line of the visit's draft at the price list's price, never one the doctor
 //   names; the draft is opened when there is none, with the type's service first as the drawer
 //   does, or without it when an earlier invoice of the visit holds it already;
@@ -14,8 +15,8 @@ import {
   type VisitServiceChoice,
   type VisitServiceChoices,
 } from '@shifa/contracts';
-import { invoice, type Tx } from '@shifa/db';
-import { and, asc, ne } from 'drizzle-orm';
+import { invoice, invoiceLine, type Tx } from '@shifa/db';
+import { and, asc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -66,13 +67,14 @@ const subject = (visit: BilledVisit) => ({
   visitId: visit.id,
 });
 
-/** The visit's invoices that are not voided, oldest first. */
-function invoicesOf(tx: Tx, visit: BilledVisit): Promise<InvoiceRow[]> {
-  return tx
+/** The visit's invoices that are not voided, oldest first; `lock`: until the transaction ends. */
+async function invoicesOf(tx: Tx, visit: BilledVisit, lock = false): Promise<InvoiceRow[]> {
+  const rows = tx
     .select()
     .from(invoice)
     .where(and(ofSubject(subject(visit)), ne(invoice.state, 'voided')))
     .orderBy(asc(invoice.createdAt), asc(invoice.id));
+  return lock ? await rows.for('update') : await rows;
 }
 
 async function seesPrices(tx: Tx, who: Who, visit: BilledVisit): Promise<boolean> {
@@ -87,17 +89,31 @@ const removable = (visit: BilledVisit, row: InvoiceRow, line: LineRow): boolean 
   line.addedByMemberId === visit.doctorMemberId &&
   line.labCostMinor === null;
 
-export async function visitServices(tx: Tx, who: Who, visit: BilledVisit): Promise<VisitService[]> {
-  const invoices = await invoicesOf(tx, visit);
-  if (invoices.length === 0) return [];
-  const prices = await seesPrices(tx, who, visit);
+/** A service of a visit: a line of its invoices, or the copy a signed visit keeps of one. */
+export type VisitLine = Pick<
+  LineRow,
+  | 'invoiceId'
+  | 'serviceId'
+  | 'name'
+  | 'quantity'
+  | 'unitCurrency'
+  | 'unitPriceMinor'
+  | 'addedByMemberId'
+> & { invoiceLineId: string; removable: boolean };
+
+/**
+ * The lines of the visit's invoices now, with their prices: never an answer as they are. `lock`
+ * holds the invoices, so what signing copies is what it checked.
+ */
+export async function visitLines(
+  tx: Tx,
+  visit: BilledVisit,
+  { lock = false } = {},
+): Promise<VisitLine[]> {
+  const invoices = await invoicesOf(tx, visit, lock);
   const lines = await linesOf(
     tx,
     invoices.map((i) => i.id),
-  );
-  const names = await memberNames(
-    tx,
-    lines.flatMap((l) => (l.addedByMemberId === null ? [] : [l.addedByMemberId])),
   );
   return invoices.flatMap((row) =>
     lines
@@ -108,11 +124,32 @@ export async function visitServices(tx: Tx, who: Who, visit: BilledVisit): Promi
         serviceId: l.serviceId,
         name: l.name,
         quantity: l.quantity,
-        ...(prices ? { price: money(l.unitCurrency, l.unitPriceMinor) } : {}),
-        addedByName: l.addedByMemberId === null ? null : (names.get(l.addedByMemberId) ?? null),
+        unitCurrency: l.unitCurrency,
+        unitPriceMinor: l.unitPriceMinor,
+        addedByMemberId: l.addedByMemberId,
         removable: removable(visit, row, l),
       })),
   );
+}
+
+/** `lines` as this member sees them. */
+export async function visitLineViews(
+  tx: Tx,
+  who: Who,
+  visit: BilledVisit,
+  lines: readonly VisitLine[],
+): Promise<VisitService[]> {
+  if (lines.length === 0) return [];
+  const prices = await seesPrices(tx, who, visit);
+  const names = await memberNames(
+    tx,
+    lines.flatMap((l) => (l.addedByMemberId === null ? [] : [l.addedByMemberId])),
+  );
+  return lines.map(({ unitCurrency, unitPriceMinor, addedByMemberId, ...line }) => ({
+    ...line,
+    ...(prices ? { price: money(unitCurrency, unitPriceMinor) } : {}),
+    addedByName: addedByMemberId === null ? null : (names.get(addedByMemberId) ?? null),
+  }));
 }
 
 /** Whether a doctor added a service to the visit that still stands. */
@@ -122,6 +159,39 @@ export async function hasVisitServices(tx: Tx, visit: BilledVisit): Promise<bool
     (await invoicesOf(tx, visit)).map((i) => i.id),
   );
   return lines.some((l) => l.source === 'visit');
+}
+
+/**
+ * Those of `visits` that hold services: one a doctor added, or any on the invoice of a visit without
+ * an appointment, which nothing else would name once the visit is deleted.
+ */
+export async function visitsWithServices(
+  tx: Tx,
+  visits: readonly Pick<BilledVisit, 'id' | 'appointmentId'>[],
+): Promise<Set<string>> {
+  if (visits.length === 0) return new Set();
+  const appointments = visits.flatMap((v) => (v.appointmentId === null ? [] : [v.appointmentId]));
+  const rows = await tx
+    .selectDistinct({ visitId: invoice.visitId, appointmentId: invoice.appointmentId })
+    .from(invoice)
+    .innerJoin(invoiceLine, eq(invoiceLine.invoiceId, invoice.id))
+    .where(
+      and(
+        ne(invoice.state, 'voided'),
+        or(eq(invoiceLine.source, 'visit'), isNull(invoice.appointmentId)),
+        or(
+          inArray(
+            invoice.visitId,
+            visits.map((v) => v.id),
+          ),
+          inArray(invoice.appointmentId, appointments),
+        ),
+      ),
+    );
+  const held = new Set(rows.flatMap((r) => [r.visitId, r.appointmentId]));
+  return new Set(
+    visits.filter((v) => held.has(v.id) || held.has(v.appointmentId ?? '')).map((v) => v.id),
+  );
 }
 
 /** What the doctor may add, the type's service and their usual ones named. */

@@ -39,13 +39,10 @@ import {
   trendOf,
 } from './timeline.ts';
 import { type ClinicalWho, readableVisit } from './visit-access.ts';
-import { sectionsOf } from './visit-store.ts';
+import { CHIEF_COMPLAINT, sectionsOf } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
 import { rangesInForce, VITAL_RANGE_VERSIONS, type VitalRangeVersions } from './vital-ranges.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
-
-/** The note's section a visit is read by in its row. */
-const CHIEF_COMPLAINT = 'chief_complaint';
 
 @Injectable()
 export class ChartService {

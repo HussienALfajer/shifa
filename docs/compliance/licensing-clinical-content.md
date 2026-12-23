@@ -30,7 +30,7 @@ No licensor publishes a low-income-country discount; ask explicitly and check ea
 | Content | Position | Use in Shifa |
 |---|---|---|
 | ICD-11 (WHO) | CC BY-ND 3.0 IGO; Arabic is an official language; offline ICD-API Docker container | Diagnosis coding; ICD-10 (WHO) kept for legacy/reporting; side recorded separately [RN-04 §3] [RN-08 §9] |
-| LOINC | Free commercial use; Arabic variant added in 2.81 (Aug 2025) | Lab/observation codes later [RN-04 §3] |
+| LOINC | Free commercial use with its copyright notice; Arabic variant added in 2.81 (Aug 2025) | Codes only (no names or tables) of the vital signs extracted at signing, in `packages/clinical-templates/src/observations.ts` (A-07-07); the notice goes on the product's licences page before the pilot; lab codes later [RN-04 §3] |
 | SNOMED CT | Fee exemption for low-income countries (Syria classified low-income FY2026 per secondary report) but web applications need special permission | Use the free SNOMED IPS Terminology (CC BY 4.0) subset only [RN-04 §3] |
 | ATC (WHO) | No commercial redistribution without WHOCC permission | Do not ship the ATC index; internal mapping only after permission [RN-04 §3] |
 | CDT (ADA dental codes) | Licence limited to US territory, annual fees | Not used; tenant-editable internal procedure catalogue [RN-07 §3] |

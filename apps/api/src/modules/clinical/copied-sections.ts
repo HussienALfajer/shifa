@@ -7,9 +7,13 @@ import { membership, type Tx, visit } from '@shifa/db';
 import { eq, inArray } from 'drizzle-orm';
 import { chartVisitRows, readableBranches } from './timeline.ts';
 import { type ClinicalWho, mayRead, type ReadableVisit } from './visit-access.ts';
-import { findVisit, type SectionRow, sectionsOf, type VisitRow } from './visit-store.ts';
-
-const NEVER_COPIED = 'chief_complaint';
+import {
+  CHIEF_COMPLAINT,
+  findVisit,
+  type SectionRow,
+  sectionsOf,
+  type VisitRow,
+} from './visit-store.ts';
 
 /** The chart's last signed visit before `row`, of those the member may read. */
 export async function previousSigned(
@@ -28,7 +32,7 @@ export function copyableText(
   linkId: string,
 ): string | null {
   const text = sections.get(linkId)?.text ?? '';
-  return linkId === NEVER_COPIED || text.trim() === '' ? null : text;
+  return linkId === CHIEF_COMPLAINT || text.trim() === '' ? null : text;
 }
 
 /** Whether `previous` has any section to copy. */

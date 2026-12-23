@@ -140,6 +140,11 @@ final _decoders = <String, Object Function(_Json)>{
   'PreviousSection': (json) => PreviousSection.fromJson(json).toJson(),
   'VisitService': (json) => VisitService.fromJson(json).toJson(),
   'VisitServiceChoices': (json) => VisitServiceChoices.fromJson(json).toJson(),
+  // A-07-07: addenda and the visits to sign.
+  'Addendum': (json) => Addendum.fromJson(json).toJson(),
+  'UnsignedVisits': (json) => UnsignedVisits.fromJson(json).toJson(),
+  'UnsignedByDoctor': (json) => UnsignedByDoctor.fromJson(json).toJson(),
+  'DeletedVisits': (json) => DeletedVisits.fromJson(json).toJson(),
   'PhraseBook': (json) => PhraseBook.fromJson(json).toJson(),
   'DoctorPhrase': (json) => DoctorPhrase.fromJson(json).toJson(),
   'ClinicalLists': (json) => ClinicalLists.fromJson(json).toJson(),

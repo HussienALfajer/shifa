@@ -11,8 +11,8 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { type FollowUpPort, findAppointment } from '../appointments/index.ts';
 import { addDays, appointmentBranch, wallClockOf } from '../scheduling/index.ts';
-import { bookable, type ClinicalWho, readableVisit } from './visit-access.ts';
-import { auditVisit, type VisitRow } from './visit-store.ts';
+import { bookable, type ClinicalWho, readable } from './visit-access.ts';
+import { auditVisit, lockVisit, type VisitRow } from './visit-store.ts';
 
 /** `day` (`YYYY-MM-DD`) `months` later, on the month's last day when it is shorter. */
 function addMonths(day: string, months: number): string {
@@ -72,7 +72,8 @@ export class FollowUps implements FollowUpPort {
     who: ClinicalWho,
     { visitId, patientId }: { visitId: string; patientId: string },
   ): Promise<void> {
-    const visit = await readableVisit(tx, who, visitId);
+    // Held until the booking is written, so an empty draft is not deleted under it.
+    const visit = await readable(tx, who, await lockVisit(tx, visitId));
     if (!bookable(who, visit)) throw new ApiError(403, 'forbidden');
     if (visit.row.patientId !== patientId) {
       throw new RequestValidationError([

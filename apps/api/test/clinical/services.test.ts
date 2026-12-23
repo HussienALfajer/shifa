@@ -22,7 +22,8 @@ import {
 import { updateService } from '../billing/services-support.ts';
 import { errorOf } from '../scheduling/support.ts';
 import { addServiceOf, choicesOf, chosen, removeServiceOf, serviced } from './extras-support.ts';
-import { clinicalAudit, inRoom, openOf, signDirectly, visited, visitOf } from './support.ts';
+import { signedNow } from './signing-support.ts';
+import { clinicalAudit, inRoom, openOf, visited, visitOf } from './support.ts';
 
 let w: InvoiceWorld;
 let slot = 0;
@@ -211,7 +212,7 @@ describe('adding a service (criterion 17)', () => {
     const foreign = await add(visitId, w.services.implant, {}, w.foreign.owner.cookie);
     expect(foreign.statusCode).toBe(403);
     const added = serviced(await add(visitId, w.services.implant));
-    await signDirectly(visitId);
+    await signedNow(w.day, w.doctor.cookie, visitId);
     expect(refusal(await add(visitId, w.services.implant))).toEqual([409, 'visit_signed']);
     const removal = await removeServiceOf(w.day, w.doctor.cookie, visitId, added.invoiceLineId);
     expect(refusal(removal)).toEqual([409, 'visit_signed']);
