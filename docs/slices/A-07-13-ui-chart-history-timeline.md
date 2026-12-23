@@ -24,7 +24,7 @@ Estimated hand-written lines: ~3,900; re-estimated at A-07-01 checkpoint 4.
 Done (2026-12-23): every plan step.
 
 ## Evidence
-- `pnpm verify` VERIFY_PENDING
+- `pnpm verify` after A-07-12 merged: format, lint, typecheck, tests, drift and file length all pass; two instruction files over their size were shortened and that step re-run.
 - Isolation suite: n/a (no route, table or permission changed)
 - Journeys: `e2e/tests/clinic-web-a07-chart.spec.ts`, 3 passed against the real backend; axe clean in light and dark at 1280, 1024, 768 and 390 px. The booking and account journeys open their tab of the chart by its address.
 - Reviewer findings fixed: after a 409, 404 or lost answer the chips and the cards are read again with the history (blocking); a read still on its way no longer lands over a later answer; the stale editor waits for the new words and never shows old ones as new; a 404 says the patient is another doctor's instead of offering a retry; archiving or restoring from the open chart reads its rights again. Contract checks added for the brief, the revisions, the statement and the review.
