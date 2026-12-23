@@ -1,6 +1,6 @@
 // The journeys' backend (slice A-01-06), run with plain Node by global-setup.ts (Playwright's own
 // loader does not run the API's start script): the @shifa/db harness container (PostgreSQL 18,
-// roles, migrations) under a DB test slot, Centrifugo (A-05-11), the built API through
+// roles, migrations) under a DB test slot, Centrifugo (A-05-11), Garage (A-07-14), the built API through
 // api-process.ts, and `vite
 // preview` of both built apps with /api proxied to that API. When everything answers it writes
 // one READY line (URLs and seed, to the parent's pipe only) and runs until its stdin closes; then,
@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { acquireDbTestLock, startHarnessContainer } from '@shifa/db/harness';
+import { startGarage } from '@shifa/storage/testing';
 import { type PreviewServer, preview } from 'vite';
 import {
   freePort,
@@ -66,7 +67,15 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   const realtime = await startCentrifugo([clinic, admin]);
   stops.push(() => realtime.container.stop());
   process.env['SHIFA_REALTIME_URL'] = realtime.apiUrl;
+  // Garage (A-07-08) for the files journeys (A-07-14): the storage tests' container, fresh keys, data in
+  // memory. Only the API reaches it.
+  const garage = await startGarage();
+  stops.push(() => garage.stop());
   const app = startApi(harness.url('app'), apiPort, {
+    STORAGE_S3_URL: garage.config.s3Url,
+    STORAGE_ADMIN_URL: garage.config.adminUrl,
+    STORAGE_ADMIN_TOKEN: garage.config.adminToken,
+    STORAGE_ROOT_KEYS: garage.config.rootKeys,
     CLINIC_WEB_URL: clinic,
     REALTIME_API_URL: realtime.apiUrl,
     REALTIME_API_KEY: realtime.apiKey,

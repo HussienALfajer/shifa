@@ -98,14 +98,18 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
   }, [saver, reread, queryClient, tenantId, id]);
   // Both channels of the visit say that they missed something, and so does the browser: one read.
   const missed = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const rereadOnce = useCallback(() => {
-    saver.forgetOwn();
+  // So do a file written here and its own signal (A-07-14).
+  const filesChanged = useCallback(() => {
     if (missed.current !== null) clearTimeout(missed.current);
     missed.current = setTimeout(() => {
       missed.current = null;
       void reread();
     }, MISSED_MS);
-  }, [saver, reread]);
+  }, [reread]);
+  const rereadOnce = useCallback(() => {
+    saver.forgetOwn();
+    filesChanged();
+  }, [saver, filesChanged]);
   useEffect(
     () => () => {
       if (missed.current !== null) clearTimeout(missed.current);
@@ -118,7 +122,7 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
       heard.current.push(signal.version);
       settle();
     } else if (signal.kind === 'clinical.attachment' && signal.patientId === visit.patient.id)
-      void reread();
+      filesChanged();
   }, rereadOnce);
   // What changed while this device was away was never heard.
   const away = useRef(false);
@@ -141,5 +145,5 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     },
     [settle],
   );
-  return { reread, during };
+  return { reread, during, filesChanged };
 }

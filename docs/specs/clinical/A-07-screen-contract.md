@@ -287,3 +287,10 @@ Where this differs from a row above, this holds.
 - **Visit and timeline:** `Visit.attachments[]`; a timeline item is `kind: visit` or `kind: attachment`, the other field null. `doctorId` keeps a doctor's visits and the files on them. `attach` joins `allowed` of the visit and of the chart's summary.
 - **Expense photo:** `POST /billing/sessions/:id/expenses` with a `photoFileId` that cannot be taken answers 201 with `photo: null`, not 404: the expense is never blocked. `PUT /billing/movements/:id/photo` works while the session is open, counting or awaiting approval, and answers the movement; the same file again changes nothing. A movement not the reader's is 404.
 - **Signal:** `clinical.attachment` with `patientId` alone, on `clinical:<tenant>:<patientId>` (`GET /realtime/token?chartIds=`, at most five) and on the visit's channel, after a merge on both charts': refetch the gallery, the timeline or the visit.
+
+## As built, A-07-14 (2026-12-23)
+The screens of «إرفاق ملف», the gallery, the viewer and the expense photo, with these differences:
+- **Visit offered:** the open visit, else today's from `GET /clinical/patients/:id/attach-context`, else `visitId` left out (the patient in the room now, OD-252); null after 15 minutes of waiting for the line.
+- **Type filter:** on the screen, over one read of the list. «مع المخفية» is a second read (`includeHidden`).
+- **PDF:** the browser's own reader, from the page's memory (OD-253); links are never kept nor shown.
+- **Signals:** the gallery listens to `clinical:<tenant>:<patientId>`; the visit reads itself again on its own channel.

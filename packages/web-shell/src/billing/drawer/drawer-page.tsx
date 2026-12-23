@@ -296,8 +296,13 @@ function DrawerBody({ place }: { place: BillingPlace }) {
           <Moves
             moves={mine.data.movements}
             blind={!counted(session)}
+            closed={session.state === 'closed'}
+            offline={offline}
             zone={zone}
             categories={ctx.expenseCategories}
+            onChanged={() => {
+              void settle();
+            }}
           />
         </>
       )}

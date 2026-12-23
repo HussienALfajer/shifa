@@ -4,7 +4,7 @@
 // session is gone (`unauthorized`, `session_expired`). Nothing retries; a request the server does
 // not answer in time fails like a lost network (`deadline.ts`, OD-242).
 import { type ApiClient, createApiClient } from '@shifa/api-client-ts';
-import { ANSWER_MS, UPLOAD_MS, withDeadline } from './deadline.ts';
+import { ANSWER_MS, CHUNK_MS, FILE_MS, UPLOAD_MS, WHOLE_MS, withDeadline } from './deadline.ts';
 import { rememberSupportEnd, supportEndOf } from './support/state.ts';
 
 /**
@@ -29,8 +29,15 @@ export interface ShellClientOptions {
   fetch?: (request: Request, init?: RequestInit) => Promise<Response>;
 }
 
-/** The outbox's upload: up to 50 commands in one request, given longer. */
-const UPLOAD_PATH = '/offline/commands';
+/** The requests given longer: how long until the answer begins, and until it is whole. */
+const LONGER: readonly { path: RegExp; answer: number; whole: number }[] = [
+  // The outbox's upload: up to 50 commands in one request.
+  { path: /^\/offline\/commands$/, answer: UPLOAD_MS, whole: WHOLE_MS },
+  // A file's chunk, and its commit (A-07-14).
+  { path: /^\/files\/uploads\/[^/]+\/(?:chunks\/\d+|commit)$/, answer: CHUNK_MS, whole: CHUNK_MS },
+  { path: /^\/files\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
+];
+const USUAL = { answer: ANSWER_MS, whole: WHOLE_MS };
 
 /** 401s that are an answer about the request, not a session that ended. */
 const NOT_A_SESSION = new Set(['/auth/sign-in']);
@@ -84,12 +91,11 @@ export function createShellClient(options: ShellClientOptions = {}): ShellClient
   const send = options.fetch ?? ((request, init) => globalThis.fetch(request, init));
   const api = createApiClient({
     baseUrl,
-    fetch: (request) =>
-      withDeadline(
-        (signal) => send(request, { signal }),
-        new URL(request.url).pathname === `${prefix}${UPLOAD_PATH}` ? UPLOAD_MS : ANSWER_MS,
-        request.signal,
-      ),
+    fetch: (request) => {
+      const path = new URL(request.url).pathname.slice(prefix.length);
+      const { answer, whole } = LONGER.find((l) => l.path.test(path)) ?? USUAL;
+      return withDeadline((signal) => send(request, { signal }), answer, request.signal, whole);
+    },
   });
   const listeners = new Set<SessionEndedListener>();
   const readOnly = new Set<() => void>();

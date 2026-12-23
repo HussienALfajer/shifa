@@ -46,11 +46,13 @@ function useMonthName() {
 function Rows({
   tenantId,
   patientId,
+  name,
   items,
   onChanged,
 }: {
   tenantId: string;
   patientId: string;
+  name: string;
   items: readonly TimelineItem[];
   onChanged: () => void;
 }) {
@@ -68,6 +70,7 @@ function Rows({
                 key={item.visit?.visitId ?? item.attachment?.id ?? item.at}
                 tenantId={tenantId}
                 patientId={patientId}
+                name={name}
                 item={item}
                 onChanged={onChanged}
               />
@@ -191,7 +194,13 @@ export function TimelineCard({
           />
         ))}
       {items.length > 0 && (
-        <Rows tenantId={tenantId} patientId={patientId} items={items} onChanged={again} />
+        <Rows
+          tenantId={tenantId}
+          patientId={patientId}
+          name={name}
+          items={items}
+          onChanged={again}
+        />
       )}
       {!waiting && read.hasNextPage && (
         <div className="flex flex-wrap items-center gap-3">
