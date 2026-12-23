@@ -15,7 +15,12 @@ The doctor writes, previews and issues the three reports.
 6. End-to-end — sick leave → issue → cancel and replace; screenshots compared with the drawings.
 
 Tests written first: page tests per type and state; the journey.
-Estimated hand-written lines: ~3,300.
+Estimated hand-written lines: ~3,400.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «التقارير».
+- Spec criteria added or amended: 47, 48.
+- Components: DocumentPreview.
 
 ## Stopped at
 Planned (2026-12-23).

@@ -15,7 +15,12 @@ Every print is recorded, a second one says «نسخة», and a receptionist with
 6. End-to-end — none.
 
 Tests written first: the copy rule with a fixed clock; reception's answer holds no clinical field and nothing of yesterday or another branch; permission matrix; support refused; «مرضاي فقط»; one audit row per act; leak test; isolation case.
-Estimated hand-written lines: ~3,300.
+Estimated hand-written lines: ~3,400.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): prints, the viewer, timeline, medications link, every «أوراق اليوم» row, `recovered`.
+- Spec criteria added or amended: 43, 55, 56.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

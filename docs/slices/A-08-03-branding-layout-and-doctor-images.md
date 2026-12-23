@@ -15,7 +15,12 @@ The owner sets logo, printed name, footer and layout per document kind with bran
 6. End-to-end — none.
 
 Tests written first: file types by content; a disguised SVG refused; layout limits; an owner, another doctor and support refused the signature; images unusable once the doctor leaves; the permission toggle; isolation cases.
-Estimated hand-written lines: ~3,800.
+Estimated hand-written lines: ~3,900.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «هوية العيادة والطباعة» read, upload, save; every «طباعتي» row.
+- Spec criteria added or amended: 31 (amended), 51, 53.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

@@ -1,6 +1,6 @@
 # A-08-01 Design slice: every A-08 screen, the print sheets and the screen-to-API contract
 
-Status: In progress · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-08-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (2026-12-23) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-08-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), section "Screens" (all of it), criteria 1–37 as seen on screen · Requirements: CLN-01, CLN-03, CLN-12, CLN-16 to CLN-23, CLN-27, CLN-37, CLN-38, PLT-05, PLT-15, PLT-32, PLT-37, PLT-38, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, ADR-0056, OD-10, OD-80, OD-260 to OD-262
 
 First slice of A-08: nothing of A-08 is built before its drawings, contract and kept improvements are approved. No product code.
@@ -37,7 +37,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,900 in the repository.
 
 ## Stopped at
-Every A-08 screen is drawn, reviewed by the critic and on the canvases. Screen 1 «الوصفة» approved by the owner 2026-12-23 with improvements 1–6 and gap answers ف1–ف5. «إصدار الوصفة» and the sheets approved the same day (ف6, improvement 7), so checkpoint 1 is approved. Checkpoint 2 approved the same day, screen by screen, with ف7–ف11 and improvements 8–13; the owner chose that only the issuing doctor cancels (ف10). Waiting for the owner: checkpoint 3 (ف12–ف20, 14–20). The [contract](../specs/clinical/A-08-screen-contract.md) is drafted and the re-estimate below is provisional: both are finished when every screen is approved. Then: approved answers become criteria from 38 (ف2 amends 6), each A-08 slice file gains "From A-08-01", the owner approves the count, the docs PR.
+Done. The owner approved every screen on 2026-12-23, one by one, with all gap answers ف1–ف20 and improvements 1–20, chose that only the issuing doctor cancels (OD-263), and approved sixteen slices. The approved answers are criteria 38–58 of the spec (6 and 31 amended), the [contract](../specs/clinical/A-08-screen-contract.md) is final, and A-08-02 to A-08-16 each have a "From A-08-01" section. Next: A-08-02.
 
 ## What is drawn: checkpoint 1
 Page "Proposals" of "Shifa Screens · Clinic web", below the A-07 rows: `A08Prescription` and `A08Issue` (desktop, tablet, phone), `A08Sheets`, and two sources they mount, `A08IssueDialog` and `A08Paper`. The prescription works in Play: search, add, edit, reorder, acknowledge, undo and issue.
@@ -120,8 +120,8 @@ Research (search summaries): letterhead settings with margins for pre-printed pa
 
 **New components** on `A08SheetComponents` with every state: PrescriptionLine, DocumentPreview (also the layout sample, so no fourth component), ImageUploadField.
 
-## Provisional re-estimate (checkpoint 4)
-Hand-written lines if every drawn answer and improvement is kept; a dropped one takes its lines out. The count stays sixteen.
+## Re-estimate (checkpoint 4)
+Hand-written lines with every drawn answer and improvement, all kept. The owner approved sixteen slices.
 
 | Slice | Planned | With the drawings | Why |
 |---|---|---|---|
@@ -144,8 +144,8 @@ Hand-written lines if every drawn answer and improvement is kept; a dropped one 
 A-08-04, 05, 06, 08 and 11 stand above the 4,000 budget, which warns and does not block (ADR-0032). A-08-11 is the one to split if it grows.
 
 ## Evidence
-- `verify` (full): —
-- Screenshots / recordings: —
+- `verify docs` green; CI runs the full gate on the PR
+- Owner's approvals 2026-12-23: prescription; issue dialog and sheets; templates and bundles; reports; documents; branding and «طباعتي»; clinic drugs and «أوراق اليوم»; admin lists; the count
 - Checkpoint 1 critic (one round, 15 findings), all fixed: doctor and page number missing on pre-printed paper; acknowledged and unchecked lines absent from the issue dialog; alerts not sticky; copy buttons that replaced text; conflict without doses; half capsules; a claim that printing was known; the diagnosis choice; the paper's blank tail; "when needed" without a limit; missing states; Arabic wording; phone preview order; delete without undo; contradicting states. Dropped: none
 - Checkpoint 2 critic (one round, 15 findings), all fixed: cancelling opened another document; false text after applying a bundle; allergies could vanish from a referral; medications differed between boards; a replacement reused the cancelled number; chips deleted typed text; "issue only" spoke of a print; copy offered on a cancelled prescription; frozen paper followed today's doctor and file; delete, new and copy opened the wrong item; withdrawn drug not marked; missing states and the doctor filter; weak allergy warning; faint stamp; list layout and touch sizes. Its flows were run again in a browser after the fixes
 - Checkpoint 3 critic (one round, 15 findings and six small ones), all fixed: empty no-permission screens (an icon the bundle lacks, in two checkpoint 2 boards too); a doctor's signature in the owner's sample; the after-print question at reception; strengths reversed in the form; a review recorded on the wrong list version; hidden drugs with live templates; false allergy-check wording; a filter that could never match; free text as the doctor's name; signature controls without effect; the blank sheet's doctor; the conflict that hid the other change; receipts ignoring the printed name, and an A4 invoice outside the spec; the measuring sheet; read-only fields that looked open; menus of the wrong role. Flows run again in a browser

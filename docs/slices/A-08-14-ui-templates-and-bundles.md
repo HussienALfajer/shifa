@@ -15,7 +15,12 @@ The doctor manages favourites, templates and bundles and applies a bundle in the
 6. End-to-end — a bundle saved from a visit and applied to another; screenshots compared with the drawings.
 
 Tests written first: page tests per state; the journey.
-Estimated hand-written lines: ~3,600.
+Estimated hand-written lines: ~3,700.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «قوالبي وباقاتي», applying a bundle, «أدوية العيادة».
+- Spec criteria added or amended: 45, 46, 54.
+- Components: PrescriptionLine.
 
 ## Stopped at
 Planned (2026-12-23).

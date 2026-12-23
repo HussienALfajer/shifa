@@ -1,6 +1,6 @@
 # A-08 screen-to-API contract
 
-Status: Draft. Rows come from the drawings of [A-08-01](../../slices/A-08-01-design-and-screen-contract.md); checkpoints 1 and 2 are approved by the owner (2026-12-23), checkpoint 3 waits; final after the re-plan · Date: 2026-12-23 · Owner: product owner
+Status: Final for A-08-02 to A-08-16. Drawn in [A-08-01](../../slices/A-08-01-design-and-screen-contract.md) and approved by the owner, checkpoints 1 to 3 (2026-12-23) · Date: 2026-12-23 · Owner: product owner
 Companion of [spec A-08](A-08-prescriptions-reports-printing.md) (ADR-0047). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it

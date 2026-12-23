@@ -15,7 +15,12 @@ The doctor issues and prints from one dialog, and anyone allowed opens, reprints
 6. End-to-end — prescription → issue → print; cancel and replace after signing; screenshots compared with the drawings.
 
 Tests written first: page tests per state; the journeys; the print page test in the form of A-06's.
-Estimated hand-written lines: ~4,000.
+Estimated hand-written lines: ~4,050.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «إصدار الوصفة», «المستندات»; the visit's sign answers 409 `draft_prescription`.
+- Spec criteria added or amended: 42 (copy lines), 43, 49, 50.
+- Components: DocumentPreview.
 
 ## Stopped at
 Planned (2026-12-23).

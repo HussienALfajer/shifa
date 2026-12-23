@@ -15,7 +15,12 @@ The doctor writes a prescription in the visit on desktop, tablet and phone, with
 6. End-to-end — a prescription with an allergy warning; screenshots compared with the drawings.
 
 Tests written first: page tests per state of the drawings; the journey; keyboard and axe.
-Estimated hand-written lines: ~4,300.
+Estimated hand-written lines: ~4,500.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «الوصفة».
+- Spec criteria added or amended: 38–42.
+- Components: PrescriptionLine.
 
 ## Stopped at
 Planned (2026-12-23).

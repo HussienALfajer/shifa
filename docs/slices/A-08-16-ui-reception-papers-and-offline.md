@@ -15,7 +15,12 @@ Reception prints today's papers, any clinic can print a blank sheet, and a docto
 6. End-to-end — reception prints from «أوراق اليوم»; lines typed offline survive a reload and are checked on reconnect; screenshots compared with the drawings.
 
 Tests written first: store and page tests; the two journeys; the device holds no draft after sign-out.
-Estimated hand-written lines: ~3,400.
+Estimated hand-written lines: ~3,450.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «أوراق اليوم», the blank sheet, offline lines.
+- Spec criteria added or amended: 55, 56.
+- Components: DocumentPreview.
 
 ## Stopped at
 Planned (2026-12-23).

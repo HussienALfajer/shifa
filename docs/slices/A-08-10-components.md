@@ -15,7 +15,12 @@ The components drawn and approved in the design slice exist in `@shifa/ui`, test
 6. End-to-end — none.
 
 Tests written first: the component tests, stories and screenshots of `/ui-component`.
-Estimated hand-written lines: ~2,600.
+Estimated hand-written lines: ~2,300.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): none.
+- Spec criteria added or amended: none.
+- Components: PrescriptionLine, DocumentPreview (also the layout sample), ImageUploadField, from `A08SheetComponents`; AlertChip and UploadRow exist (A-07-10).
 
 ## Stopped at
 Planned (2026-12-23).

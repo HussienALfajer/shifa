@@ -15,7 +15,12 @@ The owner sets branding and layout against a live sample, the doctor sets their 
 6. End-to-end — the owner uploads a logo and the sample changes; a doctor uploads a signature; screenshots compared with the drawings.
 
 Tests written first: page tests per state; the journeys; the signature never shown to the owner.
-Estimated hand-written lines: ~3,900.
+Estimated hand-written lines: ~4,050.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «هوية العيادة والطباعة», «طباعتي», admin «القوائم السريرية»; one row in the team screen's rights.
+- Spec criteria added or amended: 31, 51–53, 57, 58.
+- Components: DocumentPreview, ImageUploadField.
 
 ## Stopped at
 Planned (2026-12-23).

@@ -15,7 +15,12 @@ One template set gives the browser print and the server PDF; every issued docume
 6. End-to-end — none.
 
 Tests written first: goldens at A5 and A4 (short, 15 lines, long Latin names, two pages, cancelled, pre-printed, blank); text checks; browser and PDF parity; hash stable after branding changes; issue with the service stopped; escaping in HTML and CSS; a blocked outside URL.
-Estimated hand-written lines: ~4,300 (goldens counted apart).
+Estimated hand-written lines: ~4,350 (goldens counted apart).
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): page data, stored file, blank sheet, measuring sheet, `branding` in A-06's print answers; check A-06's built 58 mm receipt for overlapping long values.
+- Spec criteria added or amended: 44, 50, 52.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).
