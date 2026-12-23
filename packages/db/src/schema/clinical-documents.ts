@@ -22,6 +22,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -181,12 +182,14 @@ export const documentCounter = pgTable(
   'document_counter',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     kind: text('kind').$type<DocumentKindName>().notNull(),
     year: integer('year').notNull(),
     last: integer('last').notNull(),
   },
   (t) => [
-    primaryKey({ name: 'document_counter_pkey', columns: [t.tenantId, t.kind, t.year] }),
+    primaryKey({ name: 'document_counter_pkey', columns: [t.tenantId, t.id] }),
+    unique('document_counter_tenant_id_kind_year_key').on(t.tenantId, t.kind, t.year),
     check(
       'document_counter_check',
       sql`${t.kind} in (${words(DOCUMENT_KINDS)}) and ${t.year} between 2000 and 2999 and ${t.last} between 1 and 999999`,

@@ -2,11 +2,29 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "48ede482-88b0-4088-ba6c-0b652195c2cf",
+  "id": "e6fed609-6738-48cc-a957-ed0a580e63a9",
   "prevIds": [
     "0a3acb3f-4973-45e9-ae2a-7582525b80a0"
   ],
   "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document_counter",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.document_counter.id",
+        "n|col|public.document_counter.id",
+        "e|col|public.document_counter.id"
+      ],
+      "reads": [
+        "n|tbl|public.document_counter",
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "add_column",
       "statementTarget": [
@@ -62,6 +80,49 @@
       ]
     },
     {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_counter"
+      ],
+      "writes": [
+        "s|pk|public.document_counter"
+      ],
+      "reads": [
+        "n|tbl|public.document_counter",
+        "n|sch|public",
+        "n|col|public.document_counter.tenant_id",
+        "n|col|public.document_counter.id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.document_counter.kind.tenant_id.year"
+      ],
+      "sqlHash": "b0e3e15450fd67f2"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_counter"
+      ],
+      "writes": [
+        "s|uq|public.document_counter.document_counter_tenant_id_kind_year_key",
+        "n|uq|public.document_counter.document_counter_tenant_id_kind_year_key",
+        "e|uq|public.document_counter.document_counter_tenant_id_kind_year_key",
+        "n|con|public.document_counter.document_counter_tenant_id_kind_year_key",
+        "n|rel|public.document_counter_tenant_id_kind_year_key"
+      ],
+      "reads": [
+        "n|tbl|public.document_counter",
+        "n|sch|public",
+        "n|col|public.document_counter.tenant_id",
+        "n|col|public.document_counter.kind",
+        "n|col|public.document_counter.year"
+      ]
+    },
+    {
       "statementType": "alter_check",
       "statementTarget": [
         "table",
@@ -89,6 +150,22 @@
     }
   ],
   "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
     {
       "op": "create",
       "row": {
@@ -135,6 +212,32 @@
         "generated": null,
         "identity": null,
         "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document_counter",
+        "name": "document_counter_tenant_id_kind_year_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "kind",
+          "year"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"document_counter\",\"document_counter_pkey\"]",
+      "set": {
+        "columns": [
+          "tenant_id",
+          "id"
+        ]
       }
     },
     {
