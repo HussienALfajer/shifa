@@ -1,5 +1,6 @@
 // The platform's clinical lists (spec A-07 criteria 12, 60; slice A-07-04): diagnoses, common
-// allergens, platform phrases and vital ranges. Their versions and content live in code
+// allergens, platform phrases and vital ranges, and since A-08-02 the drugs, Shifa's prescription
+// templates and the reports' wording. Their versions and content live in code
 // (@shifa/clinical-templates); these global tables hold what the super admin decided about them.
 // * clinical_list_review: the clinical review of one version, recorded once and never changed.
 // * clinical_list_change: append-only; every enabling and hiding with its reason. A list's newest
@@ -21,8 +22,18 @@ import {
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-export const CLINICAL_LISTS = ['diagnoses', 'allergens', 'phrases', 'vital_ranges'] as const;
+/** Lists of medicines and reports (A-08-02): their review names a pharmacist or a doctor. */
+const ROLE_LISTS = ['drugs', 'rx_templates', 'report_wording'] as const;
+export const CLINICAL_LISTS = [
+  'diagnoses',
+  'allergens',
+  'phrases',
+  'vital_ranges',
+  ...ROLE_LISTS,
+] as const;
 export type ClinicalListName = (typeof CLINICAL_LISTS)[number];
+export const REVIEWER_ROLES = ['pharmacist', 'doctor'] as const;
+export type ReviewerRoleName = (typeof REVIEWER_ROLES)[number];
 export const CLINICAL_LIST_ACTIONS = ['enable', 'hide'] as const;
 export type ClinicalListActionName = (typeof CLINICAL_LIST_ACTIONS)[number];
 
@@ -36,6 +47,8 @@ export const clinicalListReview = pgTable(
     version: text('version').notNull(),
     /** The clinical reviewer, as clinics see it. */
     reviewerName: text('reviewer_name').notNull(),
+    /** Their profession, asked since A-08-02 (spec A-08 criterion 57). */
+    reviewerRole: text('reviewer_role').$type<ReviewerRoleName>(),
     reviewedOn: date('reviewed_on').notNull(),
     note: text('note'),
     /** The super admin who recorded it (no foreign key), and their name then. */
@@ -50,6 +63,10 @@ export const clinicalListReview = pgTable(
     check(
       'clinical_list_review_check',
       sql`char_length(${t.version}) between 1 and 20 and char_length(${t.reviewerName}) between 1 and 120 and char_length(${t.note}) <= 500`,
+    ),
+    check(
+      'clinical_list_review_reviewer_role_check',
+      sql`(${t.reviewerRole} is not null and ${t.reviewerRole} in (${words(REVIEWER_ROLES)})) or (${t.reviewerRole} is null and ${t.listKey} not in (${words(ROLE_LISTS)}))`,
     ),
   ],
 );

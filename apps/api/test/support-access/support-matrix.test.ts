@@ -84,6 +84,9 @@ const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */
 const READS_IN_BODY = new Map<string, Record<string, unknown>>([
   ['POST /patients/search', { term: 'مريض' }],
+  // A-08-02: the drug search and the clinic's own drugs
+  ['POST /clinical/drugs/search', { query: 'دواء' }],
+  ['POST /clinical/clinic-drugs/search', { query: null, state: 'active', cursor: null }],
   ['POST /patients/duplicates', { givenName: 'مريض', contactPhone: '+963930000001' }],
   ['POST /patients/family', { phone: '+963930000001' }],
 ]);

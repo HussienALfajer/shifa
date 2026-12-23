@@ -102,6 +102,7 @@ export {
   visitDiagnosis,
   visitDiagnosisRevision,
 } from './clinical-diagnoses.ts';
+export { clinicDrug, type DrugSourceName, doctorDrugFavourite } from './clinical-drugs.ts';
 export {
   HISTORY_ITEM_TYPES,
   HISTORY_SOURCES,

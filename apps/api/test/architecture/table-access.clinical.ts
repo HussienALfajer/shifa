@@ -34,6 +34,9 @@ export const CLINICAL_OWNED: readonly string[] = [
   'visitAddendumNotice',
   // A-07-09: the files attached to a chart (the files themselves are the files module's)
   'attachment',
+  // A-08-02: the clinic's own drugs, a doctor's favourite ones
+  'clinicDrug',
+  'doctorDrugFavourite',
   'auditEvent',
 ];
 

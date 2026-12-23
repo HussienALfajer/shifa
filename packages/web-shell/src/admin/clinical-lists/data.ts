@@ -8,9 +8,13 @@ import { rangeName, type SetupText, unitOf } from '../../clinical/setup/text.ts'
 import { plain } from '../../clinical/vitals/model.ts';
 import { useShell } from '../../providers.tsx';
 
-export type ClinicalList = Schemas['ClinicalList'];
-export type ListKey = ClinicalList['key'];
-export type ListVersions = Schemas['ClinicalListVersions'];
+/** The lists this page shows; those of A-08 (drugs, templates, wording) come with A-08-08. */
+export type ListKey = Exclude<
+  Schemas['ClinicalList']['key'],
+  'drugs' | 'rx_templates' | 'report_wording'
+>;
+export type ClinicalList = Schemas['ClinicalList'] & { key: ListKey };
+export type ListVersions = Schemas['ClinicalListVersions'] & { list: ClinicalList };
 export type ListVersion = Schemas['ClinicalListVersion'];
 export type ListItem = Schemas['ClinicalListItem'];
 export type ListDiff = Schemas['ClinicalListDiff'];
@@ -22,6 +26,9 @@ const QUIET = {
   refetchOnReconnect: false,
 } as const;
 
+const LATER: ReadonlySet<string> = new Set(['drugs', 'rx_templates', 'report_wording']);
+const isShown = (list: Schemas['ClinicalList']): list is ClinicalList => !LATER.has(list.key);
+
 export const listsKey = ['platform', 'clinical-lists'] as const;
 
 export function useClinicalLists() {
@@ -31,7 +38,7 @@ export function useClinicalLists() {
     queryFn: async (): Promise<ClinicalList[]> => {
       const { data } = await shell.api.GET('/platform/clinical-lists');
       if (!data) throw new Error('GET /platform/clinical-lists failed');
-      return data.lists;
+      return data.lists.filter(isShown);
     },
     ...QUIET,
   });
@@ -46,7 +53,7 @@ export function useListVersions(key: ListKey) {
         params: { path: { key } },
       });
       if (!data) throw new Error('GET /platform/clinical-lists/:key/versions failed');
-      return data;
+      return { ...data, list: { ...data.list, key } };
     },
     ...QUIET,
   });

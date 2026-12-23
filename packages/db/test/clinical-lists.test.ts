@@ -71,6 +71,24 @@ describe('the super admin’s writes', () => {
     expect(await refused(() => review('clinical_list.reviewed'))).toBe('23505');
   });
 
+  it('name the reviewer’s profession for medicines and reports (A-08-02)', async () => {
+    const record = (listKey: 'drugs' | 'rx_templates' | 'report_wording', role: string | null) =>
+      testPlatformDb().withPlatformAdmin(
+        { actorId: ADMIN, event: 'clinical_list.reviewed' },
+        (tx) =>
+          tx.execute(sql`insert into clinical_list_review
+              (list_key, version, reviewer_name, reviewer_role, reviewed_on, recorded_by,
+               recorded_by_name, recorded_at)
+            values (${listKey}, '2026.1', 'مراجع تجريبي', ${role}, '2026-12-20', ${ADMIN},
+                    'مشرف تجريبي', now())`),
+      );
+    for (const key of ['drugs', 'rx_templates', 'report_wording'] as const) {
+      expect(await refused(() => record(key, null)), key).toBe('23514');
+      expect(await refused(() => record(key, 'nurse')), key).toBe('23514');
+      expect(await refused(() => record(key, 'pharmacist')), key).toBeUndefined();
+    }
+  });
+
   it('enable a reviewed version only, each action in its own', async () => {
     expect(await refused(() => change('clinical_list.enabled', 'enable'))).toBe('42501');
     await review('clinical_list.reviewed');

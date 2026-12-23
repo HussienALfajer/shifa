@@ -24,4 +24,7 @@ const _$ClinicalListKeyEnumMap = {
   ClinicalListKey.allergens: 'allergens',
   ClinicalListKey.phrases: 'phrases',
   ClinicalListKey.vitalRanges: 'vital_ranges',
+  ClinicalListKey.drugs: 'drugs',
+  ClinicalListKey.rxTemplates: 'rx_templates',
+  ClinicalListKey.reportWording: 'report_wording',
 };

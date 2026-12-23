@@ -22,6 +22,7 @@ export {
   holdChart,
   leadsToChart,
 } from './clinical-head.ts';
+export { MemberLimit } from './member-limit.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
 export { type OfflineChart, offlineChart } from './offline-chart.ts';
 export { PatientsModule } from './patients.module.ts';

@@ -15,6 +15,9 @@ ClinicalListDiff _$ClinicalListDiffFromJson(Map<String, dynamic> json) =>
         json['counts'] as Map<String, dynamic>,
       ),
       from: json['from'] as String?,
+      regrouped: (json['regrouped'] as List<dynamic>)
+          .map((e) => ClinicalListRename.fromJson(e as Map<String, dynamic>))
+          .toList(),
       removed: (json['removed'] as List<dynamic>)
           .map((e) => ClinicalListItem.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -29,6 +32,7 @@ Map<String, dynamic> _$ClinicalListDiffToJson(ClinicalListDiff instance) =>
       'added': instance.added,
       'counts': instance.counts,
       'from': instance.from,
+      'regrouped': instance.regrouped,
       'removed': instance.removed,
       'renamed': instance.renamed,
       'to': instance.to,

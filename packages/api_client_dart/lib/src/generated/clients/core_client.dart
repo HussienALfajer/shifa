@@ -13,6 +13,7 @@ import 'package:retrofit/retrofit.dart';
 import '../models/accept_platform_ranges_request.dart';
 import '../models/active_clinic.dart';
 import '../models/add_addendum_request.dart';
+import '../models/add_clinic_drug_request.dart';
 import '../models/add_diagnosis_request.dart';
 import '../models/add_favourite_text_request.dart';
 import '../models/add_history_item_request.dart';
@@ -54,6 +55,7 @@ import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
 import '../models/change_attachment_request.dart';
 import '../models/change_billing_base_request.dart';
+import '../models/change_clinic_drug_request.dart';
 import '../models/change_diagnosis_request.dart';
 import '../models/change_history_item_request.dart';
 import '../models/change_password_request.dart';
@@ -66,6 +68,9 @@ import '../models/city.dart';
 import '../models/city_list.dart';
 import '../models/clinic_created.dart';
 import '../models/clinic_detail.dart';
+import '../models/clinic_drug.dart';
+import '../models/clinic_drug_search_request.dart';
+import '../models/clinic_drugs.dart';
 import '../models/clinic_entitlements.dart';
 import '../models/clinic_list.dart';
 import '../models/clinic_places.dart';
@@ -76,6 +81,7 @@ import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
 import '../models/clinical_list.dart';
 import '../models/clinical_list_diff.dart';
+import '../models/clinical_list_found.dart';
 import '../models/clinical_list_items.dart';
 import '../models/clinical_list_key.dart';
 import '../models/clinical_list_reason_request.dart';
@@ -112,6 +118,10 @@ import '../models/diagnosis_search_result.dart';
 import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/doctor_phrase.dart';
+import '../models/drug_search_request.dart';
+import '../models/drug_search_result.dart';
+import '../models/drug_source.dart';
+import '../models/drug_start.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
 import '../models/end_history_item_request.dart';
@@ -125,12 +135,15 @@ import '../models/exception_when.dart';
 import '../models/expense_photo_request.dart';
 import '../models/expense_request.dart';
 import '../models/favourite_diagnosis.dart';
+import '../models/favourite_drug_request.dart';
+import '../models/favourite_drugs.dart';
 import '../models/file_link.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
 import '../models/float_adjustment_request.dart';
 import '../models/free_time.dart';
 import '../models/health_status.dart';
+import '../models/hidden_clinical_list.dart';
 import '../models/hide_attachment_request.dart';
 import '../models/history_item.dart';
 import '../models/history_review_result.dart';
@@ -206,6 +219,7 @@ import '../models/permission_defaults.dart';
 import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
 import '../models/plan_request.dart';
+import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
 import '../models/previous_section.dart';
 import '../models/problem.dart';
@@ -250,6 +264,8 @@ import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/report_kind.dart';
+import '../models/report_wordings.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
@@ -272,6 +288,7 @@ import '../models/screen_pairing_poll.dart';
 import '../models/screen_pairing_state.dart';
 import '../models/screen_realtime_token.dart';
 import '../models/screen_state.dart';
+import '../models/search_clinical_list_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
@@ -867,6 +884,25 @@ abstract class CoreClient {
   @DioResponseType(ResponseType.stream)
   Stream<String> clinicalAttachmentThumbnail({@Path('id') required String id});
 
+  /// Add a drug of the clinic’s own; a repeated command answers what it added
+  @POST('/clinical/clinic-drugs')
+  Future<ClinicDrug> clinicalClinicDrugAdd({
+    @Body() required AddClinicDrugRequest body,
+  });
+
+  /// «أدوية العيادة»: the clinic’s own drugs, active or archived
+  @POST('/clinical/clinic-drugs/search')
+  Future<ClinicDrugs> clinicalClinicDrugsSearch({
+    @Body() required ClinicDrugSearchRequest body,
+  });
+
+  /// Change, archive or restore a clinic drug; issued documents keep the old text
+  @PATCH('/clinical/clinic-drugs/{id}')
+  Future<ClinicDrug> clinicalClinicDrugChange({
+    @Path('id') required String id,
+    @Body() required ChangeClinicDrugRequest body,
+  });
+
   /// Search the live curated list by Arabic name (normalised), English name or code
   @POST('/clinical/diagnoses/search')
   Future<DiagnosisSearchResult> clinicalDiagnosesSearch({
@@ -878,6 +914,16 @@ abstract class CoreClient {
   Future<DiagnosisStart> clinicalDiagnosesStart({
     @Query('patientId') required String patientId,
   });
+
+  /// Drugs by Arabic or Latin, generic or trade name
+  @POST('/clinical/drugs/search')
+  Future<DrugSearchResult> clinicalDrugsSearch({
+    @Body() required DrugSearchRequest body,
+  });
+
+  /// What the drug search offers before typing: favourites and recent drugs
+  @GET('/clinical/drugs/start')
+  Future<DrugStart> clinicalDrugsStart();
 
   /// Change an active item’s fields or its flag; what it was is kept
   @PATCH('/clinical/history/{id}')
@@ -975,6 +1021,16 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Body() required ResolveProblemRequest body,
   });
+
+  /// Suggested sentences for a kind of report
+  @GET('/clinical/report-wording')
+  Future<ReportWordings> clinicalReportWording({
+    @Query('kind') required ReportKind kind,
+  });
+
+  /// «قوالب شفاء»: the platform’s prescription templates, while the drug list is live too
+  @GET('/clinical/rx-templates')
+  Future<PlatformRxTemplates> clinicalRxTemplates();
 
   /// The clinic’s reference ranges, the platform’s defaults behind them, the unsigned period
   @GET('/clinical/settings')
@@ -1218,6 +1274,25 @@ abstract class CoreClient {
   /// Keep a list diagnosis among one’s favourites in this clinic
   @PUT('/me/diagnosis-favourites/{code}')
   Future<void> meDiagnosisFavouriteAdd({@Path('code') required String code});
+
+  /// The member’s favourite drugs in the active clinic, with their usual doses
+  @GET('/me/favourite-drugs')
+  Future<FavouriteDrugs> meFavouriteDrugs();
+
+  /// Unstar a drug
+  @DELETE('/me/favourite-drugs/{source}/{drugId}')
+  Future<void> meFavouriteDrugRemove({
+    @Path('source') required DrugSource source,
+    @Path('drugId') required String drugId,
+  });
+
+  /// Star a drug, or change the dose kept with it
+  @PUT('/me/favourite-drugs/{source}/{drugId}')
+  Future<void> meFavouriteDrugPut({
+    @Path('source') required DrugSource source,
+    @Path('drugId') required String drugId,
+    @Body() required FavouriteDrugRequest body,
+  });
 
   /// One’s own phrases and the platform’s, by section of a note template
   @GET('/me/phrases')
@@ -1507,7 +1582,7 @@ abstract class CoreClient {
 
   /// Hide a list from every clinic; doctors go on with free text and favourites
   @POST('/platform/clinical-lists/{key}/hide')
-  Future<ClinicalList> platformClinicalListHide({
+  Future<HiddenClinicalList> platformClinicalListHide({
     @Path('key') required ClinicalListKey key,
     @Body() required ClinicalListReasonRequest body,
   });
@@ -1540,6 +1615,14 @@ abstract class CoreClient {
     @Path('key') required ClinicalListKey key,
     @Path('version') required String version,
     @Query('page') int? page = 1,
+  });
+
+  /// Search a version’s items by name, drug group and the special-prescription mark
+  @POST('/platform/clinical-lists/{key}/versions/{version}/items/search')
+  Future<ClinicalListFound> platformClinicalListItemsSearch({
+    @Path('key') required ClinicalListKey key,
+    @Path('version') required String version,
+    @Body() required SearchClinicalListRequest body,
   });
 
   /// Record a version’s clinical review, once

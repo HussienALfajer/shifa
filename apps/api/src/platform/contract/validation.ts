@@ -46,6 +46,7 @@ export type ErrorFigures = Pick<
   | 'paid'
   | 'invoice'
   | 'sessionId'
+  | 'drug'
   | 'sessionIds'
   | 'invoiceId'
   | 'state'

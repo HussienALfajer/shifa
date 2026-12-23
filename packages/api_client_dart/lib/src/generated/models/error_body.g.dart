@@ -33,6 +33,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
@@ -114,6 +117,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'dailyLimit': ?instance.dailyLimit,
   'details': ?instance.details,
   'difference': ?instance.difference,
+  'drug': ?instance.drug,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'fields': ?instance.fields,
@@ -329,6 +333,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.fileNotFound: 'file_not_found',
   ErrorCode.notExpense: 'not_expense',
   ErrorCode.sessionClosed: 'session_closed',
+  ErrorCode.duplicateDrug: 'duplicate_drug',
+  ErrorCode.needsDrugList: 'needs_drug_list',
 };
 
 const _$BillingCurrencyEnumMap = {

@@ -6600,6 +6600,7 @@
             "state": "live",
             "review": {
               "reviewerName": "د. مراجع تجريبي",
+              "reviewerRole": null,
               "reviewedOn": "2026-12-01",
               "note": null
             },
@@ -6623,6 +6624,7 @@
         "state": "reviewed",
         "review": {
           "reviewerName": "د. مراجع تجريبي",
+          "reviewerRole": "pharmacist",
           "reviewedOn": "2026-12-01",
           "note": "مراجعة كاملة"
         },
@@ -6683,12 +6685,342 @@
             }
           }
         ],
+        "regrouped": [
+          {
+            "code": "amoxicillin-500-mg-capsule",
+            "before": {
+              "code": "amoxicillin-500-mg-capsule",
+              "nameAr": "أموكسيسيلين",
+              "nameEn": "Amoxicillin",
+              "lateral": null,
+              "low": null,
+              "high": null,
+              "drug": {
+                "strength": "500 mg",
+                "form": "capsule",
+                "route": "oral",
+                "group": "penicillins",
+                "groupNameAr": "البنسلينات",
+                "tradeNames": [],
+                "special": false
+              }
+            },
+            "after": {
+              "code": "amoxicillin-500-mg-capsule",
+              "nameAr": "أموكسيسيلين",
+              "nameEn": "Amoxicillin",
+              "lateral": null,
+              "low": null,
+              "high": null,
+              "drug": {
+                "strength": "500 mg",
+                "form": "capsule",
+                "route": "oral",
+                "group": "cephalosporins",
+                "groupNameAr": "السيفالوسبورينات",
+                "tradeNames": [],
+                "special": false
+              }
+            }
+          }
+        ],
         "removed": [],
-        "counts": { "added": 1, "renamed": 1, "removed": 0 }
+        "counts": { "added": 1, "renamed": 1, "regrouped": 1, "removed": 0 }
+      }
+    },
+    {
+      "name": "the drug search before typing",
+      "schema": "DrugStart",
+      "body": {
+        "favourites": [
+          {
+            "drug": {
+              "source": "platform",
+              "id": "amoxicillin-500-mg-capsule",
+              "nameLatin": "Amoxicillin",
+              "nameAr": "أموكسيسيلين",
+              "strength": "500 mg",
+              "form": "capsule",
+              "route": "oral",
+              "group": "penicillins",
+              "tradeNames": [],
+              "special": false,
+              "state": "active"
+            },
+            "dose": {
+              "amount": "1",
+              "unit": "capsule",
+              "frequency": { "kind": "perDay", "value": 3 },
+              "asNeeded": false,
+              "timing": "after",
+              "duration": { "unit": "day", "count": 7 }
+            }
+          },
+          {
+            "drug": {
+              "source": "clinic",
+              "id": "01960000-0000-7000-8000-0000000000e1",
+              "nameLatin": null,
+              "nameAr": "شراب السعال",
+              "strength": null,
+              "form": "syrup",
+              "route": "oral",
+              "group": null,
+              "tradeNames": ["تجريبي"],
+              "special": false,
+              "state": "archived"
+            },
+            "dose": null
+          }
+        ],
+        "recent": [],
+        "listState": { "state": "live", "version": "2026.1" }
+      }
+    },
+    {
+      "name": "a drug search while the platform's list is hidden",
+      "schema": "DrugSearchResult",
+      "body": {
+        "items": [
+          {
+            "drug": {
+              "source": "clinic",
+              "id": "01960000-0000-7000-8000-0000000000e1",
+              "nameLatin": null,
+              "nameAr": "شراب السعال",
+              "strength": null,
+              "form": "syrup",
+              "route": "oral",
+              "group": null,
+              "tradeNames": ["تجريبي"],
+              "special": false,
+              "state": "archived"
+            },
+            "favourite": true
+          }
+        ],
+        "listState": { "state": "hidden", "version": null }
+      }
+    },
+    {
+      "name": "a doctor's favourite drugs",
+      "schema": "FavouriteDrugs",
+      "body": {
+        "items": [
+          {
+            "drug": {
+              "source": "platform",
+              "id": "amoxicillin-500-mg-capsule",
+              "nameLatin": "Amoxicillin",
+              "nameAr": "أموكسيسيلين",
+              "strength": "500 mg",
+              "form": "capsule",
+              "route": "oral",
+              "group": "penicillins",
+              "tradeNames": [],
+              "special": false,
+              "state": "withdrawn"
+            },
+            "dose": {
+              "amount": null,
+              "unit": null,
+              "frequency": { "kind": "once", "value": null },
+              "asNeeded": true,
+              "timing": null,
+              "duration": { "unit": "ongoing", "count": null }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Shifa's prescription templates",
+      "schema": "PlatformRxTemplates",
+      "body": {
+        "items": [
+          {
+            "id": "throat",
+            "nameAr": "التهاب بلعوم",
+            "lines": [
+              {
+                "drug": {
+                  "source": "platform",
+                  "id": "amoxicillin-500-mg-capsule",
+                  "nameLatin": "Amoxicillin",
+                  "nameAr": "أموكسيسيلين",
+                  "strength": "500 mg",
+                  "form": "capsule",
+                  "route": "oral",
+                  "group": "penicillins",
+                  "tradeNames": [],
+                  "special": false,
+                  "state": "active"
+                },
+                "dose": {
+                  "amount": "1",
+                  "unit": "capsule",
+                  "frequency": { "kind": "perDay", "value": 3 },
+                  "asNeeded": false,
+                  "timing": "after",
+                  "duration": { "unit": "day", "count": 7 }
+                },
+                "note": "حتى نهاية المدة"
+              }
+            ]
+          }
+        ],
+        "listState": { "state": "live", "version": "2026.1" }
+      }
+    },
+    {
+      "name": "suggested sentences for a report",
+      "schema": "ReportWordings",
+      "body": {
+        "items": [
+          { "id": "referral:closing:thanks", "field": "closing", "text": "شكرا لتعاونكم." }
+        ],
+        "listState": { "state": "live", "version": "2026.1" }
+      }
+    },
+    {
+      "name": "a clinic's own drugs",
+      "schema": "ClinicDrugs",
+      "body": {
+        "items": [
+          {
+            "drug": {
+              "source": "clinic",
+              "id": "01960000-0000-7000-8000-0000000000e1",
+              "nameLatin": null,
+              "nameAr": "شراب السعال",
+              "strength": null,
+              "form": "syrup",
+              "route": "oral",
+              "group": null,
+              "tradeNames": ["تجريبي"],
+              "special": false,
+              "state": "archived"
+            },
+            "addedByName": null,
+            "useCount": 0,
+            "version": 2,
+            "allowed": ["edit_drug", "archive_drug"]
+          }
+        ],
+        "counts": { "active": 0, "archived": 1 },
+        "next": null
+      }
+    },
+    {
+      "name": "a clinic drug a doctor may only read",
+      "schema": "ClinicDrug",
+      "body": {
+        "drug": {
+          "source": "clinic",
+          "id": "01960000-0000-7000-8000-0000000000e1",
+          "nameLatin": null,
+          "nameAr": "شراب السعال",
+          "strength": null,
+          "form": "syrup",
+          "route": "oral",
+          "group": null,
+          "tradeNames": ["تجريبي"],
+          "special": false,
+          "state": "archived"
+        },
+        "addedByName": "د. سلمى",
+        "useCount": 0,
+        "version": 1,
+        "allowed": []
+      }
+    },
+    {
+      "name": "drugs a reviewer found",
+      "schema": "ClinicalListFound",
+      "body": {
+        "items": [
+          {
+            "code": "amoxicillin-500-mg-capsule",
+            "nameAr": "أموكسيسيلين",
+            "nameEn": "Amoxicillin",
+            "lateral": null,
+            "low": null,
+            "high": null,
+            "drug": {
+              "strength": "500 mg",
+              "form": "capsule",
+              "route": "oral",
+              "group": "penicillins",
+              "groupNameAr": "البنسلينات",
+              "tradeNames": [],
+              "special": false
+            }
+          },
+          {
+            "code": "throat",
+            "nameAr": "التهاب بلعوم",
+            "nameEn": null,
+            "lateral": null,
+            "low": null,
+            "high": null,
+            "lines": [
+              {
+                "drugId": "amoxicillin-500-mg-capsule",
+                "drugName": "Amoxicillin 500 mg",
+                "form": "capsule",
+                "dose": {
+                  "amount": "1",
+                  "unit": "capsule",
+                  "frequency": { "kind": "perDay", "value": 3 },
+                  "asNeeded": false,
+                  "timing": "after",
+                  "duration": { "unit": "day", "count": 7 }
+                },
+                "note": null
+              }
+            ]
+          }
+        ],
+        "count": 2,
+        "groups": [{ "key": "penicillins", "nameAr": "البنسلينات", "count": 1 }],
+        "next": null
+      }
+    },
+    {
+      "name": "the drugs hidden, the templates with them",
+      "schema": "HiddenClinicalList",
+      "body": { "key": "drugs", "live": "2026.1", "hidden": true, "alsoHidden": ["rx_templates"] }
+    },
+    {
+      "name": "a clinic drug the clinic has already",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "duplicate_drug",
+          "message": "The clinic already has this drug in this strength and form",
+          "drug": { "id": "01960000-0000-7000-8000-0000000000e1", "state": "archived" }
+        }
       }
     }
   ],
   "invalid": [
+    {
+      "name": "a drug in an unknown state",
+      "schema": "Drug",
+      "body": {
+        "source": "platform",
+        "id": "amoxicillin-500-mg-capsule",
+        "nameLatin": "Amoxicillin",
+        "nameAr": "أموكسيسيلين",
+        "strength": "500 mg",
+        "form": "capsule",
+        "route": "oral",
+        "group": "penicillins",
+        "tradeNames": [],
+        "special": false,
+        "state": "lost"
+      }
+    },
     {
       "name": "a diagnosis of an unknown certainty",
       "schema": "Diagnosis",

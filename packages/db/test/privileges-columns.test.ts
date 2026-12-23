@@ -42,6 +42,17 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app attachment.updated_by UPDATE',
   'shifa_app attachment.version UPDATE',
   'shifa_app attachment.visit_id UPDATE',
+  // A-08-02: a clinic drug is edited, archived and restored; who added it never changes
+  'shifa_app clinic_drug.archived_at UPDATE',
+  'shifa_app clinic_drug.form UPDATE',
+  'shifa_app clinic_drug.group_key UPDATE',
+  'shifa_app clinic_drug.match_key UPDATE',
+  'shifa_app clinic_drug.name UPDATE',
+  'shifa_app clinic_drug.strength UPDATE',
+  'shifa_app clinic_drug.trade_name UPDATE',
+  'shifa_app clinic_drug.updated_at UPDATE',
+  'shifa_app clinic_drug.updated_by UPDATE',
+  'shifa_app clinic_drug.version UPDATE',
   // A-07-04: which version of a platform's clinical list is live, and its review
   'shifa_app clinical_list_change.action SELECT',
   'shifa_app clinical_list_change.list_key SELECT',
@@ -51,6 +62,9 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app clinical_list_review.reviewed_on SELECT',
   'shifa_app clinical_list_review.reviewer_name SELECT',
   'shifa_app clinical_list_review.version SELECT',
+  // A-08-02: a favourite drug's usual dose
+  'shifa_app doctor_drug_favourite.dose UPDATE',
+  'shifa_app doctor_drug_favourite.updated_at UPDATE',
   // A-06-07: an installment is retired once; a plan's version and down payment change in place
   'shifa_app installment.retired_at UPDATE',
   'shifa_app installment_plan.down_payment_minor UPDATE',

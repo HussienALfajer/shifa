@@ -57,6 +57,10 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // the photos of an expense's paper append-only
   attachment: ['SELECT', 'INSERT'],
   cash_movement_photo: ['SELECT', 'INSERT'],
+  // A-08-02: a clinic's drugs never deleted, a doctor's favourites removed; what changes in place
+  // is by column (privileges-columns.test.ts)
+  clinic_drug: ['SELECT', 'INSERT'],
+  doctor_drug_favourite: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

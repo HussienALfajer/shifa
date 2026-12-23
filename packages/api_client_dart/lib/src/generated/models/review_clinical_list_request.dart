@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'reviewer_role.dart';
+
 part 'review_clinical_list_request.g.dart';
 
 @JsonSerializable()
@@ -12,6 +14,7 @@ class ReviewClinicalListRequest {
     required this.reviewedOn,
     required this.reviewerName,
     this.note,
+    this.reviewerRole,
   });
 
   factory ReviewClinicalListRequest.fromJson(Map<String, Object?> json) =>
@@ -21,6 +24,8 @@ class ReviewClinicalListRequest {
   final String? note;
   final String reviewedOn;
   final String reviewerName;
+  @JsonKey(includeIfNull: false)
+  final ReviewerRole? reviewerRole;
 
   Map<String, Object?> toJson() => _$ReviewClinicalListRequestToJson(this);
 }

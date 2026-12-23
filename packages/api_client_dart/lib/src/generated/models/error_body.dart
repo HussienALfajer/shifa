@@ -10,6 +10,7 @@ import 'billing_currency.dart';
 import 'currency_lock_reason.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
+import 'existing_drug.dart';
 import 'invoice.dart';
 import 'invoice_state.dart';
 import 'limit_reached.dart';
@@ -47,6 +48,7 @@ class ErrorBody {
     this.dailyLimit,
     this.details,
     this.difference,
+    this.drug,
     this.accessReason,
     this.fieldKeys,
     this.fields,
@@ -109,6 +111,8 @@ class ErrorBody {
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
   final Money? difference;
+  @JsonKey(includeIfNull: false)
+  final ExistingDrug? drug;
   @JsonKey(includeIfNull: false)
   final String? existingName;
   @JsonKey(includeIfNull: false)

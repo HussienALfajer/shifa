@@ -24,6 +24,8 @@ export * from './clinical-attachments.ts';
 export * from './clinical-chart.ts';
 export * from './clinical-diagnoses.ts';
 export * from './clinical-diagnosis-shapes.ts';
+export * from './clinical-drug-shapes.ts';
+export * from './clinical-drugs.ts';
 export * from './clinical-history.ts';
 export * from './clinical-history-shapes.ts';
 export * from './clinical-lists.ts';

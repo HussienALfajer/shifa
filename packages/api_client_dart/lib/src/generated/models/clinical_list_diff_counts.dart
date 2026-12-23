@@ -10,6 +10,7 @@ part 'clinical_list_diff_counts.g.dart';
 class ClinicalListDiffCounts {
   const ClinicalListDiffCounts({
     required this.added,
+    required this.regrouped,
     required this.removed,
     required this.renamed,
   });
@@ -18,6 +19,7 @@ class ClinicalListDiffCounts {
       _$ClinicalListDiffCountsFromJson(json);
 
   final int added;
+  final int regrouped;
   final int removed;
   final int renamed;
 

@@ -8,6 +8,7 @@ import {
   CLINICAL_LIST_RULES,
   type ClinicalList,
   type ClinicalListDiff,
+  type ClinicalListFound,
   type ClinicalListItem,
   type ClinicalListItems,
   ClinicalListKey,
@@ -15,7 +16,10 @@ import {
   type ClinicalLists,
   type ClinicalListVersion,
   type ClinicalListVersions,
+  type HiddenClinicalList,
+  REVIEWER_ROLE_LISTS,
   type ReviewClinicalListRequest,
+  type SearchClinicalListRequest,
 } from '@shifa/contracts';
 import {
   clinicalListChange,
@@ -33,6 +37,7 @@ import { SupportDirectory } from '../identity/index.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { CLINICAL_CONTENT, type ClinicalContent, type ListVersion, versionsOf } from './content.ts';
 import { type ListState, listState } from './state.ts';
+import { matchesWords, wordsOf } from './words.ts';
 
 /** Injection token of the process's one PlatformDb. */
 export const CLINICAL_LISTS_PLATFORM_DB = Symbol('CLINICAL_LISTS_PLATFORM_DB');
@@ -56,7 +61,12 @@ function versionView(
     codeSystem,
     state: version === live ? 'live' : settled,
     review: review
-      ? { reviewerName: review.reviewerName, reviewedOn: review.reviewedOn, note: review.note }
+      ? {
+          reviewerName: review.reviewerName,
+          reviewerRole: review.reviewerRole,
+          reviewedOn: review.reviewedOn,
+          note: review.note,
+        }
       : null,
     enabled: enabled
       ? { at: enabled.at.toISOString(), byName: enabled.changedByName, reason: enabled.reason }
@@ -64,30 +74,60 @@ function versionView(
   };
 }
 
-const same = (a: ClinicalListItem, b: ClinicalListItem) =>
-  a.nameAr === b.nameAr &&
-  a.nameEn === b.nameEn &&
-  a.lateral === b.lateral &&
-  a.low === b.low &&
-  a.high === b.high;
+/** Everything a list says of an item but its drug group, which has its own part of the diff. */
+const said = ({ nameAr, nameEn, lateral, low, high, drug, lines }: ClinicalListItem) =>
+  JSON.stringify([
+    [nameAr, nameEn, lateral, low, high, lines ?? null],
+    drug ? [drug.strength, drug.form, drug.route, drug.tradeNames, drug.special] : null,
+  ]);
+const same = (a: ClinicalListItem, b: ClinicalListItem) => said(a) === said(b);
+
+/** The words an item is found by. */
+const itemWords = ({ nameAr, nameEn, drug, lines }: ClinicalListItem) =>
+  wordsOf(
+    nameAr,
+    nameEn,
+    ...(drug ? [...drug.tradeNames, drug.strength] : []),
+    ...(lines ?? []).map((l) => l.drugName),
+  );
+
+/** The version's drug groups with how many of its drugs each has, by their Arabic names. */
+function groupsOf(items: readonly ClinicalListItem[]): ClinicalListFound['groups'] {
+  const groups = new Map<string, ClinicalListFound['groups'][number]>();
+  for (const { drug } of items) {
+    if (!drug) continue;
+    const held = groups.get(drug.group) ?? { key: drug.group, nameAr: drug.groupNameAr, count: 0 };
+    groups.set(drug.group, { ...held, count: held.count + 1 });
+  }
+  return [...groups.values()].sort((a, b) => a.nameAr.localeCompare(b.nameAr, 'ar'));
+}
 
 /** «ما تغيّر» by code, from `from` (null: nothing before). */
 export function diffOf(from: ListVersion | null, to: ListVersion): ClinicalListDiff {
   const before = new Map((from?.items ?? []).map((i) => [i.code, i]));
   const after = new Set(to.items.map((i) => i.code));
   const added = to.items.filter((i) => !before.has(i.code));
-  const renamed = to.items.flatMap((item) => {
-    const old = before.get(item.code);
-    return old && !same(old, item) ? [{ code: item.code, before: old, after: item }] : [];
-  });
+  const changed = (differs: (old: ClinicalListItem, item: ClinicalListItem) => boolean) =>
+    to.items.flatMap((item) => {
+      const old = before.get(item.code);
+      return old && differs(old, item) ? [{ code: item.code, before: old, after: item }] : [];
+    });
+  const renamed = changed((old, item) => !same(old, item));
+  const regrouped = changed((old, item) => old.drug?.group !== item.drug?.group);
   const removed = (from?.items ?? []).filter((i) => !after.has(i.code));
   return {
     from: from?.version ?? null,
     to: to.version,
     added,
     renamed,
+    regrouped,
     removed,
-    counts: { added: added.length, renamed: renamed.length, removed: removed.length },
+    counts: {
+      added: added.length,
+      renamed: renamed.length,
+      regrouped: regrouped.length,
+      removed: removed.length,
+    },
   };
 }
 
@@ -157,6 +197,34 @@ export class PlatformClinicalLists {
     );
   }
 
+  /** The items a reviewer looks for (spec A-08 criterion 57): by names, group or the mark. */
+  itemsSearch(
+    principal: Principal,
+    { key, version }: { key: ClinicalListKey; version: string },
+    { query, group, special, cursor }: SearchClinicalListRequest,
+    requestId: string,
+  ): Promise<ClinicalListFound> {
+    const { items } = this.#version(key, version);
+    const words = wordsOf(query);
+    const found = items.filter(
+      (i) =>
+        (group === null || i.drug?.group === group) &&
+        (!special || i.drug?.special === true) &&
+        // A query of signs alone names nothing.
+        (query === null || (words.length > 0 && matchesWords(itemWords(i), words))),
+    );
+    const page = cursor ?? 1;
+    const size = CLINICAL_LIST_RULES.itemsPage;
+    return this.#run(principal, 'clinical_list.viewed', requestId, { list: key, version }, () =>
+      Promise.resolve({
+        items: found.slice((page - 1) * size, page * size),
+        count: found.length,
+        groups: groupsOf(items),
+        next: found.length > page * size ? page + 1 : null,
+      }),
+    );
+  }
+
   diff(
     principal: Principal,
     { key, version }: { key: ClinicalListKey; version: string },
@@ -182,13 +250,20 @@ export class PlatformClinicalLists {
   async review(
     principal: Principal,
     { key, version }: { key: ClinicalListKey; version: string },
-    { reviewerName, reviewedOn, note }: ReviewClinicalListRequest,
+    { reviewerName, reviewerRole, reviewedOn, note }: ReviewClinicalListRequest,
     requestId: string,
   ): Promise<ClinicalListVersion> {
     const found = this.#version(key, version);
     if (reviewedOn > todayIn(DEFAULT_TIME_ZONE, this.clock)) {
       throw new RequestValidationError([
         { path: 'body.reviewedOn', code: 'custom', reason: 'future_date' },
+      ]);
+    }
+    // The older lists' reviews name a person alone.
+    const asked = REVIEWER_ROLE_LISTS.includes(key);
+    if (asked && reviewerRole === undefined) {
+      throw new RequestValidationError([
+        { path: 'body.reviewerRole', code: 'custom', reason: 'reviewer_role_required' },
       ]);
     }
     const name = await this.#nameOf(principal);
@@ -200,6 +275,7 @@ export class PlatformClinicalLists {
           listKey: key,
           version,
           reviewerName,
+          reviewerRole: asked ? (reviewerRole ?? null) : null,
           reviewedOn,
           note: note ?? null,
           recordedBy: principal.userId,
@@ -224,6 +300,12 @@ export class PlatformClinicalLists {
     const name = await this.#nameOf(principal);
     const data = { list: key, version };
     return this.#run(principal, 'clinical_list.enabled', requestId, data, async (tx) => {
+      // The templates name drugs of the list: never live without it. The drugs' lock first, as
+      // hiding them takes both in that order.
+      if (key === 'rx_templates') {
+        const drugs = await this.#locked(tx, 'drugs');
+        if (drugs.live === null || drugs.hidden) throw new ApiError(409, 'needs_drug_list');
+      }
       const state = await this.#locked(tx, key);
       const [review] = await tx
         .select({ id: clinicalListReview.id })
@@ -242,13 +324,16 @@ export class PlatformClinicalLists {
     });
   }
 
-  /** Takes the list from every clinic (criterion 60, a kill switch). */
+  /**
+   * Takes the list from every clinic (criterion 60, a kill switch); the drugs take the live
+   * prescription templates with them (spec A-08 gap 19), each its own change with the reason.
+   */
   async hide(
     principal: Principal,
     key: ClinicalListKey,
     { reason }: ClinicalListReasonRequest,
     requestId: string,
-  ): Promise<ClinicalList> {
+  ): Promise<HiddenClinicalList> {
     const name = await this.#nameOf(principal);
     const data = { list: key };
     return this.#run(principal, 'clinical_list.hidden', requestId, data, async (tx) => {
@@ -261,7 +346,20 @@ export class PlatformClinicalLists {
         version: live,
         reason,
       });
-      return listView(key, { live, hidden: true });
+      const alsoHidden: ClinicalListKey[] = [];
+      if (key === 'drugs') {
+        const templates = await this.#locked(tx, 'rx_templates');
+        if (templates.live !== null && !templates.hidden) {
+          await this.#change(tx, principal, name, {
+            listKey: 'rx_templates',
+            action: 'hide',
+            version: templates.live,
+            reason,
+          });
+          alsoHidden.push('rx_templates');
+        }
+      }
+      return { ...listView(key, { live, hidden: true }), alsoHidden };
     });
   }
 

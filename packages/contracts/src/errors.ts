@@ -9,6 +9,7 @@ import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
   AccessReason,
+  ExistingDrug,
   LimitReached,
   PlaceKind,
   SessionEndReason,
@@ -283,6 +284,10 @@ export const ErrorCode = z
     'file_not_found',
     'not_expense',
     'session_closed',
+    // drugs (A-08-02): the clinic's own list has the same name, strength and form (with `drug`);
+    // Shifa's prescription templates enabled before the drug list
+    'duplicate_drug',
+    'needs_drug_list',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -455,6 +460,10 @@ export const ValidationIssueReason = z
     'paper_date_future',
     'include_hidden_not_allowed',
     'missing_note',
+    // drugs (A-08-02): a review of a list of medicines or reports without the reviewer's
+    // profession; a drug group the platform does not have
+    'reviewer_role_required',
+    'unknown_group',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -473,6 +482,7 @@ export type ValidationIssue = z.infer<typeof ValidationIssue>;
 
 export {
   AccessReason,
+  ExistingDrug,
   LimitReached,
   PlaceKind,
   SessionEndReason,
@@ -580,6 +590,8 @@ export const ErrorBody = z
     dailyLimit: z.int().min(1).optional(),
     /** Why reading is refused: only with `forbidden` on a clinical read (A-07-05, gap 18). */
     accessReason: AccessReason.optional(),
+    /** The clinic drug repeated: only with `duplicate_drug` (A-08-02, gap 15). */
+    drug: ExistingDrug.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

@@ -185,7 +185,11 @@ enum ValidationIssueReason {
   @JsonValue('include_hidden_not_allowed')
   includeHiddenNotAllowed('include_hidden_not_allowed'),
   @JsonValue('missing_note')
-  missingNote('missing_note');
+  missingNote('missing_note'),
+  @JsonValue('reviewer_role_required')
+  reviewerRoleRequired('reviewer_role_required'),
+  @JsonValue('unknown_group')
+  unknownGroup('unknown_group');
 
   const ValidationIssueReason(this.json);
 

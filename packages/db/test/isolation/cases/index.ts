@@ -31,6 +31,7 @@ import {
   visitDiagnosisCase,
   visitDiagnosisRevisionCase,
 } from './diagnoses.ts';
+import { clinicDrugCase, doctorDrugFavouriteCase } from './drugs.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
@@ -191,6 +192,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitDiagnosisRevisionCase,
   chartProblemCase,
   doctorDiagnosisFavouriteCase,
+  clinicDrugCase,
+  doctorDrugFavouriteCase,
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,

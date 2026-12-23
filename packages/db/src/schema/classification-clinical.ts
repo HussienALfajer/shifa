@@ -39,6 +39,9 @@ export const CLINICAL_TABLES: TableClassification = {
   visit_addendum_notice: { kind: 'tenant' },
   // A-07-09: the chart's attachments: corrected and hidden in place, never deleted
   attachment: { kind: 'tenant' },
+  // A-08-02: the clinic's own drugs, archived and never deleted, and a doctor's favourite drugs
+  clinic_drug: { kind: 'tenant' },
+  doctor_drug_favourite: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

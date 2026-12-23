@@ -370,7 +370,11 @@ enum ErrorCode {
   @JsonValue('not_expense')
   notExpense('not_expense'),
   @JsonValue('session_closed')
-  sessionClosed('session_closed');
+  sessionClosed('session_closed'),
+  @JsonValue('duplicate_drug')
+  duplicateDrug('duplicate_drug'),
+  @JsonValue('needs_drug_list')
+  needsDrugList('needs_drug_list');
 
   const ErrorCode(this.json);
 
