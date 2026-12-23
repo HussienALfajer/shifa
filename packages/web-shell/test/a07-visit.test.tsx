@@ -214,6 +214,8 @@ describe('one’s own draft', () => {
     api.answers[VISIT_API] = () => json(200, signedVisit());
     await typed(noteField('الخطة'), 'راحة');
     await flush(DEBOUNCE);
+    // The refusal is said at once; who signed is known when the visit is read again.
+    await until(() => page().dataset['state'] === 'signed', 'the visit read again');
     expect(one('[data-testid="visit-refused"]').textContent).toContain('وُقّعت الزيارة على جهاز آخر');
     const left = one('[data-testid="visit-unsaved"]').textContent;
     expect(left).toContain('راحة');

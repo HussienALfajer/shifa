@@ -575,3 +575,9 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Draw PDFs with pdf.js, no link layer, scripting off** (security review M2, L1; reopens OD-253): the browser's own reader follows a link inside a patient's PDF in the app's tab (today the browser asks first), and phones without a reader need a window that outlives the session. Costs about 1 MB, loaded only when a PDF opens.
 - **The expected member and clinic on upload start, commit and attach** (security review M1): the queue asks `GET /auth/session` before it sends and before it believes a refusal; a switch in another tab within that moment still slips through. The server should refuse a mismatch with its own code, as the offline outbox's `device_mismatch` does.
 - **A dialog's margin on a phone** (critic): `Dialog`'s `max-h-full` ignores its inset margin, so a full one touches the edges.
+
+## From A-07-15 (clinical settings and lists)
+- **Who hid a list, when and why** is audited but not shown: `ClinicalList` has no fields for it.
+- **Enabling answers whatever is live now** (security review): two admins can enable two versions one after the other. An `expectLive` with 409 would stop the second.
+- **Enabling a newer version after hiding vital ranges** brings back the hidden version too for the clinics that follow it (OD-247's rule); decide whether a version withdrawn for an error should stay off for them.
+- **Writes of the other settings pages do not name their clinic**: check `billing/settings` and the queue settings for a save that lands in another clinic after a switch in another tab, as fixed here with `clinicId`.

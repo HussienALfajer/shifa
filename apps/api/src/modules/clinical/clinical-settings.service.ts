@@ -91,6 +91,14 @@ function check({ ranges = [], unsignedAfterHours: hours }: UpdateClinicalSetting
   if (issues.length > 0) throw new RequestValidationError(issues);
 }
 
+/**
+ * 409 when the settings on the screen were another clinic's: the session moved in another window.
+ * The clinic is always the scope's; what the body names is only compared with it.
+ */
+function sameClinic(scope: RequestScope, clinicId: string): void {
+  if (clinicId !== scope.tenantId) throw new ApiError(409, 'stale');
+}
+
 @Injectable()
 export class ClinicalSettingsService {
   constructor(
@@ -109,6 +117,7 @@ export class ClinicalSettingsService {
     requestId: string,
   ): Promise<ClinicalSettings> {
     check(body);
+    sameClinic(scope, body.clinicId);
     return this.tenants.run(scope, async (tx) => {
       const setup = await lockSetup(tx, scope.tenantId, this.versions);
       if (setup.version !== body.expectVersion) throw await this.#stale(tx, setup);
@@ -140,9 +149,10 @@ export class ClinicalSettingsService {
   /** The owner takes the ranges the platform offers now; the clinic's own stay (gap 26). */
   acceptPlatform(
     scope: RequestScope,
-    { version }: AcceptPlatformRangesRequest,
+    { clinicId, version }: AcceptPlatformRangesRequest,
     requestId: string,
   ): Promise<ClinicalSettings> {
+    sameClinic(scope, clinicId);
     return this.tenants.run(scope, async (tx) => {
       const setup = await lockSetup(tx, scope.tenantId, this.versions);
       const { offered, hidden } = await offeredRanges(tx, this.versions);
@@ -297,6 +307,7 @@ export class ClinicalSettingsService {
         reviewedByName: review?.reviewerName ?? null,
         reviewedOn: review?.reviewedOn ?? null,
         newVersion: ranges.newVersion,
+        hidden: ranges.hidden,
       },
       limits: RANGED_VITALS.map((vital) => ({ vital, ...VITAL_RULES[vital] })),
       unsignedAfterHours: Number(values.get(UNSIGNED_AFTER_HOURS_KEY)),

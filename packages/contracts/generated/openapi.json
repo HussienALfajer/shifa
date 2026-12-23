@@ -4,6 +4,11 @@
       "AcceptPlatformRangesRequest": {
         "additionalProperties": false,
         "properties": {
+          "clinicId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "version": {
             "maxLength": 20,
             "minLength": 1,
@@ -11,6 +16,7 @@
           }
         },
         "required": [
+          "clinicId",
           "version"
         ],
         "type": "object"
@@ -5102,6 +5108,9 @@
       },
       "ClinicalPlatformRanges": {
         "properties": {
+          "hidden": {
+            "type": "boolean"
+          },
           "newVersion": {
             "type": [
               "string",
@@ -5133,7 +5142,8 @@
           "version",
           "reviewedByName",
           "reviewedOn",
-          "newVersion"
+          "newVersion",
+          "hidden"
         ],
         "type": "object"
       },
@@ -23312,6 +23322,11 @@
       "UpdateClinicalSettingsRequest": {
         "additionalProperties": false,
         "properties": {
+          "clinicId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "expectVersion": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -23331,6 +23346,7 @@
           }
         },
         "required": [
+          "clinicId",
           "expectVersion"
         ],
         "type": "object"

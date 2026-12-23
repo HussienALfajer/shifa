@@ -9,6 +9,7 @@ part of 'update_clinical_settings_request.dart';
 UpdateClinicalSettingsRequest _$UpdateClinicalSettingsRequestFromJson(
   Map<String, dynamic> json,
 ) => UpdateClinicalSettingsRequest(
+  clinicId: json['clinicId'] as String,
   expectVersion: (json['expectVersion'] as num).toInt(),
   ranges: (json['ranges'] as List<dynamic>?)
       ?.map((e) => ClinicalRangeInput.fromJson(e as Map<String, dynamic>))
@@ -19,6 +20,7 @@ UpdateClinicalSettingsRequest _$UpdateClinicalSettingsRequestFromJson(
 Map<String, dynamic> _$UpdateClinicalSettingsRequestToJson(
   UpdateClinicalSettingsRequest instance,
 ) => <String, dynamic>{
+  'clinicId': instance.clinicId,
   'expectVersion': instance.expectVersion,
   'ranges': ?instance.ranges,
   'unsignedAfterHours': ?instance.unsignedAfterHours,

@@ -9,6 +9,7 @@ part 'clinical_platform_ranges.g.dart';
 @JsonSerializable()
 class ClinicalPlatformRanges {
   const ClinicalPlatformRanges({
+    required this.hidden,
     required this.newVersion,
     required this.reviewedByName,
     required this.reviewedOn,
@@ -18,6 +19,7 @@ class ClinicalPlatformRanges {
   factory ClinicalPlatformRanges.fromJson(Map<String, Object?> json) =>
       _$ClinicalPlatformRangesFromJson(json);
 
+  final bool hidden;
   @JsonKey(includeIfNull: true)
   final String? newVersion;
   @JsonKey(includeIfNull: true)

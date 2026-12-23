@@ -11,6 +11,7 @@ import { AppFrame } from './account/app-frame.tsx';
 import { SettingsPage } from './account/settings-page.tsx';
 import { AnnouncementsPage } from './admin/announcements/announcements-page.tsx';
 import { ClinicPage } from './admin/clinic-page.tsx';
+import { ClinicalListsPage } from './admin/clinical-lists/lists-page.tsx';
 import { ClinicsPage } from './admin/clinics-page.tsx';
 import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
@@ -31,6 +32,7 @@ import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
+import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
@@ -256,6 +258,7 @@ export const shellPages: ShellPages = {
   visit: VisitPage,
   phrases: PhrasesPage,
   unsigned: UnsignedPage,
+  clinicalSetup: ClinicalSetupPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,
@@ -270,5 +273,6 @@ export const shellPages: ShellPages = {
   flags: FlagsPage,
   announcements: AnnouncementsPage,
   places: PlacesPage,
+  clinicalLists: ClinicalListsPage,
   notFound: NotFoundPage,
 };

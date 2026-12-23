@@ -6386,7 +6386,8 @@
           "version": "2026.1",
           "reviewedByName": null,
           "reviewedOn": null,
-          "newVersion": "2027.1"
+          "newVersion": "2027.1",
+          "hidden": false
         },
         "limits": [{ "vital": "pulse", "min": "20", "max": "250", "scale": 0 }],
         "unsignedAfterHours": 24,
@@ -6702,7 +6703,8 @@
           "version": "2026.1",
           "reviewedByName": null,
           "reviewedOn": null,
-          "newVersion": null
+          "newVersion": null,
+          "hidden": false
         },
         "limits": [],
         "unsignedAfterHours": 24

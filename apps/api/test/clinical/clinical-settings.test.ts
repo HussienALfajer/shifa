@@ -77,6 +77,7 @@ describe('the settings of a new clinic', () => {
       reviewedByName: null,
       reviewedOn: null,
       newVersion: null,
+      hidden: false,
     });
     expect(body.limits).toHaveLength(6);
     expect([body.unsignedAfterHours, body.version]).toEqual([24, 0]);
@@ -189,6 +190,20 @@ describe('saving', () => {
     expect(both.map((r) => r.statusCode).sort()).toEqual([200, 409]);
   });
 
+  it('refuses what was on the screen for another clinic, the version being the same', async () => {
+    const other = await w.world.clinic();
+    const { version } = settled(await settingsOf(w, other.owner.cookie));
+    // `updateOf` and `acceptOf` name the first clinic; the session is the other's.
+    const body = { expectVersion: version, unsignedAfterHours: 48 };
+    const saved = await updateOf(w, other.owner.cookie, body);
+    const accepted = await acceptOf(w, other.owner.cookie, '2026.1');
+    for (const res of [saved, accepted]) {
+      expect([res.statusCode, errorOf(res).code]).toEqual([409, 'stale']);
+    }
+    expect(await setupRows(other.clinicId)).toEqual([]);
+    settled(await updateOf(w, other.owner.cookie, { clinicId: other.clinicId, ...body }));
+  });
+
   it.each([
     [{ vital: 'pulse', band: 'adult', low: '90', high: '60' }, 'low', 'low_above_high'],
     [{ vital: 'pulse', band: 'adult', low: '10', high: '90' }, 'low', 'outside_limits'],
@@ -254,6 +269,7 @@ describe('a new version of the platform’s ranges (gap 26)', () => {
       reviewedByName: REVIEWER.reviewerName,
       reviewedOn: REVIEWER.reviewedOn,
       newVersion: null,
+      hidden: false,
     });
     expect(rangeIn(accepted, 'pulse')).toMatchObject({ low: '50', high: '95' });
     expect(rangeIn(accepted, 'spo2')).toMatchObject({ low: '93', source: 'clinic' });
@@ -288,7 +304,7 @@ describe('the platform’s ranges hidden (criterion 60)', () => {
     const hidden = await now();
     expect(rangeIn(hidden, 'pulse')).toMatchObject({ low: null, source: 'pending_review' });
     expect(rangeIn(hidden, 'spo2')).toMatchObject({ low: '93', source: 'clinic' });
-    expect(hidden.platform).toMatchObject({ version: '2027.1', newVersion: null });
+    expect(hidden.platform).toMatchObject({ version: '2027.1', newVersion: null, hidden: true });
     const accept = await acceptOf(w, w.owner, '2027.1');
     expect([accept.statusCode, errorOf(accept).code]).toEqual([409, 'stale']);
     const patientId = await chartId(w.world, w.clinic);

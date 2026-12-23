@@ -8,11 +8,15 @@ part 'accept_platform_ranges_request.g.dart';
 
 @JsonSerializable()
 class AcceptPlatformRangesRequest {
-  const AcceptPlatformRangesRequest({required this.version});
+  const AcceptPlatformRangesRequest({
+    required this.clinicId,
+    required this.version,
+  });
 
   factory AcceptPlatformRangesRequest.fromJson(Map<String, Object?> json) =>
       _$AcceptPlatformRangesRequestFromJson(json);
 
+  final String clinicId;
   final String version;
 
   Map<String, Object?> toJson() => _$AcceptPlatformRangesRequestToJson(this);

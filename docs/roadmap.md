@@ -289,7 +289,7 @@ A-07 is planned as fifteen slices, approved by the owner 2026-12-16 (the owner w
 - **A-07-01, design slice:** every A-07 screen drawn as working prototypes in Play in three checkpoints (the doctor's visit; the chart, history and attachments; owner, super admin and other screens), research first, the screen-to-API contract with the upload protocol, gaps and improvements, the decimal field (OD-214) and other missing components. No product code.
 - **A-07-02 to A-07-09, API slices (T0):** each changes the schema or the API contract, so they are serialised in this order: visit core and template engine (02), vitals and clinical settings (03), diagnoses and the problem list (04), history, alerts and the chart summary (05), phrases, services and follow-up (06), sign, lock and addenda (07, after 03 to 06 because signing locks and extracts their rows), file storage with ADR-0054 on encryption in the API (08, OD-237), attachments and the expense photo (09, after 07 for «أُضيف بعد التوقيع»).
 - **A-07-10, components (T1):** in its own worktree beside the API slices once A-07-01 is merged; the decimal field first.
-- **A-07-11 to A-07-15, UI code slices:** built last: the visit, note and signing (11), vitals, diagnoses, services and «بانتظار التوقيع» (12), the chart's summary, timeline and history (13), attachments and upload (14), offline draft and the settings screens (15).
+- **A-07-11 to A-07-16, UI code slices:** built last: the visit, note and signing (11), vitals, diagnoses, services and «بانتظار التوقيع» (12), the chart's summary, timeline and history (13), attachments and upload (14), the settings screens (15), the offline draft (16, split from 15 on 2026-12-23).
 
 Total estimate ~52,500 hand-written lines: design ~1,900, eight API slices (~28,900, plus ~900 lines of seed data), components ~2,600, five UI slices (~19,100).
 
@@ -308,8 +308,9 @@ Total estimate ~52,500 hand-written lines: design ~1,900, eight API slices (~28,
 | A-07-11 | UI code 1: «الزيارة», the note with phrases and the last visit, autosave and conflict, signing, addenda, «عباراتي» ([slice](slices/A-07-11-ui-visit-note-sign-addenda.md)); ~4,400 lines | T0 | Merged ([#305](https://github.com/HussienALfajer/shifa/pull/305)) |
 | A-07-12 | UI code 2: vitals dialog, diagnosis picker and problems, services, follow-up, «بانتظار التوقيع» ([slice](slices/A-07-12-ui-vitals-diagnoses-services.md)); ~4,300 lines | T0 | Merged ([#306](https://github.com/HussienALfajer/shifa/pull/306)) |
 | A-07-13 | UI code 3: chart summary cards, alert chips, timeline, history editors ([slice](slices/A-07-13-ui-chart-history-timeline.md)); ~3,900 lines | T1 | Merged ([#307](https://github.com/HussienALfajer/shifa/pull/307)) |
-| A-07-14 | UI code 4: «إرفاق ملف» with resume and the device queue, gallery, viewer, hide and restore, expense photo ([slice](slices/A-07-14-ui-attachments-and-upload.md)); ~4,300 lines | T0 | In review |
-| A-07-15 | UI code 5: offline draft and sign-out warning, «الإعدادات السريرية», admin «القوائم السريرية» ([slice](slices/A-07-15-ui-offline-draft-and-settings.md)), the sign-out warning; ~4,300 lines | T0 | Planned |
+| A-07-14 | UI code 4: «إرفاق ملف» with resume and the device queue, gallery, viewer, hide and restore, expense photo ([slice](slices/A-07-14-ui-attachments-and-upload.md)); ~4,300 lines | T0 | Merged ([#308](https://github.com/HussienALfajer/shifa/pull/308)) |
+| A-07-15 | UI code 5: «الإعدادات السريرية» and admin «القوائم السريرية» ([slice](slices/A-07-15-ui-offline-draft-and-settings.md)); criteria 9, 21, 56, 60, 61 on screen; ~2,400 lines | T0 | In review |
+| A-07-16 | UI code 6: the offline draft and the sign-out warning ([slice](slices/A-07-16-ui-offline-draft.md)), split from A-07-15 on 2026-12-23 because it waits for A-07-13 and A-07-14; criteria 27, 39, 43, 50, 55, 58; ~2,500 lines | T0 | Planned |
 
 ## After Release 1 (candidates)
 

@@ -12878,6 +12878,1257 @@
   "@clinicalWholeVisit": {
     "description": "clinical.wholeVisit"
   },
+  "clinicalSetupAcceptChange": "{name}: كان {before} ويصير {after}",
+  "@clinicalSetupAcceptChange": {
+    "description": "clinicalSetup.acceptChange",
+    "placeholders": {
+      "after": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupAcceptChanges": "ما يتغيّر عندك",
+  "@clinicalSetupAcceptChanges": {
+    "description": "clinicalSetup.acceptChanges"
+  },
+  "clinicalSetupAcceptDirty": "احفظ تغييراتك أو تجاهلها أولًا، ثم اعتمد الإصدار الجديد.",
+  "@clinicalSetupAcceptDirty": {
+    "description": "clinicalSetup.acceptDirty"
+  },
+  "clinicalSetupAcceptFailed": "لم يُعتمد الإصدار. أعد المحاولة.",
+  "@clinicalSetupAcceptFailed": {
+    "description": "clinicalSetup.acceptFailed"
+  },
+  "clinicalSetupAcceptGo": "اعتمدها",
+  "@clinicalSetupAcceptGo": {
+    "description": "clinicalSetup.acceptGo"
+  },
+  "clinicalSetupAcceptSame": "لا يتغيّر أي مجال مستعمل في عيادتك.",
+  "@clinicalSetupAcceptSame": {
+    "description": "clinicalSetup.acceptSame"
+  },
+  "clinicalSetupAcceptStale": "لم يعد هذا الإصدار هو المنتظر. أغلق النافذة لترى الحال الآن.",
+  "@clinicalSetupAcceptStale": {
+    "description": "clinicalSetup.acceptStale"
+  },
+  "clinicalSetupAcceptText": "تسري على القياسات الجديدة في كل الفروع. ما عدّلته العيادة يبقى كما هو.",
+  "@clinicalSetupAcceptText": {
+    "description": "clinicalSetup.acceptText"
+  },
+  "clinicalSetupAcceptTitle": "اعتماد افتراضيات شفاء {version}؟",
+  "@clinicalSetupAcceptTitle": {
+    "description": "clinicalSetup.acceptTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupAcceptUnknown": "صفحتك أقدم من هذا الإصدار. حدّثها لتظهر المجالات الجديدة هنا، ثم وافق.",
+  "@clinicalSetupAcceptUnknown": {
+    "description": "clinicalSetup.acceptUnknown"
+  },
+  "clinicalSetupAcceptedTitle": "اعتُمدت افتراضيات شفاء {version}",
+  "@clinicalSetupAcceptedTitle": {
+    "description": "clinicalSetup.acceptedTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBack": "رجوع",
+  "@clinicalSetupBack": {
+    "description": "clinicalSetup.back"
+  },
+  "clinicalSetupBandAdult": "{from} سنة وأكثر",
+  "@clinicalSetupBandAdult": {
+    "description": "clinicalSetup.bandAdult",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBandChild": "{from}–{to} سنة",
+  "@clinicalSetupBandChild": {
+    "description": "clinicalSetup.bandChild",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBandInfant": "أقل من سنة",
+  "@clinicalSetupBandInfant": {
+    "description": "clinicalSetup.bandInfant"
+  },
+  "clinicalSetupBrowse": "تصفّح",
+  "@clinicalSetupBrowse": {
+    "description": "clinicalSetup.browse"
+  },
+  "clinicalSetupBrowseFailed": "تعذّر تحميل العناصر",
+  "@clinicalSetupBrowseFailed": {
+    "description": "clinicalSetup.browseFailed"
+  },
+  "clinicalSetupBrowseLateral": "بجانب (أيمن أو أيسر)",
+  "@clinicalSetupBrowseLateral": {
+    "description": "clinicalSetup.browseLateral"
+  },
+  "clinicalSetupBrowseLoading": "جارٍ تحميل العناصر",
+  "@clinicalSetupBrowseLoading": {
+    "description": "clinicalSetup.browseLoading"
+  },
+  "clinicalSetupBrowseMore": "المزيد",
+  "@clinicalSetupBrowseMore": {
+    "description": "clinicalSetup.browseMore"
+  },
+  "clinicalSetupBrowseNotLateral": "دون جانب",
+  "@clinicalSetupBrowseNotLateral": {
+    "description": "clinicalSetup.browseNotLateral"
+  },
+  "clinicalSetupBrowseOf": "تصفّح النسخة {version}",
+  "@clinicalSetupBrowseOf": {
+    "description": "clinicalSetup.browseOf",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBrowseTitle": "{list}، النسخة {version}",
+  "@clinicalSetupBrowseTitle": {
+    "description": "clinicalSetup.browseTitle",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupCancel": "إلغاء",
+  "@clinicalSetupCancel": {
+    "description": "clinicalSetup.cancel"
+  },
+  "clinicalSetupClose": "إغلاق",
+  "@clinicalSetupClose": {
+    "description": "clinicalSetup.close"
+  },
+  "clinicalSetupCountAllergens": "{count, plural, zero {بلا مواد} one {مادة واحدة} two {مادتان} few {{count} مواد} many {{count} مادة} other {{count} مادة}}",
+  "@clinicalSetupCountAllergens": {
+    "description": "clinicalSetup.countAllergens",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCountDiagnoses": "{count, plural, zero {بلا تشخيصات} one {تشخيص واحد} two {تشخيصان} few {{count} تشخيصات} many {{count} تشخيصًا} other {{count} تشخيص}}",
+  "@clinicalSetupCountDiagnoses": {
+    "description": "clinicalSetup.countDiagnoses",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCountPhrases": "{count, plural, zero {بلا عبارات} one {عبارة واحدة} two {عبارتان} few {{count} عبارات} many {{count} عبارة} other {{count} عبارة}}",
+  "@clinicalSetupCountPhrases": {
+    "description": "clinicalSetup.countPhrases",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCountVitalRanges": "{count, plural, zero {بلا مجالات} one {مجال واحد} two {مجالان} few {{count} مجالات} many {{count} مجالًا} other {{count} مجال}}",
+  "@clinicalSetupCountVitalRanges": {
+    "description": "clinicalSetup.countVitalRanges",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCrossed": "الأدنى أكبر من الأعلى. صحّح أحدهما.",
+  "@clinicalSetupCrossed": {
+    "description": "clinicalSetup.crossed"
+  },
+  "clinicalSetupCrumbSettings": "الإعدادات",
+  "@clinicalSetupCrumbSettings": {
+    "description": "clinicalSetup.crumbSettings"
+  },
+  "clinicalSetupCrumbs": "مسار الصفحة",
+  "@clinicalSetupCrumbs": {
+    "description": "clinicalSetup.crumbs"
+  },
+  "clinicalSetupDeniedText": "الإعدادات السريرية يغيّرها من يملك «إعداد السجل السريري». القيم الحالية تعمل في الزيارات كما هي.",
+  "@clinicalSetupDeniedText": {
+    "description": "clinicalSetup.deniedText"
+  },
+  "clinicalSetupDeniedTitle": "للمالك",
+  "@clinicalSetupDeniedTitle": {
+    "description": "clinicalSetup.deniedTitle"
+  },
+  "clinicalSetupDiff": "ما تغيّر",
+  "@clinicalSetupDiff": {
+    "description": "clinicalSetup.diff"
+  },
+  "clinicalSetupDiffAdded": "أُضيف",
+  "@clinicalSetupDiffAdded": {
+    "description": "clinicalSetup.diffAdded"
+  },
+  "clinicalSetupDiffFailed": "تعذّرت المقارنة",
+  "@clinicalSetupDiffFailed": {
+    "description": "clinicalSetup.diffFailed"
+  },
+  "clinicalSetupDiffLoading": "جارٍ مقارنة النسختين",
+  "@clinicalSetupDiffLoading": {
+    "description": "clinicalSetup.diffLoading"
+  },
+  "clinicalSetupDiffMore": "{count, plural, zero {لا شيء آخر} one {وعنصر آخر} two {وعنصران آخران} few {و{count} عناصر أخرى} many {و{count} عنصرًا آخر} other {و{count} عنصر آخر}}",
+  "@clinicalSetupDiffMore": {
+    "description": "clinicalSetup.diffMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupDiffNothing": "لا فرق بين النسختين.",
+  "@clinicalSetupDiffNothing": {
+    "description": "clinicalSetup.diffNothing"
+  },
+  "clinicalSetupDiffOf": "ما تغيّر في النسخة {version}",
+  "@clinicalSetupDiffOf": {
+    "description": "clinicalSetup.diffOf",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupDiffRemoved": "أُزيل",
+  "@clinicalSetupDiffRemoved": {
+    "description": "clinicalSetup.diffRemoved"
+  },
+  "clinicalSetupDiffRemovedNote": "يبقى في السجلات القديمة بنسخته؛ ولا يظهر في البحث.",
+  "@clinicalSetupDiffRemovedNote": {
+    "description": "clinicalSetup.diffRemovedNote"
+  },
+  "clinicalSetupDiffRenamed": "تغيّر",
+  "@clinicalSetupDiffRenamed": {
+    "description": "clinicalSetup.diffRenamed"
+  },
+  "clinicalSetupDiffTitle": "ما تغيّر بين {from} و{to}",
+  "@clinicalSetupDiffTitle": {
+    "description": "clinicalSetup.diffTitle",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupDiffWas": "كان {before}",
+  "@clinicalSetupDiffWas": {
+    "description": "clinicalSetup.diffWas",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupDirty": "{count, plural, zero {لا تغيير} one {تغيير واحد لم يُحفظ} two {تغييران لم يُحفظا} few {{count} تغييرات لم تُحفظ} many {{count} تغييرًا لم يُحفظ} other {{count} تغيير لم يُحفظ}}",
+  "@clinicalSetupDirty": {
+    "description": "clinicalSetup.dirty",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupDiscard": "تجاهل",
+  "@clinicalSetupDiscard": {
+    "description": "clinicalSetup.discard"
+  },
+  "clinicalSetupEnable": "فعّلها للعيادات",
+  "@clinicalSetupEnable": {
+    "description": "clinicalSetup.enable"
+  },
+  "clinicalSetupEnableAllergensText": "تظهر للأطباء فورًا في محرّر الحساسية. ما حُفظ لا يتغيّر.",
+  "@clinicalSetupEnableAllergensText": {
+    "description": "clinicalSetup.enableAllergensText"
+  },
+  "clinicalSetupEnableDiagnosesText": "تظهر للأطباء فورًا في منتقي التشخيص. التشخيصات المحفوظة تبقى بنسختها.",
+  "@clinicalSetupEnableDiagnosesText": {
+    "description": "clinicalSetup.enableDiagnosesText"
+  },
+  "clinicalSetupEnableGo": "فعّلها",
+  "@clinicalSetupEnableGo": {
+    "description": "clinicalSetup.enableGo"
+  },
+  "clinicalSetupEnableNotReviewed": "لم تُسجَّل مراجعة هذه النسخة بعد.",
+  "@clinicalSetupEnableNotReviewed": {
+    "description": "clinicalSetup.enableNotReviewed"
+  },
+  "clinicalSetupEnableNow": "المفعّلة الآن: {version}.",
+  "@clinicalSetupEnableNow": {
+    "description": "clinicalSetup.enableNow",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableOf": "فعّل النسخة {version} للعيادات",
+  "@clinicalSetupEnableOf": {
+    "description": "clinicalSetup.enableOf",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnablePhrasesText": "تظهر للأطباء فورًا تحت أقسام الملاحظة. ما كُتب لا يتغيّر.",
+  "@clinicalSetupEnablePhrasesText": {
+    "description": "clinicalSetup.enablePhrasesText"
+  },
+  "clinicalSetupEnableRangesBack": "تعود المجالات فورًا إلى كل العيادات دون موافقة مالكيها، كل عيادة بالنسخة التي كانت تتبعها.",
+  "@clinicalSetupEnableRangesBack": {
+    "description": "clinicalSetup.enableRangesBack"
+  },
+  "clinicalSetupEnableRangesBackNew": "والنسخة {version} تنتظر موافقة مالك كل عيادة تتبع نسخة أقدم.",
+  "@clinicalSetupEnableRangesBackNew": {
+    "description": "clinicalSetup.enableRangesBackNew",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableReview": "راجعها {name} في {date}.",
+  "@clinicalSetupEnableReview": {
+    "description": "clinicalSetup.enableReview",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableTitle": "تفعيل {list}، النسخة {version}، في كل العيادات؟",
+  "@clinicalSetupEnableTitle": {
+    "description": "clinicalSetup.enableTitle",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableVitalRangesText": "تُعرض على مالك كل عيادة ليعتمدها. والعيادة التي لم تسجّل علامات ولم تحفظ إعداداتها بعد تأخذها فورًا. القياسات المسجّلة لا تتغيّر.",
+  "@clinicalSetupEnableVitalRangesText": {
+    "description": "clinicalSetup.enableVitalRangesText"
+  },
+  "clinicalSetupEnabled": "فُعّلت {list}، النسخة {version}",
+  "@clinicalSetupEnabled": {
+    "description": "clinicalSetup.enabled",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnabledBy": "فعّلها {name} في {date}: {reason}",
+  "@clinicalSetupEnabledBy": {
+    "description": "clinicalSetup.enabledBy",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnabledRangesBack": "عادت المجالات إلى كل العيادات.",
+  "@clinicalSetupEnabledRangesBack": {
+    "description": "clinicalSetup.enabledRangesBack"
+  },
+  "clinicalSetupEnabledRangesText": "تظهر لمالك كل عيادة ليعتمدها.",
+  "@clinicalSetupEnabledRangesText": {
+    "description": "clinicalSetup.enabledRangesText"
+  },
+  "clinicalSetupEnabledText": "تعمل بها كل العيادات الآن.",
+  "@clinicalSetupEnabledText": {
+    "description": "clinicalSetup.enabledText"
+  },
+  "clinicalSetupErrorShow": "أظهر أول خطأ",
+  "@clinicalSetupErrorShow": {
+    "description": "clinicalSetup.errorShow"
+  },
+  "clinicalSetupErrors": "{count, plural, zero {لا خطأ} one {خطأ واحد يمنع الحفظ} two {خطآن يمنعان الحفظ} few {{count} أخطاء تمنع الحفظ} many {{count} خطأً يمنع الحفظ} other {{count} خطأ يمنع الحفظ}}",
+  "@clinicalSetupErrors": {
+    "description": "clinicalSetup.errors",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@clinicalSetupFailedText": {
+    "description": "clinicalSetup.failedText"
+  },
+  "clinicalSetupFailedTitle": "تعذّر تحميل الإعدادات",
+  "@clinicalSetupFailedTitle": {
+    "description": "clinicalSetup.failedTitle"
+  },
+  "clinicalSetupHidden": "أُخفيت {list} في كل العيادات",
+  "@clinicalSetupHidden": {
+    "description": "clinicalSetup.hidden",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupHiddenText": "لا تُعلَّم قيمة «مرتفع» أو «منخفض» إلا حيث تضع العيادة مجالها هنا.",
+  "@clinicalSetupHiddenText": {
+    "description": "clinicalSetup.hiddenText"
+  },
+  "clinicalSetupHiddenTitle": "أوقفت شفاء مجالاتها الافتراضية مؤقتًا:",
+  "@clinicalSetupHiddenTitle": {
+    "description": "clinicalSetup.hiddenTitle"
+  },
+  "clinicalSetupHideAllergensText": "يعود الأطباء إلى كتابة المادة نصًا حرًا. ما حُفظ لا يتغيّر.",
+  "@clinicalSetupHideAllergensText": {
+    "description": "clinicalSetup.hideAllergensText"
+  },
+  "clinicalSetupHideAlready": "القائمة مخفية أصلًا.",
+  "@clinicalSetupHideAlready": {
+    "description": "clinicalSetup.hideAlready"
+  },
+  "clinicalSetupHideDiagnosesText": "يعود الأطباء إلى النص الحر والمفضلة. التشخيصات المحفوظة لا تتغيّر.",
+  "@clinicalSetupHideDiagnosesText": {
+    "description": "clinicalSetup.hideDiagnosesText"
+  },
+  "clinicalSetupHideGo": "أخفِها",
+  "@clinicalSetupHideGo": {
+    "description": "clinicalSetup.hideGo"
+  },
+  "clinicalSetupHideList": "إخفاء القائمة",
+  "@clinicalSetupHideList": {
+    "description": "clinicalSetup.hideList"
+  },
+  "clinicalSetupHideNoReturn": "هذه النسخة بلا مراجعة مسجّلة: لا تعود قبل تسجيل مراجعة المستشار السريري.",
+  "@clinicalSetupHideNoReturn": {
+    "description": "clinicalSetup.hideNoReturn"
+  },
+  "clinicalSetupHidePhrasesText": "تبقى لكل طبيب عباراته وحدها. ما كُتب لا يتغيّر.",
+  "@clinicalSetupHidePhrasesText": {
+    "description": "clinicalSetup.hidePhrasesText"
+  },
+  "clinicalSetupHideTitle": "إخفاء {list} في كل العيادات؟",
+  "@clinicalSetupHideTitle": {
+    "description": "clinicalSetup.hideTitle",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupHideVitalRangesText": "لا تُعلَّم القياسات الجديدة «مرتفع» أو «منخفض» إلا حيث وضعت العيادة مجالها. القياسات المسجّلة لا تتغيّر.",
+  "@clinicalSetupHideVitalRangesText": {
+    "description": "clinicalSetup.hideVitalRangesText"
+  },
+  "clinicalSetupHigh": "الأعلى",
+  "@clinicalSetupHigh": {
+    "description": "clinicalSetup.high"
+  },
+  "clinicalSetupHighOf": "الأعلى: {vital}، {band}",
+  "@clinicalSetupHighOf": {
+    "description": "clinicalSetup.highOf",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "vital": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupLeaveGo": "غادر دون حفظ",
+  "@clinicalSetupLeaveGo": {
+    "description": "clinicalSetup.leaveGo"
+  },
+  "clinicalSetupLeaveStay": "البقاء",
+  "@clinicalSetupLeaveStay": {
+    "description": "clinicalSetup.leaveStay"
+  },
+  "clinicalSetupLeaveText": "لم تُحفظ التغييرات. إن غادرت الآن تضيع.",
+  "@clinicalSetupLeaveText": {
+    "description": "clinicalSetup.leaveText"
+  },
+  "clinicalSetupLeaveTitle": "مغادرة الصفحة دون حفظ؟",
+  "@clinicalSetupLeaveTitle": {
+    "description": "clinicalSetup.leaveTitle"
+  },
+  "clinicalSetupListAllergens": "مواد الحساسية",
+  "@clinicalSetupListAllergens": {
+    "description": "clinicalSetup.listAllergens"
+  },
+  "clinicalSetupListAllergensHidden": "يكتب الأطباء المادة نصًا حرًا حتى تُفعَّل نسخة مراجَعة.",
+  "@clinicalSetupListAllergensHidden": {
+    "description": "clinicalSetup.listAllergensHidden"
+  },
+  "clinicalSetupListAllergensText": "أزرار المواد في محرّر الحساسية.",
+  "@clinicalSetupListAllergensText": {
+    "description": "clinicalSetup.listAllergensText"
+  },
+  "clinicalSetupListAllergensTitle": "مواد الحساسية الشائعة",
+  "@clinicalSetupListAllergensTitle": {
+    "description": "clinicalSetup.listAllergensTitle"
+  },
+  "clinicalSetupListDiagnoses": "التشخيصات",
+  "@clinicalSetupListDiagnoses": {
+    "description": "clinicalSetup.listDiagnoses"
+  },
+  "clinicalSetupListDiagnosesHidden": "الأطباء يكتبون التشخيص نصًا حرًا ويختارون من مفضلتهم حتى تُفعَّل نسخة مراجَعة.",
+  "@clinicalSetupListDiagnosesHidden": {
+    "description": "clinicalSetup.listDiagnosesHidden"
+  },
+  "clinicalSetupListDiagnosesText": "تظهر في منتقي التشخيص بالعربية والإنجليزية والرمز.",
+  "@clinicalSetupListDiagnosesText": {
+    "description": "clinicalSetup.listDiagnosesText"
+  },
+  "clinicalSetupListDiagnosesTitle": "قائمة التشخيصات العامة",
+  "@clinicalSetupListDiagnosesTitle": {
+    "description": "clinicalSetup.listDiagnosesTitle"
+  },
+  "clinicalSetupListHidden": "مخفية",
+  "@clinicalSetupListHidden": {
+    "description": "clinicalSetup.listHidden"
+  },
+  "clinicalSetupListHiddenReady": "فعّل نسخة مراجَعة لتعود.",
+  "@clinicalSetupListHiddenReady": {
+    "description": "clinicalSetup.listHiddenReady"
+  },
+  "clinicalSetupListHiddenTitle": "القائمة مخفية في كل العيادات:",
+  "@clinicalSetupListHiddenTitle": {
+    "description": "clinicalSetup.listHiddenTitle"
+  },
+  "clinicalSetupListLive": "مفعّلة: {version}",
+  "@clinicalSetupListLive": {
+    "description": "clinicalSetup.listLive",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupListNever": "لم تُفعَّل بعد",
+  "@clinicalSetupListNever": {
+    "description": "clinicalSetup.listNever"
+  },
+  "clinicalSetupListPhrases": "عبارات شفاء",
+  "@clinicalSetupListPhrases": {
+    "description": "clinicalSetup.listPhrases"
+  },
+  "clinicalSetupListPhrasesHidden": "يستعمل كل طبيب عباراته وحدها حتى تُفعَّل نسخة مراجَعة.",
+  "@clinicalSetupListPhrasesHidden": {
+    "description": "clinicalSetup.listPhrasesHidden"
+  },
+  "clinicalSetupListPhrasesText": "عبارات مقترحة تحت أقسام الملاحظة، مع عبارات الطبيب نفسه.",
+  "@clinicalSetupListPhrasesText": {
+    "description": "clinicalSetup.listPhrasesText"
+  },
+  "clinicalSetupListPhrasesTitle": "عبارات شفاء الجاهزة",
+  "@clinicalSetupListPhrasesTitle": {
+    "description": "clinicalSetup.listPhrasesTitle"
+  },
+  "clinicalSetupListUnreviewed": "تعمل العيادات بالنسخة {version} دون مراجعة مسجّلة. سجّل مراجعة المستشار السريري عند وصولها.",
+  "@clinicalSetupListUnreviewed": {
+    "description": "clinicalSetup.listUnreviewed",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupListVitalRanges": "مجالات العلامات",
+  "@clinicalSetupListVitalRanges": {
+    "description": "clinicalSetup.listVitalRanges"
+  },
+  "clinicalSetupListVitalRangesHidden": "لا تُعلَّم قيمة «مرتفع» أو «منخفض» إلا حيث وضعت العيادة مجالها.",
+  "@clinicalSetupListVitalRangesHidden": {
+    "description": "clinicalSetup.listVitalRangesHidden"
+  },
+  "clinicalSetupListVitalRangesText": "ما تبدأ به كل عيادة، ولها أن تضع قيمها. تأخذ العيادة النسخة الجديدة بموافقة مالكها.",
+  "@clinicalSetupListVitalRangesText": {
+    "description": "clinicalSetup.listVitalRangesText"
+  },
+  "clinicalSetupListVitalRangesTitle": "المجالات الافتراضية للعلامات الحيوية",
+  "@clinicalSetupListVitalRangesTitle": {
+    "description": "clinicalSetup.listVitalRangesTitle"
+  },
+  "clinicalSetupListsFailedTitle": "تعذّر تحميل القوائم",
+  "@clinicalSetupListsFailedTitle": {
+    "description": "clinicalSetup.listsFailedTitle"
+  },
+  "clinicalSetupListsLoading": "جارٍ تحميل القوائم",
+  "@clinicalSetupListsLoading": {
+    "description": "clinicalSetup.listsLoading"
+  },
+  "clinicalSetupListsTabs": "القوائم",
+  "@clinicalSetupListsTabs": {
+    "description": "clinicalSetup.listsTabs"
+  },
+  "clinicalSetupListsText": "قوائم المنصة التي تظهر للأطباء. تصل كل نسخة مع تحديث المنصة، وتُفعَّل من هنا بعد مراجعة المستشار السريري.",
+  "@clinicalSetupListsText": {
+    "description": "clinicalSetup.listsText"
+  },
+  "clinicalSetupListsTitle": "القوائم السريرية",
+  "@clinicalSetupListsTitle": {
+    "description": "clinicalSetup.listsTitle"
+  },
+  "clinicalSetupLoading": "جارٍ تحميل الإعدادات السريرية",
+  "@clinicalSetupLoading": {
+    "description": "clinicalSetup.loading"
+  },
+  "clinicalSetupLog": "سجل التغييرات",
+  "@clinicalSetupLog": {
+    "description": "clinicalSetup.log"
+  },
+  "clinicalSetupLogChange": "من {before} إلى {after}",
+  "@clinicalSetupLogChange": {
+    "description": "clinicalSetup.logChange",
+    "placeholders": {
+      "after": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupLogDefault": "الافتراضي",
+  "@clinicalSetupLogDefault": {
+    "description": "clinicalSetup.logDefault"
+  },
+  "clinicalSetupLogFailed": "تعذّر تحميل السجل",
+  "@clinicalSetupLogFailed": {
+    "description": "clinicalSetup.logFailed"
+  },
+  "clinicalSetupLogHours": "{count, plural, zero {{count} ساعة} one {ساعة واحدة} two {ساعتان} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}",
+  "@clinicalSetupLogHours": {
+    "description": "clinicalSetup.logHours",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupLogLeft": "عضو سابق",
+  "@clinicalSetupLogLeft": {
+    "description": "clinicalSetup.logLeft"
+  },
+  "clinicalSetupLogLoading": "جارٍ تحميل السجل",
+  "@clinicalSetupLogLoading": {
+    "description": "clinicalSetup.logLoading"
+  },
+  "clinicalSetupLogMore": "أقدم",
+  "@clinicalSetupLogMore": {
+    "description": "clinicalSetup.logMore"
+  },
+  "clinicalSetupLogNone": "لا تغيير بعد. تعمل العيادة بافتراضيات شفاء.",
+  "@clinicalSetupLogNone": {
+    "description": "clinicalSetup.logNone"
+  },
+  "clinicalSetupLogOther": "إعداد آخر",
+  "@clinicalSetupLogOther": {
+    "description": "clinicalSetup.logOther"
+  },
+  "clinicalSetupLogPlatform": "إصدار افتراضيات شفاء",
+  "@clinicalSetupLogPlatform": {
+    "description": "clinicalSetup.logPlatform"
+  },
+  "clinicalSetupLogText": "من غيّر أي مجال أو مدة، ومتى. الأحدث أولًا.",
+  "@clinicalSetupLogText": {
+    "description": "clinicalSetup.logText"
+  },
+  "clinicalSetupLogUnsigned": "مدة «بانتظار التوقيع»",
+  "@clinicalSetupLogUnsigned": {
+    "description": "clinicalSetup.logUnsigned"
+  },
+  "clinicalSetupLow": "الأدنى",
+  "@clinicalSetupLow": {
+    "description": "clinicalSetup.low"
+  },
+  "clinicalSetupLowOf": "الأدنى: {vital}، {band}",
+  "@clinicalSetupLowOf": {
+    "description": "clinicalSetup.lowOf",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "vital": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupNewOnly": "التغيير يسري على القياسات الجديدة. علامة القياس القديم تبقى كما سُجّلت.",
+  "@clinicalSetupNewOnly": {
+    "description": "clinicalSetup.newOnly"
+  },
+  "clinicalSetupNewVersionReview": "راجع واعتمد",
+  "@clinicalSetupNewVersionReview": {
+    "description": "clinicalSetup.newVersionReview"
+  },
+  "clinicalSetupNewVersionText": "ما عدّلته العيادة يبقى كما هو؛ الباقي يتبع الإصدار الجديد بعد موافقتك.",
+  "@clinicalSetupNewVersionText": {
+    "description": "clinicalSetup.newVersionText"
+  },
+  "clinicalSetupNewVersionTitle": "افتراضيات شفاء {version} متاحة:",
+  "@clinicalSetupNewVersionTitle": {
+    "description": "clinicalSetup.newVersionTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupNote": "ملاحظة (اختيارية)",
+  "@clinicalSetupNote": {
+    "description": "clinicalSetup.note"
+  },
+  "clinicalSetupOfflineText": "تظهر آخر قيم قُرئت. الحفظ يحتاج اتصالًا.",
+  "@clinicalSetupOfflineText": {
+    "description": "clinicalSetup.offlineText"
+  },
+  "clinicalSetupOfflineTitle": "غير متصل:",
+  "@clinicalSetupOfflineTitle": {
+    "description": "clinicalSetup.offlineTitle"
+  },
+  "clinicalSetupOneBound": "اكتب الحدّين معًا.",
+  "@clinicalSetupOneBound": {
+    "description": "clinicalSetup.oneBound"
+  },
+  "clinicalSetupPendingText": "لا تُعلَّم قيم الأطفال «مرتفع» أو «منخفض» حتى تُراجَع أو تضع العيادة قيمها.",
+  "@clinicalSetupPendingText": {
+    "description": "clinicalSetup.pendingText"
+  },
+  "clinicalSetupPendingTitle": "مجالات الأطفال تنتظر مراجعة مستشار شفاء السريري:",
+  "@clinicalSetupPendingTitle": {
+    "description": "clinicalSetup.pendingTitle"
+  },
+  "clinicalSetupRangesTable": "المجالات لكل فئة عمر",
+  "@clinicalSetupRangesTable": {
+    "description": "clinicalSetup.rangesTable"
+  },
+  "clinicalSetupRangesText": "ما خرج عنها يظهر «مرتفع ↑» أو «منخفض ↓». حدود المعقول ثابتة لا تُعدَّل (مثل الحرارة {low}–{high}).",
+  "@clinicalSetupRangesText": {
+    "description": "clinicalSetup.rangesText",
+    "placeholders": {
+      "high": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupRangesTitle": "مجالات العلامات الحيوية",
+  "@clinicalSetupRangesTitle": {
+    "description": "clinicalSetup.rangesTitle"
+  },
+  "clinicalSetupReason": "السبب ({min} أحرف على الأقل)",
+  "@clinicalSetupReason": {
+    "description": "clinicalSetup.reason",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReasonShort": "السبب {min} أحرف على الأقل.",
+  "@clinicalSetupReasonShort": {
+    "description": "clinicalSetup.reasonShort",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupRefreshFailed": "تعذّر التحديث: ما يظهر قد يكون قديمًا.",
+  "@clinicalSetupRefreshFailed": {
+    "description": "clinicalSetup.refreshFailed"
+  },
+  "clinicalSetupReload": "حمّل القيم الجديدة",
+  "@clinicalSetupReload": {
+    "description": "clinicalSetup.reload"
+  },
+  "clinicalSetupRestore": "استعد الافتراضي",
+  "@clinicalSetupRestore": {
+    "description": "clinicalSetup.restore"
+  },
+  "clinicalSetupRestoreOf": "استعد الافتراضي: {vital}، {band}",
+  "@clinicalSetupRestoreOf": {
+    "description": "clinicalSetup.restoreOf",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "vital": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupRetry": "إعادة المحاولة",
+  "@clinicalSetupRetry": {
+    "description": "clinicalSetup.retry"
+  },
+  "clinicalSetupReview": "سجّل المراجعة",
+  "@clinicalSetupReview": {
+    "description": "clinicalSetup.review"
+  },
+  "clinicalSetupReviewAlready": "سُجّلت مراجعة هذه النسخة قبلك.",
+  "@clinicalSetupReviewAlready": {
+    "description": "clinicalSetup.reviewAlready"
+  },
+  "clinicalSetupReviewBy": "المراجع: {name} · {date}",
+  "@clinicalSetupReviewBy": {
+    "description": "clinicalSetup.reviewBy",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewNone": "لم تُراجَع بعد",
+  "@clinicalSetupReviewNone": {
+    "description": "clinicalSetup.reviewNone"
+  },
+  "clinicalSetupReviewOf": "سجّل مراجعة النسخة {version}",
+  "@clinicalSetupReviewOf": {
+    "description": "clinicalSetup.reviewOf",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewSave": "احفظ المراجعة",
+  "@clinicalSetupReviewSave": {
+    "description": "clinicalSetup.reviewSave"
+  },
+  "clinicalSetupReviewSaved": "سُجّلت مراجعة {list}، النسخة {version}",
+  "@clinicalSetupReviewSaved": {
+    "description": "clinicalSetup.reviewSaved",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewSavedText": "يمكن تفعيلها للعيادات الآن.",
+  "@clinicalSetupReviewSavedText": {
+    "description": "clinicalSetup.reviewSavedText"
+  },
+  "clinicalSetupReviewText": "تُحفظ مع النسخة مرة واحدة ولا تُعدَّل بعد الحفظ.",
+  "@clinicalSetupReviewText": {
+    "description": "clinicalSetup.reviewText"
+  },
+  "clinicalSetupReviewTitle": "مراجعة {list}، النسخة {version}",
+  "@clinicalSetupReviewTitle": {
+    "description": "clinicalSetup.reviewTitle",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewedBy": "راجع مجالات شفاء {version} {name} في {date}.",
+  "@clinicalSetupReviewedBy": {
+    "description": "clinicalSetup.reviewedBy",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewedOn": "تاريخ المراجعة",
+  "@clinicalSetupReviewedOn": {
+    "description": "clinicalSetup.reviewedOn"
+  },
+  "clinicalSetupReviewedOnFuture": "تاريخ المراجعة لا يكون بعد اليوم",
+  "@clinicalSetupReviewedOnFuture": {
+    "description": "clinicalSetup.reviewedOnFuture"
+  },
+  "clinicalSetupReviewedOnMissing": "اختر تاريخ المراجعة.",
+  "@clinicalSetupReviewedOnMissing": {
+    "description": "clinicalSetup.reviewedOnMissing"
+  },
+  "clinicalSetupReviewer": "المراجِع",
+  "@clinicalSetupReviewer": {
+    "description": "clinicalSetup.reviewer"
+  },
+  "clinicalSetupReviewerHint": "المستشار السريري",
+  "@clinicalSetupReviewerHint": {
+    "description": "clinicalSetup.reviewerHint"
+  },
+  "clinicalSetupReviewerMissing": "اكتب اسم المراجِع.",
+  "@clinicalSetupReviewerMissing": {
+    "description": "clinicalSetup.reviewerMissing"
+  },
+  "clinicalSetupSample": "مثال كما يظهر للطبيب:",
+  "@clinicalSetupSample": {
+    "description": "clinicalSetup.sample"
+  },
+  "clinicalSetupSampleRange": "المجال {low}–{high}",
+  "@clinicalSetupSampleRange": {
+    "description": "clinicalSetup.sampleRange",
+    "placeholders": {
+      "high": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSampleWaits": "يظهر المثال بعد تصحيح المجال.",
+  "@clinicalSetupSampleWaits": {
+    "description": "clinicalSetup.sampleWaits"
+  },
+  "clinicalSetupSave": "احفظ",
+  "@clinicalSetupSave": {
+    "description": "clinicalSetup.save"
+  },
+  "clinicalSetupSaveFailedText": "لم يصل الرد من الخادم. تغييراتك باقية في الصفحة؛ أعد المحاولة.",
+  "@clinicalSetupSaveFailedText": {
+    "description": "clinicalSetup.saveFailedText"
+  },
+  "clinicalSetupSaveFailedTitle": "لم تُحفظ الإعدادات:",
+  "@clinicalSetupSaveFailedTitle": {
+    "description": "clinicalSetup.saveFailedTitle"
+  },
+  "clinicalSetupSaveRefused": "لم يقبل الخادم القيم. راجعها ثم أعد المحاولة.",
+  "@clinicalSetupSaveRefused": {
+    "description": "clinicalSetup.saveRefused"
+  },
+  "clinicalSetupSaveRegion": "حفظ الإعدادات",
+  "@clinicalSetupSaveRegion": {
+    "description": "clinicalSetup.saveRegion"
+  },
+  "clinicalSetupSavedText": "تسري على القياسات من الآن.",
+  "@clinicalSetupSavedText": {
+    "description": "clinicalSetup.savedText"
+  },
+  "clinicalSetupSavedTitle": "حُفظت الإعدادات السريرية",
+  "@clinicalSetupSavedTitle": {
+    "description": "clinicalSetup.savedTitle"
+  },
+  "clinicalSetupSendFailed": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@clinicalSetupSendFailed": {
+    "description": "clinicalSetup.sendFailed"
+  },
+  "clinicalSetupSourceChanged": "عُدّل · لم يُحفظ",
+  "@clinicalSetupSourceChanged": {
+    "description": "clinicalSetup.sourceChanged"
+  },
+  "clinicalSetupSourceClinic": "قيمة العيادة · {name} {date}",
+  "@clinicalSetupSourceClinic": {
+    "description": "clinicalSetup.sourceClinic",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSourceClinicNoName": "قيمة العيادة · {date}",
+  "@clinicalSetupSourceClinicNoName": {
+    "description": "clinicalSetup.sourceClinicNoName",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSourceHidden": "بلا مجال الآن",
+  "@clinicalSetupSourceHidden": {
+    "description": "clinicalSetup.sourceHidden"
+  },
+  "clinicalSetupSourceNames": "الأسماء من فريق شفاء",
+  "@clinicalSetupSourceNames": {
+    "description": "clinicalSetup.sourceNames"
+  },
+  "clinicalSetupSourceNamesOver": "{system} · الأسماء العربية من فريق شفاء",
+  "@clinicalSetupSourceNamesOver": {
+    "description": "clinicalSetup.sourceNamesOver",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSourceNone": "لا يُصنَّف لهذه الفئة",
+  "@clinicalSetupSourceNone": {
+    "description": "clinicalSetup.sourceNone"
+  },
+  "clinicalSetupSourcePending": "ينتظر المراجعة",
+  "@clinicalSetupSourcePending": {
+    "description": "clinicalSetup.sourcePending"
+  },
+  "clinicalSetupSourcePlatform": "افتراضي شفاء {version}",
+  "@clinicalSetupSourcePlatform": {
+    "description": "clinicalSetup.sourcePlatform",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSourcePlatformNew": "افتراضي {version} · الجديد {low}–{high}",
+  "@clinicalSetupSourcePlatformNew": {
+    "description": "clinicalSetup.sourcePlatformNew",
+    "placeholders": {
+      "high": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupSourceReferences": "قيم مرجعية شائعة، للبالغين فقط",
+  "@clinicalSetupSourceReferences": {
+    "description": "clinicalSetup.sourceReferences"
+  },
+  "clinicalSetupSourceRestored": "يعود إلى الافتراضي عند الحفظ",
+  "@clinicalSetupSourceRestored": {
+    "description": "clinicalSetup.sourceRestored"
+  },
+  "clinicalSetupSourceRestoredNone": "بلا مجال عند الحفظ: لن تُعلَّم القيم",
+  "@clinicalSetupSourceRestoredNone": {
+    "description": "clinicalSetup.sourceRestoredNone"
+  },
+  "clinicalSetupStaleBy": "حفظ {name} قيمًا أخرى في {time}. حمّلها ثم أعد تعديلك.",
+  "@clinicalSetupStaleBy": {
+    "description": "clinicalSetup.staleBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupStaleByNoName": "حُفظت قيم أخرى في {time}. حمّلها ثم أعد تعديلك.",
+  "@clinicalSetupStaleByNoName": {
+    "description": "clinicalSetup.staleByNoName",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupStaleNoTime": "حُفظت قيم أخرى قبلك. حمّلها ثم أعد تعديلك.",
+  "@clinicalSetupStaleNoTime": {
+    "description": "clinicalSetup.staleNoTime"
+  },
+  "clinicalSetupStaleTitle": "تغيّرت الإعدادات قبل حفظك:",
+  "@clinicalSetupStaleTitle": {
+    "description": "clinicalSetup.staleTitle"
+  },
+  "clinicalSetupStateLive": "مفعّلة",
+  "@clinicalSetupStateLive": {
+    "description": "clinicalSetup.stateLive"
+  },
+  "clinicalSetupStateLiveHidden": "آخر نسخة فُعّلت",
+  "@clinicalSetupStateLiveHidden": {
+    "description": "clinicalSetup.stateLiveHidden"
+  },
+  "clinicalSetupStatePending": "تنتظر المراجعة",
+  "@clinicalSetupStatePending": {
+    "description": "clinicalSetup.statePending"
+  },
+  "clinicalSetupStatePrevious": "سابقة",
+  "@clinicalSetupStatePrevious": {
+    "description": "clinicalSetup.statePrevious"
+  },
+  "clinicalSetupStateReviewed": "مراجَعة",
+  "@clinicalSetupStateReviewed": {
+    "description": "clinicalSetup.stateReviewed"
+  },
+  "clinicalSetupSubtitle": "مجالات العلامات الحيوية لكل فئة عمر، ومدة «بانتظار التوقيع». لكل فروع العيادة.",
+  "@clinicalSetupSubtitle": {
+    "description": "clinicalSetup.subtitle"
+  },
+  "clinicalSetupSupportText": "جلسة الدعم ترى الإعدادات ولا تغيّرها.",
+  "@clinicalSetupSupportText": {
+    "description": "clinicalSetup.supportText"
+  },
+  "clinicalSetupSupportTitle": "للقراءة فقط:",
+  "@clinicalSetupSupportTitle": {
+    "description": "clinicalSetup.supportTitle"
+  },
+  "clinicalSetupTitle": "الإعدادات السريرية",
+  "@clinicalSetupTitle": {
+    "description": "clinicalSetup.title"
+  },
+  "clinicalSetupUndoRestore": "تراجع",
+  "@clinicalSetupUndoRestore": {
+    "description": "clinicalSetup.undoRestore"
+  },
+  "clinicalSetupUndoRestoreOf": "تراجع عن استعادة الافتراضي: {vital}، {band}",
+  "@clinicalSetupUndoRestoreOf": {
+    "description": "clinicalSetup.undoRestoreOf",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "vital": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupUnreviewedText": "للبالغين قيم مرجعية شائعة تُعلَّم بها القياسات الآن. للأطفال لا مجال، فلا تُعلَّم قيمهم حتى تضع العيادة مجالاتها.",
+  "@clinicalSetupUnreviewedText": {
+    "description": "clinicalSetup.unreviewedText"
+  },
+  "clinicalSetupUnreviewedTitle": "مجالات شفاء {version} لم يراجعها مستشار شفاء السريري بعد:",
+  "@clinicalSetupUnreviewedTitle": {
+    "description": "clinicalSetup.unreviewedTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupUnsignedHint": "الافتراضي {hours}.",
+  "@clinicalSetupUnsignedHint": {
+    "description": "clinicalSetup.unsignedHint",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupUnsignedLabel": "المدة",
+  "@clinicalSetupUnsignedLabel": {
+    "description": "clinicalSetup.unsignedLabel"
+  },
+  "clinicalSetupUnsignedOpen": "اعرض المسودات المنتظرة حسب الطبيب",
+  "@clinicalSetupUnsignedOpen": {
+    "description": "clinicalSetup.unsignedOpen"
+  },
+  "clinicalSetupUnsignedRange": "بين {min} و{max} ساعة.",
+  "@clinicalSetupUnsignedRange": {
+    "description": "clinicalSetup.unsignedRange",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupUnsignedText": "بعد كم ساعة تظهر المسودة في قائمة الطبيب وتُحسب على «دوري».",
+  "@clinicalSetupUnsignedText": {
+    "description": "clinicalSetup.unsignedText"
+  },
+  "clinicalSetupUnsignedTitle": "بانتظار التوقيع",
+  "@clinicalSetupUnsignedTitle": {
+    "description": "clinicalSetup.unsignedTitle"
+  },
+  "clinicalSetupUnsignedUnit": "ساعة",
+  "@clinicalSetupUnsignedUnit": {
+    "description": "clinicalSetup.unsignedUnit"
+  },
+  "clinicalSetupVersions": "النسخ",
+  "@clinicalSetupVersions": {
+    "description": "clinicalSetup.versions"
+  },
+  "clinicalSetupVersionsText": "الأحدث أولًا. نسخة واحدة مفعّلة في كل وقت لكل العيادات.",
+  "@clinicalSetupVersionsText": {
+    "description": "clinicalSetup.versionsText"
+  },
+  "clinicalSetupVital": "العلامة",
+  "@clinicalSetupVital": {
+    "description": "clinicalSetup.vital"
+  },
+  "clinicalSetupVitalBmi": "مؤشر كتلة الجسم",
+  "@clinicalSetupVitalBmi": {
+    "description": "clinicalSetup.vitalBmi"
+  },
+  "clinicalSetupVitalDiastolic": "الضغط الانبساطي",
+  "@clinicalSetupVitalDiastolic": {
+    "description": "clinicalSetup.vitalDiastolic"
+  },
+  "clinicalSetupVitalPulse": "النبض",
+  "@clinicalSetupVitalPulse": {
+    "description": "clinicalSetup.vitalPulse"
+  },
+  "clinicalSetupVitalSpo2": "تشبّع الأكسجين",
+  "@clinicalSetupVitalSpo2": {
+    "description": "clinicalSetup.vitalSpo2"
+  },
+  "clinicalSetupVitalSystolic": "الضغط الانقباضي",
+  "@clinicalSetupVitalSystolic": {
+    "description": "clinicalSetup.vitalSystolic"
+  },
+  "clinicalSetupVitalTemperature": "الحرارة",
+  "@clinicalSetupVitalTemperature": {
+    "description": "clinicalSetup.vitalTemperature"
+  },
   "commonAboutCodes": "رموز العلامات الحيوية من {name}، وحقوقها محفوظة لـ {owner}.",
   "@commonAboutCodes": {
     "description": "common.aboutCodes",
@@ -16135,6 +17386,10 @@
   "commonNavClinicSettings": "إعدادات العيادة",
   "@commonNavClinicSettings": {
     "description": "common.navClinicSettings"
+  },
+  "commonNavClinicalLists": "القوائم السريرية",
+  "@commonNavClinicalLists": {
+    "description": "common.navClinicalLists"
   },
   "commonNavClinics": "العيادات",
   "@commonNavClinics": {

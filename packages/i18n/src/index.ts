@@ -4,6 +4,7 @@ export type {
   AppointmentsKey,
   BillingKey,
   ClinicalKey,
+  ClinicalSetupKey,
   CommonKey,
   ErrorsKey,
   MessageKeys,

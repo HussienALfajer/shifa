@@ -4,7 +4,9 @@
 // opens «الميزات التجريبية»: Release 1 declares no flag in code, so the real list is the "none
 // declared" state (the kill switch's confirmation is covered by the page tests); (2) an
 // announcement for two selected clinics is created, edited and ended early; (3) a new city gets
-// two areas, one is archived and shown under «عرض المؤرشفة». Every screen is axe clean in light
+// two areas, one is archived and shown under «عرض المؤرشفة»;
+// (4) the diagnosis list is reviewed, enabled and hidden again in «القوائم السريرية» (A-07-15;
+// left hidden: the clinic journeys start from it). Every screen is axe clean in light
 // and dark (`look()`); with `E2E_SHOTS` set, each is captured for the comparison with the drawings.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import { look } from '../support/look.ts';
@@ -163,4 +165,67 @@ test('(3) a city gets two areas; one is archived and shown under «عرض الم
   await expect(archived).toContainText('مؤرشفة');
   await expect(archived.getByRole('button', { name: 'استعادة الحي الجنوبي' })).toBeVisible();
   await look(admin, 'a02-places-archived');
+});
+
+test('(4) the diagnosis list is reviewed, enabled for every clinic, then hidden', async () => {
+  const nav = admin.getByRole('navigation', { name: 'القائمة الرئيسية' });
+  await nav.getByRole('link', { name: 'القوائم السريرية' }).click();
+  await expect(admin).toHaveURL(`${urls().admin}/clinical-lists`);
+  const state = admin.getByTestId('list-state');
+  const version = admin.getByTestId('version-2026.1');
+  await expect(state).toContainText('لم تُفعَّل بعد');
+  await expect(version).toContainText('تنتظر المراجعة');
+  const every = async (name: string) => {
+    for (const [size, width, height] of [
+      ['phone', 390, 844],
+      ['desktop', 1440, 1000],
+    ] as const) {
+      await admin.setViewportSize({ width, height });
+      await look(admin, `a07-lists-${name}-${size}`);
+    }
+  };
+  await every('pending');
+
+  await version.getByRole('button', { name: 'تصفّح النسخة 2026.1' }).click();
+  const browse = admin.getByTestId('browse');
+  await expect(browse.getByRole('listitem').first()).toBeVisible();
+  await every('browse');
+  await admin.keyboard.press('Escape');
+  await expect(browse).toHaveCount(0);
+
+  await version.getByRole('button', { name: 'سجّل مراجعة النسخة 2026.1' }).click();
+  const dialog = admin.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'احفظ المراجعة' }).click();
+  await expect(dialog).toContainText('اكتب اسم المراجِع.');
+  await every('review');
+  await dialog.getByRole('textbox', { name: /^المراجِع/ }).fill('مستشار الرحلات');
+  for (const [segment, typed] of [
+    ['اليوم', '01'],
+    ['الشهر', '12'],
+    ['السنة', '2025'],
+  ] as const)
+    await dialog.getByRole('spinbutton', { name: segment }).pressSequentially(typed);
+  await dialog.getByRole('button', { name: 'احفظ المراجعة' }).click();
+  await expect(
+    admin.getByText('سُجّلت مراجعة التشخيصات، النسخة 2026.1', { exact: true }),
+  ).toBeVisible();
+
+  await version.getByRole('button', { name: 'فعّل النسخة 2026.1 للعيادات' }).click();
+  await dialog.getByRole('textbox').fill('اعتمدها المستشار في الرحلات');
+  await every('enable');
+  await dialog.getByRole('button', { name: 'فعّلها' }).click();
+  await expect(state).toContainText('مفعّلة: 2026.1');
+  await expect(version).toContainText('اعتمدها المستشار في الرحلات');
+  await every('live');
+
+  await state.getByRole('button', { name: 'إخفاء القائمة' }).click();
+  await dialog.getByRole('textbox').fill('تعود كما كانت قبل الرحلة');
+  await dialog.getByRole('button', { name: 'أخفِها' }).click();
+  await expect(state).toContainText('القائمة مخفية في كل العيادات');
+  await every('hidden');
+
+  // The first vital ranges are in force before any review (OD-247), and the page says so.
+  await admin.getByRole('tab', { name: /^مجالات العلامات/ }).click();
+  await expect(state).toContainText('دون مراجعة مسجّلة');
+  await every('ranges');
 });

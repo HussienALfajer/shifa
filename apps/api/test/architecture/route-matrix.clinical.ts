@@ -2,6 +2,7 @@
 // kept beside route-matrix.expected.ts, which spreads them in. The samples name no visit, chart or
 // branch of the clinic: whoever passes the guard reaches 404 and changes nothing.
 import { randomUUID } from 'node:crypto';
+import { TENANT_A } from '../access/probe.ts';
 import type { Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
 /** `clinical.notes.write`: a doctor (an owner only with a doctor role). */
@@ -168,8 +169,12 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
       values: { pulse: '71' },
     },
   }),
-  'PUT /clinical/settings': () => ({ body: { expectVersion: 9999, unsignedAfterHours: 24 } }),
-  'POST /clinical/settings/accept-platform-version': () => ({ body: { version: 'none' } }),
+  'PUT /clinical/settings': () => ({
+    body: { clinicId: TENANT_A, expectVersion: 9999, unsignedAfterHours: 24 },
+  }),
+  'POST /clinical/settings/accept-platform-version': () => ({
+    body: { clinicId: TENANT_A, version: 'none' },
+  }),
   'GET /clinical/diagnoses/start': () => ({
     url: `/clinical/diagnoses/start?patientId=${randomUUID()}`,
   }),

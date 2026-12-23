@@ -1,6 +1,6 @@
 # A-07-14 UI code 4: «إرفاق ملف», resumable upload, gallery and viewer
 
-Status: In review · Tier: T0 (patient files, upload queue on the device) · Branch: `feat/A-07-14-ui-attachments-and-upload`
+Status: Merged ([#308](https://github.com/HussienALfajer/shifa/pull/308)) · Tier: T0 (patient files, upload queue on the device) · Branch: `feat/A-07-14-ui-attachments-and-upload`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), screens «إرفاق ملف», gallery, viewer, expense photo; criteria 22–26, 27 (queued uploads) on screen · Requirements: CLN-14, CLN-15 · Decisions: OD-196, OD-231, OD-236
 
 ## Goal
