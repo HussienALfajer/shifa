@@ -1,0 +1,53 @@
+# A-08-04 Print engine, stored PDF, prints and the reception list
+
+Status: Planned · Tier: T0 · Branch: `feat/A-08-04-printing-and-reception-list` (a project thread uses its own)
+Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 22–27, 29, 32, 34–36, 43, 44, 50, 52, 55, 56 · Requirements: CLN-19, CLN-22, PLT-38, CLN-03, CLN-27 · Decisions: ADR-0021, ADR-0034, ADR-0054, OD-20, OD-245, OD-261, OD-264
+
+One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).
+
+## Part 1: The print templates, the PDF service and the stored copy
+**Goal.** One template set gives the browser print and the server PDF; every issued document is kept as an encrypted PDF with its hash, and issuing still works while the PDF service is down.
+
+- Contracts — `clinical-document-files` (stored copy state `ready`/`pending`, print page data).
+- Database — `document_pdf` (document, stored file, SHA-256, attempts); file purpose `document`. FORCE RLS, isolation case.
+- API — package `@shifa/print-templates` (HTML and CSS from frozen content, taken from spike S3: Vazirmatn, `@page`, «صفحة X من Y», escaping, isolated Latin): prescription A5 and A4, blank sheet, layout sample, pre-printed paper; Gotenberg pinned by digest in `infra/pdf` on the internal network with the allow list and basic auth; rendering after commit with retries from frozen content; server-made files sealed through `@shifa/storage`; no patient data in PDF metadata, file names or logs.
+- Web — A-06's A5 invoice and thermal receipts gain the logo and printed name (criterion 32).
+
+Tests written first: goldens at A5 and A4 (short, 15 lines, long Latin names, two pages, cancelled, pre-printed, blank); text checks; browser and PDF parity; hash stable after branding changes; issue with the service stopped; escaping in HTML and CSS; a blocked outside URL.
+
+From A-08-01:
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): page data, stored file, blank sheet, measuring sheet, `branding` in A-06's print answers; check A-06's built 58 mm receipt for overlapping long values.
+- Spec criteria added or amended: 44, 50, 52.
+
+Notes: Touches infrastructure and CI: run `pnpm verify:full`. If it grows, the logo on A-06's prints moves to A-08-08.
+
+## Part 2: Printing rules, copies and «أوراق اليوم»
+**Goal.** Every print is recorded, a second one says «نسخة», and a receptionist with the print right prints today's papers without reaching the clinical record.
+
+- Contracts — `clinical-prints` (print request and answer: page data, `copy`, `copyOf` time), `today-documents` (patient, doctor, kind, printed state; no content), document read for the chart, timeline kinds `prescription` and `report`.
+- Database — `document_print` (append-only: who, when, copy or original). FORCE RLS, isolation case.
+- API — the 10-minute rule for the same member; cancelled documents print only with «ملغاة»; reception reads only today and the active branch; `clinical.notes.view` for the chart; support reads but never prints; the timeline and medications card (A-07-05) gain documents; rate limits; one audit row per open and print.
+- Web — none (A-08-06, A-08-08).
+
+Tests written first: the copy rule with a fixed clock; reception's answer holds no clinical field and nothing of yesterday or another branch; permission matrix; support refused; «مرضاي فقط»; one audit row per act; leak test; isolation case.
+
+From A-08-01:
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): prints, the viewer, timeline, medications link, every «أوراق اليوم» row, `recovered`.
+- Spec criteria added or amended: 43, 55, 56.
+
+Notes: The page a receptionist prints holds clinical content by nature; the list never does. The security review covers how the print page reaches the browser.
+
+## Size
+Estimated hand-written lines: ~7,750. Above the 4,000 budget of ADR-0032 by the owner's choice (OD-264); CI warns and does not block.
+
+## Stopped at
+Planned (2026-12-23).
+
+## Evidence
+- `verify` (full): —
+- Isolation suite: —
+- Screenshots / recordings: —
+- Reviewer findings fixed: —; deferred to backlog: —
+
+## Notes for the next session
+None yet.
