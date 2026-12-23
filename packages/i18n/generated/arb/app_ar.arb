@@ -2767,6 +2767,18 @@
       }
     }
   },
+  "billingCloseRangeError": "عدد الوحدات من {min} إلى {max}.",
+  "@billingCloseRangeError": {
+    "description": "billing.closeRangeError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "billingCodeTaken": "هذا الرمز لخدمة أخرى. غيّر الرمز أو عدّل تلك الخدمة.",
   "@billingCodeTaken": {
     "description": "billing.codeTaken"

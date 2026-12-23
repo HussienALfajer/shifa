@@ -150,7 +150,7 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
   const [notice, setNotice] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
   const readOnly = place.access.support || !online;
-  const { body, parts } = changesOf(draft, read);
+  const { body, parts, invalid } = changesOf(draft, read);
   const dirty = parts.length > 0 && !place.access.support;
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
@@ -271,7 +271,7 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
   }
 
   async function save(): Promise<void> {
-    if (!dirty) return;
+    if (!dirty || invalid) return;
     setBusy(true);
     setNotice(null);
     const outcome = await sendBilling(() =>
@@ -346,7 +346,7 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
               })}
             </Callout>
           )}
-          <Button disabled={!dirty || busy} onClick={() => void save()}>
+          <Button disabled={!dirty || invalid || busy} onClick={() => void save()}>
             {text('saveSettings')}
           </Button>
         </div>

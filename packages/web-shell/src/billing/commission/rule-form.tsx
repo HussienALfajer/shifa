@@ -3,14 +3,16 @@
 // doctor joined for a first rule, the month's first day or later for the next), the lab cost off,
 // in full or a part; the worked example on 1,000.00 dollars; a later rule says until when the
 // current one holds. Rules are never edited or deleted: a newer date replaces one.
+import { dec } from '@shifa/money';
 import {
+  acceptedDecimal,
   Button,
   Callout,
   Card,
   CardBody,
   CardHeader,
   DatePicker,
-  NumberInput,
+  DecimalField,
   Radio,
   RadioGroup,
   useToast,
@@ -19,7 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { sendBilling } from '../errors.ts';
-import { decimalText } from '../format.ts';
+import { outOfRange, PCT_RULES } from '../percent.ts';
 import { type CommissionDoctor, commissionKey } from '../setup-data.ts';
 import { useBillingText } from '../text.ts';
 import { dayBefore, dayText, example, type Lab } from './example.ts';
@@ -34,7 +36,10 @@ interface Props {
 
 type Field = 'pct' | 'labPct' | 'from';
 
-const inRange = (n: number | null) => n !== null && n >= 0 && n <= 100;
+/** The percentage to send, or null while the field is empty or refused. */
+const accepted = (typed: string) => (typed === '' ? null : acceptedDecimal(typed, PCT_RULES));
+const equal = (a: string | null, b: string | null) =>
+  a !== null && b !== null && dec(a).equals(dec(b));
 
 export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
   const text = useBillingText();
@@ -48,12 +53,12 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
       : monthStart > doctor.joinedAt
         ? monthStart
         : doctor.joinedAt;
-  const [pct, setPct] = useState<number | null>(current === null ? null : Number(current.pct));
+  const [pctTyped, setPct] = useState(current?.pct ?? '');
   const [from, setFrom] = useState<string | null>(min);
   const [lab, setLab] = useState<Lab>(current?.lab ?? 'off');
-  const [labPct, setLabPct] = useState<number | null>(
-    current?.labPct === null || current?.labPct === undefined ? 50 : Number(current.labPct),
-  );
+  const [labPctTyped, setLabPct] = useState(current?.labPct ?? '50');
+  const pct = accepted(pctTyped);
+  const labPct = accepted(labPctTyped);
   const [fields, setFields] = useState<Map<Field, string>>(new Map());
   const [notice, setNotice] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
@@ -62,15 +67,14 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
     setNotice(null);
   };
   const rangeError = text('rulePctError', { min: 0, max: 100 });
-  const pctError = pct !== null && !inRange(pct) ? rangeError : fields.get('pct');
-  const labError =
-    lab === 'percent' && labPct !== null && !inRange(labPct) ? rangeError : fields.get('labPct');
+  const pctError = outOfRange(pctTyped, PCT_RULES) ? rangeError : fields.get('pct');
+  const labError = outOfRange(labPctTyped, PCT_RULES) ? rangeError : fields.get('labPct');
   const same =
     current !== null &&
-    pct === Number(current.pct) &&
+    equal(pct, current.pct) &&
     lab === current.lab &&
-    (lab !== 'percent' || labPct === Number(current.labPct ?? 'NaN'));
-  const valid = inRange(pct) && from !== null && (lab !== 'percent' || inRange(labPct));
+    (lab !== 'percent' || equal(labPct, current.labPct));
+  const valid = pct !== null && from !== null && (lab !== 'percent' || labPct !== null);
   const shown = example(pct, lab, labPct);
   const labWords = (l: Lab, p: string | null) =>
     l === 'off'
@@ -80,16 +84,16 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
         : text('labPartShort', { pct: p ?? '' });
 
   async function save(): Promise<void> {
-    if (!valid || pct === null) return;
+    if (!valid) return;
     setBusy(true);
     const outcome = await sendBilling(() =>
       shell.api.POST('/billing/commission-rules', {
         body: {
           memberId: doctor.memberId,
-          pct: decimalText(pct),
+          pct,
           effectiveFrom: from,
           lab,
-          ...(lab === 'percent' ? { labPct: decimalText(labPct ?? 0) } : {}),
+          ...(lab === 'percent' && labPct !== null ? { labPct } : {}),
         },
       }),
     );
@@ -131,7 +135,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
     );
   }
 
-  const later = current !== null && from !== null && from > today && pct !== null && inRange(pct);
+  const later = current !== null && from !== null && from > today && pct !== null;
   return (
     <section data-testid="commission-form" aria-label={doctor.name}>
       <Card>
@@ -158,15 +162,15 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
             }}
           >
             {notice}
-            <NumberInput
+            <DecimalField
+              {...PCT_RULES}
               label={text('rulePct')}
               unit={text('unitPct')}
-              value={pct}
-              step={1}
+              value={pctTyped}
               hint={text('rulePctHint')}
               error={pctError}
-              onValueChange={(n) => {
-                setPct(n);
+              onValueChange={(typed) => {
+                setPct(typed);
                 touched();
               }}
             />
@@ -197,14 +201,14 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
               <Radio value="percent">{text('ruleLabPart')}</Radio>
             </RadioGroup>
             {lab === 'percent' && (
-              <NumberInput
+              <DecimalField
+                {...PCT_RULES}
                 label={text('ruleLabPct')}
                 unit={text('ruleLabPctUnit')}
-                value={labPct}
-                step={1}
+                value={labPctTyped}
                 error={labError}
-                onValueChange={(n) => {
-                  setLabPct(n);
+                onValueChange={(typed) => {
+                  setLabPct(typed);
                   touched();
                 }}
               />
@@ -213,7 +217,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
               <div className="flex flex-wrap justify-between gap-x-4">
                 <dt>{text('exampleCollected')}</dt>
                 <dd className="m-0 font-semibold tabular-nums">
-                  {text('exampleAmount', { amount: example(0, 'off', null)?.collected ?? '' })}
+                  {text('exampleAmount', { amount: example('0', 'off', null)?.collected ?? '' })}
                 </dd>
               </div>
               {typeof shown?.labCost === 'string' && (
@@ -233,7 +237,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                       ? text('exampleAmount', { amount: shown.share })
                       : text('exampleShareOf', {
                           amount: shown.share,
-                          pct: decimalText(pct),
+                          pct: pct ?? '',
                           base: shown.base,
                         })}
                 </dd>
@@ -244,7 +248,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                 {text('ruleUntil', {
                   old: current.pct,
                   end: dayText(dayBefore(from)),
-                  pct: decimalText(pct),
+                  pct,
                 })}
               </p>
             )}

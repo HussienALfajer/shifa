@@ -33,6 +33,7 @@ export type IconName =
   | 'phone'
   | 'plus'
   | 'printer'
+  | 'rotate'
   | 'share'
   | 'sign-out'
   | 'trash'

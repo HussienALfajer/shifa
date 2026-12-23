@@ -1,0 +1,35 @@
+<!-- @dsCard group="Clinical" height=560 subtitle="Ready, uploading, paused, queued, failed, done, refused · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 520px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"></section>
+</div>
+<script>
+  var photo = { fileName: 'IMG_20261216_0412.jpg', size: '6.1 MB', resized: '1.2 MB' };
+  var pdf = { fileName: 'lab-result.pdf', pages: 3, size: '0.8 MB' };
+  var show = function (panel, base, more) {
+    var at = document.createElement('div');
+    document.querySelectorAll('.panel')[panel].appendChild(at);
+    window.Shifa.mount(at, 'UploadRow', Object.assign({}, base, more));
+  };
+  show(0, photo, { state: 'uploading', progress: 45 });
+  show(0, photo, { state: 'paused', progress: 60 });
+  show(0, pdf, { state: 'queued' });
+  show(0, pdf, { state: 'failed', progress: 80 });
+  show(1, pdf, { state: 'ready' });
+  show(1, pdf, { state: 'done' });
+  show(1, pdf, { state: 'rejected_size', size: '24 MB', message: 'Larger than 20 MB' });
+</script>
+</body>
+</html>

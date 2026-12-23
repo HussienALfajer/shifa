@@ -50,6 +50,8 @@ export const SOLAR_UI = {
   phone: { solar: 'phone' },
   plus: { solar: 'add' },
   printer: { solar: 'printer-minimalistic' },
+  // A-07-10: turning a photo a quarter turn before its upload (UploadRow).
+  rotate: { solar: 'rotate-clockwise' },
   share: { solar: 'share' },
   'sign-out': { solar: 'logout-2', mirror: true },
   trash: { solar: 'trash-bin-minimalistic' },

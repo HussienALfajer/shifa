@@ -1,0 +1,26 @@
+<!-- @dsCard group="Clinical" height=560 subtitle="With phrases, copied from the last visit, signed · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { padding: 0 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 560px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="c"></div><div class="d"></div></section>
+</div>
+<script>
+  var show = function (at, props) { window.Shifa.mount(document.querySelector(at), 'NoteSection', props); };
+  show('.a', { title: 'الشكوى الرئيسية', required: true, value: 'ألم في الحلق منذ يومين.', copyPrevious: true, phrases: [{ id: '1', label: 'ألم حلق مع حرارة', mine: true }, { id: '2', label: 'سعال جاف' }, { id: '3', label: 'صداع نصفي' }] });
+  show('.b', { title: 'الخطة', value: 'راحة وسوائل.', copyPrevious: true, copied: 'منسوخ من زيارة 18/11/2026 · راجعه قبل التوقيع.' });
+  show('.c', { title: 'Chief complaint', required: true, error: 'Write the complaint before signing.', phrases: [{ id: '1', label: 'Sore throat', mine: true }, { id: '2', label: 'Dry cough' }] });
+  show('.d', { title: 'Examination', value: 'Red throat, no exudate.', readOnly: true });
+</script>
+</body>
+</html>

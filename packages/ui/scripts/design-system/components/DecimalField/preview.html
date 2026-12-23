@@ -1,0 +1,30 @@
+<!-- @dsCard group="Clinical" height=420 subtitle="Filled, refused, out of range, amount, read-only · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 340px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="e"></div><div class="f"></div><div class="g"></div></section>
+</div>
+<script>
+  var temperature = { label: 'الحرارة', unit: '°C', scale: 1, min: '25', max: '45' };
+  var show = function (at, props) { window.Shifa.mount(document.querySelector(at), 'DecimalField', props); };
+  show('.a', Object.assign({}, temperature, { defaultValue: '37.9', hint: 'رقم عشري واحد' }));
+  show('.b', Object.assign({}, temperature, { defaultValue: '37.95' }));
+  show('.c', Object.assign({}, temperature, { defaultValue: '52' }));
+  show('.d', { label: 'المبلغ', prefix: 'ل.س', scale: 2, min: '0', defaultValue: '1250000' });
+  show('.e', { label: 'Weight', unit: 'kg', scale: 1, defaultValue: '64.5' });
+  show('.f', { label: 'Doctor’s share', unit: '%', scale: 2, min: '0', max: '100', defaultValue: '12.50' });
+  show('.g', { label: 'Weight', unit: 'kg', scale: 1, defaultValue: '64.0', readOnly: true, size: 'sm' });
+</script>
+</body>
+</html>

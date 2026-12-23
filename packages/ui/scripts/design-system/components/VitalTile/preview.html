@@ -1,0 +1,29 @@
+<!-- @dsCard group="Clinical" height=320 subtitle="High, low, normal, no agreed range, not measured · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 460px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="e"></div><div class="f"></div></section>
+</div>
+<script>
+  var show = function (at, props) { window.Shifa.mount(document.querySelector(at), 'VitalTile', props); };
+  var trend = ['118/76', '122/80', '120/78', '126/82', '130/85'];
+  show('.a', { label: 'ضغط الدم', value: '130/85', unit: 'mmHg', mark: 'high', trend: trend, meta: 'آخر 5 زيارات' });
+  show('.b', { label: 'الأكسجين', value: '91', unit: 'SpO₂ %', mark: 'low', trend: ['97', '91'], meta: 'آخر زيارتين' });
+  show('.c', { label: 'النبض', value: '88', unit: '/min', mark: 'normal', trend: ['76', '80', '78', '84', '88'], meta: 'آخر 5 زيارات' });
+  show('.d', { label: 'الوزن', value: null, unit: 'kg', mark: 'not_measured' });
+  show('.e', { label: 'Blood pressure', value: '130/85', unit: 'mmHg', mark: 'high', trend: trend, meta: 'Last 5 visits' });
+  show('.f', { label: 'Height', value: '160', unit: 'cm', mark: 'unclassified', meta: 'First reading' });
+</script>
+</body>
+</html>
