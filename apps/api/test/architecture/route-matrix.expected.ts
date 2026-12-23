@@ -9,7 +9,7 @@
 
 import type { Role } from '../../src/access/roles.ts';
 import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
-import { BILLING_SAMPLES } from './route-matrix.billing.ts';
+import { CLINIC_SAMPLES } from './route-matrix.clinic-samples.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
   A02_CONSOLE_SAMPLES,
@@ -260,7 +260,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
   ...A04_SCHEDULING_SAMPLES,
   ...A04_SCHEDULE_SAMPLES,
   ...A04_BOOKING_SAMPLES,
-  ...BILLING_SAMPLES,
+  ...CLINIC_SAMPLES,
   'PUT /platform/flags/:key': () => ({
     url: '/platform/flags/test.flag_on',
     body: { mode: 'on', reason: 'سبب تجريبي للمصفوفة' },

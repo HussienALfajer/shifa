@@ -11,6 +11,7 @@ import { is, Table } from 'drizzle-orm';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { BILLING_EXCEPTIONS, BILLING_OWNED } from './table-access.billing.ts';
+import { CLINICAL_EXCEPTIONS, CLINICAL_OWNED } from './table-access.clinical.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -112,6 +113,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   realtime: ['realtimeOutbox'],
   // A-06: billing (table-access.billing.ts)
   billing: BILLING_OWNED,
+  // A-07: visits and the clinical record (table-access.clinical.ts)
+  clinical: CLINICAL_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -178,6 +181,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     invoice: 'a merge moves the other chart’s invoices to the kept chart (A-03 criterion 8)',
     patientCreditEntry:
       'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
+    visit: 'a merge moves the other chart’s visits to the kept chart (A-03 criterion 8, A-07-02)',
   },
   appointments: {
     membership:
@@ -203,6 +207,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'read: one command id space, so a queue write refuses an id a billing write kept (A-06-08, backlog A-06-04b)',
   },
   billing: BILLING_EXCEPTIONS,
+  clinical: CLINICAL_EXCEPTIONS,
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
@@ -229,6 +234,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     invoice: 'the merge step of `invoice_patient_fk` moves them to the kept chart (A-03-08)',
     patientCreditEntry:
       'the merge step of `patient_credit_entry_patient_fk` writes the `merged_out` and `merged_in` rows (A-06-07)',
+    visit: 'the merge step of `visit_patient_fk` moves them to the kept chart (A-07-02)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

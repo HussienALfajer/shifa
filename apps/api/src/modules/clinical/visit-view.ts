@@ -1,0 +1,126 @@
+// The `Visit` every visit route answers with (spec A-07 criteria 1, 4, 5, 29, 32; slice A-07-02),
+// built from the rows in the caller's transaction for a member who may read it (visit-access.ts),
+// and the one `clinical.visit_viewed` row of that answer (criterion 28): the chart is its target, so
+// the chart's read log lists it; ids, role keys and a support grant's id only.
+import { renderNote } from '@shifa/clinical-templates';
+import type { Visit, VisitAppointment } from '@shifa/contracts';
+import { auditEvent, membership, type Tx } from '@shifa/db';
+import { eq } from 'drizzle-orm';
+import type { ReadAudit } from '../../access/index.ts';
+import type { Clock } from '../../platform/clock.ts';
+import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
+import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
+import { ageBandOf, clinicalAge } from './age.ts';
+import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
+import { isEmptyVisit, sectionsOf, type VisitRow } from './visit-store.ts';
+
+/** The appointment behind the visit and reception's reason for it. */
+async function appointmentOf(
+  tx: Tx,
+  id: string | null,
+): Promise<{ appointment: VisitAppointment | null; reason: string | null }> {
+  const row = id === null ? undefined : await findAppointment(tx, id);
+  if (!row) return { appointment: null, reason: null };
+  const entry = (await entriesByAppointment(tx, [row.id])).get(row.id);
+  return {
+    appointment: {
+      id: row.id,
+      startsAt: row.startsAt.toISOString(),
+      queueNumber: entry?.ticketNumber ?? row.queueNumber,
+      inRoomSince: entry?.inRoomSince?.toISOString() ?? null,
+      state: row.status,
+    },
+    reason: row.note,
+  };
+}
+
+export async function visitView(
+  tx: Tx,
+  who: ClinicalWho,
+  visit: ReadableVisit,
+  clock: Clock,
+): Promise<Visit> {
+  const { row, chart } = visit;
+  const sections = await sectionsOf(tx, row.id);
+  const template = { url: row.templateUrl, version: row.templateVersion };
+  const [doctor] = await tx
+    .select({ name: membership.displayName, status: membership.status })
+    .from(membership)
+    .where(eq(membership.id, row.doctorMemberId));
+  const branch = await appointmentBranch(tx, row.branchId);
+  const type = (await typeRefs(tx, [row.typeId])).get(row.typeId);
+  if (!doctor || !branch || !type) throw new Error('a visit without its doctor, branch or type');
+  const age = clinicalAge(
+    chart.birthDate,
+    todayIn(branch.timeZone, clock),
+    chart.birthDateEstimated,
+  );
+  const { appointment, reason } = await appointmentOf(tx, row.appointmentId);
+  return {
+    id: row.id,
+    patient: {
+      id: chart.id,
+      displayName: chart.displayName,
+      fileNumber: chart.fileNumber,
+      sex: chart.sex,
+      age,
+      ageBand: ageBandOf(age),
+      mergedInto: chart.mergedInto,
+    },
+    doctor: {
+      memberId: row.doctorMemberId,
+      name: doctor.name,
+      active: doctor.status === 'active',
+    },
+    branchId: row.branchId,
+    timeZone: branch.timeZone,
+    appointment,
+    visitType: { id: type.id, name: type.name },
+    reasonForVisit: reason,
+    state: row.state,
+    empty: isEmptyVisit(sections),
+    template,
+    sections: renderNote({ template, answers: [...sections.values()] }).map((s) => ({
+      linkId: s.linkId,
+      text: s.text,
+      version: sections.get(s.linkId)?.version ?? 0,
+    })),
+    version: row.version,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    allowed: allowedOn(who, visit),
+    supportSession: who.principal.support !== undefined,
+  };
+}
+
+/** The read row of an answer carrying `visit`, or some of its note. */
+export function visitViewRow(
+  who: ClinicalWho,
+  visit: Pick<VisitRow, 'id' | 'patientId' | 'branchId'>,
+  requestId: string,
+): ReadAudit {
+  const grantId = who.principal.support?.grantId;
+  return {
+    event: 'clinical.visit_viewed',
+    targetId: visit.patientId,
+    requestId,
+    data: {
+      visitId: visit.id,
+      roles: [...new Set(rolesIn(who.principal, visit.branchId))].sort(),
+      branchId: visit.branchId,
+      ...(grantId === undefined ? {} : { grantId }),
+    },
+  };
+}
+
+/** Writes the read row in the read's own transaction (every scope but a support session's). */
+export async function writeView(tx: Tx, who: ClinicalWho, row: ReadAudit): Promise<void> {
+  await tx.insert(auditEvent).values({
+    tenantId: who.scope.tenantId,
+    actorId: who.scope.userId,
+    targetId: row.targetId,
+    event: row.event,
+    requestId: row.requestId,
+    data: row.data,
+  });
+}

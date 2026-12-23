@@ -10,13 +10,16 @@ import type { ChartForeignKey } from '@shifa/db';
 import {
   appointment,
   appointmentEvent,
+  auditEvent,
   invoice,
   patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
+  visit,
 } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { visitSignal } from '../realtime/index.ts';
 import { mergeFieldValues } from './fields/field-merge.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
@@ -26,6 +29,7 @@ export interface MergeContext {
   readonly otherId: string;
   /** The user who merges (a step's history rows name them; A-04-05). */
   readonly actorId: string;
+  readonly requestId: string;
 }
 
 export interface MergeStep {
@@ -165,6 +169,39 @@ async function moveCredit(
   }
 }
 
+/**
+ * Visits (A-07-02): the other chart's visits, drafts and signed, belong to the kept chart; their
+ * notes stay as written. As with every change of a visit, the version moves and its open screens
+ * are told; an audit row each keeps the chart it came from (a merge cannot be undone).
+ */
+async function moveVisits(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId, requestId }: MergeContext,
+): Promise<void> {
+  const moved = await tx
+    .update(visit)
+    .set({
+      patientId: keepId,
+      version: sql`${visit.version} + 1`,
+      updatedAt: sql`greatest(now(), ${visit.updatedAt} + interval '1 millisecond')`,
+      updatedBy: actorId,
+    })
+    .where(and(eq(visit.tenantId, tenantId), eq(visit.patientId, otherId)))
+    .returning({ id: visit.id, version: visit.version });
+  if (moved.length === 0) return;
+  await tx.insert(auditEvent).values(
+    moved.map((v) => ({
+      tenantId,
+      actorId,
+      targetId: v.id,
+      event: 'clinical.visit_moved' as const,
+      requestId,
+      data: { patientId: keepId, fromPatientId: otherId },
+    })),
+  );
+  for (const v of moved) await visitSignal(tx, tenantId, v.id, v.version);
+}
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -175,6 +212,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_duplicate_flag_candidate_fk', run: keepFlags },
   { constraint: 'receipt_patient_fk', run: keepReceipts },
   { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
+  { constraint: 'visit_patient_fk', run: moveVisits },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

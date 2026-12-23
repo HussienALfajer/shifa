@@ -62,7 +62,7 @@ async function prepareParents(ctx: PrepareContext): Promise<void> {
   }
 }
 
-export { APPOINTMENT as ISOLATION_APPOINTMENT };
+export { APPOINTMENT as ISOLATION_APPOINTMENT, typeId as isolationTypeId };
 
 /** The parents and the appointment itself, before the event and queue seeds. */
 export async function prepareAppointments(ctx: PrepareContext): Promise<void> {

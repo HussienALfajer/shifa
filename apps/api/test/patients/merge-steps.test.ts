@@ -31,6 +31,8 @@ describe('the start-up check of chart foreign keys', () => {
       'patient_treating_doctor_patient_fk',
       // A-06-06: receipts stay on the chart that took them (append-only)
       'receipt_patient_fk',
+      // A-07-02: visits, drafts and signed, move to the kept chart
+      'visit_patient_fk',
     ]);
     expect(() => {
       assertMergeStepsRegistered(keys);

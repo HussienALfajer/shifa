@@ -1,0 +1,23 @@
+{
+  "name": "@shifa/clinical-templates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Versioned clinical templates and their engine (ADR-0009; spec A-07 criteria 5, 62): definitions in code, published versions frozen by a content hash, linkIds never reused. Pure, shared by the API and the clinic web.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

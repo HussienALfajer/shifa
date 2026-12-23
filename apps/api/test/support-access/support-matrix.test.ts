@@ -59,6 +59,14 @@ const NOT_IN_SUPPORT = new Set([
   'GET /offline/snapshot',
   'GET /offline/changes',
 ]);
+/**
+ * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
+ * criterion 28): the sample names no visit, so 404 shows the access.
+ */
+const CLINICAL_READS = new Set([
+  'GET /clinical/visits/by-appointment/:appointmentId',
+  'GET /clinical/visits/:id',
+]);
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */
 const READS_IN_BODY = new Map<string, Record<string, unknown>>([
@@ -82,6 +90,10 @@ beforeAll(async () => {
   const branches = await request(world, 'GET', '/branches', world.owner);
   const branchId = branches.json<{ active: { id: string }[] }>().active[0]?.id ?? ANY_ID;
   samples.set('GET /team/members/:id', `/team/members/${memberId}`);
+  samples.set(
+    'GET /clinical/visits/by-appointment/:appointmentId',
+    `/clinical/visits/by-appointment/${ANY_ID}`,
+  );
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);
@@ -265,6 +277,7 @@ function expected(route: string): { status: number; code?: string } | null {
   if (route === 'GET /me/clinics') return { status: 404, code: 'no_clinic' };
   // The spec's Permissions table keeps these owner reads from support (review 2).
   if (NOT_IN_SUPPORT.has(route)) return { status: 403, code: 'forbidden' };
+  if (CLINICAL_READS.has(route)) return { status: 404, code: 'not_found' };
   const platformOnly = row.platform_admin === 200 && row.owner === 403;
   return { status: platformOnly ? 403 : row.owner };
 }

@@ -48,7 +48,7 @@ flowchart TB
 
 ```
 apps/      api · clinic-web · admin-web · display-web · booking-web · patient_app (Flutter)
-packages/  contracts · api-client-ts (generated) · api_client_dart (generated) · db
+packages/  contracts · api-client-ts (generated) · api_client_dart (generated) · clinical-templates · db
            tokens · ui (UI SDK design system) · shifa_ui (Flutter design system)
            i18n · web-shell (session, guard, idle timer, Vite proxy of both web apps)
            domain-* (pure rules: money, queue, dental, ortho, …) · testing (synthetic data)

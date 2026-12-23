@@ -76,9 +76,27 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'billing.void', sensitive: true },
   { key: 'billing.cash.approve', sensitive: false },
   { key: 'billing.setup.manage', sensitive: false },
+  // A-07-02 (spec A-07 Permissions; PLT-46), beside `clinical.notes.view` above: vitals, history and
+  // attachments (doctor, assistant; the routes from A-07-03); the note, diagnoses, services and
+  // signing of one's own visits, never without a doctor role, so not switchable; attaching a file
+  // without reading the record (receptionist, doctor, assistant; A-07-08); the clinical settings
+  // and hidden attachments (owner; A-07-03, A-07-09).
+  { key: 'clinical.intake.write', sensitive: false },
+  { key: 'clinical.notes.write', sensitive: false },
+  { key: 'clinical.attachments.upload', sensitive: false },
+  { key: 'clinical.setup.manage', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];
+
+/**
+ * Keys a support session reads with though its synthesised owner role lacks them (OD-245; spec A-07
+ * criterion 28, the screen contract's "Support session"): the platform's admin opens the grant with
+ * a reason (OD-111), the clinic's owner sees it and may end it, and clinical screens are part of
+ * it. Read only, marked and audited as every support request (ADR-0050); no write key may be
+ * listed.
+ */
+export const SUPPORT_READ_KEYS: readonly PermissionKey[] = ['clinical.notes.view'];
 
 /** Injection token of the PermissionCatalogue the guard and the start-up check use. */
 export const PERMISSION_CATALOGUE = Symbol('PERMISSION_CATALOGUE');

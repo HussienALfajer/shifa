@@ -144,5 +144,6 @@ export async function cardAnswer(
   const board = await buildBoard(tx, day);
   const card = board.cards.get(o.queueId);
   if (!card) throw new NotFoundException();
+  await reach.extras?.(tx, board.entries);
   return { card, entries: board.entries };
 }

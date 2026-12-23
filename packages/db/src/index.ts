@@ -9,6 +9,7 @@ export {
 export {
   AUTH_EVENTS,
   type AuditEventName,
+  CHART_READ_EVENTS,
   PLATFORM_EVENTS,
   type PlatformEvent,
   SUPPORT_EVENTS,

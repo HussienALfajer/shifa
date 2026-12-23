@@ -239,6 +239,25 @@ export const TENANT_EVENTS = [
   'billing.refund_issued',
   'billing.plan_changed',
   'billing.commission_rule_set',
+  // A-07-02 (spec A-07 criterion 28): a clinical read, one per answer carrying a visit, a chart's
+  // clinical page (A-07-05) or an attachment (A-07-09); the chart is the target; data: the visit
+  // or attachment id, role keys, branch and a support session's grant id. Then a visit opened
+  // (the visit is the target; chart and appointment ids), a note saved (section keys and their new
+  // versions) and a visit moved by a chart merge (both charts' ids); never a text
+  'clinical.visit_viewed',
+  'clinical.chart_viewed',
+  'clinical.attachment_opened',
+  'clinical.visit_opened',
+  'clinical.note_saved',
+  'clinical.visit_moved',
+] as const;
+
+/** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */
+export const CHART_READ_EVENTS = [
+  'patient.chart_viewed',
+  'clinical.visit_viewed',
+  'clinical.chart_viewed',
+  'clinical.attachment_opened',
 ] as const;
 
 export type AuditEventName =

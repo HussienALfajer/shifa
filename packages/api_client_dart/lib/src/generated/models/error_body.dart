@@ -23,6 +23,8 @@ import 'shift_overlap.dart';
 import 'stale_change.dart';
 import 'support_ended.dart';
 import 'validation_issue.dart';
+import 'visit_conflict.dart';
+import 'visit_section.dart';
 
 part 'error_body.g.dart';
 
@@ -37,6 +39,7 @@ class ErrorBody {
     this.changePct,
     this.call,
     this.confirmPct,
+    this.conflicts,
     this.currency,
     this.details,
     this.difference,
@@ -55,6 +58,7 @@ class ErrorBody {
     this.until,
     this.rates,
     this.reason,
+    this.savedSections,
     this.serviceCode,
     this.serviceId,
     this.sessionId,
@@ -85,6 +89,8 @@ class ErrorBody {
   final ErrorCode code;
   @JsonKey(includeIfNull: false)
   final String? confirmPct;
+  @JsonKey(includeIfNull: false)
+  final List<VisitConflict>? conflicts;
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
@@ -120,6 +126,8 @@ class ErrorBody {
   final RatesNow? rates;
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
+  @JsonKey(includeIfNull: false)
+  final List<VisitSection>? savedSections;
   @JsonKey(includeIfNull: false)
   final String? serviceCode;
   @JsonKey(includeIfNull: false)

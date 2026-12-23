@@ -97,4 +97,8 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.beforeMonthStart: 'before_month_start',
   ValidationIssueReason.notADoctor: 'not_a_doctor',
   ValidationIssueReason.ruleDateTaken: 'rule_date_taken',
+  ValidationIssueReason.appointmentNotInRoom: 'appointment_not_in_room',
+  ValidationIssueReason.visitTypeRequired: 'visit_type_required',
+  ValidationIssueReason.unknownLinkId: 'unknown_link_id',
+  ValidationIssueReason.sectionTooLong: 'section_too_long',
 };

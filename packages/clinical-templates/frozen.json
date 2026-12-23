@@ -1,0 +1,9 @@
+{
+  "shifa:core/visit-note|1": "77737a5fc45d9ed7ec4f27e147522f40b6e70098faae0e553e9e7fa482bb4c8c",
+  "linkId:chief_complaint": "why the patient came, in their words",
+  "linkId:present_illness": "the history of the present illness",
+  "linkId:examination": "what the doctor found on examination",
+  "linkId:assessment": "the doctor’s judgement of the findings",
+  "linkId:plan": "the treatment plan",
+  "linkId:follow_up_advice": "advice to the patient until the next visit"
+}

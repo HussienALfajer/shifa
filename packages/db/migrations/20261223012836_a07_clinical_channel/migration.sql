@@ -1,0 +1,1 @@
+ALTER TABLE "realtime_outbox" DROP CONSTRAINT "realtime_outbox_channel_check", ADD CONSTRAINT "realtime_outbox_channel_check" CHECK ("channel" ~ '^(queue|clinical|screen):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part("channel", ':', 2) = "tenant_id"::text);

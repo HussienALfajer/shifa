@@ -12,6 +12,7 @@ import {
   type writeQueueNote,
   writeQueueStatus,
 } from '../appointments/index.ts';
+import { openVisitForAppointment } from '../clinical/index.ts';
 import type { Reach } from './access.ts';
 import { branchRooms, pickRoom } from './call-facts.ts';
 import type { CallState } from './call-state.ts';
@@ -26,16 +27,21 @@ export interface Acting {
   actor: QueueActor;
 }
 
-/** The appointment's status changed by a queue move, with its history and audit rows. */
-export function moveStatus(
+/**
+ * The appointment's status changed by a queue move, with its history and audit rows. A patient going
+ * into the room (a call, a chosen one, a reopened visit, an undo) has a visit from that moment, in
+ * the same transaction (spec A-07 criterion 2; A-07-02): opened now, or the one they had.
+ */
+export async function moveStatus(
   tx: Tx,
   actor: QueueActor,
   id: string,
   from: AppointmentStatus,
   action: QueueAction,
   note: Parameters<typeof writeQueueNote>[3],
-) {
-  return writeQueueStatus(tx, actor, id, { status: queueTarget(from, action), ...note });
+): Promise<void> {
+  const row = await writeQueueStatus(tx, actor, id, { status: queueTarget(from, action), ...note });
+  if (row.status === 'in_room') await openVisitForAppointment(tx, actor, row);
 }
 
 /** A waiting or in-room patient's ticket number (every arrival has one, criterion 7). */

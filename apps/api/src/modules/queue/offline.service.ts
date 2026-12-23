@@ -42,7 +42,7 @@ import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import { type Reach, viewReach, type Who } from './access.ts';
-import { attachInvoices } from './card-invoices.ts';
+import { attachExtras } from './card-extras.ts';
 import { branchZone } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { type OfflineDay, offlineDay } from './offline-day.ts';
@@ -118,7 +118,7 @@ export class OfflineService {
       const reach = await offlineReach(tx, who, branchId);
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
       const { day } = built;
-      await attachInvoices(tx, who, branchId, built.entries);
+      await attachExtras(tx, who, branchId, built.entries);
       const tickets = await branchValues(tx, who.scope.tenantId, branchId, [
         QUEUE_TICKET_WIDTH_KEY,
         QUEUE_TICKET_LABEL_KEY,
@@ -229,7 +229,7 @@ export class OfflineService {
         return { cursor: next, now: now.toISOString(), changes: [], more: read.more, device: null };
       }
       const built = await offlineDay(tx, who.scope.tenantId, branchId, reach, now);
-      await attachInvoices(tx, who, branchId, built.entries);
+      await attachExtras(tx, who, branchId, built.entries);
       const queueRows = read.rows.filter((r) => !isBillingChange(r));
       const changes: OfflineChange[] = [
         ...(await changeSet(tx, queueRows, built, reach)),

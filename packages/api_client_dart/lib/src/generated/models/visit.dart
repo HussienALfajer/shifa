@@ -1,0 +1,63 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'clinical_action.dart';
+import 'patient_head.dart';
+import 'visit_appointment.dart';
+import 'visit_doctor.dart';
+import 'visit_section.dart';
+import 'visit_state.dart';
+import 'visit_template.dart';
+import 'visit_type.dart';
+
+part 'visit.g.dart';
+
+@JsonSerializable()
+class Visit {
+  const Visit({
+    required this.allowed,
+    required this.appointment,
+    required this.branchId,
+    required this.createdAt,
+    required this.doctor,
+    required this.empty,
+    required this.id,
+    required this.patient,
+    required this.reasonForVisit,
+    required this.sections,
+    required this.state,
+    required this.supportSession,
+    required this.template,
+    required this.timeZone,
+    required this.updatedAt,
+    required this.version,
+    required this.visitType,
+  });
+
+  factory Visit.fromJson(Map<String, Object?> json) => _$VisitFromJson(json);
+
+  final List<ClinicalAction> allowed;
+  @JsonKey(includeIfNull: true)
+  final VisitAppointment? appointment;
+  final String branchId;
+  final DateTime createdAt;
+  final VisitDoctor doctor;
+  final bool empty;
+  final String id;
+  final PatientHead patient;
+  @JsonKey(includeIfNull: true)
+  final String? reasonForVisit;
+  final List<VisitSection> sections;
+  final VisitState state;
+  final bool supportSession;
+  final VisitTemplate template;
+  final String timeZone;
+  final DateTime updatedAt;
+  final int version;
+  final VisitType visitType;
+
+  Map<String, Object?> toJson() => _$VisitToJson(this);
+}

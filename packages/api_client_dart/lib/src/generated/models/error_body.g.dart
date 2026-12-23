@@ -21,6 +21,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   confirmPct: json['confirmPct'] as String?,
+  conflicts: (json['conflicts'] as List<dynamic>?)
+      ?.map((e) => VisitConflict.fromJson(e as Map<String, dynamic>))
+      .toList(),
   currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
@@ -60,6 +63,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
+  savedSections: (json['savedSections'] as List<dynamic>?)
+      ?.map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
+      .toList(),
   serviceCode: json['serviceCode'] as String?,
   serviceId: json['serviceId'] as String?,
   sessionId: json['sessionId'] as String?,
@@ -89,6 +95,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'changePct': ?instance.changePct,
   'code': instance.code,
   'confirmPct': ?instance.confirmPct,
+  'conflicts': ?instance.conflicts,
   'currency': ?instance.currency,
   'details': ?instance.details,
   'difference': ?instance.difference,
@@ -107,6 +114,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'previous': ?instance.previous,
   'rates': ?instance.rates,
   'reason': ?instance.reason,
+  'savedSections': ?instance.savedSections,
   'serviceCode': ?instance.serviceCode,
   'serviceId': ?instance.serviceId,
   'sessionId': ?instance.sessionId,
@@ -271,6 +279,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notIssued: 'not_issued',
   ErrorCode.paidInstallmentLocked: 'paid_installment_locked',
   ErrorCode.noCredit: 'no_credit',
+  ErrorCode.staleVisit: 'stale_visit',
+  ErrorCode.visitSigned: 'visit_signed',
 };
 
 const _$BillingCurrencyEnumMap = {

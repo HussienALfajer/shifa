@@ -17,6 +17,7 @@ import {
 } from '../architecture/route-matrix.expected.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
 import { BILLING_PATHS } from './openapi.paths.billing.ts';
+import { CLINICAL_PATHS } from './openapi.paths.clinical.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -273,6 +274,7 @@ describe('OpenAPI document', () => {
       '/clinic/subscription',
       '/clinic/support-grants',
       '/clinic/support-grants/{id}/end',
+      ...CLINICAL_PATHS,
       '/devices',
       '/health/live',
       '/health/ready',
