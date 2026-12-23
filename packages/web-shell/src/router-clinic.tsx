@@ -51,6 +51,8 @@ export interface ClinicPages {
   /** «الزيارة» (A-07-11, `clinical.notes.view`) and a doctor's own «عباراتي». */
   visit?: ComponentType;
   phrases?: ComponentType;
+  /** «بانتظار التوقيع» (A-07-12): a doctor's own drafts; the owner's counts by doctor. */
+  unsigned?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -84,6 +86,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/billing/commission', 'billingCommission'],
   ['/billing/drawer', 'billingDrawer'],
   ['/billing/sessions', 'billingSessions'],
+  ['/visits/unsigned', 'unsigned'],
   ['/visits/$id', 'visit'],
   ['/account/phrases', 'phrases'],
 ];

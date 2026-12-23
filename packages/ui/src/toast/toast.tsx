@@ -88,6 +88,16 @@ const TOAST = cn(
   'motion-reduce:transition-opacity motion-reduce:data-starting-style:translate-y-0',
 );
 
+/**
+ * UI SDK keeps the last message in its hidden live regions until the next one: with every toast
+ * closed, nothing of what they said may stay for a screen reader to find (a patient's name).
+ */
+function forgetSpoken() {
+  for (const region of document.querySelectorAll('[data-ui-sdk-announcer]')) {
+    region.textContent = '';
+  }
+}
+
 /** One region for the app: place it once, beside the other providers. */
 export function ToastProvider({
   label = 'الإشعارات',
@@ -122,6 +132,7 @@ export function ToastProvider({
         }),
       dismiss: (id) => {
         toaster.dismiss(id);
+        if (id === undefined) forgetSpoken();
       },
     }),
     [toaster],

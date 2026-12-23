@@ -35,12 +35,18 @@ export interface QueueCardWords {
   cardAction: Record<QueueCardAction, string>;
   row: (number: string) => Record<QueueRowAction, string>;
   mark: (mark: QueueMark) => string;
+  vitals: string;
+  vitalsFor: (name: string) => string;
+  vitalsTaken: string;
 }
 
 export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
   rtl: {
     card: (d) => `دور ${d}`,
     cardMenu: (d) => `إجراءات دور ${d}`,
+    vitals: 'العلامات الحيوية',
+    vitalsFor: (n) => `العلامات الحيوية: ${n}`,
+    vitalsTaken: 'قيست العلامات',
     waiting: 'انتظار',
     inRoom: 'في الغرفة',
     edit: 'تعديل',
@@ -112,6 +118,9 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
   ltr: {
     card: (d) => `${d}'s queue`,
     cardMenu: (d) => `${d}'s queue actions`,
+    vitals: 'Vital signs',
+    vitalsFor: (n) => `Vital signs: ${n}`,
+    vitalsTaken: 'Vitals taken',
     waiting: 'Waiting',
     inRoom: 'In room',
     edit: 'Edit',

@@ -217,7 +217,8 @@ export function NoteCard({
             <NoteSection
               key={linkId}
               title={sectionTitle(text, linkId)}
-              required={complaint}
+              // Signing asks for the complaint or a diagnosis, not for both.
+              required={complaint && visit.diagnoses.length === 0}
               value={draft.text}
               textareaRef={texts.refOf(linkId)}
               maxLength={limits.get(linkId)}

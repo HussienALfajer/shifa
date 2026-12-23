@@ -335,6 +335,29 @@ describe.each(DIRS)('QueueCard in %s', (dir) => {
     await screen.unmount();
   });
 
+  it('«العلامات الحيوية» stands on who has `vitals`, read only too, and says when taken', async () => {
+    const onVitals = vi.fn();
+    const base = card();
+    const screen = await renderDir(
+      <QueueCard
+        {...base}
+        readOnly
+        inRoom={{ number: 12, name: p1.name, id: 'r12', vitals: 'taken' }}
+        waiting={base.waiting.map((w, i) => (i === 0 ? { ...w, vitals: 'due' as const } : w))}
+        onVitals={onVitals}
+      />,
+      { dir },
+    );
+    expect(section().querySelectorAll('button')).toHaveLength(2);
+    const word = rtl ? 'العلامات الحيوية' : 'Vital signs';
+    await userEvent.click(screen.getByRole('button', { name: `${word}: ${p2.name}` }));
+    await userEvent.click(screen.getByRole('button', { name: `${word}: ${p1.name}` }));
+    expect(onVitals.mock.calls).toEqual([['w13'], ['r12']]);
+    expect(section().textContent.split(rtl ? 'قيست العلامات' : 'Vitals taken')).toHaveLength(2);
+    await expectAxeClean(section());
+    await screen.unmount();
+  });
+
   it('ended: no «التالي» nor menus, the undo of a no-show stays', async () => {
     const screen = await renderDir(
       <QueueCard

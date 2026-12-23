@@ -41,6 +41,8 @@ export interface BookDefaults {
   date?: string | undefined;
   /** An instant: picked when it is free (a pressed working band, rounded to the step). */
   start?: string | undefined;
+  /** The type to begin with while the doctor offers it (a visit's follow-up, A-07-12). */
+  typeId?: string | undefined;
 }
 
 export interface BookAppointmentProps {
@@ -50,6 +52,10 @@ export interface BookAppointmentProps {
   patient?: BookPatient | null | undefined;
   /** «نقل»: the appointment to move. */
   reschedule?: AppointmentCard | null | undefined;
+  /** The visit the booking follows (A-07 criterion 18): its patient is not changed here. */
+  followUpOfVisitId?: string | undefined;
+  /** After each new booking is saved, while «حُجز الموعد» shows. */
+  onBooked?: (() => unknown) | undefined;
   onClose: () => void;
   onRescheduled?: ((detail: AppointmentDetail) => void) | undefined;
 }
@@ -223,7 +229,7 @@ export function BookAppointment(props: BookAppointmentProps) {
       <Section
         title={text('sectionPatient')}
         action={
-          state.patient && !moving ? (
+          state.patient && !moving && props.followUpOfVisitId === undefined ? (
             <Button
               variant="ghost"
               size="sm"

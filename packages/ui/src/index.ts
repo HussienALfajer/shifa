@@ -235,6 +235,7 @@ export {
   type QueueMark,
   type QueueRoomOption,
   type QueueRowAction,
+  type QueueVitals,
   type QueueWaitingEntry,
 } from './queue-card/queue-card.tsx';
 export {

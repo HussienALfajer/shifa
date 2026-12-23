@@ -1,7 +1,7 @@
 // An open visit (slice A-07-11; `A07Visit`, desktop, tablet and phone; spec A-07 criteria 1–7, 19,
 // 20, 29–35, 38): the note is written or read by what `allowed` says, never by the role; beside it
-// what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are read
-// here and written in A-07-12.
+// what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are each
+// written by their own card (A-07-12), through `around`: one read of the visit after each write.
 import { Callout } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -10,25 +10,23 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
 import type { Visit } from '../data.ts';
+import { useDiagnosisStart } from '../diagnosis/data.ts';
+import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
+import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
+import { FollowUpCard } from './follow-up-card.tsx';
 import { LeaveQuestion } from './leave.tsx';
 import { useNext } from './next-button.tsx';
 import { NoteCard } from './note-card.tsx';
 import { UnsavedText, VisitNotices } from './notices.tsx';
-import {
-  DiagnosesCard,
-  FilesCard,
-  FollowUpCard,
-  FromFileCard,
-  ReadNote,
-  ServicesCard,
-  VitalsCard,
-} from './read-cards.tsx';
+import { FilesCard, FromFileCard, ReadNote } from './read-cards.tsx';
+import { ServicesCard } from './services-card.tsx';
 import { useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, VisitHeader } from './visit-head.tsx';
+import { VitalsCard } from './vitals-card.tsx';
 
 function VisitCrumbs({ visit, canOpen }: { visit: Visit; canOpen: boolean }) {
   const text = useClinicalText();
@@ -114,9 +112,20 @@ export function VisitView({
   useEffect(() => {
     if (refused) void reread();
   }, [refused, reread]);
+  // A card's own write: the visit is read once after it, and its own signal reads nothing more.
+  const around = (write: () => Promise<boolean>) =>
+    during(async () => {
+      const done = await write();
+      const fresh = done ? await refetch() : null;
+      if (fresh) saver.made(fresh.version);
+      return done;
+    });
   const complaint = view.sections.find((s) => s.linkId === COMPLAINT)?.text.trim() ?? '';
-  // Written meanwhile: the reason for the refusal is gone.
-  const problem = signing.problem === 'empty' && complaint !== '' ? null : signing.problem;
+  // Written or added meanwhile: the reason for the refusal is gone.
+  const filled = complaint !== '' || visit.diagnoses.length > 0;
+  const problem = signing.problem === 'empty' && filled ? null : signing.problem;
+  const diagnosing = visit.allowed.includes('add_diagnosis');
+  const start = useDiagnosisStart(tenantId, visit.patient.id, diagnosing);
   const canOpen = holds(session, 'patients.view');
 
   if (gone !== null)
@@ -152,24 +161,32 @@ export function VisitView({
             <ReadNote visit={visit} />
           )}
           {visit.state === 'signed' && (
-            <AddendaCard
-              visit={visit}
+            <AddendaCard visit={visit} online={online} onAdded={around} />
+          )}
+          <DiagnosesCard
+            tenantId={tenantId}
+            visit={visit}
+            start={start}
+            online={online}
+            around={around}
+          />
+          <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
+          <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
+        </div>
+        {/* One column on a tablet or a phone: the vitals just taken are read before writing. */}
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+          <div className="order-first min-w-0 lg:order-none">
+            <VitalsCard tenantId={tenantId} visit={visit} online={online} around={around} />
+          </div>
+          {diagnosing && (
+            <ProblemsCard
+              tenantId={tenantId}
+              patientId={visit.patient.id}
+              timeZone={visit.timeZone}
+              start={start}
               online={online}
-              onAdded={(write) =>
-                during(async () => {
-                  const added = await write();
-                  if (added) await reread();
-                  return added;
-                })
-              }
             />
           )}
-          <DiagnosesCard visit={visit} />
-          <ServicesCard visit={visit} />
-          <FollowUpCard visit={visit} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
-          <VitalsCard visit={visit} />
           <FromFileCard visit={visit} canOpen={canOpen} />
           <FilesCard visit={visit} />
         </div>

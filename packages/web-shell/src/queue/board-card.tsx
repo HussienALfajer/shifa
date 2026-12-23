@@ -2,7 +2,8 @@
 // with each press sent through the board (`useBoard`) and the sentence a refusal left above it
 // (the other device's call, a refused arrival). Read only (accountant, support) shows no action.
 import { Callout, QueueCard, type QueueCardAction, type QueueRowAction } from '@shifa/ui';
-import type { QueueCard as Card } from './data.ts';
+import { withVitals } from '../clinical/vitals/queue-vitals.tsx';
+import type { QueueCard as Card, QueueEntry } from './data.ts';
 import type { Ask } from './dialogs.tsx';
 import type { Board } from './use-board.ts';
 import { cardView, isEnded, type OfflineMarks, type ViewClock } from './view.ts';
@@ -16,6 +17,8 @@ export interface CardActions {
   ask: (ask: Ask) => void;
   walkIn: (doctorMemberId: string) => void;
   printList: (card: Card) => void;
+  /** «العلامات الحيوية» of a patient here; undefined for who records none (A-07-12). */
+  vitals: ((entry: QueueEntry) => void) | undefined;
 }
 
 export function BoardCard({
@@ -39,7 +42,8 @@ export function BoardCard({
   actions: CardActions;
 }) {
   const { text, writes, write, twins, announce, toast } = board;
-  const view = cardView(card, clock, text, marks);
+  const shown = cardView(card, clock, text, marks);
+  const view = actions.vitals ? withVitals(shown, card, marks?.pending) : shown;
   const entryName = (id: string) =>
     [...card.waiting, card.inRoom, ...card.notArrived, ...card.exits].find(
       (e) => e?.appointmentId === id,
@@ -168,6 +172,10 @@ export function BoardCard({
         }}
         onRowAction={onRowAction}
         onCardAction={onCardAction}
+        onVitals={(id) => {
+          const entry = [card.inRoom, ...card.waiting].find((e) => e?.appointmentId === id);
+          if (entry) actions.vitals?.(entry);
+        }}
       />
     </div>
   );

@@ -17,7 +17,7 @@ Success and info close after 5 s, warning after 8 s, errors stay until closed. T
 ## What you provide (design system)
 `toasts` (`type`, `title`, `description`, `actionLabel`), `triggerLabel`. This card keeps its toasts on screen so a drawing can show them.
 
-In code: one `ToastProvider` beside the other providers (`label`, `closeLabel`), then `useToast().show({ type, title, description, action, duration })` and `dismiss(id)`. The text is the caller's, translated before it is shown.
+In code: one `ToastProvider` beside the other providers (`label`, `closeLabel`), then `useToast().show({ type, title, description, action, duration })` and `dismiss(id)`; `dismiss()` closes every toast and forgets what screen readers were told. The text is the caller's, translated before it is shown.
 
 ## Tokens
 `shifa-size-toast` (360 px), `shifa-color-bg-surface`, `shifa-color-border-default`, `shifa-shadow-dropdown`, `shifa-shape-radius-surface`, `shifa-color-status-*-fg`, `shifa-z-toast`.

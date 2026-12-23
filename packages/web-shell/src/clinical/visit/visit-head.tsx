@@ -155,6 +155,31 @@ function useMark(visit: Visit, state: SaveState, writing: boolean, online: boole
   return { icon: 'clock', words: text('saveSaving'), look: plain, aloud: false };
 }
 
+/** The chips of what must be seen first, also in the quick review. */
+export function VisitAlerts({ visit }: { visit: Visit }) {
+  const text = useClinicalText();
+  return (
+    <AlertChipList
+      aria-label={text('alerts')}
+      alerts={visit.alerts.map((a) => ({
+        id: `${a.kind}:${a.historyItemId ?? ''}`,
+        kind: a.kind,
+        severity: a.severity,
+        source: a.source ?? 'clinic',
+        ...(a.label === null ? {} : { label: a.label }),
+        ...(a.detail === null
+          ? {}
+          : {
+              detail:
+                a.kind === 'pregnancy'
+                  ? text('expectedDate', { date: fullDate(a.detail) })
+                  : a.detail,
+            }),
+      }))}
+    />
+  );
+}
+
 export function AlertsAndSave({
   visit,
   state,
@@ -174,24 +199,7 @@ export function AlertsAndSave({
         <span aria-hidden="true" className="text-caption font-medium text-text-muted">
           {text('alertsLabel')}
         </span>
-        <AlertChipList
-          aria-label={text('alerts')}
-          alerts={visit.alerts.map((a) => ({
-            id: `${a.kind}:${a.historyItemId ?? ''}`,
-            kind: a.kind,
-            severity: a.severity,
-            source: a.source ?? 'clinic',
-            ...(a.label === null ? {} : { label: a.label }),
-            ...(a.detail === null
-              ? {}
-              : {
-                  detail:
-                    a.kind === 'pregnancy'
-                      ? text('expectedDate', { date: fullDate(a.detail) })
-                      : a.detail,
-                }),
-          }))}
-        />
+        <VisitAlerts visit={visit} />
       </div>
       <span
         data-testid="save-state"
