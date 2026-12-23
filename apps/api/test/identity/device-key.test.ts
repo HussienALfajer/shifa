@@ -50,7 +50,7 @@ describe('the device key', () => {
     expect(first.tenantId).toBe(clinic.clinicId);
     expect(first.userId).toBe(doctor.userId);
     expect(Buffer.from(first.key, 'base64')).toHaveLength(32);
-    const again = sessionCookie(await signIn(world.app, doctor.phone, PASSWORD)) ?? '';
+    const again = sessionCookie(await signIn(world.app, doctor.phone, PASSWORD));
     expect(await keyOf(again)).toEqual(first);
     const res = await get(world.app, '/me/device-key', again);
     expect(res.headers['cache-control']).toBe('no-store');
