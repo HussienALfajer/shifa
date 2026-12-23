@@ -1,7 +1,7 @@
 // Who is calling (PLT-45 scope): the active tenant/branch and every role assignment. The AuthPort
 // contract (A-01a criterion 15) is PrincipalSchema: adapters return only what it accepts.
 import { z } from 'zod';
-import type { PermissionCatalogue, PermissionKey } from './permissions.ts';
+import { type PermissionCatalogue, type PermissionKey, SUPPORT_READ_KEYS } from './permissions.ts';
 import { ROLES, type Role, type RoleGrants } from './roles.ts';
 
 export interface RoleAssignment {
@@ -197,6 +197,9 @@ export function isGranted(
   catalogue: PermissionCatalogue,
 ): boolean {
   const byRole = hasPermission(principal, key, scope, grants);
+  if (principal.support && SUPPORT_READ_KEYS.includes(key)) {
+    return scope.tenantId !== null && scope.tenantId === principal.tenantId;
+  }
   if (!catalogue.isSensitive(key)) return byRole;
   const override = principal.overrides?.find((o) => o.key === key);
   if (override === undefined) return byRole;

@@ -308,7 +308,11 @@ enum ErrorCode {
   @JsonValue('paid_installment_locked')
   paidInstallmentLocked('paid_installment_locked'),
   @JsonValue('no_credit')
-  noCredit('no_credit');
+  noCredit('no_credit'),
+  @JsonValue('stale_visit')
+  staleVisit('stale_visit'),
+  @JsonValue('visit_signed')
+  visitSigned('visit_signed');
 
   const ErrorCode(this.json);
 

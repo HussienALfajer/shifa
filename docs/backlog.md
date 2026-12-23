@@ -546,3 +546,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Outbox entries keep the invoice and receipt views after sign-out** (security review 7): a store trimmed to its outbox keeps each entry's `view.billing` (patient name, file number, lines, amounts) until its member signs in again. Strip it to the number and ids when trimming and rebuild from the next pull.
 - **The planned `a06o-local.test.ts`** was folded into `a06o-store.test.ts`.
 - **`web-shell` page tests fail under load** (2026-12-23, four side-by-side runs of `main` and `fix/a-05-stall-and-outage-limits`: 9 failures on `main`, 3 on the branch; none when a suite runs alone): they wait a fixed time (`flush(150)`) for pages whose fake answers take longer on a busy machine. The ones in `a03-chart`, `a05s-review-fixes`, `a05t-local-screen` and `a05w-review-fixes` now wait for the condition; `a04s-hours` still does not. Give `openPage()` and `until()` one shared wait for a condition and use it in place of fixed waits.
+
+## From A-07-02 (the visit and its note draft)
+
+- **Rebuilding an `audit_event` index blocks writes** (security review 6): the migration of A-07-02 drops and creates the partial index of the chart's read log, instant while the table is small. Once the log is large, create the new index `CONCURRENTLY` in its own step before dropping the old one.

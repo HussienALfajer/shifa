@@ -9,8 +9,13 @@ import { describe, expect, it } from 'vitest';
 import { AccessGuard } from '../../src/access/access.guard.ts';
 import { readAccess } from '../../src/access/access-check.ts';
 import { RequirePermission, SignedIn, SupportSessionWrite } from '../../src/access/decorators.ts';
-import { PermissionCatalogue, PRODUCTION_PERMISSIONS } from '../../src/access/permissions.ts';
-import { PrincipalSchema } from '../../src/access/principal.ts';
+import {
+  PermissionCatalogue,
+  type PermissionKey,
+  PRODUCTION_PERMISSIONS,
+  SUPPORT_READ_KEYS,
+} from '../../src/access/permissions.ts';
+import { isGranted, type Principal, PrincipalSchema } from '../../src/access/principal.ts';
 import { PRODUCTION_GRANTS, ROLES } from '../../src/access/roles.ts';
 import { Contract } from '../../src/platform/contract/index.ts';
 import { buildTestApp, offlineDb, testContract } from '../support.ts';
@@ -74,6 +79,27 @@ describe('support.elevate (PLT-46)', () => {
     for (const role of ROLES) {
       expect(PRODUCTION_GRANTS[role] as readonly string[], role).not.toContain('support.elevate');
     }
+  });
+});
+
+describe('the keys a support session reads with beyond the owner role (OD-245)', () => {
+  const catalogue = new PermissionCatalogue(PRODUCTION_PERMISSIONS);
+  const granted = (principal: Principal, key: PermissionKey, tenantId: string | null) =>
+    isGranted(principal, key, { tenantId, branchId: BRANCH }, PRODUCTION_GRANTS, catalogue);
+
+  it('are read keys only, and hold in the granted clinic only', () => {
+    expect(SUPPORT_READ_KEYS).toEqual(['clinical.notes.view']);
+    const principal = PrincipalSchema.parse(support);
+    expect(granted(principal, 'clinical.notes.view', TENANT)).toBe(true);
+    expect(granted(principal, 'clinical.notes.view', GRANT)).toBe(false);
+    expect(granted(principal, 'clinical.notes.view', null)).toBe(false);
+    expect(granted(principal, 'clinical.notes.write', TENANT)).toBe(false);
+    expect(granted(principal, 'clinical.intake.write', TENANT)).toBe(false);
+  });
+
+  it('do not reach an owner without a support session', () => {
+    const owner = PrincipalSchema.parse({ ...support, platformAdmin: false, support: undefined });
+    expect(granted(owner, 'clinical.notes.view', TENANT)).toBe(false);
   });
 });
 

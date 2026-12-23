@@ -12,7 +12,7 @@ export {
 } from './appointment-store.ts';
 export { AppointmentsModule } from './appointments.module.ts';
 export { assertCalendar, type BookingReach, bookingReach } from './booking-access.ts';
-export { isIdTaken } from './db-errors.ts';
+export { isIdTaken, isMergedChart } from './db-errors.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
 export { lastEventOf, lockAppointment, namesByUser } from './lifecycle-store.ts';
 export {

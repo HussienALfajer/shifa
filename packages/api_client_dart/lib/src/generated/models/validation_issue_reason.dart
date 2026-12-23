@@ -121,7 +121,15 @@ enum ValidationIssueReason {
   @JsonValue('not_a_doctor')
   notADoctor('not_a_doctor'),
   @JsonValue('rule_date_taken')
-  ruleDateTaken('rule_date_taken');
+  ruleDateTaken('rule_date_taken'),
+  @JsonValue('appointment_not_in_room')
+  appointmentNotInRoom('appointment_not_in_room'),
+  @JsonValue('visit_type_required')
+  visitTypeRequired('visit_type_required'),
+  @JsonValue('unknown_link_id')
+  unknownLinkId('unknown_link_id'),
+  @JsonValue('section_too_long')
+  sectionTooLong('section_too_long');
 
   const ValidationIssueReason(this.json);
 

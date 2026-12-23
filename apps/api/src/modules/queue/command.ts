@@ -116,5 +116,6 @@ export async function answerOf(
   const entry = board.entries.get(row.id);
   const card = board.cards.get(o.queueId);
   if (!entry || !card) throw new Error('queue answer not built');
+  await reach.extras?.(tx, board.entries);
   return { entry, card };
 }

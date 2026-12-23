@@ -121,6 +121,9 @@ final _decoders = <String, Object Function(_Json)>{
   'ServiceSaved': (json) => ServiceSaved.fromJson(json).toJson(),
   'ServicePage': (json) => ServicePage.fromJson(json).toJson(),
   'BranchServiceList': (json) => BranchServiceList.fromJson(json).toJson(),
+  'Visit': (json) => Visit.fromJson(json).toJson(),
+  'SaveNoteResult': (json) => SaveNoteResult.fromJson(json).toJson(),
+  'QueueEntryVisit': (json) => QueueEntryVisit.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
   'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),

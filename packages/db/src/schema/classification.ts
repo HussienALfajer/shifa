@@ -16,6 +16,7 @@
 // tables are never listed here: tests pass their own classification to the checks.
 
 import { BILLING_TABLES } from './classification-billing.ts';
+import { CLINICAL_TABLES } from './classification-clinical.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -312,6 +313,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   billing_device_counter: { kind: 'tenant' },
   // A-06-02 to A-06-05: billing (classification-billing.ts)
   ...BILLING_TABLES,
+  ...CLINICAL_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

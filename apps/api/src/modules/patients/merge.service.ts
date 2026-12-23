@@ -140,6 +140,7 @@ export class PatientMergeService {
         keepId: keep.id,
         otherId: other.id,
         actorId: scope.userId,
+        requestId,
       });
       // A previous number is unique in the clinic. When the kept chart takes the other's, the two
       // swap while both are active, so the number left behind stays on the merged row and keeps

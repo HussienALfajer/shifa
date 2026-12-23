@@ -11,6 +11,7 @@ import 'no_show_by.dart';
 import 'queue_entry_invoice.dart';
 import 'queue_entry_patient.dart';
 import 'queue_entry_type.dart';
+import 'queue_entry_visit.dart';
 import 'queue_mark.dart';
 
 part 'queue_entry.g.dart';
@@ -36,6 +37,7 @@ class QueueEntry {
     required this.ticketNumber,
     required this.type,
     this.invoice,
+    this.visit,
   });
 
   factory QueueEntry.fromJson(Map<String, Object?> json) =>
@@ -70,6 +72,8 @@ class QueueEntry {
   @JsonKey(includeIfNull: true)
   final int? ticketNumber;
   final QueueEntryType type;
+  @JsonKey(includeIfNull: false)
+  final QueueEntryVisit? visit;
 
   Map<String, Object?> toJson() => _$QueueEntryToJson(this);
 }

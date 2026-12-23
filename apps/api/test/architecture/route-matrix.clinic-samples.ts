@@ -1,0 +1,10 @@
+// The route matrix's samples of the clinic's billing (A-06) and clinical (A-07) routes in one, so
+// route-matrix.expected.ts stays under the file-length limit as contexts are added.
+import { BILLING_SAMPLES } from './route-matrix.billing.ts';
+import { CLINICAL_SAMPLES } from './route-matrix.clinical.ts';
+import type { Sample } from './route-matrix.expected.ts';
+
+export const CLINIC_SAMPLES: Readonly<Record<string, Sample>> = {
+  ...BILLING_SAMPLES,
+  ...CLINICAL_SAMPLES,
+};

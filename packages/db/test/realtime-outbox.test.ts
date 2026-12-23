@@ -78,6 +78,13 @@ describe('the outbox write', () => {
     await expect(
       refused({ tenantId: A, channel: 'queue:anything', payload: payload(1) }),
     ).rejects.toMatchObject({ code: '23514' });
+    // A-07-02: a visit's channel is the clinic's own too, and an unknown namespace is none.
+    for (const channel of [`clinical:${B}:${BRANCH}`, `patient:${A}:${BRANCH}`]) {
+      await expect(refused({ tenantId: A, channel, payload: payload(1) })).rejects.toMatchObject({
+        code: '23514',
+      });
+    }
+    await refused({ tenantId: A, channel: `clinical:${A}:${BRANCH}`, payload: payload(1) });
   });
 
   it('lets the tenant path read its own rows only and never update or delete one', async () => {

@@ -2724,6 +2724,7 @@ export type ErrorsKey =
   | 'shift_overlap'
   | 'slot_taken'
   | 'stale'
+  | 'stale_visit'
   | 'support_active'
   | 'support_ended'
   | 'support_read_only'
@@ -2736,6 +2737,7 @@ export type ErrorsKey =
   | 'unsupported_media_type'
   | 'uri_too_long'
   | 'validation_failed'
+  | 'visit_signed'
   | 'voided';
 export type MyQueueKey =
   | 'back'

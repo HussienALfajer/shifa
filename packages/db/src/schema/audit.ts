@@ -29,10 +29,13 @@ export const auditEvent = pgTable(
   (t) => [
     index('audit_event_tenant_id_at_idx').on(t.tenantId, t.at),
     // A-03-07 (spec A-03 criteria 18, 19, 25): a chart's openings, newest first (its read log),
-    // and a member's own openings (their recently opened charts). Partial: chart reads only.
+    // and a member's own openings (their recently opened charts). Partial: chart reads only. The
+    // read log also lists the chart's clinical reads (A-07-02; the target is the chart).
     index('audit_event_tenant_id_target_id_at_chart_viewed_idx')
       .on(t.tenantId, t.targetId, t.at)
-      .where(sql`${t.event} = 'patient.chart_viewed'`),
+      .where(
+        sql`${t.event} in ('patient.chart_viewed', 'clinical.visit_viewed', 'clinical.chart_viewed', 'clinical.attachment_opened')`,
+      ),
     index('audit_event_tenant_id_actor_id_at_chart_viewed_idx')
       .on(t.tenantId, t.actorId, t.at)
       .where(sql`${t.event} = 'patient.chart_viewed'`),

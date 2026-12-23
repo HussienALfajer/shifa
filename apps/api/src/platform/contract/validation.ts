@@ -30,7 +30,8 @@ import { declaredPath } from './schema-walk.ts';
  * Figures an answer may carry beside its code (A-06-03): the previous rate with `old_pound`, the
  * change and the limit with `large_change`, the maximum with `override_out_of_bound`. Rates and
  * percentages only, never a submitted value of any other kind; and the service holding a name or
- * code with `name_taken`, `code_taken` (A-06-04a: its id and the code the clinic gave it).
+ * code with `name_taken`, `code_taken` (A-06-04a: its id and the code the clinic gave it). With
+ * `stale_visit` (A-07-02) the sections of the member's own visit, to the member who may read it.
  */
 export type ErrorFigures = Pick<
   ErrorBody,
@@ -52,6 +53,8 @@ export type ErrorFigures = Pick<
   | 'currency'
   | 'cap'
   | 'difference'
+  | 'conflicts'
+  | 'savedSections'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

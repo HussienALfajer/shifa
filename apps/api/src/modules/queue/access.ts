@@ -7,11 +7,13 @@
 // member's own appointments (another doctor's answers 404, OD-155). A-05-04: the calls carry
 // `queue.call` the same way.
 import { NotFoundException } from '@nestjs/common';
+import type { QueueEntry } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { PermissionCheck, Principal, RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { chartVisibility } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
+import { attachExtras } from './card-extras.ts';
 
 export interface Who {
   scope: RequestScope;
@@ -25,6 +27,8 @@ export interface Reach {
   me: string | null;
   /** The charts among ids the member may see, or null when every chart is visible. */
   visible: ((ids: readonly string[]) => Promise<Set<string>>) | null;
+  /** Adds what the member sees of other modules to a staff answer's entries (card-extras.ts). */
+  extras?: (tx: Tx, entries: Map<string, QueueEntry>) => Promise<void>;
 }
 
 /** The member's role names in `branchId`. */
@@ -47,6 +51,8 @@ async function reachOf(tx: Tx, who: Who, branchId: string, here: readonly string
     reach: own ? ('own' as const) : ('all' as const),
     me,
     visible: charts.limited ? charts.visible : null,
+    extras: (within: Tx, entries: Map<string, QueueEntry>) =>
+      attachExtras(within, who, branchId, entries),
   };
 }
 

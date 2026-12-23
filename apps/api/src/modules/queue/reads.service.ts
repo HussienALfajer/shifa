@@ -26,7 +26,6 @@ import { dayRefusal, queueRefusal } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { managesIn, viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
-import { attachInvoices } from './card-invoices.ts';
 import { loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
@@ -78,7 +77,7 @@ export class QueueReadsService {
       const now = this.clock.now();
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, now);
       const board = await buildBoard(tx, day);
-      await attachInvoices(tx, who, branchId, board.entries);
+      await reach.extras?.(tx, board.entries);
       return {
         timeZone: day.zone,
         date: day.today,
@@ -177,6 +176,7 @@ export class QueueReadsService {
       const board = await buildBoard(tx, day);
       const card = board.cards.get(queueId);
       if (!card) throw new NotFoundException();
+      await reach.extras?.(tx, board.entries);
       const rows = day.rows.filter((r) => day.queueOf.get(r.id) === queueId);
       const waiting = new Set(card.waiting.map((e) => e.appointmentId));
       const entries = [

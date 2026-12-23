@@ -116,6 +116,7 @@ import '../models/offline_snapshot.dart';
 import '../models/open_invoice_request.dart';
 import '../models/open_session_request.dart';
 import '../models/open_support_grant_request.dart';
+import '../models/open_visit_request.dart';
 import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
@@ -195,6 +196,8 @@ import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
 import '../models/safe_deposit_request.dart';
+import '../models/save_note_request.dart';
+import '../models/save_note_result.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
 import '../models/schedule_exception.dart';
@@ -257,6 +260,7 @@ import '../models/update_queue_screen.dart';
 import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
+import '../models/visit.dart';
 import '../models/void_invoice_request.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
@@ -742,6 +746,27 @@ abstract class CoreClient {
   @POST('/clinic/support-grants/{id}/end')
   Future<SupportGrantView> clinicEndSupportGrant({
     @Path('id') required String id,
+  });
+
+  /// Open a visit for an appointment in the room, or one without an appointment, as its doctor
+  @POST('/clinical/visits')
+  Future<Visit> clinicalVisitOpen({@Body() required OpenVisitRequest body});
+
+  /// The visit of an appointment (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/visits/by-appointment/{appointmentId}')
+  Future<Visit> clinicalVisitByAppointment({
+    @Path('appointmentId') required String appointmentId,
+  });
+
+  /// One visit with its note (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/visits/{id}')
+  Future<Visit> clinicalVisitGet({@Path('id') required String id});
+
+  /// Save the changed sections of a draft note, each over the version it was typed on
+  @PUT('/clinical/visits/{id}/note')
+  Future<SaveNoteResult> clinicalNoteSave({
+    @Path('id') required String id,
+    @Body() required SaveNoteRequest body,
   });
 
   /// Register this reception device (or bind one registered before) to the session
@@ -1339,7 +1364,7 @@ abstract class CoreClient {
 
   /// A short-lived Centrifugo connection token for the current branch’s queue channel
   @GET('/realtime/token')
-  Future<RealtimeToken> realtimeToken();
+  Future<RealtimeToken> realtimeToken({@Query('visitIds') String? visitIds});
 
   /// The clinic’s appointment types by name
   @GET('/scheduling/appointment-types')

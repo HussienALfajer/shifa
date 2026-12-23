@@ -5101,9 +5101,136 @@
           }
         ]
       }
+    },
+    {
+      "name": "a draft visit of an appointment in the room",
+      "schema": "Visit",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000e1",
+        "patient": {
+          "id": "01960000-0000-7000-8000-0000000000c1",
+          "displayName": "مريض تجريبي",
+          "fileNumber": 118,
+          "sex": "female",
+          "age": { "years": 1, "months": 14, "estimated": true },
+          "ageBand": "child",
+          "mergedInto": null
+        },
+        "doctor": {
+          "memberId": "01960000-0000-7000-8000-000000000d02",
+          "name": "د. لينا",
+          "active": true
+        },
+        "branchId": "01960000-0000-7000-8000-0000000000b1",
+        "timeZone": "Asia/Damascus",
+        "appointment": {
+          "id": "01960000-0000-7000-8000-0000000000a1",
+          "startsAt": "2026-12-23T07:00:00.000Z",
+          "queueNumber": 4,
+          "inRoomSince": "2026-12-23T07:06:00.000Z",
+          "state": "in_room"
+        },
+        "visitType": { "id": "01960000-0000-7000-8000-0000000000f1", "name": "استشارة" },
+        "reasonForVisit": "مراجعة",
+        "state": "draft",
+        "empty": false,
+        "template": { "url": "shifa:core/visit-note", "version": 1 },
+        "sections": [
+          { "linkId": "chief_complaint", "text": "نص تجريبي", "version": 2 },
+          { "linkId": "present_illness", "text": "", "version": 0 }
+        ],
+        "version": 3,
+        "createdAt": "2026-12-23T07:06:00.000Z",
+        "updatedAt": "2026-12-23T07:09:00.000Z",
+        "allowed": ["edit_note"],
+        "supportSession": false
+      }
+    },
+    {
+      "name": "a signed visit without an appointment on a merged chart, its doctor gone",
+      "schema": "Visit",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000e2",
+        "patient": {
+          "id": "01960000-0000-7000-8000-0000000000c2",
+          "displayName": "مريض تجريبي آخر",
+          "fileNumber": 119,
+          "sex": "male",
+          "age": { "years": 41, "months": null, "estimated": false },
+          "ageBand": "adult",
+          "mergedInto": { "id": "01960000-0000-7000-8000-0000000000c1", "fileNumber": 118 }
+        },
+        "doctor": {
+          "memberId": "01960000-0000-7000-8000-000000000d03",
+          "name": "د. سامر",
+          "active": false
+        },
+        "branchId": "01960000-0000-7000-8000-0000000000b1",
+        "timeZone": "Asia/Damascus",
+        "appointment": null,
+        "visitType": { "id": "01960000-0000-7000-8000-0000000000f1", "name": "استشارة" },
+        "reasonForVisit": null,
+        "state": "signed",
+        "empty": true,
+        "template": { "url": "shifa:core/visit-note", "version": 1 },
+        "sections": [],
+        "version": 1,
+        "createdAt": "2026-12-22T07:06:00.000Z",
+        "updatedAt": "2026-12-22T07:06:00.000Z",
+        "allowed": [],
+        "supportSession": true
+      }
+    },
+    {
+      "name": "a saved note",
+      "schema": "SaveNoteResult",
+      "body": {
+        "sections": [{ "linkId": "plan", "text": "نص تجريبي", "version": 1 }],
+        "updatedAt": "2026-12-23T07:09:00.000Z"
+      }
+    },
+    {
+      "name": "error stale_visit with the server's sections and those saved",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "stale_visit",
+          "message": "The visit changed",
+          "conflicts": [
+            {
+              "linkId": "plan",
+              "server": {
+                "text": "نص تجريبي",
+                "version": 2,
+                "savedAt": "2026-12-23T07:09:00.000Z",
+                "byName": "د. لينا"
+              }
+            },
+            {
+              "linkId": "assessment",
+              "server": { "text": "", "version": 0, "savedAt": null, "byName": null }
+            }
+          ],
+          "savedSections": [{ "linkId": "examination", "text": "نص تجريبي", "version": 1 }]
+        }
+      }
+    },
+    {
+      "name": "error visit_signed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "visit_signed", "message": "The visit is signed" } }
     }
   ],
   "invalid": [
+    {
+      "name": "a visit in an unknown state",
+      "schema": "QueueEntryVisit",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000e1",
+        "state": "closed",
+        "hasVitals": false
+      }
+    },
     {
       "name": "a public QR page in an unknown state",
       "schema": "PublicQueueStatus",

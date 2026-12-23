@@ -6,6 +6,7 @@ import { AppointmentsModule } from './modules/appointments/index.ts';
 import { BillingModule } from './modules/billing/index.ts';
 import { BranchesModule } from './modules/branches/index.ts';
 import { CapabilitiesModule } from './modules/capabilities/index.ts';
+import { ClinicalModule } from './modules/clinical/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
 import { type FlagDefinition, FlagsModule } from './modules/flags/index.ts';
 import { HealthModule } from './modules/health/index.ts';
@@ -113,6 +114,7 @@ export class AppModule {
         RealtimeModule.register({ flags }, realtime),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
+        ClinicalModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

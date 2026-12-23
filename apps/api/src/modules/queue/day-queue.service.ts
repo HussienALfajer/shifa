@@ -164,6 +164,7 @@ export class QueueDayService {
         const reach = { ...(await viewReach(tx, who, branch)), reach: 'own' as const, me };
         const day = await loadDay(tx, who.scope.tenantId, branch, reach, now);
         const board = await buildBoard(tx, day);
+        await reach.extras?.(tx, board.entries);
         const card = me ? (board.shown.find((c) => c.doctor.memberId === me) ?? null) : null;
         const next =
           (me ? (day.occurrences.get(me) ?? []) : []).find(
