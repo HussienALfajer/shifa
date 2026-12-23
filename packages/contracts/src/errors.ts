@@ -5,6 +5,11 @@ import { AppointmentStatus } from './appointment-status.ts';
 import { CurrencyLockReason, Invoice, InvoiceState } from './billing-invoices.ts';
 import { RatesNow } from './billing-rate-shapes.ts';
 import { RefundCap } from './billing-receipts.ts';
+import {
+  Prescription,
+  PrescriptionDraft,
+  UnacknowledgedLine,
+} from './clinical-prescription-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
@@ -292,6 +297,13 @@ export const ErrorCode = z
     'needs_drug_list',
     // printing (A-08-02): a logo, signature or stamp that does not decode
     'file_unreadable',
+    // prescriptions and issued documents (A-08-03): a draft that was issued (with `documentId`);
+    // lines that meet a recorded allergy without a reason (with `lineIds`, `lineAllergies`);
+    // signing a visit that still has a draft (with `drafts`); cancelling twice
+    'document_issued',
+    'allergy_unacknowledged',
+    'draft_prescription',
+    'already_cancelled',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -416,6 +428,16 @@ export const ErrorBody = z
     /** The page as it is now, and the fields changed since: with `stale` on its save (A-08-02). */
     printSettings: PrintSettings.optional(),
     changedFields: z.array(z.string()).optional(),
+    /** The draft as the server holds it: only with `stale` on a prescription (A-08-03). */
+    prescription: Prescription.optional(),
+    /** What the draft was issued as: only with `document_issued` (A-08-03). */
+    documentId: z.uuid().optional(),
+    /** With `allergy_unacknowledged`, and with 400 `incomplete_line` (A-08-03). */
+    lineIds: z.array(z.uuid()).optional(),
+    /** What each of them meets: only with `allergy_unacknowledged` (A-08-03). */
+    lineAllergies: z.array(UnacknowledgedLine).optional(),
+    /** The visit's drafts: only with `draft_prescription` (A-08-03). */
+    drafts: z.array(PrescriptionDraft).optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;
