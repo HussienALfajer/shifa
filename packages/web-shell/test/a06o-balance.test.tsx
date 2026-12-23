@@ -27,7 +27,8 @@ describe('«الحساب» offline', () => {
     cut = true;
     await routerOf().navigate({ to: '/billing' });
     await flush(100);
-    await routerOf().navigate({ to: CHART_PATH });
+    routerOf().history.push(CHART_PATH);
+    await flush();
     await until(
       () => document.querySelector('[data-kind="balance-offline"]') !== null,
       'the offline card',

@@ -199,7 +199,7 @@ test('(1) a plan with its down payment, then the balance on the chart', async ()
   await expect(plan).toContainText('مقبوضة');
   await look(page, 'a06-plan-view');
 
-  await page.goto(`${urls().clinic}/patients/${chart.id}`);
+  await page.goto(`${urls().clinic}/patients/${chart.id}?tab=billing`);
   const balance = page.getByTestId('balance-card');
   await expect(balance).toContainText('300.00');
   await expect(balance).toContainText('القسط القادم');
@@ -242,7 +242,7 @@ test('(3) a paid invoice is refunded, then voided', async () => {
   // «فتح فاتورة جديدة بنفس البنود» is on for whoever charges: the new draft opens (improvement 12).
   await expect(drawer()).toContainText('فاتورة جديدة');
   await look(page, 'a06-void-replacement');
-  await page.goto(`${urls().clinic}/patients/${chart.id}`);
+  await page.goto(`${urls().clinic}/patients/${chart.id}?tab=billing`);
   await expect(
     page.getByTestId('movements-card').getByRole('row').filter({ hasText: 'إلغاء' }),
   ).toBeVisible();

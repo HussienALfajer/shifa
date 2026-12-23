@@ -569,4 +569,4 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-07-11 (the visit screen)
 - **Toasts cover the visit's bar on phones** (critic 2): a toast lies over «توقيع» and «التالي» until it closes. Let the toast region keep clear of a sticky bottom bar (`@shifa/ui`), for every screen that has one.
-- **Tabs give no sign of more tabs** (critic 6): on a phone the sections of «عباراتي» run past the edge with nothing that says so. Draw a fade or arrows for TabList on its sheet.
+- **Tabs give no sign of more tabs** (critic 6): on a phone the sections of «عباراتي» run past the edge with nothing that says so. The tabs of «ملف المريض» (A-07-13) do the same. Draw a fade or arrows for TabList on its sheet.

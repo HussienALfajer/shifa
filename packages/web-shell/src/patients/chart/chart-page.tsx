@@ -1,7 +1,7 @@
 // «ملف المريض» (slice A-03-09), as the owner approved `A03Chart` on 2026-11-27: `GET
 // /patients/:id` once per opening (it writes the read audit row, criterion 18), RecordHeader
 // (file number, sex, age with «~» and its tip, phones, previous number, registering branch and
-// date, last edit, criterion 32), the cards, and the actions `allowed` says (criterion 23): edit,
+// date, last edit, criterion 32), the tabs (tabs.tsx, A-07-13), and the actions `allowed` says (criterion 23): edit,
 // the owner's «المزيد» (merge comes with A-03-10; archive), restore. States: archived (for the
 // owner and for others), merged (leads to the kept chart), not found or hidden (one page),
 // loading, error, the support session read-only. A stale archive or restore reloads with who saved.
@@ -22,10 +22,8 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
-import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
-import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
-import { BalanceCard } from '../../billing/balance/balance-card.tsx';
 import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
+import { recordKey } from '../../clinical/chart/data.ts';
 import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
@@ -35,6 +33,7 @@ import { clock, nationalPhone, shortDate } from '../format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../text.ts';
 import { ChartActions, type Stale, StateQuestion } from './actions.tsx';
 import { DoctorsCard, FamilyCard, FieldsCard, ReadsCard } from './cards.tsx';
+import { ChartTabs } from './tabs.tsx';
 
 export function ChartPage() {
   const params: Record<string, string | undefined> = useParams({ strict: false });
@@ -69,6 +68,10 @@ function Chart({ id }: { id: string }) {
   const replace = (next: PatientChart) => {
     queryClient.setQueryData(chartKey(tenantId, id), next);
     void queryClient.invalidateQueries({ queryKey: ['clinic', tenantId, 'patients', 'reads', id] });
+    // Archived or restored: what may be written in the record is no longer what was read.
+    if (next.state !== data?.state)
+      for (const part of ['summary', 'history'])
+        void queryClient.invalidateQueries({ queryKey: [...recordKey(tenantId, id), part] });
   };
 
   const back = (
@@ -254,49 +257,43 @@ function Chart({ id }: { id: string }) {
             support || (readOnly && !archived && !merged) ? <ReadOnlyNote /> : undefined
           }
         />
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
-            {holds(session, 'appointments.view') && (
-              <AppointmentsCard
-                patient={{
-                  id: data.id,
-                  displayName: data.displayName,
-                  fileNumber: data.fileNumber,
-                }}
-              />
-            )}
-            <FamilyCard
-              chart={data}
-              muted={archived || merged}
-              onAdd={
-                canManage && allowed.edit
-                  ? () => {
-                      setForm({ kind: 'new', phone: data.contactPhone });
+        <ChartTabs
+          session={session}
+          chart={data}
+          data={
+            <>
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+                  <FamilyCard
+                    chart={data}
+                    muted={archived || merged}
+                    onAdd={
+                      canManage && allowed.edit
+                        ? () => {
+                            setForm({ kind: 'new', phone: data.contactPhone });
+                          }
+                        : null
                     }
-                  : null
-              }
-              onOpen={open}
-            />
-            <FieldsCard chart={data} muted={archived || merged} />
-            <OpenInvoicesCard tenantId={tenantId} patientId={id} />
-            <MovementsCard tenantId={tenantId} patientId={id} />
-          </div>
-          <div className="flex min-w-0 flex-col gap-5">
-            <BalanceCard tenantId={tenantId} patientId={id} />
-            <DoctorsCard
-              chart={data}
-              muted={archived || merged}
-              onChange={
-                allowed.edit
-                  ? () => {
-                      setForm({ kind: 'edit', chart: data });
-                    }
-                  : null
-              }
-            />
-          </div>
-        </div>
-        {allowed.readLog && <ReadsCard id={id} page={reads.data} loading={reads.isPending} />}
+                    onOpen={open}
+                  />
+                  <FieldsCard chart={data} muted={archived || merged} />
+                </div>
+                <DoctorsCard
+                  chart={data}
+                  muted={archived || merged}
+                  onChange={
+                    allowed.edit
+                      ? () => {
+                          setForm({ kind: 'edit', chart: data });
+                        }
+                      : null
+                  }
+                />
+              </div>
+              {allowed.readLog && <ReadsCard id={id} page={reads.data} loading={reads.isPending} />}
+            </>
+          }
+        />
         {asking && (
           <StateQuestion
             chart={data}

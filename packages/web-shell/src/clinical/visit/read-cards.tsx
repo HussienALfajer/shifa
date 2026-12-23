@@ -163,6 +163,8 @@ export function FromFileCard({ visit, canOpen }: { visit: Visit; canOpen: boolea
           <Link
             to="/patients/$id"
             params={{ id: visit.patient.id }}
+            // What this card shows is kept there.
+            search={{ tab: 'history' }}
             className={buttonLinkClass('secondary')}
           >
             {text('openFile')}

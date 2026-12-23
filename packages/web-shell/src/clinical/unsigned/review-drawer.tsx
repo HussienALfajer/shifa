@@ -28,8 +28,8 @@ import { CERTAINTY_WORD } from '../diagnosis/picker.tsx';
 import { dateOn, momentOn, SIDE_WORD, sectionTitle, useClinicalText } from '../text.ts';
 import { signingWords } from '../visit/visit-bar.tsx';
 import { VisitAlerts } from '../visit/visit-head.tsx';
-import { lineOf, VITAL_WORD, type VitalsSet } from '../vitals/model.ts';
-import { OffBadge } from '../vitals/vital-field.tsx';
+import { lineOf, type VitalsSet } from '../vitals/model.ts';
+import { OffMarks } from '../vitals/vital-field.tsx';
 import { ageWords, type UnsignedVisit } from './data.ts';
 
 const COMPLAINT = 'chief_complaint';
@@ -46,11 +46,6 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
 
 /** One set in a line, its time, and what is out of range in words with the arrow. */
 function SetLine({ set, visit }: { set: VitalsSet; visit: Visit }) {
-  const text = useClinicalText();
-  const off = (Object.keys(set.marks) as (keyof typeof set.marks)[]).flatMap((vital) => {
-    const mark = set.marks[vital];
-    return mark === 'high' || mark === 'low' ? [{ vital, mark }] : [];
-  });
   return (
     <span data-testid="review-vitals" className="flex flex-col gap-1">
       <bdi dir="ltr" className="self-start font-medium tabular-nums">
@@ -58,13 +53,7 @@ function SetLine({ set, visit }: { set: VitalsSet; visit: Visit }) {
       </bdi>
       <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
         <span className="tabular-nums">{momentOn(set.takenAt, visit)}</span>
-        {off.map(({ vital, mark }) => (
-          <OffBadge key={vital} off={mark}>
-            {`${text(vital === 'bmi' ? 'vitalBmi' : VITAL_WORD[vital])} ${text(
-              mark === 'high' ? 'vitalHigh' : 'vitalLow',
-            )}`}
-          </OffBadge>
-        ))}
+        <OffMarks marks={set.marks} />
       </span>
     </span>
   );
