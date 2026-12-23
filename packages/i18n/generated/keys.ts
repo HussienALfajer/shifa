@@ -478,6 +478,7 @@ export type BillingKey =
   | 'changeReactivated'
   | 'changeUp'
   | 'closeEach'
+  | 'closeRangeError'
   | 'codeTaken'
   | 'colBranchPrice'
   | 'colBy'

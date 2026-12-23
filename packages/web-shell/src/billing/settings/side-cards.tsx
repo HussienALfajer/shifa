@@ -13,6 +13,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  DecimalField,
   Input,
   NumberInput,
   Select,
@@ -20,9 +21,10 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import { dayIn } from '../format.ts';
+import { outOfRange, PCT_RULES } from '../percent.ts';
 import type { BillingSettings } from '../setup-data.ts';
 import { CURRENCY_DEFINITE, CURRENCY_SHORT, useBillingText } from '../text.ts';
-import { pctText, type SettingsDraft, type SettingsPart, unitOf } from './draft.ts';
+import { CLOSE_RULES, type SettingsDraft, type SettingsPart, typedOr, unitOf } from './draft.ts';
 
 /** `01/09/2026`: an instant's day in the clinic's zone. */
 export function fullDay(iso: string): string {
@@ -146,14 +148,12 @@ export function DisplayCard({ draft, readOnly, change }: Omit<DraftProps, 'read'
   );
 }
 
-const asNumber = (s: string) => (s === '' ? null : Number(s));
-
 export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps) {
   const text = useBillingText();
   const enabled = CURRENCIES.filter((c) =>
     Object.values(draft.branches).some((list) => list.includes(c)),
   );
-  const close = draft.closeThresholdUnits ?? read.closeThresholdUnits;
+  const close = typedOr(draft.closeThresholdUnits, String(read.closeThresholdUnits), CLOSE_RULES);
   const each = new Intl.ListFormat('ar', { style: 'narrow', type: 'unit' }).format(
     enabled.map((c) => {
       const unit = unitOf(draft, c, read.cashUnits.find((u) => u.currency === c)?.unit ?? '1');
@@ -165,17 +165,15 @@ export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps
     field: 'confirmChangePct' | 'overrideMaxPct' | 'discountLimitPct',
     part: SettingsPart,
   ) => (
-    <NumberInput
+    <DecimalField
+      {...PCT_RULES}
       label={text(label)}
       unit={text('unitPct')}
-      value={asNumber(draft[field])}
-      min={0}
-      max={100}
-      step={0.5}
+      value={draft[field]}
       disabled={readOnly}
-      error={errors.get(part)}
-      onValueChange={(n) => {
-        change({ [field]: pctText(n) });
+      error={outOfRange(draft[field], PCT_RULES) ? text('percentError') : errors.get(part)}
+      onValueChange={(typed) => {
+        change({ [field]: typed });
       }}
     />
   );
@@ -198,17 +196,20 @@ export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps
         {pct('limitConfirm', 'confirmChangePct', 'confirm')}
         {pct('limitOverride', 'overrideMaxPct', 'override')}
         {pct('limitDiscount', 'discountLimitPct', 'discount')}
-        <NumberInput
+        <DecimalField
+          {...CLOSE_RULES}
           label={text('limitClose')}
           unit={text('unitCash')}
           value={draft.closeThresholdUnits}
-          min={0}
-          max={100}
           disabled={readOnly}
           hint={text('closeEach', { list: each })}
-          error={errors.get('close')}
-          onValueChange={(n) => {
-            change({ closeThresholdUnits: n });
+          error={
+            outOfRange(draft.closeThresholdUnits, CLOSE_RULES)
+              ? text('closeRangeError', { min: 0, max: 100 })
+              : errors.get('close')
+          }
+          onValueChange={(typed) => {
+            change({ closeThresholdUnits: typed });
           }}
         />
       </CardBody>

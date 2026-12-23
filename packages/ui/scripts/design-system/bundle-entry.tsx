@@ -7,6 +7,7 @@
 import { type ComponentType, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
+  AttachmentThumb,
   Badge,
   Button,
   CallFlash,
@@ -16,6 +17,7 @@ import {
   CopyField,
   CountBadge,
   DatePicker,
+  DecimalField,
   DescriptionList,
   Icon,
   IconButton,
@@ -38,6 +40,7 @@ import {
   Ticket,
   TimeInput,
   TvColumn,
+  VitalTile,
   WeekStrip,
 } from '../../src/index.ts';
 import './bundle.css';
@@ -45,6 +48,7 @@ import { Dialog, Menu, Popover, Tabs } from './compound.tsx';
 import { PageBanner, UsageChart } from './compound-a02.tsx';
 import { EditableList, RecordHeader, RecordList } from './compound-a03.tsx';
 import { CalendarGrid, SlotPicker, SwatchPicker } from './compound-a04.tsx';
+import { AlertChip, GroupedPicker, NoteSection, UploadRow } from './compound-a07.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -123,6 +127,13 @@ const COMPONENTS = {
   RateCard,
   TenderRow,
   Receipt,
+  DecimalField,
+  GroupedPicker,
+  AlertChip,
+  VitalTile,
+  NoteSection,
+  UploadRow,
+  AttachmentThumb,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

@@ -66,6 +66,7 @@ export {
   type CardProps,
 } from './card/card.tsx';
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox.tsx';
+export * from './clinical.ts';
 export { CodeList, type CodeListPrint, type CodeListProps } from './code-list/code-list.tsx';
 export {
   Combobox,

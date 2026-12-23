@@ -127,6 +127,22 @@ describe('a new rule', () => {
     });
   });
 
+  it('sends a percentage as the text typed, and refuses a third decimal place (OD-214)', async () => {
+    const api = setupApi();
+    const root = await openPage(api, COMMISSION);
+    await openDoctor(root, SAMER.name);
+    await type(field(form(), 'النسبة من المقبوض'), '12.345');
+    expect(form().textContent).toContain('رقمان عشريان فقط: 12.34 أو 12.35');
+    await click(buttonNamed(form(), 'حفظ القاعدة'));
+    await flush(30);
+    expect(bodiesOf(api, RULES)).toEqual([]);
+    await type(field(form(), 'النسبة من المقبوض'), '٣٣٫٣٥');
+    expect(form().textContent).toContain('333.50 دولار');
+    await click(buttonNamed(form(), 'حفظ القاعدة'));
+    await flush(60);
+    expect(bodiesOf(api, RULES).at(-1)).toMatchObject({ pct: '33.35' });
+  });
+
   it('keeps a percentage above 100 from being sent', async () => {
     const api = setupApi();
     const root = await openPage(api, COMMISSION);

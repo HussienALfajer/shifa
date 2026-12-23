@@ -1,6 +1,6 @@
 # A-07-10 Components approved at A-07-01
 
-Status: Planned · Tier: T1 · Branch: `feat/A-07-10-components`
+Status: Built, in review · Tier: T1 · Branch: `claude/project-thread-n7dtek` (the cloud session's branch)
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), section "Screens" (Component), criterion 59 · Contract: [A-07-screen-contract](../specs/clinical/A-07-screen-contract.md), "Component sheets" and "Upload sheet" · Requirements: CLN-06, CLN-32 · Decisions: ADR-0039, ADR-0040, ADR-0041, ADR-0046, ADR-0048, OD-20, OD-40, OD-214
 
 ## Goal
@@ -49,13 +49,39 @@ Runs in its own worktree beside the API slices (A-07-01 merged 2026-12-16, [#289
 - Used by: DecimalField (A-07-12 vitals, A-07-15 ranges and the expense amount), GroupedPicker (A-07-12 diagnoses), AlertChip (A-07-11, A-07-13), VitalTile (A-07-12, A-07-13, A-07-15 sample tile), NoteSection (A-07-11), UploadRow (A-07-14, A-07-15 expense photo), AttachmentThumb (A-07-13, A-07-14).
 
 ## Stopped at
-Planned in detail (2026-12-17): three build checkpoints after the sheets are read.
+Built and verified; PR open. Left after the merge: the design-system sync (the owner starts it, `docs/process/ui-screenshots.md`), then a sheet per component on "Shifa Components" (ADR-0048) and the three proposal sheets (`A07SheetDecimal`, `A07SheetAlertChip`, `A07SheetUpload`) retitled superseded.
+
+## Built
+- `src/decimal-field/`: `decimal-text.ts`, the pure core (`normalizeDecimalInput`, `checkDecimal`, `compareDecimals`, `tidyDecimal`, `acceptedDecimal`, `formatGrouped`; decimal strings throughout, no float), and `DecimalField` (`value` text, `scale`, `min`, `max`, `allowNegative`, `unit` or `prefix`, `size`, read-only and disabled; its own message under the field for a refused number, the caller's `error` first; an amount grouped after blur). `acceptedDecimal` and `checkDecimal` are exported for a form that must know whether it may save.
+- `src/grouped-picker/`: `GroupedPicker` on UI SDK's Command with its own filter off (the caller searches): titled groups, matches in bold, code, Latin name, note and badges, a disabled row with its reason, the free-text row last, `loading`, `notice`, `emptyState`.
+- `src/alert-chip/`: `AlertChip` and `AlertChipList` (critical first, four shown, «+N» in a popover).
+- `src/vital-tile/`: `VitalTile` and `Sparkline`.
+- `src/note-section/`: `NoteSection` (phrase chips as a toolbar, the copied strip, signed text). A named group, not a landmark, since one visit holds several.
+- `src/upload-row/`: `UploadRow`; `src/attachment-thumb/`: `AttachmentThumb`.
+- `src/clinical.ts` holds the seven exports and `index.ts` re-exports it (the 400-line limit). One new icon, `rotate` (Solar `rotate-clockwise`).
+- Billing (OD-214): «إعدادات الفوترة» and «عمولة الأطباء» type units and percentages in `DecimalField`; drafts are text, a refused number shows its reason and stops the save. `staleHours` stays a `NumberInput`.
+- Design system: the seven in `BUNDLE_COMPONENTS` and `bundle-entry.tsx`, README and preview each (group «Clinical»), types in `index-a07.d.ts`, data-shaped versions in `compound-a07.tsx`.
+
+## Differences from the drawings (explained)
+1. **Escape in GroupedPicker** clears the search first, then closes the dialog around it (the command palette's pattern); the sheet says it closes. The dialog itself belongs to the screen (A-07-12).
+2. **Critical alerts, allergies and «لم تُسجَّل الحساسية» are never behind «+N»**, even above four, and allergies come first in each severity: they must be seen (spec criterion 15). A long name wraps instead of being cut. «شديدة» is added by the component to a critical allergy, so the severity is not said by colour alone.
+3. **VitalTile** uses `status-warning-*` as the sheet does; the plan said `alert-warning-*`. The sparkline keeps a change under a twentieth of the value a gentle slope; of a pressure it draws the systolic.
+4. **UploadRow**: the bar is 8 px and the picture 52 px (the nearest tokens to 6 and 56). The turn button has its own `rotate` icon: `A07Attach` drew the back arrow, which reads as «رجوع». Each part of the file's line is isolated, so «PDF · 3 صفحات» keeps its order in Arabic. Below 384 px «أعد المحاولة» goes under the message. An Arabic file name reads right to left, with its extension whole.
+5. **NoteSection**: «عباراتي» has a person icon beside its word.
+6. **AttachmentThumb** selected is a 2 px edge in the focus colour with the selection background.
+7. **Billing messages**: an out-of-range number keeps the screens' existing sentences; the close threshold has a new one (`closeRangeError`).
+
+## Locked test changes
+- `packages/web-shell/test/a06-settings.test.tsx`: the test that sent `0.0000001` is replaced. The field now refuses more than two places, which is the contract's limit, so such a number never reaches the request; the new tests prove the text typed is the text sent and that a refused number saves nothing.
+- After the review (B1, B2, N1 to N4 and the critic): cases added to the gate tests of `decimal-field`, `note-section`, `alert-chip`, `upload-row`, `vital-tile` and `grouped-picker`; in `a06-settings.test.tsx` the suggestion for `0.001`-like units is «0.01» alone, since zero is no unit. No case was removed or loosened.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Screenshots / recordings: —
-- Reviewer findings fixed: —; deferred to backlog: —
+- Gate tests (Chromium, both directions, axe): `pnpm --filter @shifa/ui exec vitest run --project browser` on the seven folders, all passed (176 in the six changed by the review).
+- Node tests of `packages/ui`: 466 passed (bundle, public API, stories docs, icons, `decimal-text`).
+- Billing forms: `a06-settings` and `a06-commission`, 33 passed.
+- `verify`: `pnpm verify` (cloud session, 2026-12-23): every step green but `format`, whose 13 files were then formatted and checked. Stories of the seven and the icons with axe: 52 passed. The `ui` part of `verify full` runs in CI.
+- Screenshots: `pnpm ui:screenshots --update` in the pinned image, 546 passed; 47 new baselines, and `foundations-icon--all` for the new icon; looked at against the three sheets. Existing baselines that `--update` rewrote with no visible change were restored.
+- Reviewer findings fixed: two blocking, both fixed. B1: a dropped mark («1», space, «250») left a stale caret and gave `1502`. B2: a disabled NoteSection still inserted phrases. N1 (a phrase before the text when nobody was in it), N2 (allergies behind «+N»), N3 (suggestions the field refuses), N4 (a unit of 0), N6 (story text) fixed; N5 is a rule for the caller (below). Critic (screenshots): cut «شديدة», «لا نتيجة» while offline, Arabic file names, the narrow failed row, a phrase chip wider than its section, the lost favourite badge and match, the sparkline's scale: fixed. Not changed, the approved sheets decide: the compact chip shows the name without its kind (backlog), the edge of an abnormal vital, the wording of the messages.
 
 ## Notes for the next session
-Start with checkpoint 0: one batched `read_shared_artifact` read of the three sheets and their sources.
+The UI slices import the seven from `@shifa/ui`. A form with a `DecimalField` keeps its draft as text and asks `acceptedDecimal(text, rules)` for what may be sent (`null` when refused). GroupedPicker (A-07-12): set `loading` in the same update as a new query, until `groups` answers it, since Enter picks the first option given; pass `emptyState={null}` while offline. VitalTile (A-07-12): say in `meta` that a pressure's line is the systolic.

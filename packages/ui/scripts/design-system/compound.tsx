@@ -72,6 +72,8 @@ export const PARTS: Record<string, string> = {
   AvatarGroup: 'Avatar',
   ToolbarButton: 'Toolbar',
   ToolbarSeparator: 'Toolbar',
+  AlertChipList: 'AlertChip',
+  Sparkline: 'VitalTile',
 };
 
 /** Cards of the design system that stand for a provider export, by the provider's name. */

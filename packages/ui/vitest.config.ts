@@ -43,6 +43,7 @@ const optimizeDeps = {
     'pagination',
     'password-input',
     'popover',
+    'progress',
     'radio',
     'segmented-control',
     'select',

@@ -1,9 +1,11 @@
 // «إعدادات الفوترة»'s draft (slice A-06-10 checkpoint 3; `A06Settings`, one page saved at once):
 // what the owner changed against what was read, and the save body with only those parts. The
-// percentages travel as decimal text, compared as decimals; categories go as the whole list in
-// its order when any changed.
+// cash units and percentages stay text from the field to the body (OD-214), compared as decimals;
+// one the field refuses keeps the page from saving. Categories go as the whole list in its order
+// when any changed.
 import { CURRENCIES, type Currency, dec } from '@shifa/money';
-import { decimalText } from '../format.ts';
+import { acceptedDecimal, type DecimalRules } from '@shifa/ui';
+import { PCT_RULES } from '../percent.ts';
 import type { BillingSettings, UpdateBillingSettingsRequest } from '../setup-data.ts';
 
 export interface CategoryDraft {
@@ -16,6 +18,10 @@ export interface CategoryDraft {
   useCount: number;
 }
 
+/** What each number field accepts, as the contract does; the tighter bounds are the server's. */
+export const UNIT_RULES = { scale: 2, min: '0.01' } as const;
+export const CLOSE_RULES = { scale: 0, min: '0', max: '100' } as const;
+
 export interface SettingsDraft {
   branches: Record<string, Currency[]>;
   units: Partial<Record<Currency, string>>;
@@ -24,7 +30,7 @@ export interface SettingsDraft {
   confirmChangePct: string;
   overrideMaxPct: string;
   discountLimitPct: string;
-  closeThresholdUnits: number | null;
+  closeThresholdUnits: string;
   categories: CategoryDraft[];
 }
 
@@ -48,7 +54,7 @@ export function draftOf(s: BillingSettings): SettingsDraft {
     confirmChangePct: s.confirmChangePct,
     overrideMaxPct: s.overrideMaxPct,
     discountLimitPct: s.discountLimitPct,
-    closeThresholdUnits: s.closeThresholdUnits,
+    closeThresholdUnits: String(s.closeThresholdUnits),
     categories: s.expenseCategories.map((c) => ({
       id: c.id,
       key: c.id,
@@ -63,33 +69,35 @@ export function draftOf(s: BillingSettings): SettingsDraft {
 export const ordered = (list: readonly Currency[]): Currency[] =>
   CURRENCIES.filter((c) => list.includes(c));
 
-const samePct = (a: string, b: string) => {
-  try {
-    return dec(a).equals(dec(b));
-  } catch {
-    return false;
-  }
-};
+/** The number typed, or the saved one while its field is empty or refused. */
+export const typedOr = (typed: string | undefined, saved: string, rules: DecimalRules): string =>
+  typed === undefined || typed === '' ? saved : (acceptedDecimal(typed, rules) ?? saved);
 
-/** The cash unit typed for a currency, or the saved one while its field is empty. */
-export const unitOf = (draft: SettingsDraft, currency: Currency, saved: string): string => {
-  const typed = draft.units[currency];
-  return typed === undefined || typed === '' ? saved : typed;
-};
+/** Whether two numbers differ (`12.50` and `12.5` do not). */
+export const differs = (a: string, b: string): boolean => !dec(a).equals(dec(b));
 
-/** Whether a typed unit differs from the saved one (compared as decimals). */
-export const unitChanged = (typed: string, saved: string): boolean => !samePct(typed, saved);
+/** The cash unit typed for a currency, or the saved one while its field is empty or refused. */
+export const unitOf = (draft: SettingsDraft, currency: Currency, saved: string): string =>
+  typedOr(draft.units[currency], saved, UNIT_RULES);
+
+const refused = (typed: string | undefined, rules: DecimalRules) =>
+  acceptedDecimal(typed ?? '', rules) === null;
 
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
-/** The save body (without `expectVersion`) and the parts it changes. */
-export function changesOf(
-  draft: SettingsDraft,
-  read: BillingSettings,
-): { body: Omit<UpdateBillingSettingsRequest, 'expectVersion'>; parts: SettingsPart[] } {
-  const body: Omit<UpdateBillingSettingsRequest, 'expectVersion'> = {};
+export interface SettingsChanges {
+  body: Omit<UpdateBillingSettingsRequest, 'expectVersion'>;
+  parts: SettingsPart[];
+  /** A number a field refuses: nothing is saved until it is corrected. */
+  invalid: boolean;
+}
+
+/** The save body (without `expectVersion`) and the parts it changes, a refused number included. */
+export function changesOf(draft: SettingsDraft, read: BillingSettings): SettingsChanges {
+  const body: SettingsChanges['body'] = {};
   const parts: SettingsPart[] = [];
+  let invalid = false;
   const branches = read.branches
     .filter((b) => !sameSet(draft.branches[b.branchId] ?? b.enabled, b.enabled))
     .map((b) => ({ branchId: b.branchId, enabled: ordered(draft.branches[b.branchId] ?? []) }));
@@ -98,12 +106,12 @@ export function changesOf(
     parts.push('currencies');
   }
   const units = read.cashUnits
-    .filter((u) => unitChanged(unitOf(draft, u.currency, u.unit), u.unit))
+    .filter((u) => differs(unitOf(draft, u.currency, u.unit), u.unit))
     .map((u) => ({ currency: u.currency, unit: unitOf(draft, u.currency, u.unit) }));
-  if (units.length > 0) {
-    body.cashUnits = units;
-    parts.push('units');
-  }
+  if (units.length > 0) body.cashUnits = units;
+  const badUnit = read.cashUnits.some((u) => refused(draft.units[u.currency], UNIT_RULES));
+  if (badUnit) invalid = true;
+  if (units.length > 0 || badUnit) parts.push('units');
   if (draft.sypDisplay !== read.sypDisplay) {
     body.sypDisplay = draft.sypDisplay;
     parts.push('display');
@@ -118,16 +126,23 @@ export function changesOf(
     ['discountLimitPct', 'discount'],
   ] as const;
   for (const [field, part] of pct) {
-    if (draft[field] !== '' && !samePct(draft[field], read[field])) {
-      body[field] = draft[field];
+    const typed = typedOr(draft[field], read[field], PCT_RULES);
+    if (refused(draft[field], PCT_RULES)) {
+      invalid = true;
+      parts.push(part);
+    } else if (differs(typed, read[field])) {
+      body[field] = typed;
       parts.push(part);
     }
   }
-  if (
-    draft.closeThresholdUnits !== null &&
-    draft.closeThresholdUnits !== read.closeThresholdUnits
-  ) {
-    body.closeThresholdUnits = draft.closeThresholdUnits;
+  const close = Number(
+    typedOr(draft.closeThresholdUnits, String(read.closeThresholdUnits), CLOSE_RULES),
+  );
+  if (refused(draft.closeThresholdUnits, CLOSE_RULES)) {
+    invalid = true;
+    parts.push('close');
+  } else if (close !== read.closeThresholdUnits) {
+    body.closeThresholdUnits = close;
     parts.push('close');
   }
   const before = read.expenseCategories.map((c) => `${c.id}:${c.label}:${String(c.archived)}`);
@@ -140,11 +155,8 @@ export function changesOf(
     }));
     parts.push('categories');
   }
-  return { body, parts };
+  return { body, parts, invalid };
 }
-
-/** A number typed into a percentage field as the contract's text (`12.5`), never `1e-7`. */
-export const pctText = (n: number | null): string => decimalText(n);
 
 /** The draft part a `validation_failed` path names (`body.cashUnits.0.unit`). */
 export function partOfPath(path: string | null): SettingsPart | null {

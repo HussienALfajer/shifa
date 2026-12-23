@@ -1,0 +1,30 @@
+<!-- @dsCard group="Clinical" height=560 subtitle="PDF, after signing, hidden, loading · RTL light; selected · LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 400px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="e"></div><div class="f"></div></section>
+</div>
+<script>
+  var show = function (at, props) { window.Shifa.mount(document.querySelector(at), 'AttachmentThumb', props); };
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="gray"/><circle cx="2" cy="1.5" r="1" fill="silver"/></svg>';
+  var photo = { kind: 'image', src: 'data:image/svg+xml,' + encodeURIComponent(svg), type: 'صورة سريرية', date: '16/12/2026' };
+  show('.a', { kind: 'pdf', type: 'نتيجة مخبر', date: '14/12/2026', pages: 3 });
+  show('.b', Object.assign({}, photo, { addedAfterSigning: true }));
+  show('.c', Object.assign({}, photo, { hidden: true }));
+  show('.d', Object.assign({}, photo, { loading: true }));
+  show('.e', Object.assign({}, photo, { type: 'Clinical photo', selected: true }));
+  show('.f', { kind: 'pdf', type: 'Outside report', date: '14/12/2026', pages: 12 });
+</script>
+</body>
+</html>
