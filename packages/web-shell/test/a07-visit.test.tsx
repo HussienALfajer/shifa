@@ -19,6 +19,7 @@ import {
   routerOf,
   toasts,
 } from './a05d-support.ts';
+import { until } from './a06o-support.ts';
 import {
   ADDENDUM,
   a07Api,
@@ -76,7 +77,10 @@ describe('one’s own draft', () => {
     expect(shown).toContain('لينا سعيد');
     expect(shown).toContain('130');
     // Own phrases first, by their short names.
-    const plan = noteField('الخطة').closest('[role="group"]')?.textContent ?? '';
+    const planned = () => noteField('الخطة').closest('[role="group"]')?.textContent ?? '';
+    // They come with their own read, later than the visit on a busy machine.
+    await until(() => planned().includes('قياس الضغط'), 'the phrases');
+    const plan = planned();
     expect(plan.indexOf('قياس الضغط')).toBeGreaterThan(-1);
     expect(plan.indexOf('خافض حرارة')).toBeGreaterThan(plan.indexOf(FLUIDS.text));
     expect(hasButton(document, 'توقيع')).toBe(true);

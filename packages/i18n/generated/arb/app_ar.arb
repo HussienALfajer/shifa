@@ -10331,21 +10331,6 @@
   "@clinicalUnsignedAddendaText": {
     "description": "clinical.unsignedAddendaText"
   },
-  "clinicalUnsignedAddendumLine": "{name} · {reason} · {date}",
-  "@clinicalUnsignedAddendumLine": {
-    "description": "clinical.unsignedAddendumLine",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      },
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
   "clinicalUnsignedAgeDay": "منذ يوم و{count} س",
   "@clinicalUnsignedAgeDay": {
     "description": "clinical.unsignedAgeDay",
@@ -10692,18 +10677,6 @@
   "clinicalVitalLow": "منخفض",
   "@clinicalVitalLow": {
     "description": "clinical.vitalLow"
-  },
-  "clinicalVitalMarked": "{name}: {word}",
-  "@clinicalVitalMarked": {
-    "description": "clinical.vitalMarked",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "word": {
-        "type": "String"
-      }
-    }
   },
   "clinicalVitalPressure": "الضغط",
   "@clinicalVitalPressure": {

@@ -24,7 +24,7 @@ Estimated hand-written lines: ~4,300 (two checkpoints: vitals and the picker, th
 Done (2026-12-23): every plan step.
 
 ## Evidence
-- `pnpm verify` VERIFY_PENDING
+- `pnpm verify` on the final tree (2026-12-23): all green, 23 of 23 tasks; `verify full --part ui`: all green. Earlier runs of the day failed on two messages without an Arabic letter (now joined in code), on memory (each local journey run left its API running, because vite's preview ends the process before our own stop: fixed in `e2e/scripts/backend.ts`) and on one test that did not wait for the phrases
 - Isolation suite: with `verify` (`apps/api`); no new table or route
 - Journeys: `e2e/tests/clinic-web-a07-care.spec.ts`, 3 passed three times in a row against the real backend; axe clean in light and dark at 1280, 768 and 390 px
 - Reviewer findings fixed: the booked follow-up vanished with its card when the visit was read again; a problem picked for the visit lost its side and certainty; `clinical.unsigned` was not heard by «بانتظار التوقيع» and «دوري». Security: toasts that name a patient outlived the session (with the text kept for screen readers); a service pressed again after a lost answer could be taken for the first press.
