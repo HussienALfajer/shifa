@@ -122,7 +122,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // assistant records vitals from the queue card, its doctor adds a diagnosis, a service and a
     // follow-up and works through «بانتظار التوقيع» (A-07-12, clinic-web-a07-care.spec.ts). The
     // twentieth's assistant records a chart's history, its doctor reads the clinical record and its
-    // receptionist does not (A-07-13, clinic-web-a07-chart.spec.ts).
+    // receptionist does not (A-07-13, clinic-web-a07-chart.spec.ts). The twenty-first's reception
+    // attaches papers over a cut line and an expense's receipt, its doctor opens, hides and
+    // restores them (A-07-14, clinic-web-a07-files.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -137,6 +139,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الزيارة': 'multi_doctor',
       'عيادة رحلات العلامات': 'multi_doctor',
       'عيادة رحلات السجل السريري': 'multi_doctor',
+      'عيادة رحلات المرفقات': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -159,6 +162,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الزيارة',
       'عيادة رحلات العلامات',
       'عيادة رحلات السجل السريري',
+      'عيادة رحلات المرفقات',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShellClient } from '../src/client.ts';
 import {
   ANSWER_MS,
+  CHUNK_MS,
   DeadlineError,
+  FILE_MS,
   jittered,
   UPLOAD_MS,
   WHOLE_MS,
@@ -58,6 +60,36 @@ describe('a request that hangs', () => {
     expect(failed).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(UPLOAD_MS - ANSWER_MS);
     expect(failed).toHaveBeenCalledOnce();
+  });
+
+  it('gives a file’s chunk the time a weak line takes, and a file coming down the longest', async () => {
+    const { shell, seen } = hanging();
+    const failed = vi.fn();
+    void shell.api
+      .PUT('/files/uploads/{uploadId}/chunks/{offset}', {
+        params: { path: { uploadId: 'u', offset: 0 } },
+        body: '',
+      })
+      .catch(failed);
+    await vi.advanceTimersByTimeAsync(CHUNK_MS - 1);
+    expect(failed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(failed).toHaveBeenCalledOnce();
+    const slow = createShellClient({
+      baseUrl: 'http://shell.test/api',
+      fetch: (_request, init) => {
+        seen.signal = init?.signal;
+        return Promise.resolve(new Response('{}'));
+      },
+    });
+    await slow.api.GET('/files/content/{token}', {
+      params: { path: { token: 't' } },
+      parseAs: 'stream',
+    });
+    await vi.advanceTimersByTimeAsync(FILE_MS - 1);
+    expect(seen.signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(seen.signal?.aborted).toBe(true);
   });
 
   it('aborts a body still arriving after the longest wait, not before', async () => {

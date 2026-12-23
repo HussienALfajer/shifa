@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react';
 import type { ShellClient } from './client.ts';
+import { UploadsProvider } from './clinical/files/uploads.tsx';
 import { IdleDialog } from './idle-dialog.tsx';
 import {
   clockOffset,
@@ -285,7 +286,8 @@ export function IdleBoundary({ children }: { children: ReactNode }) {
   const idle = useIdle(shell, state?.kind === 'signed-in' ? state.session : undefined);
   return (
     <IdleContext value={idle}>
-      {children}
+      {/* Uploads go on whatever page is open (A-07-14). */}
+      <UploadsProvider>{children}</UploadsProvider>
       <IdleDialog view={idle} />
       <SignOutWarning />
     </IdleContext>

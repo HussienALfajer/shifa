@@ -1,21 +1,13 @@
 // What is read beside the note (A-07-11; `A07Visit`): the signed note with the sections an addendum
-// is about, the tiles of a set of vitals, «من الملف» and the visit's files. What is written has
-// its own card (A-07-12); A-07-14 adds the files'.
-import { Badge, Icon, NoteSection, VitalTile } from '@shifa/ui';
+// is about, the tiles of a set of vitals and «من الملف». What is written has its own card
+// (A-07-12), and so do the visit's files (A-07-14).
+import { Badge, NoteSection, VitalTile } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
-import { fullDate } from '../../appointments/time.ts';
 import type { Visit } from '../data.ts';
-import { Nothing, Panel } from '../panel.tsx';
-import {
-  dateOn,
-  FILE_WORD,
-  REASON_WORD,
-  SEVERITY_WORD,
-  sectionTitle,
-  useClinicalText,
-} from '../text.ts';
+import { Panel } from '../panel.tsx';
+import { dateOn, REASON_WORD, SEVERITY_WORD, sectionTitle, useClinicalText } from '../text.ts';
 
 /** «عليه ملحق: تصحيح», or how many when several name the section. */
 function useAddendumMark(visit: Visit) {
@@ -70,9 +62,6 @@ export function ReadNote({ visit }: { visit: Visit }) {
     </Panel>
   );
 }
-
-const ROW =
-  'flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0';
 
 type Values = Visit['vitals'][number];
 
@@ -224,38 +213,6 @@ export function FromFileCard({ visit, canOpen }: { visit: Visit; canOpen: boolea
           )}
         </FileRow>
       </dl>
-    </Panel>
-  );
-}
-
-export function FilesCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  return (
-    <Panel data-testid="visit-files" title={text('files')}>
-      {visit.attachments.length === 0 ? (
-        <Nothing>{text('filesNone')}</Nothing>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {visit.attachments.map((file) => (
-            <li key={file.id} className={ROW}>
-              <Icon name="file-text" size="md" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <b className="truncate text-data font-medium">
-                  <bdi>{file.fileName ?? text('fileUntitled')}</bdi>
-                </b>
-                <span className="text-caption leading-body text-text-muted">
-                  {[
-                    text(FILE_WORD[file.type]),
-                    fullDate(file.paperDate),
-                    text('fileBy', { name: file.uploadedBy.name }),
-                  ].join(' · ')}
-                </span>
-              </span>
-              {file.afterSigning && <Badge tone="info">{text('fileLate')}</Badge>}
-            </li>
-          ))}
-        </ul>
-      )}
     </Panel>
   );
 }

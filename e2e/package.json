@@ -16,6 +16,7 @@
     "@shifa/clinic-web": "workspace:*",
     "@shifa/contracts": "workspace:*",
     "@shifa/db": "workspace:*",
+    "@shifa/storage": "workspace:*",
     "@shifa/testing": "workspace:*"
   },
   "devDependencies": {

@@ -124,7 +124,8 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
       {src !== undefined && loaded === src && (
         <BaseAvatarImage src={src} alt="" className="size-full object-cover" />
       )}
-      <BaseAvatarFallback aria-hidden="true">
+      {/* One line always: the space between two Arabic letters is not a place to break. */}
+      <BaseAvatarFallback aria-hidden="true" className="whitespace-nowrap">
         {latin ? <bdi>{initials}</bdi> : initials}
       </BaseAvatarFallback>
     </BaseAvatar>

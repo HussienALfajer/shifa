@@ -191,11 +191,14 @@ function VisitRow({
 export function TimelineRow({
   tenantId,
   patientId,
+  name,
   item,
   onChanged,
 }: {
   tenantId: string;
   patientId: string;
+  /** The patient's. */
+  name: string;
   item: TimelineItem;
   onChanged: () => void;
 }) {
@@ -221,7 +224,14 @@ export function TimelineRow({
           <FromFile number={attachment.fromFileNumber} />
         </>
       }
-      tools={<OpenFileButton attachment={attachment} patientId={patientId} onChanged={onChanged} />}
+      tools={
+        <OpenFileButton
+          attachment={attachment}
+          patientId={patientId}
+          name={name}
+          onChanged={onChanged}
+        />
+      }
     />
   );
 }

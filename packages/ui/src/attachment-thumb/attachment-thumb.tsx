@@ -117,7 +117,8 @@ export function AttachmentThumb({
             onError={() => {
               setBroken(picture);
             }}
-            className={cn('size-full object-cover', hidden && 'opacity-50')}
+            // Out of the flow: a tall picture does not stretch its frame.
+            className={cn('absolute inset-0 size-full object-cover', hidden && 'opacity-50')}
           />
         )}
         {kind === 'pdf' && (

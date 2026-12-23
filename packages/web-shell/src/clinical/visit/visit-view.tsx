@@ -13,6 +13,7 @@ import type { Visit } from '../data.ts';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
+import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
@@ -20,7 +21,7 @@ import { LeaveQuestion } from './leave.tsx';
 import { useNext } from './next-button.tsx';
 import { NoteCard } from './note-card.tsx';
 import { UnsavedText, VisitNotices } from './notices.tsx';
-import { FilesCard, FromFileCard, ReadNote } from './read-cards.tsx';
+import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
 import { useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
@@ -101,7 +102,7 @@ export function VisitView({
   const online = useOnline();
   const saver = useNote(visit);
   const view = useNoteView(saver);
-  const { reread, during } = useVisitSignals(tenantId, visit, saver);
+  const { reread, during, filesChanged } = useVisitSignals(tenantId, visit, saver);
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
@@ -188,7 +189,7 @@ export function VisitView({
             />
           )}
           <FromFileCard visit={visit} canOpen={canOpen} />
-          <FilesCard visit={visit} />
+          <VisitFilesCard visit={visit} onChanged={filesChanged} />
         </div>
       </div>
       <VisitBar

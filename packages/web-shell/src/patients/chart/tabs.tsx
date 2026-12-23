@@ -1,11 +1,12 @@
 // The tabs of «ملف المريض» (slice A-07-13; `A07Chart`, approved 2026-12-16): «البيانات» as A-03 drew
-// it, «السجل السريري» and «التاريخ المرضي» (A-07), «المواعيد» (A-04), «الفواتير» (A-06). The open tab
-// is in the address (`?tab=`), so a link leads to it. A doctor and an assistant open on the
-// clinical record, the rest on the data. The clinical tabs stand for everyone and say why they are
-// closed; the other two only for who reads them. The alert chips stand over every tab.
+// it, «السجل السريري», «التاريخ المرضي» and «الملفات» (A-07; who attaches without reading sees their
+// own files there), «المواعيد» (A-04), «الفواتير» (A-06). The open tab is in the address (`?tab=`),
+// so a link leads to it. A doctor and an assistant open on the clinical record, the rest on the
+// data. The clinical tabs stand for everyone and say why they are closed; the other two only for
+// who reads them. The alert chips stand over every tab.
 import { Button, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
 import { accountAccess, BalanceReadError, usePatientBalance } from '../../billing/account-data.ts';
 import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
@@ -15,20 +16,23 @@ import { ChartAlerts } from '../../clinical/chart/chart-alerts.tsx';
 import { ClinicalTab } from '../../clinical/chart/clinical-tab.tsx';
 import { readsRecord } from '../../clinical/chart/data.ts';
 import { RecordClosed } from '../../clinical/chart/denied.tsx';
+import { useCanAttach, useFilesChanged } from '../../clinical/chart/files-slots.tsx';
 import { useChartRecord } from '../../clinical/chart/use-chart-record.ts';
+import { FilesPanel } from '../../clinical/files/files-panel.tsx';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
 import { useClinicalText } from '../../clinical/text.ts';
 import type { SessionView } from '../../session.ts';
 import { holds, type PatientChart } from '../data.ts';
 
-const TABS = ['data', 'clinical', 'history', 'appointments', 'billing'] as const;
+const TABS = ['data', 'clinical', 'history', 'files', 'appointments', 'billing'] as const;
 type ChartTab = (typeof TABS)[number];
 
 const TAB_WORD = {
   data: 'chartTabData',
   clinical: 'chartTabClinical',
   history: 'chartTabHistory',
+  files: 'attachFiles',
   appointments: 'chartTabAppointments',
   billing: 'chartTabBilling',
 } as const;
@@ -50,6 +54,20 @@ function useTab(session: SessionView | undefined) {
     void navigate({ to: '.', search: { tab: next }, replace: true });
   };
   return { tab, shown, go };
+}
+
+/** On a phone the tabs scroll sideways: the open one is brought into view. */
+function useTabInView(index: number) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const open = place.current?.querySelectorAll('[role="tab"]').item(index);
+    const list = open?.closest('[role="tablist"]');
+    if (!open || !list) return;
+    const [seen, room] = [open.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (seen.left < room.left) list.scrollLeft += seen.left - room.left;
+    else if (seen.right > room.right) list.scrollLeft += seen.right - room.right;
+  }, [index]);
+  return place;
 }
 
 /** A merged chart holds no record of its own: it went to the kept one. */
@@ -123,6 +141,7 @@ export function ChartTabs({
   const tenantId = session?.tenantId ?? '';
   const patientId = chart.id;
   const { tab, shown, go } = useTab(session);
+  const tabs = useTabInView(shown.indexOf(tab));
   const [target, setTarget] = useState<HistoryTarget | null>(null);
   const into = chart.mergedInto;
   const may = readsRecord(session);
@@ -130,6 +149,9 @@ export function ChartTabs({
   const closed = !may || record.denied !== undefined;
   const owner = session?.roles.some((r) => r.role === 'owner') === true;
   const why = record.denied?.why ?? (owner ? 'ownerOff' : 'role');
+
+  const attaches = useCanAttach();
+  const filesChanged = useFilesChanged(tenantId, patientId, tab === 'clinical');
 
   const toHistory = (next: HistoryTarget) => {
     setTarget(next);
@@ -141,9 +163,9 @@ export function ChartTabs({
     toHistory(itemId === null ? { card: 'allergy' } : { itemId });
   };
   /** A clinical tab, or why there is none. */
-  const clinical = (name: 'clinical' | 'history', body: ReactNode) => {
+  const clinical = (name: 'clinical' | 'history' | 'files', body: ReactNode) => {
     const title = text(TAB_WORD[name]);
-    if (closed)
+    if (closed && !(name === 'files' && attaches && why === 'role'))
       return (
         <RecordClosed title={title} why={why} patientId={patientId} name={chart.displayName} />
       );
@@ -174,14 +196,16 @@ export function ChartTabs({
           go(next);
         }}
       >
-        <TabList aria-label={text('chartTabs')}>
-          {shown.map((t) => (
-            // Narrower than usual, so a tablet shows all of them.
-            <Tab key={t} value={t} className="px-3">
-              {text(TAB_WORD[t])}
-            </Tab>
-          ))}
-        </TabList>
+        <div ref={tabs}>
+          <TabList aria-label={text('chartTabs')}>
+            {shown.map((t) => (
+              // Narrower than usual, so a tablet shows all of them.
+              <Tab key={t} value={t} className="px-3">
+                {text(TAB_WORD[t])}
+              </Tab>
+            ))}
+          </TabList>
+        </div>
         <TabPanel value="data">
           <div className="flex flex-col gap-5">{data}</div>
         </TabPanel>
@@ -209,6 +233,12 @@ export function ChartTabs({
               record={record}
               target={target}
             />,
+          )}
+        </TabPanel>
+        <TabPanel value="files">
+          {clinical(
+            'files',
+            <FilesPanel patientId={patientId} name={chart.displayName} onChanged={filesChanged} />,
           )}
         </TabPanel>
         {shown.includes('appointments') && (
