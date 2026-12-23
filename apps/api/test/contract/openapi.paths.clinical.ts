@@ -55,8 +55,6 @@ export const CLINICAL_PATHS = [
 
 /** A clinic's letterhead and layouts (A-08-02). */
 export const PRINT_SETTINGS_PATHS = ['/clinic/print-settings', '/clinic/print-settings/logo'];
-/** A doctor's own print profile (A-08-02). */
-export const PRINT_PROFILE_PATHS = ['/me/print-profile', '/me/print-profile/images/{kind}'];
 
 /** Files and their upload (A-07-08). */
 export const FILE_PATHS = [
@@ -67,7 +65,7 @@ export const FILE_PATHS = [
   '/files/uploads/{uploadId}/commit',
 ];
 
-/** A doctor's favourite diagnoses (A-07-04) and own phrases (A-07-06). */
+/** A doctor's favourite diagnoses (A-07-04), own phrases (A-07-06) and print profile (A-08-02). */
 export const FAVOURITE_PATHS = [
   '/me/diagnosis-favourites',
   '/me/diagnosis-favourites/{code}',
@@ -79,6 +77,8 @@ export const FAVOURITE_PATHS = [
   '/me/phrases/{id}',
   '/me/phrases/{id}/restore',
   '/me/phrases/{id}/used',
+  '/me/print-profile',
+  '/me/print-profile/images/{kind}',
 ];
 
 /** The super admin's clinical lists (A-07-04). */

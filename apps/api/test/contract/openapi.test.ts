@@ -22,7 +22,6 @@ import {
   CLINICAL_PATHS,
   FAVOURITE_PATHS,
   FILE_PATHS,
-  PRINT_PROFILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
 import { ContractProbeController } from './probe.ts';
@@ -302,7 +301,6 @@ describe('OpenAPI document', () => {
       '/me/clinics',
       '/me/device-key',
       ...FAVOURITE_PATHS,
-      ...PRINT_PROFILE_PATHS,
       '/me/switch',
       '/offline/changes',
       '/offline/commands',
