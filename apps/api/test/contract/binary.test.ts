@@ -59,11 +59,14 @@ describe('contracts of bytes', () => {
         ]),
       );
       expect(lines.filter((line) => !line.endsWith('application/json')).sort()).toEqual([
+        // A-08-02: the logo, and a doctor's own signature or stamp, as the server drew them
+        'get /clinic/print-settings/logo answers 200 image/png',
         'get /clinical/attachments/{id}/thumbnail answers 200 image/jpeg',
         'get /files/content/{token} answers 200 application/pdf',
         'get /files/content/{token} answers 200 image/jpeg',
         'get /files/content/{token} answers 200 image/png',
         'get /files/content/{token} answers 200 image/webp',
+        'get /me/print-profile/images/{kind} answers 200 image/png',
         'put /files/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
       ]);
     } finally {

@@ -90,6 +90,10 @@ export const PRODUCTION_PERMISSIONS = [
   // (`clinical.attachments.upload`, `billing.cash.*`) is checked in the handler, and the route that
   // makes a link carries its own key.
   { key: 'files.use', sensitive: false },
+  // A-08-02 (spec A-08 Permissions; OD-261, PLT-46): printing prescriptions and reports already
+  // issued (the routes from A-08-04). Sensitive: the doctor and the assistant by default, reception
+  // when switched on; not the owner's by their role, who gives it to themselves the same way.
+  { key: 'clinical.documents.print', sensitive: true },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

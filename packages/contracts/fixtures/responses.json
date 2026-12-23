@@ -7001,6 +7001,162 @@
           "drug": { "id": "01960000-0000-7000-8000-0000000000e1", "state": "archived" }
         }
       }
+    },
+    {
+      "name": "a clinic's letterhead and layouts",
+      "schema": "PrintSettings",
+      "body": {
+        "branding": {
+          "printedName": "عيادة تجريبية",
+          "secondLine": null,
+          "footer": "المراجعة خلال عشرة أيام",
+          "showAddress": true,
+          "showPhones": false,
+          "logo": {
+            "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+            "width": 600,
+            "height": 300
+          }
+        },
+        "layouts": {
+          "prescription": {
+            "paper": "a5",
+            "header": "preprinted",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "report": {
+            "paper": "a4",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "centre",
+            "text": "large",
+            "fileNumber": false
+          }
+        },
+        "branches": [
+          {
+            "id": "01960000-0000-4000-8000-0000000000f1",
+            "name": "الفرع الرئيسي",
+            "secondLine": null,
+            "footer": null
+          }
+        ],
+        "version": 3
+      }
+    },
+    {
+      "name": "a doctor's print profile before the first save",
+      "schema": "PrintProfile",
+      "body": {
+        "name": "طبيب تجريبي",
+        "title": "dr",
+        "specialty": null,
+        "licenceKind": "licence",
+        "licence": null,
+        "signature": null,
+        "stamp": null,
+        "defaultSigning": "hand",
+        "version": 0
+      }
+    },
+    {
+      "name": "a doctor's print profile with a signature",
+      "schema": "PrintProfile",
+      "body": {
+        "name": "طبيب تجريبي",
+        "title": "prof_dr",
+        "specialty": "طب الأسنان",
+        "licenceKind": "syndicate",
+        "licence": "1234",
+        "signature": {
+          "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+          "clean": true
+        },
+        "stamp": null,
+        "defaultSigning": "image",
+        "version": 2
+      }
+    },
+    {
+      "name": "a committed signature, shown both ways",
+      "schema": "UploadedFile",
+      "body": {
+        "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+        "mime": "image/png",
+        "size": 20480,
+        "pages": null,
+        "width": 900,
+        "height": 400,
+        "hasThumbnail": true,
+        "previews": {
+          "original": "data:image/png;base64,iVBORw0KGgo=",
+          "cleaned": "data:image/png;base64,iVBORw0KGgo=",
+          "contrast": "faint"
+        }
+      }
+    },
+    {
+      "name": "error stale with the letterhead as it is now",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "stale",
+          "message": "Someone else saved this record since you opened it",
+          "stale": {
+            "updatedAt": "2026-12-23T07:30:00.000Z",
+            "updatedByName": "مالك تجريبي"
+          },
+          "printSettings": {
+            "branding": {
+              "printedName": "عيادة تجريبية",
+              "secondLine": null,
+              "footer": "المراجعة خلال عشرة أيام",
+              "showAddress": true,
+              "showPhones": false,
+              "logo": {
+                "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+                "width": 600,
+                "height": 300
+              }
+            },
+            "layouts": {
+              "prescription": {
+                "paper": "a5",
+                "header": "preprinted",
+                "topMm": 35,
+                "bottomMm": 20,
+                "logo": "right",
+                "text": "normal",
+                "fileNumber": true
+              },
+              "report": {
+                "paper": "a4",
+                "header": "system",
+                "topMm": 35,
+                "bottomMm": 20,
+                "logo": "centre",
+                "text": "large",
+                "fileNumber": false
+              }
+            },
+            "branches": [
+              {
+                "id": "01960000-0000-4000-8000-0000000000f1",
+                "name": "الفرع الرئيسي",
+                "secondLine": null,
+                "footer": null
+              }
+            ],
+            "version": 3
+          },
+          "changedFields": ["branding.footer", "layouts.report.text"]
+        }
+      }
     }
   ],
   "invalid": [
@@ -7457,6 +7613,53 @@
         "how": null,
         "nonCash": false,
         "reference": null
+      }
+    },
+    {
+      "name": "a letterhead on paper of an unknown size",
+      "schema": "PrintSettings",
+      "body": {
+        "branding": {
+          "printedName": "عيادة تجريبية",
+          "secondLine": null,
+          "footer": "المراجعة خلال عشرة أيام",
+          "showAddress": true,
+          "showPhones": false,
+          "logo": {
+            "fileId": "3b0c1d2e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+            "width": 600,
+            "height": 300
+          }
+        },
+        "layouts": {
+          "prescription": {
+            "paper": "a5",
+            "header": "preprinted",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "report": {
+            "paper": "a3",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "centre",
+            "text": "large",
+            "fileNumber": false
+          }
+        },
+        "branches": [
+          {
+            "id": "01960000-0000-4000-8000-0000000000f1",
+            "name": "الفرع الرئيسي",
+            "secondLine": null,
+            "footer": null
+          }
+        ],
+        "version": 3
       }
     }
   ]

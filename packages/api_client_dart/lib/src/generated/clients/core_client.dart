@@ -222,6 +222,8 @@ import '../models/plan_request.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
 import '../models/previous_section.dart';
+import '../models/print_profile.dart';
+import '../models/print_settings.dart';
 import '../models/problem.dart';
 import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
@@ -277,6 +279,8 @@ import '../models/room_order_request.dart';
 import '../models/safe_deposit_request.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
+import '../models/save_print_profile_request.dart';
+import '../models/save_print_settings_request.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
 import '../models/schedule_exception.dart';
@@ -309,6 +313,7 @@ import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
 import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
+import '../models/signing_image_kind.dart';
 import '../models/start_upload_request.dart';
 import '../models/starter_set_request.dart';
 import '../models/subscription.dart';
@@ -831,6 +836,21 @@ abstract class CoreClient {
   @GET('/clinic/places')
   Future<ClinicPlaces> clinicPlaces();
 
+  /// The clinic’s letterhead and layouts; the defaults before the first save
+  @GET('/clinic/print-settings')
+  Future<PrintSettings> clinicPrintSettings();
+
+  /// Save the letterhead, layouts and branches’ words over the version read
+  @PUT('/clinic/print-settings')
+  Future<PrintSettings> clinicPrintSettingsSave({
+    @Body() required SavePrintSettingsRequest body,
+  });
+
+  /// The saved logo
+  @GET('/clinic/print-settings/logo')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> clinicPrintLogo();
+
   /// The clinic’s settings (automatic sign-out, my patients only)
   @GET('/clinic/settings')
   Future<ClinicSettings> clinicSettings();
@@ -1339,6 +1359,28 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Body() required UsedPhraseRequest body,
   });
+
+  /// What the signed-in doctor is printed as in the active clinic
+  @GET('/me/print-profile')
+  Future<PrintProfile> mePrintProfile();
+
+  /// Save one’s title, specialty, number, pictures and default way of signing
+  @PUT('/me/print-profile')
+  Future<PrintProfile> mePrintProfileSave({
+    @Body() required SavePrintProfileRequest body,
+  });
+
+  /// Remove one’s signature or stamp at once; without a signature one signs by hand
+  @DELETE('/me/print-profile/images/{kind}')
+  Future<PrintProfile> mePrintImageRemove({
+    @Path('kind') required SigningImageKind kind,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// One’s own signature or stamp as it is printed
+  @GET('/me/print-profile/images/{kind}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> mePrintImage({@Path('kind') required SigningImageKind kind});
 
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')

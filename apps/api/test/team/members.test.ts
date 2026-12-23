@@ -53,6 +53,13 @@ const BILLING_SENSITIVE = [
   'billing.refund',
   'billing.void',
 ];
+// A-08-02: printing issued documents, last in the catalogue.
+const printToggle = (held: boolean) => ({
+  key: 'clinical.documents.print',
+  roleDefault: held,
+  granted: held,
+  overridden: false,
+});
 const billingToggles = (held: readonly string[]) =>
   BILLING_SENSITIVE.map((key) => ({
     key,
@@ -184,6 +191,7 @@ describe('team list and member detail', () => {
         // A-04-04: «حجز إضافي», the owner's by default
         { key: 'appointments.overbook', roleDefault: true, granted: true, overridden: false },
         ...billingToggles(BILLING_SENSITIVE),
+        printToggle(false),
       ],
     });
   });
@@ -209,6 +217,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false },
         ...billingToggles([]),
+        printToggle(true),
       ],
     });
 
@@ -224,6 +233,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: false, overridden: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles([]),
+        printToggle(true),
       ],
     });
 
@@ -242,6 +252,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles(['billing.charge', 'billing.cash.session']),
+        printToggle(false),
       ],
     });
   });

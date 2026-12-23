@@ -6,7 +6,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:cr
 import type { FileRef } from './key-ring.ts';
 
 /** What of the file an object holds; part of what it is sealed with. */
-export type FilePart = 'original' | 'thumbnail' | 'name' | `chunk/${number}`;
+export type FilePart = 'original' | 'thumbnail' | 'cleaned' | 'name' | `chunk/${number}`;
 
 const MAGIC = Buffer.from('SHF1');
 const SALT_BYTES = 32;

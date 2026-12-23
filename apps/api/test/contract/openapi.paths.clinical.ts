@@ -53,6 +53,11 @@ export const CLINICAL_PATHS = [
   '/clinical/vitals/{id}',
 ];
 
+/** A clinic's letterhead and layouts (A-08-02). */
+export const PRINT_SETTINGS_PATHS = ['/clinic/print-settings', '/clinic/print-settings/logo'];
+/** A doctor's own print profile (A-08-02). */
+export const PRINT_PROFILE_PATHS = ['/me/print-profile', '/me/print-profile/images/{kind}'];
+
 /** Files and their upload (A-07-08). */
 export const FILE_PATHS = [
   '/files/content/{token}',

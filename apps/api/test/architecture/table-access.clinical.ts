@@ -55,3 +55,11 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
 export const CLINICAL_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership: 'read: a visit names its doctor and whether they still work here (A-07 criterion 1)',
 };
+
+/** What the print module reads outside its own tables (A-08-02). */
+export const PRINT_EXCEPTIONS: Readonly<Record<string, string>> = {
+  tenant: 'read: before the first save a clinic prints with its own name (A-08 criterion 51)',
+  branch: 'read: each active branch has its own words on paper (A-08 criterion 28)',
+  membership:
+    'read: a doctor’s print profile is found by the member behind the user, named as in the team record (A-08 criterion 30)',
+};

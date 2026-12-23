@@ -199,7 +199,9 @@ export async function dropUnclaimed(tx: Tx, id: string): Promise<boolean> {
 }
 
 /** What a file is taken for: an attachment names the chart the upload was started for. */
-export type FileUse = { purpose: 'attachment'; patientId: string } | { purpose: 'expense_photo' };
+export type FileUse =
+  | { purpose: 'attachment'; patientId: string }
+  | { purpose: 'expense_photo' | 'logo' | 'signature' | 'stamp' };
 
 /** Takes the member's own file for `use`, once; null when there is none to take. */
 export async function takeFile(

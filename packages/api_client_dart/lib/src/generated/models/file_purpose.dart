@@ -9,7 +9,13 @@ enum FilePurpose {
   @JsonValue('attachment')
   attachment('attachment'),
   @JsonValue('expense_photo')
-  expensePhoto('expense_photo');
+  expensePhoto('expense_photo'),
+  @JsonValue('logo')
+  logo('logo'),
+  @JsonValue('signature')
+  signature('signature'),
+  @JsonValue('stamp')
+  stamp('stamp');
 
   const FilePurpose(this.json);
 

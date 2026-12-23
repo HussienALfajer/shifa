@@ -14,6 +14,9 @@ UploadedFile _$UploadedFileFromJson(Map<String, dynamic> json) => UploadedFile(
   pages: (json['pages'] as num?)?.toInt(),
   size: (json['size'] as num).toInt(),
   width: (json['width'] as num?)?.toInt(),
+  previews: json['previews'] == null
+      ? null
+      : SigningPreviews.fromJson(json['previews'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$UploadedFileToJson(UploadedFile instance) =>
@@ -23,6 +26,7 @@ Map<String, dynamic> _$UploadedFileToJson(UploadedFile instance) =>
       'height': instance.height,
       'mime': instance.mime,
       'pages': instance.pages,
+      'previews': ?instance.previews,
       'size': instance.size,
       'width': instance.width,
     };

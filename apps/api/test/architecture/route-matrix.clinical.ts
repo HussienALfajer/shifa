@@ -3,6 +3,7 @@
 // branch of the clinic: whoever passes the guard reaches 404 and changes nothing.
 import { randomUUID } from 'node:crypto';
 import { TENANT_A } from '../access/probe.ts';
+import { printProfileBody, printSettingsBody } from '../print/bodies.ts';
 import type { Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
 /** `clinical.notes.write`: a doctor (an owner only with a doctor role). */
@@ -129,6 +130,22 @@ export const CLINICAL_ROWS: Matrix = {
   'POST /clinical/clinic-drugs/search': { ...noteWriters, owner: 200, doctor: 200 },
   'POST /clinical/clinic-drugs': { ...noteWriters, owner: 400, doctor: 400 },
   'PATCH /clinical/clinic-drugs/:id': { ...noteWriters, owner: 404 },
+  // A-08-02: the letterhead is the owner's (the sample saves over a version that is not there: 409).
+  // «طباعتي» is the doctor's own: the matrix's doctor has no membership row, so 404 past the
+  // permission; a picture carries the key every member holds and answers 404 to all but its doctor.
+  'GET /clinic/print-settings': { ...ownerOnly, owner: 200 },
+  'PUT /clinic/print-settings': { ...ownerOnly, owner: 409 },
+  'GET /clinic/print-settings/logo': { ...ownerOnly, owner: 404 },
+  'GET /me/print-profile': noteWriters,
+  'PUT /me/print-profile': noteWriters,
+  'GET /me/print-profile/images/:kind': {
+    ...noteWriters,
+    owner: 404,
+    receptionist: 404,
+    assistant: 404,
+    accountant: 404,
+  },
+  'DELETE /me/print-profile/images/:kind': noteWriters,
   // The super admin's lists. The writes name no version, or a list never enabled: nothing changes.
   'GET /platform/clinical-lists': superAdmin,
   'GET /platform/clinical-lists/:key/versions': superAdmin,
@@ -334,6 +351,12 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   'PATCH /clinical/clinic-drugs/:id': () => ({
     url: `/clinical/clinic-drugs/${randomUUID()}`,
     body: { expectVersion: 1, state: 'archived' },
+  }),
+  'PUT /clinic/print-settings': () => ({ body: printSettingsBody(999) }),
+  'PUT /me/print-profile': () => ({ body: printProfileBody(0) }),
+  'GET /me/print-profile/images/:kind': () => ({ url: '/me/print-profile/images/signature' }),
+  'DELETE /me/print-profile/images/:kind': () => ({
+    url: '/me/print-profile/images/stamp?expectVersion=1',
   }),
   'GET /platform/clinical-lists/:key/versions': () => ({ url: VERSIONS }),
   'GET /platform/clinical-lists/:key/versions/:version/items': () => ({

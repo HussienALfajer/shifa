@@ -189,7 +189,15 @@ enum ValidationIssueReason {
   @JsonValue('reviewer_role_required')
   reviewerRoleRequired('reviewer_role_required'),
   @JsonValue('unknown_group')
-  unknownGroup('unknown_group');
+  unknownGroup('unknown_group'),
+  @JsonValue('top_range')
+  topRange('top_range'),
+  @JsonValue('bottom_range')
+  bottomRange('bottom_range'),
+  @JsonValue('unknown_branch')
+  unknownBranch('unknown_branch'),
+  @JsonValue('no_signature_image')
+  noSignatureImage('no_signature_image');
 
   const ValidationIssueReason(this.json);
 

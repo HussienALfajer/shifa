@@ -53,6 +53,10 @@ const THUMBNAIL_TYPE: FileType = 'image/jpeg';
 const READERS: Readonly<Record<FilePurpose, readonly PermissionKey[]>> = {
   attachment: ['clinical.notes.view'],
   expense_photo: ['billing.cash.session', 'billing.cash.approve'],
+  // Read by the routes of the print module alone (`printed`), never by a link.
+  logo: [],
+  signature: [],
+  stamp: [],
 };
 
 @Injectable()
@@ -118,6 +122,23 @@ export class StoredFiles {
     if (!row.thumbnail) throw new NotFoundException();
     const parts = await this.clinics.parts(scope, row);
     return { bytes: await parts.read('thumbnail'), mime: THUMBNAIL_TYPE };
+  }
+
+  /**
+   * A logo, a signature or a stamp, for a caller that has checked whose it is; `clean`: without its
+   * paper. 404 when the file is of another purpose.
+   */
+  async printed(
+    scope: RequestScope,
+    fileId: string,
+    purpose: 'logo' | 'signature' | 'stamp',
+    { clean }: { clean: boolean },
+  ): Promise<FileBytes> {
+    const row = await this.#file(scope, fileId);
+    if (row.purpose !== purpose) throw new NotFoundException();
+    const parts = await this.clinics.parts(scope, row);
+    const part = clean && purpose !== 'logo' ? 'cleaned' : 'original';
+    return { bytes: await parts.read(part), mime: row.mime };
   }
 
   async #file(scope: RequestScope, id: string): Promise<FileRow> {

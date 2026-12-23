@@ -15,6 +15,8 @@ const BATCH = 20;
 
 export const chunkPart = (index: number): `chunk/${number}` =>
   `chunk/${String(index) as `${number}`}`;
+/** What may be stored of a committed file. */
+export const FILE_PARTS = ['original', 'thumbnail', 'cleaned'] as const;
 /** The names of an upload's chunks, whether or not each was sent. */
 export const chunkParts = (row: UploadRow) =>
   Array.from({ length: chunkCount(row) }, (_, i) => chunkPart(i));
@@ -58,7 +60,7 @@ export class UploadCleaner implements BeforeApplicationShutdown {
     for (const { row, fileKept } of over) {
       const parts = await this.clinics.parts(scope, row);
       await parts.remove(...chunkParts(row));
-      if (!fileKept) await parts.remove('original', 'thumbnail');
+      if (!fileKept) await parts.remove(...FILE_PARTS);
       await this.tenants.run(scope, (tx) => deleteUpload(tx, row.id));
     }
   }

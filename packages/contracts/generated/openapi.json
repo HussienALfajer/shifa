@@ -2928,6 +2928,37 @@
         ],
         "type": "object"
       },
+      "BranchPrint": {
+        "properties": {
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secondLine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "secondLine",
+          "footer"
+        ],
+        "type": "object"
+      },
       "BranchService": {
         "properties": {
           "appointmentTypeIds": {
@@ -2984,6 +3015,50 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "Branding": {
+        "properties": {
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLogo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedName": {
+            "type": "string"
+          },
+          "secondLine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "printedName",
+          "secondLine",
+          "footer",
+          "showAddress",
+          "showPhones",
+          "logo"
         ],
         "type": "object"
       },
@@ -7411,6 +7486,13 @@
         ],
         "type": "object"
       },
+      "DoctorTitle": {
+        "enum": [
+          "dr",
+          "prof_dr"
+        ],
+        "type": "string"
+      },
       "Dose": {
         "properties": {
           "amount": {
@@ -8185,6 +8267,12 @@
           "changePct": {
             "type": "string"
           },
+          "changedFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "code": {
             "$ref": "#/components/schemas/ErrorCode"
           },
@@ -8278,6 +8366,9 @@
           },
           "previous": {
             "type": "string"
+          },
+          "printSettings": {
+            "$ref": "#/components/schemas/PrintSettings"
           },
           "rates": {
             "$ref": "#/components/schemas/RatesNow"
@@ -8536,7 +8627,8 @@
           "not_expense",
           "session_closed",
           "duplicate_drug",
-          "needs_drug_list"
+          "needs_drug_list",
+          "file_unreadable"
         ],
         "type": "string"
       },
@@ -8913,7 +9005,10 @@
       "FilePurpose": {
         "enum": [
           "attachment",
-          "expense_photo"
+          "expense_photo",
+          "logo",
+          "signature",
+          "stamp"
         ],
         "type": "string"
       },
@@ -9768,6 +9863,13 @@
           60
         ],
         "type": "number"
+      },
+      "ImageContrast": {
+        "enum": [
+          "ok",
+          "faint"
+        ],
+        "type": "string"
       },
       "Installment": {
         "properties": {
@@ -10741,6 +10843,13 @@
           "right",
           "left",
           "both"
+        ],
+        "type": "string"
+      },
+      "LicenceKind": {
+        "enum": [
+          "licence",
+          "syndicate"
         ],
         "type": "string"
       },
@@ -16730,6 +16839,220 @@
         ],
         "type": "object"
       },
+      "PrintHeader": {
+        "enum": [
+          "system",
+          "preprinted"
+        ],
+        "type": "string"
+      },
+      "PrintLayout": {
+        "properties": {
+          "bottomMm": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "fileNumber": {
+            "type": "boolean"
+          },
+          "header": {
+            "$ref": "#/components/schemas/PrintHeader"
+          },
+          "logo": {
+            "$ref": "#/components/schemas/PrintLogoPlace"
+          },
+          "paper": {
+            "$ref": "#/components/schemas/PrintPaper"
+          },
+          "text": {
+            "$ref": "#/components/schemas/PrintTextSize"
+          },
+          "topMm": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paper",
+          "header",
+          "topMm",
+          "bottomMm",
+          "logo",
+          "text",
+          "fileNumber"
+        ],
+        "type": "object"
+      },
+      "PrintLayouts": {
+        "properties": {
+          "prescription": {
+            "$ref": "#/components/schemas/PrintLayout"
+          },
+          "report": {
+            "$ref": "#/components/schemas/PrintLayout"
+          }
+        },
+        "required": [
+          "prescription",
+          "report"
+        ],
+        "type": "object"
+      },
+      "PrintLogo": {
+        "properties": {
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "height": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fileId",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "PrintLogoPlace": {
+        "enum": [
+          "right",
+          "centre",
+          "none"
+        ],
+        "type": "string"
+      },
+      "PrintLogoRef": {
+        "properties": {
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      },
+      "PrintPaper": {
+        "enum": [
+          "a5",
+          "a4"
+        ],
+        "type": "string"
+      },
+      "PrintProfile": {
+        "properties": {
+          "defaultSigning": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "licence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "licenceKind": {
+            "$ref": "#/components/schemas/LicenceKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "specialty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stamp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/DoctorTitle"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "specialty",
+          "licenceKind",
+          "licence",
+          "signature",
+          "stamp",
+          "defaultSigning",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrintSettings": {
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BranchPrint"
+            },
+            "type": "array"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/Branding"
+          },
+          "layouts": {
+            "$ref": "#/components/schemas/PrintLayouts"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branding",
+          "layouts",
+          "branches",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrintTextSize": {
+        "enum": [
+          "normal",
+          "large"
+        ],
+        "type": "string"
+      },
       "Problem": {
         "properties": {
           "diagnosis": {
@@ -20855,6 +21178,104 @@
         ],
         "type": "object"
       },
+      "SaveBranchPrint": {
+        "properties": {
+          "footer": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "secondLine": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "secondLine",
+          "footer"
+        ],
+        "type": "object"
+      },
+      "SaveBranding": {
+        "additionalProperties": false,
+        "properties": {
+          "footer": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLogoRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "secondLine": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "printedName",
+          "secondLine",
+          "footer",
+          "showAddress",
+          "showPhones",
+          "logo"
+        ],
+        "type": "object"
+      },
       "SaveNoteRequest": {
         "additionalProperties": false,
         "properties": {
@@ -20907,6 +21328,87 @@
           "sections",
           "version",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SavePrintProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultSigning": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licenceKind": {
+            "$ref": "#/components/schemas/LicenceKind"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/SigningImage"
+          },
+          "specialty": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "stamp": {
+            "$ref": "#/components/schemas/SigningImage"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DoctorTitle"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "title",
+          "specialty",
+          "licenceKind",
+          "licence",
+          "defaultSigning"
+        ],
+        "type": "object"
+      },
+      "SavePrintSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/SaveBranchPrint"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/SaveBranding"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "layouts": {
+            "$ref": "#/components/schemas/PrintLayouts"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "branding",
+          "layouts",
+          "branches"
         ],
         "type": "object"
       },
@@ -23274,6 +23776,56 @@
         "pattern": "^-?[1-9]\\d{0,14}$",
         "type": "string"
       },
+      "SigningChoice": {
+        "enum": [
+          "hand",
+          "image"
+        ],
+        "type": "string"
+      },
+      "SigningImage": {
+        "properties": {
+          "clean": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "clean"
+        ],
+        "type": "object"
+      },
+      "SigningImageKind": {
+        "enum": [
+          "signature",
+          "stamp"
+        ],
+        "type": "string"
+      },
+      "SigningPreviews": {
+        "properties": {
+          "cleaned": {
+            "type": "string"
+          },
+          "contrast": {
+            "$ref": "#/components/schemas/ImageContrast"
+          },
+          "original": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "original",
+          "cleaned",
+          "contrast"
+        ],
+        "type": "object"
+      },
       "StaleChange": {
         "properties": {
           "updatedAt": {
@@ -25150,6 +25702,9 @@
               }
             ]
           },
+          "previews": {
+            "$ref": "#/components/schemas/SigningPreviews"
+          },
           "size": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -25395,7 +25950,11 @@
           "include_hidden_not_allowed",
           "missing_note",
           "reviewer_role_required",
-          "unknown_group"
+          "unknown_group",
+          "top_range",
+          "bottom_range",
+          "unknown_branch",
+          "no_signature_image"
         ],
         "type": "string"
       },
@@ -32680,6 +33239,182 @@
         "x-permission": "branches.manage"
       }
     },
+    "/clinic/print-settings": {
+      "get": {
+        "operationId": "clinicPrintSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The clinic’s letterhead and layouts; the defaults before the first save",
+        "x-permission": "clinic.settings.manage"
+      },
+      "put": {
+        "operationId": "clinicPrintSettingsSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrintSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save the letterhead, layouts and branches’ words over the version read",
+        "x-permission": "clinic.settings.manage"
+      }
+    },
+    "/clinic/print-settings/logo": {
+      "get": {
+        "operationId": "clinicPrintLogo",
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The saved logo",
+        "x-permission": "clinic.settings.manage"
+      }
+    },
     "/clinic/settings": {
       "get": {
         "operationId": "clinicSettings",
@@ -39166,6 +39901,289 @@
         },
         "summary": "Count one use of one’s phrase (once per command)",
         "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/print-profile": {
+      "get": {
+        "operationId": "mePrintProfile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "What the signed-in doctor is printed as in the active clinic",
+        "x-permission": "clinical.notes.write"
+      },
+      "put": {
+        "operationId": "mePrintProfileSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrintProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save one’s title, specialty, number, pictures and default way of signing",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/print-profile/images/{kind}": {
+      "delete": {
+        "operationId": "mePrintImageRemove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SigningImageKind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectVersion",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Remove one’s signature or stamp at once; without a signature one signs by hand",
+        "x-permission": "clinical.notes.write"
+      },
+      "get": {
+        "operationId": "mePrintImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SigningImageKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "One’s own signature or stamp as it is printed",
+        "x-permission": "clinic.capabilities.view"
       }
     },
     "/me/switch": {

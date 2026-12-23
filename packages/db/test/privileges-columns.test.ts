@@ -42,6 +42,19 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app attachment.updated_by UPDATE',
   'shifa_app attachment.version UPDATE',
   'shifa_app attachment.visit_id UPDATE',
+  // A-08-02: a branch's own words
+  'shifa_app branch_branding.footer UPDATE',
+  'shifa_app branch_branding.second_line UPDATE',
+  // A-08-02: the letterhead
+  'shifa_app clinic_branding.footer UPDATE',
+  'shifa_app clinic_branding.logo_file_id UPDATE',
+  'shifa_app clinic_branding.printed_name UPDATE',
+  'shifa_app clinic_branding.second_line UPDATE',
+  'shifa_app clinic_branding.show_address UPDATE',
+  'shifa_app clinic_branding.show_phones UPDATE',
+  'shifa_app clinic_branding.updated_at UPDATE',
+  'shifa_app clinic_branding.updated_by UPDATE',
+  'shifa_app clinic_branding.version UPDATE',
   // A-08-02: a clinic drug is edited, archived and restored; who added it never changes
   'shifa_app clinic_drug.archived_at UPDATE',
   'shifa_app clinic_drug.form UPDATE',
@@ -65,6 +78,18 @@ const EXPECTED_COLUMN_GRANTS = [
   // A-08-02: a favourite drug's usual dose
   'shifa_app doctor_drug_favourite.dose UPDATE',
   'shifa_app doctor_drug_favourite.updated_at UPDATE',
+  // A-08-02: a doctor's own title, number, pictures and signing choice
+  'shifa_app doctor_print_profile.default_signing UPDATE',
+  'shifa_app doctor_print_profile.licence UPDATE',
+  'shifa_app doctor_print_profile.licence_kind UPDATE',
+  'shifa_app doctor_print_profile.signature_clean UPDATE',
+  'shifa_app doctor_print_profile.signature_file_id UPDATE',
+  'shifa_app doctor_print_profile.specialty UPDATE',
+  'shifa_app doctor_print_profile.stamp_clean UPDATE',
+  'shifa_app doctor_print_profile.stamp_file_id UPDATE',
+  'shifa_app doctor_print_profile.title UPDATE',
+  'shifa_app doctor_print_profile.updated_at UPDATE',
+  'shifa_app doctor_print_profile.version UPDATE',
   // A-06-07: an installment is retired once; a plan's version and down payment change in place
   'shifa_app installment.retired_at UPDATE',
   'shifa_app installment_plan.down_payment_minor UPDATE',

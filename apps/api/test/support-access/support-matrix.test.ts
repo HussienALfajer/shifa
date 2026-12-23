@@ -80,6 +80,8 @@ const CLINICAL_READS = new Set([
   'GET /clinical/patients/:id/attachments',
   'GET /clinical/attachments/:id/thumbnail',
 ]);
+/** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
+const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */
 const READS_IN_BODY = new Map<string, Record<string, unknown>>([
@@ -113,6 +115,7 @@ beforeAll(async () => {
   // A-07-08: no upload and no link of anyone's; the app has no file storage (503).
   samples.set('GET /files/uploads/:uploadId', `/files/uploads/${ANY_ID}`);
   samples.set('GET /files/content/:token', '/files/content/not-a-link');
+  samples.set(NEVER_THEIRS, '/me/print-profile/images/signature');
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);

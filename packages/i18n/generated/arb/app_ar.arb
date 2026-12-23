@@ -18452,6 +18452,10 @@
   "@commonPermDefaultOn": {
     "description": "common.permDefaultOn"
   },
+  "commonPermDocumentsPrint": "طباعة الوصفات والتقارير",
+  "@commonPermDocumentsPrint": {
+    "description": "common.permDocumentsPrint"
+  },
   "commonPermOpened": "فتحتَها لهذا الشخص؛ دوره لا يعطيها.",
   "@commonPermOpened": {
     "description": "common.permOpened"
@@ -20650,6 +20654,10 @@
   "@errorsDuplicateDiagnosis": {
     "description": "errors.duplicate_diagnosis"
   },
+  "errorsDuplicateDrug": "هذا الدواء موجود في أدوية العيادة بالتركيز والشكل نفسيهما.",
+  "@errorsDuplicateDrug": {
+    "description": "errors.duplicate_drug"
+  },
   "errorsDuplicatePhrase": "هذه العبارة موجودة في القسم.",
   "@errorsDuplicatePhrase": {
     "description": "errors.duplicate_phrase"
@@ -20693,6 +20701,10 @@
   "errorsFileTooLarge": "الملف أكبر من الحد المسموح. صغّره ثم أعد المحاولة.",
   "@errorsFileTooLarge": {
     "description": "errors.file_too_large"
+  },
+  "errorsFileUnreadable": "تعذّرت قراءة الصورة. قد تكون تالفة، أرسل صورة أخرى.",
+  "@errorsFileUnreadable": {
+    "description": "errors.file_unreadable"
   },
   "errorsForbidden": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
   "@errorsForbidden": {
@@ -20817,6 +20829,10 @@
   "errorsNameTaken": "هذا الاسم مستخدم هنا. اختر اسمًا آخر.",
   "@errorsNameTaken": {
     "description": "errors.name_taken"
+  },
+  "errorsNeedsDrugList": "فعّل قائمة الأدوية أولًا، ثم قوالب الوصفات.",
+  "@errorsNeedsDrugList": {
+    "description": "errors.needs_drug_list"
   },
   "errorsNoBranchOverride": "لا سعر خاص بهذا الفرع لإنهائه.",
   "@errorsNoBranchOverride": {
