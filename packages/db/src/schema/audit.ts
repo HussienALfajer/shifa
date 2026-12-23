@@ -43,6 +43,10 @@ export const auditEvent = pgTable(
     index('audit_event_tenant_id_at_clinical_settings_idx')
       .on(t.tenantId, t.at, t.id)
       .where(sql`${t.event} = 'clinical.settings_changed'`),
+    // A-08-02: which fields the saves since a stale one changed.
+    index('audit_event_tenant_id_at_print_settings_idx')
+      .on(t.tenantId, t.at)
+      .where(sql`${t.event} = 'clinic.print_settings_changed'`),
     check('audit_event_event_check', sql`${t.event} ~ '^[a-z][a-z_]*(\\.[a-z][a-z_]*)+$'`),
     check('audit_event_request_id_check', sql`${t.requestId} ~ '^[A-Za-z0-9._:-]{1,64}$'`),
     check(

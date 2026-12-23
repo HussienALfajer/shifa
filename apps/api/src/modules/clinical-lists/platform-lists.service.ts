@@ -37,7 +37,7 @@ import { SupportDirectory } from '../identity/index.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { CLINICAL_CONTENT, type ClinicalContent, type ListVersion, versionsOf } from './content.ts';
 import { type ListState, listState } from './state.ts';
-import { matchesWords, wordsOf } from './words.ts';
+import { finding, wordsOf } from './words.ts';
 
 /** Injection token of the process's one PlatformDb. */
 export const CLINICAL_LISTS_PLATFORM_DB = Symbol('CLINICAL_LISTS_PLATFORM_DB');
@@ -205,14 +205,11 @@ export class PlatformClinicalLists {
     requestId: string,
   ): Promise<ClinicalListFound> {
     const { items } = this.#version(key, version);
-    const words = wordsOf(query);
-    const found = items.filter(
-      (i) =>
-        (group === null || i.drug?.group === group) &&
-        (!special || i.drug?.special === true) &&
-        // A query of signs alone names nothing.
-        (query === null || (words.length > 0 && matchesWords(itemWords(i), words))),
+    const among = items.filter(
+      (i) => (group === null || i.drug?.group === group) && (!special || i.drug?.special === true),
     );
+    // A query of signs alone names nothing.
+    const found = query === null ? among : finding(among, itemWords, wordsOf(query)).found;
     const page = cursor ?? 1;
     const size = CLINICAL_LIST_RULES.itemsPage;
     return this.#run(principal, 'clinical_list.viewed', requestId, { list: key, version }, () =>

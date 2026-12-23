@@ -31,16 +31,16 @@ const HEART = [
     ['10 mg', 'tablet'],
   ]),
   ...drug('Nifedipine', 'نيفيديبين', 'calcium-channel-blockers', [
-    ['20 mg', 'tablet'],
-    ['30 mg', 'tablet'],
+    ['20 mg MR', 'tablet'],
+    ['30 mg MR', 'tablet'],
   ]),
   ...drug('Diltiazem', 'ديلتيازيم', 'calcium-channel-blockers', [
     ['60 mg', 'tablet'],
-    ['90 mg', 'capsule'],
+    ['90 mg MR', 'capsule'],
   ]),
   ...drug('Verapamil', 'فيراباميل', 'calcium-channel-blockers', [
     ['80 mg', 'tablet'],
-    ['240 mg', 'tablet'],
+    ['240 mg MR', 'tablet'],
   ]),
   ...drug('Captopril', 'كابتوبريل', 'ace-inhibitors', [
     ['25 mg', 'tablet'],
@@ -88,7 +88,7 @@ const HEART = [
     ['80 mg', 'tablet'],
   ]),
   ...drug('Hydrochlorothiazide', 'هيدروكلوروتيازيد', 'diuretics', [['25 mg', 'tablet']]),
-  ...drug('Indapamide', 'إنداباميد', 'diuretics', [['1.5 mg', 'tablet']]),
+  ...drug('Indapamide', 'إنداباميد', 'diuretics', [['1.5 mg MR', 'tablet']]),
   ...drug('Furosemide', 'فوروسيميد', 'diuretics', [
     ['40 mg', 'tablet'],
     ['20 mg/2 mL', 'injection'],
@@ -111,7 +111,7 @@ const HEART = [
     ['40 mg', 'tablet'],
   ]),
   ...drug('Nitroglycerin', 'نتروغليسيرين', 'nitrates-antianginals', [['0.5 mg', 'sublingual']]),
-  ...drug('Trimetazidine', 'تريميتازيدين', 'nitrates-antianginals', [['35 mg', 'tablet']]),
+  ...drug('Trimetazidine', 'تريميتازيدين', 'nitrates-antianginals', [['35 mg MR', 'tablet']]),
   ...drug('Digoxin', 'ديجوكسين', 'antiarrhythmics', [['0.25 mg', 'tablet']]),
   ...drug('Amiodarone', 'أميودارون', 'antiarrhythmics', [['200 mg', 'tablet']]),
   ...drug('Atorvastatin', 'أتورفاستاتين', 'statins-lipids', [
@@ -181,8 +181,8 @@ const HORMONES = [
     { trade: ['Glucophage', 'غلوكوفاج'] },
   ),
   ...drug('Gliclazide', 'غليكلازيد', 'oral-antidiabetics', [
-    ['30 mg', 'tablet'],
-    ['60 mg', 'tablet'],
+    ['30 mg MR', 'tablet'],
+    ['60 mg MR', 'tablet'],
     ['80 mg', 'tablet'],
   ]),
   ...drug('Glimepiride', 'غليميبيريد', 'oral-antidiabetics', [
@@ -293,7 +293,7 @@ const VITAMINS_MINERALS = [
     ['20 mg', 'tablet'],
     ['20 mg/5 mL', 'syrup'],
   ]),
-  ...drug('Potassium chloride', 'كلور البوتاسيوم', 'minerals', [['600 mg', 'tablet']]),
+  ...drug('Potassium chloride', 'كلور البوتاسيوم', 'minerals', [['600 mg MR', 'tablet']]),
 ];
 
 export const HEART_HORMONES_2026_1: readonly DrugItem[] = [

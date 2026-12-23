@@ -12,7 +12,7 @@ import {
 
 /** Each published version's content hash; a published one never changes. */
 const FROZEN = {
-  drugs: { '2026.1': '7184927c4e1479a299496aa6970b2cc0dcedfc146063031c342da6f368440cd1' },
+  drugs: { '2026.1': 'ee3f6026a1aee6500707d8928d32a0785a1ed5424ec9ddc218e1b9a636c99bba' },
   rxTemplates: { '2026.1': '1eda1f99c38c3e20ef292348c5890e0c644970c3e175a6a6340422a513ccfdeb' },
   reportWording: { '2026.1': '94232097ccca765777d88b18cd19a746db238e8760a6d7fe36fa92fbb6d4547d' },
 };

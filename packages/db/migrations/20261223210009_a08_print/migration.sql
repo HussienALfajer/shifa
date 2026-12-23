@@ -18,7 +18,7 @@ CREATE TABLE "clinic_branding" (
 	"version" integer NOT NULL,
 	"updated_by" uuid NOT NULL,
 	"updated_at" timestamp with time zone NOT NULL,
-	CONSTRAINT "clinic_branding_check" CHECK (char_length("printed_name") between 1 and 120 and char_length("second_line") between 1 and 120 and char_length("footer") between 1 and 300 and "version" >= 1)
+	CONSTRAINT "clinic_branding_check" CHECK (char_length("printed_name") between 1 and 200 and char_length("second_line") between 1 and 120 and char_length("footer") between 1 and 300 and "version" >= 1)
 );
 --> statement-breakpoint
 CREATE TABLE "doctor_print_profile" (

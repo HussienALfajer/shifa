@@ -16,7 +16,7 @@ const BATCH = 20;
 export const chunkPart = (index: number): `chunk/${number}` =>
   `chunk/${String(index) as `${number}`}`;
 /** What may be stored of a committed file. */
-export const FILE_PARTS = ['original', 'thumbnail', 'cleaned'] as const;
+export const FILE_PARTS = ['original', 'thumbnail', 'cleaned', 'previews'] as const;
 /** The names of an upload's chunks, whether or not each was sent. */
 export const chunkParts = (row: UploadRow) =>
   Array.from({ length: chunkCount(row) }, (_, i) => chunkPart(i));

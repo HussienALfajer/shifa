@@ -21,6 +21,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { wordsOf } from '../clinical-lists/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { squashed } from './diagnosis-list.ts';
 import {
   type ClinicDrugRow,
@@ -47,13 +48,16 @@ const mayChange = (who: ClinicalWho, row: ClinicDrugRow) =>
 
 /** What makes two drugs of a form the same one: «٥٠٠ ملغ» and «500mg» are one strength. */
 const matchKeyOf = ({ name, strength }: Pick<ClinicDrugRow, 'name' | 'strength'>): string =>
-  `${squashed(name)}|${wordsOf(strength?.replaceAll('%', ' pct') ?? null).join(' ')}`;
+  `${squashed(name)}|${wordsOf(strength?.replaceAll('%', ' pct') ?? null)
+    .map((w) => w.whole)
+    .join(' ')}`;
 
 type Said = Pick<ClinicDrugRow, 'name' | 'strength' | 'form' | 'tradeName' | 'groupKey'>;
 
 @Injectable()
 export class ClinicDrugsService {
   readonly #groups: ReadonlySet<string>;
+  readonly #limit: MemberLimit;
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -61,6 +65,7 @@ export class ClinicDrugsService {
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DRUG_LISTS) lists: DrugLists,
   ) {
+    this.#limit = new MemberLimit({ max: DRUG_RULES.searchesPerMinute, windowMs: 60_000 }, clock);
     this.#groups = new Set(lists.flatMap((l) => l.groups.map((g) => g.key)));
   }
 
@@ -69,6 +74,7 @@ export class ClinicDrugsService {
     { query, state, cursor }: ClinicDrugSearchRequest,
   ): Promise<ClinicDrugs> {
     assertUsesDrugs(who);
+    if (!this.#limit.take(who.scope)) throw new ApiError(429, 'rate_limited');
     return this.tenants.run(who.scope, async (tx) => {
       const { archivedAt, id } = clinicDrug;
       // Ids are in the order of adding; a clinic has at most `clinicDrugsMax` rows.

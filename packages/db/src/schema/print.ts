@@ -72,7 +72,7 @@ export const clinicBranding = pgTable(
     }),
     check(
       'clinic_branding_check',
-      sql`char_length(${t.printedName}) between 1 and 120 and char_length(${t.secondLine}) between 1 and 120 and char_length(${t.footer}) between 1 and 300 and ${t.version} >= 1`,
+      sql`char_length(${t.printedName}) between 1 and 200 and char_length(${t.secondLine}) between 1 and 120 and char_length(${t.footer}) between 1 and 300 and ${t.version} >= 1`,
     ),
   ],
 );

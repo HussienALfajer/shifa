@@ -12,6 +12,8 @@ import { pdfPages } from './pdf-pages.ts';
 const MAX_PIXELS = 30_000_000;
 /** Of an image held whole while it is decoded (`heldBytes`). */
 const MAX_HELD_BYTES = 128 * 1024 * 1024;
+/** How every image is opened: bounded, one page, and refused only when it is really damaged. */
+export const IMAGE_OPTIONS = { limitInputPixels: MAX_PIXELS, failOn: 'error', pages: 1 } as const;
 const THUMBNAIL_PX = 320;
 const DECODE_SECONDS = 20;
 
@@ -62,10 +64,9 @@ export async function inspect(bytes: Buffer): Promise<Inspected | null> {
     return { mime, pages: pdfPages(bytes), width: null, height: null, thumbnail: null };
   }
   try {
-    const options = { limitInputPixels: MAX_PIXELS, failOn: 'error', pages: 1 } as const;
-    const about = await sharp(bytes, options).metadata();
+    const about = await sharp(bytes, IMAGE_OPTIONS).metadata();
     if (heldBytes(about) > MAX_HELD_BYTES) return null;
-    const thumbnail = await sharp(bytes, options)
+    const thumbnail = await sharp(bytes, IMAGE_OPTIONS)
       .timeout({ seconds: DECODE_SECONDS })
       .autoOrient()
       .resize({

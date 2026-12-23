@@ -7,4 +7,4 @@ export {
   PUBLISHED_CONTENT,
 } from './content.ts';
 export { type ListState, listState, reviewOf, versionsGiven } from './state.ts';
-export { matchesWords, wordsOf } from './words.ts';
+export { finding, type Word, wordsOf } from './words.ts';

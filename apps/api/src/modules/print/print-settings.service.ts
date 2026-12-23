@@ -2,7 +2,7 @@
 // rows), for `clinic.settings.manage`. The page is saved whole over the version it was read at; a
 // save over an older one answers the page as it is, who saved it and which fields changed since. A
 // layout that changes is a new version, never an edit: an issued document names its own.
-// The audit row names the version and the fields, never their words; it is also what tells a stale
+// The audit rows name the version and the fields, never their words; they are also what tells a stale
 // page its changed fields.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -30,6 +30,13 @@ import {
 } from './settings-store.ts';
 
 const EVENT = 'clinic.print_settings_changed';
+
+/** Fields an audit row names at most: its data has a limit, and a clinic may have many branches. */
+const FIELDS_IN_ROW = 10;
+const inRows = (fields: readonly string[]) =>
+  Array.from({ length: Math.max(1, Math.ceil(fields.length / FIELDS_IN_ROW)) }, (_, i) =>
+    fields.slice(i * FIELDS_IN_ROW, (i + 1) * FIELDS_IN_ROW),
+  );
 
 /** 400 with every band out of its limits. */
 function assertBands({ layouts }: SavePrintSettingsRequest): void {
@@ -108,14 +115,16 @@ export class PrintSettingsService {
           });
       }
       await this.#layouts(tx, scope, body, fields, at);
-      await tx.insert(auditEvent).values({
+      const row = {
         tenantId,
         actorId: userId,
         targetId: tenantId,
         event: EVENT,
         requestId,
-        data: { version, fields },
-      });
+      } as const;
+      await tx
+        .insert(auditEvent)
+        .values(inRows(fields).map((some) => ({ ...row, data: { version, fields: some } })));
       return printSettings(tx, tenantId, this.files);
     });
   }

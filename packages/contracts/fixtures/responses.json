@@ -7157,6 +7157,26 @@
           "changedFields": ["branding.footer", "layouts.report.text"]
         }
       }
+    },
+    {
+      "name": "error file_unreadable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "file_unreadable",
+          "message": "The picture could not be read"
+        }
+      }
+    },
+    {
+      "name": "error needs_drug_list",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "needs_drug_list",
+          "message": "The drug list must be live before the prescription templates"
+        }
+      }
     }
   ],
   "invalid": [

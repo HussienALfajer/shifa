@@ -3,7 +3,8 @@
 import { z } from 'zod';
 
 export const PRINT_RULES = {
-  nameMax: 120,
+  /** As long as a clinic's own name, which stands here before the first save. */
+  nameMax: 200,
   secondLineMax: 120,
   footerMax: 300,
   /** Millimetres left empty on paper printed beforehand (400 `top_range`, `bottom_range`). */

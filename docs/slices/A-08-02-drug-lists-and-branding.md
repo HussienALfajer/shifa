@@ -46,6 +46,7 @@ Estimated hand-written lines: ~7,950 plus ~900 seed lines. Above the 4,000 budge
 - **Cleaning.** The paper's light is measured block by block, so a shadow leaves nothing; ink becomes opaque by how much darker it is than its paper, and the picture is cropped to it. Too weak an ink answers `contrast: faint`, and the doctor decides.
 - **`clean` moved** from the upload to the save: both looks are answered once, and the choice can change later without sending the picture again.
 - **A signature's route** carries the key every member holds and answers 404 itself, so an owner or a support session cannot tell whether a doctor has one. Its files open by no link (`files/content`).
+- **A platform drug's id in a URL.** `PUT` and `DELETE /me/favourite-drugs/platform/:drugId` name the medicine by its slug, as the approved contract has them: it is a public list's key, says nothing of a patient, and our logs keep the route template.
 - **A changed layout is a new row**; a save that changes only texts adds none. The page has one version of its own.
 - **`GET /clinic/print-settings/logo`** was missing from the contract and is added there, with the other differences.
 - The three new lists stay off the admin page until A-08-08 draws them; their routes work.
@@ -57,7 +58,12 @@ Built (2026-12-23). The platform's list stays hidden until a named pharmacist re
 - `verify` (fast): passes; `verify` (full): in CI, on the pull request.
 - Isolation suite: passes, with a case for each new tenant table.
 - Screenshots / recordings: none (no screen).
-- Reviewer findings: REVIEW_PLACEHOLDER
+- `reviewer` and `security-reviewer` (2026-12-23): no path between clinics or members. Fixed, each with a test unless said:
+  - Medium: «ألب» found nothing and «ألبي» found other drugs, because «أل» was taken for the article; words are now read as typed first.
+  - Medium: a stamp's filled middle was cleaned away with the paper.
+  - Medium: a repeated commit of a signature cleaned it again on the main thread; it is now cleaned once, in small steps, and its previews are kept beside the file (no test of the timing).
+  - Low: a save touching many branches overflowed the audit row (now rows of ten fields); a stale save read the whole audit log (an index; no test); no limit on searching clinic drugs (no test); a clinic name over 120 letters could not be saved back (200 now; no test); «ملغم», «ميكروغرام» unknown as units; a slightly damaged JPEG refused here and accepted as an attachment (no test).
+  - Drug content: modified-release presentations say `MR`; mesalazine and sulfasalazine are related to an aspirin allergy.
 
 ## Notes for the next session
 - A-08-03: recent drugs and `safety` in the search are still empty; a clinic drug's `useCount` counts nothing yet.

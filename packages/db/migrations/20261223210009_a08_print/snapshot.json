@@ -1349,7 +1349,7 @@
         "schema": "public",
         "table": "clinic_branding",
         "name": "clinic_branding_check",
-        "value": "char_length(\"printed_name\") between 1 and 120 and char_length(\"second_line\") between 1 and 120 and char_length(\"footer\") between 1 and 300 and \"version\" >= 1",
+        "value": "char_length(\"printed_name\") between 1 and 200 and char_length(\"second_line\") between 1 and 120 and char_length(\"footer\") between 1 and 300 and \"version\" >= 1",
         "entityType": "checks"
       }
     },

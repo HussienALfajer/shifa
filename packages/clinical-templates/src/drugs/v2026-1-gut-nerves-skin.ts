@@ -67,7 +67,7 @@ const GUT = [
   ),
   ...drug('Mebeverine', 'ميبيفيرين', 'antispasmodics', [
     ['135 mg', 'tablet'],
-    ['200 mg', 'capsule'],
+    ['200 mg MR', 'capsule'],
   ]),
   ...drug('Drotaverine', 'دروتافيرين', 'antispasmodics', [['40 mg', 'tablet']]),
   ...drug('Simeticone', 'سيميتيكون', 'antispasmodics', [
@@ -176,7 +176,7 @@ const NERVES_MIND = [
     ['20 mg', 'tablet'],
   ]),
   ...drug('Paroxetine', 'باروكسيتين', 'antidepressants', [['20 mg', 'tablet']]),
-  ...drug('Venlafaxine', 'فينلافاكسين', 'antidepressants', [['75 mg', 'capsule']]),
+  ...drug('Venlafaxine', 'فينلافاكسين', 'antidepressants', [['75 mg MR', 'capsule']]),
   ...drug('Duloxetine', 'دولوكسيتين', 'antidepressants', [
     ['30 mg', 'capsule'],
     ['60 mg', 'capsule'],
@@ -208,7 +208,7 @@ const NERVES_MIND = [
 ];
 
 const URINARY = [
-  ...drug('Tamsulosin', 'تامسولوسين', 'urologicals', [['0.4 mg', 'capsule']]),
+  ...drug('Tamsulosin', 'تامسولوسين', 'urologicals', [['0.4 mg MR', 'capsule']]),
   ...drug('Finasteride', 'فيناستيريد', 'urologicals', [['5 mg', 'tablet']]),
   ...drug('Solifenacin', 'سوليفيناسين', 'urologicals', [['5 mg', 'tablet']]),
   ...drug('Oxybutynin', 'أوكسيبوتينين', 'urologicals', [['5 mg', 'tablet']]),

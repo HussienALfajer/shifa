@@ -55,7 +55,7 @@ const PAIN = [
     [
       ['25 mg', 'tablet'],
       ['50 mg', 'tablet'],
-      ['100 mg', 'tablet'],
+      ['100 mg MR', 'tablet'],
       ['50 mg', 'suppository'],
       ['100 mg', 'suppository'],
       ['75 mg/3 mL', 'injection'],
@@ -98,7 +98,7 @@ const PAIN = [
     'opioids',
     [
       ['50 mg', 'capsule'],
-      ['100 mg', 'tablet'],
+      ['100 mg MR', 'tablet'],
       ['100 mg/2 mL', 'injection'],
     ],
     SPECIAL,
@@ -135,7 +135,7 @@ const JOINTS_BONES = [
   ...drug('Glucosamine', 'غلوكوزامين', 'bone', [['1500 mg', 'sachet']]),
   ...drug('Methotrexate', 'ميتوتريكسات', 'antirheumatics', [['2.5 mg', 'tablet']]),
   ...drug('Leflunomide', 'ليفلونوميد', 'antirheumatics', [['20 mg', 'tablet']]),
-  ...drug('Sulfasalazine', 'سلفاسالازين', 'sulfonamides', [['500 mg', 'tablet']]),
+  ...drug('Sulfasalazine', 'سلفاسالازين', 'sulfasalazine', [['500 mg', 'tablet']]),
   ...drug('Sumatriptan', 'سوماتريبتان', 'migraine', [
     ['50 mg', 'tablet'],
     ['100 mg', 'tablet'],
@@ -198,8 +198,8 @@ const BREATHING = [
   ]),
   ...drug('Tiotropium', 'تيوتروبيوم', 'bronchodilators', [['18 mcg', 'inhaler']]),
   ...drug('Theophylline', 'تيوفيلين', 'bronchodilators', [
-    ['200 mg', 'tablet'],
-    ['300 mg', 'tablet'],
+    ['200 mg MR', 'tablet'],
+    ['300 mg MR', 'tablet'],
   ]),
   ...drug('Budesonide', 'بوديزونيد', 'inhaled-steroids', [
     ['200 mcg/dose', 'inhaler'],

@@ -114,12 +114,19 @@ describe('the search over the live list (criterion 4)', () => {
     ['ميفيناميك', 'mefenamic-acid'],
     ['حمض الميفيناميك', 'mefenamic-acid'],
     ['غلوكوفاج', 'metformin'],
+    // «أل…» is no article: from the third letter, with its hamza or without.
+    ['ألب', 'alprazolam'],
+    ['ألبي', 'albendazole'],
+    ['البيندازول', 'albendazole'],
+    ['ألوبي', 'allopurinol'],
+    ['ألبرا', 'alprazolam'],
+    ['الحديد متعدد', 'iron-polymaltose'],
   ])('%s finds %s', async (query, id) => {
     const [first] = await ids(query);
     expect(first?.startsWith(id), first).toBe(true);
   });
 
-  it.each(['amoxicillin 500', 'اموكسيسيلين ٥٠٠', 'amoxicillin 500mg', 'اموكسيسيلين 500 ملغ'])(
+  it.each(['amoxicillin 500', 'اموكسيسيلين ٥٠٠', 'amoxicillin 500mg', 'اموكسيسيلين 500 ملغم'])(
     '%s finds that strength alone',
     async (query) => {
       const found = (await search(query)).items.map((i) => i.drug);

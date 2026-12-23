@@ -57,6 +57,8 @@ export const DRUG_GROUPS_2026_1: readonly DrugGroup[] = [
   group('tetracyclines', 'التتراسيكلينات', 'Tetracyclines', ['tetracyclines']),
   group('quinolones', 'الكينولونات', 'Quinolones', ['quinolones']),
   group('sulfonamides', 'السلفوناميدات', 'Sulfonamides', ['sulfonamides']),
+  // Both a sulfonamide and a salicylate.
+  group('sulfasalazine', 'السلفاسالازين', 'Sulfasalazine', ['sulfonamides'], ['aspirin']),
   group('aminoglycosides', 'الأمينوغليكوزيدات', 'Aminoglycosides'),
   group('nitroimidazoles', 'النتروإيميدازولات', 'Nitroimidazoles'),
   group('other-antibacterials', 'مضادات جرثومية أخرى', 'Other antibacterials'),
@@ -80,7 +82,13 @@ export const DRUG_GROUPS_2026_1: readonly DrugGroup[] = [
   group('laxatives', 'الملينات', 'Laxatives'),
   group('antidiarrhoeals', 'مضادات الإسهال', 'Antidiarrhoeals'),
   group('rehydration', 'الإماهة وتعويض الشوارد', 'Rehydration and electrolytes'),
-  group('bowel-anti-inflammatories', 'أدوية التهاب الأمعاء', 'Bowel anti-inflammatories'),
+  group(
+    'bowel-anti-inflammatories',
+    'أدوية التهاب الأمعاء',
+    'Bowel anti-inflammatories',
+    [],
+    ['aspirin'],
+  ),
   group('liver-bile', 'أدوية الكبد والصفراء', 'Liver and bile medicines'),
   group('haemorrhoids', 'أدوية البواسير والأوردة', 'Haemorrhoid and vein medicines'),
   // Heart, vessels, blood

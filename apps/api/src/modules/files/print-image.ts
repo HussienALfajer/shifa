@@ -4,10 +4,11 @@
 // page, turned as the camera says and without the original's metadata.
 // A signature or a stamp is also cleaned: the paper's colour goes, also under a shadow, and the
 // picture is cropped to its ink. The doctor chooses which of the two is printed.
+import { setImmediate } from 'node:timers/promises';
 import type { ImageContrast, SigningPreviews } from '@shifa/contracts';
 import sharp from 'sharp';
 // Only its three decoders are open, in this process and so here.
-import './inspect.ts';
+import { IMAGE_OPTIONS } from './inspect.ts';
 
 /** The longer side of what is stored: 300 dots an inch over ten centimetres. */
 const STORED_PX = 1200;
@@ -16,6 +17,10 @@ const DECODE_SECONDS = 20;
 
 /** The page's light is taken from blocks this size, wider than a stroke. */
 const BLOCK_PX = 24;
+/** Ink that fills a block, as a stamp's emblem does, is filled in with the paper around it: up to ten blocks across. */
+const FILLED_BLOCKS = 5;
+/** Dots looked at between two breaths: the process serves every clinic. */
+const DOTS_AT_ONCE = 60_000;
 /** How much darker than its paper a dot is where ink begins, and where it is wholly ink. */
 const INK_FROM = 0.14;
 const INK_FULL = 0.38;
@@ -27,7 +32,7 @@ const CELL_DOTS = 6;
 const MARGIN_PX = 10;
 
 const png = (bytes: Buffer, px: number) =>
-  sharp(bytes)
+  sharp(bytes, IMAGE_OPTIONS)
     .timeout({ seconds: DECODE_SECONDS })
     .autoOrient()
     .resize({ width: px, height: px, fit: 'inside', withoutEnlargement: true })
@@ -61,6 +66,29 @@ interface Pixels {
 const luminance = ({ rgb }: Pixels, dot: number) =>
   0.299 * (rgb[dot * 3] ?? 0) + 0.587 * (rgb[dot * 3 + 1] ?? 0) + 0.114 * (rgb[dot * 3 + 2] ?? 0);
 
+/** Each block's brightest or darkest within FILLED_BLOCKS of it. */
+function around(
+  blocks: Buffer,
+  columns: number,
+  rows: number,
+  pick: (...values: number[]) => number,
+): Buffer {
+  const out = Buffer.alloc(blocks.length);
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      let held = blocks[row * columns + column] ?? 0;
+      for (let r = row - FILLED_BLOCKS; r <= row + FILLED_BLOCKS; r += 1) {
+        for (let c = column - FILLED_BLOCKS; c <= column + FILLED_BLOCKS; c += 1) {
+          if (r < 0 || c < 0 || r >= rows || c >= columns) continue;
+          held = pick(held, blocks[r * columns + c] ?? 0);
+        }
+      }
+      out[row * columns + column] = held;
+    }
+  }
+  return out;
+}
+
 /** The paper's light at every block: its bright dots, whatever is written on it. */
 async function paperLight(image: Pixels): Promise<Buffer> {
   const { width, height } = image;
@@ -68,6 +96,7 @@ async function paperLight(image: Pixels): Promise<Buffer> {
   const rows = Math.ceil(height / BLOCK_PX);
   const blocks = Buffer.alloc(columns * rows);
   for (let row = 0; row < rows; row += 1) {
+    await setImmediate();
     for (let column = 0; column < columns; column += 1) {
       const lights: number[] = [];
       for (let y = row * BLOCK_PX; y < Math.min(height, (row + 1) * BLOCK_PX); y += 2) {
@@ -79,20 +108,11 @@ async function paperLight(image: Pixels): Promise<Buffer> {
       blocks[row * columns + column] = Math.round(lights[Math.floor(lights.length * 0.9)] ?? 255);
     }
   }
-  // A block full of ink takes the light around it: the brightest of its neighbours.
-  const spread = Buffer.alloc(blocks.length);
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      let brightest = 0;
-      for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r += 1) {
-        for (let c = Math.max(0, column - 1); c <= Math.min(columns - 1, column + 1); c += 1) {
-          brightest = Math.max(brightest, blocks[r * columns + c] ?? 0);
-        }
-      }
-      spread[row * columns + column] = brightest;
-    }
-  }
-  return sharp(spread, { raw: { width: columns, height: rows, channels: 1 } })
+  // Dark holes no wider than FILLED_BLOCKS either way are ink on paper and take the light around
+  // them; a shadow, which goes on to an edge, stays as it is.
+  const wide = around(blocks, columns, rows, Math.max);
+  const paper = around(wide, columns, rows, Math.min);
+  return sharp(paper, { raw: { width: columns, height: rows, channels: 1 } })
     .resize({ width, height, fit: 'fill', kernel: 'cubic' })
     .extractChannel(0)
     .raw()
@@ -132,10 +152,14 @@ function inkBox(alpha: Uint8Array, { width, height }: Pixels): Box | null {
   };
 }
 
-/** The darkness most of the ink reaches: the ninth tenth of its dots. */
-function inkDarkness(darkness: Float32Array): number {
-  const ink = darkness.filter((d) => d > INK_FROM).sort();
-  return ink[Math.floor(ink.length * 0.9)] ?? 0;
+/** The darkness nine tenths of the ink stay under, from how many of its dots have each of 0 to 100. */
+function inkDarkness(shades: readonly number[]): number {
+  let left = shades.reduce((sum, n) => sum + n, 0) * 0.9;
+  const at = shades.findIndex((n) => {
+    left -= n;
+    return left <= 0;
+  });
+  return at / 100;
 }
 
 /**
@@ -152,15 +176,17 @@ export async function cleaned(stored: Buffer): Promise<{ bytes: Buffer; contrast
   const image: Pixels = { rgb: data, width: info.width, height: info.height };
   const paper = await paperLight(image);
   const dots = image.width * image.height;
-  const darkness = new Float32Array(dots);
+  const shades = Array.from({ length: 101 }, () => 0);
   const alpha = new Uint8Array(dots);
   const out = Buffer.alloc(dots * 4);
   for (let i = 0; i < dots; i += 1) {
+    if (i % DOTS_AT_ONCE === 0) await setImmediate();
     const light = Math.max(1, paper[i] ?? 255);
     const dark = Math.max(0, 1 - luminance(image, i) / light);
-    darkness[i] = dark;
     const share = Math.min(1, Math.max(0, (dark - INK_FROM) / (INK_FULL - INK_FROM)));
     if (share === 0) continue;
+    const shade = Math.round(dark * 100);
+    shades[shade] = (shades[shade] ?? 0) + 1;
     alpha[i] = Math.round(share * 255);
     for (let c = 0; c < 3; c += 1) {
       // The ink alone, without the paper it was mixed with at the edge of a stroke.
@@ -178,21 +204,19 @@ export async function cleaned(stored: Buffer): Promise<{ bytes: Buffer; contrast
     .extract(box)
     .png({ compressionLevel: 9 })
     .toBuffer();
-  return { bytes, contrast: inkDarkness(darkness) < FAINT_BELOW ? 'faint' : 'ok' };
+  return { bytes, contrast: inkDarkness(shades) < FAINT_BELOW ? 'faint' : 'ok' };
 }
 
 const dataUrl = (bytes: Buffer) => `data:image/png;base64,${bytes.toString('base64')}`;
 
-/** Both ways a stored signature or stamp can be printed, small, for the doctor to choose. */
-export async function signingPreviews(stored: Buffer): Promise<SigningPreviews> {
-  const clean = await cleaned(stored);
-  const [original, after] = await Promise.all([
-    png(stored, PREVIEW_PX),
-    png(clean.bytes, PREVIEW_PX),
-  ]);
+/** A stored signature or stamp cleaned, and both ways it can be printed, small, to choose from. */
+export async function signingImage(
+  stored: Buffer,
+): Promise<{ cleaned: Buffer; previews: SigningPreviews }> {
+  const { bytes, contrast } = await cleaned(stored);
+  const [original, after] = await Promise.all([png(stored, PREVIEW_PX), png(bytes, PREVIEW_PX)]);
   return {
-    original: dataUrl(original.data),
-    cleaned: dataUrl(after.data),
-    contrast: clean.contrast,
+    cleaned: bytes,
+    previews: { original: dataUrl(original.data), cleaned: dataUrl(after.data), contrast },
   };
 }

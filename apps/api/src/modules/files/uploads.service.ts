@@ -13,6 +13,7 @@ import {
   type FilePurpose,
   FileType,
   PRINT_IMAGE_PURPOSES,
+  SigningPreviews,
   type StartUploadRequest,
   type Upload,
   type UploadedFile,
@@ -34,7 +35,7 @@ import { clinicRoles } from '../appointments/index.ts';
 import { clinicalChart, holdChart } from '../patients/index.ts';
 import { ClinicStorage } from './clinic-storage.ts';
 import { type Inspected, inspect, sniff } from './inspect.ts';
-import { cleaned, printImage, signingPreviews } from './print-image.ts';
+import { printImage, signingImage } from './print-image.ts';
 import { Turns } from './turns.ts';
 import { chunkPart, chunkParts, FILE_PARTS, UploadCleaner } from './upload-cleaner.ts';
 import {
@@ -223,7 +224,11 @@ export class UploadsService {
     if (!kept) return this.#giveUp(scope, row, parts, 'file_unreadable');
     await parts.write('original', kept.bytes);
     if (kept.thumbnail) await parts.write('thumbnail', kept.thumbnail);
-    if (signs(row.purpose)) await parts.write('cleaned', (await cleaned(kept.bytes)).bytes);
+    if (signs(row.purpose)) {
+      const signing = await signingImage(kept.bytes);
+      await parts.write('cleaned', signing.cleaned);
+      await parts.write('previews', Buffer.from(JSON.stringify(signing.previews)));
+    }
     const stored = await this.tenants.run(scope, (tx) => this.#record(tx, scope, row, kept));
     if (!stored) {
       // Given up while it was stored.
@@ -241,7 +246,8 @@ export class UploadsService {
     file: UploadedFile,
   ): Promise<UploadedFile> {
     if (!signs(purpose)) return file;
-    return { ...file, previews: await signingPreviews(await parts.read('original')) };
+    const previews = JSON.parse((await parts.read('previews')).toString()) as unknown;
+    return { ...file, previews: SigningPreviews.parse(previews) };
   }
 
   /** Gives an upload up. A file something uses stays, and the upload with it. */

@@ -2,7 +2,7 @@
 // server drew them, and a signature freed of its paper.
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { cleaned, printImage, signingPreviews } from '../../src/modules/files/print-image.ts';
+import { cleaned, printImage, signingImage } from '../../src/modules/files/print-image.ts';
 import { blank, photographed, pixels, signed } from './images.ts';
 
 const stored = async (bytes: Buffer) => {
@@ -62,6 +62,26 @@ describe('a cleaned signature', () => {
     expect(seen.clear).toBeGreaterThan(0.8);
   });
 
+  it('keeps a stamp’s filled middle whole', async () => {
+    const stamp = await sharp({
+      create: { width: 900, height: 700, channels: 3, background: '#e8e4da' },
+    })
+      .composite([
+        {
+          input: { create: { width: 200, height: 200, channels: 3, background: '#7a1f3d' } },
+          left: 350,
+          top: 250,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const { bytes } = await cleaned((await stored(stamp)).bytes);
+    const seen = await pixels(bytes);
+    expect(seen.at(Math.round(seen.width / 2), Math.round(seen.height / 2))[3]).toBe(255);
+    expect(seen.solid).toBeGreaterThan(0.6);
+    expect(seen.width).toBeLessThan(240);
+  });
+
   it('keeps the ink’s own colour', async () => {
     const { bytes } = await cleaned((await stored(await signed().png().toBuffer())).bytes);
     const { data } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true });
@@ -95,7 +115,7 @@ describe('a cleaned signature', () => {
   });
 
   it('is shown both ways, small', async () => {
-    const shown = await signingPreviews((await stored(await photographed())).bytes);
+    const { previews: shown } = await signingImage((await stored(await photographed())).bytes);
     const open = (url: string) => sharp(Buffer.from(url.split(',')[1] ?? '', 'base64')).metadata();
     const [before, after] = await Promise.all([open(shown.original), open(shown.cleaned)]);
     expect([before.format, before.width]).toEqual(['png', 480]);

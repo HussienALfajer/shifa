@@ -6,10 +6,11 @@ import { type Drug, DrugForm, type PlatformListState } from '@shifa/contracts';
 import type { clinicDrug, Tx } from '@shifa/db';
 import {
   drugById,
+  finding,
   type ListState,
   listState,
-  matchesWords,
   versionsGiven,
+  type Word,
   wordsOf,
 } from '../clinical-lists/index.ts';
 
@@ -111,9 +112,9 @@ export function clinicView(row: ClinicDrugRow): Drug {
 
 interface Indexed {
   readonly drug: Drug;
-  readonly words: readonly string[];
+  readonly words: readonly Word[];
   /** The first word of each name: what leads the results. */
-  readonly firsts: readonly string[];
+  readonly firsts: readonly Word[];
   readonly length: number;
 }
 
@@ -139,12 +140,10 @@ function listIndex(list: DrugList): readonly Indexed[] {
 }
 
 /** The best first: a name that begins with the query, then the shorter name, then the strength. */
-function found(index: readonly Indexed[], query: readonly string[]): Drug[] {
-  if (query.length === 0) return [];
-  const leads = ({ firsts }: Indexed) => firsts.some((f) => f.startsWith(query[0] ?? ''));
-  return index
-    .filter(({ words }) => matchesWords(words, query))
-    .map((entry) => ({ ...entry, rank: leads(entry) ? 0 : 1 }))
+function ranked(index: readonly Indexed[], query: string): Drug[] {
+  const { found, leads } = finding(index, ({ words }) => words, wordsOf(query));
+  return found
+    .map((entry) => ({ ...entry, rank: leads(entry.firsts) ? 0 : 1 }))
     .sort(
       (a, b) =>
         a.rank - b.rank ||
@@ -155,9 +154,9 @@ function found(index: readonly Indexed[], query: readonly string[]): Drug[] {
 }
 
 export const searchDrugs = (drugs: readonly Drug[], query: string): Drug[] =>
-  found(drugs.map(indexed), wordsOf(query));
+  ranked(drugs.map(indexed), query);
 
 export const searchPlatform = (list: DrugList, query: string): Drug[] =>
-  found(listIndex(list), wordsOf(query));
+  ranked(listIndex(list), query);
 
 export const sameDrug = (a: Drug, b: Drug): boolean => a.source === b.source && a.id === b.id;

@@ -7,6 +7,7 @@ import { ErrorEnvelope, FILE_RULES, PRINT_RULES } from '@shifa/contracts';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addBranch } from '../entitlements/support.ts';
 import { commitOf, fileRow, sent, sha256, started, startOf } from '../files/support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
@@ -149,6 +150,28 @@ describe('the letterhead and the layouts', () => {
       version: now.version + 2,
       branding: { footer: 'تذييل جديد', secondLine: null },
     });
+  });
+});
+
+describe('a clinic of many branches', () => {
+  it('saves them all at once, and a stale page is told of each', async () => {
+    for (let i = 0; i < 12; i += 1) await addBranch(w.clinic.clinicId);
+    const before = await settingsOf(w, owner);
+    const body = {
+      ...before,
+      version: undefined,
+      expectVersion: before.version,
+      branches: before.branches.map(({ id }, i) => ({
+        id,
+        secondLine: `سطر ${String(i)}`,
+        footer: `تذييل ${String(i)}`,
+      })),
+    };
+    expect(savedSettings(await saveSettings(w, owner, body)).branches).toHaveLength(
+      before.branches.length,
+    );
+    const late = ErrorEnvelope.parse((await saveSettings(w, owner, body)).json()).error;
+    expect(late.changedFields).toHaveLength(before.branches.length * 2);
   });
 });
 
