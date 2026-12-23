@@ -99,11 +99,11 @@ function Notice({ notice }: { notice: AddendumNotice }) {
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
         <Who patient={notice.patient} />
         <span className="text-caption leading-body text-text-muted">
-          {text('unsignedAddendumLine', {
-            name: notice.authorName,
-            reason: text(REASON_WORD[notice.reason]),
-            date: `${dateOn(notice.at, DEFAULT_ZONE)} ${wallClock(notice.at, DEFAULT_ZONE)}`,
-          })}
+          {[
+            notice.authorName,
+            text(REASON_WORD[notice.reason]),
+            `${dateOn(notice.at, DEFAULT_ZONE)} ${wallClock(notice.at, DEFAULT_ZONE)}`,
+          ].join(' · ')}
         </span>
       </span>
       <OpenVisit id={notice.visitId} name={notice.patient.displayName} />
