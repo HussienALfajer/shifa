@@ -20,6 +20,34 @@ export {
   type TemplateEngine,
 } from './engine.ts';
 export { VISIT_NOTE_URL } from './visit-note.ts';
+export {
+  type ContentReview,
+  isClassified,
+  PUBLISHED_VITAL_RANGES,
+  VITAL_RANGES_2026_1,
+  type VitalRangeSet,
+} from './vital-ranges.ts';
+export {
+  BMI_FORMULA_VERSION,
+  type BmiCategory,
+  bmiCategory,
+  bmiOf,
+  canonicalVital,
+  markOf,
+  RANGED_VITALS,
+  type RangedVital,
+  tenths,
+  VITAL_BANDS,
+  VITAL_RULES,
+  VITALS,
+  type Vital,
+  type VitalBand,
+  type VitalMark,
+  type VitalProblem,
+  type VitalRange,
+  type VitalRule,
+  vitalProblem,
+} from './vitals.ts';
 
 /** Every linkId ever published with its one meaning. Add; never change or reuse one (CLN-29). */
 export const LINK_IDS: Readonly<Record<string, string>> = {

@@ -11,7 +11,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { isMergedChart, lockAppointment } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import { chartToBook } from '../patients/index.ts';
+import { chartToBook, holdChart } from '../patients/index.ts';
 import { bookingBranch, bookingType, memberOfUser } from '../scheduling/index.ts';
 import {
   type ClinicalWho,
@@ -74,6 +74,8 @@ export class VisitsService {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
       const me = await this.#doctorIn(tx, who, body.branchId);
+      // Before the appointment, as a merge locks (visit-store.ts, lockVisit).
+      await holdChart(tx, body.patientId);
       const actor: ClinicalActor = {
         tenantId: scope.tenantId,
         userId: scope.userId,

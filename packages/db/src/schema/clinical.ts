@@ -38,7 +38,12 @@ const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).joi
 
 export const VISIT_STATES = ['draft', 'signed'] as const;
 export type VisitStateName = (typeof VISIT_STATES)[number];
-export const CLINICAL_COMMAND_KINDS = ['visit_open', 'note_save'] as const;
+export const CLINICAL_COMMAND_KINDS = [
+  'visit_open',
+  'note_save',
+  'vitals_record',
+  'vitals_correct',
+] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
 const tenantId = () =>
@@ -188,7 +193,7 @@ export const clinicalCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<ClinicalCommandKind>().notNull(),
-    /** The visit the command acted on. */
+    /** The visit, or the set of vitals, the command acted on. */
     targetId: uuid('target_id').notNull(),
     result: jsonb('result').$type<ClinicalCommandResult>().notNull().default({}),
     userId: uuid('user_id').notNull(),

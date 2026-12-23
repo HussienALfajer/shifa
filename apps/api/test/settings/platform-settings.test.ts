@@ -121,6 +121,8 @@ describe('GET /platform/clinics/:id/settings (rows `set`, `setClinic`)', () => {
             ['billing.cash_unit.syp', '10', null],
             ['billing.cash_unit.try', '5', null],
             ['billing.cash_unit.usd', '1', null],
+            // A-07-03: the hours after which a draft waits for its signature.
+            ['clinical.unsigned_after_hours', 24, null],
           ] as const
         ).map(([key, value, choices]) => ({
           key,

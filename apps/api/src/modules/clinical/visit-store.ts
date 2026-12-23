@@ -76,8 +76,11 @@ export async function sectionsOf(tx: Tx, visitId: string): Promise<Map<string, S
   return new Map(rows.map((r) => [r.linkId, r]));
 }
 
-/** Nothing written or recorded yet (later slices add their rows here). */
-export function isEmptyVisit(sections: ReadonlyMap<string, Pick<SectionRow, 'text'>>): boolean {
+/**
+ * The doctor wrote nothing yet: the draft may still follow its appointment to another doctor, with
+ * the vitals taken of the patient (A-07-03), which are no doctor's own writing.
+ */
+export function isUnwritten(sections: ReadonlyMap<string, Pick<SectionRow, 'text'>>): boolean {
   return [...sections.values()].every((s) => s.text.trim() === '');
 }
 

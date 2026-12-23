@@ -45,6 +45,7 @@ describe('setting catalogue', () => {
       'billing.cash_unit.syp',
       'billing.cash_unit.try',
       'billing.cash_unit.usd',
+      'clinical.unsigned_after_hours',
     ]);
     expect(catalogue.get('queue.ticket_width')).toMatchObject({
       defaultValue: '80',

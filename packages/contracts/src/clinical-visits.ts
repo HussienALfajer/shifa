@@ -16,6 +16,7 @@ import {
   VisitTemplate,
   VisitType,
 } from './clinical-shapes.ts';
+import { VitalsSet } from './clinical-vital-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 
@@ -47,6 +48,8 @@ export const Visit = z
     empty: z.boolean(),
     template: VisitTemplate,
     sections: z.array(VisitSection),
+    /** The visit's sets, newest first (A-07-03). */
+    vitals: z.array(VitalsSet),
     version: z.int().min(1),
     createdAt: Stamp,
     updatedAt: Stamp,

@@ -14671,6 +14671,10 @@
   "@errorsVisitSigned": {
     "description": "errors.visit_signed"
   },
+  "errorsVitalImplausible": "قيمة خارج الحدود المعقولة. راجع القياس ثم احفظ.",
+  "@errorsVitalImplausible": {
+    "description": "errors.vital_implausible"
+  },
   "errorsVoided": "هذه الفاتورة ملغاة.",
   "@errorsVoided": {
     "description": "errors.voided"

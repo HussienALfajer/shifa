@@ -83,6 +83,7 @@ import {
   visitSectionCase,
   visitSectionRevisionCase,
 } from './visit.ts';
+import { clinicalSetupCase, vitalRangeCase, vitalSetCase, vitalSetRevisionCase } from './vitals.ts';
 
 export const ISOLATION_CASES: readonly IsolationCase[] = [
   organizationCase,
@@ -164,4 +165,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitSectionCase,
   visitSectionRevisionCase,
   clinicalCommandCase,
+  vitalSetCase,
+  vitalSetRevisionCase,
+  vitalRangeCase,
+  clinicalSetupCase,
 ];

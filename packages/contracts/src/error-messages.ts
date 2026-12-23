@@ -140,4 +140,5 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   no_credit: 'The patient does not hold this much credit',
   stale_visit: 'Sections of this visit were saved elsewhere since they were read',
   visit_signed: 'A signed visit does not change; write an addendum',
+  vital_implausible: 'A vital is outside the plausible limits',
 };

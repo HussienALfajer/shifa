@@ -6,6 +6,7 @@ import { CurrencyLockReason, Invoice, InvoiceState } from './billing-invoices.ts
 import { RatesNow } from './billing-rate-shapes.ts';
 import { RefundCap } from './billing-receipts.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
+import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
   LimitReached,
   PlaceKind,
@@ -234,6 +235,8 @@ export const ErrorCode = z
     // write only a draft visit takes
     'stale_visit',
     'visit_signed',
+    // vitals (A-07-03): values outside the plausible limits (with `fields`)
+    'vital_implausible',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -360,6 +363,20 @@ export const ValidationIssueReason = z
     'visit_type_required',
     'unknown_link_id',
     'section_too_long',
+    // vitals (A-07-03): not a decimal of the vital's places; a systolic pressure not above the
+    // diastolic; a time ahead of now or before the visit's day; both or neither of a visit and an
+    // appointment; an appointment whose patient has not arrived today
+    'scale',
+    'systolic_not_above',
+    'taken_at',
+    'visit_or_appointment',
+    'appointment_not_arrived',
+    // clinical settings (A-07-03): a low bound above the high; a bound outside the plausible
+    // limits; a range the age band has none of (BMI under 18); hours outside 4–72
+    'low_above_high',
+    'outside_limits',
+    'band_not_classified',
+    'hours_range',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -472,6 +489,8 @@ export const ErrorBody = z
     conflicts: z.array(VisitConflict).optional(),
     /** The other sections of the same save, now saved: only with `stale_visit` (A-07-02). */
     savedSections: z.array(VisitSection).optional(),
+    /** The values refused and their limits: only with `vital_implausible` (A-07-03). */
+    fields: z.array(VitalOutsideLimits).optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

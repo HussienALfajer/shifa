@@ -9,7 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  existingName: json['existingName'] as String?,
+  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   cap: json['cap'] == null
       ? null
       : RefundCap.fromJson(json['cap'] as Map<String, dynamic>),
@@ -31,9 +33,10 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
+  existingName: json['existingName'] as String?,
   attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
-  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
-      ?.map((e) => e as String)
+  fields: (json['fields'] as List<dynamic>?)
+      ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
       .toList(),
   firstPostingAt: json['firstPostingAt'] == null
       ? null
@@ -101,6 +104,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'difference': ?instance.difference,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
+  'fields': ?instance.fields,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
   'invoice': ?instance.invoice,
   'invoiceId': ?instance.invoiceId,
@@ -281,6 +285,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.noCredit: 'no_credit',
   ErrorCode.staleVisit: 'stale_visit',
   ErrorCode.visitSigned: 'visit_signed',
+  ErrorCode.vitalImplausible: 'vital_implausible',
 };
 
 const _$BillingCurrencyEnumMap = {

@@ -39,6 +39,10 @@ export const auditEvent = pgTable(
     index('audit_event_tenant_id_actor_id_at_chart_viewed_idx')
       .on(t.tenantId, t.actorId, t.at)
       .where(sql`${t.event} = 'patient.chart_viewed'`),
+    // A-07-03 (spec A-07 criterion 56): «سجل التغييرات» of the clinical settings, newest first.
+    index('audit_event_tenant_id_at_clinical_settings_idx')
+      .on(t.tenantId, t.at, t.id)
+      .where(sql`${t.event} = 'clinical.settings_changed'`),
     check('audit_event_event_check', sql`${t.event} ~ '^[a-z][a-z_]*(\\.[a-z][a-z_]*)+$'`),
     check('audit_event_request_id_check', sql`${t.requestId} ~ '^[A-Za-z0-9._:-]{1,64}$'`),
     check(

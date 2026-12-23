@@ -15,8 +15,14 @@ const noteWriters: MatrixRow = {
   platform_admin: 403,
 };
 
-/** `clinical.notes.view` by role default: the doctor and the assistant (a support session too). */
+/**
+ * `clinical.notes.view` by role default: the doctor and the assistant (a support session too);
+ * `clinical.intake.write` the same two (no support session).
+ */
 const noteReaders: MatrixRow = { ...noteWriters, assistant: 404 };
+
+/** `clinical.setup.manage`: the owner; a support session reads. */
+const ownerOnly: MatrixRow = { ...noteWriters, doctor: 403 };
 
 export const CLINICAL_ROWS: Matrix = {
   // A-07-02: visits and the draft note
@@ -24,6 +30,15 @@ export const CLINICAL_ROWS: Matrix = {
   'GET /clinical/visits/by-appointment/:appointmentId': noteReaders,
   'GET /clinical/visits/:id': noteReaders,
   'PUT /clinical/visits/:id/note': noteWriters,
+  // A-07-03: vitals and the clinical settings. The samples of the settings' writes name a version
+  // that is not the clinic's: 409 `stale`, nothing saved.
+  'GET /clinical/vitals/context': noteReaders,
+  'POST /clinical/vitals': noteReaders,
+  'PUT /clinical/vitals/:id': noteReaders,
+  'GET /clinical/settings': { ...ownerOnly, owner: 200 },
+  'PUT /clinical/settings': { ...ownerOnly, owner: 409 },
+  'POST /clinical/settings/accept-platform-version': { ...ownerOnly, owner: 409 },
+  'GET /clinical/settings/changes': { ...ownerOnly, owner: 200 },
 };
 
 export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
@@ -47,4 +62,28 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
       sections: [{ linkId: 'plan', text: 'مصفوفة', baseVersion: 0 }],
     },
   }),
+  'GET /clinical/vitals/context': () => ({
+    url: `/clinical/vitals/context?patientId=${randomUUID()}`,
+  }),
+  'POST /clinical/vitals': () => ({
+    body: {
+      commandId: randomUUID(),
+      deviceTime: '2026-12-23T07:00:00.000Z',
+      patientId: randomUUID(),
+      visitId: randomUUID(),
+      takenAt: '2026-12-23T07:00:00.000Z',
+      values: { pulse: '71' },
+    },
+  }),
+  'PUT /clinical/vitals/:id': () => ({
+    url: `/clinical/vitals/${randomUUID()}`,
+    body: {
+      commandId: randomUUID(),
+      expectVersion: 1,
+      takenAt: '2026-12-23T07:00:00.000Z',
+      values: { pulse: '71' },
+    },
+  }),
+  'PUT /clinical/settings': () => ({ body: { expectVersion: 9999, unsignedAfterHours: 24 } }),
+  'POST /clinical/settings/accept-platform-version': () => ({ body: { version: 'none' } }),
 };

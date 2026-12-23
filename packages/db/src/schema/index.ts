@@ -84,6 +84,16 @@ export {
   visitSectionRevision,
 } from './clinical.ts';
 export {
+  type BmiCategoryName,
+  clinicalSetup,
+  type RangeVital,
+  type VitalAgeBand,
+  type VitalMarkName,
+  vitalRange,
+  vitalSet,
+  vitalSetRevision,
+} from './clinical-vitals.ts';
+export {
   ADDON_MODES,
   type AddonMode,
   addon,

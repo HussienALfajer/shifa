@@ -1,7 +1,7 @@
 # A-07-03 Vitals, reference ranges and clinical settings
 
-Status: Planned · Tier: T0 · Branch: `feat/A-07-03-vitals-and-clinical-settings`
-Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 2 (open on first vitals), 8–10, 21 (the setting only), 28, 29 · Requirements: CLN-06, CLN-32, CLN-37 · Decisions: OD-214, OD-233
+Status: In review · Tier: T0 · Branch: `claude/project-thread-yxmcue`
+Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 2 (open on first vitals), 8–10, 21 (the setting only), 28, 29 · Requirements: CLN-06, CLN-32, CLN-37 · Decisions: OD-214, OD-233, OD-247
 
 ## Goal
 The assistant records vitals from the queue card or the visit; values are exact decimals, BMI is computed with its formula version, implausible values are refused and out-of-range ones marked by age band; the owner edits the ranges and the unsigned period.
@@ -22,14 +22,28 @@ Estimated hand-written lines: ~3,800; re-estimated at A-07-01 checkpoint 4.
 - Spec criteria added: 43 (vitals offline, `syncedLate`), 44 (no BMI category under 18), 45 (previous value and five-set trend; the decimal slip is client-only), 56 (ranges apply to new readings, the mark stored with the reading, the platform version waits for the owner, child bands unmarked until reviewed or set).
 - Components: none (VitalTile and DecimalField in A-07-10).
 
-## Stopped at
-Planned (2026-12-16).
+## Build decisions (2026-12-23)
+- **Whole tenths, not decimal.js**: a value has at most one decimal place, so the engine (`@shifa/clinical-templates`, `vitals.ts`) computes on `bigint` tenths: exact, no dependency, and the dialog runs the same code. BMI v1 rounds half up to one place.
+- **Marks are stored with the reading** (criterion 56): BMI with its formula version and category, the age band, each value's mark and the ranges' version. A later change of ranges or formula changes no past reading.
+- **Correcting a set** (criterion 10) is `PUT /clinical/vitals/:id`, which the contract lacked: whole set, `expectVersion`, 409 `stale`; the replaced values and the marks the screen showed go to `vital_set_revision`; the marks of the whole set follow the ranges in force now.
+- Who records: `clinical.intake.write` in the visit's branch, on any draft of it (the assistant takes them for every doctor), seeing the chart; never a support session. A visit the member may not reach is 404.
+- The first set of an arrived appointment of today (`waiting`, `in_room`, `done`) opens its visit in the same transaction. A draft whose doctor wrote nothing still follows its appointment to another doctor with its vitals.
+- `takenAt`: at most five minutes ahead of now, never before the visit's day. `syncedLate`: the device's time is over two minutes old on arrival. A set kept offline that names a chart merged since lands on the kept chart.
+- Systolic must be above diastolic; every implausible value is answered with its limits, and no answer, log or audit row carries the value.
+- **Platform ranges are versions in code**, frozen by hash; a clinic follows the newest until its first vitals or save fixes the one it has, and a later one waits for the owner. Adult values `2026.1` are published without a reviewer (OD-247); under 18 is `pending_review`, BMI there `not_classified` and cannot be set.
+- The change log reads the audit rows (`clinical.settings_changed`, one per range or setting), by a partial index; the clinic's settings are no patient's data, so the bounds are in the row.
+- Reading the dialog's context writes `clinical.chart_viewed` (`part: vitals`), since it shows the chart's previous values. They are the chart's last five sets over the clinic's branches, for any holder of `clinical.intake.write` who may see the chart, as the contract says (improvement 12): the comparison is what catches a mistyped value, so it depends neither on the visit's branch nor on `clinical.notes.view`.
+
+## Migrations (expand)
+- `20261223023754_a07_vitals` (generated): `vital_set`, `vital_set_revision`, `vital_range`, `clinical_setup`; the partial index of `audit_event` behind the change log; two command kinds.
+- `20261223023757_a07_vital_policies` (custom): RLS and grants (no DELETE; revisions append-only).
+- Rollback: only the clinical module uses the tables; a contract migration drops them, the index and the two command kinds.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Screenshots / recordings: —
-- Reviewer findings fixed: —; deferred to backlog: —
+- Slice tests: `packages/clinical-templates/test/vitals.test.ts`, `apps/api/test/clinical/` (`vitals-record`, `vitals-context`, `vitals-correct`, `clinical-settings`), the clinical leak test with vitals; registries: route matrix, support matrix, table access, OpenAPI paths, settings catalogue, isolation cases, privileges, response fixtures in both clients. Written after the code; they found that paging the change log lost rows of one save (times finer than a JavaScript date), fixed by comparing in the database.
+- `verify` (2026-12-23, affected packages): the first run failed in `api-client-ts`, whose fixture test did not know the calendar-date format; fixed, and the second run was all green (format, scripts, drift, typecheck, lint, tests; 22 minutes).
+- Reviewer and security-reviewer findings fixed: an owner who is also a doctor sees every chart in the dialog; vitals kept offline follow a chain of merges; a repeated command writes a read row; the chart is locked before its appointment; a settings save waits for a set being marked, and its audit row names the version; a correction keeps the replaced marks; the float lint covers the vitals code; the leak test finds unquoted values too. Deferred to the backlog: the queue's signal on the first vitals, a bound on `deviceTime`. The database's own guard of a signed visit's vitals is A-07-07's.
 
 ## Notes for the next session
-The decimal field component (A-07-10) is the client side of these decimal strings.
+- `setsOfChart` (`vitals-store.ts`) gives the five-set trend for the chart summary (A-07-05). Signing (A-07-07) must refuse vitals on a signed visit in the database too.
+- `clinical.unsigned_after_hours` is stored and edited here; its use («بانتظار التوقيع») comes with A-07-07.

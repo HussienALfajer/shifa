@@ -5139,10 +5139,38 @@
           { "linkId": "chief_complaint", "text": "نص تجريبي", "version": 2 },
           { "linkId": "present_illness", "text": "", "version": 0 }
         ],
+        "vitals": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000e4",
+            "takenAt": "2026-12-23T07:04:00.000Z",
+            "recordedBy": { "memberId": "01960000-0000-7000-8000-000000000d04", "name": "هبة" },
+            "values": {
+              "systolic": null,
+              "diastolic": null,
+              "pulse": "121",
+              "temperature": "36.9",
+              "weight": null,
+              "height": null,
+              "spo2": null
+            },
+            "bmi": null,
+            "marks": {
+              "systolic": null,
+              "diastolic": null,
+              "pulse": "unclassified",
+              "temperature": "unclassified",
+              "spo2": null,
+              "bmi": null
+            },
+            "rangeSet": { "source": "platform", "version": "2026.1" },
+            "syncedLate": false,
+            "version": 1
+          }
+        ],
         "version": 3,
         "createdAt": "2026-12-23T07:06:00.000Z",
         "updatedAt": "2026-12-23T07:09:00.000Z",
-        "allowed": ["edit_note"],
+        "allowed": ["edit_note", "add_vitals"],
         "supportSession": false
       }
     },
@@ -5174,6 +5202,7 @@
         "empty": true,
         "template": { "url": "shifa:core/visit-note", "version": 1 },
         "sections": [],
+        "vitals": [],
         "version": 1,
         "createdAt": "2026-12-22T07:06:00.000Z",
         "updatedAt": "2026-12-22T07:06:00.000Z",
@@ -5219,9 +5248,156 @@
       "name": "error visit_signed",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "visit_signed", "message": "The visit is signed" } }
+    },
+    {
+      "name": "error vital_implausible with the limits",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "vital_implausible",
+          "message": "A value is outside its limits",
+          "fields": [{ "name": "temperature", "min": "25.0", "max": "45.0" }]
+        }
+      }
+    },
+    {
+      "name": "vitals recorded, marked by the clinic's ranges",
+      "schema": "VitalsSaved",
+      "body": {
+        "visitId": "01960000-0000-7000-8000-0000000000e1",
+        "set": {
+          "id": "01960000-0000-7000-8000-0000000000e5",
+          "takenAt": "2026-12-23T07:04:00.000Z",
+          "recordedBy": { "memberId": "01960000-0000-7000-8000-000000000d04", "name": "هبة" },
+          "values": {
+            "systolic": "145",
+            "diastolic": "85",
+            "pulse": null,
+            "temperature": "36.9",
+            "weight": "64.0",
+            "height": "160",
+            "spo2": null
+          },
+          "bmi": { "value": "25.0", "formulaVersion": 1, "category": "overweight" },
+          "marks": {
+            "systolic": "high",
+            "diastolic": "normal",
+            "pulse": null,
+            "temperature": "normal",
+            "spo2": null,
+            "bmi": "high"
+          },
+          "rangeSet": { "source": "clinic", "version": "3" },
+          "syncedLate": true,
+          "version": 2
+        }
+      }
+    },
+    {
+      "name": "what the vitals dialog needs for a child",
+      "schema": "VitalsContext",
+      "body": {
+        "ageBand": "child",
+        "ranges": [
+          { "vital": "systolic", "low": null, "high": null, "source": "pending_review" },
+          { "vital": "temperature", "low": "36.0", "high": "37.4", "source": "clinic" },
+          { "vital": "bmi", "low": null, "high": null, "source": "not_classified" }
+        ],
+        "limits": [{ "vital": "weight", "min": "0.3", "max": "400.0", "scale": 1 }],
+        "previous": [
+          {
+            "takenAt": "2026-12-20T07:04:00.000Z",
+            "values": {
+              "systolic": null,
+              "diastolic": null,
+              "pulse": null,
+              "temperature": null,
+              "weight": "14.2",
+              "height": null,
+              "spo2": null
+            }
+          }
+        ],
+        "bmiFormulaVersion": 1
+      }
+    },
+    {
+      "name": "the clinical settings with a clinic range and a waiting platform version",
+      "schema": "ClinicalSettings",
+      "body": {
+        "ranges": [
+          {
+            "vital": "pulse",
+            "band": "adult",
+            "low": "60",
+            "high": "100",
+            "source": "platform",
+            "setByName": null,
+            "setOn": null
+          },
+          {
+            "vital": "systolic",
+            "band": "adult",
+            "low": "90",
+            "high": "134",
+            "source": "clinic",
+            "setByName": "د. لينا",
+            "setOn": "2026-12-23T07:09:00.000Z"
+          }
+        ],
+        "platform": {
+          "version": "2026.1",
+          "reviewedByName": null,
+          "reviewedOn": null,
+          "newVersion": "2027.1"
+        },
+        "limits": [{ "vital": "pulse", "min": "20", "max": "250", "scale": 0 }],
+        "unsignedAfterHours": 24,
+        "version": 3
+      }
+    },
+    {
+      "name": "changes of the clinical settings",
+      "schema": "ClinicalSettingsChanges",
+      "body": {
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000e6",
+            "at": "2026-12-23T07:09:00.000Z",
+            "byName": "د. لينا",
+            "key": "range:systolic:adult",
+            "before": { "low": null, "high": null, "value": null },
+            "after": { "low": "90", "high": "134", "value": null }
+          },
+          {
+            "id": "01960000-0000-7000-8000-0000000000e7",
+            "at": "2026-12-22T07:09:00.000Z",
+            "byName": null,
+            "key": "unsigned_after_hours",
+            "before": { "low": null, "high": null, "value": "24" },
+            "after": { "low": null, "high": null, "value": "48" }
+          }
+        ],
+        "next": "01960000-0000-7000-8000-0000000000e7"
+      }
     }
   ],
   "invalid": [
+    {
+      "name": "the clinical settings without their version",
+      "schema": "ClinicalSettings",
+      "body": {
+        "ranges": [],
+        "platform": {
+          "version": "2026.1",
+          "reviewedByName": null,
+          "reviewedOn": null,
+          "newVersion": null
+        },
+        "limits": [],
+        "unsignedAfterHours": 24
+      }
+    },
     {
       "name": "a visit in an unknown state",
       "schema": "QueueEntryVisit",

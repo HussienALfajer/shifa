@@ -30,6 +30,9 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   version: (json['version'] as num).toInt(),
   visitType: VisitType.fromJson(json['visitType'] as Map<String, dynamic>),
+  vitals: (json['vitals'] as List<dynamic>)
+      .map((e) => VitalsSet.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
@@ -50,6 +53,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'updatedAt': instance.updatedAt.toIso8601String(),
   'version': instance.version,
   'visitType': instance.visitType,
+  'vitals': instance.vitals,
 };
 
 const _$ClinicalActionEnumMap = {
