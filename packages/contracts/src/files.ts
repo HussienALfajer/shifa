@@ -12,6 +12,8 @@ import { ErrorEnvelope } from './errors.ts';
 export const FILE_RULES = {
   /** 20 MB (OD-231), after the browser resized an image. */
   maxBytes: 20 * 1024 * 1024,
+  /** Of a logo, a signature or a stamp: 2 MB (A-08 criterion 28). */
+  printImageMaxBytes: 2 * 1024 * 1024,
   chunkBytes: 1024 * 1024,
   /** An upload not finished, or whose file nothing took, is removed after this. */
   uploadHours: 24,
@@ -23,8 +25,13 @@ export const FILE_RULES = {
 } as const;
 
 /** What a file is for: it decides who may send it, and which use may take it. */
-export const FilePurpose = z.enum(['attachment', 'expense_photo']).meta({ id: 'FilePurpose' });
+export const FilePurpose = z
+  .enum(['attachment', 'expense_photo', 'logo', 'signature', 'stamp'])
+  .meta({ id: 'FilePurpose' });
 export type FilePurpose = z.infer<typeof FilePurpose>;
+
+/** What is printed (A-08-02): pictures only, and the server keeps what it decoded, never the bytes. */
+export const PRINT_IMAGE_PURPOSES: readonly FilePurpose[] = ['logo', 'signature', 'stamp'];
 
 /** What is accepted, by content (HEIC is not: the browser converts it or says how to). */
 export const FileType = z
@@ -39,7 +46,7 @@ export const StartUploadRequest = z
     patientId: z.uuid().optional(),
     /** As the browser names it; another type than `FileType` answers `unsupported_type`. */
     declaredMime: z.string().min(1).max(100),
-    /** Of the bytes to send; above `maxBytes` answers `file_too_large`. */
+    /** Of the bytes to send; above `maxBytes` (`printImageMaxBytes`) answers `file_too_large`. */
     size: z.int().min(1),
     /** SHA-256 of the whole file, lower-case hex: the commit compares it. */
     sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -74,6 +81,16 @@ export type Upload = z.infer<typeof Upload>;
 export const UploadOffset = z.object({ offset: z.int().min(0) }).meta({ id: 'UploadOffset' });
 export type UploadOffset = z.infer<typeof UploadOffset>;
 
+/** How a signature or a stamp stands out from its paper; `faint` is warned about, not refused. */
+export const ImageContrast = z.enum(['ok', 'faint']).meta({ id: 'ImageContrast' });
+export type ImageContrast = z.infer<typeof ImageContrast>;
+
+/** A signature or stamp both ways, small, as `data:` addresses: only its sender ever sees them. */
+export const SigningPreviews = z
+  .object({ original: z.string(), cleaned: z.string(), contrast: ImageContrast })
+  .meta({ id: 'SigningPreviews' });
+export type SigningPreviews = z.infer<typeof SigningPreviews>;
+
 /** A committed file, as its content says it is. */
 export const UploadedFile = z
   .object({
@@ -87,6 +104,8 @@ export const UploadedFile = z
     height: z.int().min(1).nullable(),
     /** Images have one, made by the server; a PDF is never rendered. */
     hasThumbnail: z.boolean(),
+    /** Of a `signature` or a `stamp`: cropped and without the paper's colour, or as sent. */
+    previews: SigningPreviews.optional(),
   })
   .meta({ id: 'UploadedFile' });
 export type UploadedFile = z.infer<typeof UploadedFile>;
@@ -158,7 +177,8 @@ export const fileUploadCommit = defineContract({
   summary: 'Check the whole file and store it; again, the same answer',
   // 400 `unsupported_type` (the content is none of `FileType`, not the declared one, or a damaged
   // image) and `checksum_mismatch`: the upload is over, start another; 409 `offset_mismatch` while
-  // bytes are missing.
+  // bytes are missing. A logo, a signature or a stamp of an accepted type that does not decode
+  // answers 400 `file_unreadable`.
   request: { params: UploadParams },
   responses: {
     200: UploadedFile,

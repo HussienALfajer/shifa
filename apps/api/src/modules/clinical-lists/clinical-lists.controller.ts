@@ -3,14 +3,17 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import {
   type ClinicalList,
   type ClinicalListDiff,
+  type ClinicalListFound,
   type ClinicalListItems,
   type ClinicalLists,
   type ClinicalListVersion,
   type ClinicalListVersions,
+  type HiddenClinicalList,
   platformClinicalListDiff,
   platformClinicalListEnable,
   platformClinicalListHide,
   platformClinicalListItems,
+  platformClinicalListItemsSearch,
   platformClinicalListReview,
   platformClinicalLists,
   platformClinicalListVersions,
@@ -61,6 +64,19 @@ export class ClinicalListsController {
   }
 
   @PlatformAdmin()
+  @Contract(platformClinicalListItemsSearch)
+  @HttpCode(200)
+  @Post(':key/versions/:version/items/search')
+  itemsSearch(
+    @Param() params: RequestParams<typeof platformClinicalListItemsSearch>,
+    @Body() body: RequestBody<typeof platformClinicalListItemsSearch>,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<ClinicalListFound> {
+    return this.admin.itemsSearch(principal, params, body, request.requestId);
+  }
+
+  @PlatformAdmin()
   @Contract(platformClinicalListDiff)
   @Get(':key/versions/:version/diff')
   diff(
@@ -107,7 +123,7 @@ export class ClinicalListsController {
     @Body() body: RequestBody<typeof platformClinicalListHide>,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<ClinicalList> {
+  ): Promise<HiddenClinicalList> {
     return this.admin.hide(principal, params.key, body, request.requestId);
   }
 }

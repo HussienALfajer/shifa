@@ -1,6 +1,7 @@
 // Shapes the error envelope carries beside its code (A-01 to A-04), apart from errors.ts to keep
 // that file within the length limit. errors.ts re-exports them.
 import { z } from 'zod';
+import { ClinicDrugState } from './clinical-drug-shapes.ts';
 
 /**
  * `idle` and `absolute`: a limit ran out. `ended`: the cookie is genuine but its session is gone
@@ -52,6 +53,12 @@ export type AccessReason = z.infer<typeof AccessReason>;
 /** Which place of a branch save was archived (with 409 `place_archived`; A-02-06). */
 export const PlaceKind = z.enum(['city', 'area']).meta({ id: 'PlaceKind' });
 export type PlaceKind = z.infer<typeof PlaceKind>;
+
+/** The clinic drug a new one repeats: with 409 `duplicate_drug` (A-08 criterion 3). */
+export const ExistingDrug = z
+  .object({ id: z.uuid(), state: ClinicDrugState })
+  .meta({ id: 'ExistingDrug' });
+export type ExistingDrug = z.infer<typeof ExistingDrug>;
 
 /** Who saved a record last and when: with 409 `stale` (A-03 criterion 28). */
 export const StaleChange = z

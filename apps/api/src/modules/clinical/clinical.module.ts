@@ -14,11 +14,16 @@ import { AttachmentsController } from './attachments.controller.ts';
 import { AttachmentsService } from './attachments.service.ts';
 import { ChartController } from './chart.controller.ts';
 import { ChartService } from './chart.service.ts';
+import { ClinicDrugsService } from './clinic-drugs.service.ts';
 import { ClinicalSettingsController } from './clinical-settings.controller.ts';
 import { ClinicalSettingsService } from './clinical-settings.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
+import { DrugFavouritesService } from './drug-favourites.service.ts';
+import { DRUG_LISTS } from './drug-list.ts';
+import { DrugFavouritesController, DrugsController } from './drugs.controller.ts';
+import { DrugsService, REPORT_WORDING_LISTS, RX_TEMPLATE_LISTS } from './drugs.service.ts';
 import { FollowUps } from './follow-ups.ts';
 import { HistoryController } from './history.controller.ts';
 import { HistoryService } from './history.service.ts';
@@ -71,6 +76,8 @@ export class ClinicalModule {
         VisitExtrasController,
         PhrasesController,
         AttachmentsController,
+        DrugsController,
+        DrugFavouritesController,
       ],
       providers: [
         VisitsService,
@@ -87,10 +94,16 @@ export class ClinicalModule {
         PhrasesService,
         AttachmentViews,
         AttachmentsService,
+        DrugsService,
+        DrugFavouritesService,
+        ClinicDrugsService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },
         { provide: PHRASE_LISTS, useValue: content.phrases },
+        { provide: DRUG_LISTS, useValue: content.drugs },
+        { provide: RX_TEMPLATE_LISTS, useValue: content.rxTemplates },
+        { provide: REPORT_WORDING_LISTS, useValue: content.reportWording },
         { provide: VISIT_CHANNELS_PORT, useClass: VisitChannels },
         { provide: FOLLOW_UP_PORT, useClass: FollowUps },
         { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },

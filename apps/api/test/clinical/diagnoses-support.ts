@@ -9,6 +9,7 @@ import {
   DiagnosisStart,
   FavouriteDiagnosis,
   Problem,
+  REVIEWER_ROLE_LISTS,
 } from '@shifa/contracts';
 import {
   type ClinicalListActionName,
@@ -56,6 +57,7 @@ export async function enableList(key: ClinicalListKey, version: string): Promise
     .insert(clinicalListReview)
     .values({
       ...REVIEWER,
+      reviewerRole: REVIEWER_ROLE_LISTS.includes(key) ? 'pharmacist' : null,
       listKey: key,
       version,
       recordedBy: RECORDER,

@@ -50,7 +50,12 @@ const version = (extra: Partial<Version> = {}): Version => ({
   enabled: null,
   ...extra,
 });
-const REVIEW = { reviewerName: DIMA.name, reviewedOn: '2026-12-01', note: 'راجعتُ الأسماء.' };
+const REVIEW = {
+  reviewerName: DIMA.name,
+  reviewerRole: null,
+  reviewedOn: '2026-12-01',
+  note: 'راجعتُ الأسماء.',
+};
 const ENABLED = { at: '2026-12-02T08:00:00.000Z', byName: SAMER.name, reason: REASON };
 const item = (code: string, nameAr: string, extra: Partial<Item> = {}): Item => ({
   code,
@@ -67,7 +72,9 @@ const REVIEWED = version({ version: '2026.2', count: 424, state: 'reviewed', rev
 function listsApi(shown: List = list(), versions: Version[] = [version()]): FakeApi {
   const api = adminApi();
   const others = (['allergens', 'phrases', 'vital_ranges'] as const).map((key) => list({ key }));
-  api.answers[`/api${LISTS}`] = () => json(200, { lists: [shown, ...others] });
+  // The server's later lists (A-08-02) are not on this page yet.
+  const later = (['drugs', 'rx_templates', 'report_wording'] as const).map((key) => list({ key }));
+  api.answers[`/api${LISTS}`] = () => json(200, { lists: [shown, ...others, ...later] });
   api.answers[`/api${of(shown.key)}`] = () => json(200, { list: shown, versions });
   return api;
 }
@@ -231,8 +238,9 @@ describe('what a version holds', () => {
           after: item('H66.9', 'التهاب الأذن الوسطى', { lateral: true }),
         },
       ],
+      regrouped: [],
       removed: [],
-      counts: { added: 12, renamed: 2, removed: 0 },
+      counts: { added: 12, renamed: 2, regrouped: 0, removed: 0 },
     };
     expect(ClinicalListDiff.safeParse(diff).success).toBe(true);
     api.answers[`/api${NEXT}/diff`] = () => json(200, diff);

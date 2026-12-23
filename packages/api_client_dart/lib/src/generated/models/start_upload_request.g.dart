@@ -29,4 +29,7 @@ Map<String, dynamic> _$StartUploadRequestToJson(StartUploadRequest instance) =>
 const _$FilePurposeEnumMap = {
   FilePurpose.attachment: 'attachment',
   FilePurpose.expensePhoto: 'expense_photo',
+  FilePurpose.logo: 'logo',
+  FilePurpose.signature: 'signature',
+  FilePurpose.stamp: 'stamp',
 };

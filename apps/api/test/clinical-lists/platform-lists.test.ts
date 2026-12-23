@@ -18,6 +18,7 @@ import {
   ClinicalListVersion,
   ClinicalListVersions,
   ClinicalSettings,
+  HiddenClinicalList,
 } from '@shifa/contracts';
 import { auditEvent } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
@@ -81,10 +82,18 @@ const audit = () =>
 const codes = (items: readonly ClinicalListItem[]) => items.map((i) => i.code);
 
 describe('browsing', () => {
-  it('lists the four, none enabled, and a list’s versions newest first', async () => {
+  it('lists the seven, none enabled, and a list’s versions newest first', async () => {
     const { lists } = ClinicalLists.parse(ok(await read('')));
     expect(lists).toEqual(
-      ['diagnoses', 'allergens', 'phrases', 'vital_ranges'].map((key) => ({
+      [
+        'diagnoses',
+        'allergens',
+        'phrases',
+        'vital_ranges',
+        'drugs',
+        'rx_templates',
+        'report_wording',
+      ].map((key) => ({
         key,
         // The first ranges are in force before any review (OD-247).
         live: key === 'vital_ranges' ? '2026.1' : null,
@@ -154,7 +163,8 @@ describe('browsing', () => {
     expect(body).toMatchObject({
       from: '2026.1',
       to: '2027.1',
-      counts: { added: 1, renamed: 1, removed: 1 },
+      counts: { added: 1, renamed: 1, regrouped: 0, removed: 1 },
+      regrouped: [],
       renamed: [
         { code: 'G43.9', before: { nameAr: 'الشقيقة' }, after: { nameAr: 'الصداع النصفي' } },
       ],
@@ -194,7 +204,11 @@ describe('review, enable, hide (criterion 60)', () => {
     const reviewed = ClinicalListVersion.parse(
       ok(await write('/diagnoses/versions/2026.1/review', REVIEW)),
     );
-    expect(reviewed).toMatchObject({ state: 'reviewed', review: REVIEW, enabled: null });
+    expect(reviewed).toMatchObject({
+      state: 'reviewed',
+      review: { ...REVIEW, reviewerRole: null },
+      enabled: null,
+    });
     expect(refusal(await write('/diagnoses/versions/2026.1/review', REVIEW))).toEqual([
       409,
       'already_reviewed',
@@ -221,8 +235,8 @@ describe('review, enable, hide (criterion 60)', () => {
     expect((await versions()).versions.map((v) => v.state)).toEqual(['live', 'previous']);
     // Back to the one before (a rollback), then hidden and enabled again.
     await enable('2026.1');
-    const hidden = ClinicalList.parse(ok(await write('/diagnoses/hide', { reason: REASON })));
-    expect(hidden).toEqual({ key: 'diagnoses', live: '2026.1', hidden: true });
+    const hidden = HiddenClinicalList.parse(ok(await write('/diagnoses/hide', { reason: REASON })));
+    expect(hidden).toEqual({ key: 'diagnoses', live: '2026.1', hidden: true, alsoHidden: [] });
     expect(refusal(await write('/diagnoses/hide', { reason: REASON }))).toEqual([
       409,
       'list_hidden',
@@ -240,8 +254,10 @@ describe('review, enable, hide (criterion 60)', () => {
     // Counted in characters, as the database counts them.
     const emoji = await write('/vital_ranges/hide', { reason: '😀😀😀😀😀' });
     expect(emoji.statusCode).toBe(400);
-    const hidden = ClinicalList.parse(ok(await write('/vital_ranges/hide', { reason: REASON })));
-    expect(hidden).toEqual({ key: 'vital_ranges', live: '2026.1', hidden: true });
+    const hidden = HiddenClinicalList.parse(
+      ok(await write('/vital_ranges/hide', { reason: REASON })),
+    );
+    expect(hidden).toMatchObject({ key: 'vital_ranges', live: '2026.1', hidden: true });
     expect(await pulse()).toBeNull();
     const enable = () => write('/vital_ranges/versions/2026.1/enable', { reason: REASON });
     expect(refusal(await enable())).toEqual([409, 'not_reviewed']);

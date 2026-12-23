@@ -22,6 +22,7 @@ import {
   CLINICAL_PATHS,
   FAVOURITE_PATHS,
   FILE_PATHS,
+  PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
 import { ContractProbeController } from './probe.ts';
 
@@ -281,6 +282,7 @@ describe('OpenAPI document', () => {
       '/branches/{id}/time-zone-preview',
       '/clinic/capabilities',
       '/clinic/places',
+      ...PRINT_SETTINGS_PATHS,
       '/clinic/settings',
       '/clinic/subscription',
       '/clinic/support-grants',

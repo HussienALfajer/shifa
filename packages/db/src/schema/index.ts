@@ -102,6 +102,7 @@ export {
   visitDiagnosis,
   visitDiagnosisRevision,
 } from './clinical-diagnoses.ts';
+export { clinicDrug, type DrugSourceName, doctorDrugFavourite } from './clinical-drugs.ts';
 export {
   HISTORY_ITEM_TYPES,
   HISTORY_SOURCES,
@@ -212,6 +213,28 @@ export {
   type TenantType,
   tenant,
 } from './platform.ts';
+export {
+  branchBranding,
+  clinicBranding,
+  DOCTOR_TITLES,
+  type DoctorTitleName,
+  doctorPrintProfile,
+  LICENCE_KINDS,
+  type LicenceKindName,
+  LOGO_PLACES,
+  type LogoPlaceName,
+  PRINT_HEADERS,
+  PRINT_KINDS,
+  PRINT_PAPERS,
+  PRINT_TEXT_SIZES,
+  type PrintHeaderName,
+  type PrintKindName,
+  type PrintPaperName,
+  type PrintTextSizeName,
+  printLayout,
+  SIGNING_CHOICES,
+  type SigningChoiceName,
+} from './print.ts';
 export {
   EMERGENCY_REASONS,
   NIL_ANCHOR,

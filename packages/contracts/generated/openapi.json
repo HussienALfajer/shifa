@@ -102,6 +102,68 @@
         ],
         "type": "object"
       },
+      "AddClinicDrugRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tradeName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "name",
+          "strength",
+          "form",
+          "tradeName",
+          "group"
+        ],
+        "type": "object"
+      },
       "AddDiagnosisRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2866,6 +2928,37 @@
         ],
         "type": "object"
       },
+      "BranchPrint": {
+        "properties": {
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secondLine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "secondLine",
+          "footer"
+        ],
+        "type": "object"
+      },
       "BranchService": {
         "properties": {
           "appointmentTypeIds": {
@@ -2922,6 +3015,50 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "Branding": {
+        "properties": {
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLogo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedName": {
+            "type": "string"
+          },
+          "secondLine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "printedName",
+          "secondLine",
+          "footer",
+          "showAddress",
+          "showPhones",
+          "logo"
         ],
         "type": "object"
       },
@@ -3732,6 +3869,66 @@
         ],
         "type": "object"
       },
+      "ChangeClinicDrugRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ClinicDrugState"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tradeName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "ChangeDiagnosisRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4399,6 +4596,145 @@
         ],
         "type": "object"
       },
+      "ClinicDrug": {
+        "properties": {
+          "addedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicDrugAction"
+            },
+            "type": "array"
+          },
+          "drug": {
+            "$ref": "#/components/schemas/Drug"
+          },
+          "useCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "drug",
+          "addedByName",
+          "useCount",
+          "version",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "ClinicDrugAction": {
+        "enum": [
+          "edit_drug",
+          "archive_drug"
+        ],
+        "type": "string"
+      },
+      "ClinicDrugCounts": {
+        "properties": {
+          "active": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "archived": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "archived"
+        ],
+        "type": "object"
+      },
+      "ClinicDrugSearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/ClinicDrugState"
+          }
+        },
+        "required": [
+          "query",
+          "state",
+          "cursor"
+        ],
+        "type": "object"
+      },
+      "ClinicDrugState": {
+        "enum": [
+          "active",
+          "archived"
+        ],
+        "type": "string"
+      },
+      "ClinicDrugs": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ClinicDrugCounts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicDrug"
+            },
+            "type": "array"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "next"
+        ],
+        "type": "object"
+      },
       "ClinicEntitlements": {
         "properties": {
           "items": {
@@ -4794,6 +5130,12 @@
               "null"
             ]
           },
+          "regrouped": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListRename"
+            },
+            "type": "array"
+          },
           "removed": {
             "items": {
               "$ref": "#/components/schemas/ClinicalListItem"
@@ -4815,6 +5157,7 @@
           "to",
           "added",
           "renamed",
+          "regrouped",
           "removed",
           "counts"
         ],
@@ -4823,6 +5166,11 @@
       "ClinicalListDiffCounts": {
         "properties": {
           "added": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "regrouped": {
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -4841,7 +5189,46 @@
         "required": [
           "added",
           "renamed",
+          "regrouped",
           "removed"
+        ],
+        "type": "object"
+      },
+      "ClinicalListDrug": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "group": {
+            "type": "string"
+          },
+          "groupNameAr": {
+            "type": "string"
+          },
+          "route": {
+            "$ref": "#/components/schemas/DrugRoute"
+          },
+          "special": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "tradeNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "strength",
+          "form",
+          "route",
+          "group",
+          "groupNameAr",
+          "tradeNames",
+          "special"
         ],
         "type": "object"
       },
@@ -4866,10 +5253,74 @@
         ],
         "type": "object"
       },
+      "ClinicalListFound": {
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListGroup"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListItem"
+            },
+            "type": "array"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "count",
+          "groups",
+          "next"
+        ],
+        "type": "object"
+      },
+      "ClinicalListGroup": {
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "nameAr",
+          "count"
+        ],
+        "type": "object"
+      },
       "ClinicalListItem": {
         "properties": {
           "code": {
             "type": "string"
+          },
+          "drug": {
+            "$ref": "#/components/schemas/ClinicalListDrug"
           },
           "high": {
             "type": [
@@ -4882,6 +5333,12 @@
               "boolean",
               "null"
             ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListRxLine"
+            },
+            "type": "array"
           },
           "low": {
             "type": [
@@ -4944,7 +5401,10 @@
           "diagnoses",
           "allergens",
           "phrases",
-          "vital_ranges"
+          "vital_ranges",
+          "drugs",
+          "rx_templates",
+          "report_wording"
         ],
         "type": "string"
       },
@@ -4995,11 +5455,52 @@
           },
           "reviewerName": {
             "type": "string"
+          },
+          "reviewerRole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewerRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "reviewerName",
+          "reviewerRole",
           "reviewedOn",
+          "note"
+        ],
+        "type": "object"
+      },
+      "ClinicalListRxLine": {
+        "properties": {
+          "dose": {
+            "$ref": "#/components/schemas/Dose"
+          },
+          "drugId": {
+            "type": "string"
+          },
+          "drugName": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "drugId",
+          "drugName",
+          "form",
+          "dose",
           "note"
         ],
         "type": "object"
@@ -6985,6 +7486,379 @@
         ],
         "type": "object"
       },
+      "DoctorTitle": {
+        "enum": [
+          "dr",
+          "prof_dr"
+        ],
+        "type": "string"
+      },
+      "Dose": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,5})(\\.[0-9]{1,3})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asNeeded": {
+            "type": "boolean"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseFrequency"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "unit",
+          "frequency",
+          "asNeeded",
+          "timing",
+          "duration"
+        ],
+        "type": "object"
+      },
+      "DoseDuration": {
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 365,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "$ref": "#/components/schemas/DoseDurationUnit"
+          }
+        },
+        "required": [
+          "unit",
+          "count"
+        ],
+        "type": "object"
+      },
+      "DoseDurationUnit": {
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "ongoing"
+        ],
+        "type": "string"
+      },
+      "DoseFrequency": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DoseFrequencyKind"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 72,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      "DoseFrequencyKind": {
+        "enum": [
+          "perDay",
+          "everyHours",
+          "once"
+        ],
+        "type": "string"
+      },
+      "DoseTiming": {
+        "enum": [
+          "before",
+          "with",
+          "after",
+          "bedtime",
+          "none"
+        ],
+        "type": "string"
+      },
+      "DoseUnit": {
+        "enum": [
+          "tablet",
+          "capsule",
+          "ml",
+          "drop",
+          "puff",
+          "spray",
+          "sachet",
+          "suppository",
+          "application",
+          "injection",
+          "mg",
+          "iu"
+        ],
+        "type": "string"
+      },
+      "Drug": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nameLatin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "route": {
+            "$ref": "#/components/schemas/DrugRoute"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DrugSource"
+          },
+          "special": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DrugState"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tradeNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "nameLatin",
+          "nameAr",
+          "strength",
+          "form",
+          "route",
+          "group",
+          "tradeNames",
+          "special",
+          "state"
+        ],
+        "type": "object"
+      },
+      "DrugForm": {
+        "enum": [
+          "tablet",
+          "chewable",
+          "effervescent",
+          "capsule",
+          "syrup",
+          "suspension",
+          "oral_drops",
+          "sachet",
+          "lozenge",
+          "mouthwash",
+          "oral_gel",
+          "sublingual",
+          "cream",
+          "ointment",
+          "gel",
+          "lotion",
+          "solution",
+          "shampoo",
+          "powder",
+          "patch",
+          "eye_drops",
+          "eye_ointment",
+          "ear_drops",
+          "nasal_drops",
+          "nasal_spray",
+          "inhaler",
+          "nebuliser",
+          "suppository",
+          "enema",
+          "vaginal_tablet",
+          "vaginal_cream",
+          "injection",
+          "other"
+        ],
+        "type": "string"
+      },
+      "DrugFound": {
+        "properties": {
+          "drug": {
+            "$ref": "#/components/schemas/Drug"
+          },
+          "favourite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "drug",
+          "favourite"
+        ],
+        "type": "object"
+      },
+      "DrugRoute": {
+        "enum": [
+          "oral",
+          "mouth",
+          "skin",
+          "eye",
+          "ear",
+          "nose",
+          "inhaled",
+          "rectal",
+          "vaginal",
+          "injection",
+          "other"
+        ],
+        "type": "string"
+      },
+      "DrugSearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "DrugSearchResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrugFound"
+            },
+            "type": "array"
+          },
+          "listState": {
+            "$ref": "#/components/schemas/PlatformListState"
+          }
+        },
+        "required": [
+          "items",
+          "listState"
+        ],
+        "type": "object"
+      },
+      "DrugSource": {
+        "enum": [
+          "platform",
+          "clinic"
+        ],
+        "type": "string"
+      },
+      "DrugStart": {
+        "properties": {
+          "favourites": {
+            "items": {
+              "$ref": "#/components/schemas/FavouriteDrug"
+            },
+            "type": "array"
+          },
+          "listState": {
+            "$ref": "#/components/schemas/PlatformListState"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/Drug"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "favourites",
+          "recent",
+          "listState"
+        ],
+        "type": "object"
+      },
+      "DrugState": {
+        "enum": [
+          "active",
+          "archived",
+          "withdrawn"
+        ],
+        "type": "string"
+      },
       "DuplicateCandidate": {
         "properties": {
           "card": {
@@ -7393,6 +8267,12 @@
           "changePct": {
             "type": "string"
           },
+          "changedFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "code": {
             "$ref": "#/components/schemas/ErrorCode"
           },
@@ -7421,6 +8301,9 @@
           },
           "difference": {
             "$ref": "#/components/schemas/Money"
+          },
+          "drug": {
+            "$ref": "#/components/schemas/ExistingDrug"
           },
           "existingName": {
             "type": "string"
@@ -7483,6 +8366,9 @@
           },
           "previous": {
             "type": "string"
+          },
+          "printSettings": {
+            "$ref": "#/components/schemas/PrintSettings"
           },
           "rates": {
             "$ref": "#/components/schemas/RatesNow"
@@ -7739,7 +8625,10 @@
           "upload_rate_limited",
           "file_not_found",
           "not_expense",
-          "session_closed"
+          "session_closed",
+          "duplicate_drug",
+          "needs_drug_list",
+          "file_unreadable"
         ],
         "type": "string"
       },
@@ -7805,6 +8694,23 @@
           "past"
         ],
         "type": "string"
+      },
+      "ExistingDrug": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ClinicDrugState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
       },
       "ExpensePhotoRequest": {
         "additionalProperties": false,
@@ -7942,6 +8848,61 @@
         ],
         "type": "object"
       },
+      "FavouriteDrug": {
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drug": {
+            "$ref": "#/components/schemas/Drug"
+          }
+        },
+        "required": [
+          "drug",
+          "dose"
+        ],
+        "type": "object"
+      },
+      "FavouriteDrugRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Dose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dose"
+        ],
+        "type": "object"
+      },
+      "FavouriteDrugs": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FavouriteDrug"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "FeatureValues": {
         "additionalProperties": {
           "type": "boolean"
@@ -8044,7 +9005,10 @@
       "FilePurpose": {
         "enum": [
           "attachment",
-          "expense_photo"
+          "expense_photo",
+          "logo",
+          "signature",
+          "stamp"
         ],
         "type": "string"
       },
@@ -8366,6 +9330,35 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "HiddenClinicalList": {
+        "properties": {
+          "alsoHidden": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListKey"
+            },
+            "type": "array"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ClinicalListKey"
+          },
+          "live": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "live",
+          "hidden",
+          "alsoHidden"
         ],
         "type": "object"
       },
@@ -8870,6 +9863,13 @@
           60
         ],
         "type": "number"
+      },
+      "ImageContrast": {
+        "enum": [
+          "ok",
+          "faint"
+        ],
+        "type": "string"
       },
       "Installment": {
         "properties": {
@@ -9843,6 +10843,13 @@
           "right",
           "left",
           "both"
+        ],
+        "type": "string"
+      },
+      "LicenceKind": {
+        "enum": [
+          "licence",
+          "syndicate"
         ],
         "type": "string"
       },
@@ -15623,6 +16630,31 @@
         ],
         "type": "object"
       },
+      "PlatformListState": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PlatformListVisibility"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PlatformListVisibility": {
+        "enum": [
+          "live",
+          "hidden"
+        ],
+        "type": "string"
+      },
       "PlatformPhrase": {
         "properties": {
           "hidden": {
@@ -15639,6 +16671,46 @@
           "id",
           "text",
           "hidden"
+        ],
+        "type": "object"
+      },
+      "PlatformRxTemplate": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RxTemplateLine"
+            },
+            "type": "array"
+          },
+          "nameAr": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "PlatformRxTemplates": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformRxTemplate"
+            },
+            "type": "array"
+          },
+          "listState": {
+            "$ref": "#/components/schemas/PlatformListState"
+          }
+        },
+        "required": [
+          "items",
+          "listState"
         ],
         "type": "object"
       },
@@ -15766,6 +16838,220 @@
           "printedAt"
         ],
         "type": "object"
+      },
+      "PrintHeader": {
+        "enum": [
+          "system",
+          "preprinted"
+        ],
+        "type": "string"
+      },
+      "PrintLayout": {
+        "properties": {
+          "bottomMm": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "fileNumber": {
+            "type": "boolean"
+          },
+          "header": {
+            "$ref": "#/components/schemas/PrintHeader"
+          },
+          "logo": {
+            "$ref": "#/components/schemas/PrintLogoPlace"
+          },
+          "paper": {
+            "$ref": "#/components/schemas/PrintPaper"
+          },
+          "text": {
+            "$ref": "#/components/schemas/PrintTextSize"
+          },
+          "topMm": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paper",
+          "header",
+          "topMm",
+          "bottomMm",
+          "logo",
+          "text",
+          "fileNumber"
+        ],
+        "type": "object"
+      },
+      "PrintLayouts": {
+        "properties": {
+          "prescription": {
+            "$ref": "#/components/schemas/PrintLayout"
+          },
+          "report": {
+            "$ref": "#/components/schemas/PrintLayout"
+          }
+        },
+        "required": [
+          "prescription",
+          "report"
+        ],
+        "type": "object"
+      },
+      "PrintLogo": {
+        "properties": {
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "height": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fileId",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "PrintLogoPlace": {
+        "enum": [
+          "right",
+          "centre",
+          "none"
+        ],
+        "type": "string"
+      },
+      "PrintLogoRef": {
+        "properties": {
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      },
+      "PrintPaper": {
+        "enum": [
+          "a5",
+          "a4"
+        ],
+        "type": "string"
+      },
+      "PrintProfile": {
+        "properties": {
+          "defaultSigning": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "licence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "licenceKind": {
+            "$ref": "#/components/schemas/LicenceKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "specialty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stamp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/DoctorTitle"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "specialty",
+          "licenceKind",
+          "licence",
+          "signature",
+          "stamp",
+          "defaultSigning",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrintSettings": {
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BranchPrint"
+            },
+            "type": "array"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/Branding"
+          },
+          "layouts": {
+            "$ref": "#/components/schemas/PrintLayouts"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branding",
+          "layouts",
+          "branches",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrintTextSize": {
+        "enum": [
+          "normal",
+          "large"
+        ],
+        "type": "string"
       },
       "Problem": {
         "properties": {
@@ -19385,6 +20671,51 @@
         ],
         "type": "object"
       },
+      "ReportKind": {
+        "enum": [
+          "sick_leave",
+          "medical_report",
+          "referral"
+        ],
+        "type": "string"
+      },
+      "ReportWording": {
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "field",
+          "text"
+        ],
+        "type": "object"
+      },
+      "ReportWordings": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportWording"
+            },
+            "type": "array"
+          },
+          "listState": {
+            "$ref": "#/components/schemas/PlatformListState"
+          }
+        },
+        "required": [
+          "items",
+          "listState"
+        ],
+        "type": "object"
+      },
       "RescheduleAppointmentRequest": {
         "properties": {
           "doctorId": {
@@ -19589,6 +20920,9 @@
             "maxLength": 120,
             "minLength": 1,
             "type": "string"
+          },
+          "reviewerRole": {
+            "$ref": "#/components/schemas/ReviewerRole"
           }
         },
         "required": [
@@ -19596,6 +20930,13 @@
           "reviewedOn"
         ],
         "type": "object"
+      },
+      "ReviewerRole": {
+        "enum": [
+          "pharmacist",
+          "doctor"
+        ],
+        "type": "string"
       },
       "RoleScopeInput": {
         "properties": {
@@ -19794,6 +21135,28 @@
         ],
         "type": "object"
       },
+      "RxTemplateLine": {
+        "properties": {
+          "dose": {
+            "$ref": "#/components/schemas/Dose"
+          },
+          "drug": {
+            "$ref": "#/components/schemas/Drug"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "drug",
+          "dose",
+          "note"
+        ],
+        "type": "object"
+      },
       "SafeDepositRequest": {
         "additionalProperties": false,
         "properties": {
@@ -19812,6 +21175,104 @@
         "required": [
           "currency",
           "amount"
+        ],
+        "type": "object"
+      },
+      "SaveBranchPrint": {
+        "properties": {
+          "footer": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "secondLine": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "secondLine",
+          "footer"
+        ],
+        "type": "object"
+      },
+      "SaveBranding": {
+        "additionalProperties": false,
+        "properties": {
+          "footer": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLogoRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "secondLine": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "printedName",
+          "secondLine",
+          "footer",
+          "showAddress",
+          "showPhones",
+          "logo"
         ],
         "type": "object"
       },
@@ -19867,6 +21328,87 @@
           "sections",
           "version",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SavePrintProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultSigning": {
+            "$ref": "#/components/schemas/SigningChoice"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licenceKind": {
+            "$ref": "#/components/schemas/LicenceKind"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/SigningImage"
+          },
+          "specialty": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "stamp": {
+            "$ref": "#/components/schemas/SigningImage"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DoctorTitle"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "title",
+          "specialty",
+          "licenceKind",
+          "licence",
+          "defaultSigning"
+        ],
+        "type": "object"
+      },
+      "SavePrintSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/SaveBranchPrint"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/SaveBranding"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "layouts": {
+            "$ref": "#/components/schemas/PrintLayouts"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "branding",
+          "layouts",
+          "branches"
         ],
         "type": "object"
       },
@@ -20630,6 +22172,56 @@
           "columns",
           "lastCalls",
           "nextShift"
+        ],
+        "type": "object"
+      },
+      "SearchClinicalListRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "special": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "group",
+          "special",
+          "cursor"
         ],
         "type": "object"
       },
@@ -22183,6 +23775,56 @@
       "SignedAmountMinor": {
         "pattern": "^-?[1-9]\\d{0,14}$",
         "type": "string"
+      },
+      "SigningChoice": {
+        "enum": [
+          "hand",
+          "image"
+        ],
+        "type": "string"
+      },
+      "SigningImage": {
+        "properties": {
+          "clean": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "clean"
+        ],
+        "type": "object"
+      },
+      "SigningImageKind": {
+        "enum": [
+          "signature",
+          "stamp"
+        ],
+        "type": "string"
+      },
+      "SigningPreviews": {
+        "properties": {
+          "cleaned": {
+            "type": "string"
+          },
+          "contrast": {
+            "$ref": "#/components/schemas/ImageContrast"
+          },
+          "original": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "original",
+          "cleaned",
+          "contrast"
+        ],
+        "type": "object"
       },
       "StaleChange": {
         "properties": {
@@ -24060,6 +25702,9 @@
               }
             ]
           },
+          "previews": {
+            "$ref": "#/components/schemas/SigningPreviews"
+          },
           "size": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -24303,7 +25948,13 @@
           "chunk_size",
           "paper_date_future",
           "include_hidden_not_allowed",
-          "missing_note"
+          "missing_note",
+          "reviewer_role_required",
+          "unknown_group",
+          "top_range",
+          "bottom_range",
+          "unknown_branch",
+          "no_signature_image"
         ],
         "type": "string"
       },
@@ -31588,6 +33239,182 @@
         "x-permission": "branches.manage"
       }
     },
+    "/clinic/print-settings": {
+      "get": {
+        "operationId": "clinicPrintSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The clinic’s letterhead and layouts; the defaults before the first save",
+        "x-permission": "clinic.settings.manage"
+      },
+      "put": {
+        "operationId": "clinicPrintSettingsSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrintSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save the letterhead, layouts and branches’ words over the version read",
+        "x-permission": "clinic.settings.manage"
+      }
+    },
+    "/clinic/print-settings/logo": {
+      "get": {
+        "operationId": "clinicPrintLogo",
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The saved logo",
+        "x-permission": "clinic.settings.manage"
+      }
+    },
     "/clinic/settings": {
       "get": {
         "operationId": "clinicSettings",
@@ -32279,6 +34106,225 @@
         "x-permission": "clinical.notes.view"
       }
     },
+    "/clinical/clinic-drugs": {
+      "post": {
+        "operationId": "clinicalClinicDrugAdd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddClinicDrugRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicDrug"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Add a drug of the clinic’s own; a repeated command answers what it added",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
+    "/clinical/clinic-drugs/search": {
+      "post": {
+        "operationId": "clinicalClinicDrugsSearch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicDrugSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicDrugs"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "«أدوية العيادة»: the clinic’s own drugs, active or archived",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
+    "/clinical/clinic-drugs/{id}": {
+      "patch": {
+        "operationId": "clinicalClinicDrugChange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeClinicDrugRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicDrug"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Change, archive or restore a clinic drug; issued documents keep the old text",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
     "/clinical/diagnoses/search": {
       "post": {
         "operationId": "clinicalDiagnosesSearch",
@@ -32426,6 +34472,114 @@
           }
         },
         "summary": "The picker before typing: the list’s state, the patient’s problems, favourites, recent (writes one `clinical.chart_viewed` audit row)",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/drugs/search": {
+      "post": {
+        "operationId": "clinicalDrugsSearch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrugSearchResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Drugs by Arabic or Latin, generic or trade name",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
+    "/clinical/drugs/start": {
+      "get": {
+        "operationId": "clinicalDrugsStart",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrugStart"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "What the drug search offers before typing: favourites and recent drugs",
         "x-permission": "clinical.notes.write"
       }
     },
@@ -33710,6 +35864,104 @@
           }
         },
         "summary": "Resolve a problem of a chart on a date",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/report-wording": {
+      "get": {
+        "operationId": "clinicalReportWording",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportWordings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Suggested sentences for a kind of report",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/rx-templates": {
+      "get": {
+        "operationId": "clinicalRxTemplates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRxTemplates"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "«قوالب شفاء»: the platform’s prescription templates, while the drug list is live too",
         "x-permission": "clinical.notes.write"
       }
     },
@@ -36840,6 +39092,195 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/me/favourite-drugs": {
+      "get": {
+        "operationId": "meFavouriteDrugs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouriteDrugs"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The member’s favourite drugs in the active clinic, with their usual doses",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/favourite-drugs/{source}/{drugId}": {
+      "delete": {
+        "operationId": "meFavouriteDrugRemove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DrugSource"
+            }
+          },
+          {
+            "in": "path",
+            "name": "drugId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,100}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Unstar a drug",
+        "x-permission": "clinical.notes.write"
+      },
+      "put": {
+        "operationId": "meFavouriteDrugPut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DrugSource"
+            }
+          },
+          {
+            "in": "path",
+            "name": "drugId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,100}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavouriteDrugRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Star a drug, or change the dose kept with it",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/me/phrases": {
       "get": {
         "operationId": "mePhrases",
@@ -37460,6 +39901,289 @@
         },
         "summary": "Count one use of one’s phrase (once per command)",
         "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/print-profile": {
+      "get": {
+        "operationId": "mePrintProfile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "What the signed-in doctor is printed as in the active clinic",
+        "x-permission": "clinical.notes.write"
+      },
+      "put": {
+        "operationId": "mePrintProfileSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrintProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save one’s title, specialty, number, pictures and default way of signing",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/me/print-profile/images/{kind}": {
+      "delete": {
+        "operationId": "mePrintImageRemove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SigningImageKind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectVersion",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Remove one’s signature or stamp at once; without a signature one signs by hand",
+        "x-permission": "clinical.notes.write"
+      },
+      "get": {
+        "operationId": "mePrintImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SigningImageKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "One’s own signature or stamp as it is printed",
+        "x-permission": "clinic.capabilities.view"
       }
     },
     "/me/switch": {
@@ -40517,7 +43241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClinicalList"
+                  "$ref": "#/components/schemas/HiddenClinicalList"
                 }
               }
             },
@@ -40898,6 +43622,94 @@
           }
         },
         "summary": "Browse a version’s items by page",
+        "x-platform-admin": true
+      }
+    },
+    "/platform/clinical-lists/{key}/versions/{version}/items/search": {
+      "post": {
+        "operationId": "platformClinicalListItemsSearch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ClinicalListKey"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-z.]{1,20}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchClinicalListRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalListFound"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "Search a version’s items by name, drug group and the special-prescription mark",
         "x-platform-admin": true
       }
     },

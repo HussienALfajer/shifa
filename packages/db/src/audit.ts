@@ -306,6 +306,18 @@ export const TENANT_EVENTS = [
   'clinical.attachment_hidden',
   'clinical.attachment_restored',
   'clinical.attachment_moved',
+  // A-08-02 (spec A-08 criterion 35): a clinic drug added, changed (which of its fields), archived
+  // or restored (the drug is the target; its version); never its name
+  'clinical.clinic_drug_added',
+  'clinical.clinic_drug_changed',
+  'clinical.clinic_drug_archived',
+  'clinical.clinic_drug_restored',
+  // A-08-02 (criterion 35): the clinic's branding and layouts saved (which fields, never their
+  // words; the clinic is the target), a doctor's print profile saved, or one of its pictures
+  // removed (the member is the target; the version, which fields or picture)
+  'clinic.print_settings_changed',
+  'clinical.print_profile_changed',
+  'clinical.print_image_removed',
   // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',

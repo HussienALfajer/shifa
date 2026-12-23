@@ -66,6 +66,8 @@ export const PERMISSION_WORD: Record<string, CommonKey> = {
   'billing.discount.above_limit': 'permBillingDiscountAboveLimit',
   'billing.refund': 'permBillingRefund',
   'billing.void': 'permBillingVoid',
+  // A-08-02: printing issued prescriptions and reports (OD-261)
+  'clinical.documents.print': 'permDocumentsPrint',
 };
 
 export const NAME_MAX = 200;

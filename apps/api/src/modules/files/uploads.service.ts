@@ -12,6 +12,8 @@ import {
   FILE_RULES,
   type FilePurpose,
   FileType,
+  PRINT_IMAGE_PURPOSES,
+  SigningPreviews,
   type StartUploadRequest,
   type Upload,
   type UploadedFile,
@@ -32,9 +34,10 @@ import { ApiError } from '../../platform/errors.ts';
 import { clinicRoles } from '../appointments/index.ts';
 import { clinicalChart, holdChart } from '../patients/index.ts';
 import { ClinicStorage } from './clinic-storage.ts';
-import { type Inspected, inspect } from './inspect.ts';
+import { type Inspected, inspect, sniff } from './inspect.ts';
+import { printImage, signingImage } from './print-image.ts';
 import { Turns } from './turns.ts';
-import { chunkPart, chunkParts, UploadCleaner } from './upload-cleaner.ts';
+import { chunkPart, chunkParts, FILE_PARTS, UploadCleaner } from './upload-cleaner.ts';
 import {
   advance,
   attachmentsToday,
@@ -55,7 +58,15 @@ const SENDERS: Readonly<Record<FilePurpose, readonly PermissionKey[]>> = {
   attachment: ['clinical.attachments.upload'],
   // An expense is entered in one's own session, or in another's by who approves them (A-06-05).
   expense_photo: ['billing.cash.session', 'billing.cash.approve'],
+  // A-08-02: the letterhead is the owner's; a doctor signs for themselves alone.
+  logo: ['clinic.settings.manage'],
+  signature: ['clinical.notes.write'],
+  stamp: ['clinical.notes.write'],
 };
+
+const isPrinted = (purpose: FilePurpose) => PRINT_IMAGE_PURPOSES.includes(purpose);
+/** Cleaned of its paper, and shown both ways to the doctor who sends it. */
+const signs = (purpose: FilePurpose) => purpose === 'signature' || purpose === 'stamp';
 
 /** A commit holds the whole file in memory and decodes it: this many at once, the rest wait. */
 const COMMITS_AT_ONCE = 2;
@@ -92,11 +103,12 @@ export class UploadsService {
     if (!SENDERS[purpose].some((key) => this.permissions.holds(principal, key))) {
       throw new ApiError(403, 'forbidden');
     }
-    if (size > FILE_RULES.maxBytes) {
-      throw refuse(400, 'file_too_large', { maxBytes: FILE_RULES.maxBytes });
-    }
+    const printed = isPrinted(purpose);
+    const maxBytes = printed ? FILE_RULES.printImageMaxBytes : FILE_RULES.maxBytes;
+    if (size > maxBytes) throw refuse(400, 'file_too_large', { maxBytes });
     const declared = FileType.safeParse(request.declaredMime.toLowerCase());
-    if (!declared.success) throw new ApiError(400, 'unsupported_type');
+    if (!declared.success || (printed && declared.data === 'application/pdf'))
+      throw new ApiError(400, 'unsupported_type');
     const { storage } = this.clinics;
     // Asked first, so a chart the member may not name makes no bucket.
     if (patientId)
@@ -204,18 +216,38 @@ export class UploadsService {
     }
     const found = await inspect(bytes);
     if (found?.mime !== row.declaredMime) {
-      return this.#giveUp(scope, row, parts, 'unsupported_type');
+      // The type is one of ours, and only the picture is broken: said apart where it is printed.
+      const broken = isPrinted(row.purpose) && sniff(bytes) === row.declaredMime;
+      return this.#giveUp(scope, row, parts, broken ? 'file_unreadable' : 'unsupported_type');
     }
-    await parts.write('original', bytes);
-    if (found.thumbnail) await parts.write('thumbnail', found.thumbnail);
-    const stored = await this.tenants.run(scope, (tx) => this.#record(tx, scope, row, found));
+    const kept = isPrinted(row.purpose) ? await reencoded(bytes, found) : { ...found, bytes };
+    if (!kept) return this.#giveUp(scope, row, parts, 'file_unreadable');
+    await parts.write('original', kept.bytes);
+    if (kept.thumbnail) await parts.write('thumbnail', kept.thumbnail);
+    if (signs(row.purpose)) {
+      const signing = await signingImage(kept.bytes);
+      await parts.write('cleaned', signing.cleaned);
+      await parts.write('previews', Buffer.from(JSON.stringify(signing.previews)));
+    }
+    const stored = await this.tenants.run(scope, (tx) => this.#record(tx, scope, row, kept));
     if (!stored) {
       // Given up while it was stored.
-      await parts.remove('original', 'thumbnail', ...chunkParts(row));
+      await parts.remove(...FILE_PARTS, ...chunkParts(row));
       throw new NotFoundException();
     }
     await parts.remove(...chunkParts(row));
-    return stored;
+    return this.#shown(row, parts, stored);
+  }
+
+  /** The answer of a commit; of a signature or a stamp with what it looks like both ways. */
+  async #shown(
+    { purpose }: UploadRow,
+    parts: StoredFileParts,
+    file: UploadedFile,
+  ): Promise<UploadedFile> {
+    if (!signs(purpose)) return file;
+    const previews = JSON.parse((await parts.read('previews')).toString()) as unknown;
+    return { ...file, previews: SigningPreviews.parse(previews) };
   }
 
   /** Gives an upload up. A file something uses stays, and the upload with it. */
@@ -232,7 +264,7 @@ export class UploadsService {
     });
     if (!row) return;
     const parts = await this.clinics.parts(scope, row);
-    await parts.remove(...chunkParts(row), ...(file ? (['original', 'thumbnail'] as const) : []));
+    await parts.remove(...chunkParts(row), ...(file ? FILE_PARTS : []));
   }
 
   /** The member's upload while it may go on: 404 when it is not theirs or over, 410 past its time. */
@@ -246,20 +278,21 @@ export class UploadsService {
   }
 
   async #stored(scope: RequestScope, id: string): Promise<UploadedFile> {
-    return this.tenants.run(scope, async (tx) => {
-      const row = await this.#live(tx, scope, id);
-      const file = row.state === 'committed' ? await findFile(tx, id) : null;
-      if (!file) throw new NotFoundException();
-      return fileView(file);
+    const { row, file } = await this.tenants.run(scope, async (tx) => {
+      const live = await this.#live(tx, scope, id);
+      const held = live.state === 'committed' ? await findFile(tx, id) : null;
+      if (!held) throw new NotFoundException();
+      return { row: live, file: fileView(held) };
     });
+    return signs(row.purpose) ? this.#shown(row, await this.clinics.parts(scope, row), file) : file;
   }
 
   /** The file's row, by whichever commit comes first; null when the upload is over. */
   async #record(
     tx: Tx,
     scope: RequestScope,
-    { id, purpose, size, sha256, nameSealed, keyId, wrappedKey }: UploadRow,
-    { mime, pages, width, height, thumbnail }: Inspected,
+    { id, purpose, nameSealed, keyId, wrappedKey }: UploadRow,
+    { bytes, mime, pages, width, height, thumbnail }: Kept,
   ): Promise<UploadedFile | null> {
     const held = await ownUpload(tx, scope.userId, id, { lock: true });
     // Asked whatever the upload's state, so a file already in use is never taken for one given up.
@@ -272,8 +305,8 @@ export class UploadsService {
       purpose,
       createdBy: scope.userId,
       mime,
-      size,
-      sha256,
+      size: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
       pages,
       width,
       height,
@@ -292,7 +325,7 @@ export class UploadsService {
     scope: RequestScope,
     row: UploadRow,
     parts: StoredFileParts,
-    code: 'checksum_mismatch' | 'unsupported_type',
+    code: 'checksum_mismatch' | 'unsupported_type' | 'file_unreadable',
   ): Promise<never> {
     await this.tenants.run(scope, async (tx) => {
       const held = await ownUpload(tx, scope.userId, row.id, { lock: true });
@@ -301,6 +334,16 @@ export class UploadsService {
     await parts.remove(...chunkParts(row));
     throw new ApiError(400, code);
   }
+}
+
+/** What is stored: the bytes as they came, or a printed picture's own. */
+interface Kept extends Inspected {
+  readonly bytes: Buffer;
+}
+
+async function reencoded(bytes: Buffer, { thumbnail }: Inspected): Promise<Kept | null> {
+  const image = await printImage(bytes);
+  return image && { ...image, mime: 'image/png', pages: null, thumbnail };
 }
 
 /** The chart an attachment is for: one the member sees, neither archived nor merged. */

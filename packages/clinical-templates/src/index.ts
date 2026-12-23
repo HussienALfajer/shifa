@@ -20,6 +20,17 @@ export {
   PUBLISHED_DIAGNOSES,
 } from './diagnoses/index.ts';
 export {
+  DRUG_FORM_ROUTES,
+  DRUG_GROUPS_2026_1,
+  DRUGS_2026_1,
+  type DrugForm,
+  type DrugGroup,
+  type DrugItem,
+  type DrugList,
+  type DrugRoute,
+  PUBLISHED_DRUGS,
+} from './drugs/index.ts';
+export {
   type AnswerProblem,
   createEngine,
   type NoteAnswer,
@@ -47,6 +58,22 @@ export {
   type PhraseVersion,
   PUBLISHED_PHRASES,
 } from './phrases.ts';
+export {
+  PUBLISHED_REPORT_WORDING,
+  REPORT_WORDING_2026_1,
+  type ReportKind,
+  type ReportWordingItem,
+  type ReportWordingList,
+} from './report-wording.ts';
+export {
+  type DoseUnit,
+  PUBLISHED_RX_TEMPLATES,
+  RX_TEMPLATES_2026_1,
+  type RxTemplate,
+  type RxTemplateLine,
+  type RxTemplateList,
+  type TemplateDose,
+} from './rx-templates.ts';
 export {
   isClassified,
   PUBLISHED_VITAL_RANGES,

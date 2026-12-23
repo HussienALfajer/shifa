@@ -13,7 +13,13 @@ enum ClinicalListKey {
   @JsonValue('phrases')
   phrases('phrases'),
   @JsonValue('vital_ranges')
-  vitalRanges('vital_ranges');
+  vitalRanges('vital_ranges'),
+  @JsonValue('drugs')
+  drugs('drugs'),
+  @JsonValue('rx_templates')
+  rxTemplates('rx_templates'),
+  @JsonValue('report_wording')
+  reportWording('report_wording');
 
   const ClinicalListKey(this.json);
 

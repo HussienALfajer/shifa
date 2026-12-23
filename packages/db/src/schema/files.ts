@@ -29,7 +29,14 @@ import { tenant } from './platform.ts';
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-export const FILE_PURPOSES = ['attachment', 'expense_photo'] as const;
+export const FILE_PURPOSES = [
+  'attachment',
+  'expense_photo',
+  // A-08-02: the clinic's logo, a doctor's signature and stamp
+  'logo',
+  'signature',
+  'stamp',
+] as const;
 export type FilePurposeName = (typeof FILE_PURPOSES)[number];
 export const FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export type FileTypeName = (typeof FILE_TYPES)[number];

@@ -169,4 +169,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   file_not_found: 'The file is not there to attach; send it again',
   not_expense: 'Only an expense takes a photo',
   session_closed: 'The cash session is closed',
+  duplicate_drug: 'The clinic already has this drug in this strength and form',
+  file_unreadable: 'The picture could not be read',
+  needs_drug_list: 'The drug list must be live before the prescription templates',
 };

@@ -20,6 +20,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
   changePct: json['changePct'] as String?,
+  changedFields: (json['changedFields'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
   confirmPct: json['confirmPct'] as String?,
   conflicts: (json['conflicts'] as List<dynamic>?)
@@ -33,6 +36,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
@@ -71,6 +77,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ?.map((e) => e as String)
       .toList(),
   previous: json['previous'] as String?,
+  printSettings: json['printSettings'] == null
+      ? null
+      : PrintSettings.fromJson(json['printSettings'] as Map<String, dynamic>),
   rates: json['rates'] == null
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
@@ -107,6 +116,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'cap': ?instance.cap,
   'card': ?instance.card,
   'changePct': ?instance.changePct,
+  'changedFields': ?instance.changedFields,
   'code': instance.code,
   'confirmPct': ?instance.confirmPct,
   'conflicts': ?instance.conflicts,
@@ -114,6 +124,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'dailyLimit': ?instance.dailyLimit,
   'details': ?instance.details,
   'difference': ?instance.difference,
+  'drug': ?instance.drug,
   'existingName': ?instance.existingName,
   'fieldKeys': ?instance.fieldKeys,
   'fields': ?instance.fields,
@@ -130,6 +141,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'paid': ?instance.paid,
   'place': ?instance.place,
   'previous': ?instance.previous,
+  'printSettings': ?instance.printSettings,
   'rates': ?instance.rates,
   'reason': ?instance.reason,
   'savedSections': ?instance.savedSections,
@@ -329,6 +341,9 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.fileNotFound: 'file_not_found',
   ErrorCode.notExpense: 'not_expense',
   ErrorCode.sessionClosed: 'session_closed',
+  ErrorCode.duplicateDrug: 'duplicate_drug',
+  ErrorCode.needsDrugList: 'needs_drug_list',
+  ErrorCode.fileUnreadable: 'file_unreadable',
 };
 
 const _$BillingCurrencyEnumMap = {

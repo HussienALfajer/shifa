@@ -129,4 +129,10 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.paperDateFuture: 'paper_date_future',
   ValidationIssueReason.includeHiddenNotAllowed: 'include_hidden_not_allowed',
   ValidationIssueReason.missingNote: 'missing_note',
+  ValidationIssueReason.reviewerRoleRequired: 'reviewer_role_required',
+  ValidationIssueReason.unknownGroup: 'unknown_group',
+  ValidationIssueReason.topRange: 'top_range',
+  ValidationIssueReason.bottomRange: 'bottom_range',
+  ValidationIssueReason.unknownBranch: 'unknown_branch',
+  ValidationIssueReason.noSignatureImage: 'no_signature_image',
 };

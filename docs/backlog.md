@@ -586,3 +586,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - An epoch per member in the device key, with an audit event when it changes, so one member's key can be replaced alone (security review L1; ADR-0057).
 - The offline banner's «منذ» time, range marks on kept vitals and the icon on «احذف واخرج», as drawn.
 - A rotation runbook for `AUTH_HMAC_KEY`: end every session with it (ADR-0057).
+
+## From A-08-02 (drug lists, letterhead, print profile)
+- A logo, signature or stamp that was replaced or removed stays stored (encrypted, no route opens it), since documents already issued may print it; remove those no document names once A-08-04 freezes them.
+- «الفروق» between two drug-list versions does not show a change in the group table itself, only a drug that moved group.

@@ -22,6 +22,7 @@ import {
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
+import { PrintModule } from './modules/print/index.ts';
 import { QueueModule } from './modules/queue/index.ts';
 import { RealtimeModule, type RealtimeOptions } from './modules/realtime/index.ts';
 import { SchedulingModule } from './modules/scheduling/index.ts';
@@ -126,6 +127,7 @@ export class AppModule {
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
+        PrintModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

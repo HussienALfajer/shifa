@@ -185,7 +185,19 @@ enum ValidationIssueReason {
   @JsonValue('include_hidden_not_allowed')
   includeHiddenNotAllowed('include_hidden_not_allowed'),
   @JsonValue('missing_note')
-  missingNote('missing_note');
+  missingNote('missing_note'),
+  @JsonValue('reviewer_role_required')
+  reviewerRoleRequired('reviewer_role_required'),
+  @JsonValue('unknown_group')
+  unknownGroup('unknown_group'),
+  @JsonValue('top_range')
+  topRange('top_range'),
+  @JsonValue('bottom_range')
+  bottomRange('bottom_range'),
+  @JsonValue('unknown_branch')
+  unknownBranch('unknown_branch'),
+  @JsonValue('no_signature_image')
+  noSignatureImage('no_signature_image');
 
   const ValidationIssueReason(this.json);
 

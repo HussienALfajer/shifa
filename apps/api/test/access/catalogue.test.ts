@@ -86,6 +86,8 @@ describe('the A-01 catalogue and grants', () => {
       ['clinical.setup.manage', false],
       // A-07-08: sending and opening files (every clinic role; the purpose is checked in the handler)
       ['files.use', false],
+      // A-08-02: printing issued prescriptions and reports (OD-261), switchable per member
+      ['clinical.documents.print', true],
     ]);
   });
 
@@ -151,6 +153,7 @@ describe('the A-01 catalogue and grants', () => {
       ...queue,
       'billing.view',
       'billing.charge',
+      'clinical.documents.print',
       'files.use',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
@@ -160,6 +163,7 @@ describe('the A-01 catalogue and grants', () => {
       ...charts,
       ...queue,
       'queue.offline',
+      'clinical.documents.print',
       'files.use',
     ]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.

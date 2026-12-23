@@ -1,9 +1,13 @@
 // «القوائم السريرية» (spec A-07 criteria 60, 61; slice A-07-04; the screen contract's rows), for the
 // super admin. A list's versions and their content are defined in code; here they are browsed,
 // compared, given their clinical review, enabled for every clinic (one live version at a time) and
-// hidden (a kill switch). Every list answers with the same item shape, so one screen shows all four.
+// hidden (a kill switch). Every list answers with the same item shape, so one screen shows them all.
+// Since A-08-02 (spec A-08 criteria 2, 57, 58) also the drugs, Shifa's prescription templates and
+// the reports' wording: their review names a pharmacist or a doctor, and the templates are never
+// live without the drugs.
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
+import { Dose, DrugForm, DrugRoute, ReviewerRole } from './clinical-drug-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
@@ -16,12 +20,28 @@ export const CLINICAL_LIST_RULES = {
   reviewerMax: 120,
   noteMax: 500,
   itemsPage: 50,
+  queryMax: 100,
 } as const;
 
 export const ClinicalListKey = z
-  .enum(['diagnoses', 'allergens', 'phrases', 'vital_ranges'])
+  .enum([
+    'diagnoses',
+    'allergens',
+    'phrases',
+    'vital_ranges',
+    'drugs',
+    'rx_templates',
+    'report_wording',
+  ])
   .meta({ id: 'ClinicalListKey' });
 export type ClinicalListKey = z.infer<typeof ClinicalListKey>;
+
+/** The lists whose review names the reviewer's profession (criterion 57). */
+export const REVIEWER_ROLE_LISTS: readonly ClinicalListKey[] = [
+  'drugs',
+  'rx_templates',
+  'report_wording',
+];
 
 /** `live`: the version enabled last, kept while `hidden`; null: never enabled. */
 export const ClinicalList = z
@@ -41,7 +61,13 @@ export const ClinicalListSource = z
 export type ClinicalListSource = z.infer<typeof ClinicalListSource>;
 
 export const ClinicalListReview = z
-  .object({ reviewerName: z.string(), reviewedOn: CalendarDate, note: z.string().nullable() })
+  .object({
+    reviewerName: z.string(),
+    /** Null when the list does not ask for it. */
+    reviewerRole: ReviewerRole.nullable(),
+    reviewedOn: CalendarDate,
+    note: z.string().nullable(),
+  })
   .meta({ id: 'ClinicalListReview' });
 
 export const ClinicalListEnabling = z
@@ -73,9 +99,37 @@ export const ClinicalListVersions = z
   .meta({ id: 'ClinicalListVersions' });
 export type ClinicalListVersions = z.infer<typeof ClinicalListVersions>;
 
+/** What a drug's line shows besides its names (`nameEn` holds the Latin one). */
+export const ClinicalListDrug = z
+  .object({
+    strength: z.string(),
+    form: DrugForm,
+    route: DrugRoute,
+    group: z.string(),
+    /** The group's Arabic name in this version. */
+    groupNameAr: z.string(),
+    tradeNames: z.array(z.string()),
+    special: z.boolean(),
+  })
+  .meta({ id: 'ClinicalListDrug' });
+
+/** A line of a prescription template, whole, since it is what the reviewer answers for. */
+export const ClinicalListRxLine = z
+  .object({
+    drugId: z.string(),
+    /** Such as `Paracetamol 500 mg`. */
+    drugName: z.string(),
+    form: DrugForm,
+    dose: Dose,
+    note: z.string().nullable(),
+  })
+  .meta({ id: 'ClinicalListRxLine' });
+
 /**
- * One item of any list; the fields a list does not have are null. `code` is its stable key: an
- * ICD-10 code, or `<vital>:<band>` with the range's `low` and `high`.
+ * One item of any list; the fields a list does not have are null, and `drug` and `lines` are there
+ * only for the drugs and the prescription templates. `code` is its stable key: an ICD-10 code,
+ * `<vital>:<band>` with the range's `low` and `high`, a drug's id, or `<kind>:<field>:<slug>` of a
+ * report's sentence.
  */
 export const ClinicalListItem = z
   .object({
@@ -85,6 +139,8 @@ export const ClinicalListItem = z
     lateral: z.boolean().nullable(),
     low: z.string().nullable(),
     high: z.string().nullable(),
+    drug: ClinicalListDrug.optional(),
+    lines: z.array(ClinicalListRxLine).optional(),
   })
   .meta({ id: 'ClinicalListItem' });
 export type ClinicalListItem = z.infer<typeof ClinicalListItem>;
@@ -103,7 +159,12 @@ export const ClinicalListRename = z
   .meta({ id: 'ClinicalListRename' });
 
 export const ClinicalListDiffCounts = z
-  .object({ added: z.int().min(0), renamed: z.int().min(0), removed: z.int().min(0) })
+  .object({
+    added: z.int().min(0),
+    renamed: z.int().min(0),
+    regrouped: z.int().min(0),
+    removed: z.int().min(0),
+  })
   .meta({ id: 'ClinicalListDiffCounts' });
 
 /** «ما تغيّر» from `from` (null: nothing to compare with, so every item is added). */
@@ -112,8 +173,11 @@ export const ClinicalListDiff = z
     from: z.string().nullable(),
     to: z.string(),
     added: z.array(ClinicalListItem),
-    /** The same code with another name, side or range. */
+    /** The same code with another name, side, range, or anything but a drug's group. */
     renamed: z.array(ClinicalListRename),
+    /** The same drug in another group: what it is checked against changes (also in `renamed`
+     * when something else changed too). */
+    regrouped: z.array(ClinicalListRename),
     removed: z.array(ClinicalListItem),
     counts: ClinicalListDiffCounts,
   })
@@ -143,9 +207,50 @@ const typed = (max: number) =>
     .max(max)
     .refine((t) => !t.includes('\u0000'));
 
+export const SearchClinicalListRequest = z
+  .strictObject({
+    /** Words of any of an item's names; null: every item. */
+    query: typed(CLINICAL_LIST_RULES.queryMax).nullable(),
+    /** A drug group's key. */
+    group: z
+      .string()
+      .regex(/^[a-z][a-z0-9-]{1,39}$/)
+      .nullable(),
+    /** Only the drugs that need a special prescription. */
+    special: z.boolean(),
+    /** The `next` of the page before. */
+    cursor: z.int().min(1).nullable(),
+  })
+  .meta({ id: 'SearchClinicalListRequest' });
+export type SearchClinicalListRequest = z.infer<typeof SearchClinicalListRequest>;
+
+export const ClinicalListGroup = z
+  .object({ key: z.string(), nameAr: z.string(), count: z.int().min(0) })
+  .meta({ id: 'ClinicalListGroup' });
+
+export const ClinicalListFound = z
+  .object({
+    items: z.array(ClinicalListItem),
+    /** How many match in all. */
+    count: z.int().min(0),
+    /** The version's drug groups, for the filter; empty for a list without them. */
+    groups: z.array(ClinicalListGroup),
+    next: z.int().min(1).nullable(),
+  })
+  .meta({ id: 'ClinicalListFound' });
+export type ClinicalListFound = z.infer<typeof ClinicalListFound>;
+
+/** What a hiding took from the clinics: the list, and the one that cannot stay without it. */
+export const HiddenClinicalList = ClinicalList.extend({
+  alsoHidden: z.array(ClinicalListKey),
+}).meta({ id: 'HiddenClinicalList' });
+export type HiddenClinicalList = z.infer<typeof HiddenClinicalList>;
+
 export const ReviewClinicalListRequest = z
   .strictObject({
     reviewerName: typed(CLINICAL_LIST_RULES.reviewerMax),
+    /** Needed for `REVIEWER_ROLE_LISTS` (400 `reviewer_role_required`). */
+    reviewerRole: ReviewerRole.optional(),
     reviewedOn: RealDate,
     note: typed(CLINICAL_LIST_RULES.noteMax).optional(),
   })
@@ -189,6 +294,15 @@ export const platformClinicalListItems = defineContract({
   responses: { 200: ClinicalListItems, 404: ErrorEnvelope },
 });
 
+export const platformClinicalListItemsSearch = defineContract({
+  operationId: 'platformClinicalListItemsSearch',
+  method: 'POST',
+  path: '/platform/clinical-lists/:key/versions/:version/items/search',
+  summary: 'Search a version’s items by name, drug group and the special-prescription mark',
+  request: { params: ClinicalListVersionParams, body: SearchClinicalListRequest },
+  responses: { 200: ClinicalListFound, 404: ErrorEnvelope },
+});
+
 export const platformClinicalListDiff = defineContract({
   operationId: 'platformClinicalListDiff',
   method: 'GET',
@@ -203,7 +317,7 @@ export const platformClinicalListReview = defineContract({
   method: 'POST',
   path: '/platform/clinical-lists/:key/versions/:version/review',
   summary: 'Record a version’s clinical review, once',
-  // 400 `validation_failed` (`future_date`); 409 `already_reviewed`.
+  // 400 `validation_failed` (`future_date`, `reviewer_role_required`); 409 `already_reviewed`.
   request: { params: ClinicalListVersionParams, body: ReviewClinicalListRequest },
   responses: { 200: ClinicalListVersion, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -213,7 +327,7 @@ export const platformClinicalListEnable = defineContract({
   method: 'POST',
   path: '/platform/clinical-lists/:key/versions/:version/enable',
   summary: 'Make a reviewed version the live one for every clinic',
-  // 409 `not_reviewed`; 400 `validation_failed` (`reason_too_short`).
+  // 409 `not_reviewed`, `needs_drug_list` (the templates while the drugs are not live); 400 `validation_failed` (`reason_too_short`).
   request: { params: ClinicalListVersionParams, body: ClinicalListReasonRequest },
   responses: { 200: ClinicalList, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -224,7 +338,7 @@ export const platformClinicalListHide = defineContract({
   path: '/platform/clinical-lists/:key/hide',
   summary: 'Hide a list from every clinic; doctors go on with free text and favourites',
   // 409 `list_hidden`: never enabled, or hidden already; 400 `validation_failed`
-  // (`reason_too_short`).
+  // (`reason_too_short`). Hiding the drugs hides live prescription templates too (gap 19).
   request: { params: ClinicalListParams, body: ClinicalListReasonRequest },
-  responses: { 200: ClinicalList, 409: ErrorEnvelope },
+  responses: { 200: HiddenClinicalList, 409: ErrorEnvelope },
 });

@@ -31,6 +31,7 @@ import {
   visitDiagnosisCase,
   visitDiagnosisRevisionCase,
 } from './diagnoses.ts';
+import { clinicDrugCase, doctorDrugFavouriteCase } from './drugs.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
@@ -50,6 +51,12 @@ import {
   patientTreatingDoctorCase,
 } from './patients.ts';
 import { permissionOverrideCase } from './permission-override.ts';
+import {
+  branchBrandingCase,
+  clinicBrandingCase,
+  doctorPrintProfileCase,
+  printLayoutCase,
+} from './print.ts';
 import {
   memberDeviceCase,
   queueCommandCase,
@@ -191,6 +198,12 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitDiagnosisRevisionCase,
   chartProblemCase,
   doctorDiagnosisFavouriteCase,
+  clinicDrugCase,
+  doctorDrugFavouriteCase,
+  clinicBrandingCase,
+  branchBrandingCase,
+  printLayoutCase,
+  doctorPrintProfileCase,
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,

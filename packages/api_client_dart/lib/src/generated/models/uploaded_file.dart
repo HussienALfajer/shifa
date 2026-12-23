@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'file_type.dart';
+import 'signing_previews.dart';
 
 part 'uploaded_file.g.dart';
 
@@ -18,6 +19,7 @@ class UploadedFile {
     required this.pages,
     required this.size,
     required this.width,
+    this.previews,
   });
 
   factory UploadedFile.fromJson(Map<String, Object?> json) =>
@@ -30,6 +32,8 @@ class UploadedFile {
   final FileType mime;
   @JsonKey(includeIfNull: true)
   final int? pages;
+  @JsonKey(includeIfNull: false)
+  final SigningPreviews? previews;
   final int size;
   @JsonKey(includeIfNull: true)
   final int? width;

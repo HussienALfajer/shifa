@@ -10,11 +10,13 @@ import 'billing_currency.dart';
 import 'currency_lock_reason.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
+import 'existing_drug.dart';
 import 'invoice.dart';
 import 'invoice_state.dart';
 import 'limit_reached.dart';
 import 'money.dart';
 import 'place_kind.dart';
+import 'print_settings.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
 import 'rates_now.dart';
@@ -40,6 +42,7 @@ class ErrorBody {
     this.cap,
     this.card,
     this.changePct,
+    this.changedFields,
     this.attemptsLeft,
     this.confirmPct,
     this.conflicts,
@@ -47,6 +50,7 @@ class ErrorBody {
     this.dailyLimit,
     this.details,
     this.difference,
+    this.drug,
     this.accessReason,
     this.fieldKeys,
     this.fields,
@@ -63,6 +67,7 @@ class ErrorBody {
     this.paid,
     this.visitIds,
     this.previous,
+    this.printSettings,
     this.rates,
     this.reason,
     this.savedSections,
@@ -96,6 +101,8 @@ class ErrorBody {
   final QueueCard? card;
   @JsonKey(includeIfNull: false)
   final String? changePct;
+  @JsonKey(includeIfNull: false)
+  final List<String>? changedFields;
   final ErrorCode code;
   @JsonKey(includeIfNull: false)
   final String? confirmPct;
@@ -109,6 +116,8 @@ class ErrorBody {
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
   final Money? difference;
+  @JsonKey(includeIfNull: false)
+  final ExistingDrug? drug;
   @JsonKey(includeIfNull: false)
   final String? existingName;
   @JsonKey(includeIfNull: false)
@@ -140,6 +149,8 @@ class ErrorBody {
   final PlaceKind? place;
   @JsonKey(includeIfNull: false)
   final String? previous;
+  @JsonKey(includeIfNull: false)
+  final PrintSettings? printSettings;
   @JsonKey(includeIfNull: false)
   final RatesNow? rates;
   @JsonKey(includeIfNull: false)

@@ -6,8 +6,13 @@ export const CLINICAL_PATHS = [
   '/clinical/attachments/{id}/link',
   '/clinical/attachments/{id}/restore',
   '/clinical/attachments/{id}/thumbnail',
+  '/clinical/clinic-drugs',
+  '/clinical/clinic-drugs/search',
+  '/clinical/clinic-drugs/{id}',
   '/clinical/diagnoses/search',
   '/clinical/diagnoses/start',
+  '/clinical/drugs/search',
+  '/clinical/drugs/start',
   '/clinical/history/{id}',
   '/clinical/history/{id}/confirm',
   '/clinical/history/{id}/end',
@@ -22,6 +27,8 @@ export const CLINICAL_PATHS = [
   '/clinical/patients/{id}/summary',
   '/clinical/patients/{id}/timeline',
   '/clinical/problems/{id}/resolve',
+  '/clinical/report-wording',
+  '/clinical/rx-templates',
   '/clinical/settings',
   '/clinical/settings/accept-platform-version',
   '/clinical/settings/changes',
@@ -46,6 +53,9 @@ export const CLINICAL_PATHS = [
   '/clinical/vitals/{id}',
 ];
 
+/** A clinic's letterhead and layouts (A-08-02). */
+export const PRINT_SETTINGS_PATHS = ['/clinic/print-settings', '/clinic/print-settings/logo'];
+
 /** Files and their upload (A-07-08). */
 export const FILE_PATHS = [
   '/files/content/{token}',
@@ -55,16 +65,20 @@ export const FILE_PATHS = [
   '/files/uploads/{uploadId}/commit',
 ];
 
-/** A doctor's favourite diagnoses (A-07-04) and own phrases (A-07-06). */
+/** A doctor's favourite diagnoses (A-07-04), own phrases (A-07-06) and print profile (A-08-02). */
 export const FAVOURITE_PATHS = [
   '/me/diagnosis-favourites',
   '/me/diagnosis-favourites/{code}',
+  '/me/favourite-drugs',
+  '/me/favourite-drugs/{source}/{drugId}',
   '/me/phrases',
   '/me/phrases/order',
   '/me/phrases/platform/{phraseId}/hidden',
   '/me/phrases/{id}',
   '/me/phrases/{id}/restore',
   '/me/phrases/{id}/used',
+  '/me/print-profile',
+  '/me/print-profile/images/{kind}',
 ];
 
 /** The super admin's clinical lists (A-07-04). */
@@ -75,5 +89,6 @@ export const CLINICAL_LIST_PATHS = [
   '/platform/clinical-lists/{key}/versions/{version}/diff',
   '/platform/clinical-lists/{key}/versions/{version}/enable',
   '/platform/clinical-lists/{key}/versions/{version}/items',
+  '/platform/clinical-lists/{key}/versions/{version}/items/search',
   '/platform/clinical-lists/{key}/versions/{version}/review',
 ];

@@ -11,6 +11,10 @@ ClinicalListReview _$ClinicalListReviewFromJson(Map<String, dynamic> json) =>
       note: json['note'] as String?,
       reviewedOn: json['reviewedOn'] as String,
       reviewerName: json['reviewerName'] as String,
+      reviewerRole: $enumDecodeNullable(
+        _$ReviewerRoleEnumMap,
+        json['reviewerRole'],
+      ),
     );
 
 Map<String, dynamic> _$ClinicalListReviewToJson(ClinicalListReview instance) =>
@@ -18,4 +22,10 @@ Map<String, dynamic> _$ClinicalListReviewToJson(ClinicalListReview instance) =>
       'note': instance.note,
       'reviewedOn': instance.reviewedOn,
       'reviewerName': instance.reviewerName,
+      'reviewerRole': instance.reviewerRole,
     };
+
+const _$ReviewerRoleEnumMap = {
+  ReviewerRole.pharmacist: 'pharmacist',
+  ReviewerRole.doctor: 'doctor',
+};

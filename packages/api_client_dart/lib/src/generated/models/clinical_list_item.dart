@@ -4,6 +4,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'clinical_list_drug.dart';
+import 'clinical_list_rx_line.dart';
+
 part 'clinical_list_item.g.dart';
 
 @JsonSerializable()
@@ -15,16 +18,22 @@ class ClinicalListItem {
     required this.low,
     required this.nameAr,
     required this.nameEn,
+    this.drug,
+    this.lines,
   });
 
   factory ClinicalListItem.fromJson(Map<String, Object?> json) =>
       _$ClinicalListItemFromJson(json);
 
   final String code;
+  @JsonKey(includeIfNull: false)
+  final ClinicalListDrug? drug;
   @JsonKey(includeIfNull: true)
   final String? high;
   @JsonKey(includeIfNull: true)
   final bool? lateral;
+  @JsonKey(includeIfNull: false)
+  final List<ClinicalListRxLine>? lines;
   @JsonKey(includeIfNull: true)
   final String? low;
   @JsonKey(includeIfNull: true)

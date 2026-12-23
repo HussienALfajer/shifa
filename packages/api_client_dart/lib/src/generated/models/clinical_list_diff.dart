@@ -16,6 +16,7 @@ class ClinicalListDiff {
     required this.added,
     required this.counts,
     required this.from,
+    required this.regrouped,
     required this.removed,
     required this.renamed,
     required this.to,
@@ -28,6 +29,7 @@ class ClinicalListDiff {
   final ClinicalListDiffCounts counts;
   @JsonKey(includeIfNull: true)
   final String? from;
+  final List<ClinicalListRename> regrouped;
   final List<ClinicalListItem> removed;
   final List<ClinicalListRename> renamed;
   final String to;

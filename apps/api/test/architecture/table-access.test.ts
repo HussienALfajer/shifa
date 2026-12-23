@@ -11,7 +11,13 @@ import { is, Table } from 'drizzle-orm';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { BILLING_EXCEPTIONS, BILLING_OWNED } from './table-access.billing.ts';
-import { CLINICAL_EXCEPTIONS, CLINICAL_OWNED, MERGED_CLINICAL } from './table-access.clinical.ts';
+import {
+  CLINICAL_EXCEPTIONS,
+  CLINICAL_OWNED,
+  MERGED_CLINICAL,
+  PRINT_EXCEPTIONS,
+} from './table-access.clinical.ts';
+import { QUEUE_EXCEPTIONS } from './table-access.queue.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -117,6 +123,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   clinical: CLINICAL_OWNED,
   // A-07-08: the clinic's bucket, uploads on their way, stored files
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
+  // A-08-02: the letterhead, the layouts by version, each doctor's print profile
+  print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
   'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
 };
@@ -200,18 +208,9 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     queueDelay:
       'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
   },
-  queue: {
-    appointment:
-      'read: today’s appointments of a branch make its queues, and the automatic no-show finds the due bookings (A-05 criteria 1, 4); their changes go through the appointments module',
-    membership:
-      'read: a screen’s doctors are named in «الشاشات», its calls and its columns (A-05 criteria 17, 29; A-05-06)',
-    room: 'read: a screen’s rooms are named in «الشاشات», its calls and its columns (A-05-06)',
-    tenant: 'read: the waiting-room screen shows the clinic’s name (A-05 criterion 17; A-05-06)',
-    branch: 'read: the waiting-room screen shows its branch’s name (A-05 criterion 17; A-05-06)',
-    billingCommand:
-      'read: one command id space, so a queue write refuses an id a billing write kept (A-06-08, backlog A-06-04b)',
-  },
+  queue: QUEUE_EXCEPTIONS,
   billing: BILLING_EXCEPTIONS,
+  print: PRINT_EXCEPTIONS,
   clinical: CLINICAL_EXCEPTIONS,
   places: {
     branch:

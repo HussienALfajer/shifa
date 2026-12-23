@@ -70,6 +70,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'queue.call',
     'billing.view',
     'billing.charge',
+    'clinical.documents.print',
     'files.use',
   ],
   receptionist: [
@@ -102,6 +103,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'queue.manage',
     'queue.call',
     'queue.offline',
+    'clinical.documents.print',
     'files.use',
   ],
   accountant: [

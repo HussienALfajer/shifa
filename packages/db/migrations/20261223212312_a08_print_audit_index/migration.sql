@@ -1,0 +1,1 @@
+CREATE INDEX "audit_event_tenant_id_at_print_settings_idx" ON "audit_event" ("tenant_id","at") WHERE "event" = 'clinic.print_settings_changed';
