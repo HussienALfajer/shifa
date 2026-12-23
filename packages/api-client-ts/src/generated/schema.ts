@@ -1255,6 +1255,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinical/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The clinic’s reference ranges, the platform’s defaults behind them, the unsigned period */
+        get: operations["clinicalSettingsGet"];
+        /** Set or restore reference ranges and the unsigned period; new readings only */
+        put: operations["clinicalSettingsUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/settings/accept-platform-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the platform’s new default ranges; the clinic’s own values stay */
+        post: operations["clinicalSettingsAcceptPlatform"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/settings/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «سجل التغييرات»: who changed which range or period, when, before and after */
+        get: operations["clinicalSettingsChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/visits": {
         parameters: {
             query?: never;
@@ -1316,6 +1368,57 @@ export interface paths {
         get?: never;
         /** Save the changed sections of a draft note, each over the version it was typed on */
         put: operations["clinicalNoteSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/vitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a set of vitals in a draft visit, opening the appointment’s visit if it has none */
+        post: operations["clinicalVitalsRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/vitals/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the vitals dialog needs: the age band, its ranges, the limits, the last five sets */
+        get: operations["clinicalVitalsContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/vitals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct a set of vitals while its visit is a draft; the replaced values are kept */
+        put: operations["clinicalVitalsCorrect"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3589,6 +3692,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptPlatformRangesRequest: {
+            version: string;
+        };
         ActiveClinic: {
             branchId: string | null;
             /** Format: uuid */
@@ -3974,6 +4080,8 @@ export interface components {
             version: number;
         };
         /** @enum {string} */
+        BmiCategory: "underweight" | "normal" | "overweight" | "obese";
+        /** @enum {string} */
         BookingColour: "teal" | "blue" | "indigo" | "plum" | "rose" | "amber" | "olive" | "slate";
         BookingDoctor: {
             hasSchedule: boolean;
@@ -4319,6 +4427,59 @@ export interface components {
             months: number | null;
             years: number;
         };
+        ClinicalPlatformRanges: {
+            newVersion: string | null;
+            reviewedByName: string | null;
+            reviewedOn: string | null;
+            version: string;
+        };
+        ClinicalRange: {
+            band: components["schemas"]["AgeBand"];
+            high: string | null;
+            low: string | null;
+            setByName: string | null;
+            setOn: string | null;
+            source: components["schemas"]["VitalRangeSource"];
+            vital: components["schemas"]["RangedVital"];
+        };
+        ClinicalRangeInput: {
+            band: components["schemas"]["AgeBand"];
+            high: string | null;
+            low: string | null;
+            vital: components["schemas"]["RangedVital"];
+        };
+        ClinicalRangeLimit: {
+            max: string;
+            min: string;
+            scale: number;
+            vital: components["schemas"]["RangedVital"];
+        };
+        ClinicalSettingValue: {
+            high: string | null;
+            low: string | null;
+            value: string | null;
+        };
+        ClinicalSettings: {
+            limits: components["schemas"]["ClinicalRangeLimit"][];
+            platform: components["schemas"]["ClinicalPlatformRanges"];
+            ranges: components["schemas"]["ClinicalRange"][];
+            unsignedAfterHours: number;
+            version: number;
+        };
+        ClinicalSettingsChange: {
+            after: components["schemas"]["ClinicalSettingValue"];
+            /** Format: date-time */
+            at: string;
+            before: components["schemas"]["ClinicalSettingValue"];
+            byName: string | null;
+            /** Format: uuid */
+            id: string;
+            key: string;
+        };
+        ClinicalSettingsChanges: {
+            items: components["schemas"]["ClinicalSettingsChange"][];
+            next: string | null;
+        };
         CommissionDoctor: {
             branchNames: string[];
             collectedSinceJoin: components["schemas"]["Money"][];
@@ -4357,6 +4518,14 @@ export interface components {
         };
         /** @enum {string} */
         ConfirmChannel: "phone" | "whatsapp" | "in_person";
+        CorrectVitalsRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            /** Format: date-time */
+            takenAt: string;
+            values: components["schemas"]["VitalValuesInput"];
+        };
         CountCurrencyInput: {
             amount?: components["schemas"]["AmountMinor"];
             currency: components["schemas"]["BillingCurrency"];
@@ -4593,6 +4762,7 @@ export interface components {
             difference?: components["schemas"]["Money"];
             existingName?: string;
             fieldKeys?: string[];
+            fields?: components["schemas"]["VitalOutsideLimits"][];
             /** Format: date-time */
             firstPostingAt?: string;
             invoice?: components["schemas"]["Invoice"];
@@ -4627,7 +4797,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -6536,6 +6706,8 @@ export interface components {
         };
         /** @enum {string} */
         QueueWalkInUnavailable: "before_shift" | "ended";
+        /** @enum {string} */
+        RangedVital: "systolic" | "diastolic" | "pulse" | "temperature" | "spo2" | "bmi";
         RateHistory: {
             current: components["schemas"]["BillingRate"] | null;
             items: components["schemas"]["BillingRate"][];
@@ -6715,6 +6887,21 @@ export interface components {
         };
         RecentPatients: {
             items: components["schemas"]["RecentPatient"][];
+        };
+        RecordVitalsRequest: {
+            /** Format: uuid */
+            appointmentId?: string;
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            deviceTime: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: date-time */
+            takenAt: string;
+            values: components["schemas"]["VitalValuesInput"];
+            /** Format: uuid */
+            visitId?: string;
         };
         RecoveryCodes: {
             recoveryCodes: string[];
@@ -7518,6 +7705,11 @@ export interface components {
             idleMinutes?: components["schemas"]["IdleMinutes"];
             myPatientsOnly?: boolean;
         };
+        UpdateClinicalSettingsRequest: {
+            expectVersion: number;
+            ranges?: components["schemas"]["ClinicalRangeInput"][];
+            unsignedAfterHours?: number;
+        };
         UpdateInvoiceRequest: {
             discount?: components["schemas"]["DiscountInput"] | null;
             discountReasonCode?: components["schemas"]["DiscountReasonCode"] | null;
@@ -7635,7 +7827,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range";
         Visit: {
             allowed: components["schemas"]["ClinicalAction"][];
             appointment: components["schemas"]["VisitAppointment"] | null;
@@ -7658,6 +7850,7 @@ export interface components {
             updatedAt: string;
             version: number;
             visitType: components["schemas"]["VisitType"];
+            vitals: components["schemas"]["VitalsSet"][];
         };
         VisitAppointment: {
             /** Format: uuid */
@@ -7699,6 +7892,101 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        VitalBmi: {
+            category: components["schemas"]["BmiCategory"] | null;
+            formulaVersion: number;
+            value: string;
+        };
+        VitalContextRange: {
+            high: string | null;
+            low: string | null;
+            source: components["schemas"]["VitalRangeSource"];
+            vital: components["schemas"]["RangedVital"];
+        };
+        VitalLimit: {
+            max: string;
+            min: string;
+            scale: number;
+            vital: components["schemas"]["VitalName"];
+        };
+        /** @enum {string} */
+        VitalMark: "normal" | "high" | "low" | "unclassified";
+        VitalMarks: {
+            bmi: components["schemas"]["VitalMark"] | null;
+            diastolic: components["schemas"]["VitalMark"] | null;
+            pulse: components["schemas"]["VitalMark"] | null;
+            spo2: components["schemas"]["VitalMark"] | null;
+            systolic: components["schemas"]["VitalMark"] | null;
+            temperature: components["schemas"]["VitalMark"] | null;
+        };
+        /** @enum {string} */
+        VitalName: "systolic" | "diastolic" | "pulse" | "temperature" | "weight" | "height" | "spo2";
+        VitalOutsideLimits: {
+            max: string;
+            min: string;
+            name: components["schemas"]["VitalName"];
+        };
+        VitalRangeSetRef: {
+            source: components["schemas"]["VitalRangeSetSource"];
+            version: string;
+        };
+        /** @enum {string} */
+        VitalRangeSetSource: "platform" | "clinic";
+        /** @enum {string} */
+        VitalRangeSource: "platform" | "clinic" | "pending_review" | "not_classified";
+        VitalRecorder: {
+            /** Format: uuid */
+            memberId: string;
+            name: string;
+        };
+        VitalValues: {
+            diastolic: string | null;
+            height: string | null;
+            pulse: string | null;
+            spo2: string | null;
+            systolic: string | null;
+            temperature: string | null;
+            weight: string | null;
+        };
+        VitalValuesInput: {
+            diastolic?: string;
+            height?: string;
+            pulse?: string;
+            spo2?: string;
+            systolic?: string;
+            temperature?: string;
+            weight?: string;
+        };
+        VitalsContext: {
+            ageBand: components["schemas"]["AgeBand"];
+            bmiFormulaVersion: number;
+            limits: components["schemas"]["VitalLimit"][];
+            previous: components["schemas"]["VitalsPrevious"][];
+            ranges: components["schemas"]["VitalContextRange"][];
+        };
+        VitalsPrevious: {
+            /** Format: date-time */
+            takenAt: string;
+            values: components["schemas"]["VitalValues"];
+        };
+        VitalsSaved: {
+            set: components["schemas"]["VitalsSet"];
+            /** Format: uuid */
+            visitId: string;
+        };
+        VitalsSet: {
+            bmi: components["schemas"]["VitalBmi"] | null;
+            /** Format: uuid */
+            id: string;
+            marks: components["schemas"]["VitalMarks"];
+            rangeSet: components["schemas"]["VitalRangeSetRef"];
+            recordedBy: components["schemas"]["VitalRecorder"];
+            syncedLate: boolean;
+            /** Format: date-time */
+            takenAt: string;
+            values: components["schemas"]["VitalValues"];
+            version: number;
         };
         VoidInvoiceRequest: {
             expectVersion: number;
@@ -12678,6 +12966,213 @@ export interface operations {
             };
         };
     };
+    clinicalSettingsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalSettings"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSettingsUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClinicalSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalSettings"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSettingsAcceptPlatform: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptPlatformRangesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalSettings"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSettingsChanges: {
+        parameters: {
+            query?: {
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalSettingsChanges"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalVisitOpen: {
         parameters: {
             query?: never;
@@ -12885,6 +13380,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveNoteResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalVitalsRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVitalsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitalsSaved"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalVitalsContext: {
+        parameters: {
+            query: {
+                patientId: string;
+                visitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitalsContext"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalVitalsCorrect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectVitalsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitalsSaved"];
                 };
             };
             /** @description Bad request */

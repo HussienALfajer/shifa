@@ -12,6 +12,7 @@ import 'visit_section.dart';
 import 'visit_state.dart';
 import 'visit_template.dart';
 import 'visit_type.dart';
+import 'vitals_set.dart';
 
 part 'visit.g.dart';
 
@@ -35,6 +36,7 @@ class Visit {
     required this.updatedAt,
     required this.version,
     required this.visitType,
+    required this.vitals,
   });
 
   factory Visit.fromJson(Map<String, Object?> json) => _$VisitFromJson(json);
@@ -58,6 +60,7 @@ class Visit {
   final DateTime updatedAt;
   final int version;
   final VisitType visitType;
+  final List<VitalsSet> vitals;
 
   Map<String, Object?> toJson() => _$VisitToJson(this);
 }

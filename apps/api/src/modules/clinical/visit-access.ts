@@ -39,6 +39,11 @@ export const mayWrite = (who: ClinicalWho, branchId: string): boolean =>
   who.principal.support === undefined &&
   who.permissions.holdsIn(who.principal, 'clinical.notes.write', branchId);
 
+/** Whether the member records vitals in `branchId` (never in a support session; A-07-03). */
+export const mayTakeVitals = (who: ClinicalWho, branchId: string): boolean =>
+  who.principal.support === undefined &&
+  who.permissions.holdsIn(who.principal, 'clinical.intake.write', branchId);
+
 /** A visit the member may read, its chart and the member's own membership. */
 export interface ReadableVisit {
   row: VisitRow;
@@ -76,6 +81,8 @@ export function assertOwn(who: ClinicalWho, visit: ReadableVisit): void {
 /** What the member may do with the visit now (criterion 29). */
 export function allowedOn(who: ClinicalWho, visit: ReadableVisit): ClinicalAction[] {
   const allowed: ClinicalAction[] = [];
-  if (visit.row.state === 'draft' && ownWritable(who, visit)) allowed.push('edit_note');
+  if (visit.row.state !== 'draft') return allowed;
+  if (ownWritable(who, visit)) allowed.push('edit_note');
+  if (mayTakeVitals(who, visit.row.branchId)) allowed.push('add_vitals');
   return allowed;
 }

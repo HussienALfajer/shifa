@@ -85,7 +85,7 @@ describe('reading a visit', () => {
       state: 'draft',
       empty: true,
       template: { url: 'shifa:core/visit-note', version: 1 },
-      allowed: ['edit_note'],
+      allowed: ['edit_note', 'add_vitals'],
       supportSession: false,
     });
     expect(body.appointment?.inRoomSince).not.toBeNull();
@@ -107,11 +107,11 @@ describe('reading a visit', () => {
     });
   });
 
-  it('finds it by its appointment, and another doctor and the assistant read only', async () => {
+  it('finds it by its appointment, and another doctor and the assistant only add vitals', async () => {
     for (const m of [other, assistant]) {
       const body = visited(await visitByAppointment(w, m.cookie, visit.appointmentId));
       expect(body.id).toBe(visit.visitId);
-      expect(body.allowed).toEqual([]);
+      expect(body.allowed).toEqual(['add_vitals']);
     }
   });
 

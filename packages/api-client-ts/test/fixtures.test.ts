@@ -29,6 +29,7 @@ ajv.addVocabulary(['components']);
 // Zod writes a `pattern` beside each of these formats (A-01-02): the pattern does the checking.
 ajv.addFormat('uuid', true);
 ajv.addFormat('date-time', true);
+ajv.addFormat('date', true);
 ajv.addSchema({ $id: 'openapi.json', components: document.components });
 
 function validate(fixture: Fixture) {

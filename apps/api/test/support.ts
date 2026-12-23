@@ -14,6 +14,7 @@ import { type PermissionDefinition, PRODUCTION_PERMISSIONS } from '../src/access
 import { PRODUCTION_GRANTS, ROLES, type RoleGrants } from '../src/access/roles.ts';
 import { AppModule } from '../src/app.module.ts';
 import { configureApp, createAdapter } from '../src/app.ts';
+import type { VitalRangeVersions } from '../src/modules/clinical/index.ts';
 import {
   type EntitlementDefinition,
   PRODUCTION_ENTITLEMENTS,
@@ -158,6 +159,7 @@ export async function buildTestApp({
   entitlements,
   flags,
   settings,
+  vitalRanges,
   forwardLogs = false,
   realtime,
   testRoutes = false,
@@ -190,6 +192,8 @@ export async function buildTestApp({
   flags?: readonly FlagDefinition[];
   /** Added to the production setting catalogue (test keys; test/settings/support.ts). */
   settings?: readonly SettingDefinition[];
+  /** Replaces the platform's published reference ranges (A-07-03: a waiting version). */
+  vitalRanges?: VitalRangeVersions;
   /** Centrifugo and the relay (A-05-05); unset: neither, the outbox rows stay for the test. */
   realtime?: RealtimeOptions;
 }): Promise<TestApp> {
@@ -212,6 +216,7 @@ export async function buildTestApp({
         ...(entitlements ? { entitlements: [...PRODUCTION_ENTITLEMENTS, ...entitlements] } : {}),
         ...(flags ? { flags: [...PRODUCTION_FLAGS, ...flags] } : {}),
         ...(settings ? { settings: [...PRODUCTION_SETTINGS, ...settings] } : {}),
+        ...(vitalRanges ? { vitalRanges } : {}),
         realtime,
         testRoutes,
       }),

@@ -8,6 +8,11 @@ export const CLINICAL_OWNED: readonly string[] = [
   'visitSection',
   'visitSectionRevision',
   'clinicalCommand',
+  // A-07-03: vitals, the values a correction replaced, the clinic's ranges and settings version
+  'vitalSet',
+  'vitalSetRevision',
+  'vitalRange',
+  'clinicalSetup',
   'auditEvent',
 ];
 

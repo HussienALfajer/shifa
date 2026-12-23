@@ -250,6 +250,12 @@ export const TENANT_EVENTS = [
   'clinical.visit_opened',
   'clinical.note_saved',
   'clinical.visit_moved',
+  // A-07-03: a set of vitals recorded or corrected (the visit is the target; the set's id, version
+  // and which vitals, never a value); a clinical setting changed (the clinic is the target; one
+  // row per range or setting with its bounds before and after: the clinic's setup, no patient's)
+  'clinical.vitals_recorded',
+  'clinical.vitals_corrected',
+  'clinical.settings_changed',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

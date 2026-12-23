@@ -2738,6 +2738,7 @@ export type ErrorsKey =
   | 'uri_too_long'
   | 'validation_failed'
   | 'visit_signed'
+  | 'vital_implausible'
   | 'voided';
 export type MyQueueKey =
   | 'back'

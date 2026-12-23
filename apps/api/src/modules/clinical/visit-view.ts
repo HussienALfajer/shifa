@@ -12,7 +12,8 @@ import { entriesByAppointment, findAppointment } from '../appointments/index.ts'
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { ageBandOf, clinicalAge } from './age.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
-import { isEmptyVisit, sectionsOf, type VisitRow } from './visit-store.ts';
+import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
+import { setsOfVisit, vitalsViews } from './vitals-store.ts';
 
 /** The appointment behind the visit and reception's reason for it. */
 async function appointmentOf(
@@ -42,6 +43,7 @@ export async function visitView(
 ): Promise<Visit> {
   const { row, chart } = visit;
   const sections = await sectionsOf(tx, row.id);
+  const vitals = await setsOfVisit(tx, row.id);
   const template = { url: row.templateUrl, version: row.templateVersion };
   const [doctor] = await tx
     .select({ name: membership.displayName, status: membership.status })
@@ -78,13 +80,15 @@ export async function visitView(
     visitType: { id: type.id, name: type.name },
     reasonForVisit: reason,
     state: row.state,
-    empty: isEmptyVisit(sections),
+    // Nothing written or recorded yet (later slices add their rows here; gap 14).
+    empty: isUnwritten(sections) && vitals.length === 0,
     template,
     sections: renderNote({ template, answers: [...sections.values()] }).map((s) => ({
       linkId: s.linkId,
       text: s.text,
       version: sections.get(s.linkId)?.version ?? 0,
     })),
+    vitals: await vitalsViews(tx, vitals),
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

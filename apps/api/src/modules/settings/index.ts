@@ -15,6 +15,7 @@ export {
   SettingCatalogue,
   type SettingDefinition,
   type SettingScope,
+  UNSIGNED_AFTER_HOURS_KEY,
 } from './catalogue.ts';
 export { clinicValues, writeClinicValue } from './clinic-values.ts';
 export { idleMinutesInClinic, idleMinutesOfOwnClinics, idleSettingInClinic } from './idle.ts';

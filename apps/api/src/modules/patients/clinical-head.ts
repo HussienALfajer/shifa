@@ -27,6 +27,26 @@ export async function holdChart(tx: Tx, id: string): Promise<void> {
   await tx.select({ id: patient.id }).from(patient).where(eq(patient.id, id)).for('share');
 }
 
+/** A merge chain is followed at most this far, as the chart's summary does (charts.ts). */
+const MERGE_HOPS = 5;
+
+/**
+ * Whether `id` names the chart `keptId`, or one merged into it since, over a chain of merges (no
+ * read of a chart: an id leads to an id).
+ */
+export async function leadsToChart(tx: Tx, id: string, keptId: string): Promise<boolean> {
+  let current: string | null = id;
+  for (let hop = 0; current !== null && hop <= MERGE_HOPS; hop += 1) {
+    if (current === keptId) return true;
+    const [row]: { next: string | null }[] = await tx
+      .select({ next: patient.mergedIntoId })
+      .from(patient)
+      .where(eq(patient.id, current));
+    current = row?.next ?? null;
+  }
+  return false;
+}
+
 export async function clinicalChart(
   tx: Tx,
   scope: { tenantId: string; userId: string },

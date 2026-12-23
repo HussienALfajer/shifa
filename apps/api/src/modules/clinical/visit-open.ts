@@ -11,7 +11,7 @@ import { visitSignal } from '../realtime/index.ts';
 import {
   auditVisit,
   type ClinicalActor,
-  isEmptyVisit,
+  isUnwritten,
   lockVisit,
   sectionsOf,
   touchVisit,
@@ -79,8 +79,8 @@ export async function openVisit(
 
 /**
  * The visit of an appointment that is going into the room (or is there): opened now, or the one it
- * has. An empty draft follows an appointment that moved to another doctor, branch or type since; a
- * visit with content stays its author's.
+ * has. An unwritten draft follows an appointment that moved to another doctor, branch or type since,
+ * with any vitals; a written one stays its author's.
  */
 export async function openVisitForAppointment(
   tx: Tx,
@@ -105,7 +105,7 @@ export async function openVisitForAppointment(
   const held = await lockVisit(tx, found.id);
   if (!held) throw new Error('a visit gone while moving it');
   if (follows(held) || held.state !== 'draft') return held;
-  if (!isEmptyVisit(await sectionsOf(tx, held.id))) return held;
+  if (!isUnwritten(await sectionsOf(tx, held.id))) return held;
   const moved = await touchVisit(tx, actor, held.id, {
     doctorMemberId: appointment.memberId,
     branchId: appointment.branchId,

@@ -4,6 +4,7 @@
 // catalogue is built (a malformed or doubled key, an unknown scope, a default the schema refuses)
 // and at start-up against the stored platform values (main.ts). Later specs add their keys here.
 import {
+  CLINICAL_SETTING_RULES,
   IdleMinutes,
   QueueTicketLabel,
   QueueTicketWidth,
@@ -74,6 +75,9 @@ export const BILLING_KEYS = {
   cashUnitTry: 'billing.cash_unit.try',
   cashUnitUsd: 'billing.cash_unit.usd',
 } as const;
+
+/** The hours after which a draft visit waits in «بانتظار التوقيع» (A-07 criterion 21; A-07-03). */
+export const UNSIGNED_AFTER_HOURS_KEY = 'clinical.unsigned_after_hours';
 
 const PERCENT = z.string().regex(/^(0|[1-9]\d{0,2})(\.\d{1,2})?$/);
 const CASH_UNIT = z.string().regex(/^(0|[1-9]\d{0,3})(\.\d{1,2})?$/);
@@ -181,6 +185,18 @@ export const PRODUCTION_SETTINGS: readonly SettingDefinition[] = [
     sensitivity: 'normal',
   },
   ...BILLING_SETTINGS,
+  {
+    key: UNSIGNED_AFTER_HOURS_KEY,
+    description: 'a draft visit older than this many hours counts as waiting for its signature',
+    schema: z
+      .int()
+      .min(CLINICAL_SETTING_RULES.unsignedHoursMin)
+      .max(CLINICAL_SETTING_RULES.unsignedHoursMax),
+    defaultValue: 24,
+    overridableBy: ['organization'],
+    lockable: false,
+    sensitivity: 'normal',
+  },
 ];
 
 /** Injection token of the SettingCatalogue. */

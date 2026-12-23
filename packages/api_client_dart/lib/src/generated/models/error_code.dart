@@ -312,7 +312,9 @@ enum ErrorCode {
   @JsonValue('stale_visit')
   staleVisit('stale_visit'),
   @JsonValue('visit_signed')
-  visitSigned('visit_signed');
+  visitSigned('visit_signed'),
+  @JsonValue('vital_implausible')
+  vitalImplausible('vital_implausible');
 
   const ErrorCode(this.json);
 

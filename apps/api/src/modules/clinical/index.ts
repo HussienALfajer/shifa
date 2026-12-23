@@ -2,3 +2,4 @@
 export { ClinicalModule } from './clinical.module.ts';
 export { appointmentVisits } from './queue-visits.ts';
 export { openVisitForAppointment } from './visit-open.ts';
+export type { VitalRangeVersions } from './vital-ranges.ts';

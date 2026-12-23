@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import '../models/accept_platform_ranges_request.dart';
 import '../models/active_clinic.dart';
 import '../models/add_member_request.dart';
 import '../models/add_walk_in_request.dart';
@@ -49,10 +50,13 @@ import '../models/clinic_settings.dart';
 import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
+import '../models/clinical_settings.dart';
+import '../models/clinical_settings_changes.dart';
 import '../models/commission_doctor.dart';
 import '../models/commission_rule_request.dart';
 import '../models/commission_rules.dart';
 import '../models/confirm_appointment_request.dart';
+import '../models/correct_vitals_request.dart';
 import '../models/count_request.dart';
 import '../models/create_announcement_request.dart';
 import '../models/create_appointment_request.dart';
@@ -182,6 +186,7 @@ import '../models/receipt.dart';
 import '../models/receipt_print.dart';
 import '../models/receipt_width.dart';
 import '../models/recent_patients.dart';
+import '../models/record_vitals_request.dart';
 import '../models/recovery_codes.dart';
 import '../models/refund_preview.dart';
 import '../models/refund_preview_request.dart';
@@ -250,6 +255,7 @@ import '../models/update_billing_settings_request.dart';
 import '../models/update_branch_request.dart';
 import '../models/update_clinic_request.dart';
 import '../models/update_clinic_settings_request.dart';
+import '../models/update_clinical_settings_request.dart';
 import '../models/update_invoice_request.dart';
 import '../models/update_member_request.dart';
 import '../models/update_patient_field_request.dart';
@@ -261,6 +267,8 @@ import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
 import '../models/visit.dart';
+import '../models/vitals_context.dart';
+import '../models/vitals_saved.dart';
 import '../models/void_invoice_request.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
@@ -748,6 +756,28 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// The clinic’s reference ranges, the platform’s defaults behind them, the unsigned period
+  @GET('/clinical/settings')
+  Future<ClinicalSettings> clinicalSettingsGet();
+
+  /// Set or restore reference ranges and the unsigned period; new readings only
+  @PUT('/clinical/settings')
+  Future<ClinicalSettings> clinicalSettingsUpdate({
+    @Body() required UpdateClinicalSettingsRequest body,
+  });
+
+  /// Take the platform’s new default ranges; the clinic’s own values stay
+  @POST('/clinical/settings/accept-platform-version')
+  Future<ClinicalSettings> clinicalSettingsAcceptPlatform({
+    @Body() required AcceptPlatformRangesRequest body,
+  });
+
+  /// «سجل التغييرات»: who changed which range or period, when, before and after
+  @GET('/clinical/settings/changes')
+  Future<ClinicalSettingsChanges> clinicalSettingsChanges({
+    @Query('before') String? before,
+  });
+
   /// Open a visit for an appointment in the room, or one without an appointment, as its doctor
   @POST('/clinical/visits')
   Future<Visit> clinicalVisitOpen({@Body() required OpenVisitRequest body});
@@ -767,6 +797,26 @@ abstract class CoreClient {
   Future<SaveNoteResult> clinicalNoteSave({
     @Path('id') required String id,
     @Body() required SaveNoteRequest body,
+  });
+
+  /// Record a set of vitals in a draft visit, opening the appointment’s visit if it has none
+  @POST('/clinical/vitals')
+  Future<VitalsSaved> clinicalVitalsRecord({
+    @Body() required RecordVitalsRequest body,
+  });
+
+  /// What the vitals dialog needs: the age band, its ranges, the limits, the last five sets
+  @GET('/clinical/vitals/context')
+  Future<VitalsContext> clinicalVitalsContext({
+    @Query('patientId') required String patientId,
+    @Query('visitId') String? visitId,
+  });
+
+  /// Correct a set of vitals while its visit is a draft; the replaced values are kept
+  @PUT('/clinical/vitals/{id}')
+  Future<VitalsSaved> clinicalVitalsCorrect({
+    @Path('id') required String id,
+    @Body() required CorrectVitalsRequest body,
   });
 
   /// Register this reception device (or bind one registered before) to the session

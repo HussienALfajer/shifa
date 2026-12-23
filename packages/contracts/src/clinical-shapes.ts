@@ -122,7 +122,7 @@ export const VisitAppointment = z
   .meta({ id: 'VisitAppointment' });
 export type VisitAppointment = z.infer<typeof VisitAppointment>;
 
-/** The visit on a queue card; `hasVitals` from A-07-03 (false until then). */
+/** The visit on a queue card; `hasVitals`: at least one set taken (A-07-03). */
 export const QueueEntryVisit = z
   .object({ id: z.uuid(), state: VisitState, hasVitals: z.boolean() })
   .meta({ id: 'QueueEntryVisit' });

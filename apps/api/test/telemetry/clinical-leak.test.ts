@@ -27,7 +27,16 @@ const STALE = 'نص قديم لم يعد صالحًا';
 const REFUSED = 'نص في قسم غير معروف';
 const REPLAYED = 'فحص أُرسل مرتين للحفظ';
 const FAILED = 'خطة لم تصل إلى القاعدة';
+/** Weights no other number of the run looks like. */
+const WEIGHT = '187.3';
+const CORRECTED = '178.3';
+const IMPLAUSIBLE = '91873';
+const FAILED_WEIGHT = '243.7';
 const SECRETS = [GIVEN, FAMILY, COMPLAINT, REPLACED, STALE, REFUSED, REPLAYED, FAILED];
+/** Quoted, or in a list as a database error writes it; a duration may hold the same digits. */
+const VALUE = new RegExp(
+  `[",( ](${[WEIGHT, CORRECTED, IMPLAUSIBLE, FAILED_WEIGHT].map((v) => v.replace('.', '\\.')).join('|')})[\\\\",) ]`,
+);
 
 let test: TestTelemetry;
 let errors: ErrorSink;
@@ -85,6 +94,26 @@ beforeAll(async () => {
   await db.execute(sql`alter table visit_section add constraint refused check (link_id <> 'plan')`);
   expect(await save(['plan', FAILED])).toBe(500);
   await db.execute(sql`alter table visit_section drop constraint refused`);
+  // A-07-03: vitals recorded, corrected, refused as implausible, and failing in the database.
+  const vitals = async (method: string, path: string, body: Record<string, unknown>) => {
+    const now = new Date().toISOString();
+    const target =
+      method === 'POST' ? { deviceTime: now, patientId: chart.id, visitId: visit.id } : {};
+    const res = await fetch(`${base}/clinical/vitals${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', cookie: doctor.cookie },
+      body: JSON.stringify({ commandId: randomUUID(), takenAt: now, ...target, ...body }),
+    });
+    return { status: res.status, body: (await res.json()) as { set?: { id: string } } };
+  };
+  const taken = await vitals('POST', '', { values: { weight: WEIGHT, temperature: '41.3' } });
+  expect(taken.status).toBe(200);
+  const correction = { expectVersion: 1, values: { weight: CORRECTED } };
+  expect((await vitals('PUT', `/${taken.body.set?.id ?? ''}`, correction)).status).toBe(200);
+  expect((await vitals('POST', '', { values: { weight: IMPLAUSIBLE } })).status).toBe(400);
+  await db.execute(sql`alter table vital_set add constraint refused check (weight <> 243.7)`);
+  expect((await vitals('POST', '', { values: { weight: FAILED_WEIGHT } })).status).toBe(500);
+  await db.execute(sql`alter table vital_set drop constraint refused`);
   expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
   await new Promise((resolve) => setTimeout(resolve, 100));
   await flushErrors(2000);
@@ -105,6 +134,8 @@ describe('clinical leak test (A-07-02)', () => {
         'clinical.visit_opened',
         'clinical.note_saved',
         'clinical.visit_viewed',
+        'clinical.vitals_recorded',
+        'clinical.vitals_corrected',
       ]),
     );
     // The texts are where they belong, so the searches below look for what was really written.
@@ -129,6 +160,7 @@ describe('clinical leak test (A-07-02)', () => {
       for (const secret of SECRETS) {
         expect(text.includes(secret), `${store} holds a clinical text or a name`).toBe(false);
       }
+      expect(VALUE.test(text), `${store} holds a vital’s value`).toBe(false);
     }
   });
 });

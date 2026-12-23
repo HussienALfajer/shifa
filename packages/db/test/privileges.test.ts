@@ -144,6 +144,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     visit_section: ['SELECT', 'INSERT', 'UPDATE'],
     visit_section_revision: ['SELECT', 'INSERT'],
     clinical_command: ['SELECT', 'INSERT'],
+    // A-07-03: vitals corrected in place, the replaced values append-only; ranges restored in
+    // place and the clinic's settings row, never deleted
+    vital_set: ['SELECT', 'INSERT', 'UPDATE'],
+    vital_set_revision: ['SELECT', 'INSERT'],
+    vital_range: ['SELECT', 'INSERT', 'UPDATE'],
+    clinical_setup: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
