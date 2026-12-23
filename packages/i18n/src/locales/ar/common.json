@@ -193,6 +193,7 @@
   "aboutVersion": "الإصدار {version}",
   "aboutIcons": "أيقونات {iconSet} من {author}، برخصة {licence}.",
   "aboutLicence": "نص الرخصة",
+  "aboutCodes": "رموز العلامات الحيوية من {name}، وحقوقها محفوظة لـ {owner}.",
   "adminWebTitle": "هذا حساب مدير المنصة",
   "adminWebBody": "يعمل حساب مدير المنصة في تطبيق إدارة المنصة، لا في تطبيق العيادة.",
   "signedInAs": "مسجّل الدخول، رقم الحساب {userId}",

@@ -555,7 +555,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-07-03 (vitals and the clinical settings)
 
-- **A waiting patient's first vitals do not signal the queue** (review 4): the set signals its visit's channel only, so the doctor's «دوري» shows `hasVitals` at its next refresh. Raise the occurrence's version and write its queue signal with the first set when the queue card's vitals are built (A-07-12).
 - **A `deviceTime` of the year 0000 answers 500** (security review L5): `z.iso.datetime()` accepts years PostgreSQL refuses, on every route that takes a device's time (queue, billing, clinical). Nothing is stored. Give the contracts one bounded `DeviceTime` schema.
 
 ## From A-07-08 (file storage)

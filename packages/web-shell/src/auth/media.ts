@@ -31,6 +31,11 @@ export function useIsPhone(): boolean {
   return useMedia(PHONE);
 }
 
+/** A finger, not a mouse and keyboard: keyboard hints say nothing there. */
+export function useIsTouch(): boolean {
+  return useMedia('(pointer: coarse)');
+}
+
 export function useBelowDesktop(): boolean {
   return useMedia(BELOW_DESKTOP);
 }

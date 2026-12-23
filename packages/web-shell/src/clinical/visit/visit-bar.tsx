@@ -10,7 +10,7 @@ import {
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import type { Visit } from '../data.ts';
-import { momentOn, sectionTitle, useClinicalText } from '../text.ts';
+import { type ClinicalText, momentOn, sectionTitle, useClinicalText } from '../text.ts';
 import { PROBLEM_WORD, type Signing, type SignProblem } from './use-signing.ts';
 
 const list = (names: string[]) =>
@@ -79,14 +79,22 @@ export function VisitBar({
   );
 }
 
-function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
-  const text = useClinicalText();
+/** What signing does to this visit: what is locked, what joins the problems, what was copied. */
+export function signingWords(text: ClinicalText, visit: Visit): string {
   const problems = visit.diagnoses
     .filter((d) => d.status === 'active')
     .map((d) => d.list?.nameAr ?? d.text ?? '');
   const copied = visit.sections
     .filter((s) => s.copiedFrom !== null)
     .map((s) => sectionTitle(text, s.linkId));
+  return [
+    problems.length > 0 ? text('signTextProblems', { names: list(problems) }) : text('signText'),
+    ...(copied.length > 0 ? [text('signCopied', { sections: list(copied) })] : []),
+  ].join(' ');
+}
+
+function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
+  const text = useClinicalText();
   return (
     <AlertDialog
       open
@@ -97,12 +105,7 @@ function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
       <AlertDialogContent
         tone="info"
         title={text('signTitle', { name: visit.patient.displayName })}
-        description={[
-          problems.length > 0
-            ? text('signTextProblems', { names: list(problems) })
-            : text('signText'),
-          ...(copied.length > 0 ? [text('signCopied', { sections: list(copied) })] : []),
-        ].join(' ')}
+        description={signingWords(text, visit)}
       >
         <AlertDialogCancel>{text('back')}</AlertDialogCancel>
         <AlertDialogAction

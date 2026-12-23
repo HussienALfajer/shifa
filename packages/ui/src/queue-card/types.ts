@@ -24,6 +24,12 @@ export type QueueRowAction = 'call' | 'urgent' | 'move' | 'skip' | 'ticket' | 'n
 /** The card menu's actions, as `onCardAction` receives them. */
 export type QueueCardAction = 'walk-in' | 'delay' | 'back-to-waiting' | 'print';
 
+/**
+ * Shows «العلامات الحيوية» on the patient (`onVitals`), for a member who records them, on a read
+ * only card too; `taken` adds «قيست العلامات» (A-07-12).
+ */
+export type QueueVitals = 'due' | 'taken';
+
 export interface QueueWaitingEntry {
   id: string;
   /** The queue number («13», or a provisional «م17» offline). */
@@ -39,6 +45,7 @@ export interface QueueWaitingEntry {
   /** Minutes since arrival; 45 or more adds the long-wait mark. */
   waitedMinutes?: number | undefined;
   marks?: readonly QueueMark[] | undefined;
+  vitals?: QueueVitals | undefined;
 }
 
 export interface QueueBookedEntry {
@@ -56,6 +63,9 @@ export interface QueueBookedEntry {
 }
 
 export interface QueueInRoom {
+  /** What `onVitals` receives; needed with `vitals`. */
+  id?: string | undefined;
+  vitals?: QueueVitals | undefined;
   number: string | number;
   name: string;
   /** «مراجعة · في الغرفة منذ 10:31 (9 د)». */
@@ -119,6 +129,7 @@ export interface QueueCardProps {
   onUndoNoShow?: ((id: string) => void) | undefined;
   onRowAction?: ((action: QueueRowAction, id: string) => void) | undefined;
   onCardAction?: ((action: QueueCardAction) => void) | undefined;
+  onVitals?: ((id: string) => void) | undefined;
   /** The doctor's heading level (default 3: the board's h1, a section h2, then the cards). */
   headingLevel?: 2 | 3 | 4 | undefined;
   className?: string | undefined;

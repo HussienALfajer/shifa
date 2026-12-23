@@ -31,6 +31,7 @@ import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
+import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
@@ -71,6 +72,15 @@ export const ICON_CREDIT = {
   author: '480 Design',
   licence: 'CC BY 4.0',
   licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+} as const;
+
+/** LOINC codes the vitals (A-07-07); its licence asks for this notice, word for word. */
+export const LOINC_CREDIT = {
+  name: 'LOINC®',
+  owner: 'Regenstrief Institute, Inc.',
+  licenceUrl: 'https://loinc.org/license',
+  notice:
+    'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.',
 } as const;
 
 function Page({ title, children }: { title: CommonKey; children: ReactNode }) {
@@ -176,6 +186,17 @@ function AboutPage() {
           {text('aboutLicence')}
         </a>
       </p>
+      <div data-testid="loinc-credit" className="flex flex-col gap-2">
+        <p className="m-0">
+          {text('aboutCodes', { name: LOINC_CREDIT.name, owner: LOINC_CREDIT.owner })}{' '}
+          <a href={LOINC_CREDIT.licenceUrl} rel="noreferrer noopener" target="_blank">
+            {text('aboutLicence')}
+          </a>
+        </p>
+        <p lang="en" dir="ltr" className="m-0 text-caption leading-body text-text-muted">
+          {LOINC_CREDIT.notice}
+        </p>
+      </div>
       <CurrentSession />
     </Page>
   );
@@ -234,6 +255,7 @@ export const shellPages: ShellPages = {
   billingSessions: BillingSessionsPage,
   visit: VisitPage,
   phrases: PhrasesPage,
+  unsigned: UnsignedPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

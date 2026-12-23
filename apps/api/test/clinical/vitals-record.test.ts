@@ -19,6 +19,7 @@ import {
   type Member,
   slotAt,
 } from '../queue/support.ts';
+import { outboxCursor } from '../realtime/support.ts';
 import { activeMember, addBranch } from '../team/support.ts';
 import {
   clinicalAudit,
@@ -147,13 +148,21 @@ describe('recording by the assistant (criteria 2, 8, 10)', () => {
 
   it('keeps several sets of one visit, newest first, each with who took it', async () => {
     const { visitId, patientId, appointmentId } = await inRoom(w, doctor, '09:10');
+    const { queueId } = await queueOf(w, doctor);
+    const outbox = outboxCursor(w.clinic.clinicId);
+    const moves = async () =>
+      (await outbox.fresh()).filter((r) => r.payload['queueId'] === queueId).length;
+    await moves();
     const first = recorded(
       await recordOf(w, assistant.cookie, { visitId, patientId, values: { pulse: '101' } }),
     );
+    // The queue card says «قيست العلامات» from the first set on: its queue moves once.
+    expect(await moves()).toBe(1);
     w.clock.advanceBy(60_000);
     const second = recorded(
       await recordOf(w, doctor.cookie, { appointmentId, patientId, values: { pulse: '59' } }),
     );
+    expect(await moves()).toBe(0);
     expect(second.visitId).toBe(visitId);
     expect([first.set.marks.pulse, second.set.marks.pulse]).toEqual(['high', 'low']);
     const body = visited(await visitOf(w, doctor.cookie, visitId));

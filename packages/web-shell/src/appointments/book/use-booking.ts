@@ -74,6 +74,8 @@ export function useBooking(props: BookAppointmentProps) {
   const [overbook, setOverbook] = useState(false);
   const [note, setNote] = useState('');
   const [source, setSource] = useState<BookingSource>('phone');
+  // A visit has one follow-up: «موعد آخر للمريض نفسه» after it is a plain booking.
+  const [followUpOf, setFollowUpOf] = useState(props.followUpOfVisitId);
   const [id, setId] = useState(newAppointmentId);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -91,7 +93,10 @@ export function useBooking(props: BookAppointmentProps) {
 
   // The type: the moved appointment's, else the patient's last with this doctor (improvement 11).
   const offered = typesOf(types.data ?? [], doctorId);
-  const preset = presetType(offered, doctorId, card.data?.lastTypeIdByDoctor);
+  const asked = offered.find((t) => t.id === props.defaults?.typeId);
+  const preset = asked
+    ? { typeId: asked.id, auto: false }
+    : presetType(offered, doctorId, card.data?.lastTypeIdByDoctor);
   useEffect(() => {
     if (doctorId === null) return;
     if (moving && typeId === null) setTypeId(moving.type.id);
@@ -151,6 +156,7 @@ export function useBooking(props: BookAppointmentProps) {
       note: note.trim() === '' ? null : note.trim(),
       source,
       overbook,
+      ...(followUpOf === undefined ? {} : { followUpOfVisitId: followUpOf }),
     });
   }
 
@@ -169,6 +175,7 @@ export function useBooking(props: BookAppointmentProps) {
         return 'moved';
       }
       setSaved(result.value);
+      props.onBooked?.();
       return 'saved';
     }
     if (result.kind === 'noAnswer') {
@@ -205,6 +212,7 @@ export function useBooking(props: BookAppointmentProps) {
     setPick(null);
     setNotice(null);
     setNote('');
+    setFollowUpOf(undefined);
     setId(newAppointmentId());
     void free.refetch();
   }

@@ -19,11 +19,13 @@ import {
   SkeletonText,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate } from '@tanstack/react-router';
+import { Link, Navigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { buttonLinkClass } from '../admin/button-link.tsx';
 import { SettingsBranchesCard } from '../branches/settings-branches.tsx';
 import { errorFacts } from '../client.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
+import { useClinicalText } from '../clinical/text.ts';
 import { useShell } from '../providers.tsx';
 import { sessionQueryKey } from '../session.ts';
 import { OwnerSupportLog } from '../support/owner-support.tsx';
@@ -193,6 +195,7 @@ function IdleCard({ tenantId }: { tenantId: string }) {
 
 export function SettingsPage() {
   const text = useText();
+  const clinical = useClinicalText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -205,6 +208,14 @@ export function SettingsPage() {
         clinic.name === undefined
           ? text('settingsTextPlain')
           : text('settingsText', { clinic: clinic.name })
+      }
+      actions={
+        // Until «الإعدادات السريرية» links it too (A-07-15).
+        session.permissions.includes('clinical.setup.manage') && (
+          <Link to="/visits/unsigned" className={buttonLinkClass('secondary')}>
+            {clinical('unsignedLink')}
+          </Link>
+        )
       }
     >
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">

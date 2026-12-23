@@ -1,6 +1,6 @@
 // A link that looks like a Button (slice A-01-10 checkpoint 3): «إنشاء عيادة» and the 404 page's
 // way back go to a page, so they are links (open in a new tab, Enter, the address in the status
-// bar), drawn with Button's primary or secondary look from the same tokens. @shifa/ui has no link
+// bar), drawn with Button's primary, secondary or ghost look from the same tokens. @shifa/ui has no link
 // button yet (backlog: drawn and built with /ui-component); until then this is the one copy.
 import { cn, Icon, type IconName } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
@@ -21,6 +21,10 @@ const LOOK = {
   ),
   secondary: cn(
     'border-border-strong bg-bg-surface text-text-default',
+    'hover:bg-selection-subtle active:bg-selection-default',
+  ),
+  ghost: cn(
+    'border-transparent bg-transparent text-brand-primary',
     'hover:bg-selection-subtle active:bg-selection-default',
   ),
 } as const;

@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./note": "./src/note.ts"
+    "./note": "./src/note.ts",
+    "./vitals": "./src/vitals.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

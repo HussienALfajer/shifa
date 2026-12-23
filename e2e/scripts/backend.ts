@@ -104,6 +104,9 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
 try {
   const ready = await start();
   process.stdout.write(`${READY_PREFIX}${JSON.stringify(ready)}\n`);
+  // Outside CI each vite preview ends this process when stdin does, before stopAll(): the API and
+  // the containers then stayed after every run. Only the listener below decides.
+  process.stdin.removeAllListeners('end');
   process.stdin.resume();
   await new Promise((resolve) => process.stdin.once('end', resolve));
 } catch (err) {
