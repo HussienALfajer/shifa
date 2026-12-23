@@ -12,7 +12,15 @@ export interface ContractRequest {
   query?: z.ZodType;
   /** JSON body. */
   body?: z.ZodType;
+  /**
+   * Raw bytes instead of a JSON body (A-07-08: an upload's chunk): `application/octet-stream`, at
+   * most `maxBytes` and never more than the API's body limit. The handler's `@Body()` is a Buffer.
+   */
+  binary?: { readonly maxBytes: number };
 }
+
+/** The media type of a `binary` request body. */
+export const BINARY_BODY = 'application/octet-stream';
 
 export interface Contract {
   /** camelCase, unique across the API; becomes the client method name. */
@@ -24,7 +32,9 @@ export interface Contract {
   /** A public route (`@Public()`): no 401. Every other contract declares 401 (A-01-09). */
   public?: boolean;
   request?: ContractRequest;
-  /** Schema per status; `null` for a response without a body (204). */
+  /** The success answer is bytes of one of these media types; its schema is then `null`. */
+  produces?: readonly string[];
+  /** Schema per status; `null` for a response without a body (204) or of bytes (`produces`). */
   responses: Readonly<Record<number, z.ZodType | null>>;
 }
 
@@ -53,8 +63,10 @@ type Part<C extends Contract, K extends keyof ContractRequest> =
 export type RequestParams<C extends Contract> = Part<C, 'params'>;
 /** What the handler receives from `@Query()` after validation (coerced). */
 export type RequestQuery<C extends Contract> = Part<C, 'query'>;
-/** What the handler receives from `@Body()` after validation. */
-export type RequestBody<C extends Contract> = Part<C, 'body'>;
+/** What the handler receives from `@Body()` after validation; the bytes of a `binary` one. */
+export type RequestBody<C extends Contract> = C['request'] extends { binary: unknown }
+  ? Uint8Array
+  : Part<C, 'body'>;
 /** The body the handler returns for `status`. */
 export type ResponseBody<
   C extends Contract,

@@ -56,6 +56,8 @@ describe('`permissions[]` in the session', () => {
       'billing.view',
       'billing.void',
       'clinic.capabilities.view',
+      // A-07-08: every role sends files for its own purposes (here a receipt's photo).
+      'files.use',
       'patients.view',
       // A-05-02: the accountant reads the day's queues.
       'queue.view',

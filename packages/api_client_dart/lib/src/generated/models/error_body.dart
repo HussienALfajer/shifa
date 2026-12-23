@@ -35,7 +35,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.fieldKeys,
+    this.existingName,
     this.candidates,
     this.cap,
     this.card,
@@ -44,10 +44,11 @@ class ErrorBody {
     this.confirmPct,
     this.conflicts,
     this.currency,
+    this.dailyLimit,
     this.details,
     this.difference,
-    this.existingName,
     this.accessReason,
+    this.fieldKeys,
     this.fields,
     this.firstPostingAt,
     this.invoice,
@@ -55,11 +56,13 @@ class ErrorBody {
     this.limitPct,
     this.limitReached,
     this.lockReason,
+    this.maxBytes,
     this.maxPct,
     this.call,
+    this.offset,
     this.paid,
-    this.place,
     this.visitIds,
+    this.previous,
     this.rates,
     this.reason,
     this.savedSections,
@@ -73,7 +76,7 @@ class ErrorBody {
     this.status,
     this.supportEnded,
     this.until,
-    this.previous,
+    this.place,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -101,6 +104,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
+  final int? dailyLimit;
+  @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
   final Money? difference;
@@ -123,8 +128,12 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final CurrencyLockReason? lockReason;
   @JsonKey(includeIfNull: false)
+  final int? maxBytes;
+  @JsonKey(includeIfNull: false)
   final String? maxPct;
   final String message;
+  @JsonKey(includeIfNull: false)
+  final int? offset;
   @JsonKey(includeIfNull: false)
   final Money? paid;
   @JsonKey(includeIfNull: false)

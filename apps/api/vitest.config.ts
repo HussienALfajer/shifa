@@ -6,6 +6,9 @@ const unit = [
   'test/config.test.ts',
   'test/config-host-env.test.ts',
   'test/config-identity.test.ts',
+  'test/config-storage.test.ts',
+  'test/files/inspect.test.ts',
+  'test/files/sharing.test.ts',
   'test/logging.test.ts',
   'test/logging-sanitise.test.ts',
   'test/framework-errors.test.ts',
@@ -15,6 +18,7 @@ const unit = [
   'test/access/test-support.test.ts',
   'test/architecture/module-imports.test.ts',
   'test/contract/contract-check.test.ts',
+  'test/contract/binary.test.ts',
   'test/contract/validation.test.ts',
   'test/contract/openapi.test.ts',
   'test/contract/hardening.test.ts',
@@ -77,6 +81,8 @@ const telemetry = [
   'test/telemetry/patients-search-leak.test.ts',
   // A-07-02: a visit's note, with query spans recorded.
   'test/telemetry/clinical-leak.test.ts',
+  // A-07-08: a file's name, text, link and the storage keys.
+  'test/telemetry/files-leak.test.ts',
   // A-05-07: a ticket's token, with the http and pg instrumentations recording.
   'test/telemetry/ticket-redaction.test.ts',
 ];

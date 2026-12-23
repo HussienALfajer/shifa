@@ -1,6 +1,6 @@
 # A-07-07 Sign, lock, extraction, addenda and «بانتظار التوقيع»
 
-Status: In review · Tier: T0 (clinical record integrity) · Branch: `feat/A-07-07-sign-lock-and-addenda`
+Status: Merged ([#302](https://github.com/HussienALfajer/shifa/pull/302), 2026-12-23) · Tier: T0 (clinical record integrity) · Branch: `feat/A-07-07-sign-lock-and-addenda`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 13 (problem list at signing), 19–21, 28, 29 · Requirements: CLN-24, CLN-25, CLN-26, CLN-31 · Decisions: OD-228, OD-234
 
 ## Goal
@@ -33,7 +33,7 @@ Estimated hand-written lines: ~3,800; re-estimated at A-07-01 checkpoint 4.
 - Contract rows as built: see "As built, A-07-07" in the [contract](../specs/clinical/A-07-screen-contract.md).
 
 ## Stopped at
-Built; in review (2026-12-23).
+Merged ([#302](https://github.com/HussienALfajer/shifa/pull/302), 2026-12-23).
 
 ## Evidence
 - `pnpm verify` (affected packages, 2026-12-23): all green; after it only this file changed.

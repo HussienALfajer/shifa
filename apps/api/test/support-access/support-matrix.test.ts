@@ -102,6 +102,9 @@ beforeAll(async () => {
     'GET /clinical/visits/by-appointment/:appointmentId',
     `/clinical/visits/by-appointment/${ANY_ID}`,
   );
+  // A-07-08: no upload and no link of anyone's; the app has no file storage (503).
+  samples.set('GET /files/uploads/:uploadId', `/files/uploads/${ANY_ID}`);
+  samples.set('GET /files/content/:token', '/files/content/not-a-link');
   samples.set('GET /branches/:id/archive-preview', `/branches/${branchId}/archive-preview`);
   // A-04-02: a branch's rooms (the branch is required).
   samples.set('GET /scheduling/rooms', `/scheduling/rooms?branchId=${branchId}`);

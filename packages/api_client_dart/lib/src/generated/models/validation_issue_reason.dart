@@ -177,7 +177,9 @@ enum ValidationIssueReason {
   @JsonValue('empty_visit')
   emptyVisit('empty_visit'),
   @JsonValue('missing_other_reason')
-  missingOtherReason('missing_other_reason');
+  missingOtherReason('missing_other_reason'),
+  @JsonValue('chunk_size')
+  chunkSize('chunk_size');
 
   const ValidationIssueReason(this.json);
 

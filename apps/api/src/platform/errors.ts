@@ -355,7 +355,8 @@ export function isTransientError(err: unknown, depth = 0): boolean {
   const { name, code, cause } = err as { name?: unknown; code?: unknown; cause?: unknown };
   // By name: the logger loads this file before the telemetry starts, and importing @shifa/db here
   // would load `pg` before its instrumentation, leaving every query untraced (boot-check).
-  if (name === 'DatabaseUnavailableError') return true;
+  // `StorageUnavailableError` (@shifa/storage) is Garage away or refusing (A-07-08).
+  if (name === 'DatabaseUnavailableError' || name === 'StorageUnavailableError') return true;
   if (typeof code === 'string' && TRANSIENT_SYSCALL.has(code)) return true;
   return isTransientError(cause, depth + 1);
 }

@@ -9,9 +9,7 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
+  existingName: json['existingName'] as String?,
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -28,17 +26,20 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ?.map((e) => VisitConflict.fromJson(e as Map<String, dynamic>))
       .toList(),
   currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
+  dailyLimit: (json['dailyLimit'] as num?)?.toInt(),
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
-  existingName: json['existingName'] as String?,
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
+  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   fields: (json['fields'] as List<dynamic>?)
       ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -57,17 +58,19 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
     _$CurrencyLockReasonEnumMap,
     json['lockReason'],
   ),
+  maxBytes: (json['maxBytes'] as num?)?.toInt(),
   maxPct: json['maxPct'] as String?,
   call: json['call'] == null
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
+  offset: (json['offset'] as num?)?.toInt(),
   paid: json['paid'] == null
       ? null
       : Money.fromJson(json['paid'] as Map<String, dynamic>),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  previous: json['previous'] as String?,
   rates: json['rates'] == null
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
@@ -93,7 +96,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
-  previous: json['previous'] as String?,
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -108,6 +111,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'confirmPct': ?instance.confirmPct,
   'conflicts': ?instance.conflicts,
   'currency': ?instance.currency,
+  'dailyLimit': ?instance.dailyLimit,
   'details': ?instance.details,
   'difference': ?instance.difference,
   'existingName': ?instance.existingName,
@@ -119,8 +123,10 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'limitPct': ?instance.limitPct,
   'limitReached': ?instance.limitReached,
   'lockReason': ?instance.lockReason,
+  'maxBytes': ?instance.maxBytes,
   'maxPct': ?instance.maxPct,
   'message': instance.message,
+  'offset': ?instance.offset,
   'paid': ?instance.paid,
   'place': ?instance.place,
   'previous': ?instance.previous,
@@ -313,6 +319,13 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.gone: 'gone',
   ErrorCode.visitNotSigned: 'visit_not_signed',
   ErrorCode.notEmpty: 'not_empty',
+  ErrorCode.fileTooLarge: 'file_too_large',
+  ErrorCode.unsupportedType: 'unsupported_type',
+  ErrorCode.checksumMismatch: 'checksum_mismatch',
+  ErrorCode.offsetMismatch: 'offset_mismatch',
+  ErrorCode.uploadExpired: 'upload_expired',
+  ErrorCode.attachmentsDailyLimit: 'attachments_daily_limit',
+  ErrorCode.uploadRateLimited: 'upload_rate_limited',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -329,8 +342,6 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.payment: 'payment',
   CurrencyLockReason.deposit: 'deposit',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
 
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
@@ -356,3 +367,5 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
+
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

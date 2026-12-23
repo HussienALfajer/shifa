@@ -3,7 +3,7 @@
 Named Zod 4 schemas, route contracts, the error envelope and the error-code catalogue (ADR-0013). The API validates requests with them; `generated/openapi.json` is generated from them and committed.
 
 ## Layout
-- `src/define.ts` `defineContract({ operationId, method, path, request: { params?, query?, body? }, responses })` and the `RequestParams/Query/Body<C>`, `ResponseBody<C, S>` helpers.
+- `src/define.ts` `defineContract({ operationId, method, path, request: { params?, query?, body? | binary? }, responses, produces? })` (raw bytes in and out: A-07-08) and the `RequestParams/Query/Body<C>`, `ResponseBody<C, S>` helpers.
 - `src/errors.ts` `ErrorCode`, `ErrorEnvelope` (`{ error: { code, message, details? } }`), `ValidationIssue`, `STATUS_ERRORS`, `envelopeFor()`.
 - `src/<context>.ts` schemas and contracts per bounded context (`health.ts` today); export from `src/index.ts`.
 - `src/lint.ts` the unnamed-schema lint, used by `test/named-schemas.test.ts` and the API generator.

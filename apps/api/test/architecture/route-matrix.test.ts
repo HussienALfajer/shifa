@@ -280,7 +280,10 @@ async function observe(app: TestApp): Promise<Observed> {
       const res = await app.app.inject({
         method: method as 'GET',
         url: sample.url ?? url,
-        headers,
+        headers: {
+          ...headers,
+          ...(sample.contentType === undefined ? {} : { 'content-type': sample.contentType }),
+        },
         ...(sample.remoteAddress === undefined ? {} : { remoteAddress: sample.remoteAddress }),
         ...(sample.body === undefined ? {} : { payload: sample.body as Record<string, unknown> }),
       });

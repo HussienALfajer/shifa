@@ -29,6 +29,7 @@ export type PlatformAppOptions = Pick<
   | 'flags'
   | 'settings'
   | 'realtime'
+  | 'storage'
   | 'forwardLogs'
   | 'clinicalContent'
 >;

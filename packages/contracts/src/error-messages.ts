@@ -159,4 +159,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   gone: 'The time to undo is over',
   visit_not_signed: 'An addendum is written on a signed visit',
   not_empty: 'Some of these drafts are not empty',
+  file_too_large: 'The file is larger than the largest accepted',
+  unsupported_type: 'The file is not of an accepted type, or is damaged',
+  checksum_mismatch: 'The file did not arrive as it was sent; start again',
+  offset_mismatch: 'The upload goes on from another offset',
+  upload_expired: 'The upload is past its time; start again',
+  attachments_daily_limit: 'The chart has the most attachments of a day',
+  upload_rate_limited: 'Too many uploads in a short time',
 };

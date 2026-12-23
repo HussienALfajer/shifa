@@ -1,0 +1,31 @@
+# Local file storage (slice A-07-08, ADR-0054): one Garage node for the clinics' files. Development
+# only: the published ports are bound to 127.0.0.1. Start it with `pnpm storage:up`, which writes
+# the secrets this file references into ./.env (git-ignored) on first run, applies the node's
+# layout and prints the API's STORAGE_* keys. Apart from the backup stack's Garage, whose volumes
+# hold the database's backups. The image is pinned by version and digest; update it together with
+# GARAGE_IMAGE in packages/storage/test-harness/garage.ts (a test compares).
+name: shifa-storage
+
+services:
+  garage:
+    image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
+    environment:
+      GARAGE_RPC_SECRET: ${STORAGE_RPC_SECRET:?run pnpm storage:up}
+      GARAGE_ADMIN_TOKEN: ${STORAGE_ADMIN_TOKEN:?run pnpm storage:up}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - meta:/var/lib/garage/meta
+      - data:/var/lib/garage/data
+    ports:
+      - 127.0.0.1:3900:3900
+      - 127.0.0.1:3903:3903
+    healthcheck:
+      test: [CMD, /garage, status]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+volumes:
+  meta:
+  data:

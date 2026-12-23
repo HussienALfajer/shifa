@@ -50,15 +50,7 @@ const failsForEveryone: MatrixRow = {
 };
 
 /** @SignedIn(): any signed-in person, whatever their roles (own session and account routes). */
-const signedIn: MatrixRow = {
-  anonymous: 401,
-  owner: 200,
-  doctor: 200,
-  receptionist: 200,
-  assistant: 200,
-  accountant: 200,
-  platform_admin: 200,
-};
+const signedIn: MatrixRow = { ...everyone, anonymous: 401 };
 
 /** @PlatformAdmin(): super admins only (A-01-03); every clinic role is refused. */
 const platformAdmin: MatrixRow = {
@@ -146,6 +138,8 @@ export interface SampleContext {
 export interface SampleRequest {
   url?: string;
   body?: unknown;
+  /** With a body that is not JSON (A-07-08: an upload's chunk). */
+  contentType?: string;
   /** The caller's MFA state for this call (test auth only), e.g. `pending` for the challenge. */
   mfa?: 'none' | 'pending' | 'verified';
   /** The socket address (A-05-06: a fresh one per call keeps a per-IP limit out of the row). */

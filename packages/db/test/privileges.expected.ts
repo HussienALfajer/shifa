@@ -48,6 +48,11 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   visit_condition: ['SELECT', 'INSERT'],
   visit_addendum: ['SELECT', 'INSERT'],
   visit_addendum_notice: ['SELECT', 'INSERT'],
+  // A-07-08: the clinic's bucket, uploads on their way and stored files; what changes in place is
+  // by column (privileges-columns.test.ts), and a file something uses is never deleted (trigger)
+  tenant_storage: ['SELECT', 'INSERT'],
+  upload_session: ['SELECT', 'INSERT', 'DELETE'],
+  stored_file: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

@@ -3,8 +3,10 @@
 import { BILLING_SAMPLES } from './route-matrix.billing.ts';
 import { CLINICAL_SAMPLES } from './route-matrix.clinical.ts';
 import type { Sample } from './route-matrix.expected.ts';
+import { FILE_SAMPLES } from './route-matrix.files.ts';
 
 export const CLINIC_SAMPLES: Readonly<Record<string, Sample>> = {
   ...BILLING_SAMPLES,
   ...CLINICAL_SAMPLES,
+  ...FILE_SAMPLES,
 };

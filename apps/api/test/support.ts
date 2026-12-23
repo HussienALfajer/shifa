@@ -6,6 +6,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { type Contract, defineContract, type HttpMethod } from '@shifa/contracts';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { StorageConfig } from '@shifa/storage';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ROLE_GRANTS } from '../src/access/access.module.ts';
@@ -162,6 +163,7 @@ export async function buildTestApp({
   clinicalContent,
   forwardLogs = false,
   realtime,
+  storage,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -196,6 +198,8 @@ export async function buildTestApp({
   clinicalContent?: ClinicalContent;
   /** Centrifugo and the relay (A-05-05); unset: neither, the outbox rows stay for the test. */
   realtime?: RealtimeOptions;
+  /** Garage (A-07-08; test/files/support.ts); unset: the file routes answer 503. */
+  storage?: StorageConfig;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -218,6 +222,7 @@ export async function buildTestApp({
         ...(settings ? { settings: [...PRODUCTION_SETTINGS, ...settings] } : {}),
         clinicalContent,
         realtime,
+        storage,
         testRoutes,
       }),
     ],

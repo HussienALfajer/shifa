@@ -15,6 +15,7 @@ import {
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
+  uploadSession,
 } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
@@ -123,6 +124,16 @@ async function moveInvoices(
 }
 
 /**
+ * Uploads (A-07-08): one on its way goes on for the kept chart, and all count in its daily limit.
+ */
+async function moveUploads(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+  await tx
+    .update(uploadSession)
+    .set({ patientId: keepId })
+    .where(and(eq(uploadSession.tenantId, tenantId), eq(uploadSession.patientId, otherId)));
+}
+
+/**
  * Duplicate flags of a chart registered offline (A-05-09, OD-179): kept as they are, both sides
  * (append-only history of what sync found; a flag whose chart was merged reads as resolved in the
  * owner's list, A-03's merge work).
@@ -198,6 +209,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'history_item_patient_fk', run: moveHistory },
   { constraint: 'history_item_from_patient_fk', run: keepOrigin },
   { constraint: 'history_review_patient_fk', run: keepReviews },
+  { constraint: 'upload_session_patient_fk', run: moveUploads },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

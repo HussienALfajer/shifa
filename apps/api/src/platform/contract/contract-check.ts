@@ -59,6 +59,12 @@ function contractProblems(route: RouteHandler, contract: Contract): string[] {
       at(`params schema keys [${keys.join(', ')}] differ from path [${declared.join(', ')}]`),
     );
   }
+  if (contract.request?.binary && contract.request.body) {
+    problems.push(at('request has both a JSON and a binary body'));
+  }
+  if (contract.produces && contract.responses[route.successStatus] !== null) {
+    problems.push(at('an answer of bytes has a schema'));
+  }
   const query = contract.request?.query;
   if (query && objectKeys(query) === undefined) {
     problems.push(at('request query must be a z.object'));
@@ -88,7 +94,11 @@ function routeShapeProblems(route: RouteHandler, contract: Contract): string[] {
   for (const kind of route.args) {
     const part = NEEDS_PART[kind];
     if (part) {
-      if (!contract.request?.[part]) problems.push(`@${kind} used without request.${part}`);
+      const declared =
+        part === 'body'
+          ? (contract.request?.binary ?? contract.request?.body)
+          : contract.request?.[part];
+      if (!declared) problems.push(`@${kind} used without request.${part}`);
     } else if (!HARMLESS.has(kind)) {
       problems.push(`${kind} parameter bypasses the contract; read input with @Body/@Query/@Param`);
     }

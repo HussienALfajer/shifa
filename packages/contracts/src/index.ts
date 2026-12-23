@@ -36,6 +36,7 @@ export * from './clinical-vitals.ts';
 export * from './define.ts';
 export * from './entitlements.ts';
 export * from './errors.ts';
+export * from './files.ts';
 export * from './flags.ts';
 export { foldArabic, matchesWordStart } from './fold-arabic.ts';
 export * from './health.ts';

@@ -39,6 +39,15 @@ export const CLINICAL_PATHS = [
   '/clinical/vitals/{id}',
 ];
 
+/** Files and their upload (A-07-08). */
+export const FILE_PATHS = [
+  '/files/content/{token}',
+  '/files/uploads',
+  '/files/uploads/{uploadId}',
+  '/files/uploads/{uploadId}/chunks/{offset}',
+  '/files/uploads/{uploadId}/commit',
+];
+
 /** A doctor's favourite diagnoses (A-07-04) and own phrases (A-07-06). */
 export const FAVOURITE_PATHS = [
   '/me/diagnosis-favourites',

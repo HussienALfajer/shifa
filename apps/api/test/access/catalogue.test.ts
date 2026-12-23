@@ -84,6 +84,8 @@ describe('the A-01 catalogue and grants', () => {
       ['clinical.notes.write', false],
       ['clinical.attachments.upload', false],
       ['clinical.setup.manage', false],
+      // A-07-08: sending and opening files (every clinic role; the purpose is checked in the handler)
+      ['files.use', false],
     ]);
   });
 
@@ -106,6 +108,7 @@ describe('the A-01 catalogue and grants', () => {
       'clinic.capabilities.view',
       'clinic.settings.manage',
       'clinical.setup.manage',
+      'files.use',
       'members.manage',
       'members.view',
       'patients.archive',
@@ -148,6 +151,7 @@ describe('the A-01 catalogue and grants', () => {
       ...queue,
       'billing.view',
       'billing.charge',
+      'files.use',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -156,6 +160,7 @@ describe('the A-01 catalogue and grants', () => {
       ...charts,
       ...queue,
       'queue.offline',
+      'files.use',
     ]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.
     expect(PRODUCTION_GRANTS.receptionist).toEqual([
@@ -168,6 +173,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.charge',
       'billing.cash.session',
       'clinical.attachments.upload',
+      'files.use',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([
@@ -184,6 +190,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.refund',
       'billing.void',
       'billing.cash.approve',
+      'files.use',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

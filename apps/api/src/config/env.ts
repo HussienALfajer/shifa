@@ -1,5 +1,6 @@
 // Process configuration, read once at startup from the environment and validated with Zod.
 // Errors name the key only: values (database passwords above all) never reach a message.
+import { KeyRing, type StorageConfig } from '@shifa/storage';
 import { z } from 'zod';
 
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
@@ -57,6 +58,10 @@ const KNOWN_KEYS = new Set([
   'REALTIME_API_KEY',
   'REALTIME_TOKEN_SECRET',
   'REALTIME_WS_PATH',
+  'STORAGE_S3_URL',
+  'STORAGE_ADMIN_URL',
+  'STORAGE_ADMIN_TOKEN',
+  'STORAGE_ROOT_KEYS',
 ]);
 
 /**
@@ -333,5 +338,49 @@ export function loadRealtimeConfig(
     apiKey: parsed.data.REALTIME_API_KEY,
     tokenSecret: parsed.data.REALTIME_TOKEN_SECRET,
     wsPath: parsed.data.REALTIME_WS_PATH,
+  };
+}
+
+const STORAGE_KEYS = [
+  'STORAGE_S3_URL',
+  'STORAGE_ADMIN_URL',
+  'STORAGE_ADMIN_TOKEN',
+  'STORAGE_ROOT_KEYS',
+] as const;
+
+const storageSchema = z.object({
+  STORAGE_S3_URL: z.string().refine((value) => httpUrl(value)),
+  STORAGE_ADMIN_URL: z.string().refine((value) => httpUrl(value)),
+  STORAGE_ADMIN_TOKEN: serverSecret(),
+  STORAGE_ROOT_KEYS: z.string().refine(isKeyRing),
+});
+
+function isKeyRing(value: string): boolean {
+  try {
+    KeyRing.parse(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The file storage keys (A-07-08, ADR-0054): all four or none. None: the API runs without Garage
+ * and the file routes answer 503. Some, or a root key that is not 32 bytes: refused by key name.
+ */
+export function loadStorageConfig(
+  env: Readonly<Record<string, string | undefined>>,
+): StorageConfig | undefined {
+  if (STORAGE_KEYS.every((key) => env[key] === undefined || env[key] === '')) return undefined;
+  const parsed = storageSchema.safeParse(Object.fromEntries(STORAGE_KEYS.map((k) => [k, env[k]])));
+  if (!parsed.success) {
+    const keys = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))].sort();
+    throw new ConfigError(`missing or invalid configuration: ${keys.join(', ')}`);
+  }
+  return {
+    s3Url: parsed.data.STORAGE_S3_URL,
+    adminUrl: parsed.data.STORAGE_ADMIN_URL,
+    adminToken: parsed.data.STORAGE_ADMIN_TOKEN,
+    rootKeys: parsed.data.STORAGE_ROOT_KEYS,
   };
 }

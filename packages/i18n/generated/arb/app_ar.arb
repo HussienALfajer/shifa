@@ -14119,6 +14119,10 @@
   "@errorsAppointmentPast": {
     "description": "errors.appointment_past"
   },
+  "errorsAttachmentsDailyLimit": "بلغ هذا الملف الطبي أكبر عدد من المرفقات خلال يوم. أكمل لاحقاً.",
+  "@errorsAttachmentsDailyLimit": {
+    "description": "errors.attachments_daily_limit"
+  },
   "errorsBadRequest": "تعذّر تنفيذ الطلب. تحقّق من البيانات وحاول مرة أخرى.",
   "@errorsBadRequest": {
     "description": "errors.bad_request"
@@ -14146,6 +14150,10 @@
   "errorsBranchRequired": "اختر الفرع الذي تعمل فيه.",
   "@errorsBranchRequired": {
     "description": "errors.branch_required"
+  },
+  "errorsChecksumMismatch": "لم يصل الملف كاملاً كما أُرسل. ارفعه من جديد.",
+  "@errorsChecksumMismatch": {
+    "description": "errors.checksum_mismatch"
   },
   "errorsClinicSuspended": "حساب العيادة موقوف، تواصل مع الإدارة.",
   "@errorsClinicSuspended": {
@@ -14258,6 +14266,10 @@
   "errorsFieldNotEditable": "لا تسمح أدوارك بتعديل هذا الحقل. أعد تحميل الحقول.",
   "@errorsFieldNotEditable": {
     "description": "errors.field_not_editable"
+  },
+  "errorsFileTooLarge": "الملف أكبر من الحد المسموح. صغّره ثم أعد المحاولة.",
+  "@errorsFileTooLarge": {
+    "description": "errors.file_too_large"
   },
   "errorsForbidden": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
   "@errorsForbidden": {
@@ -14478,6 +14490,10 @@
   "errorsOccurrenceNotLive": "انتهى يوم هذه الفترة، فلا نداء فيها.",
   "@errorsOccurrenceNotLive": {
     "description": "errors.occurrence_not_live"
+  },
+  "errorsOffsetMismatch": "انقطع الرفع في موضع آخر. سيُستأنف من آخر جزء وصل.",
+  "@errorsOffsetMismatch": {
+    "description": "errors.offset_mismatch"
   },
   "errorsOrderChanged": "تغيّرت القائمة منذ فتحتها. أعد تحميلها ثم رتّبها.",
   "@errorsOrderChanged": {
@@ -14738,6 +14754,18 @@
   "errorsUnsupportedMediaType": "نوع الملف أو البيانات غير مدعوم.",
   "@errorsUnsupportedMediaType": {
     "description": "errors.unsupported_media_type"
+  },
+  "errorsUnsupportedType": "تعذّر قبول الملف. الأنواع المقبولة: صورة JPEG أو PNG أو WebP، أو ملف PDF سليم.",
+  "@errorsUnsupportedType": {
+    "description": "errors.unsupported_type"
+  },
+  "errorsUploadExpired": "انتهت مهلة هذا الرفع. ارفع الملف من جديد.",
+  "@errorsUploadExpired": {
+    "description": "errors.upload_expired"
+  },
+  "errorsUploadRateLimited": "رفعت ملفات كثيرة في وقت قصير. انتظر قليلاً ثم أعد المحاولة.",
+  "@errorsUploadRateLimited": {
+    "description": "errors.upload_rate_limited"
   },
   "errorsUriTooLong": "الرابط أطول من المسموح.",
   "@errorsUriTooLong": {
