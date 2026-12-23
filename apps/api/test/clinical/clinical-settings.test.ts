@@ -9,9 +9,11 @@ import {
 } from '@shifa/clinical-templates';
 import { CLINICAL_SETTING_RULES } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { chartId } from '../appointments/support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { type DayWorld, dayWorld, errorOf, type Member } from '../queue/support.ts';
+import { enableList, hideList, REVIEWER } from './diagnoses-support.ts';
 import { clinicalAudit, openOf, visited } from './support.ts';
 import {
   acceptOf,
@@ -28,7 +30,6 @@ import {
 
 const NEXT: VitalRangeSet = {
   version: '2027.1',
-  review: { reviewerName: 'د. مراجع تجريبي', reviewedOn: '2027-01-10' },
   ranges: {
     ...VITAL_RANGES_2026_1.ranges,
     adult: { ...VITAL_RANGES_2026_1.ranges.adult, pulse: { low: '50', high: '95' } },
@@ -37,11 +38,11 @@ const NEXT: VitalRangeSet = {
 
 let w: DayWorld;
 let doctor: Member;
-/** The published versions the app reads; a test publishes the next one. */
-const versions = [...PUBLISHED_VITAL_RANGES];
 
 beforeAll(async () => {
-  w = await dayWorld(2026_12_77, { vitalRanges: versions });
+  w = await dayWorld(2026_12_77, {
+    clinicalContent: { ...PUBLISHED_CONTENT, vitalRanges: [...PUBLISHED_VITAL_RANGES, NEXT] },
+  });
   doctor = await w.doctor();
 }, 180_000);
 
@@ -217,7 +218,9 @@ describe('saving', () => {
 describe('a new version of the platform’s ranges (gap 26)', () => {
   it('waits for the owner, then replaces the defaults and keeps the clinic’s own', async () => {
     settled(await save({ ranges: [{ vital: 'spo2', band: 'adult', low: '93', high: '100' }] }));
-    versions.push(NEXT);
+    // Published in code only: not offered until the super admin enables it (criterion 60).
+    expect((await now()).platform).toMatchObject({ version: '2026.1', newVersion: null });
+    await enableList('vital_ranges', '2027.1');
     const waiting = await now();
     expect(waiting.platform).toMatchObject({ version: '2026.1', newVersion: '2027.1' });
     expect(rangeIn(waiting, 'pulse')).toMatchObject({ low: '60', high: '100' });
@@ -248,8 +251,8 @@ describe('a new version of the platform’s ranges (gap 26)', () => {
     expect(accepted.version).toBe(waiting.version + 1);
     expect(accepted.platform).toEqual({
       version: '2027.1',
-      reviewedByName: 'د. مراجع تجريبي',
-      reviewedOn: '2027-01-10',
+      reviewedByName: REVIEWER.reviewerName,
+      reviewedOn: REVIEWER.reviewedOn,
       newVersion: null,
     });
     expect(rangeIn(accepted, 'pulse')).toMatchObject({ low: '50', high: '95' });
@@ -275,6 +278,27 @@ describe('a new version of the platform’s ranges (gap 26)', () => {
     // Its settings and log are its own.
     expect(body.unsignedAfterHours).toBe(24);
     expect(changed(await changesOf(w, other.owner.cookie)).items).toEqual([]);
+  });
+});
+
+describe('the platform’s ranges hidden (criterion 60)', () => {
+  it('leave the clinic’s own alone to mark readings, and return as they were', async () => {
+    const before = await now();
+    await hideList('vital_ranges', '2027.1');
+    const hidden = await now();
+    expect(rangeIn(hidden, 'pulse')).toMatchObject({ low: null, source: 'pending_review' });
+    expect(rangeIn(hidden, 'spo2')).toMatchObject({ low: '93', source: 'clinic' });
+    expect(hidden.platform).toMatchObject({ version: '2027.1', newVersion: null });
+    const accept = await acceptOf(w, w.owner, '2027.1');
+    expect([accept.statusCode, errorOf(accept).code]).toEqual([409, 'stale']);
+    const patientId = await chartId(w.world, w.clinic);
+    const target = { patientId, visitTypeId: w.typeId, branchId: w.clinic.branchId };
+    const visitId = visited(await openOf(w, doctor.cookie, target)).id;
+    const values = { pulse: '200', spo2: '90' };
+    const { set } = recorded(await recordOf(w, doctor.cookie, { visitId, patientId, values }));
+    expect(set.marks).toMatchObject({ pulse: 'unclassified', spo2: 'low' });
+    await enableList('vital_ranges', '2027.1');
+    expect(await now()).toEqual(before);
   });
 });
 

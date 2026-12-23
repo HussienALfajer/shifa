@@ -43,6 +43,7 @@ export const CLINICAL_COMMAND_KINDS = [
   'note_save',
   'vitals_record',
   'vitals_correct',
+  'diagnosis_add',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -193,7 +194,7 @@ export const clinicalCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<ClinicalCommandKind>().notNull(),
-    /** The visit, or the set of vitals, the command acted on. */
+    /** The visit, the set of vitals or the diagnosis the command acted on. */
     targetId: uuid('target_id').notNull(),
     result: jsonb('result').$type<ClinicalCommandResult>().notNull().default({}),
     userId: uuid('user_id').notNull(),

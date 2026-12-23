@@ -13,6 +13,7 @@ import { isMergedChart, lockAppointment } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { chartToBook, holdChart } from '../patients/index.ts';
 import { bookingBranch, bookingType, memberOfUser } from '../scheduling/index.ts';
+import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import {
   type ClinicalWho,
   mayRead,
@@ -42,8 +43,9 @@ const viewRow = (who: ClinicalWho, { id, patient, branchId }: Visit, requestId: 
 export class VisitsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
-    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(CLOCK) readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
+    @Inject(DIAGNOSIS_LISTS) readonly lists: DiagnosisLists,
   ) {}
 
   /** What makes a repeat of a command the same opening. */
@@ -84,7 +86,7 @@ export class VisitsService {
       };
       const row =
         (await this.#replayed(tx, who, body)) ?? (await this.#opened(tx, who, actor, me, body));
-      const view = await visitView(tx, who, await readableVisit(tx, who, row.id), this.clock);
+      const view = await visitView(tx, who, await readableVisit(tx, who, row.id), this);
       await writeView(tx, who, viewRow(who, view, requestId));
       return view;
     });
@@ -190,7 +192,7 @@ export class VisitsService {
   ): Promise<Visit> {
     const support = who.scope.readOnly === true;
     const view = await this.tenants.run(who.scope, async (tx) => {
-      const visit = await visitView(tx, who, await find(tx), this.clock);
+      const visit = await visitView(tx, who, await find(tx), this);
       if (!support) await writeView(tx, who, viewRow(who, visit, requestId));
       return visit;
     });

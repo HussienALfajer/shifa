@@ -1,7 +1,9 @@
-// The reference ranges in force in a clinic (spec A-07 criteria 9, 56; OD-233; slice A-07-03): the
-// clinic's own over the platform version it follows. A clinic follows the newest version until its
-// first vitals or settings save fixes the one it has (`clinical_setup.ranges_version`); a later one
-// then waits for its owner (gap 26).
+// The reference ranges in force in a clinic (spec A-07 criteria 9, 56, 60; OD-233, OD-247; slices
+// A-07-03, A-07-04): the clinic's own over the platform version it follows. The version offered to
+// clinics is the one the super admin enabled last («القوائم السريرية»), and the first published
+// until any was. A clinic follows it until its first vitals or settings save fixes the one it has
+// (`clinical_setup.ranges_version`); another then waits for its owner (gap 26). While the list is
+// hidden no clinic has the platform's defaults: only its own ranges mark a reading.
 import {
   canonicalVital,
   isClassified,
@@ -13,6 +15,7 @@ import {
 import type { VitalRangeSource } from '@shifa/contracts';
 import { clinicalSetup, type Tx, vitalRange } from '@shifa/db';
 import { eq } from 'drizzle-orm';
+import { listState } from '../clinical-lists/index.ts';
 
 /** Injection token of the platform's published ranges, oldest first (production's by default). */
 export const VITAL_RANGE_VERSIONS = Symbol('VITAL_RANGE_VERSIONS');
@@ -22,8 +25,9 @@ export type SetupRow = typeof clinicalSetup.$inferSelect;
 type ClinicRange = VitalRange & { setBy: string; setAt: Date };
 
 export interface RangesInForce {
+  /** The version followed; without its ranges while the list is hidden. */
   readonly platform: VitalRangeSet;
-  /** The version waiting for the owner, null when the clinic follows the newest. */
+  /** The version waiting for the owner, null when the clinic follows the one offered. */
   readonly newVersion: string | null;
   /** The settings' version (0 before the first save). */
   readonly version: number;
@@ -31,23 +35,32 @@ export interface RangesInForce {
   readonly own: ReadonlyMap<string, ClinicRange>;
 }
 
-export function newestOf(versions: VitalRangeVersions): VitalRangeSet {
-  const newest = versions.at(-1);
-  if (!newest) throw new Error('no published vital ranges');
-  return newest;
+const NO_RANGES: VitalRangeSet['ranges'] = { infant: {}, child: {}, adult: {} };
+
+/** The version offered to every clinic, and whether the list is hidden from them. */
+export async function offeredRanges(
+  tx: Tx,
+  versions: VitalRangeVersions,
+): Promise<{ offered: VitalRangeSet; hidden: boolean }> {
+  const { live, hidden } = await listState(tx, 'vital_ranges');
+  // One enabled that this release does not have (rolled back since) leaves the first.
+  const offered = versions.find((v) => v.version === live) ?? versions[0];
+  if (!offered) throw new Error('no published vital ranges');
+  return { offered, hidden };
 }
 
 const keyOf = (vital: RangedVital, band: VitalBand) => `${vital}:${band}`;
 
-/** The clinic's setup row, created on first need with the newest ranges. */
+/** The clinic's setup row, created on first need with the ranges offered now. */
 export async function ensureSetup(
   tx: Tx,
   tenantId: string,
   versions: VitalRangeVersions,
 ): Promise<void> {
+  const { offered } = await offeredRanges(tx, versions);
   await tx
     .insert(clinicalSetup)
-    .values({ tenantId, rangesVersion: newestOf(versions).version })
+    .values({ tenantId, rangesVersion: offered.version })
     .onConflictDoNothing();
 }
 
@@ -79,9 +92,9 @@ export async function rangesInForce(
 ): Promise<RangesInForce> {
   const setups = tx.select().from(clinicalSetup).where(eq(clinicalSetup.tenantId, tenantId));
   const [setup] = hold ? await setups.for('share') : await setups;
-  const newest = newestOf(versions);
-  const platform = setup ? versions.find((v) => v.version === setup.rangesVersion) : newest;
-  if (!platform) throw new Error('the clinic follows vital ranges that are not published');
+  const { offered, hidden } = await offeredRanges(tx, versions);
+  const followed = setup ? versions.find((v) => v.version === setup.rangesVersion) : offered;
+  if (!followed) throw new Error('the clinic follows vital ranges that are not published');
   const rows = await tx.select().from(vitalRange).where(eq(vitalRange.tenantId, tenantId));
   const own = new Map<string, ClinicRange>();
   for (const { vital, ageBand, low, high, setBy, setAt } of rows) {
@@ -94,8 +107,8 @@ export async function rangesInForce(
     });
   }
   return {
-    platform,
-    newVersion: platform === newest ? null : newest.version,
+    platform: hidden ? { ...followed, ranges: NO_RANGES } : followed,
+    newVersion: hidden || followed === offered ? null : offered.version,
     version: setup?.version ?? 0,
     own,
   };

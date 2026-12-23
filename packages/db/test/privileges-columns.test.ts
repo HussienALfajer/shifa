@@ -27,6 +27,15 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app announcement_dismissal.dismissed_at UPDATE',
   'shifa_app announcement_dismissal.updated_at UPDATE',
   'shifa_app announcement_dismissal.version UPDATE',
+  // A-07-04: which version of a platform's clinical list is live, and its review
+  'shifa_app clinical_list_change.action SELECT',
+  'shifa_app clinical_list_change.list_key SELECT',
+  'shifa_app clinical_list_change.seq SELECT',
+  'shifa_app clinical_list_change.version SELECT',
+  'shifa_app clinical_list_review.list_key SELECT',
+  'shifa_app clinical_list_review.reviewed_on SELECT',
+  'shifa_app clinical_list_review.reviewer_name SELECT',
+  'shifa_app clinical_list_review.version SELECT',
   // A-06-07: an installment is retired once; a plan's version and down payment change in place
   'shifa_app installment.retired_at UPDATE',
   'shifa_app installment_plan.down_payment_minor UPDATE',

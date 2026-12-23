@@ -14,6 +14,7 @@ import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { backOf, callEntryOf, called, carded } from '../queue/call-support.ts';
 import { type DayWorld, dayWorld, errorOf, get, type Member, moveTo } from '../queue/support.ts';
 import { outboxOf, staffChannel } from '../realtime/support.ts';
+import { addOf, diagnosed, typed } from './diagnoses-support.ts';
 import {
   clinicalAudit,
   inRoom,
@@ -146,6 +147,13 @@ describe('an appointment that moved to another doctor before returning to the ro
   it('leaves a written draft with the doctor who wrote it', async () => {
     const v = await inRoom(w, doctor, '10:20');
     noted(await saveOf(w, doctor.cookie, v.visitId, [section('plan', 'كتبها الأول')]));
+    const row = await moveToOther(v.appointmentId);
+    expect(row).toMatchObject({ id: v.visitId, doctorMemberId: doctor.membershipId });
+  });
+
+  it('leaves a draft with only a diagnosis with the doctor who made it (A-07-04)', async () => {
+    const v = await inRoom(w, doctor, '10:40');
+    diagnosed(await addOf(w, doctor.cookie, v.visitId, typed('ألم الركبة')));
     const row = await moveToOther(v.appointmentId);
     expect(row).toMatchObject({ id: v.visitId, doctorMemberId: doctor.membershipId });
   });

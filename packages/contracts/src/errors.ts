@@ -237,6 +237,14 @@ export const ErrorCode = z
     'visit_signed',
     // vitals (A-07-03): values outside the plausible limits (with `fields`)
     'vital_implausible',
+    // diagnoses (A-07-04): the same one twice in a visit; the curated list not live for clinics;
+    // a doctor's favourites full
+    'duplicate_diagnosis',
+    'list_hidden',
+    'favourite_limit',
+    // the platform's clinical lists (A-07-04): a version's review recorded already, or missing
+    'already_reviewed',
+    'not_reviewed',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -377,6 +385,14 @@ export const ValidationIssueReason = z
     'outside_limits',
     'band_not_classified',
     'hours_range',
+    // diagnoses (A-07-04): a side on one that has none; a code or version clinics were never given;
+    // a date after today, or before the problem began
+    'not_lateral',
+    'unknown_diagnosis',
+    'future_date',
+    'before_since',
+    // the platform's clinical lists (A-07-04): a reason under ten characters
+    'reason_too_short',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

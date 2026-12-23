@@ -33,10 +33,11 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
+import { reviewOf } from '../clinical-lists/index.ts';
 import { clinicValues, UNSIGNED_AFTER_HOURS_KEY, writeClinicValue } from '../settings/index.ts';
 import {
   lockSetup,
-  newestOf,
+  offeredRanges,
   rangeOf,
   rangesInForce,
   type SetupRow,
@@ -136,7 +137,7 @@ export class ClinicalSettingsService {
     });
   }
 
-  /** The owner takes the platform's newest ranges; the clinic's own stay (gap 26). */
+  /** The owner takes the ranges the platform offers now; the clinic's own stay (gap 26). */
   acceptPlatform(
     scope: RequestScope,
     { version }: AcceptPlatformRangesRequest,
@@ -144,7 +145,8 @@ export class ClinicalSettingsService {
   ): Promise<ClinicalSettings> {
     return this.tenants.run(scope, async (tx) => {
       const setup = await lockSetup(tx, scope.tenantId, this.versions);
-      if (version !== newestOf(this.versions).version) throw await this.#stale(tx, setup);
+      const { offered, hidden } = await offeredRanges(tx, this.versions);
+      if (hidden || version !== offered.version) throw await this.#stale(tx, setup);
       if (setup.rangesVersion !== version) {
         const change = { key: 'platform_ranges', before: setup.rangesVersion, after: version };
         await this.#save(tx, scope, setup, [change], requestId, version);
@@ -274,6 +276,7 @@ export class ClinicalSettingsService {
       [...ranges.own.values()].map((r) => r.setBy),
     );
     const { platform } = ranges;
+    const review = await reviewOf(tx, 'vital_ranges', platform.version);
     return {
       ranges: RANGED_VITALS.flatMap((vital) =>
         VITAL_BANDS.map((band) => {
@@ -291,8 +294,8 @@ export class ClinicalSettingsService {
       ),
       platform: {
         version: platform.version,
-        reviewedByName: platform.review?.reviewerName ?? null,
-        reviewedOn: platform.review?.reviewedOn ?? null,
+        reviewedByName: review?.reviewerName ?? null,
+        reviewedOn: review?.reviewedOn ?? null,
         newVersion: ranges.newVersion,
       },
       limits: RANGED_VITALS.map((vital) => ({ vital, ...VITAL_RULES[vital] })),

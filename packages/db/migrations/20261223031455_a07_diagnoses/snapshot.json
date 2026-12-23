@@ -1,0 +1,2478 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "33ba2abf-8e6f-46b2-8dc7-cb539a2f8e82",
+  "prevIds": [
+    "07026927-6295-4594-95f0-a6ae67ccd6db"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_problem"
+      ],
+      "writes": [
+        "s|tbl|public.chart_problem",
+        "n|tbl|public.chart_problem",
+        "e|tbl|public.chart_problem",
+        "n|rel|public.chart_problem",
+        "n|type|public.chart_problem",
+        "n|rel|public.chart_problem_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_list_change"
+      ],
+      "writes": [
+        "s|tbl|public.clinical_list_change",
+        "n|tbl|public.clinical_list_change",
+        "e|tbl|public.clinical_list_change",
+        "n|rel|public.clinical_list_change",
+        "n|type|public.clinical_list_change",
+        "n|rel|public.clinical_list_change_pkey",
+        "n|rel|public.clinical_list_change_list_key_seq_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_list_review"
+      ],
+      "writes": [
+        "s|tbl|public.clinical_list_review",
+        "n|tbl|public.clinical_list_review",
+        "e|tbl|public.clinical_list_review",
+        "n|rel|public.clinical_list_review",
+        "n|type|public.clinical_list_review",
+        "n|rel|public.clinical_list_review_pkey",
+        "n|rel|public.clinical_list_review_list_key_version_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_diagnosis_favourite"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_diagnosis_favourite",
+        "n|tbl|public.doctor_diagnosis_favourite",
+        "e|tbl|public.doctor_diagnosis_favourite",
+        "n|rel|public.doctor_diagnosis_favourite",
+        "n|type|public.doctor_diagnosis_favourite",
+        "n|rel|public.doctor_diagnosis_favourite_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis"
+      ],
+      "writes": [
+        "s|tbl|public.visit_diagnosis",
+        "n|tbl|public.visit_diagnosis",
+        "e|tbl|public.visit_diagnosis",
+        "n|rel|public.visit_diagnosis",
+        "n|type|public.visit_diagnosis",
+        "n|rel|public.visit_diagnosis_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis_revision"
+      ],
+      "writes": [
+        "s|tbl|public.visit_diagnosis_revision",
+        "n|tbl|public.visit_diagnosis_revision",
+        "e|tbl|public.visit_diagnosis_revision",
+        "n|rel|public.visit_diagnosis_revision",
+        "n|type|public.visit_diagnosis_revision",
+        "n|rel|public.visit_diagnosis_revision_pkey",
+        "n|rel|public.visit_diagnosis_revision_tenant_id_diagnosis_version_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chart_problem",
+        "chart_problem_tenant_id_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.chart_problem_tenant_id_patient_id_idx",
+        "n|idx|public.chart_problem_tenant_id_patient_id_idx",
+        "e|idx|public.chart_problem_tenant_id_patient_id_idx",
+        "n|rel|public.chart_problem_tenant_id_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chart_problem",
+        "n|sch|public",
+        "n|col|public.chart_problem.tenant_id",
+        "n|col|public.chart_problem.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_diagnosis_favourite",
+        "doctor_diagnosis_favourite_tenant_id_member_id_code_key"
+      ],
+      "writes": [
+        "s|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_code_key",
+        "n|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_code_key",
+        "e|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_code_key",
+        "n|rel|public.doctor_diagnosis_favourite_tenant_id_member_id_code_key"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_diagnosis_favourite",
+        "n|sch|public",
+        "n|col|public.doctor_diagnosis_favourite.tenant_id",
+        "n|col|public.doctor_diagnosis_favourite.member_id",
+        "n|col|public.doctor_diagnosis_favourite.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_diagnosis_favourite",
+        "doctor_diagnosis_favourite_tenant_id_member_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_idx",
+        "n|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_idx",
+        "e|idx|public.doctor_diagnosis_favourite_tenant_id_member_id_idx",
+        "n|rel|public.doctor_diagnosis_favourite_tenant_id_member_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_diagnosis_favourite",
+        "n|sch|public",
+        "n|col|public.doctor_diagnosis_favourite.tenant_id",
+        "n|col|public.doctor_diagnosis_favourite.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_diagnosis",
+        "visit_diagnosis_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_diagnosis_tenant_id_visit_id_idx",
+        "n|idx|public.visit_diagnosis_tenant_id_visit_id_idx",
+        "e|idx|public.visit_diagnosis_tenant_id_visit_id_idx",
+        "n|rel|public.visit_diagnosis_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis.tenant_id",
+        "n|col|public.visit_diagnosis.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_diagnosis",
+        "visit_diagnosis_tenant_id_visit_id_code_key"
+      ],
+      "writes": [
+        "s|idx|public.visit_diagnosis_tenant_id_visit_id_code_key",
+        "n|idx|public.visit_diagnosis_tenant_id_visit_id_code_key",
+        "e|idx|public.visit_diagnosis_tenant_id_visit_id_code_key",
+        "n|rel|public.visit_diagnosis_tenant_id_visit_id_code_key"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis.tenant_id",
+        "n|col|public.visit_diagnosis.visit_id",
+        "n|col|public.visit_diagnosis.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_diagnosis",
+        "visit_diagnosis_tenant_id_added_by_added_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_diagnosis_tenant_id_added_by_added_at_idx",
+        "n|idx|public.visit_diagnosis_tenant_id_added_by_added_at_idx",
+        "e|idx|public.visit_diagnosis_tenant_id_added_by_added_at_idx",
+        "n|rel|public.visit_diagnosis_tenant_id_added_by_added_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis.tenant_id",
+        "n|col|public.visit_diagnosis.added_by",
+        "n|col|public.visit_diagnosis.added_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_diagnosis_revision",
+        "visit_diagnosis_revision_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_diagnosis_revision_tenant_id_visit_id_idx",
+        "n|idx|public.visit_diagnosis_revision_tenant_id_visit_id_idx",
+        "e|idx|public.visit_diagnosis_revision_tenant_id_visit_id_idx",
+        "n|rel|public.visit_diagnosis_revision_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis_revision",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis_revision.tenant_id",
+        "n|col|public.visit_diagnosis_revision.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_problem"
+      ],
+      "writes": [
+        "s|fk|public.chart_problem.chart_problem_tenant_id_tenant_id_fkey",
+        "n|fk|public.chart_problem.chart_problem_tenant_id_tenant_id_fkey",
+        "e|fk|public.chart_problem.chart_problem_tenant_id_tenant_id_fkey",
+        "n|con|public.chart_problem.chart_problem_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chart_problem",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.chart_problem.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_problem"
+      ],
+      "writes": [
+        "s|fk|public.chart_problem.chart_problem_patient_fk",
+        "n|fk|public.chart_problem.chart_problem_patient_fk",
+        "e|fk|public.chart_problem.chart_problem_patient_fk",
+        "n|con|public.chart_problem.chart_problem_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.chart_problem",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.chart_problem.tenant_id",
+        "n|col|public.chart_problem.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_problem"
+      ],
+      "writes": [
+        "s|fk|public.chart_problem.chart_problem_visit_fk",
+        "n|fk|public.chart_problem.chart_problem_visit_fk",
+        "e|fk|public.chart_problem.chart_problem_visit_fk",
+        "n|con|public.chart_problem.chart_problem_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.chart_problem",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.chart_problem.tenant_id",
+        "n|col|public.chart_problem.from_visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_diagnosis_favourite"
+      ],
+      "writes": [
+        "s|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_tenant_id_tenant_id_fkey",
+        "n|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_tenant_id_tenant_id_fkey",
+        "e|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_tenant_id_tenant_id_fkey",
+        "n|con|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_diagnosis_favourite",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.doctor_diagnosis_favourite.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_diagnosis_favourite"
+      ],
+      "writes": [
+        "s|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_member_fk",
+        "n|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_member_fk",
+        "e|fk|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_member_fk",
+        "n|con|public.doctor_diagnosis_favourite.doctor_diagnosis_favourite_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_diagnosis_favourite",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.doctor_diagnosis_favourite.tenant_id",
+        "n|col|public.doctor_diagnosis_favourite.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis"
+      ],
+      "writes": [
+        "s|fk|public.visit_diagnosis.visit_diagnosis_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_diagnosis.visit_diagnosis_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_diagnosis.visit_diagnosis_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_diagnosis.visit_diagnosis_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis"
+      ],
+      "writes": [
+        "s|fk|public.visit_diagnosis.visit_diagnosis_visit_fk",
+        "n|fk|public.visit_diagnosis.visit_diagnosis_visit_fk",
+        "e|fk|public.visit_diagnosis.visit_diagnosis_visit_fk",
+        "n|con|public.visit_diagnosis.visit_diagnosis_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis.tenant_id",
+        "n|col|public.visit_diagnosis.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis_revision"
+      ],
+      "writes": [
+        "s|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_diagnosis_revision.visit_diagnosis_revision_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis_revision",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis_revision.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_diagnosis_revision"
+      ],
+      "writes": [
+        "s|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_visit_fk",
+        "n|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_visit_fk",
+        "e|fk|public.visit_diagnosis_revision.visit_diagnosis_revision_visit_fk",
+        "n|con|public.visit_diagnosis_revision.visit_diagnosis_revision_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_diagnosis_revision",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.visit_diagnosis_revision.tenant_id",
+        "n|col|public.visit_diagnosis_revision.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "2d638aab5fb36b1a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chart_problem",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "clinical_list_change",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "clinical_list_review",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_diagnosis_favourite",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_diagnosis",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_diagnosis_revision",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "list_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "laterality",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "certainty",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "from_visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "since",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "resolved_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "resolved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "resolved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "resolved_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "list_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "changed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "changed_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "list_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "reviewer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "reviewed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "recorded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "recorded_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "recorded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "list_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "list_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "laterality",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "certainty",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "added_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "added_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "saved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "saved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "diagnosis_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "list_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "laterality",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "certainty",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "saved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "saved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "removed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "replaced_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "replaced_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_tenant_id_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_tenant_id_member_id_code_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"code\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_tenant_id_member_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_tenant_id_visit_id_code_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"code\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_tenant_id_added_by_added_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "added_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "added_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "from_visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "clinical_list_change_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "clinical_list_review_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "clinical_list_change_list_key_seq_key",
+        "nameExplicit": true,
+        "columns": [
+          "list_key",
+          "seq"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "clinical_list_review_list_key_version_key",
+        "nameExplicit": true,
+        "columns": [
+          "list_key",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_tenant_id_diagnosis_version_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "diagnosis_id",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_named_check",
+        "value": "case \"kind\" when 'list' then \"code\" ~ '^[A-Z][0-9]{2}(\\.[0-9])?$' and char_length(\"list_version\") between 1 and 20 and \"text\" is null when 'free_text' then \"code\" is null and \"list_version\" is null and char_length(\"text\") between 1 and 200 else false end is true",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_qualified_check",
+        "value": "(\"laterality\" is null or \"laterality\" in ('right', 'left', 'both')) and \"certainty\" in ('confirmed', 'provisional')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_problem",
+        "name": "chart_problem_resolved_check",
+        "value": "num_nulls(\"resolved_on\", \"resolved_by\", \"resolved_at\") in (0, 3) and (\"resolved_note\" is null or \"resolved_on\" is not null) and char_length(\"resolved_note\") <= 200 and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "clinical_list_change_list_key_check",
+        "value": "\"list_key\" in ('diagnoses', 'allergens', 'phrases', 'vital_ranges')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "clinical_list_change_action_check",
+        "value": "\"action\" in ('enable', 'hide')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_change",
+        "name": "clinical_list_change_check",
+        "value": "\"seq\" >= 1 and char_length(\"version\") between 1 and 20 and char_length(\"reason\") between 10 and 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "clinical_list_review_list_key_check",
+        "value": "\"list_key\" in ('diagnoses', 'allergens', 'phrases', 'vital_ranges')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clinical_list_review",
+        "name": "clinical_list_review_check",
+        "value": "char_length(\"version\") between 1 and 20 and char_length(\"reviewer_name\") between 1 and 120 and char_length(\"note\") <= 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_diagnosis_favourite",
+        "name": "doctor_diagnosis_favourite_named_check",
+        "value": "case \"kind\" when 'list' then \"code\" ~ '^[A-Z][0-9]{2}(\\.[0-9])?$' and char_length(\"list_version\") between 1 and 20 and \"text\" is null when 'free_text' then \"code\" is null and \"list_version\" is null and char_length(\"text\") between 1 and 200 else false end is true",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_named_check",
+        "value": "case \"kind\" when 'list' then \"code\" ~ '^[A-Z][0-9]{2}(\\.[0-9])?$' and char_length(\"list_version\") between 1 and 20 and \"text\" is null when 'free_text' then \"code\" is null and \"list_version\" is null and char_length(\"text\") between 1 and 200 else false end is true",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_qualified_check",
+        "value": "(\"laterality\" is null or \"laterality\" in ('right', 'left', 'both')) and \"certainty\" in ('confirmed', 'provisional')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis",
+        "name": "visit_diagnosis_check",
+        "value": "\"status\" in ('active', 'resolved') and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_diagnosis_revision",
+        "name": "visit_diagnosis_revision_check",
+        "value": "\"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add')"
+      }
+    }
+  ]
+}

@@ -5167,10 +5167,40 @@
             "version": 1
           }
         ],
+        "diagnoses": [
+          {
+            "kind": "list",
+            "list": {
+              "codeSystem": "ICD-10",
+              "codeVersion": "2019",
+              "code": "H00.0",
+              "nameAr": "الشعيرة (الجنجل)",
+              "nameEn": "Stye",
+              "listVersion": "2026.1",
+              "lateral": true
+            },
+            "text": null,
+            "id": "01960000-0000-7000-8000-0000000000d1",
+            "laterality": "left",
+            "certainty": "confirmed",
+            "status": "active",
+            "version": 1
+          },
+          {
+            "kind": "free_text",
+            "list": null,
+            "text": "تشخيص تجريبي",
+            "id": "01960000-0000-7000-8000-0000000000d2",
+            "laterality": null,
+            "certainty": "provisional",
+            "status": "resolved",
+            "version": 2
+          }
+        ],
         "version": 3,
         "createdAt": "2026-12-23T07:06:00.000Z",
         "updatedAt": "2026-12-23T07:09:00.000Z",
-        "allowed": ["edit_note", "add_vitals"],
+        "allowed": ["edit_note", "add_diagnosis", "edit_diagnosis", "add_vitals"],
         "supportSession": false
       }
     },
@@ -5203,6 +5233,7 @@
         "template": { "url": "shifa:core/visit-note", "version": 1 },
         "sections": [],
         "vitals": [],
+        "diagnoses": [],
         "version": 1,
         "createdAt": "2026-12-22T07:06:00.000Z",
         "updatedAt": "2026-12-22T07:06:00.000Z",
@@ -5380,9 +5411,282 @@
         ],
         "next": "01960000-0000-7000-8000-0000000000e7"
       }
+    },
+    {
+      "name": "the diagnosis picker before typing",
+      "schema": "DiagnosisStart",
+      "body": {
+        "list": {
+          "state": "live",
+          "version": "2026.1",
+          "reviewedByName": "د. مراجع تجريبي",
+          "reviewedOn": "2026-12-01"
+        },
+        "problems": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000d3",
+            "diagnosis": {
+              "kind": "free_text",
+              "list": null,
+              "text": "تشخيص تجريبي",
+              "laterality": "both",
+              "certainty": "confirmed"
+            },
+            "since": "2026-12-20",
+            "fromVisitId": "01960000-0000-7000-8000-0000000000e1",
+            "resolved": null,
+            "version": 1
+          }
+        ],
+        "favourites": [
+          {
+            "kind": "free_text",
+            "list": null,
+            "text": "تشخيص تجريبي",
+            "id": "01960000-0000-7000-8000-0000000000d4"
+          }
+        ],
+        "recent": [
+          {
+            "kind": "list",
+            "list": {
+              "codeSystem": "ICD-10",
+              "codeVersion": "2019",
+              "code": "J45.9",
+              "nameAr": "الربو",
+              "nameEn": "Asthma",
+              "listVersion": "2026.1",
+              "lateral": false
+            },
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "the diagnosis picker while the list is hidden",
+      "schema": "DiagnosisStart",
+      "body": {
+        "list": { "state": "hidden", "version": null, "reviewedByName": null, "reviewedOn": null },
+        "problems": [],
+        "favourites": [],
+        "recent": []
+      }
+    },
+    {
+      "name": "diagnoses found by a word and by a code",
+      "schema": "DiagnosisSearchResult",
+      "body": {
+        "items": [
+          {
+            "codeSystem": "ICD-10",
+            "codeVersion": "2019",
+            "code": "H00.0",
+            "nameAr": "الشعيرة (الجنجل)",
+            "nameEn": "Stye",
+            "listVersion": "2026.1",
+            "lateral": true,
+            "match": [
+              { "field": "nameAr", "start": 2, "end": 5 },
+              { "field": "code", "start": 0, "end": 3 }
+            ],
+            "favourite": true,
+            "inVisit": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a diagnosis added from the list",
+      "schema": "Diagnosis",
+      "body": {
+        "kind": "list",
+        "list": {
+          "codeSystem": "ICD-10",
+          "codeVersion": "2019",
+          "code": "J45.9",
+          "nameAr": "الربو",
+          "nameEn": "Asthma",
+          "listVersion": "2026.1",
+          "lateral": false
+        },
+        "text": null,
+        "id": "01960000-0000-7000-8000-0000000000d5",
+        "laterality": null,
+        "certainty": "provisional",
+        "status": "active",
+        "version": 1
+      }
+    },
+    {
+      "name": "a free-text favourite",
+      "schema": "FavouriteDiagnosis",
+      "body": {
+        "kind": "free_text",
+        "list": null,
+        "text": "تشخيص تجريبي",
+        "id": "01960000-0000-7000-8000-0000000000d4"
+      }
+    },
+    {
+      "name": "a resolved problem",
+      "schema": "Problem",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000d3",
+        "diagnosis": {
+          "kind": "free_text",
+          "list": null,
+          "text": "تشخيص تجريبي",
+          "laterality": null,
+          "certainty": "confirmed"
+        },
+        "since": "2026-12-20",
+        "fromVisitId": "01960000-0000-7000-8000-0000000000e1",
+        "resolved": { "on": "2026-12-23", "note": null, "byName": "د. لينا" },
+        "version": 2
+      }
+    },
+    {
+      "name": "the platform's clinical lists",
+      "schema": "ClinicalLists",
+      "body": {
+        "lists": [
+          { "key": "diagnoses", "live": "2026.1", "hidden": true },
+          { "key": "allergens", "live": null, "hidden": false }
+        ]
+      }
+    },
+    {
+      "name": "a clinical list enabled",
+      "schema": "ClinicalList",
+      "body": { "key": "diagnoses", "live": "2026.1", "hidden": false }
+    },
+    {
+      "name": "the versions of a clinical list",
+      "schema": "ClinicalListVersions",
+      "body": {
+        "list": { "key": "diagnoses", "live": "2026.1", "hidden": false },
+        "versions": [
+          {
+            "version": "2027.1",
+            "count": 431,
+            "source": "shifa_names",
+            "codeSystem": "ICD-10 2019",
+            "state": "pending_review",
+            "review": null,
+            "enabled": null
+          },
+          {
+            "version": "2026.1",
+            "count": 412,
+            "source": "shifa_names",
+            "codeSystem": "ICD-10 2019",
+            "state": "live",
+            "review": {
+              "reviewerName": "د. مراجع تجريبي",
+              "reviewedOn": "2026-12-01",
+              "note": null
+            },
+            "enabled": {
+              "at": "2026-12-23T07:09:00.000Z",
+              "byName": "مشرف تجريبي",
+              "reason": "اعتماد المراجع"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a version reviewed",
+      "schema": "ClinicalListVersion",
+      "body": {
+        "version": "2026.1",
+        "count": 14,
+        "source": "common_references",
+        "codeSystem": null,
+        "state": "reviewed",
+        "review": {
+          "reviewerName": "د. مراجع تجريبي",
+          "reviewedOn": "2026-12-01",
+          "note": "مراجعة كاملة"
+        },
+        "enabled": null
+      }
+    },
+    {
+      "name": "a page of a version's items",
+      "schema": "ClinicalListItems",
+      "body": {
+        "items": [
+          {
+            "code": "pulse:adult",
+            "nameAr": null,
+            "nameEn": null,
+            "lateral": null,
+            "low": "60",
+            "high": "100"
+          }
+        ],
+        "next": 2
+      }
+    },
+    {
+      "name": "what changed between two versions",
+      "schema": "ClinicalListDiff",
+      "body": {
+        "from": "2026.1",
+        "to": "2027.1",
+        "added": [
+          {
+            "code": "A02.0",
+            "nameAr": "التهاب معوي بالسالمونيلا",
+            "nameEn": "Salmonella enteritis",
+            "lateral": false,
+            "low": null,
+            "high": null
+          }
+        ],
+        "renamed": [
+          {
+            "code": "G43.9",
+            "before": {
+              "code": "G43.9",
+              "nameAr": "الشقيقة",
+              "nameEn": "Migraine",
+              "lateral": false,
+              "low": null,
+              "high": null
+            },
+            "after": {
+              "code": "G43.9",
+              "nameAr": "الصداع النصفي",
+              "nameEn": "Migraine",
+              "lateral": false,
+              "low": null,
+              "high": null
+            }
+          }
+        ],
+        "removed": [],
+        "counts": { "added": 1, "renamed": 1, "removed": 0 }
+      }
     }
   ],
   "invalid": [
+    {
+      "name": "a diagnosis of an unknown certainty",
+      "schema": "Diagnosis",
+      "body": {
+        "kind": "free_text",
+        "list": null,
+        "text": "تشخيص تجريبي",
+        "id": "01960000-0000-7000-8000-0000000000d5",
+        "laterality": null,
+        "certainty": "suspected",
+        "status": "active",
+        "version": 1
+      }
+    },
     {
       "name": "the clinical settings without their version",
       "schema": "ClinicalSettings",

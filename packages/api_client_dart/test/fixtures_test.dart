@@ -129,6 +129,20 @@ final _decoders = <String, Object Function(_Json)>{
   'ClinicalSettings': (json) => ClinicalSettings.fromJson(json).toJson(),
   'ClinicalSettingsChanges': (json) =>
       ClinicalSettingsChanges.fromJson(json).toJson(),
+  // A-07-04: diagnoses, the problem list and the platform's clinical lists.
+  'DiagnosisStart': (json) => DiagnosisStart.fromJson(json).toJson(),
+  'DiagnosisSearchResult': (json) =>
+      DiagnosisSearchResult.fromJson(json).toJson(),
+  'Diagnosis': (json) => Diagnosis.fromJson(json).toJson(),
+  'FavouriteDiagnosis': (json) => FavouriteDiagnosis.fromJson(json).toJson(),
+  'Problem': (json) => Problem.fromJson(json).toJson(),
+  'ClinicalLists': (json) => ClinicalLists.fromJson(json).toJson(),
+  'ClinicalList': (json) => ClinicalList.fromJson(json).toJson(),
+  'ClinicalListVersions': (json) =>
+      ClinicalListVersions.fromJson(json).toJson(),
+  'ClinicalListVersion': (json) => ClinicalListVersion.fromJson(json).toJson(),
+  'ClinicalListItems': (json) => ClinicalListItems.fromJson(json).toJson(),
+  'ClinicalListDiff': (json) => ClinicalListDiff.fromJson(json).toJson(),
   'QueueEntryVisit': (json) => QueueEntryVisit.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),

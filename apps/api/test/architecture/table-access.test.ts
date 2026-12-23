@@ -115,6 +115,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   billing: BILLING_OWNED,
   // A-07: visits and the clinical record (table-access.clinical.ts)
   clinical: CLINICAL_OWNED,
+  // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
+  'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -182,6 +184,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     patientCreditEntry:
       'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
     visit: 'a merge moves the other chart’s visits to the kept chart (A-03 criterion 8, A-07-02)',
+    chartProblem: 'a merge moves the other chart’s problem list to the kept chart (A-07-04)',
   },
   appointments: {
     membership:
@@ -235,6 +238,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     patientCreditEntry:
       'the merge step of `patient_credit_entry_patient_fk` writes the `merged_out` and `merged_in` rows (A-06-07)',
     visit: 'the merge step of `visit_patient_fk` moves them to the kept chart (A-07-02)',
+    chartProblem: 'the merge step of `chart_problem_patient_fk` moves them (A-07-04)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

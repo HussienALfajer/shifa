@@ -1,6 +1,6 @@
 # A-07-04 Diagnoses, the curated list and the problem list
 
-Status: Planned · Tier: T0 · Branch: `feat/A-07-04-diagnoses-and-problem-list`
+Status: In review · Tier: T0 · Branch: `feat/A-07-04-diagnoses-and-problem-list`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 11–13 (problem list filled at signing by A-07-07), 28, 29 · Requirements: CLN-09, CLN-10, CLN-11, CLN-37 · Decisions: ADR-0034, OD-17, OD-230
 
 ## Goal
@@ -22,14 +22,26 @@ Estimated hand-written lines: ~4,400 (plus ~600 lines of seed data; two checkpoi
 - Spec criteria added: 37 (free text while the list is not live), 39 (offline additions and duplicates), 40 (problems first; `lateral` items only ask the side), 60 (one live version, review recorded on the platform, enable and hide with a reason, a saved diagnosis keeps its version), 61 («ما تغيّر»).
 - Components: none (GroupedPicker in A-07-10).
 
+## As built (2026-12-23)
+- **Content in code, decisions in the database.** A list's versions live in `@shifa/clinical-templates` (frozen by a content hash), not in item tables: `clinical_list_review` (once per version) and `clinical_list_change` (append-only; the newest row says which version is live or that the list is hidden) hold what the super admin decided. The plan's `diagnosis_list_version` and `diagnosis_list_item` were dropped. The API module is `clinical-lists`.
+- **The list `2026.1`:** 412 common diagnoses, Arabic and English names in our words, each code checked against WHO's ICD-10 2019 browser. It is hidden from every clinic until the super admin records a clinical adviser's review and enables it.
+- **Search** runs in memory over the live version: every typed word must start a word of the Arabic or the English name (spelling folded, «ال» optional), or the text is a code with or without its dot. Codes first, then names that begin with it, then shorter names.
+- **The same diagnosis twice** in a visit is refused by code or by folded name, free text against list names too.
+- **A code stays usable** once its version was enabled: a device's offline additions and favourites are saved while the list is hidden or replaced.
+- **Vital ranges follow the lists' framework:** the first published version is in force until the super admin enables one; a later one reaches clinics when enabled and waits for the owner; hiding the list leaves the clinic's own ranges only.
+- **Resolving a problem** is open to any doctor who sees the chart, from the day it was recorded to today in the recording visit's branch.
+- A draft with a diagnosis counts as written: it no longer follows its appointment to another doctor.
+- Migrations: `20261223031455_a07_diagnoses` (tables), `20261223031458_a07_diagnosis_policies` (row security, grants).
+
 ## Stopped at
-Planned (2026-12-16).
+Built; in review (2026-12-23).
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Screenshots / recordings: —
-- Reviewer findings fixed: —; deferred to backlog: —
+- Slice tests: search golden set, diagnoses, favourites and problems, platform lists, leak test, route matrix, table access and isolation cases pass.
+- `verify` (affected packages): PENDING
+- Reviewer and security-reviewer: PENDING
 
 ## Notes for the next session
-The problem list is filled from active diagnoses at signing (A-07-07); this slice gives the table and resolve.
+- Signing (A-07-07) adds the visit's active diagnoses to `chart_problem` (`since`: the visit's day in its branch) and must make a signed visit's diagnoses immutable in the database too.
+- A merge moves problems as they are; the same problem on both charts then shows twice (A-07-05 decides how the summary joins them).
+- A-07-05 (allergens) and A-07-06 (phrases) register their versions in `apps/api/src/modules/clinical-lists/content.ts`.

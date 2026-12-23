@@ -7,6 +7,8 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/accept_platform_ranges_request.dart';
 import '../models/active_clinic.dart';
+import '../models/add_diagnosis_request.dart';
+import '../models/add_favourite_text_request.dart';
 import '../models/add_member_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
@@ -35,6 +37,7 @@ import '../models/calendar_week.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
 import '../models/change_billing_base_request.dart';
+import '../models/change_diagnosis_request.dart';
 import '../models/change_password_request.dart';
 import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
@@ -50,6 +53,14 @@ import '../models/clinic_settings.dart';
 import '../models/clinic_support_grants.dart';
 import '../models/clinic_type.dart';
 import '../models/clinic_usage.dart';
+import '../models/clinical_list.dart';
+import '../models/clinical_list_diff.dart';
+import '../models/clinical_list_items.dart';
+import '../models/clinical_list_key.dart';
+import '../models/clinical_list_reason_request.dart';
+import '../models/clinical_list_version.dart';
+import '../models/clinical_list_versions.dart';
+import '../models/clinical_lists.dart';
 import '../models/clinical_settings.dart';
 import '../models/clinical_settings_changes.dart';
 import '../models/commission_doctor.dart';
@@ -70,6 +81,10 @@ import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
 import '../models/create_service_request.dart';
 import '../models/device_ref.dart';
+import '../models/diagnosis.dart';
+import '../models/diagnosis_search_request.dart';
+import '../models/diagnosis_search_result.dart';
+import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
@@ -81,6 +96,7 @@ import '../models/exception_kind.dart';
 import '../models/exception_preview.dart';
 import '../models/exception_when.dart';
 import '../models/expense_request.dart';
+import '../models/favourite_diagnosis.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
 import '../models/float_adjustment_request.dart';
@@ -153,6 +169,7 @@ import '../models/permission_defaults.dart';
 import '../models/place_name_request.dart';
 import '../models/plan_request.dart';
 import '../models/platform_support_grants.dart';
+import '../models/problem.dart';
 import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
 import '../models/queue_branch_settings_result.dart';
@@ -195,7 +212,9 @@ import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/reschedule_appointment_request.dart';
+import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
+import '../models/review_clinical_list_request.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
@@ -756,6 +775,25 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Search the live curated list by Arabic name (normalised), English name or code
+  @POST('/clinical/diagnoses/search')
+  Future<DiagnosisSearchResult> clinicalDiagnosesSearch({
+    @Body() required DiagnosisSearchRequest body,
+  });
+
+  /// The picker before typing: the list’s state, the patient’s problems, favourites, recent (writes one `clinical.chart_viewed` audit row)
+  @GET('/clinical/diagnoses/start')
+  Future<DiagnosisStart> clinicalDiagnosesStart({
+    @Query('patientId') required String patientId,
+  });
+
+  /// Resolve a problem of a chart on a date
+  @POST('/clinical/problems/{id}/resolve')
+  Future<Problem> clinicalProblemResolve({
+    @Path('id') required String id,
+    @Body() required ResolveProblemRequest body,
+  });
+
   /// The clinic’s reference ranges, the platform’s defaults behind them, the unsigned period
   @GET('/clinical/settings')
   Future<ClinicalSettings> clinicalSettingsGet();
@@ -791,6 +829,29 @@ abstract class CoreClient {
   /// One visit with its note (writes one `clinical.visit_viewed` audit row)
   @GET('/clinical/visits/{id}')
   Future<Visit> clinicalVisitGet({@Path('id') required String id});
+
+  /// Add a diagnosis to one’s own draft visit, from the list or as free text
+  @POST('/clinical/visits/{id}/diagnoses')
+  Future<Diagnosis> clinicalDiagnosisAdd({
+    @Path('id') required String id,
+    @Body() required AddDiagnosisRequest body,
+  });
+
+  /// Remove a diagnosis from a draft visit
+  @DELETE('/clinical/visits/{id}/diagnoses/{diagnosisId}')
+  Future<void> clinicalDiagnosisRemove({
+    @Path('id') required String id,
+    @Path('diagnosisId') required String diagnosisId,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// Change a diagnosis’ certainty, side or status while its visit is a draft
+  @PATCH('/clinical/visits/{id}/diagnoses/{diagnosisId}')
+  Future<Diagnosis> clinicalDiagnosisChange({
+    @Path('id') required String id,
+    @Path('diagnosisId') required String diagnosisId,
+    @Body() required ChangeDiagnosisRequest body,
+  });
 
   /// Save the changed sections of a draft note, each over the version it was typed on
   @PUT('/clinical/visits/{id}/note')
@@ -865,6 +926,22 @@ abstract class CoreClient {
   /// The signed-in person’s clinics and pending invitations (clinic chooser)
   @GET('/me/clinics')
   Future<MyClinics> meClinics();
+
+  /// Keep a free-text diagnosis among one’s favourites in this clinic (the same text once)
+  @POST('/me/diagnosis-favourites')
+  Future<FavouriteDiagnosis> meDiagnosisFavouriteAddText({
+    @Body() required AddFavouriteTextRequest body,
+  });
+
+  /// Take a diagnosis off one’s favourites, by its code or a free-text one’s id
+  @DELETE('/me/diagnosis-favourites/{code}')
+  Future<void> meDiagnosisFavouriteRemove({
+    @Path('code') required dynamic code,
+  });
+
+  /// Keep a list diagnosis among one’s favourites in this clinic
+  @PUT('/me/diagnosis-favourites/{code}')
+  Future<void> meDiagnosisFavouriteAdd({@Path('code') required String code});
 
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')
@@ -1101,6 +1178,55 @@ abstract class CoreClient {
   /// Restore an archived city: offered to branches again
   @POST('/platform/cities/{id}/restore')
   Future<City> platformRestoreCity({@Path('id') required String id});
+
+  /// The platform’s clinical lists and which version of each is live
+  @GET('/platform/clinical-lists')
+  Future<ClinicalLists> platformClinicalLists();
+
+  /// Hide a list from every clinic; doctors go on with free text and favourites
+  @POST('/platform/clinical-lists/{key}/hide')
+  Future<ClinicalList> platformClinicalListHide({
+    @Path('key') required ClinicalListKey key,
+    @Body() required ClinicalListReasonRequest body,
+  });
+
+  /// A list’s versions, newest first, with their review and last enabling
+  @GET('/platform/clinical-lists/{key}/versions')
+  Future<ClinicalListVersions> platformClinicalListVersions({
+    @Path('key') required ClinicalListKey key,
+  });
+
+  /// «ما تغيّر» between a version and another (the live one by default)
+  @GET('/platform/clinical-lists/{key}/versions/{version}/diff')
+  Future<ClinicalListDiff> platformClinicalListDiff({
+    @Path('key') required ClinicalListKey key,
+    @Path('version') required String version,
+    @Query('from') String? from,
+  });
+
+  /// Make a reviewed version the live one for every clinic
+  @POST('/platform/clinical-lists/{key}/versions/{version}/enable')
+  Future<ClinicalList> platformClinicalListEnable({
+    @Path('key') required ClinicalListKey key,
+    @Path('version') required String version,
+    @Body() required ClinicalListReasonRequest body,
+  });
+
+  /// Browse a version’s items by page
+  @GET('/platform/clinical-lists/{key}/versions/{version}/items')
+  Future<ClinicalListItems> platformClinicalListItems({
+    @Path('key') required ClinicalListKey key,
+    @Path('version') required String version,
+    @Query('page') int? page = 1,
+  });
+
+  /// Record a version’s clinical review, once
+  @POST('/platform/clinical-lists/{key}/versions/{version}/review')
+  Future<ClinicalListVersion> platformClinicalListReview({
+    @Path('key') required ClinicalListKey key,
+    @Path('version') required String version,
+    @Body() required ReviewClinicalListRequest body,
+  });
 
   /// Clinics, newest first; search by name
   @GET('/platform/clinics')

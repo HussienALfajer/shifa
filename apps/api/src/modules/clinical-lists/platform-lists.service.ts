@@ -1,0 +1,316 @@
+// «القوائم السريرية» of the super admin (spec A-07 criteria 60, 61; slice A-07-04). Content comes from
+// code (content.ts); a review is recorded once per version, an enabling makes a reviewed version
+// the live one for every clinic, a hiding takes the list from them. Each call is one
+// withPlatformAdmin() transaction with its audit row: the list and version, never the reason, which
+// stays on the change's own row.
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  CLINICAL_LIST_RULES,
+  type ClinicalList,
+  type ClinicalListDiff,
+  type ClinicalListItem,
+  type ClinicalListItems,
+  ClinicalListKey,
+  type ClinicalListReasonRequest,
+  type ClinicalLists,
+  type ClinicalListVersion,
+  type ClinicalListVersions,
+  type ReviewClinicalListRequest,
+} from '@shifa/contracts';
+import {
+  clinicalListChange,
+  clinicalListReview,
+  type PlatformDb,
+  type PlatformEvent,
+  type PlatformTx,
+} from '@shifa/db';
+import { and, desc, eq, max, sql } from 'drizzle-orm';
+import type { Principal } from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { SupportDirectory } from '../identity/index.ts';
+import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
+import { CLINICAL_CONTENT, type ClinicalContent, type ListVersion, versionsOf } from './content.ts';
+import { type ListState, listState } from './state.ts';
+
+/** Injection token of the process's one PlatformDb. */
+export const CLINICAL_LISTS_PLATFORM_DB = Symbol('CLINICAL_LISTS_PLATFORM_DB');
+
+type ReviewRow = typeof clinicalListReview.$inferSelect;
+type ChangeRow = typeof clinicalListChange.$inferSelect;
+
+const listView = (key: ClinicalListKey, state: ListState): ClinicalList => ({ key, ...state });
+
+function versionView(
+  { version, source, codeSystem, items }: ListVersion,
+  { live }: ListState,
+  review: ReviewRow | undefined,
+  enabled: ChangeRow | undefined,
+): ClinicalListVersion {
+  const settled = enabled ? 'previous' : review ? 'reviewed' : 'pending_review';
+  return {
+    version,
+    count: items.length,
+    source,
+    codeSystem,
+    state: version === live ? 'live' : settled,
+    review: review
+      ? { reviewerName: review.reviewerName, reviewedOn: review.reviewedOn, note: review.note }
+      : null,
+    enabled: enabled
+      ? { at: enabled.at.toISOString(), byName: enabled.changedByName, reason: enabled.reason }
+      : null,
+  };
+}
+
+const same = (a: ClinicalListItem, b: ClinicalListItem) =>
+  a.nameAr === b.nameAr &&
+  a.nameEn === b.nameEn &&
+  a.lateral === b.lateral &&
+  a.low === b.low &&
+  a.high === b.high;
+
+/** «ما تغيّر» by code, from `from` (null: nothing before). */
+export function diffOf(from: ListVersion | null, to: ListVersion): ClinicalListDiff {
+  const before = new Map((from?.items ?? []).map((i) => [i.code, i]));
+  const after = new Set(to.items.map((i) => i.code));
+  const added = to.items.filter((i) => !before.has(i.code));
+  const renamed = to.items.flatMap((item) => {
+    const old = before.get(item.code);
+    return old && !same(old, item) ? [{ code: item.code, before: old, after: item }] : [];
+  });
+  const removed = (from?.items ?? []).filter((i) => !after.has(i.code));
+  return {
+    from: from?.version ?? null,
+    to: to.version,
+    added,
+    renamed,
+    removed,
+    counts: { added: added.length, renamed: renamed.length, removed: removed.length },
+  };
+}
+
+@Injectable()
+export class PlatformClinicalLists {
+  constructor(
+    @Inject(CLINICAL_LISTS_PLATFORM_DB) private readonly platformDb: PlatformDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(SupportDirectory) private readonly directory: SupportDirectory,
+    @Inject(CLINICAL_CONTENT) private readonly content: ClinicalContent,
+  ) {}
+
+  lists(principal: Principal, requestId: string): Promise<ClinicalLists> {
+    return this.#run(principal, 'clinical_list.listed', requestId, {}, async (tx) => {
+      const lists: ClinicalList[] = [];
+      for (const key of ClinicalListKey.options)
+        lists.push(listView(key, await listState(tx, key)));
+      return { lists };
+    });
+  }
+
+  versions(
+    principal: Principal,
+    key: ClinicalListKey,
+    requestId: string,
+  ): Promise<ClinicalListVersions> {
+    return this.#run(principal, 'clinical_list.viewed', requestId, { list: key }, async (tx) => {
+      const state = await listState(tx, key);
+      const reviews = await tx
+        .select()
+        .from(clinicalListReview)
+        .where(eq(clinicalListReview.listKey, key));
+      const enablings = await tx
+        .select()
+        .from(clinicalListChange)
+        .where(and(eq(clinicalListChange.listKey, key), eq(clinicalListChange.action, 'enable')))
+        .orderBy(desc(clinicalListChange.seq));
+      return {
+        list: listView(key, state),
+        versions: versionsOf(this.content, key)
+          .toReversed()
+          .map((v) =>
+            versionView(
+              v,
+              state,
+              reviews.find((r) => r.version === v.version),
+              enablings.find((e) => e.version === v.version),
+            ),
+          ),
+      };
+    });
+  }
+
+  items(
+    principal: Principal,
+    { key, version }: { key: ClinicalListKey; version: string },
+    page: number,
+    requestId: string,
+  ): Promise<ClinicalListItems> {
+    const { items } = this.#version(key, version);
+    const size = CLINICAL_LIST_RULES.itemsPage;
+    return this.#run(principal, 'clinical_list.viewed', requestId, { list: key, version }, () =>
+      Promise.resolve({
+        items: items.slice((page - 1) * size, page * size),
+        next: items.length > page * size ? page + 1 : null,
+      }),
+    );
+  }
+
+  diff(
+    principal: Principal,
+    { key, version }: { key: ClinicalListKey; version: string },
+    from: string | undefined,
+    requestId: string,
+  ): Promise<ClinicalListDiff> {
+    const to = this.#version(key, version);
+    const base = from === undefined ? undefined : this.#version(key, from);
+    return this.#run(
+      principal,
+      'clinical_list.viewed',
+      requestId,
+      { list: key, version },
+      async (tx) => {
+        const { live } = await listState(tx, key);
+        const held = versionsOf(this.content, key).find((v) => v.version === live);
+        return diffOf(base ?? held ?? null, to);
+      },
+    );
+  }
+
+  /** The clinical review of a version, once (criterion 60). */
+  async review(
+    principal: Principal,
+    { key, version }: { key: ClinicalListKey; version: string },
+    { reviewerName, reviewedOn, note }: ReviewClinicalListRequest,
+    requestId: string,
+  ): Promise<ClinicalListVersion> {
+    const found = this.#version(key, version);
+    if (reviewedOn > todayIn(DEFAULT_TIME_ZONE, this.clock)) {
+      throw new RequestValidationError([
+        { path: 'body.reviewedOn', code: 'custom', reason: 'future_date' },
+      ]);
+    }
+    const name = await this.#nameOf(principal);
+    const data = { list: key, version };
+    return this.#run(principal, 'clinical_list.reviewed', requestId, data, async (tx) => {
+      const [row] = await tx
+        .insert(clinicalListReview)
+        .values({
+          listKey: key,
+          version,
+          reviewerName,
+          reviewedOn,
+          note: note ?? null,
+          recordedBy: principal.userId,
+          recordedByName: name,
+          recordedAt: this.clock.now(),
+        })
+        .onConflictDoNothing()
+        .returning();
+      if (!row) throw new ApiError(409, 'already_reviewed');
+      return versionView(found, await listState(tx, key), row, undefined);
+    });
+  }
+
+  /** Makes a reviewed version the live one; one that is live already changes nothing. */
+  async enable(
+    principal: Principal,
+    { key, version }: { key: ClinicalListKey; version: string },
+    { reason }: ClinicalListReasonRequest,
+    requestId: string,
+  ): Promise<ClinicalList> {
+    this.#version(key, version);
+    const name = await this.#nameOf(principal);
+    const data = { list: key, version };
+    return this.#run(principal, 'clinical_list.enabled', requestId, data, async (tx) => {
+      const state = await this.#locked(tx, key);
+      const [review] = await tx
+        .select({ id: clinicalListReview.id })
+        .from(clinicalListReview)
+        .where(and(eq(clinicalListReview.listKey, key), eq(clinicalListReview.version, version)));
+      if (!review) throw new ApiError(409, 'not_reviewed');
+      if (state.live !== version || state.hidden) {
+        await this.#change(tx, principal, name, {
+          listKey: key,
+          action: 'enable',
+          version,
+          reason,
+        });
+      }
+      return listView(key, { live: version, hidden: false });
+    });
+  }
+
+  /** Takes the list from every clinic (criterion 60, a kill switch). */
+  async hide(
+    principal: Principal,
+    key: ClinicalListKey,
+    { reason }: ClinicalListReasonRequest,
+    requestId: string,
+  ): Promise<ClinicalList> {
+    const name = await this.#nameOf(principal);
+    const data = { list: key };
+    return this.#run(principal, 'clinical_list.hidden', requestId, data, async (tx) => {
+      const { live, hidden } = await this.#locked(tx, key);
+      if (live === null || hidden) throw new ApiError(409, 'list_hidden');
+      await this.#change(tx, principal, name, {
+        listKey: key,
+        action: 'hide',
+        version: live,
+        reason,
+      });
+      return listView(key, { live, hidden: true });
+    });
+  }
+
+  #version(key: ClinicalListKey, version: string): ListVersion {
+    const found = versionsOf(this.content, key).find((v) => v.version === version);
+    if (!found) throw new NotFoundException();
+    return found;
+  }
+
+  async #nameOf({ userId }: Principal): Promise<string> {
+    return (await this.directory.nameOf(userId)) ?? '';
+  }
+
+  /** The list's state; its changes run one at a time from here on. */
+  async #locked(tx: PlatformTx, key: ClinicalListKey): Promise<ListState> {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext('clinical_list_change'), hashtext(${key}))`,
+    );
+    return listState(tx, key);
+  }
+
+  async #change(
+    tx: PlatformTx,
+    { userId }: Principal,
+    changedByName: string,
+    change: Pick<ChangeRow, 'listKey' | 'action' | 'version' | 'reason'>,
+  ): Promise<void> {
+    const [last] = await tx
+      .select({ seq: max(clinicalListChange.seq) })
+      .from(clinicalListChange)
+      .where(eq(clinicalListChange.listKey, change.listKey));
+    await tx.insert(clinicalListChange).values({
+      ...change,
+      seq: (last?.seq ?? 0) + 1,
+      changedBy: userId,
+      changedByName,
+      at: this.clock.now(),
+    });
+  }
+
+  #run<T>(
+    principal: Principal,
+    event: PlatformEvent,
+    requestId: string,
+    data: Record<string, string>,
+    fn: (tx: PlatformTx) => Promise<T>,
+  ): Promise<T> {
+    return this.platformDb.withPlatformAdmin(
+      { actorId: principal.userId, event, requestId, data },
+      (tx) => fn(tx),
+    );
+  }
+}

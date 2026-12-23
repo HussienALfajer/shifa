@@ -85,7 +85,8 @@ describe('reading a visit', () => {
       state: 'draft',
       empty: true,
       template: { url: 'shifa:core/visit-note', version: 1 },
-      allowed: ['edit_note', 'add_vitals'],
+      diagnoses: [],
+      allowed: ['edit_note', 'add_diagnosis', 'edit_diagnosis', 'add_vitals'],
       supportSession: false,
     });
     expect(body.appointment?.inRoomSince).not.toBeNull();

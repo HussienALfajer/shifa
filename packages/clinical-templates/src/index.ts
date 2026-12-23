@@ -12,6 +12,12 @@ export {
   templateRef,
 } from './definition.ts';
 export {
+  DIAGNOSES_2026_1,
+  type DiagnosisItem,
+  type DiagnosisList,
+  PUBLISHED_DIAGNOSES,
+} from './diagnoses/index.ts';
+export {
   type AnswerProblem,
   createEngine,
   type NoteAnswer,
@@ -21,7 +27,6 @@ export {
 } from './engine.ts';
 export { VISIT_NOTE_URL } from './visit-note.ts';
 export {
-  type ContentReview,
   isClassified,
   PUBLISHED_VITAL_RANGES,
   VITAL_RANGES_2026_1,

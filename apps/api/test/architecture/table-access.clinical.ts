@@ -13,6 +13,11 @@ export const CLINICAL_OWNED: readonly string[] = [
   'vitalSetRevision',
   'vitalRange',
   'clinicalSetup',
+  // A-07-04: diagnoses, what a change or a removal replaced, the problem list, favourites
+  'visitDiagnosis',
+  'visitDiagnosisRevision',
+  'chartProblem',
+  'doctorDiagnosisFavourite',
   'auditEvent',
 ];
 

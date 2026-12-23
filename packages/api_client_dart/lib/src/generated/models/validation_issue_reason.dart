@@ -147,7 +147,17 @@ enum ValidationIssueReason {
   @JsonValue('band_not_classified')
   bandNotClassified('band_not_classified'),
   @JsonValue('hours_range')
-  hoursRange('hours_range');
+  hoursRange('hours_range'),
+  @JsonValue('not_lateral')
+  notLateral('not_lateral'),
+  @JsonValue('unknown_diagnosis')
+  unknownDiagnosis('unknown_diagnosis'),
+  @JsonValue('future_date')
+  futureDate('future_date'),
+  @JsonValue('before_since')
+  beforeSince('before_since'),
+  @JsonValue('reason_too_short')
+  reasonTooShort('reason_too_short');
 
   const ValidationIssueReason(this.json);
 

@@ -150,6 +150,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     vital_set_revision: ['SELECT', 'INSERT'],
     vital_range: ['SELECT', 'INSERT', 'UPDATE'],
     clinical_setup: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-07-04: diagnoses changed and removed while a draft, what they were append-only; problems
+    // resolved in place; favourites added and removed. The platform lists by column (below)
+    visit_diagnosis: DML,
+    visit_diagnosis_revision: ['SELECT', 'INSERT'],
+    chart_problem: ['SELECT', 'INSERT', 'UPDATE'],
+    doctor_diagnosis_favourite: ['SELECT', 'INSERT', 'DELETE'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -299,6 +305,15 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: reado
     ['id', 'version', 'level', 'body', 'starts_at', 'ends_at', 'target'],
   ],
   ['shifa_app', 'announcement', 'UPDATE', []],
+  // A-07-04: a clinic reads which version of a platform list is live and its review, never the
+  // super admin who decided or the reason
+  [
+    'shifa_app',
+    'clinical_list_review',
+    'SELECT',
+    ['list_key', 'version', 'reviewer_name', 'reviewed_on'],
+  ],
+  ['shifa_app', 'clinical_list_change', 'SELECT', ['list_key', 'seq', 'action', 'version']],
   ['shifa_app', 'announcement_dismissal', 'UPDATE', ['version', 'dismissed_at', 'updated_at']],
   [
     'shifa_platform',

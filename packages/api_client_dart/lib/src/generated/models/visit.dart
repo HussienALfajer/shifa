@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'clinical_action.dart';
+import 'diagnosis.dart';
 import 'patient_head.dart';
 import 'visit_appointment.dart';
 import 'visit_doctor.dart';
@@ -23,6 +24,7 @@ class Visit {
     required this.appointment,
     required this.branchId,
     required this.createdAt,
+    required this.diagnoses,
     required this.doctor,
     required this.empty,
     required this.id,
@@ -46,6 +48,7 @@ class Visit {
   final VisitAppointment? appointment;
   final String branchId;
   final DateTime createdAt;
+  final List<Diagnosis> diagnoses;
   final VisitDoctor doctor;
   final bool empty;
   final String id;

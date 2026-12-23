@@ -110,4 +110,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.outsideLimits: 'outside_limits',
   ValidationIssueReason.bandNotClassified: 'band_not_classified',
   ValidationIssueReason.hoursRange: 'hours_range',
+  ValidationIssueReason.notLateral: 'not_lateral',
+  ValidationIssueReason.unknownDiagnosis: 'unknown_diagnosis',
+  ValidationIssueReason.futureDate: 'future_date',
+  ValidationIssueReason.beforeSince: 'before_since',
+  ValidationIssueReason.reasonTooShort: 'reason_too_short',
 };

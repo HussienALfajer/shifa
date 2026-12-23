@@ -49,6 +49,14 @@ export const PLATFORM_EVENTS = [
   'announcement.edited',
   'announcement.ended',
   'clinic.usage_viewed',
+  // A-07-04: the platform's clinical lists (spec A-07 criterion 60): the lists or a version read,
+  // a version's review recorded, a version enabled and a list hidden for every clinic; the list
+  // and version in the data, the reason and the reviewer on the rows
+  'clinical_list.listed',
+  'clinical_list.viewed',
+  'clinical_list.reviewed',
+  'clinical_list.enabled',
+  'clinical_list.hidden',
 ] as const;
 
 /**
@@ -256,6 +264,13 @@ export const TENANT_EVENTS = [
   'clinical.vitals_recorded',
   'clinical.vitals_corrected',
   'clinical.settings_changed',
+  // A-07-04: a diagnosis added to a visit, changed (which of its fields) or removed (the visit is
+  // the target; the diagnosis row's id and version), and a chart's problem resolved (the problem
+  // is the target; its chart's id); never a code, a name or a text
+  'clinical.diagnosis_added',
+  'clinical.diagnosis_changed',
+  'clinical.diagnosis_removed',
+  'clinical.problem_resolved',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

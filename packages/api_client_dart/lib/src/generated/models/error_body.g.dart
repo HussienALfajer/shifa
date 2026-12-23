@@ -286,6 +286,11 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.staleVisit: 'stale_visit',
   ErrorCode.visitSigned: 'visit_signed',
   ErrorCode.vitalImplausible: 'vital_implausible',
+  ErrorCode.duplicateDiagnosis: 'duplicate_diagnosis',
+  ErrorCode.listHidden: 'list_hidden',
+  ErrorCode.favouriteLimit: 'favourite_limit',
+  ErrorCode.alreadyReviewed: 'already_reviewed',
+  ErrorCode.notReviewed: 'not_reviewed',
 };
 
 const _$BillingCurrencyEnumMap = {

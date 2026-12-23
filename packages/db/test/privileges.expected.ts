@@ -70,5 +70,9 @@ export const AUTH_AND_PLATFORM: Readonly<
     announcement: ['SELECT', 'INSERT'],
     announcement_target: ['SELECT', 'INSERT', 'DELETE'],
     usage_daily: ['SELECT'],
+    // A-07-04: reviews, enablings and hidings of the platform's clinical lists (clinical list
+    // actions, policies); never changed or deleted
+    clinical_list_review: ['SELECT', 'INSERT'],
+    clinical_list_change: ['SELECT', 'INSERT'],
   },
 };

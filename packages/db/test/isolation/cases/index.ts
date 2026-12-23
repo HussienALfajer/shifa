@@ -24,6 +24,12 @@ import {
   patientCreditEntryCase,
 } from './credit-plans.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
+import {
+  chartProblemCase,
+  doctorDiagnosisFavouriteCase,
+  visitDiagnosisCase,
+  visitDiagnosisRevisionCase,
+} from './diagnoses.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
@@ -169,4 +175,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   vitalSetRevisionCase,
   vitalRangeCase,
   clinicalSetupCase,
+  visitDiagnosisCase,
+  visitDiagnosisRevisionCase,
+  chartProblemCase,
+  doctorDiagnosisFavouriteCase,
 ];

@@ -122,9 +122,10 @@ describe('the platform’s published ranges (criterion 9, OD-233)', () => {
     ).toEqual(FROZEN);
   });
 
-  it('hold ordered bounds inside the plausible limits, and nothing unreviewed for a child', () => {
-    for (const { ranges, review } of PUBLISHED_VITAL_RANGES) {
-      if (review === null) expect([ranges.infant, ranges.child]).toEqual([{}, {}]);
+  it('hold ordered bounds inside the plausible limits, and nothing for a child in the first', () => {
+    const first = PUBLISHED_VITAL_RANGES[0]?.ranges;
+    expect([first?.infant, first?.child]).toEqual([{}, {}]);
+    for (const { ranges } of PUBLISHED_VITAL_RANGES) {
       for (const band of VITAL_BANDS) {
         for (const vital of RANGED_VITALS) {
           const range = ranges[band][vital];

@@ -1,28 +1,21 @@
 // The platform's reference ranges by age band (spec A-07 criteria 9, 56; OD-233; CLN-37; slice
 // A-07-03), versions in code, oldest first. A published version is never edited: a change adds one
-// after it, and a clinic takes it when its owner accepts it. `review` is the clinical advisor's
-// sign-off (OD-17); null: not reviewed yet.
+// after it. Clinics are offered one once the super admin has recorded its clinical review and
+// enabled it («القوائم السريرية», A-07-04), and take it when their owner accepts it; the first
+// version is in force from the start (OD-247).
 // * Adults: common resting values (WHO/ESC blood pressure limits, 60–100 beats, WHO BMI).
 // * Under 18: no values until the advisor gives them, so readings stay unmarked unless the clinic
 //   sets its own (gap 26); BMI is never classified under 18 (criterion 44).
 import type { RangedVital, VitalBand, VitalRange } from './vitals.ts';
 
-export interface ContentReview {
-  readonly reviewerName: string;
-  /** `YYYY-MM-DD`. */
-  readonly reviewedOn: string;
-}
-
 export interface VitalRangeSet {
   /** Shown as «افتراضي شفاء 2026.1». */
   readonly version: string;
-  readonly review: ContentReview | null;
   readonly ranges: Readonly<Record<VitalBand, Readonly<Partial<Record<RangedVital, VitalRange>>>>>;
 }
 
 export const VITAL_RANGES_2026_1: VitalRangeSet = {
   version: '2026.1',
-  review: null,
   ranges: {
     infant: {},
     child: {},
