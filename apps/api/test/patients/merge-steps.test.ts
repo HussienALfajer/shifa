@@ -21,6 +21,10 @@ describe('the start-up check of chart foreign keys', () => {
       'appointment_patient_fk',
       // A-07-04: the problem list moves to the kept chart
       'chart_problem_patient_fk',
+      // A-07-05: the history moves; the chart an item came from, and reviews, stay as written
+      'history_item_from_patient_fk',
+      'history_item_patient_fk',
+      'history_review_patient_fk',
       // A-06-04b: invoices move to the kept chart
       'invoice_patient_fk',
       // A-06-07: the other chart's credit moves to the kept chart (merged_out / merged_in rows)
@@ -33,6 +37,8 @@ describe('the start-up check of chart foreign keys', () => {
       'patient_treating_doctor_patient_fk',
       // A-06-06: receipts stay on the chart that took them (append-only)
       'receipt_patient_fk',
+      // A-07-05: the chart a visit was written on stays named
+      'visit_from_patient_fk',
       // A-07-02: visits, drafts and signed, move to the kept chart
       'visit_patient_fk',
     ]);

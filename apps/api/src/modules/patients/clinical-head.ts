@@ -4,7 +4,7 @@
 // clinical module's (`clinical.visit_viewed`), so this writes none. In the caller's transaction.
 import { patientDisplayName } from '@shifa/contracts';
 import { patient, type Tx } from '@shifa/db';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { findChart } from './charts.ts';
 import { viewerOf } from './visibility.ts';
 
@@ -15,6 +15,7 @@ export interface ClinicalChart {
   sex: 'male' | 'female';
   birthDate: string;
   birthDateEstimated: boolean;
+  state: 'active' | 'archived' | 'merged';
   /** The chart a merged one leads to; null otherwise. */
   mergedInto: { id: string; fileNumber: number } | null;
 }
@@ -47,6 +48,20 @@ export async function leadsToChart(tx: Tx, id: string, keptId: string): Promise<
   return false;
 }
 
+/** The file numbers of these charts, to name where a merge brought something from (gap 17). */
+export async function fileNumbersOf(
+  tx: Tx,
+  ids: readonly (string | null)[],
+): Promise<Map<string, number>> {
+  const named = [...new Set(ids.filter((id): id is string => id !== null))];
+  if (named.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: patient.id, fileNumber: patient.fileNumber })
+    .from(patient)
+    .where(inArray(patient.id, named));
+  return new Map(rows.map((r) => [r.id, r.fileNumber]));
+}
+
 export async function clinicalChart(
   tx: Tx,
   scope: { tenantId: string; userId: string },
@@ -69,6 +84,7 @@ export async function clinicalChart(
     sex: row.sex,
     birthDate: row.birthDate,
     birthDateEstimated: row.birthDateEstimated,
+    state: row.state,
     mergedInto: kept ?? null,
   };
 }

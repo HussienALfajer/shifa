@@ -39,6 +39,13 @@ export const LimitReached = z
   .meta({ id: 'LimitReached' });
 export type LimitReached = z.infer<typeof LimitReached>;
 
+/**
+ * Why a 403 `forbidden` refused, where a screen explains it (A-07-05): `clinical_toggle_off`, an
+ * owner who has not switched clinical reading on for themselves (OD-106).
+ */
+export const AccessReason = z.enum(['clinical_toggle_off']).meta({ id: 'AccessReason' });
+export type AccessReason = z.infer<typeof AccessReason>;
+
 /** Which place of a branch save was archived (with 409 `place_archived`; A-02-06). */
 export const PlaceKind = z.enum(['city', 'area']).meta({ id: 'PlaceKind' });
 export type PlaceKind = z.infer<typeof PlaceKind>;

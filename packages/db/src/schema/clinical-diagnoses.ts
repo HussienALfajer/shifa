@@ -163,6 +163,8 @@ export const chartProblem = pgTable(
     resolvedBy: uuid('resolved_by'),
     resolvedAt: at('resolved_at'),
     resolvedNote: text('resolved_note'),
+    /** The same problem of the kept chart, after a merge: only that one is shown (A-07-05). */
+    combinedIntoId: uuid('combined_into_id'),
     version: integer('version').notNull().default(1),
     createdBy: uuid('created_by').notNull(),
     createdAt: createdAt(),
@@ -179,6 +181,11 @@ export const chartProblem = pgTable(
       name: 'chart_problem_visit_fk',
       columns: [t.tenantId, t.fromVisitId],
       foreignColumns: [visit.tenantId, visit.id],
+    }),
+    foreignKey({
+      name: 'chart_problem_combined_into_fk',
+      columns: [t.tenantId, t.combinedIntoId],
+      foreignColumns: [t.tenantId, t.id],
     }),
     check('chart_problem_named_check', namedRule(t)),
     check('chart_problem_qualified_check', qualifiedRule(t)),

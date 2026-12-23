@@ -76,6 +76,21 @@ export const MergeStamps = z
   .meta({ id: 'MergeStamps' });
 export type MergeStamps = z.infer<typeof MergeStamps>;
 
+/**
+ * What of the other chart's clinical record joins the kept one, as counts alone: the owner who
+ * merges may not read it (A-07-05; contract "Existing API" 5). Attachments join in A-07-09.
+ */
+export const MergeClinicalCounts = z
+  .object({
+    visits: z.int().min(0),
+    /** Its problem list, resolved ones too. */
+    problems: z.int().min(0),
+    /** Its history items, ended ones too. */
+    history: z.int().min(0),
+  })
+  .meta({ id: 'MergeClinicalCounts' });
+export type MergeClinicalCounts = z.infer<typeof MergeClinicalCounts>;
+
 /** Criteria 8, 34: what the merge would do, before the owner confirms it. */
 export const PatientMergePreview = z
   .object({
@@ -90,6 +105,7 @@ export const PatientMergePreview = z
     doctorsJoined: z.array(MergeJoinedDoctor),
     /** The kept chart's contact phone (E.164): the family it stays in by default. */
     familyPhone: z.string(),
+    clinicalCounts: MergeClinicalCounts,
     expectedUpdatedAt: MergeStamps,
   })
   .meta({ id: 'PatientMergePreview' });

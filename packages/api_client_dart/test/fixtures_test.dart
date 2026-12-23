@@ -144,6 +144,18 @@ final _decoders = <String, Object Function(_Json)>{
   'ClinicalListItems': (json) => ClinicalListItems.fromJson(json).toJson(),
   'ClinicalListDiff': (json) => ClinicalListDiff.fromJson(json).toJson(),
   'QueueEntryVisit': (json) => QueueEntryVisit.fromJson(json).toJson(),
+  // A-07-05: the chart's history, alerts, cards and timeline.
+  'PatientAlerts': (json) => PatientAlerts.fromJson(json).toJson(),
+  'PatientHistory': (json) => PatientHistory.fromJson(json).toJson(),
+  'HistoryItem': (json) => HistoryItem.fromJson(json).toJson(),
+  'NoKnownAllergyResult': (json) =>
+      NoKnownAllergyResult.fromJson(json).toJson(),
+  'HistoryReviewResult': (json) => HistoryReviewResult.fromJson(json).toJson(),
+  'HistoryRevisions': (json) => HistoryRevisions.fromJson(json).toJson(),
+  'ChartSummary': (json) => ChartSummary.fromJson(json).toJson(),
+  'ChartTimeline': (json) => ChartTimeline.fromJson(json).toJson(),
+  'VisitBrief': (json) => VisitBrief.fromJson(json).toJson(),
+  'AllergenList': (json) => AllergenList.fromJson(json).toJson(),
   // A-05-03: the walk-in options and a walk-in added.
   'QueueWalkInOptions': (json) => QueueWalkInOptions.fromJson(json).toJson(),
   'RealtimeToken': (json) => RealtimeToken.fromJson(json).toJson(),

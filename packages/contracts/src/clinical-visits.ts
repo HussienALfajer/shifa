@@ -7,6 +7,7 @@
 //   `stale_visit` with what the server holds, the others are saved.
 import { z } from 'zod';
 import { Diagnosis } from './clinical-diagnosis-shapes.ts';
+import { AlertChip, VisitChartSummary } from './clinical-history-shapes.ts';
 import {
   ClinicalAction,
   PatientHead,
@@ -53,6 +54,10 @@ export const Visit = z
     vitals: z.array(VitalsSet),
     /** In the order they were added (A-07-04). */
     diagnoses: z.array(Diagnosis),
+    /** The chart's alert chips, critical first (A-07-05). */
+    alerts: z.array(AlertChip),
+    /** «من الملف» (criterion 35). */
+    summary: VisitChartSummary,
     version: z.int().min(1),
     createdAt: Stamp,
     updatedAt: Stamp,

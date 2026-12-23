@@ -14079,6 +14079,10 @@
   "@errorsAccountShared": {
     "description": "errors.account_shared"
   },
+  "errorsAllergiesRecorded": "في الملف حساسية قائمة. أنهِها أولاً إن لم تعد صحيحة.",
+  "@errorsAllergiesRecorded": {
+    "description": "errors.allergies_recorded"
+  },
   "errorsAlreadyArchived": "مؤرشف مسبقًا. أعد تحميل القائمة.",
   "@errorsAlreadyArchived": {
     "description": "errors.already_archived"
@@ -14206,6 +14210,10 @@
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
+  },
+  "errorsDuplicateAgent": "هذه الحساسية مسجّلة في ملف المريض. عدّلها في سطرها.",
+  "@errorsDuplicateAgent": {
+    "description": "errors.duplicate_agent"
   },
   "errorsDuplicateDiagnosis": "هذا التشخيص موجود في الزيارة. غيّر الدقة أو الجهة في سطره.",
   "@errorsDuplicateDiagnosis": {
@@ -14422,6 +14430,10 @@
   "errorsNotReviewed": "سجّل مراجعة هذا الإصدار قبل تفعيله.",
   "@errorsNotReviewed": {
     "description": "errors.not_reviewed"
+  },
+  "errorsNotSelfReported": "هذا البند مؤكّد من العيادة.",
+  "@errorsNotSelfReported": {
+    "description": "errors.not_self_reported"
   },
   "errorsNotSynced": "لم تتم المزامنة بعد. أعد المحاولة بعد قليل.",
   "@errorsNotSynced": {

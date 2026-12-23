@@ -4,10 +4,12 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'alert_chip.dart';
 import 'clinical_action.dart';
 import 'diagnosis.dart';
 import 'patient_head.dart';
 import 'visit_appointment.dart';
+import 'visit_chart_summary.dart';
 import 'visit_doctor.dart';
 import 'visit_section.dart';
 import 'visit_state.dart';
@@ -20,6 +22,7 @@ part 'visit.g.dart';
 @JsonSerializable()
 class Visit {
   const Visit({
+    required this.alerts,
     required this.allowed,
     required this.appointment,
     required this.branchId,
@@ -32,6 +35,7 @@ class Visit {
     required this.reasonForVisit,
     required this.sections,
     required this.state,
+    required this.summary,
     required this.supportSession,
     required this.template,
     required this.timeZone,
@@ -43,6 +47,7 @@ class Visit {
 
   factory Visit.fromJson(Map<String, Object?> json) => _$VisitFromJson(json);
 
+  final List<AlertChip> alerts;
   final List<ClinicalAction> allowed;
   @JsonKey(includeIfNull: true)
   final VisitAppointment? appointment;
@@ -57,6 +62,7 @@ class Visit {
   final String? reasonForVisit;
   final List<VisitSection> sections;
   final VisitState state;
+  final VisitChartSummary summary;
   final bool supportSession;
   final VisitTemplate template;
   final String timeZone;

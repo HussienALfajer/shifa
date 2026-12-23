@@ -80,6 +80,7 @@ export function preview(swap = false): Preview {
     ],
     doctorsJoined: [{ name: OLD_DOCTOR.display }],
     familyPhone: keep.contactPhone,
+    clinicalCounts: { visits: 0, problems: 0, history: 0 },
     expectedUpdatedAt: swap
       ? { keep: STAMP_OTHER, other: STAMP_KEEP }
       : { keep: STAMP_KEEP, other: STAMP_OTHER },

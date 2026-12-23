@@ -22,6 +22,11 @@ export const CLINICAL_TABLES: TableClassification = {
   visit_diagnosis_revision: { kind: 'tenant', access: 'append-only' },
   chart_problem: { kind: 'tenant' },
   doctor_diagnosis_favourite: { kind: 'tenant' },
+  // A-07-05: the chart's history (changed in place, ended, never deleted), what a change replaced
+  // and each review of it (both append-only).
+  history_item: { kind: 'tenant' },
+  history_item_revision: { kind: 'tenant', access: 'append-only' },
+  history_review: { kind: 'tenant', access: 'append-only' },
   // A-07-04: what the super admin decided about the platform's clinical lists; the lists' content
   // is code. shifa_app reads which version is live and its review, not who decided or why.
   clinical_list_review: {

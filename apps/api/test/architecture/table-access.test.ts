@@ -11,7 +11,7 @@ import { is, Table } from 'drizzle-orm';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { BILLING_EXCEPTIONS, BILLING_OWNED } from './table-access.billing.ts';
-import { CLINICAL_EXCEPTIONS, CLINICAL_OWNED } from './table-access.clinical.ts';
+import { CLINICAL_EXCEPTIONS, CLINICAL_OWNED, MERGED_CLINICAL } from './table-access.clinical.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -183,8 +183,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     invoice: 'a merge moves the other chart’s invoices to the kept chart (A-03 criterion 8)',
     patientCreditEntry:
       'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
-    visit: 'a merge moves the other chart’s visits to the kept chart (A-03 criterion 8, A-07-02)',
-    chartProblem: 'a merge moves the other chart’s problem list to the kept chart (A-07-04)',
+    ...MERGED_CLINICAL,
   },
   appointments: {
     membership:
@@ -239,6 +238,8 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the merge step of `patient_credit_entry_patient_fk` writes the `merged_out` and `merged_in` rows (A-06-07)',
     visit: 'the merge step of `visit_patient_fk` moves them to the kept chart (A-07-02)',
     chartProblem: 'the merge step of `chart_problem_patient_fk` moves them (A-07-04)',
+    historyItem: 'the merge step of `history_item_patient_fk` moves and combines them (A-07-05)',
+    historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

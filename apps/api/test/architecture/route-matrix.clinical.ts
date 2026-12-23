@@ -29,6 +29,8 @@ const superAdmin: MatrixRow = { ...ownerOnly, platform_admin: 200 };
 const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };
 
 const VERSIONS = '/platform/clinical-lists/diagnoses/versions';
+/** A route under a chart that is not the clinic's. */
+const chart = (part: string) => `/clinical/patients/${randomUUID()}/${part}`;
 const REASON = { reason: 'سبب تجريبي لاختبار المصفوفة' };
 
 export const CLINICAL_ROWS: Matrix = {
@@ -56,6 +58,21 @@ export const CLINICAL_ROWS: Matrix = {
   'PATCH /clinical/visits/:id/diagnoses/:diagnosisId': noteWriters,
   'DELETE /clinical/visits/:id/diagnoses/:diagnosisId': noteWriters,
   'POST /clinical/problems/:id/resolve': noteWriters,
+  // A-07-05: the chart's history, alerts, cards and timeline (reading and intake are the same two
+  // roles by default; test/clinical/history-access.test.ts has the member switches)
+  'GET /clinical/lists/allergens': { ...noteReaders, doctor: 200, assistant: 200 },
+  'GET /clinical/patients/:id/alerts': noteReaders,
+  'GET /clinical/patients/:id/summary': noteReaders,
+  'GET /clinical/patients/:id/timeline': noteReaders,
+  'GET /clinical/visits/:id/brief': noteReaders,
+  'GET /clinical/patients/:id/history': noteReaders,
+  'POST /clinical/patients/:id/history': noteReaders,
+  'PUT /clinical/patients/:id/history/no-known-allergy': noteReaders,
+  'POST /clinical/patients/:id/history/reviewed': noteReaders,
+  'PATCH /clinical/history/:id': noteReaders,
+  'GET /clinical/history/:id/revisions': noteReaders,
+  'POST /clinical/history/:id/end': noteReaders,
+  'POST /clinical/history/:id/confirm': noteWriters,
   'PUT /me/diagnosis-favourites/:code': noteWriters,
   'POST /me/diagnosis-favourites': { ...noteWriters, doctor: 403 },
   'DELETE /me/diagnosis-favourites/:code': { ...noteWriters, doctor: 403 },
@@ -138,6 +155,34 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   'POST /clinical/problems/:id/resolve': () => ({
     url: `/clinical/problems/${randomUUID()}/resolve`,
     body: { expectVersion: 1, on: '2026-12-23' },
+  }),
+  'GET /clinical/patients/:id/alerts': () => ({ url: chart('alerts') }),
+  'GET /clinical/patients/:id/summary': () => ({ url: chart('summary') }),
+  'GET /clinical/patients/:id/timeline': () => ({ url: chart('timeline') }),
+  'GET /clinical/visits/:id/brief': () => ({ url: `/clinical/visits/${randomUUID()}/brief` }),
+  'GET /clinical/patients/:id/history': () => ({ url: chart('history') }),
+  'POST /clinical/patients/:id/history': () => ({
+    url: chart('history'),
+    body: { type: 'social', text: 'مصفوفة' },
+  }),
+  'PUT /clinical/patients/:id/history/no-known-allergy': () => ({
+    url: chart('history/no-known-allergy'),
+  }),
+  'POST /clinical/patients/:id/history/reviewed': () => ({ url: chart('history/reviewed') }),
+  'PATCH /clinical/history/:id': () => ({
+    url: `/clinical/history/${randomUUID()}`,
+    body: { expectVersion: 1, flagged: true },
+  }),
+  'GET /clinical/history/:id/revisions': () => ({
+    url: `/clinical/history/${randomUUID()}/revisions`,
+  }),
+  'POST /clinical/history/:id/end': () => ({
+    url: `/clinical/history/${randomUUID()}/end`,
+    body: { expectVersion: 1, on: '2026-12-23', reason: 'مصفوفة' },
+  }),
+  'POST /clinical/history/:id/confirm': () => ({
+    url: `/clinical/history/${randomUUID()}/confirm`,
+    body: { expectVersion: 1 },
   }),
   'PUT /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
   'POST /me/diagnosis-favourites': () => ({ body: { text: 'مصفوفة' } }),

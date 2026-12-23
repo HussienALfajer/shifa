@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'merge_clinical_counts.dart';
 import 'merge_difference.dart';
 import 'merge_filled_field.dart';
 import 'merge_joined_doctor.dart';
@@ -15,6 +16,7 @@ part 'patient_merge_preview.g.dart';
 @JsonSerializable()
 class PatientMergePreview {
   const PatientMergePreview({
+    required this.clinicalCounts,
     required this.differences,
     required this.doctorsJoined,
     required this.expectedUpdatedAt,
@@ -28,6 +30,7 @@ class PatientMergePreview {
   factory PatientMergePreview.fromJson(Map<String, Object?> json) =>
       _$PatientMergePreviewFromJson(json);
 
+  final MergeClinicalCounts clinicalCounts;
   final List<MergeDifference> differences;
   final List<MergeJoinedDoctor> doctorsJoined;
   final MergeStamps expectedUpdatedAt;

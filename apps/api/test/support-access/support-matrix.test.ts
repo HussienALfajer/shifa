@@ -61,11 +61,19 @@ const NOT_IN_SUPPORT = new Set([
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
- * criterion 28): the sample names no visit, so 404 shows the access.
+ * criterion 28): the sample names no visit and no chart, so 404 shows the access
+ * (test/clinical/history-access.test.ts reads a chart in a support session).
  */
 const CLINICAL_READS = new Set([
   'GET /clinical/visits/by-appointment/:appointmentId',
   'GET /clinical/visits/:id',
+  // A-07-05: the chart's clinical reads, a visit in its row, a history item's revisions
+  'GET /clinical/patients/:id/alerts',
+  'GET /clinical/patients/:id/summary',
+  'GET /clinical/patients/:id/timeline',
+  'GET /clinical/patients/:id/history',
+  'GET /clinical/visits/:id/brief',
+  'GET /clinical/history/:id/revisions',
 ]);
 const READS = new Set(['GET', 'HEAD']);
 /** Reads whose input is personal data, so it travels in a POST body (A-03-03, A-03-04). */
@@ -153,8 +161,7 @@ beforeAll(async () => {
     age: { value: 40, unit: 'years' },
   });
   const chartId = chart.json<{ id?: string }>().id ?? ANY_ID;
-  samples.set('GET /patients/:id', `/patients/${chartId}`);
-  // A-03-07: the chart's read log, as the owner reads it.
+  samples.set('GET /patients/:id', `/patients/${chartId}`); // A-03-07: the chart's read log, as the owner reads it.
   samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
   // A-04-05: an appointment's detail (a read); written as the superuser (the invited doctor has
   // no week to book on).

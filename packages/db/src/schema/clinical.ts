@@ -59,6 +59,8 @@ export const visit = pgTable(
     tenantId: tenantId(),
     id: uuid('id').notNull().default(sql`uuidv7()`),
     patientId: uuid('patient_id').notNull(),
+    /** The chart it was first written on, once a merge moved it (A-07-05). */
+    fromPatientId: uuid('from_patient_id'),
     doctorMemberId: uuid('doctor_member_id').notNull(),
     branchId: uuid('branch_id').notNull(),
     appointmentId: uuid('appointment_id'),
@@ -82,6 +84,11 @@ export const visit = pgTable(
     foreignKey({
       name: 'visit_patient_fk',
       columns: [t.tenantId, t.patientId],
+      foreignColumns: [patient.tenantId, patient.id],
+    }),
+    foreignKey({
+      name: 'visit_from_patient_fk',
+      columns: [t.tenantId, t.fromPatientId],
       foreignColumns: [patient.tenantId, patient.id],
     }),
     foreignKey({

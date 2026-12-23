@@ -125,7 +125,16 @@ export class AccessGuard implements CanActivate {
       principal.tenantId === null ||
       !isGranted(principal, key, scope, this.grants, this.catalogue)
     ) {
-      this.#deny(request, { handler, route, userId: principal.userId, permission: key });
+      const fields = { handler, route, userId: principal.userId, permission: key };
+      if (key === 'clinical.notes.view' && this.#isOwner(principal)) {
+        // The owner's own switch is off (OD-106): the clinical tab says so (A-07 criterion 47).
+        request.log.info(
+          { status: 403, ...fields, reason: 'clinical_toggle_off' },
+          'access denied',
+        );
+        throw ApiError.clinicalToggleOff();
+      }
+      this.#deny(request, fields);
     }
     // Bound to exactly what was checked: handlers reach tenant data only with this scope.
     const bound = bindScope(request, {
@@ -203,6 +212,10 @@ export class AccessGuard implements CanActivate {
       'access denied',
     );
     throw new ApiError(403, 'feature_unavailable');
+  }
+
+  #isOwner({ roles, tenantId }: Principal): boolean {
+    return tenantId !== null && roles.some((r) => r.role === 'owner' && r.tenantId === tenantId);
   }
 
   #deny(request: GuardRequest, fields: Record<string, unknown>): never {

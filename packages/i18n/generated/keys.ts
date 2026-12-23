@@ -2588,6 +2588,7 @@ export type CommonKey =
   | 'usageYesterday';
 export type ErrorsKey =
   | 'account_shared'
+  | 'allergies_recorded'
   | 'already_archived'
   | 'already_called'
   | 'already_counted'
@@ -2620,6 +2621,7 @@ export type ErrorsKey =
   | 'diagnosis_limit'
   | 'discount_above_limit'
   | 'doctor_not_member'
+  | 'duplicate_agent'
   | 'duplicate_diagnosis'
   | 'empty_invoice'
   | 'exceeds_drawer'
@@ -2674,6 +2676,7 @@ export type ErrorsKey =
   | 'not_issued'
   | 'not_not_closed'
   | 'not_reviewed'
+  | 'not_self_reported'
   | 'not_synced'
   | 'not_today'
   | 'not_waiting'

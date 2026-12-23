@@ -8,6 +8,9 @@ part of 'patient_merge_preview.dart';
 
 PatientMergePreview _$PatientMergePreviewFromJson(Map<String, dynamic> json) =>
     PatientMergePreview(
+      clinicalCounts: MergeClinicalCounts.fromJson(
+        json['clinicalCounts'] as Map<String, dynamic>,
+      ),
       differences: (json['differences'] as List<dynamic>)
           .map((e) => MergeDifference.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -29,6 +32,7 @@ PatientMergePreview _$PatientMergePreviewFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PatientMergePreviewToJson(
   PatientMergePreview instance,
 ) => <String, dynamic>{
+  'clinicalCounts': instance.clinicalCounts,
   'differences': instance.differences,
   'doctorsJoined': instance.doctorsJoined,
   'expectedUpdatedAt': instance.expectedUpdatedAt,

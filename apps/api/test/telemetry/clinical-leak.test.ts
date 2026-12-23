@@ -36,7 +36,21 @@ const FAILED_WEIGHT = '243.7';
 const DIAGNOSIS = 'خراج ذروي في الرحى الثانية';
 const FAILED_DIAGNOSIS = 'تشخيص لم يصل إلى القاعدة';
 const RESOLVED = 'زال الألم بعد العلاج';
+const AGENT = 'صبغة التباين اليودية';
+const REACTION = 'تورم في الوجه واللسان';
+const OTHER_REACTION = 'هبوط شديد في الضغط';
+const DRUG = 'كاربامازيبين مديد';
+const DOSE = 'نصف حبة قبل النوم';
+const ENDED = 'أوقفه طبيب الأعصاب';
+const FAILED_NOTE = 'عادة لم تصل إلى القاعدة';
 const SECRETS = [
+  AGENT,
+  REACTION,
+  OTHER_REACTION,
+  DRUG,
+  DOSE,
+  ENDED,
+  FAILED_NOTE,
   GIVEN,
   FAMILY,
   COMPLAINT,
@@ -176,6 +190,32 @@ beforeAll(async () => {
   expect((await send('POST', `/clinical/problems/${problem}/resolve`, resolution)).status).toBe(
     200,
   );
+  // A-07-05: items added, one refused twice (its agent is there; a field of another type), one
+  // changed, one ended with a reason, one failing in the database; then every read of the chart.
+  const history = `/clinical/patients/${chart.id}/history`;
+  const allergy = { type: 'allergy', agent: AGENT, reaction: REACTION, severity: 'severe' };
+  const item = await send('POST', history, allergy);
+  expect(item.status).toBe(200);
+  expect((await send('POST', history, allergy)).status).toBe(409);
+  expect((await send('POST', history, { type: 'family', agent: AGENT })).status).toBe(400);
+  const changed = { expectVersion: 1, agent: AGENT, reaction: OTHER_REACTION };
+  expect((await send('PATCH', `/clinical/history/${item.id ?? ''}`, changed)).status).toBe(200);
+  const drug = await send('POST', history, { type: 'medication', name: DRUG, dose: DOSE });
+  const end = { expectVersion: 1, on: '2026-12-01', reason: ENDED };
+  expect((await send('POST', `/clinical/history/${drug.id ?? ''}/end`, end)).status).toBe(200);
+  await db.execute(sql`alter table history_item add constraint refused check (type <> 'social')`);
+  expect((await send('POST', history, { type: 'social', text: FAILED_NOTE })).status).toBe(500);
+  await db.execute(sql`alter table history_item drop constraint refused`);
+  for (const read of [
+    history,
+    `/clinical/history/${item.id ?? ''}/revisions`,
+    `/clinical/patients/${chart.id}/alerts`,
+    `/clinical/patients/${chart.id}/summary`,
+    `/clinical/patients/${chart.id}/timeline`,
+    `/clinical/visits/${visit.id}/brief`,
+  ]) {
+    expect((await send('GET', read)).status, read).toBe(200);
+  }
   expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
   await new Promise((resolve) => setTimeout(resolve, 100));
   await flushErrors(2000);
@@ -202,6 +242,10 @@ describe('clinical leak test (A-07-02)', () => {
         'clinical.diagnosis_changed',
         'clinical.diagnosis_removed',
         'clinical.problem_resolved',
+        'clinical.history_added',
+        'clinical.history_changed',
+        'clinical.history_ended',
+        'clinical.chart_viewed',
       ]),
     );
     // The texts are where they belong, so the searches below look for what was really written.

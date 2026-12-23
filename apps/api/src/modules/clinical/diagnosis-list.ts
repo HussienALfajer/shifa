@@ -73,7 +73,9 @@ export async function givenWith(
   return lists.findLast((l) => given.has(l.version) && itemOf(l, code)) ?? null;
 }
 
-const squashed = (text: string) => foldArabic(text).toLowerCase().trim().replace(/\s+/gu, ' ');
+/** A name as two spellings of it compare: Arabic folded, no case, single spaces. */
+export const squashed = (text: string): string =>
+  foldArabic(text).toLowerCase().trim().replace(/\s+/gu, ' ');
 
 /** The names a diagnosis goes by, folded: two rows sharing one are the same diagnosis (gap 10). */
 export function namesOf({ list, text }: NamedDiagnosis): string[] {

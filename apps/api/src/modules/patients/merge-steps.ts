@@ -10,18 +10,15 @@ import type { ChartForeignKey } from '@shifa/db';
 import {
   appointment,
   appointmentEvent,
-  auditEvent,
-  chartProblem,
   invoice,
   patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
-  visit,
 } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { visitSignal } from '../realtime/index.ts';
 import { mergeFieldValues } from './fields/field-merge.ts';
+import { moveHistory, moveProblems, moveVisits } from './merge-clinical.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
 export interface MergeContext {
@@ -31,6 +28,8 @@ export interface MergeContext {
   /** The user who merges (a step's history rows name them; A-04-05). */
   readonly actorId: string;
   readonly requestId: string;
+  /** The merge's time by the API's clock (A-07-05). */
+  readonly at: Date;
 }
 
 export interface MergeStep {
@@ -171,64 +170,17 @@ async function moveCredit(
 }
 
 /**
- * Visits (A-07-02): the other chart's visits, drafts and signed, belong to the kept chart; their
- * notes stay as written. As with every change of a visit, the version moves and its open screens
- * are told; an audit row each keeps the chart it came from (a merge cannot be undone).
+ * The chart a visit or a history item was first written on (`from_patient_id`, A-07-05), set by an
+ * earlier merge: it still names where the row came from. `moveVisits` and `moveHistory` set it.
  */
-async function moveVisits(
-  tx: Tx,
-  { tenantId, keepId, otherId, actorId, requestId }: MergeContext,
-): Promise<void> {
-  const moved = await tx
-    .update(visit)
-    .set({
-      patientId: keepId,
-      version: sql`${visit.version} + 1`,
-      updatedAt: sql`greatest(now(), ${visit.updatedAt} + interval '1 millisecond')`,
-      updatedBy: actorId,
-    })
-    .where(and(eq(visit.tenantId, tenantId), eq(visit.patientId, otherId)))
-    .returning({ id: visit.id, version: visit.version });
-  if (moved.length === 0) return;
-  await tx.insert(auditEvent).values(
-    moved.map((v) => ({
-      tenantId,
-      actorId,
-      targetId: v.id,
-      event: 'clinical.visit_moved' as const,
-      requestId,
-      data: { patientId: keepId, fromPatientId: otherId },
-    })),
-  );
-  for (const v of moved) await visitSignal(tx, tenantId, v.id, v.version);
-}
+const keepOrigin = (): Promise<void> => Promise.resolve();
 
 /**
- * The problem list (A-07-04): the other chart's problems, active and resolved, join the kept
- * chart's as they are. The version moves, so a problem opened before the merge answers 409 `stale`;
- * an audit row each keeps the chart it came from, as for visits.
+ * Reviews of the history (A-07-05): append-only, kept on the chart reviewed, since the other's
+ * says nothing of the kept chart. The kept chart's own no longer counts once items joined it after
+ * (`history_item.joined_at`).
  */
-async function moveProblems(
-  tx: Tx,
-  { tenantId, keepId, otherId, actorId, requestId }: MergeContext,
-): Promise<void> {
-  const moved = await tx
-    .update(chartProblem)
-    .set({ patientId: keepId, version: sql`${chartProblem.version} + 1` })
-    .where(and(eq(chartProblem.tenantId, tenantId), eq(chartProblem.patientId, otherId)))
-    .returning({ id: chartProblem.id });
-  if (moved.length === 0) return;
-  await tx.insert(auditEvent).values(
-    moved.map((p) => ({
-      tenantId,
-      actorId,
-      targetId: p.id,
-      event: 'clinical.problem_moved' as const,
-      requestId,
-      data: { patientId: keepId, fromPatientId: otherId },
-    })),
-  );
-}
+const keepReviews = (): Promise<void> => Promise.resolve();
 
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
@@ -241,7 +193,11 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'receipt_patient_fk', run: keepReceipts },
   { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
   { constraint: 'visit_patient_fk', run: moveVisits },
+  { constraint: 'visit_from_patient_fk', run: keepOrigin },
   { constraint: 'chart_problem_patient_fk', run: moveProblems },
+  { constraint: 'history_item_patient_fk', run: moveHistory },
+  { constraint: 'history_item_from_patient_fk', run: keepOrigin },
+  { constraint: 'history_review_patient_fk', run: keepReviews },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

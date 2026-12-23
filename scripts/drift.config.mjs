@@ -27,7 +27,10 @@ export default [
   // routes (order, walk-ins, calls, delay, screens, tickets, offline sync). A-06-05 (cash
   // sessions: 27 named schemas, 11 routes) took it to 1,004 files and 39,838 lines; raised to
   // about 1.3 × that, for the rest of A-06's routes (receipts, refunds, offline cash, reports).
-  apiClientDartCheck({ budget: { files: 1300, lines: 52000 } }),
+  // A-07-05 (history, alerts, the chart's cards and timeline: 41 named schemas, 13 routes) took it
+  // to 1,349 files and 53,893 lines; raised to about 1.2 × that, for the rest of A-07's routes
+  // (services, signing, addenda, attachments).
+  apiClientDartCheck({ budget: { files: 1620, lines: 65000 } }),
   i18nCheck(),
   tokensCheck(),
 ];

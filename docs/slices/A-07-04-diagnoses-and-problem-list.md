@@ -1,6 +1,6 @@
 # A-07-04 Diagnoses, the curated list and the problem list
 
-Status: In review · Tier: T0 · Branch: `feat/A-07-04-diagnoses-and-problem-list`
+Status: Merged ([PR #299](https://github.com/HussienALfajer/shifa/pull/299)) · Tier: T0 · Branch: `feat/A-07-04-diagnoses-and-problem-list`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 11–13 (problem list filled at signing by A-07-07), 28, 29 · Requirements: CLN-09, CLN-10, CLN-11, CLN-37 · Decisions: ADR-0034, OD-17, OD-230
 
 ## Goal
@@ -37,7 +37,7 @@ Estimated hand-written lines: ~4,400 (plus ~600 lines of seed data; two checkpoi
 - Migrations: `20261223031455_a07_diagnoses` (tables), `20261223031458_a07_diagnosis_policies` (row security, grants).
 
 ## Stopped at
-Built; in review (2026-12-23).
+Merged (2026-12-23).
 
 ## Evidence
 - Slice tests: search golden set, diagnoses, favourites and problems, platform lists, leak test, route matrix, table access and isolation cases pass.
