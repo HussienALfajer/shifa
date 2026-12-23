@@ -12,6 +12,7 @@ export function OpenFile({
   file,
   files = [file],
   patientId,
+  name,
   visitId,
   zone,
   onChanged,
@@ -20,6 +21,8 @@ export function OpenFile({
   /** The list it stands in; alone without one. */
   files?: readonly Attachment[];
   patientId: string;
+  /** The patient's. */
+  name: string;
   visitId?: string | undefined;
   zone?: string | undefined;
   /** It was changed, hidden or restored, here or elsewhere: what shows it reads again. */
@@ -49,6 +52,7 @@ export function OpenFile({
         <FileViewer
           tenantId={session?.tenantId ?? ''}
           patientId={patientId}
+          name={name}
           files={known}
           file={open}
           reads={holds(session, 'clinical.notes.view')}

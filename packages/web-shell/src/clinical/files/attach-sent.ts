@@ -1,6 +1,7 @@
 // A sent file joins its chart (slice A-07-14; the screen contract's «Attach» row): with its type, date
 // and visit, once whatever happens to the answer (`commandId`).
 import type { ShellClient } from '../../client.ts';
+import { isOutage } from '../../deadline.ts';
 import { clinicalResult } from '../data.ts';
 import type { QueuedFile } from './queue-store.ts';
 import type { SendOutcome } from './send-file.ts';
@@ -21,7 +22,7 @@ export async function attachSent(
   const { visit } = file;
   const visitId =
     visit.kind === 'visit' ? visit.id : visit.kind === 'none' || late ? null : undefined;
-  const server = { answered: false };
+  const server = { status: 0 };
   const result = await clinicalResult(async () => {
     const answer = await api.POST('/clinical/patients/{id}/attachments', {
       params: { path: { id: file.patientId } },
@@ -33,12 +34,14 @@ export async function attachSent(
         ...(visitId === undefined ? {} : { visitId }),
       },
     });
-    server.answered = true;
+    server.status = answer.response.status;
     return answer;
   });
   if (result.kind === 'ok') return { kind: 'attached' };
   if (result.kind === 'noAnswer')
-    return server.answered ? { kind: 'later', afterMs: null } : { kind: 'lost' };
+    return server.status === 0 || isOutage(server.status)
+      ? { kind: 'lost' }
+      : { kind: 'later', afterMs: null };
   // Only this file ever carried this id: an earlier try landed, its answer did not.
   if (result.code === 'command_id_taken') return { kind: 'attached' };
   if (result.status === 401) return { kind: 'signedOut' };

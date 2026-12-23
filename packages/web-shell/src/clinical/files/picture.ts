@@ -1,7 +1,7 @@
 // A chosen picture made ready to send (slice A-07-14; spec A-07 criteria 22, 52): its long side at
 // most 2560 px, turned by quarter turns when asked, upright as the camera meant it. One that needs
-// neither, and is small already, goes as it is. Drawing it again also drops what the camera wrote
-// into it (the place, the device). The browser does the work; `Draw` is its part, for the tests.
+// neither, is small already and carries nothing but its picture goes as it is. Drawing it again drops
+// what the camera wrote into it (the place, the device). The browser does the work; `Draw` is its part, for the tests.
 import type { Mime } from './formats.ts';
 
 export const LONG_SIDE = 2560;
@@ -71,6 +71,47 @@ export const browserDraw: Draw = {
     }),
 };
 
+const ascii = (bytes: Uint8Array, at: number, length: number) =>
+  String.fromCharCode(...bytes.subarray(at, at + length));
+
+/** A JPEG's parts before its picture: only the frame, the colours and the tables are plain. */
+function jpegSaysMore(bytes: Uint8Array): boolean {
+  let at = 2;
+  while (at + 4 <= bytes.length && bytes[at] === 0xff) {
+    const marker = bytes[at + 1] ?? 0;
+    if (marker === 0xda) return false;
+    // APP0 is the frame, APP2 the colour profile, APP14 the colour space; the rest is told by the
+    // device or a program (Exif and XMP in APP1), and so is a comment.
+    const plain = marker === 0xe0 || marker === 0xe2 || marker === 0xee;
+    if (marker === 0xfe || (marker >= 0xe0 && marker <= 0xef && !plain)) return true;
+    at += 2 + (((bytes[at + 2] ?? 0) << 8) | (bytes[at + 3] ?? 0));
+  }
+  return false;
+}
+
+const PNG_TOLD = new Set(['eXIf', 'iTXt', 'tEXt', 'zTXt']);
+const WEBP_TOLD = new Set(['EXIF', 'XMP ']);
+
+/** The named parts of a PNG or a WebP. */
+function partSaysMore(bytes: Uint8Array, png: boolean): boolean {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = png ? 8 : 12;
+  while (at + 8 <= bytes.length) {
+    const size = view.getUint32(png ? at : at + 4, !png);
+    if ((png ? PNG_TOLD : WEBP_TOLD).has(ascii(bytes, png ? at + 4 : at, 4))) return true;
+    at += png ? size + 12 : 8 + size + (size % 2);
+  }
+  return false;
+}
+
+/** Whether the file carries more than its picture: the place it was taken, the device, words. */
+export function saysMore(bytes: Uint8Array): boolean {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return jpegSaysMore(bytes);
+  if (ascii(bytes, 1, 3) === 'PNG') return partSaysMore(bytes, true);
+  if (ascii(bytes, 8, 4) === 'WEBP') return partSaysMore(bytes, false);
+  return false;
+}
+
 /** Throws when this browser cannot read the picture. `mime` is null for one to be converted. */
 export async function preparePicture(
   file: Blob,
@@ -84,7 +125,8 @@ export async function preparePicture(
     const turn = ((turns % 4) + 4) % 4;
     const size = fitted(original, turn);
     const within = Math.max(original.width, original.height) <= LONG_SIDE;
-    if (mime !== null && turn === 0 && within && file.size <= KEEP_BYTES)
+    const asIs = mime !== null && turn === 0 && within && file.size <= KEEP_BYTES;
+    if (asIs && !saysMore(new Uint8Array(await file.arrayBuffer())))
       return { blob: file.slice(0, file.size, mime), mime, size, original, changed: false };
     const blob = await draw.jpeg(source, size, turn, QUALITY);
     return { blob, mime: 'image/jpeg', size, original, changed: true };

@@ -28,6 +28,7 @@ export function EditFileDialog({
   context,
   zone,
   reads,
+  stale,
   onChanged,
   onStale,
   onClose,
@@ -38,6 +39,8 @@ export function EditFileDialog({
   zone: string;
   /** Without the record, the member is not told a file's visit, so they do not change it. */
   reads: boolean;
+  /** A save met someone else's: said over the form of the version read since. */
+  stale: boolean;
   onChanged: (file: Attachment) => void;
   onStale: () => void;
   onClose: () => void;
@@ -50,7 +53,8 @@ export function EditFileDialog({
   const [date, setDate] = useState<string | null>(file.paperDate);
   const before = file.visitId ?? NO_VISIT;
   const [visit, setVisit] = useState(before);
-  const [problem, setProblem] = useState<ClinicalKey | null>(null);
+  const [refused, setProblem] = useState<ClinicalKey | null>(null);
+  const problem = refused ?? (stale ? 'fileStale' : null);
   const visits = context?.visits ?? [];
   const items = [
     { value: NO_VISIT, label: text('attachVisitNone') },
@@ -82,7 +86,6 @@ export function EditFileDialog({
       return;
     }
     if (result.code === 'stale') {
-      setProblem('fileStale');
       onStale();
       return;
     }

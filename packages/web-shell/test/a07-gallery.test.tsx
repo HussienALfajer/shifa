@@ -151,7 +151,17 @@ describe('the viewer', () => {
     await click(buttonNamed(viewer(), 'الصفحة التالية'));
     expect(viewer().textContent).toContain('صفحة 2 من 3');
     expect(frame()).toContain('page=2');
-    expect(hasButton(viewer(), 'افتح في نافذة جديدة')).toBe(true);
+    // A window of its own would outlive the session: only where there is no reader.
+    expect(hasButton(viewer(), 'افتح في نافذة جديدة')).toBe(false);
+    // A link inside the paper would take the whole tab: the browser asks first, while it is open.
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leave()).toBe(true);
+    await click(buttonNamed(dialog(), 'إغلاق العارض'));
+    expect(leave()).toBe(false);
   });
 
   it('a link that failed: a new one at the next try', async () => {
@@ -218,7 +228,7 @@ describe('a file attached by mistake', () => {
     await openFiles(bench);
     await open(0);
     await click(buttonNamed(viewer(), 'أُرفق خطأً…'));
-    expect(top().textContent).toContain('يختفي من الملف ولا يُحذف');
+    expect(top().textContent).toContain('يختفي من ملف المريض ولا يُحذف');
     await click(radioNamed(top(), 'مكرر'));
     await click(buttonNamed(top(), 'أخفِه'));
     await flush(60);
@@ -336,8 +346,14 @@ describe('a file’s data', () => {
     await click(buttonNamed(top(), 'حفظ'));
     await flush(60);
     expect(top().textContent).toContain('عدّله شخص آخر قبلك');
+    const newer = { type: 'outside_report' as const, version: 2 };
+    bench.files = files.map((f) => (f.id === id ? { ...f, ...newer } : f));
     await flush(500);
     expect(count(bench, `GET ${LIST_API}`)).toBe(2);
+    // The form is of the newer version now, and still says why.
+    expect(top().textContent).toContain('عدّله شخص آخر قبلك');
+    expect(viewer().textContent).toContain('تقرير من خارج العيادة');
+    expect(buttonNamed(top(), 'حفظ').disabled).toBe(true);
   });
 });
 

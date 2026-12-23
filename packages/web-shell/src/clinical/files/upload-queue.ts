@@ -3,17 +3,26 @@
 // * One file at a time, in the order chosen, by one tab of the device at a time (a Web Lock); the
 //   other tabs show what it does (a BroadcastChannel) and take over when it closes.
 // * A file is sent (`send-file.ts`), then attached with its type, date and visit, then forgotten.
-// * No answer: the same file goes on from the server's offset, by itself (2 s to 60 s, and at once
-//   when the connection is back). A server that keeps failing on one file stops that file, which
-//   waits for its member, and the next one goes. A refusal (the day's limit, an archived chart)
-//   stops the files it is true for.
+// * No answer, or a server that is away: the same file goes on from the server's offset, by itself
+//   (2 s to 60 s, and at once when the connection is back). A server that keeps failing on one file
+//   stops that file, which waits for its member, and the next one goes. A refusal (the day's limit,
+//   an archived chart) stops the files it is true for, once the session is known to be the member's
+//   still (`queue-owner.ts`).
 // * The session over: everything stays, for the next session of the same member.
 import type { ShellClient } from '../../client.ts';
 import { jittered } from '../../deadline.ts';
 import { retryDelay } from '../../offline/outbox.ts';
 import { type AttachOutcome, attachSent } from './attach-sent.ts';
-import type { NewFile, QueuedFailure, QueuedFile, QueuedMeta, UploadStore } from './queue-store.ts';
-import type { Finished, QueueFileView, QueueView } from './queue-view.ts';
+import { notTheirs } from './queue-owner.ts';
+import type {
+  NewFile,
+  QueuedFailure,
+  QueuedFile,
+  QueuedMeta,
+  QueueOwner,
+  UploadStore,
+} from './queue-store.ts';
+import { type Finished, type Live, type QueueView, shownOf } from './queue-view.ts';
 import { cancelUpload, type SendOutcome, sendFile } from './send-file.ts';
 
 /** «الزيارة الآن» means the visit at the time of choosing, not one opened hours later. */
@@ -26,6 +35,7 @@ export interface QueueOptions {
   store: UploadStore;
   /** One per clinic and member: the lock and the channel between the tabs. */
   name: string;
+  owner: QueueOwner;
   online?: () => boolean;
   now?: () => number;
   random?: () => number;
@@ -36,13 +46,6 @@ type Message =
   | { type: 'done'; id: string }
   | { type: 'offset'; id: string; offset: number };
 
-interface Live {
-  offset: number;
-  resumedFrom: number | null;
-  /** The most it ever reached: a file sent again from the start makes no progress until there. */
-  furthest: number;
-}
-
 export class UploadQueue {
   readonly #options: Required<QueueOptions>;
   readonly #channel: BroadcastChannel | undefined;
@@ -50,6 +53,7 @@ export class UploadQueue {
   readonly #listeners = new Set<() => void>();
   readonly #attached = new Set<(patientId: string) => void>();
   readonly #finished = new Set<(batch: Finished) => void>();
+  readonly #doubted = new Set<(file: QueuedFile) => void>();
   readonly #live = new Map<string, Live>();
   readonly #done = new Map<string, QueuedFile>();
   #files: QueuedFile[] = [];
@@ -57,6 +61,10 @@ export class UploadQueue {
   #cut = false;
   #attempt = 0;
   #tries = new Map<string, number>();
+  /** Sent again from the beginning once already. */
+  readonly #resent = new Set<string>();
+  /** Chosen in this tab: it says when they are all in, whichever tab sent them. */
+  readonly #own = new Set<string>();
   #wake: (() => void) | null = null;
   #woken = false;
   #view: QueueView;
@@ -103,6 +111,14 @@ export class UploadQueue {
     };
   }
 
+  /** Told of a removed file that may be in the chart all the same: its last answer was lost. */
+  onDoubted(listener: (file: QueuedFile) => void): () => void {
+    this.#doubted.add(listener);
+    return () => {
+      this.#doubted.delete(listener);
+    };
+  }
+
   /** Reads what waits on the device and begins. */
   async open(): Promise<void> {
     await this.#reload();
@@ -117,6 +133,7 @@ export class UploadQueue {
     this.#listeners.clear();
     this.#attached.clear();
     this.#finished.clear();
+    this.#doubted.clear();
     this.#options.store.close();
   }
 
@@ -140,6 +157,7 @@ export class UploadQueue {
       bytes,
     }));
     await this.#options.store.add(added);
+    this.#own.add(batch);
     await this.#changed();
     this.wake();
     return batch;
@@ -148,6 +166,7 @@ export class UploadQueue {
   /** «أعد المحاولة». */
   async retry(id: string): Promise<void> {
     this.#tries.delete(id);
+    this.#resent.delete(id);
     await this.#options.store.patch(id, { failed: null });
     await this.#changed();
     this.wake();
@@ -162,6 +181,11 @@ export class UploadQueue {
     await this.#changed();
     // Attached already, its file stays: the server says so by itself.
     if (file?.uploadId) void cancelUpload(this.#options.api, file.uploadId);
+    // Whole on the server and not refused by the chart: the attach may have landed unanswered.
+    if (file && file.fileId !== null && (file.failed === null || file.failed.code === 'server')) {
+      for (const listener of this.#attached) listener(file.patientId);
+      for (const listener of this.#doubted) listener(file);
+    }
   }
 
   /** Tries now: the connection is back, or the member asks. */
@@ -172,31 +196,9 @@ export class UploadQueue {
   };
 
   #emit(): void {
-    const shown = [
-      ...this.#files.map((file): QueueFileView => {
-        const live = this.#live.get(file.id);
-        const active = this.#active?.id === file.id;
-        const offset = live?.offset ?? file.offset;
-        return {
-          file,
-          state:
-            file.failed !== null
-              ? 'failed'
-              : active
-                ? 'uploading'
-                : this.#cut && offset > 0
-                  ? 'paused'
-                  : 'waiting',
-          offset,
-          resumedFrom: live?.resumedFrom ?? null,
-        };
-      }),
-      ...[...this.#done.values()].map(
-        (file): QueueFileView => ({ file, state: 'done', offset: file.size, resumedFrom: null }),
-      ),
-    ];
-    shown.sort((a, b) => a.file.at - b.file.at || a.file.seq - b.file.seq);
-    this.#view = { files: shown, durable: this.#options.store.durable };
+    const done = this.#done.values();
+    const files = shownOf(this.#files, done, this.#live, this.#active?.id, this.#cut);
+    this.#view = { files, durable: this.#options.store.durable };
     for (const listener of this.#listeners) listener();
   }
 
@@ -231,8 +233,11 @@ export class UploadQueue {
       this.#emit();
       return;
     }
-    if (message.type === 'done') this.#markDone(message.id);
+    const done = message.type === 'done' ? this.#markDone(message.id) : null;
+    const sent = done ? this.#sentOf(done.batch) : 0;
     void this.#reload().then(() => {
+      if (done && this.#own.has(done.batch) && !this.#files.some((f) => f.batch === done.batch))
+        this.#finish(done, sent);
       // One removed in another tab stops here.
       const active = this.#active;
       if (active && !this.#files.some((f) => f.id === active.id)) active.stop.abort();
@@ -304,12 +309,16 @@ export class UploadQueue {
   }
 
   async #one(file: QueuedFile): Promise<SendOutcome | AttachOutcome> {
-    const { store, api } = this.#options;
+    const { store, api, owner } = this.#options;
+    const whose = () => notTheirs(api, owner);
     const stop = new AbortController();
     this.#active = { id: file.id, stop };
     this.#cut = false;
     this.#emit();
     try {
+      const why = await whose();
+      if (stop.signal.aborted) return { kind: 'stopped' };
+      if (why) return why;
       let { fileId } = file;
       if (fileId === null) {
         const bytes = await store.bytes(file.id);
@@ -328,14 +337,20 @@ export class UploadQueue {
               // Only for what the page shows after a reload: the server knows where to go on.
               void store.patch(file.id, { offset }).catch(() => undefined);
             },
+            notTheirs: whose,
           },
           stop.signal,
         );
+        if (sent.kind === 'refused') return (await whose()) ?? sent;
         if (sent.kind !== 'sent') return sent;
         ({ fileId } = sent.file);
         await store.patch(file.id, { fileId });
       }
-      return await attachSent(api, file, fileId, this.#options.now() - file.at > NOW_MS);
+      const late = this.#options.now() - file.at > NOW_MS;
+      const joined = await attachSent(api, file, fileId, late);
+      return joined.kind === 'refused' || joined.kind === 'again'
+        ? ((await whose()) ?? joined)
+        : joined;
     } catch {
       // The device's storage failed under it.
       return stop.signal.aborted ? { kind: 'stopped' } : { kind: 'later', afterMs: null };
@@ -373,9 +388,11 @@ export class UploadQueue {
         return null;
       case 'again': {
         // Once more from the beginning; a second time says the file itself is not taken.
-        if (this.#countTry(file.id) >= 2)
-          await this.#fail(file, { code: 'not_found', limit: null });
-        else await store.patch(file.id, { uploadId: null, fileId: null, offset: 0 });
+        if (this.#resent.has(file.id)) await this.#fail(file, { code: 'not_found', limit: null });
+        else {
+          this.#resent.add(file.id);
+          await store.patch(file.id, { uploadId: null, fileId: null, offset: 0 });
+        }
         return null;
       }
       case 'refused':
@@ -424,15 +441,19 @@ export class UploadQueue {
     this.#markDone(file.id);
     this.#tell({ type: 'done', id: file.id });
     const left = (await this.#options.store.all()).some((f) => f.batch === file.batch);
-    const sent = [...this.#done.values()].filter((f) => f.batch === file.batch);
+    const sent = this.#sentOf(file.batch);
     await this.#reload();
-    if (left) return;
+    if (!left) this.#finish(file, sent);
+  }
+
+  #sentOf(batch: string): number {
+    return [...this.#done.values()].filter((f) => f.batch === batch).length;
+  }
+
+  #finish(file: QueuedFile, sent: number): void {
+    this.#own.delete(file.batch);
+    const { patientId, patientName } = file;
     for (const listener of this.#finished)
-      listener({
-        patientId: file.patientId,
-        patientName: file.patientName,
-        count: Math.max(1, sent.length),
-        first: file,
-      });
+      listener({ patientId, patientName, count: Math.max(1, sent), first: file });
   }
 }

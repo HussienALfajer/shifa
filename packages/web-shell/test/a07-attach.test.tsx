@@ -65,6 +65,17 @@ describe('choosing', () => {
     expect(go()?.disabled).toBe(false);
   });
 
+  it('a file the device cannot read any more stops itself alone', async () => {
+    await openDialog(filesBench());
+    const lost = pdfOf('lost.pdf', 1);
+    const gone = () => Promise.reject(new DOMException('gone', 'NotReadableError'));
+    Object.assign(lost, { arrayBuffer: gone, slice: () => ({ arrayBuffer: gone }) });
+    await choose(dialog(), [lost, pdfOf('cbc.pdf', 3)]);
+    expect(dialog().textContent).toContain('lost.pdf');
+    expect(go()?.textContent).toContain('ارفع الملف');
+    expect(go()?.disabled).toBe(false);
+  });
+
   it('takes ten at once and says that the rest were left', async () => {
     await openDialog(filesBench());
     await choose(

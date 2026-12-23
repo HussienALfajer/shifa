@@ -18,6 +18,8 @@ import { visitWords } from './visit-choice.ts';
 export interface FileViewerProps {
   tenantId: string;
   patientId: string;
+  /** The patient's: the viewer covers the page that says it, and a paper may be another's. */
+  name: string;
   /** The list it was opened from, as shown there. */
   files: readonly Attachment[];
   file: Attachment;
@@ -63,7 +65,8 @@ function Details({
   const { hidden } = file;
   return (
     <>
-      <dl className="m-0 flex flex-col">
+      {/* Two columns under the picture, one beside it. */}
+      <dl className={reads ? 'm-0 grid grid-cols-2 gap-x-4 lg:grid-cols-1' : 'm-0 flex flex-col'}>
         <Detail name={text('attachType')}>{text(FILE_WORD[file.type])}</Detail>
         <Detail name={text('attachDate')}>
           <span className="tabular-nums">{fullDate(file.paperDate)}</span>
@@ -143,12 +146,13 @@ function useVisitWords({ tenantId, patientId, file, reads, visitId, zone }: File
 }
 
 export function FileViewer(props: FileViewerProps) {
-  const { files, file, reads, zone = DEFAULT_TIME_ZONE } = props;
+  const { files, file, name, reads, zone = DEFAULT_TIME_ZONE } = props;
   const { onSelect, onChanged, onStale, onClose } = props;
   const text = useClinicalText();
   const online = useOnline();
   const { words, context, editing, setEditing } = useVisitWords(props);
   const [hiding, setHiding] = useState(false);
+  const [stale, setStale] = useState(false);
   const restore = useRestore(onChanged);
   const index = files.findIndex((f) => f.id === file.id);
   const step = (by: number) => {
@@ -167,51 +171,50 @@ export function FileViewer(props: FileViewerProps) {
     event.preventDefault();
   };
 
-  const side = (
-    <>
-      <Details file={file} visit={words} reads={reads} zone={zone} />
-      <div className="flex flex-wrap items-center gap-2">
-        {file.allowed.includes('edit_attachment') && (
-          <Button
-            variant="secondary"
-            size="sm"
-            startIcon="pencil"
-            disabled={!online}
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            {text('fileEdit')}
-          </Button>
-        )}
-        {file.allowed.includes('hide_attachment') && (
-          <Button
-            variant="ghost"
-            size="sm"
-            startIcon="eye-slash"
-            disabled={!online}
-            onClick={() => {
-              setHiding(true);
-            }}
-          >
-            {text('fileHide')}
-          </Button>
-        )}
-        {file.allowed.includes('restore_attachment') && (
-          <Button
-            variant="primary"
-            size="sm"
-            startIcon="eye"
-            disabled={!online}
-            onClick={async () => {
-              await restore(file.id);
-            }}
-          >
-            {text('fileRestore')}
-          </Button>
-        )}
-      </div>
-    </>
+  const details = <Details file={file} visit={words} reads={reads} zone={zone} />;
+  const actions = file.allowed.length > 0 && (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      {file.allowed.includes('edit_attachment') && (
+        <Button
+          variant="secondary"
+          size="sm"
+          startIcon="pencil"
+          disabled={!online}
+          onClick={() => {
+            setStale(false);
+            setEditing(true);
+          }}
+        >
+          {text('fileEdit')}
+        </Button>
+      )}
+      {file.allowed.includes('hide_attachment') && (
+        <Button
+          variant="ghost"
+          size="sm"
+          startIcon="eye-slash"
+          disabled={!online}
+          onClick={() => {
+            setHiding(true);
+          }}
+        >
+          {text('fileHide')}
+        </Button>
+      )}
+      {file.allowed.includes('restore_attachment') && (
+        <Button
+          variant="primary"
+          size="sm"
+          startIcon="eye"
+          disabled={!online}
+          onClick={async () => {
+            await restore(file.id);
+          }}
+        >
+          {text('fileRestore')}
+        </Button>
+      )}
+    </div>
   );
 
   return (
@@ -224,6 +227,7 @@ export function FileViewer(props: FileViewerProps) {
       {reads ? (
         <DialogContent
           title={title}
+          description={name}
           closeLabel={text('viewerClose')}
           className="inset-0 m-0 h-dvh max-h-none w-full max-w-none gap-3 rounded-none max-md:w-full max-md:max-w-none"
         >
@@ -233,18 +237,23 @@ export function FileViewer(props: FileViewerProps) {
             onKeyDown={onKeyDown}
           >
             <OpenedFile key={file.id} file={file} steps={steps} />
-            <aside
-              aria-label={text('viewerDetails')}
-              className="flex max-h-2/5 shrink-0 flex-col gap-3 overflow-y-auto border-t border-border-default p-4 lg:max-h-none lg:w-(--shifa-width-80) lg:border-s lg:border-t-0"
-            >
-              {side}
-            </aside>
+            <div className="flex max-h-2/5 shrink-0 flex-col gap-3 border-t border-border-default p-4 lg:max-h-none lg:w-(--shifa-width-80) lg:border-s lg:border-t-0">
+              {/* The buttons stay in sight on a phone, where the details scroll above them. */}
+              <div
+                className="flex min-h-0 flex-col gap-3 overflow-y-auto -outline-offset-2 focus-visible:outline-2 focus-visible:outline-border-focus"
+                {...{ role: 'region', tabIndex: 0, 'aria-label': text('viewerDetails') }}
+              >
+                {details}
+              </div>
+              {actions}
+            </div>
           </div>
         </DialogContent>
       ) : (
-        <DialogContent title={title} closeLabel={text('viewerClose')}>
+        <DialogContent title={title} description={name} closeLabel={text('viewerClose')}>
           <div data-testid="file-details" className="flex flex-col gap-3">
-            {side}
+            {details}
+            {actions}
           </div>
         </DialogContent>
       )}
@@ -256,11 +265,15 @@ export function FileViewer(props: FileViewerProps) {
           context={context}
           zone={zone}
           reads={reads}
+          stale={stale}
           onChanged={(next) => {
             setEditing(false);
             onChanged(next);
           }}
-          onStale={onStale}
+          onStale={() => {
+            setStale(true);
+            onStale();
+          }}
           onClose={() => {
             setEditing(false);
           }}

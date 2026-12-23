@@ -6,7 +6,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import { createShellClient } from '../src/client.ts';
 import type { Mime } from '../src/clinical/files/formats.ts';
-import type { QueuedMeta } from '../src/clinical/files/queue-store.ts';
+import type { QueuedMeta, QueueOwner } from '../src/clinical/files/queue-store.ts';
 import { AID } from './a04-support.ts';
 import { IN_ROOM, SAMER } from './a05-board-support.ts';
 import { json } from './support.ts';
@@ -122,6 +122,8 @@ interface Kept {
 }
 
 export interface FileServer {
+  /** Whose session answers: another's after a switch in another tab; null when signed out. */
+  who: QueueOwner | null;
   uploads: Map<string, Kept>;
   /** What was attached, by command. */
   attached: { patientId: string; body: Schemas['AttachRequest'] }[];
@@ -137,6 +139,8 @@ export const apiOf = (server: FileServer) =>
   createShellClient({
     origin: 'https://clinic.test',
     fetch: async (request) => {
+      if (request.url.endsWith('/auth/session'))
+        return server.who ? json(200, server.who) : refusal(401, 'unauthorized');
       const answer = await server.answer(request);
       if (!answer) throw new Error(`unexpected ${request.url}`);
       return answer;
@@ -150,6 +154,7 @@ const refusal = (status: number, code: string, extra: Record<string, unknown> = 
 export function fileServer(): FileServer {
   let made = 0;
   const server: FileServer = {
+    who: null,
     uploads: new Map(),
     attached: [],
     calls: [],

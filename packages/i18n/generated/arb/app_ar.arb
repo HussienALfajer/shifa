@@ -9595,7 +9595,7 @@
   "@clinicalFileHideReason": {
     "description": "clinical.fileHideReason"
   },
-  "clinicalFileHideText": "يختفي من الملف ولا يُحذف. يراه المالك ويستطيع إعادته. يُسجَّل باسمك.",
+  "clinicalFileHideText": "يختفي من ملف المريض ولا يُحذف. يراه المالك ويستطيع إعادته. يُسجَّل باسمك.",
   "@clinicalFileHideText": {
     "description": "clinical.fileHideText"
   },
@@ -9648,7 +9648,7 @@
   "@clinicalFileRestore": {
     "description": "clinical.fileRestore"
   },
-  "clinicalFileRestoreFailed": "لم يعد الملف. أعد المحاولة، أو اطلبه من المالك.",
+  "clinicalFileRestoreFailed": "تعذّرت إعادة الملف. أعد المحاولة، أو اطلبه من المالك.",
   "@clinicalFileRestoreFailed": {
     "description": "clinical.fileRestoreFailed"
   },
@@ -9852,6 +9852,15 @@
   "clinicalGalleryVisible": "الظاهرة",
   "@clinicalGalleryVisible": {
     "description": "clinical.galleryVisible"
+  },
+  "clinicalGalleryWaiting": "{count, plural, zero {لا ملفات تنتظر الرفع} one {ملف ينتظر الرفع من هذا الجهاز، ويظهر هنا بعد رفعه.} two {ملفان ينتظران الرفع من هذا الجهاز، ويظهران هنا بعد رفعهما.} few {{count} ملفات تنتظر الرفع من هذا الجهاز، وتظهر هنا بعد رفعها.} many {{count} ملفًا ينتظر الرفع من هذا الجهاز، وتظهر هنا بعد رفعها.} other {{count} ملف ينتظر الرفع من هذا الجهاز، وتظهر هنا بعد رفعها.}}",
+  "@clinicalGalleryWaiting": {
+    "description": "clinical.galleryWaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "clinicalGalleryWithHidden": "مع المخفية · {count}",
   "@clinicalGalleryWithHidden": {
@@ -12184,6 +12193,19 @@
         "type": "String"
       }
     }
+  },
+  "clinicalUploadDoubt": "ربما أُرفق الملف قبل إزالته: ملف {name}",
+  "@clinicalUploadDoubt": {
+    "description": "clinical.uploadDoubt",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalUploadDoubtText": "انقطع الاتصال قبل أن يصل ردّ الخادم. راجع ملفات المريض، وإن وجدته ولا يخصّه فاختر «أُرفق خطأً».",
+  "@clinicalUploadDoubtText": {
+    "description": "clinical.uploadDoubtText"
   },
   "clinicalUploadLimit": "بلغ هذا المريض حد اليوم. الملف محفوظ على الجهاز: أعد المحاولة غدًا.",
   "@clinicalUploadLimit": {

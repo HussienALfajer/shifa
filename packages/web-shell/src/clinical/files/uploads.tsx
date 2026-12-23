@@ -24,10 +24,24 @@ import type { UploadQueue } from './upload-queue.ts';
 const EMPTY: QueueView = { files: [], durable: true };
 const UploadsContext = createContext<UploadQueue | null>(null);
 
-/** «رُفع ملفان إلى ملف …» once the files chosen together are in the chart. */
-function useFinishedToast(queue: UploadQueue | null) {
+/**
+ * «رُفع ملفان إلى ملف …» once the files chosen together are in the chart, and a word on a file removed
+ * after its answer was lost: it may be there.
+ */
+function useQueueToasts(queue: UploadQueue | null) {
   const text = useClinicalText();
   const toast = useToast();
+  useEffect(
+    () =>
+      queue?.onDoubted(({ patientName }) => {
+        toast.show({
+          type: 'warning',
+          title: text('uploadDoubt', { name: patientName }),
+          description: text('uploadDoubtText'),
+        });
+      }),
+    [queue, text, toast],
+  );
   useEffect(
     () =>
       queue?.onFinished(({ patientName, count, first }: Finished) => {
@@ -70,7 +84,7 @@ export function UploadsProvider({ children }: { children: ReactNode }) {
         store.close();
         return;
       }
-      opened = new Queue({ api: shell.api, store, name: queueName(owner) });
+      opened = new Queue({ api: shell.api, store, name: queueName(owner), owner });
       setQueue(opened);
       await opened.open();
     };
@@ -85,7 +99,7 @@ export function UploadsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (online) queue?.wake();
   }, [online, queue]);
-  useFinishedToast(queue);
+  useQueueToasts(queue);
   return <UploadsContext value={queue}>{children}</UploadsContext>;
 }
 

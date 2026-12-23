@@ -151,7 +151,7 @@ export function ChartTabs({
   const why = record.denied?.why ?? (owner ? 'ownerOff' : 'role');
 
   const attaches = useCanAttach();
-  const filesChanged = useFilesChanged(tenantId, patientId);
+  const filesChanged = useFilesChanged(tenantId, patientId, tab === 'clinical');
 
   const toHistory = (next: HistoryTarget) => {
     setTarget(next);

@@ -40,14 +40,11 @@ export function VisitFilesCard({ visit, onChanged }: { visit: Visit; onChanged: 
               <Icon name="file-text" size="md" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <b className="truncate text-data font-medium">
-                  <bdi>{file.fileName ?? text('fileUntitled')}</bdi>
+                  {text(FILE_WORD[file.type])} · {fullDate(file.paperDate)}
                 </b>
-                <span className="text-caption leading-body text-text-muted">
-                  {[
-                    text(FILE_WORD[file.type]),
-                    fullDate(file.paperDate),
-                    text('fileBy', { name: file.uploadedBy.name }),
-                  ].join(' · ')}
+                <span className="text-caption leading-body wrap-anywhere text-text-muted">
+                  <bdi>{file.fileName ?? text('fileUntitled')}</bdi>
+                  {` · ${text('fileBy', { name: file.uploadedBy.name })}`}
                 </span>
               </span>
               {file.afterSigning && <Badge tone="info">{text('fileLate')}</Badge>}
@@ -55,6 +52,7 @@ export function VisitFilesCard({ visit, onChanged }: { visit: Visit; onChanged: 
                 file={file}
                 files={attachments}
                 patientId={patient.id}
+                name={patient.displayName}
                 visitId={visit.id}
                 zone={timeZone}
                 onChanged={onChanged}

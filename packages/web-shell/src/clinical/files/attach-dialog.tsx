@@ -53,10 +53,11 @@ function useVisitItems({ patientId, visitId, zone = DEFAULT_TIME_ZONE }: AttachD
   const visits = context?.visits ?? [];
   const items = [
     { value: NO_VISIT, label: text('attachVisitNone') },
-    ...(visitId !== undefined && !visits.some((v) => v.id === visitId)
-      ? [{ value: visitId, label: text('attachVisitThis') }]
-      : []),
-    ...visits.map((v) => ({ value: v.id, label: visitWords(text, v, zone) })),
+    // The one it was opened in keeps its name when the list of visits arrives.
+    ...(visitId === undefined ? [] : [{ value: visitId, label: text('attachVisitThis') }]),
+    ...visits
+      .filter((v) => v.id !== visitId)
+      .map((v) => ({ value: v.id, label: visitWords(text, v, zone) })),
   ];
   const offered = visitId ?? offeredVisit(context, zone);
   if (offered === VISIT_NOW) items.push({ value: VISIT_NOW, label: text('attachVisitNow') });
@@ -145,7 +146,8 @@ export function AttachDialog(props: AttachDialogProps) {
         title={text('attachTitle', { name })}
         description={text('attachText', { max: String(MAX_BYTES / 1024 / 1024) })}
         closeLabel={text('attachClose')}
-        className="w-(--shifa-size-command)"
+        // Its own side, whatever the button that opened it stands in.
+        className="w-(--shifa-size-command) text-start"
       >
         <Select
           label={text('attachType')}
@@ -162,7 +164,6 @@ export function AttachDialog(props: AttachDialogProps) {
             label={text('attachDate')}
             required
             disabled={!picking}
-            hint={text('attachDateHint')}
             value={date}
             max={today}
             maxMessage={text('attachDateFuture')}
@@ -177,6 +178,10 @@ export function AttachDialog(props: AttachDialogProps) {
               setVisit(value);
             }}
           />
+          {/* A line of its own: the field says its date in words once it holds one. */}
+          <p className="m-0 text-caption leading-body text-text-muted md:col-span-2">
+            {text('attachDateHint')}
+          </p>
         </div>
         {picking && (
           <PickTiles
@@ -237,7 +242,8 @@ export function AttachDialog(props: AttachDialogProps) {
             {text(view.durable ? 'attachBackground' : 'attachNotKept')}
           </p>
         )}
-        <DialogActions>
+        {/* In sight however long the list is: «ارفع» is what sends it. */}
+        <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
           <Button variant="secondary" onClick={onClose}>
             {text(picking ? 'attachCancel' : 'attachClose')}
           </Button>

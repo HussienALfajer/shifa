@@ -5,6 +5,7 @@
 // started again. No file name, link or patient in a URL or a log.
 import type { Schemas } from '@shifa/api-client-ts';
 import type { ShellClient } from '../../client.ts';
+import { isOutage } from '../../deadline.ts';
 import type { Mime } from './formats.ts';
 
 export type SentFile = Schemas['UploadedFile'];
@@ -36,6 +37,8 @@ export interface SendHooks {
   onUpload: (uploadId: string | null) => void | Promise<void>;
   /** Bytes the server confirmed. `resumed`: it went on from there after a cut. */
   onOffset: (offset: number, resumed: boolean) => void;
+  /** Asked before an upload the server does not have is begun again: why not, or null. */
+  notTheirs?: () => Promise<SendOutcome | null>;
 }
 
 /** How often one call starts again an upload the server gave up or found damaged. */
@@ -89,9 +92,12 @@ async function ask<T>(send: () => Promise<Answer<T>>, signal: AbortSignal): Prom
   if (response.status === 401) return no({ kind: 'signedOut' });
   const facts = factsOf(answer.error);
   const limited = response.status === 429 && facts?.code !== 'attachments_daily_limit';
+  const afterMs = retryAfter(response);
+  // The server, its database or its storage away for a while: no answer (OD-242), never the file's fault.
+  if (isOutage(response.status) && afterMs === null) return no({ kind: 'lost' }, facts);
   // A page of a proxy or a captive portal has no error envelope: the API said nothing yet.
   if (response.status >= 500 || limited || facts === null)
-    return no({ kind: 'later', afterMs: retryAfter(response) }, facts);
+    return no({ kind: 'later', afterMs }, facts);
   return no({ kind: 'refused', code: facts.code, limit: facts.dailyLimit }, facts);
 }
 
@@ -195,6 +201,8 @@ export async function sendFile(
       );
       if (!found.ok && !found.gone) return found.outcome;
       if (!found.ok) {
+        const why = await hooks.notTheirs?.();
+        if (why) return why;
         known = null;
         await hooks.onUpload(null);
         continue;
@@ -220,6 +228,8 @@ export async function sendFile(
         if (done.facts?.code !== 'checksum_mismatch') return done.outcome;
       }
     }
+    const why = await hooks.notTheirs?.();
+    if (why) return why;
     // The server no longer has it, or it arrived damaged: from the beginning.
     known = null;
     await hooks.onUpload(null);

@@ -114,7 +114,8 @@ export function useChosen(max: number): ChosenFiles {
 
   const prepare = useCallback(
     async (chosen: Chosen) => {
-      const ready = await madeReady(chosen);
+      // A file the device cannot read any more (a cloud pick, a drive pulled out) stops itself alone.
+      const ready = await madeReady(chosen).catch((): Chosen => ({ ...chosen, state: 'damaged' }));
       const now = kept.current.find((c) => c.id === chosen.id);
       // Removed, or turned again, meanwhile.
       if (gone.current || now?.turns !== chosen.turns) {

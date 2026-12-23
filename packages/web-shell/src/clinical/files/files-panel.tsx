@@ -18,10 +18,11 @@ import { holds } from '../../patients/data.ts';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
 import { Panel } from '../panel.tsx';
 import { FILE_WORD, useClinicalText } from '../text.ts';
-import { AttachFileButton } from './attach-button.tsx';
+import { AttachDialog } from './attach-dialog.tsx';
 import type { Attachment } from './data.ts';
 import type { AttachmentType } from './queue-store.ts';
 import { GalleryThumb } from './thumb.tsx';
+import { useUploads } from './uploads.tsx';
 import { useGallery } from './use-gallery.ts';
 import { FileViewer } from './viewer.tsx';
 
@@ -61,6 +62,10 @@ function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
   const [withHidden, setWithHidden] = useState(false);
   const [type, setType] = useState<string>(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [attaching, setAttaching] = useState(false);
+  const waiting = useUploads().view.files.filter(
+    (f) => f.file.patientId === patientId && f.state !== 'done',
+  ).length;
   const { list, changed, reread } = useGallery(tenantId, patientId, withHidden);
 
   const data = list.data;
@@ -74,8 +79,18 @@ function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
     changed(next);
     told?.();
   };
+  // One dialog for both places of the button: the first file attached empties neither.
   const attach = (variant: 'primary' | 'secondary') => (
-    <AttachFileButton variant={variant} patientId={patientId} name={name} zone={zone} />
+    <Button
+      variant={variant}
+      size="sm"
+      startIcon="plus"
+      onClick={() => {
+        setAttaching(true);
+      }}
+    >
+      {text('attachButton')}
+    </Button>
   );
 
   return (
@@ -88,6 +103,11 @@ function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
       {!online && (
         <Callout tone="warning" icon="wifi-slash" title={text('uploadOffline')}>
           {text('galleryOffline')}
+        </Callout>
+      )}
+      {waiting > 0 && (
+        <Callout tone="info" data-testid="files-waiting">
+          {text('galleryWaiting', { count: waiting })}
         </Callout>
       )}
       {data && (items.length > 0 || (hiddenCount ?? 0) > 0) && (
@@ -137,7 +157,10 @@ function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
         />
       )}
       {!data && !list.isError && <Loading />}
-      {data && !list.isError && items.length === 0 && (
+      {data && !list.isError && items.length === 0 && waiting > 0 && attaches && (
+        <span>{attach('secondary')}</span>
+      )}
+      {data && !list.isError && items.length === 0 && waiting === 0 && (
         <EmptyState
           art="jasmine"
           title={text('galleryEmpty')}
@@ -169,10 +192,21 @@ function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
           ))}
         </ul>
       )}
+      {attaching && (
+        <AttachDialog
+          patientId={patientId}
+          name={name}
+          zone={zone}
+          onClose={() => {
+            setAttaching(false);
+          }}
+        />
+      )}
       {open && (
         <FileViewer
           tenantId={tenantId}
           patientId={patientId}
+          name={name}
           files={shown.some((f) => f.id === open.id) ? shown : items}
           file={open}
           reads={reads}

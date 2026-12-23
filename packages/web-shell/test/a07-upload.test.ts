@@ -13,38 +13,13 @@ import {
   sniff,
 } from '../src/clinical/files/formats.ts';
 import { pdfPages } from '../src/clinical/files/pdf-pages.ts';
-import { type Draw, fitted, preparePicture } from '../src/clinical/files/picture.ts';
-import {
-  clearUploads,
-  openUploadStore,
-  type QueueOwner,
-  queueName,
-  uploadsWaiting,
-} from '../src/clinical/files/queue-store.ts';
+import { type Draw, fitted, preparePicture, saysMore } from '../src/clinical/files/picture.ts';
+import { clearUploads, queueName, uploadsWaiting } from '../src/clinical/files/queue-store.ts';
 import { progressOf } from '../src/clinical/files/queue-view.ts';
 import { sendFile } from '../src/clinical/files/send-file.ts';
-import { UploadQueue } from '../src/clinical/files/upload-queue.ts';
-import {
-  apiOf,
-  bytesOf,
-  CHUNK,
-  type FileServer,
-  fileServer,
-  meta,
-  PATIENT,
-  pdfOf,
-} from './a07-files-support.ts';
+import { apiOf, bytesOf, CHUNK, fileServer, meta, PATIENT, pdfOf } from './a07-files-support.ts';
+import { bytes, closeQueues, cut, owner, queueOf } from './a07-queue-support.ts';
 import { errorAnswer } from './support.ts';
-
-const cut = () => {
-  throw new TypeError('Failed to fetch');
-};
-
-let member = 0;
-const owner = (): QueueOwner => {
-  member += 1;
-  return { tenantId: 'tenant', userId: `member-${String(member)}` };
-};
 
 describe('what a chosen file is', () => {
   it.each(['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'heic'] as const)(
@@ -91,6 +66,41 @@ describe('a picture before it is sent', () => {
     expect(turned).toMatchObject({ changed: true, size: { width: 600, height: 800 } });
     expect(turning.jpeg.mock.calls[0]?.[2]).toBe(1);
     expect((await preparePicture(small, null, 0, draw(8, 8))).mime).toBe('image/jpeg');
+  });
+});
+
+describe('what a picture says of its place and device', () => {
+  const words = (text: string) => Array.from(text, (letter) => letter.charCodeAt(0));
+
+  it('is found in each kind, and a plain one is left alone', () => {
+    const exif = [0xff, 0xe1, 0, 8, ...words('Exif'), 0, 0];
+    const frame = [0xff, 0xe0, 0, 4, 1, 1];
+    const jpeg = (...parts: number[][]) => new Uint8Array([0xff, 0xd8, ...parts.flat()]);
+    expect(saysMore(jpeg(frame, exif, [0xff, 0xda, 0, 2]))).toBe(true);
+    expect(saysMore(jpeg(frame, [0xff, 0xda, 0, 2], exif))).toBe(false);
+
+    const png = (name: string) =>
+      new Uint8Array([...bytesOf('image/png', 8), 0, 0, 0, 1, ...words(name), 7, 0, 0, 0, 0]);
+    expect(saysMore(png('eXIf'))).toBe(true);
+    expect(saysMore(png('gAMA'))).toBe(false);
+
+    const webp = (name: string) =>
+      new Uint8Array([...words('RIFF0000WEBP'), ...words(name), 1, 0, 0, 0, 7, 0]);
+    expect(saysMore(webp('EXIF'))).toBe(true);
+    expect(saysMore(webp('VP8 '))).toBe(false);
+  });
+
+  it('is dropped by drawing it again, small and upright as it is', async () => {
+    const taken = new Blob([
+      new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 8, ...words('Exif'), 0, 0, 0xff, 0xda]),
+    ]);
+    const draw: Draw = {
+      open: () => Promise.resolve({ width: 800, height: 600, close: () => undefined }),
+      jpeg: () => Promise.resolve(new Blob(['plain'])),
+    };
+    const sent = await preparePicture(taken, 'image/jpeg', 0, draw);
+    expect(await sent.blob.text()).toBe('plain');
+    expect(sent.size).toEqual({ width: 800, height: 600 });
   });
 });
 
@@ -225,7 +235,9 @@ describe('one file on its way', () => {
         errorAnswer(400, 'unsupported_type'),
         { kind: 'refused', code: 'unsupported_type', limit: null },
       ],
-      [errorAnswer(503, 'service_unavailable'), { kind: 'later', afterMs: null }],
+      // Away for a while is no answer, as a cut line is; a failure of its own is counted.
+      [errorAnswer(503, 'service_unavailable'), { kind: 'lost' }],
+      [errorAnswer(500, 'internal'), { kind: 'later', afterMs: null }],
       [new Response('<html>', { status: 403 }), { kind: 'later', afterMs: null }],
       [errorAnswer(401, 'unauthorized'), { kind: 'signedOut' }],
     ];
@@ -244,25 +256,7 @@ describe('one file on its way', () => {
 });
 
 describe('the queue on the device', () => {
-  const open: UploadQueue[] = [];
-  afterEach(() => {
-    for (const queue of open.splice(0)) queue.close();
-  });
-
-  async function queueOf(server: FileServer, who: QueueOwner, online = { on: true }) {
-    const queue = new UploadQueue({
-      api: apiOf(server),
-      store: await openUploadStore(who),
-      name: queueName(who),
-      online: () => online.on,
-      random: () => 0,
-    });
-    open.push(queue);
-    await queue.open();
-    return queue;
-  }
-
-  const bytes = (size = CHUNK) => bytesOf('application/pdf', size).buffer;
+  afterEach(closeQueues);
 
   it('sends the files in order, attaches each and forgets them', async () => {
     const server = fileServer();

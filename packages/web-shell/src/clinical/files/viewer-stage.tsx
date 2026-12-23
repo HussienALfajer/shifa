@@ -135,6 +135,23 @@ function OpenOutside({ url }: { url: string }) {
   );
 }
 
+/**
+ * A link inside a patient's PDF would take this whole tab to another site, which could draw our sign-in
+ * page: while the reader is open the browser asks before leaving (security review, OD-253).
+ */
+function useAskBeforeLeaving(open: boolean) {
+  useEffect(() => {
+    if (!open) return;
+    const ask = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', ask);
+    return () => {
+      window.removeEventListener('beforeunload', ask);
+    };
+  }, [open]);
+}
+
 function useBlobPages(blob: Blob | null, pdf: boolean): number | null {
   const [pages, setPages] = useState<number | null>(null);
   useEffect(() => {
@@ -182,6 +199,7 @@ export function ViewerStage({
   };
   const inside = !pdf || drawsPdf();
   const shown = url !== undefined && inside;
+  useAskBeforeLeaving(pdf && shown);
   const view = `page=${String(page)}&${zoom === null ? 'view=Fit' : `zoom=${String(zoom)}`}`;
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -244,6 +262,8 @@ export function ViewerStage({
               <Button
                 variant="ghost"
                 size="sm"
+                // On a phone the viewer fills the screen already.
+                className="max-md:hidden"
                 onClick={() => {
                   if (document.fullscreenElement) void document.exitFullscreen();
                   else void stage.current?.requestFullscreen().catch(() => undefined);
@@ -252,7 +272,6 @@ export function ViewerStage({
                 {text('viewerFull')}
               </Button>
             )}
-            {pdf && <OpenOutside url={url} />}
           </>
         )}
       </div>

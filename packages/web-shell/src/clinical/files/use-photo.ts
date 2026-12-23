@@ -93,7 +93,8 @@ export function usePhoto(): Photo {
         if (tries < TRIES) await pause(Math.min(rest, LONGEST_REST_MS), signal);
       }
       if (outcome.kind === 'sent') say({ kind: 'sent', fileId: outcome.file.fileId });
-      else if (outcome.kind === 'lost') say({ kind: 'paused', offset });
+      // Goes on by itself only when the line that comes back is this device's.
+      else if (outcome.kind === 'lost' && !navigator.onLine) say({ kind: 'paused', offset });
       else if (outcome.kind === 'refused') say({ kind: 'failed', offset, code: outcome.code });
       else say({ kind: 'failed', offset, code: 'server' });
     },
