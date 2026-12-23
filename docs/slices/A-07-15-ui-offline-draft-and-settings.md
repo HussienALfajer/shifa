@@ -22,7 +22,8 @@ The owner sees and sets the ranges that mark a reading and the period of «با�
 Done (2026-12-23): every plan step.
 
 ## Evidence
-- `verify`: —
+- `verify` (2026-12-23, before main with A-07-14 came in): every step passed but two tests, both fixed and run again: a visit test that waited a fixed time (1 of 1,772 in web-shell), and the route matrix, whose two settings samples lacked `clinicId` (4 of 2,477 in the API). After the merge: types, lint and drift for all, and the clinical page tests. CI's `verify (full)` is the full gate.
+- Journeys: `clinic-web-a07-care` 4 of 4 and `admin-console` 4 of 4, with screenshots by phone, tablet and desktop, light and dark.
 - Reviewer findings fixed: a second visit offered the last visit's values and could lose typing when the new ones came; the fields stayed open during a save; restoring while the platform hides its ranges promised a range that would not come; a version newer than the page could be accepted unseen; a comparison did not show a change of side; a failed read again was silent. Security: a save opened in one clinic could land in another after a switch in another tab (`clinicId` in both writes, 409); an answer after the session ended was still kept; enabling hidden ranges was described as waiting for owners, though it acts at once.
 - Critic: nine of ten findings applied. Kept as drawn: the age bands' order on a phone.
 - Locked test changes: none.
