@@ -201,6 +201,7 @@ export 'models/currency_lock_reason.dart';
 export 'models/current_medication.dart';
 export 'models/delete_empty_visits_request.dart';
 export 'models/deleted_visits.dart';
+export 'models/device_key.dart';
 export 'models/device_ref.dart';
 export 'models/diagnosis.dart';
 export 'models/diagnosis_kind.dart';

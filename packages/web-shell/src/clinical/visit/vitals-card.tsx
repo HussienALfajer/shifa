@@ -4,9 +4,13 @@
 import { Badge, Button } from '@shifa/ui';
 import { useState } from 'react';
 import type { Visit } from '../data.ts';
+import { KeptRow } from '../device/kept-row.tsx';
+import { useKeptRemoval } from '../device/removal.tsx';
+import { useKeptWrites } from '../device/use-kept-writes.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { momentOn, useClinicalText } from '../text.ts';
-import { lineOf, type VitalsSet } from '../vitals/model.ts';
+import { lineOf, sentValues, type VitalsSet } from '../vitals/model.ts';
+import { NamedValues } from '../vitals/named-values.tsx';
 import { VitalsDialog, type VitalsTarget } from '../vitals/vitals-dialog.tsx';
 import { VitalTiles } from './read-cards.tsx';
 
@@ -23,6 +27,8 @@ export function VitalsCard({
   around: (write: () => Promise<boolean>) => Promise<boolean>;
 }) {
   const text = useClinicalText();
+  const kept = useKeptWrites(visit.id);
+  const removal = useKeptRemoval();
   const [target, setTarget] = useState<VitalsTarget | null>(null);
   const [set, ...earlier] = visit.vitals;
   const may = visit.allowed.includes('add_vitals');
@@ -73,7 +79,7 @@ export function VitalsCard({
             variant="secondary"
             size="sm"
             startIcon="heart-organ"
-            disabled={!online}
+            disabled={!online && kept.device === null}
             onClick={() => {
               open(null);
             }}
@@ -83,6 +89,28 @@ export function VitalsCard({
         )
       }
     >
+      {kept.vitals.length > 0 && (
+        <ul aria-label={text('keptTray')} className="m-0 flex list-none flex-col p-0">
+          {kept.vitals.map(({ id, body, problem }) => {
+            const time = momentOn(body.takenAt, visit);
+            const name = text('keptVitals', { time });
+            return (
+              <KeptRow
+                key={id}
+                name={name}
+                problem={problem}
+                onRetry={() => void kept.device?.retry(id)}
+                onRemove={() => {
+                  removal.ask(name, () => kept.device?.remove('write', id));
+                }}
+              >
+                <NamedValues values={sentValues(body.values)} />
+                <span className="text-caption leading-body text-text-muted">{time}</span>
+              </KeptRow>
+            );
+          })}
+        </ul>
+      )}
       {set ? (
         <>
           <VitalTiles set={set} />
@@ -94,7 +122,7 @@ export function VitalsCard({
           )}
         </>
       ) : (
-        <Nothing>{text('vitalsNone')}</Nothing>
+        kept.vitals.length === 0 && <Nothing>{text('vitalsNone')}</Nothing>
       )}
       {earlier.length > 0 && (
         <ul
@@ -117,6 +145,7 @@ export function VitalsCard({
           ))}
         </ul>
       )}
+      {removal.question}
       {target !== null && (
         <VitalsDialog
           tenantId={tenantId}

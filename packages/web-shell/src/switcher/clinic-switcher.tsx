@@ -52,6 +52,7 @@ export const PROBLEM: Record<
   },
   gone: { tone: 'warning', title: 'switchGoneTitle', body: 'switchGoneText' },
   refused: { tone: 'warning', title: 'switchRefusedTitle', body: 'switchRefusedText' },
+  unsaved: { tone: 'warning', title: 'switchUnsavedTitle', body: 'switchUnsavedText' },
   network: { tone: 'danger', title: 'switchNetworkTitle', body: 'switchNetworkText' },
   server: { tone: 'danger', title: 'serverErrorTitle', body: 'serverErrorText' },
 };

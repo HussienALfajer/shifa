@@ -5,6 +5,7 @@
 // change the signed visit; a merge carries it as it is.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { wallClockOf } from '../../src/modules/scheduling/index.ts';
 import {
   type InvoiceWorld,
   invoiceWorld,
@@ -15,6 +16,7 @@ import {
 } from '../billing/invoices-support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { registered } from '../patients/support.ts';
+import { ZONE } from '../queue/support.ts';
 import { errorOf } from '../scheduling/support.ts';
 import {
   addOf,
@@ -222,7 +224,8 @@ describe('the problem list (criterion 13)', () => {
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatchObject({
       diagnosis: { list: { code: 'J45.9' }, certainty: 'provisional' },
-      since: createdAt.slice(0, 10),
+      // The branch's day, not always the one the timestamp begins with.
+      since: wallClockOf(new Date(createdAt), ZONE).date,
       fromVisitId: id,
     });
     const [audit] = (await clinicalAudit(tenantId(), 'clinical.problem_added')).slice(-1);

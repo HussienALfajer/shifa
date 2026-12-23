@@ -9,6 +9,7 @@ import { BetterAuthAdapter } from './better-auth.adapter.ts';
 import { createShifaAuth } from './better-auth.ts';
 import { ChartHashKey } from './chart-hash-key.ts';
 import { ClinicalHashKey } from './clinical-hash-key.ts';
+import { DeviceKeys } from './device-key.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { InvitationsController } from './invitations.controller.ts';
@@ -100,6 +101,8 @@ export class IdentityModule implements OnApplicationShutdown {
         MyInvitations,
         SwitcherService,
         AccountService,
+        // A-07-16: the key of what a member's browser keeps for later
+        DeviceKeys,
         BetterAuthAdapter,
         // A-05-06: waiting-room TVs' pairing codes and device tokens (the auth path, its keys)
         ScreenDevices,

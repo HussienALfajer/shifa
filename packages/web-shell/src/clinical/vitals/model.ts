@@ -117,6 +117,17 @@ export function valuesOf(form: VitalsForm): Partial<Record<Vital, string>> | nul
   return Object.keys(values).length === 0 || pressureOrder(form) ? null : values;
 }
 
+/** What was typed, as a set's values. */
+export const sentValues = (sent: Partial<Record<Vital, string>>): VitalValues => ({
+  systolic: sent.systolic ?? null,
+  diastolic: sent.diastolic ?? null,
+  pulse: sent.pulse ?? null,
+  temperature: sent.temperature ?? null,
+  weight: sent.weight ?? null,
+  height: sent.height ?? null,
+  spo2: sent.spo2 ?? null,
+});
+
 /** «130/85 · 37.9 °C · 88 /min»: a set in one line. */
 export function lineOf(values: VitalValues): string {
   const pressure =

@@ -1,6 +1,6 @@
 # A-07-15 UI code 5: clinical settings and clinical lists
 
-Status: In review · Tier: T0 (what marks every reading, platform content) · Branch: the thread's
+Status: Merged ([#309](https://github.com/HussienALfajer/shifa/pull/309)) · Tier: T0 (what marks every reading, platform content) · Branch: the thread's
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 9, 21, 56, 60, 61; screens «الإعدادات السريرية» and admin «القوائم السريرية» · Requirements: CLN-32, CLN-37 · Decisions: ADR-0031, OD-17, OD-232, OD-233
 
 Split on 2026-12-23 (Claude, under the owner's delegation for A-07): the offline draft and the sign-out warning are [A-07-16](A-07-16-ui-offline-draft.md), which waits for A-07-13 and A-07-14; the file keeps its name so links hold.

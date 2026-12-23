@@ -2,7 +2,7 @@
 // with each press sent through the board (`useBoard`) and the sentence a refusal left above it
 // (the other device's call, a refused arrival). Read only (accountant, support) shows no action.
 import { Callout, QueueCard, type QueueCardAction, type QueueRowAction } from '@shifa/ui';
-import { withVitals } from '../clinical/vitals/queue-vitals.tsx';
+import { useKeptAppointments, withVitals } from '../clinical/vitals/queue-vitals.tsx';
 import type { QueueCard as Card, QueueEntry } from './data.ts';
 import type { Ask } from './dialogs.tsx';
 import type { Board } from './use-board.ts';
@@ -42,8 +42,9 @@ export function BoardCard({
   actions: CardActions;
 }) {
   const { text, writes, write, twins, announce, toast } = board;
+  const keptVitals = useKeptAppointments();
   const shown = cardView(card, clock, text, marks);
-  const view = actions.vitals ? withVitals(shown, card, marks?.pending) : shown;
+  const view = actions.vitals ? withVitals(shown, card, marks?.pending, keptVitals) : shown;
   const entryName = (id: string) =>
     [...card.waiting, card.inRoom, ...card.notArrived, ...card.exits].find(
       (e) => e?.appointmentId === id,
