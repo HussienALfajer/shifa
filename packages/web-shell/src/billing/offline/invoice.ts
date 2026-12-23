@@ -199,6 +199,7 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
       total: money(currency, a.total),
       labCost: null,
       doctorMemberId: inv.doctor.memberId,
+      addedByMemberId: held?.addedByMemberId ?? null,
     });
   }
   const discount =

@@ -36,6 +36,11 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   history_item: ['SELECT', 'INSERT', 'UPDATE'],
   history_item_revision: ['SELECT', 'INSERT'],
   history_review: ['SELECT', 'INSERT'],
+  // A-07-06: follow-ups booked from a visit append-only; a doctor's own phrases, deleted for good
+  // once their undo is over, and the platform phrases they hid (own rows only, by policy)
+  visit_follow_up: ['SELECT', 'INSERT'],
+  doctor_phrase: DML,
+  doctor_hidden_phrase: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

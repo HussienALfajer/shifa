@@ -41,12 +41,19 @@ export interface SectionInput {
   linkId: string;
   text: string;
   baseVersion: number;
+  copiedFrom?: string | null;
 }
 
-export const section = (linkId: string, text: string, baseVersion = 0): SectionInput => ({
+export const section = (
+  linkId: string,
+  text: string,
+  baseVersion = 0,
+  copiedFrom?: string | null,
+): SectionInput => ({
   linkId,
   text,
   baseVersion,
+  ...(copiedFrom === undefined ? {} : { copiedFrom }),
 });
 
 export const saveOf = (
@@ -158,7 +165,7 @@ export async function lockAwaited(): Promise<void> {
   }
 }
 
-/** Marks a visit signed as the superuser (the signing route is A-07-06's). */
-export async function signDirectly(visitId: string): Promise<void> {
-  await db().update(visit).set({ state: 'signed' }).where(eq(visit.id, visitId));
+/** Marks a visit signed as the superuser (the signing route is A-07-07's). */
+export async function signDirectly(visitId: string, signedAt = new Date()): Promise<void> {
+  await db().update(visit).set({ state: 'signed', signedAt }).where(eq(visit.id, visitId));
 }

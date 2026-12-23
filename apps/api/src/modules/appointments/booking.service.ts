@@ -42,6 +42,7 @@ import {
   isMergedChart,
   withDeadlockRetry,
 } from './db-errors.ts';
+import { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
@@ -81,6 +82,7 @@ export class BookingService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
+    @Inject(FOLLOW_UP_PORT) private readonly followUps: FollowUpPort,
   ) {}
 
   async create(
@@ -109,6 +111,12 @@ export class BookingService {
         if (overbook) await assertOverbook(tx, overbook, scope.userId, input.doctorId);
         const chart = await chartToBook(tx, scope, access.roles, input.patientId);
         if (!chart) throw new NotFoundException();
+        // «موعد متابعة» of one's own visit (A-07 criterion 18; slice A-07-06).
+        const who = { scope, permissions, principal };
+        const visitId = input.followUpOfVisitId;
+        if (visitId !== undefined) {
+          await this.followUps.assertBookable(tx, who, { visitId, patientId: chart.id });
+        }
         const type = await bookingType(tx, input.typeId, input.doctorId, input.branchId);
         if (!type?.offered) throw invalid('body.typeId', 'not_offered');
         if (!(await isActiveDoctor(tx, input.doctorId))) {
@@ -138,6 +146,9 @@ export class BookingService {
             ? await placeSlot(place, new Date(input.start), write)
             : await placeQueue(place, input.queue ?? { date: '', shiftId: '' }, write);
         await joinTreatingDoctor(tx, scope, chart.id, input.doctorId, requestId);
+        if (visitId !== undefined) {
+          await this.followUps.booked(tx, who, { visitId, appointmentId: row.id }, requestId);
+        }
         written = [row];
         return this.#card(tx, row);
       });

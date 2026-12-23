@@ -32,4 +32,5 @@ const _$InvoiceLineSourceEnumMap = {
   InvoiceLineSource.appointmentType: 'appointment_type',
   InvoiceLineSource.priceList: 'price_list',
   InvoiceLineSource.frequent: 'frequent',
+  InvoiceLineSource.visit: 'visit',
 };

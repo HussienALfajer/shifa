@@ -1,11 +1,12 @@
 // The content of the platform's clinical lists (spec A-07 criterion 60; slice A-07-04): every
-// version defined in @shifa/clinical-templates, shown to the super admin as one item shape. The
-// list of A-07-06 (phrases) registers its versions here.
+// version defined in @shifa/clinical-templates, shown to the super admin as one item shape.
 import {
   type AllergenVersion,
   type DiagnosisList,
+  type PhraseVersion,
   PUBLISHED_ALLERGENS,
   PUBLISHED_DIAGNOSES,
+  PUBLISHED_PHRASES,
   PUBLISHED_VITAL_RANGES,
   RANGED_VITALS,
   VITAL_BANDS,
@@ -18,6 +19,7 @@ export interface ClinicalContent {
   readonly diagnoses: readonly DiagnosisList[];
   readonly vitalRanges: readonly VitalRangeSet[];
   readonly allergens: readonly AllergenVersion[];
+  readonly phrases: readonly PhraseVersion[];
 }
 
 /** What production publishes (tests add versions). */
@@ -25,6 +27,7 @@ export const PUBLISHED_CONTENT: ClinicalContent = {
   diagnoses: PUBLISHED_DIAGNOSES,
   vitalRanges: PUBLISHED_VITAL_RANGES,
   allergens: PUBLISHED_ALLERGENS,
+  phrases: PUBLISHED_PHRASES,
 };
 
 /** Injection token of the lists' content. */
@@ -67,10 +70,18 @@ const allergens = ({ version, items }: AllergenVersion): ListVersion => ({
   items: items.map(({ id, nameAr, nameEn }) => ({ ...EMPTY, code: id, nameAr, nameEn })),
 });
 
-/** The versions of `key`, oldest first; none for a list not published yet. */
+/** A phrase's code names its section (`plan:rest`); its text is its Arabic name. */
+const phrases = ({ version, items }: PhraseVersion): ListVersion => ({
+  version,
+  source: 'shifa_names',
+  codeSystem: null,
+  items: items.map(({ id, text }) => ({ ...EMPTY, code: id, nameAr: text })),
+});
+
+/** The versions of `key`, oldest first. */
 export function versionsOf(content: ClinicalContent, key: ClinicalListKey): ListVersion[] {
   if (key === 'diagnoses') return content.diagnoses.map(diagnoses);
   if (key === 'vital_ranges') return content.vitalRanges.map(vitalRanges);
   if (key === 'allergens') return content.allergens.map(allergens);
-  return [];
+  return content.phrases.map(phrases);
 }

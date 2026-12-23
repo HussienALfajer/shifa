@@ -31,6 +31,12 @@ export {
   type RenderedSection,
   type TemplateEngine,
 } from './engine.ts';
+export {
+  PHRASES_2026_1,
+  type PhraseItem,
+  type PhraseVersion,
+  PUBLISHED_PHRASES,
+} from './phrases.ts';
 export { VISIT_NOTE_URL } from './visit-note.ts';
 export {
   isClassified,

@@ -57,6 +57,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         total: syp('150000'),
         labCost: null,
         doctorMemberId: DOCTOR_ID,
+        addedByMemberId: null,
       },
       {
         id: ID(53),
@@ -71,6 +72,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         total: syp('72625'),
         labCost: null,
         doctorMemberId: DOCTOR_ID,
+        addedByMemberId: null,
       },
     ],
     discount: null,

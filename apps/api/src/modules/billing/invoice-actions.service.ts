@@ -25,7 +25,8 @@ import { ApiError } from '../../platform/errors.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { dayBounds, todayIn } from '../scheduling/index.ts';
 import { reachIn, readReach, visibleCharts, type Who, writeReach } from './invoice-access.ts';
-import type { Discount } from './invoice-rules.ts';
+import { storedDiscount } from './invoice-checks.ts';
+import { joinDraft, openDraftOf } from './invoice-drafts.ts';
 import {
   type BranchMoney,
   balanceOf,
@@ -51,12 +52,14 @@ import {
   writeLines,
 } from './invoices-writes.ts';
 import { activeBranches } from './settings-store.ts';
+import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 
 @Injectable()
 export class BillingInvoiceActionsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(VISIT_INVOICES_PORT) private readonly visits: VisitInvoicesPort,
   ) {}
 
   void(
@@ -104,37 +107,17 @@ export class BillingInvoiceActionsService {
         const fresh = (await linesOf(tx, [row.id])).map(
           (l): PricedLine => ({ ...keptLine(l), id: undefined }),
         );
-        const discount: Discount | null =
-          row.discountKind === null || row.discountValue === null
-            ? null
-            : { kind: row.discountKind, value: dec(row.discountValue).toString() };
-        const p = priced(fresh, discount, row.currency, m);
-        const [next] = await tx
-          .insert(invoice)
-          .values({
-            tenantId: scope.tenantId,
-            patientId: row.patientId,
-            branchId: row.branchId,
-            doctorMemberId: row.doctorMemberId,
-            appointmentId: row.appointmentId,
-            currency: row.currency,
-            currencyChosen: true,
-            discountKind: row.discountKind,
-            discountValue: row.discountValue,
-            discountReasonCode: row.discountReasonCode,
-            discountApprovedBy: row.discountApprovedBy,
-            discountPct: p.share.toString(),
-            replacesId: row.id,
-            ...totalsSet(p, m),
-            createdBy: scope.userId,
-            updatedBy: scope.userId,
-            createdAt: at,
-            updatedAt: at,
-          })
-          .returning();
+        // The doctor's services after its issue opened a draft already, or do so at this moment (the
+        // insert waits for them and finds theirs): the lines join it.
+        const joined = async () => {
+          const draft = await openDraftOf(tx, row);
+          return draft ? joinDraft(tx, scope, { draft, from: row }, fresh, { m, at }) : null;
+        };
+        const next =
+          (await joined()) ??
+          (await this.#reopened(tx, who, row, fresh, { m, at })) ??
+          (await joined());
         if (!next) throw new Error('replacement not written');
-        await writeLines(tx, next, fresh, p);
-        await signalInvoice(tx, next);
         const [linked] = await tx
           .update(invoice)
           .set({ replacedById: next.id })
@@ -143,6 +126,7 @@ export class BillingInvoiceActionsService {
         if (linked) gone = linked;
         replacement = await invoiceView(tx, next, m);
       }
+      await this.visits.changed(tx, row);
       await auditInvoice(tx, scope, {
         requestId,
         targetId: row.id,
@@ -151,6 +135,46 @@ export class BillingInvoiceActionsService {
       });
       return { invoice: await invoiceView(tx, gone, m), replacement };
     });
+  }
+
+  /** A new draft like the voided `row` (lines, currency, discount); null beside another's draft. */
+  async #reopened(
+    tx: Tx,
+    { scope }: Who,
+    row: InvoiceRow,
+    fresh: readonly PricedLine[],
+    { m, at }: { m: BranchMoney; at: Date },
+  ): Promise<InvoiceRow | null> {
+    const p = priced(fresh, storedDiscount(row), row.currency, m);
+    const [next] = await tx
+      .insert(invoice)
+      .values({
+        tenantId: scope.tenantId,
+        patientId: row.patientId,
+        branchId: row.branchId,
+        doctorMemberId: row.doctorMemberId,
+        appointmentId: row.appointmentId,
+        visitId: row.visitId,
+        currency: row.currency,
+        currencyChosen: true,
+        discountKind: row.discountKind,
+        discountValue: row.discountValue,
+        discountReasonCode: row.discountReasonCode,
+        discountApprovedBy: row.discountApprovedBy,
+        discountPct: p.share.toString(),
+        replacesId: row.id,
+        ...totalsSet(p, m),
+        createdBy: scope.userId,
+        updatedBy: scope.userId,
+        createdAt: at,
+        updatedAt: at,
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (!next) return null;
+    await writeLines(tx, next, fresh, p);
+    await signalInvoice(tx, next);
+    return next;
   }
 
   labCost(

@@ -283,6 +283,12 @@ export const TENANT_EVENTS = [
   'clinical.history_confirmed',
   'clinical.history_moved',
   'clinical.history_reviewed',
+  // A-07-06: a service a doctor added to the visit or removed (the visit is the target; the
+  // invoice, line and service ids and the quantity) and a follow-up booked from it (the
+  // appointment's id); never a price or a name
+  'clinical.service_added',
+  'clinical.service_removed',
+  'clinical.follow_up_booked',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

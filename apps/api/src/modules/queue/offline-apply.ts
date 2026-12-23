@@ -29,6 +29,7 @@ import {
   offlineReceive,
   offlineRefund,
 } from '../billing/index.ts';
+import { signalInvoiceVisit } from '../clinical/index.ts';
 import { TicketLinks } from '../identity/index.ts';
 import { assertManage, type Who } from './access.ts';
 import { QueueCallsService } from './calls.service.ts';
@@ -194,7 +195,12 @@ export class OfflineApply {
           'register_patient',
           'patientId',
         );
-        return billingApplied(await offlineIssue(billingCtx(ctx, c), { ...c.payload, patientId }));
+        const issued = await offlineIssue(billingCtx(ctx, c), { ...c.payload, patientId });
+        const { appointmentId } = c.payload;
+        const { tenantId } = who.scope;
+        // Its lines are services of the appointment's visit (A-07-06).
+        await signalInvoiceVisit(tx, { tenantId, visitId: null, appointmentId });
+        return billingApplied(issued);
       }
       case 'pay': {
         const { invoiceRefs, ...rest } = c.payload;

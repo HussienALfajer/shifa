@@ -7,6 +7,7 @@ part of 'invoice_line.dart';
 // **************************************************************************
 
 InvoiceLine _$InvoiceLineFromJson(Map<String, dynamic> json) => InvoiceLine(
+  addedByMemberId: json['addedByMemberId'] as String?,
   converted: json['converted'] == null
       ? null
       : InvoiceLineConverted.fromJson(
@@ -31,6 +32,7 @@ InvoiceLine _$InvoiceLineFromJson(Map<String, dynamic> json) => InvoiceLine(
 
 Map<String, dynamic> _$InvoiceLineToJson(InvoiceLine instance) =>
     <String, dynamic>{
+      'addedByMemberId': instance.addedByMemberId,
       'converted': instance.converted,
       'discount': instance.discount,
       'doctorMemberId': instance.doctorMemberId,
@@ -54,4 +56,5 @@ const _$InvoiceLineSourceEnumMap = {
   InvoiceLineSource.appointmentType: 'appointment_type',
   InvoiceLineSource.priceList: 'price_list',
   InvoiceLineSource.frequent: 'frequent',
+  InvoiceLineSource.visit: 'visit',
 };

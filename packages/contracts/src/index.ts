@@ -25,6 +25,8 @@ export * from './clinical-diagnosis-shapes.ts';
 export * from './clinical-history.ts';
 export * from './clinical-history-shapes.ts';
 export * from './clinical-lists.ts';
+export * from './clinical-phrases.ts';
+export * from './clinical-services.ts';
 export * from './clinical-settings.ts';
 export * from './clinical-shapes.ts';
 export * from './clinical-visits.ts';

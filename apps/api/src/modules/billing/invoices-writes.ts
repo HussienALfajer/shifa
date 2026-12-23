@@ -134,6 +134,8 @@ export interface PricedLine {
   discount: Discount | null;
   labCostMinor: bigint | null;
   doctorMemberId: string;
+  /** The doctor who added it in the visit (A-07-06), only with the source `visit`. */
+  addedByMemberId: string | null;
 }
 
 const discountOfRow = (kind: LineRow['discountKind'], value: string | null): Discount | null =>
@@ -153,6 +155,7 @@ export function keptLine(line: LineRow): PricedLine {
     discount: discountOfRow(line.discountKind, line.discountValue),
     labCostMinor: line.labCostMinor,
     doctorMemberId: line.doctorMemberId,
+    addedByMemberId: line.addedByMemberId,
   };
 }
 
@@ -192,7 +195,8 @@ export async function pricedLines(
     return {
       serviceId: svc.id,
       name: svc.name,
-      source: input.source === 'appointment_type' ? 'price_list' : (input.source ?? 'price_list'),
+      // The drawer adds from the price list or a chip; the other sources are the server's own.
+      source: input.source === 'frequent' ? 'frequent' : 'price_list',
       priceSource: svc.priceSource,
       unitCurrency: svc.currency,
       unitPriceMinor: BigInt(svc.price.minor),
@@ -201,6 +205,7 @@ export async function pricedLines(
       labCostMinor:
         input.labCost === undefined || input.labCost === null ? null : BigInt(input.labCost),
       doctorMemberId: row.doctorMemberId,
+      addedByMemberId: null,
     };
   });
 }
@@ -282,6 +287,7 @@ export async function writeLines(
       rate: a.rate?.value ?? null,
       labCostMinor: l.labCostMinor,
       doctorMemberId: l.doctorMemberId,
+      addedByMemberId: l.addedByMemberId,
     });
   }
 }

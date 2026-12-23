@@ -80,6 +80,7 @@ export {
   VISIT_STATES,
   type VisitStateName,
   visit,
+  visitFollowUp,
   visitSection,
   visitSectionRevision,
 } from './clinical.ts';
@@ -110,6 +111,7 @@ export {
   clinicalListChange,
   clinicalListReview,
 } from './clinical-lists.ts';
+export { doctorHiddenPhrase, doctorPhrase } from './clinical-phrases.ts';
 export {
   type BmiCategoryName,
   clinicalSetup,

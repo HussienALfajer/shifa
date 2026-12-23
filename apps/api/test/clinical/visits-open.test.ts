@@ -211,7 +211,15 @@ describe('opening by request', () => {
       state: 'draft',
       empty: true,
       doctor: { memberId: doctor.membershipId, active: true },
-      allowed: ['edit_note', 'add_diagnosis', 'edit_diagnosis', 'add_vitals'],
+      allowed: [
+        'edit_note',
+        'add_diagnosis',
+        'edit_diagnosis',
+        'add_service',
+        'remove_service',
+        'add_vitals',
+        'book_follow_up',
+      ],
     });
     const second = visited(await openOf(w, other.cookie, body));
     expect(second.id).not.toBe(first.id);

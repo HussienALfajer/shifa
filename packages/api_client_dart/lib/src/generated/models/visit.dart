@@ -11,7 +11,9 @@ import 'patient_head.dart';
 import 'visit_appointment.dart';
 import 'visit_chart_summary.dart';
 import 'visit_doctor.dart';
+import 'visit_follow_up.dart';
 import 'visit_section.dart';
+import 'visit_service.dart';
 import 'visit_state.dart';
 import 'visit_template.dart';
 import 'visit_type.dart';
@@ -30,10 +32,12 @@ class Visit {
     required this.diagnoses,
     required this.doctor,
     required this.empty,
+    required this.followUp,
     required this.id,
     required this.patient,
     required this.reasonForVisit,
     required this.sections,
+    required this.services,
     required this.state,
     required this.summary,
     required this.supportSession,
@@ -56,11 +60,14 @@ class Visit {
   final List<Diagnosis> diagnoses;
   final VisitDoctor doctor;
   final bool empty;
+  @JsonKey(includeIfNull: true)
+  final VisitFollowUp? followUp;
   final String id;
   final PatientHead patient;
   @JsonKey(includeIfNull: true)
   final String? reasonForVisit;
   final List<VisitSection> sections;
+  final List<VisitService> services;
   final VisitState state;
   final VisitChartSummary summary;
   final bool supportSession;

@@ -11,7 +11,9 @@ enum InvoiceLineSource {
   @JsonValue('price_list')
   priceList('price_list'),
   @JsonValue('frequent')
-  frequent('frequent');
+  frequent('frequent'),
+  @JsonValue('visit')
+  visit('visit');
 
   const InvoiceLineSource(this.json);
 

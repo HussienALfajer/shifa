@@ -57,7 +57,8 @@ beforeAll(async () => {
   }
   await su().execute(sql`
     insert into visit select (jsonb_populate_record(v, jsonb_build_object('id', uuidv7(),
-      'state', 'signed', 'created_at', v.created_at - n * interval '7 days'))).*
+      'state', 'signed', 'created_at', v.created_at - n * interval '7 days',
+      'signed_at', v.created_at - n * interval '7 days'))).*
     from visit v, generate_series(1, ${VISITS - 1}) n where v.id = ${visitId}::uuid`);
   await su().execute(sql`
     insert into vital_set select (jsonb_populate_record(s, jsonb_build_object('id', uuidv7(),

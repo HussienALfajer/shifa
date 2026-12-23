@@ -8,13 +8,23 @@ import { appointment } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addDays } from '../../src/modules/scheduling/index.ts';
 import { chartId } from '../appointments/support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { backOf, callEntryOf, called, carded } from '../queue/call-support.ts';
-import { type DayWorld, dayWorld, errorOf, get, type Member, moveTo } from '../queue/support.ts';
+import {
+  DAY,
+  type DayWorld,
+  dayWorld,
+  errorOf,
+  get,
+  type Member,
+  moveTo,
+} from '../queue/support.ts';
 import { outboxOf, staffChannel } from '../realtime/support.ts';
 import { addOf, changeOf, diagnosed, removeOf, typed } from './diagnoses-support.ts';
+import { bookOf, followUpBody } from './extras-support.ts';
 import {
   clinicalAudit,
   inRoom,
@@ -178,5 +188,16 @@ describe('an appointment that moved to another doctor before returning to the ro
     diagnosed(await addOf(w, doctor.cookie, v.visitId, typed('ألم الركبة')));
     const row = await moveToOther(v.appointmentId);
     expect(row).toMatchObject({ id: v.visitId, doctorMemberId: doctor.membershipId });
+  });
+
+  it('leaves a draft with only a follow-up with the doctor who booked it (A-07-06)', async () => {
+    const v = await inRoom(w, doctor, '11:00');
+    const { visitId, patientId } = v;
+    const booking = { doctorId: doctor.membershipId, patientId, visitId };
+    const day = addDays(DAY, 7);
+    const booked = await bookOf(w, doctor.cookie, followUpBody(w, booking, day, '09:00'));
+    expect(booked.statusCode, booked.body).toBe(201);
+    const row = await moveToOther(v.appointmentId);
+    expect(row).toMatchObject({ id: visitId, doctorMemberId: doctor.membershipId });
   });
 });

@@ -2252,7 +2252,8 @@
             "converted": null,
             "total": { "currency": "SYP", "minor": "150000" },
             "labCost": null,
-            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+            "addedByMemberId": null
           },
           {
             "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d10",
@@ -2274,7 +2275,8 @@
             },
             "total": { "currency": "SYP", "minor": "585000" },
             "labCost": { "currency": "SYP", "minor": "50000" },
-            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+            "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+            "addedByMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
           }
         ],
         "discount": null,
@@ -2342,7 +2344,8 @@
               "converted": null,
               "total": { "currency": "SYP", "minor": "150000" },
               "labCost": null,
-              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+              "addedByMemberId": null
             }
           ],
           "discount": null,
@@ -2408,7 +2411,8 @@
               "converted": null,
               "total": { "currency": "SYP", "minor": "150000" },
               "labCost": null,
-              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+              "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+              "addedByMemberId": null
             }
           ],
           "discount": {
@@ -5137,8 +5141,22 @@
         "empty": false,
         "template": { "url": "shifa:core/visit-note", "version": 1 },
         "sections": [
-          { "linkId": "chief_complaint", "text": "نص تجريبي", "version": 2 },
-          { "linkId": "present_illness", "text": "", "version": 0 }
+          {
+            "linkId": "chief_complaint",
+            "text": "نص تجريبي",
+            "version": 2,
+            "copiedFrom": null
+          },
+          {
+            "linkId": "plan",
+            "text": "نص منسوخ",
+            "version": 1,
+            "copiedFrom": {
+              "visitId": "01960000-0000-7000-8000-0000000000e3",
+              "doctorName": "د. سامر",
+              "signedAt": "2026-11-20T08:00:00.000Z"
+            }
+          }
         ],
         "vitals": [
           {
@@ -5198,6 +5216,36 @@
             "version": 2
           }
         ],
+        "services": [
+          {
+            "invoiceLineId": "01960000-0000-7000-8000-000000000a11",
+            "invoiceId": "01960000-0000-7000-8000-000000000a01",
+            "serviceId": "01960000-0000-7000-8000-000000000a21",
+            "name": "معاينة",
+            "quantity": 1,
+            "price": { "currency": "SYP", "minor": "150000" },
+            "addedByName": null,
+            "removable": false
+          },
+          {
+            "invoiceLineId": "01960000-0000-7000-8000-000000000a12",
+            "invoiceId": "01960000-0000-7000-8000-000000000a01",
+            "serviceId": "01960000-0000-7000-8000-000000000a22",
+            "name": "تخطيط قلب",
+            "quantity": 2,
+            "addedByName": "د. لينا",
+            "removable": true
+          }
+        ],
+        "followUp": {
+          "interval": "2w",
+          "date": "2027-01-06",
+          "appointment": {
+            "id": "01960000-0000-7000-8000-0000000000a9",
+            "startsAt": "2027-01-06T07:30:00.000Z",
+            "state": "booked"
+          }
+        },
         "alerts": [
           {
             "kind": "allergy",
@@ -5294,6 +5342,8 @@
         "sections": [],
         "vitals": [],
         "diagnoses": [],
+        "services": [],
+        "followUp": null,
         "alerts": [
           {
             "kind": "allergy_not_recorded",
@@ -5322,7 +5372,7 @@
       "name": "a saved note",
       "schema": "SaveNoteResult",
       "body": {
-        "sections": [{ "linkId": "plan", "text": "نص تجريبي", "version": 1 }],
+        "sections": [{ "linkId": "plan", "text": "نص تجريبي", "version": 1, "copiedFrom": null }],
         "updatedAt": "2026-12-23T07:09:00.000Z"
       }
     },
@@ -5348,7 +5398,9 @@
               "server": { "text": "", "version": 0, "savedAt": null, "byName": null }
             }
           ],
-          "savedSections": [{ "linkId": "examination", "text": "نص تجريبي", "version": 1 }]
+          "savedSections": [
+            { "linkId": "examination", "text": "نص تجريبي", "version": 1, "copiedFrom": null }
+          ]
         }
       }
     },
@@ -5399,6 +5451,150 @@
       "name": "error favourite_limit",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "favourite_limit", "message": "The favourites are full" } }
+    },
+    {
+      "name": "error no_previous",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_previous", "message": "No earlier signed visit has this section" }
+      }
+    },
+    {
+      "name": "error invoice_not_draft",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "invoice_not_draft",
+          "message": "The invoice of this service is no longer a draft"
+        }
+      }
+    },
+    {
+      "name": "error invoice_full",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "invoice_full", "message": "The invoice has the most lines it can hold" }
+      }
+    },
+    {
+      "name": "error discount_exceeds",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "discount_exceeds",
+          "message": "The discount of the invoice would be more than what is left on it"
+        }
+      }
+    },
+    {
+      "name": "error duplicate_phrase",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "duplicate_phrase", "message": "The section already has this phrase" }
+      }
+    },
+    {
+      "name": "error phrase_limit",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "phrase_limit",
+          "message": "The section has the most phrases it can hold"
+        }
+      }
+    },
+    {
+      "name": "error gone",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "gone", "message": "The time to undo is over" } }
+    },
+    {
+      "name": "a section of the last signed visit",
+      "schema": "PreviousSection",
+      "body": {
+        "text": "نص تجريبي",
+        "copiedFrom": {
+          "visitId": "01960000-0000-7000-8000-0000000000e3",
+          "doctorName": "د. سامر",
+          "signedAt": "2026-11-20T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "a service added to a visit, its price hidden",
+      "schema": "VisitService",
+      "body": {
+        "invoiceLineId": "01960000-0000-7000-8000-000000000a12",
+        "invoiceId": "01960000-0000-7000-8000-000000000a01",
+        "serviceId": "01960000-0000-7000-8000-000000000a22",
+        "name": "تخطيط قلب",
+        "quantity": 1,
+        "addedByName": "د. لينا",
+        "removable": true
+      }
+    },
+    {
+      "name": "the services a doctor may add",
+      "schema": "VisitServiceChoices",
+      "body": {
+        "items": [
+          {
+            "serviceId": "01960000-0000-7000-8000-000000000a22",
+            "name": "تخطيط قلب",
+            "code": "ECG",
+            "price": { "currency": "USD", "minor": "500" }
+          },
+          {
+            "serviceId": "01960000-0000-7000-8000-000000000a21",
+            "name": "معاينة",
+            "code": null
+          }
+        ],
+        "typeServiceId": "01960000-0000-7000-8000-000000000a21",
+        "frequentIds": ["01960000-0000-7000-8000-000000000a22"]
+      }
+    },
+    {
+      "name": "a doctor's phrases beside the platform's",
+      "schema": "PhraseBook",
+      "body": {
+        "sections": [
+          {
+            "linkId": "plan",
+            "count": 1,
+            "limit": 50,
+            "mine": [
+              {
+                "id": "01960000-0000-7000-8000-000000000b01",
+                "linkId": "plan",
+                "label": "راحة",
+                "text": "راحة في المنزل",
+                "position": 0,
+                "useCount": 3,
+                "lastUsedAt": "2026-12-23T07:09:00.000Z",
+                "version": 2
+              }
+            ],
+            "platform": [{ "id": "plan:rest", "text": "راحة وسوائل", "hidden": true }]
+          },
+          { "linkId": "assessment", "count": 0, "limit": 50, "mine": [], "platform": [] }
+        ],
+        "listVersion": "2026.1"
+      }
+    },
+    {
+      "name": "a phrase kept without a label, not used yet",
+      "schema": "DoctorPhrase",
+      "body": {
+        "id": "01960000-0000-7000-8000-000000000b02",
+        "linkId": "examination",
+        "label": null,
+        "text": "الفحص طبيعي",
+        "position": 4,
+        "useCount": 0,
+        "lastUsedAt": null,
+        "version": 1
+      }
     },
     {
       "name": "error already_reviewed",

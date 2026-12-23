@@ -15,6 +15,7 @@ part 'invoice_line.g.dart';
 @JsonSerializable()
 class InvoiceLine {
   const InvoiceLine({
+    required this.addedByMemberId,
     required this.converted,
     required this.discount,
     required this.doctorMemberId,
@@ -32,6 +33,8 @@ class InvoiceLine {
   factory InvoiceLine.fromJson(Map<String, Object?> json) =>
       _$InvoiceLineFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final String? addedByMemberId;
   @JsonKey(includeIfNull: true)
   final InvoiceLineConverted? converted;
   @JsonKey(includeIfNull: true)

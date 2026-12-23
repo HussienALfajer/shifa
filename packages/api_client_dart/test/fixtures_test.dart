@@ -136,6 +136,12 @@ final _decoders = <String, Object Function(_Json)>{
   'Diagnosis': (json) => Diagnosis.fromJson(json).toJson(),
   'FavouriteDiagnosis': (json) => FavouriteDiagnosis.fromJson(json).toJson(),
   'Problem': (json) => Problem.fromJson(json).toJson(),
+  // A-07-06: copying, services and «عباراتي».
+  'PreviousSection': (json) => PreviousSection.fromJson(json).toJson(),
+  'VisitService': (json) => VisitService.fromJson(json).toJson(),
+  'VisitServiceChoices': (json) => VisitServiceChoices.fromJson(json).toJson(),
+  'PhraseBook': (json) => PhraseBook.fromJson(json).toJson(),
+  'DoctorPhrase': (json) => DoctorPhrase.fromJson(json).toJson(),
   'ClinicalLists': (json) => ClinicalLists.fromJson(json).toJson(),
   'ClinicalList': (json) => ClinicalList.fromJson(json).toJson(),
   'ClinicalListVersions': (json) =>

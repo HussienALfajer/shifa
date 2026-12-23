@@ -3,7 +3,13 @@
 // and `clinical_command` (append-only). The same ids in both clinics: unique within a clinic only.
 // Note texts are invented.
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import { clinicalCommand, visit, visitSection, visitSectionRevision } from '../../../src/index.ts';
+import {
+  clinicalCommand,
+  visit,
+  visitFollowUp,
+  visitSection,
+  visitSectionRevision,
+} from '../../../src/index.ts';
 import { fixtureId } from '../../../test-harness/index.ts';
 import { defineIsolationCase, type PrepareContext } from '../define.ts';
 import { ISOLATION_APPOINTMENT, isolationTypeId, prepareAppointments } from './appointments.ts';
@@ -107,6 +113,24 @@ export const visitSectionRevisionCase = defineIsolationCase({
         .where(
           and(eq(visitSectionRevision.visitId, VISIT), eq(visitSectionRevision.linkId, 'plan')),
         ),
+  },
+});
+
+export const visitFollowUpCase = defineIsolationCase({
+  table: 'visit_follow_up',
+  prepare: prepareVisit,
+  seed: async (tx, tenantId) => {
+    await tx.insert(visitFollowUp).values({
+      tenantId,
+      visitId: VISIT,
+      appointmentId: ISOLATION_APPOINTMENT,
+      bookedBy: ACTOR,
+      bookedAt: AT,
+    });
+  },
+  paths: {
+    'the follow-ups of a visit': (tx) =>
+      tx.select().from(visitFollowUp).where(eq(visitFollowUp.visitId, VISIT)),
   },
 });
 

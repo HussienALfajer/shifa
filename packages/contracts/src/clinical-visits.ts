@@ -13,7 +13,9 @@ import {
   PatientHead,
   VisitAppointment,
   VisitDoctor,
+  VisitFollowUp,
   VisitSection,
+  VisitService,
   VisitState,
   VisitTemplate,
   VisitType,
@@ -54,6 +56,10 @@ export const Visit = z
     vitals: z.array(VitalsSet),
     /** In the order they were added (A-07-04). */
     diagnoses: z.array(Diagnosis),
+    /** The lines of the visit's invoices that are not voided, oldest first (A-07-06). */
+    services: z.array(VisitService),
+    /** Null until one is booked from the visit (A-07-06). */
+    followUp: VisitFollowUp.nullable(),
     /** The chart's alert chips, critical first (A-07-05). */
     alerts: z.array(AlertChip),
     /** «من الملف» (criterion 35). */
@@ -98,6 +104,11 @@ export const NoteSectionInput = z
       .max(CLINICAL_RULES.textMax)
       .refine((t) => !t.includes('\u0000')),
     baseVersion: z.int().min(0),
+    /**
+     * The signed visit whose section `text` is, word for word («نفس الزيارة السابقة»). Any other
+     * change of the text clears the mark; null clears it too («تراجع عن النسخ»).
+     */
+    copiedFrom: z.uuid().nullable().optional(),
   })
   .meta({ id: 'NoteSectionInput' });
 
@@ -161,8 +172,9 @@ export const clinicalNoteSave = defineContract({
   summary: 'Save the changed sections of a draft note, each over the version it was typed on',
   // 409 `stale_visit` with `conflicts` (the stale sections as the server holds them) and
   // `savedSections` (the others, saved); 409 `visit_signed`, `command_id_taken`; 400
-  // `validation_failed` (`unknown_link_id`, `section_too_long`); 403 `forbidden` (another
-  // doctor's visit); 404 as for a read.
+  // `validation_failed` (`unknown_link_id`, `section_too_long`, `not_copied`: not the text of
+  // that section of an earlier signed visit of the chart); 403 `forbidden` (another doctor's
+  // visit); 404 as for a read.
   request: { params: VisitParams, body: SaveNoteRequest },
   responses: { 200: SaveNoteResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

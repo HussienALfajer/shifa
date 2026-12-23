@@ -178,6 +178,7 @@ export function lineWire(row: InvoiceRow, line: LineRow): InvoiceLine {
     total: money(row.currency, line.totalMinor),
     labCost: line.labCostMinor === null ? null : money(row.currency, line.labCostMinor),
     doctorMemberId: line.doctorMemberId,
+    addedByMemberId: line.addedByMemberId,
   };
 }
 

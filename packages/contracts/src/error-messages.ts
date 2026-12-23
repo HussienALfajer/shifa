@@ -150,4 +150,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   duplicate_agent: 'The chart already has an active allergy to this agent',
   allergies_recorded: 'The chart has an active allergy',
   not_self_reported: 'Only what the patient reported is confirmed',
+  no_previous: 'No earlier signed visit has this section',
+  invoice_not_draft: 'The invoice of this service is no longer a draft',
+  invoice_full: 'The invoice has the most lines it can hold',
+  discount_exceeds: 'The discount of the invoice would be more than what is left on it',
+  duplicate_phrase: 'The section already has this phrase',
+  phrase_limit: 'The section has the most phrases it can hold',
+  gone: 'The time to undo is over',
 };

@@ -120,4 +120,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.futureYear: 'future_year',
   ValidationIssueReason.missingReason: 'missing_reason',
   ValidationIssueReason.historyFull: 'history_full',
+  ValidationIssueReason.notCopied: 'not_copied',
+  ValidationIssueReason.idsMismatch: 'ids_mismatch',
+  ValidationIssueReason.followUpPatient: 'follow_up_patient',
 };

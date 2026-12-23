@@ -24,9 +24,13 @@ export const InvoiceState = z
   .meta({ id: 'InvoiceState' });
 export type InvoiceState = z.infer<typeof InvoiceState>;
 
-/** Where a line came from: the appointment type's service, the price list, a frequent chip. */
+/**
+ * Where a line came from: the appointment type's service, the price list, a frequent chip, or the
+ * doctor in the visit («أضافه الطبيب», A-07-06; a drawer that sends it for a new line adds a
+ * `price_list` one).
+ */
 export const InvoiceLineSource = z
-  .enum(['appointment_type', 'price_list', 'frequent'])
+  .enum(['appointment_type', 'price_list', 'frequent', 'visit'])
   .meta({ id: 'InvoiceLineSource' });
 export type InvoiceLineSource = z.infer<typeof InvoiceLineSource>;
 
@@ -95,6 +99,8 @@ export const InvoiceLine = z
     /** In the invoice's currency (gap 61); never set by the line's own doctor. */
     labCost: Money.nullable(),
     doctorMemberId: z.uuid(),
+    /** The doctor who added it in the visit (A-07-06); null otherwise. */
+    addedByMemberId: z.uuid().nullable(),
   })
   .meta({ id: 'InvoiceLine' });
 export type InvoiceLine = z.infer<typeof InvoiceLine>;

@@ -4,7 +4,9 @@
 // on the client, except what a person typed (a note's text, a name, reception's reason).
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
+import { Money } from './money-shapes.ts';
 import { Sex } from './patient-card.ts';
+import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -81,9 +83,21 @@ export const VisitTemplate = z
   .object({ url: z.string(), version: z.int().min(1) })
   .meta({ id: 'VisitTemplate' });
 
+/** The signed visit a section was copied from (criterion 34). */
+export const SectionCopiedFrom = z
+  .object({ visitId: z.uuid(), doctorName: z.string(), signedAt: Stamp })
+  .meta({ id: 'SectionCopiedFrom' });
+export type SectionCopiedFrom = z.infer<typeof SectionCopiedFrom>;
+
 /** One section of the note: its text (empty until written) and its own version (0 until then). */
 export const VisitSection = z
-  .object({ linkId: z.string(), text: z.string(), version: z.int().min(0) })
+  .object({
+    linkId: z.string(),
+    text: z.string(),
+    version: z.int().min(0),
+    /** «نفس الزيارة السابقة», until the section's first edit; null otherwise (A-07-06). */
+    copiedFrom: SectionCopiedFrom.nullable(),
+  })
   .meta({ id: 'VisitSection' });
 export type VisitSection = z.infer<typeof VisitSection>;
 
@@ -121,6 +135,46 @@ export const VisitAppointment = z
   })
   .meta({ id: 'VisitAppointment' });
 export type VisitAppointment = z.infer<typeof VisitAppointment>;
+
+/**
+ * A line of the visit's invoices, reception's too (criterion 17). `price` of one, in the service's
+ * currency; absent for a member who may not see prices. `removable`: a doctor added it and its
+ * invoice is a draft.
+ */
+export const VisitService = z
+  .object({
+    invoiceLineId: z.uuid(),
+    invoiceId: z.uuid(),
+    serviceId: z.uuid(),
+    name: z.string(),
+    quantity: z.int().min(1),
+    price: Money.optional(),
+    /** The doctor who added it in the visit; null for reception's. */
+    addedByName: z.string().nullable(),
+    removable: z.boolean(),
+  })
+  .meta({ id: 'VisitService' });
+export type VisitService = z.infer<typeof VisitService>;
+
+/** How long after the visit its follow-up is: one or two weeks, one or three months. */
+export const FollowUpInterval = z
+  .enum(['1w', '2w', '1m', '3m', 'other'])
+  .meta({ id: 'FollowUpInterval' });
+export type FollowUpInterval = z.infer<typeof FollowUpInterval>;
+
+export const FollowUpAppointment = z
+  .object({ id: z.uuid(), startsAt: Stamp, state: AppointmentStatus })
+  .meta({ id: 'FollowUpAppointment' });
+
+/** The appointment booked last from the visit (criterion 18), on `date` in its branch now. */
+export const VisitFollowUp = z
+  .object({
+    interval: FollowUpInterval,
+    date: CalendarDate,
+    appointment: FollowUpAppointment,
+  })
+  .meta({ id: 'VisitFollowUp' });
+export type VisitFollowUp = z.infer<typeof VisitFollowUp>;
 
 /** The visit on a queue card; `hasVitals`: at least one set taken (A-07-03). */
 export const QueueEntryVisit = z

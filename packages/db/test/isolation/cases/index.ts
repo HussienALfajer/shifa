@@ -87,6 +87,7 @@ import { supportAccessGrantCase } from './support-access-grant.ts';
 import {
   clinicalCommandCase,
   visitCase,
+  visitFollowUpCase,
   visitSectionCase,
   visitSectionRevisionCase,
 } from './visit.ts';
@@ -171,6 +172,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitCase,
   visitSectionCase,
   visitSectionRevisionCase,
+  visitFollowUpCase,
   clinicalCommandCase,
   vitalSetCase,
   vitalSetRevisionCase,

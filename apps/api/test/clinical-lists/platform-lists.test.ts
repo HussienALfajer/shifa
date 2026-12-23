@@ -3,7 +3,12 @@
 // reviewed one for every clinic and hides the list; every call is audited by list and version, never
 // with the reason; clinic members reach none of it.
 
-import { ALLERGENS_2026_1, DIAGNOSES_2026_1, type DiagnosisList } from '@shifa/clinical-templates';
+import {
+  ALLERGENS_2026_1,
+  DIAGNOSES_2026_1,
+  type DiagnosisList,
+  PHRASES_2026_1,
+} from '@shifa/clinical-templates';
 import {
   ClinicalList,
   ClinicalListDiff,
@@ -106,6 +111,16 @@ describe('browsing', () => {
     expect(agents.versions).toMatchObject([{ version, count: items.length, codeSystem: null }]);
     const page = ClinicalListItems.parse(ok(await read(`/allergens/versions/${version}/items`)));
     expect(page.items[0]).toMatchObject({ code: items[0]?.id, nameAr: items[0]?.nameAr });
+    // A-07-06: the note's phrases, each code naming its section (criterion 6).
+    const phrases = ClinicalListVersions.parse(ok(await read('/phrases/versions')));
+    expect(phrases.versions).toMatchObject([
+      { version: PHRASES_2026_1.version, count: PHRASES_2026_1.items.length, enabled: null },
+    ]);
+    const first = ClinicalListItems.parse(ok(await read('/phrases/versions/2026.1/items')));
+    expect(first.items[0]).toMatchObject({
+      code: PHRASES_2026_1.items[0]?.id,
+      nameAr: PHRASES_2026_1.items[0]?.text,
+    });
   });
 
   it('pages a version’s items', async () => {

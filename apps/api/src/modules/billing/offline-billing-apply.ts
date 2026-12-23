@@ -175,6 +175,7 @@ async function offlineLine(
       discount: line.discount ?? null,
       labCostMinor: null,
       doctorMemberId: input.doctorMemberId,
+      addedByMemberId: null,
     },
   };
 }

@@ -22,6 +22,7 @@ CreateAppointmentRequest _$CreateAppointmentRequestFromJson(
   source: $enumDecode(_$BookingSourceEnumMap, json['source']),
   start: json['start'] == null ? null : DateTime.parse(json['start'] as String),
   typeId: json['typeId'] as String,
+  followUpOfVisitId: json['followUpOfVisitId'] as String?,
 );
 
 Map<String, dynamic> _$CreateAppointmentRequestToJson(
@@ -29,6 +30,7 @@ Map<String, dynamic> _$CreateAppointmentRequestToJson(
 ) => <String, dynamic>{
   'branchId': instance.branchId,
   'doctorId': instance.doctorId,
+  'followUpOfVisitId': ?instance.followUpOfVisitId,
   'id': instance.id,
   'note': instance.note,
   'overbook': instance.overbook,

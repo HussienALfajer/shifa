@@ -3,8 +3,10 @@
 // queue opens a visit through this module's surface in its own transaction, charts go through the
 // patients module, appointments, types and branches through theirs. Tenant work through TenantDb
 // (the guard's scope); the clock from identity. Global: it provides the realtime module's
-// VISIT_CHANNELS_PORT.
+// VISIT_CHANNELS_PORT, the appointments module's FOLLOW_UP_PORT and billing's VISIT_INVOICES_PORT.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
+import { FOLLOW_UP_PORT } from '../appointments/index.ts';
+import { VISIT_INVOICES_PORT } from '../billing/index.ts';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
 import { ChartController } from './chart.controller.ts';
@@ -14,12 +16,18 @@ import { ClinicalSettingsService } from './clinical-settings.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
+import { FollowUps } from './follow-ups.ts';
 import { HistoryController } from './history.controller.ts';
 import { HistoryService } from './history.service.ts';
 import { ALLERGEN_LISTS } from './history-input.ts';
 import { NoteService } from './note.service.ts';
+import { PhrasesController } from './phrases.controller.ts';
+import { PHRASE_LISTS, PhrasesService } from './phrases.service.ts';
 import { ProblemsService } from './problems.service.ts';
 import { VisitChannels } from './visit-channels.ts';
+import { VisitExtrasController } from './visit-extras.controller.ts';
+import { VisitExtrasService } from './visit-extras.service.ts';
+import { VisitInvoices } from './visit-invoices.ts';
 import { VisitsController } from './visits.controller.ts';
 import { VisitsService } from './visits.service.ts';
 import { VITAL_RANGE_VERSIONS } from './vital-ranges.ts';
@@ -53,6 +61,8 @@ export class ClinicalModule {
         DiagnosisFavouritesController,
         ChartController,
         HistoryController,
+        VisitExtrasController,
+        PhrasesController,
       ],
       providers: [
         VisitsService,
@@ -63,12 +73,17 @@ export class ClinicalModule {
         ProblemsService,
         ChartService,
         HistoryService,
+        VisitExtrasService,
+        PhrasesService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },
+        { provide: PHRASE_LISTS, useValue: content.phrases },
         { provide: VISIT_CHANNELS_PORT, useClass: VisitChannels },
+        { provide: FOLLOW_UP_PORT, useClass: FollowUps },
+        { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },
       ],
-      exports: [VISIT_CHANNELS_PORT],
+      exports: [VISIT_CHANNELS_PORT, FOLLOW_UP_PORT, VISIT_INVOICES_PORT],
     };
   }
 }

@@ -14,7 +14,7 @@ import {
   stopErrorReporting,
 } from '../../src/telemetry/errors.ts';
 import { enableList, problemOn } from '../clinical/diagnoses-support.ts';
-import { openOf, section, visited, visitOf } from '../clinical/support.ts';
+import { openOf, saveOf, section, signDirectly, visited, visitOf } from '../clinical/support.ts';
 import { registered } from '../patients/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { type ErrorSink, errorSink, TEST_DSN } from './error-sink.ts';
@@ -43,7 +43,15 @@ const DRUG = 'كاربامازيبين مديد';
 const DOSE = 'نصف حبة قبل النوم';
 const ENDED = 'أوقفه طبيب الأعصاب';
 const FAILED_NOTE = 'عادة لم تصل إلى القاعدة';
+const LABEL = 'مضمضة مالحة';
+const PHRASE = 'مضمضة بماء مالح ثلاث مرات';
+const OTHER_PHRASE = 'مضمضة بماء فاتر مرتين يومياً';
+const FAILED_PHRASE = 'عبارة لم تصل إلى القاعدة';
 const SECRETS = [
+  LABEL,
+  PHRASE,
+  OTHER_PHRASE,
+  FAILED_PHRASE,
   AGENT,
   REACTION,
   OTHER_REACTION,
@@ -217,6 +225,42 @@ beforeAll(async () => {
     expect((await send('GET', read)).status, read).toBe(200);
   }
   expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
+  // A-07-06: a doctor's phrase added, refused twice, changed, used, failing in the database,
+  // deleted and restored; a section copied from the visit once signed, right and wrong.
+  const phrase = { linkId: 'plan', label: LABEL, text: PHRASE };
+  const own = await send('POST', '/me/phrases', phrase);
+  expect(own.status).toBe(200);
+  expect((await send('POST', '/me/phrases', phrase)).status).toBe(409);
+  expect((await send('POST', '/me/phrases', { ...phrase, linkId: 'x' })).status).toBe(400);
+  const mine = `/me/phrases/${own.id ?? ''}`;
+  expect((await send('PATCH', mine, { expectVersion: 1, text: OTHER_PHRASE })).status).toBe(200);
+  expect((await send('POST', `${mine}/used`, { commandId: randomUUID() })).status).toBe(204);
+  await db.execute(
+    sql`alter table doctor_phrase add constraint refused check (link_id <> 'assessment')`,
+  );
+  const failing = { linkId: 'assessment', text: FAILED_PHRASE };
+  expect((await send('POST', '/me/phrases', failing)).status).toBe(500);
+  await db.execute(sql`alter table doctor_phrase drop constraint refused`);
+  expect((await send('DELETE', mine)).status).toBe(204);
+  expect((await send('POST', `${mine}/restore`)).status).toBe(200);
+  await signDirectly(visit.id);
+  // The world's clock stands still, and only a visit written earlier is a previous one.
+  await db.execute(
+    sql`update visit set created_at = created_at - interval '1 day' where id = ${visit.id}`,
+  );
+  const next = visited(
+    await openOf(w, doctor.cookie, {
+      patientId: chart.id,
+      visitTypeId: w.typeId,
+      branchId: w.clinic.branchId,
+    }),
+  );
+  const examination = `/clinical/visits/${next.id}/previous-section/examination`;
+  expect((await send('GET', examination)).status).toBe(200);
+  const copy = async (text: string) =>
+    (await saveOf(w, doctor.cookie, next.id, [section('examination', text, 0, visit.id)]))
+      .statusCode;
+  expect([await copy(REFUSED), await copy(REPLAYED)]).toEqual([400, 200]);
   await new Promise((resolve) => setTimeout(resolve, 100));
   await flushErrors(2000);
 }, 180_000);

@@ -127,6 +127,8 @@ export const CreateAppointmentRequest = z
       .nullable(),
     source: BookingSource,
     overbook: z.boolean(),
+    /** «موعد متابعة» of one's own visit (A-07 criterion 18), of the same patient. */
+    followUpOfVisitId: z.uuid().optional(),
   })
   .superRefine((value, ctx) => {
     if ((value.start === null) === (value.queue === null)) {
@@ -232,7 +234,8 @@ export const appointmentsCreate = defineContract({
   summary: 'Book a slot or the next queue number for a chart',
   // 201 for a new booking and for a replay of the same id and body. 409 `slot_taken`,
   // `outside_hours`, `shift_full`, `overbook_limit`, `appointment_id_taken`; 404 a chart the
-  // member may not see.
+  // member may not see. With `followUpOfVisitId`: 404 a visit the member may not read, 403
+  // `forbidden` another doctor's, 400 `validation_failed` (`follow_up_patient`) another chart's.
   request: { body: CreateAppointmentRequest },
   responses: { 201: AppointmentCard, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
