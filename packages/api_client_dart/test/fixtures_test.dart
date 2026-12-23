@@ -150,6 +150,12 @@ final _decoders = <String, Object Function(_Json)>{
   'UploadedFile': (json) => UploadedFile.fromJson(json).toJson(),
   // A-08-02: drugs, the letterhead and a doctor's print profile.
   'Drug': (json) => Drug.fromJson(json).toJson(),
+  'PrescriptionPage': (json) => PrescriptionPage.fromJson(json).toJson(),
+  'PrescriptionPreview': (json) => PrescriptionPreview.fromJson(json).toJson(),
+  'DocumentView': (json) => DocumentView.fromJson(json).toJson(),
+  'CancelledDocument': (json) => CancelledDocument.fromJson(json).toJson(),
+  'LastPrescription': (json) => LastPrescription.fromJson(json).toJson(),
+  'MyRxTemplates': (json) => MyRxTemplates.fromJson(json).toJson(),
   'DrugStart': (json) => DrugStart.fromJson(json).toJson(),
   'DrugSearchResult': (json) => DrugSearchResult.fromJson(json).toJson(),
   'FavouriteDrugs': (json) => FavouriteDrugs.fromJson(json).toJson(),
