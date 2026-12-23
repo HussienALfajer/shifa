@@ -30,6 +30,7 @@ ajv.addVocabulary(['components']);
 ajv.addFormat('uuid', true);
 ajv.addFormat('date-time', true);
 ajv.addFormat('date', true);
+ajv.addFormat('base64', true);
 ajv.addSchema({ $id: 'openapi.json', components: document.components });
 
 function validate(fixture: Fixture) {
