@@ -37,7 +37,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,900 in the repository.
 
 ## Stopped at
-Checkpoint 1: screen 1 «الوصفة» approved by the owner 2026-12-23 with improvements 1–6 and gap answers ف1–ف5. Shown and waiting: «إصدار الوصفة» and the sheets (ف6, improvement 7). In progress: checkpoint 2 drawings.
+Checkpoint 1: screen 1 «الوصفة» approved by the owner 2026-12-23 with improvements 1–6 and gap answers ف1–ف5. Shown and waiting: «إصدار الوصفة» and the sheets (ف6, improvement 7). Checkpoint 2 is drawn, reviewed by the critic and on the canvas; shown one screen at a time after screen 2. In progress: checkpoint 3 drawings.
 
 ## What is drawn: checkpoint 1
 Page "Proposals" of "Shifa Screens · Clinic web", below the A-07 rows: `A08Prescription` and `A08Issue` (desktop, tablet, phone), `A08Sheets`, and two sources they mount, `A08IssueDialog` and `A08Paper`. The prescription works in Play: search, add, edit, reorder, acknowledge, undo and issue.
@@ -69,10 +69,34 @@ The research links rest on search summaries; the papers were not read in full. N
 
 Not drawn as components of this canvas's bundle, which predates A-07-10: alert chips and upload rows use the approved A-07 look. New components for their own sheets: PrescriptionLine, and the paper preview.
 
+## What is drawn: checkpoint 2
+Same page, below checkpoint 1: `A08Templates`, `A08ApplyBundle`, `A08Report` and `A08Documents` (desktop, tablet, phone), `A08ReportSheets`, and the source `A08ReportPaper`. Lists, editors, ticks, live A4 preview, issue, cancel and replace work in Play.
+
+| # | Gap | Answer drawn | Touches |
+|---|---|---|---|
+| ف7 | Where templates and bundles are kept | One page «قوالبي وباقاتي» in «حسابي», beside «عباراتي»: favourites, templates, bundles, shared by colleagues, Shifa's | A-08-14 |
+| ف8 | A bundle holding a drug that matches an allergy | That drug is left out unless ticked, with the allergy written above the tick; ticked, it still needs its reason before issue | Criterion 18; A-08-09, A-08-14 |
+| ف9 | What each report needs before issue | Sick leave: start and days. Report: addressee and one section. Referral: addressee, reason and allergies. A referral that omits a recorded allergy warns | Criteria 20, 21; A-08-08, A-08-13 |
+| ف10 | Who cancels | Only the doctor who issued it; when that doctor has left, nobody: a new document is written | Criteria 11, 21; A-08-05, A-08-08, A-08-12 |
+| ف11 | Finding the pair after a replacement | The cancelled document and its replacement link to each other; reason «مريض آخر» offers no copied replacement | Criteria 11, 21; A-08-05, A-08-12 |
+
+| # | Improvement | Source | Adds | Lines | Slices |
+|---|---|---|---|---|---|
+| 8 | Times used and last use on templates and bundles, and sorting by them | The approved «عباراتي» | two fields | ~40 | A-08-04, A-08-09, A-08-14 |
+| 9 | Undo a whole applied bundle | Critic of checkpoint 1: undo on delete | one route while the draft is untouched | ~60 | A-08-09, A-08-14 |
+| 10 | First day after a sick leave, on screen and paper | [Medical Council NSW](https://mcnsw.org.au/node/1027) on exact dates | none | ~15 | A-08-08, A-08-13 |
+| 11 | Notice of an earlier leave that overlaps; never blocks | Claude's own | a field in the draft's answer | ~50 | A-08-08, A-08-13 |
+| 12 | Recent addressees of a referral | [Referral letters](https://academic.oup.com/fampra/article/37/1/63/5542816); speed [RN-11] | one small list | ~60 | A-08-08, A-08-13 |
+| 13 | Copy an issued prescription's lines into a new draft from the viewer | Criterion 9 has the source; this adds the button | none | ~20 | A-08-12 |
+
+Referral sections follow [referral letter studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC2694091/table/t1-0550624): reason and medications are usually present, allergies often missing, so allergies always print. No official Syrian sick-leave form or legal length was found. These links also rest on search summaries.
+
 ## Evidence
 - `verify` (full): —
 - Screenshots / recordings: —
 - Checkpoint 1 critic (one round, 15 findings), all fixed: doctor and page number missing on pre-printed paper; acknowledged and unchecked lines absent from the issue dialog; alerts not sticky; copy buttons that replaced text; conflict without doses; half capsules; a claim that printing was known; the diagnosis choice; the paper's blank tail; "when needed" without a limit; missing states; Arabic wording; phone preview order; delete without undo; contradicting states. Dropped: none
+- Checkpoint 2 critic (one round, 15 findings), all fixed: cancelling opened another document; false text after applying a bundle; allergies could vanish from a referral; medications differed between boards; a replacement reused the cancelled number; chips deleted typed text; "issue only" spoke of a print; copy offered on a cancelled prescription; frozen paper followed today's doctor and file; delete, new and copy opened the wrong item; withdrawn drug not marked; missing states and the doctor filter; weak allergy warning; faint stamp; list layout and touch sizes. Its flows were run again in a browser after the fixes
+- Document numbers appeared reversed after Arabic letters; every drawn number is now isolated, and the built screens must isolate them too
 - Local renders of every state without errors, unfilled holes or literal colours; the flow search → allergy → acknowledge → issue run in a browser. The canvas viewer itself could not be checked from the session
 
 ## Notes for the next session
