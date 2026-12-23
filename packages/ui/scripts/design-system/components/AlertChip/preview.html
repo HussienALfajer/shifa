@@ -1,0 +1,37 @@
+<!-- @dsCard group="Clinical" height=300 subtitle="Every kind, said by the patient, the list with «+N», compact · RTL light, LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 560px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="row a"></div><div class="b"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="c"></div><div class="d"></div></section>
+</div>
+<script>
+  var alerts = [
+    { id: '1', kind: 'allergy', severity: 'critical', label: 'بنسلين' },
+    { id: '2', kind: 'chronic', severity: 'warning', label: 'ارتفاع ضغط الدم' },
+    { id: '3', kind: 'anticoagulant', severity: 'warning', label: 'وارفارين' },
+    { id: '4', kind: 'flagged', severity: 'info', label: 'يخاف من الإبر' },
+    { id: '5', kind: 'allergy', severity: 'warning', label: 'سلفا', source: 'self_reported' }
+  ];
+  [alerts[0], alerts[1], alerts[4], { kind: 'no_known_allergy', severity: 'none' }, { kind: 'allergy_not_recorded', severity: 'none' }].forEach(function (alert) {
+    var at = document.createElement('div');
+    document.querySelector('.a').appendChild(at);
+    window.Shifa.mount(at, 'AlertChip', alert);
+  });
+  window.Shifa.mount(document.querySelector('.b'), 'AlertChip', { alerts: alerts });
+  window.Shifa.mount(document.querySelector('.c'), 'AlertChip', { alerts: alerts });
+  window.Shifa.mount(document.querySelector('.d'), 'AlertChip', { alerts: alerts, compact: true });
+</script>
+</body>
+</html>

@@ -260,6 +260,7 @@
   "unitPct": "بالمئة",
   "unitCash": "وحدة نقد",
   "overrideBound": "الحد الأعلى {max} بالمئة؛ أبعد من ذلك سعر جديد يُدخل في «أسعار الصرف».",
+  "closeRangeError": "عدد الوحدات من {min} إلى {max}.",
   "percentError": "نسبة بين صفر ومئة، برقمين عشريين على الأكثر.",
   "rangeError": "قيمة بين {min} و{max}.",
   "closeEach": "لكل عملة وحدها: {list}.",

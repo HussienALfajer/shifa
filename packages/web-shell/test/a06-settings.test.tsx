@@ -116,19 +116,50 @@ describe('saving', () => {
     expect(root.textContent).not.toContain('تغييرات غير محفوظة');
   });
 
-  it('sends a tiny percentage and cash unit as plain decimals, never exponent form', async () => {
-    // Review N6: `String(1e-7)` reads `1e-7`; the body carries the contract's decimal text.
+  it('sends units and percentages as the text typed, never through a float (OD-214)', async () => {
     const api = setupApi();
     const root = await openPage(api, SETTINGS);
-    await type(field(root, 'وحدة الدولار'), '0.0000001');
-    await type(field(root, 'خصم دون صلاحية إضافية، حتى'), '0.0000001');
+    await type(field(root, 'وحدة الدولار'), '٠٫٢٥');
+    await type(field(root, 'خصم دون صلاحية إضافية، حتى'), '12.50');
+    await type(field(root, 'سعر آخر للدفعة، حتى'), '7.');
+    await type(field(root, 'فرق الإغلاق دون موافقة، حتى'), '3');
+    expect(root.textContent).toContain('ليرة سورية 30');
     await saved(root);
-    const body = bodiesOf(api, SETTINGS).at(-1);
-    expect(body).toMatchObject({
-      cashUnits: [{ currency: 'USD', unit: '0.0000001' }],
-      discountLimitPct: '0.0000001',
+    expect(bodiesOf(api, SETTINGS).at(-1)).toEqual({
+      expectVersion: 4,
+      cashUnits: [{ currency: 'USD', unit: '0.25' }],
+      discountLimitPct: '12.50',
+      overrideMaxPct: '7',
+      closeThresholdUnits: 3,
     });
-    expect(JSON.stringify(body)).not.toMatch(/\de-/);
+  });
+
+  it('refuses a number under its field and saves nothing until it is corrected', async () => {
+    const api = setupApi();
+    const root = await openPage(api, SETTINGS);
+    const puts = () => bodiesOf(api, SETTINGS).length;
+    await type(field(root, 'وحدة الدولار'), '0.0000001');
+    // Not «0.00», which no currency has as a unit.
+    expect(root.textContent).toContain('رقمان عشريان فقط: 0.01');
+    expect(root.textContent).toContain('تغييرات غير محفوظة');
+    expect(disabled(save(root))).toBe(true);
+    await saved(root);
+    expect(puts()).toBe(0);
+    await type(field(root, 'وحدة الدولار'), '0.05');
+    await type(field(root, 'فرق الإغلاق دون موافقة، حتى'), '101');
+    expect(root.textContent).toContain('عدد الوحدات من 0 إلى 100.');
+    await type(field(root, 'فرق الإغلاق دون موافقة، حتى'), '2.5');
+    expect(root.textContent).toContain('رقم صحيح بلا كسور: 2 أو 3');
+    expect(disabled(save(root))).toBe(true);
+    await type(field(root, 'فرق الإغلاق دون موافقة، حتى'), '2');
+    await type(field(root, 'خصم دون صلاحية إضافية، حتى'), '140');
+    expect(root.textContent).toContain('نسبة بين صفر ومئة');
+    expect(disabled(save(root))).toBe(true);
+    await type(field(root, 'خصم دون صلاحية إضافية، حتى'), '20');
+    await saved(root);
+    expect(bodiesOf(api, SETTINGS).at(-1)).toMatchObject({
+      cashUnits: [{ currency: 'USD', unit: '0.05' }],
+    });
   });
 
   it('adds an expense category and sends the whole list in its order', async () => {

@@ -3,11 +3,10 @@
 // cash unit of each currency (with what it was once changed), the expense categories (add,
 // rename, move, archive, restore; never deleted; at most 20).
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { Card, CardBody, CardHeader, EditableList, NumberInput, Switch } from '@shifa/ui';
-import { decimalText } from '../format.ts';
+import { Card, CardBody, CardHeader, DecimalField, EditableList, Switch } from '@shifa/ui';
 import type { BillingSettings } from '../setup-data.ts';
 import { CURRENCY_SHORT, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
-import { type CategoryDraft, type SettingsDraft, unitChanged, unitOf } from './draft.ts';
+import { type CategoryDraft, differs, type SettingsDraft, UNIT_RULES, unitOf } from './draft.ts';
 
 const UNIT_LABEL = {
   SYP: 'unitLabelSYP',
@@ -97,22 +96,19 @@ export function UnitsCard({
       <CardHeader headingLevel={2} title={text('unitsTitle')} description={text('unitsSub')} />
       <CardBody className="grid gap-4 sm:grid-cols-3">
         {read.cashUnits.map((u) => {
-          const typed = draft.units[u.currency] ?? u.unit;
-          const changed = unitChanged(unitOf(draft, u.currency, u.unit), u.unit);
+          const changed = differs(unitOf(draft, u.currency, u.unit), u.unit);
           return (
-            <NumberInput
+            <DecimalField
               key={u.currency}
+              {...UNIT_RULES}
               label={text(UNIT_LABEL[u.currency])}
               unit={text(CURRENCY_SYMBOL[u.currency])}
-              value={typed === '' ? null : Number(typed)}
-              min={0}
-              step={0.01}
-              steppers={false}
+              value={draft.units[u.currency] ?? u.unit}
               disabled={readOnly}
               hint={changed ? text('unitWas', { value: u.unit }) : undefined}
               error={errors[u.currency]}
-              onValueChange={(n) => {
-                change({ units: { ...draft.units, [u.currency]: decimalText(n) } });
+              onValueChange={(typed) => {
+                change({ units: { ...draft.units, [u.currency]: typed } });
               }}
             />
           );

@@ -21,16 +21,16 @@ export interface Example {
   share: string;
 }
 
-/** The example for a percentage (null while not typed) and a lab mode. */
-export function example(pct: number | null, lab: Lab, labPct: number | null): Example | null {
-  if (pct === null || pct < 0 || pct > 100) return null;
+/** The example for percentages as decimal text (null while not typed or refused) and a lab mode. */
+export function example(pct: string | null, lab: Lab, labPct: string | null): Example | null {
+  if (pct === null) return null;
   const off =
     lab === 'off'
       ? dec('0')
       : lab === 'full'
         ? dec(EXAMPLE_LAB_COST)
         : dec(EXAMPLE_LAB_COST)
-            .times(String(labPct ?? 0))
+            .times(labPct ?? '0')
             .dividedBy(100);
   const base = dec(EXAMPLE_COLLECTED).minus(off);
   return {

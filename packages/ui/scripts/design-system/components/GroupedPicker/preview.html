@@ -1,0 +1,35 @@
+<!-- @dsCard group="Clinical" height=560 subtitle="Matches in two groups with free text · RTL light; no result · LTR dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 460px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"><div class="a"></div></section>
+  <section class="panel" data-theme="dark" dir="ltr" lang="en"><div class="b"></div></section>
+</div>
+<script>
+  var hit = [{ start: 0, end: 11 }];
+  window.Shifa.mount(document.querySelector('.a'), 'GroupedPicker', {
+    label: 'ابحث',
+    defaultQuery: 'التهاب البل',
+    groups: [
+      { id: 'mine', title: 'تشخيصاتي', options: [{ value: 'J02.9', label: 'التهاب البلعوم الحاد', match: hit, code: 'J02.9', latin: 'Acute pharyngitis', badges: [{ label: 'مفضلتي', tone: 'brand' }] }] },
+      { id: 'icd', title: 'ICD-10', options: [
+        { value: 'J02.0', label: 'التهاب البلعوم العقدي', match: hit, code: 'J02.0', latin: 'Streptococcal pharyngitis' },
+        { value: 'J31.2', label: 'التهاب البلعوم المزمن', match: hit, code: 'J31.2', disabled: true, disabledReason: 'مضاف إلى هذه الزيارة', badges: [{ label: 'في الزيارة', icon: 'check' }] }
+      ] }
+    ],
+    freeText: { label: 'أضف «التهاب البل» نصًا حرًا', description: 'يظهر بعلامة «نص حر»' }
+  });
+  window.Shifa.mount(document.querySelector('.b'), 'GroupedPicker', { label: 'Search', defaultQuery: 'xyz', groups: [], freeText: { label: 'Add “xyz” as free text' } });
+</script>
+</body>
+</html>
