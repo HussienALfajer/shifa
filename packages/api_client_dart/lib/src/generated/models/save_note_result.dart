@@ -10,13 +10,18 @@ part 'save_note_result.g.dart';
 
 @JsonSerializable()
 class SaveNoteResult {
-  const SaveNoteResult({required this.sections, required this.updatedAt});
+  const SaveNoteResult({
+    required this.sections,
+    required this.updatedAt,
+    required this.version,
+  });
 
   factory SaveNoteResult.fromJson(Map<String, Object?> json) =>
       _$SaveNoteResultFromJson(json);
 
   final List<VisitSection> sections;
   final DateTime updatedAt;
+  final int version;
 
   Map<String, Object?> toJson() => _$SaveNoteResultToJson(this);
 }

@@ -111,6 +111,7 @@ export function AlertDialogContent({
     <BaseAlertDialogContent
       className={cn(
         'fixed inset-4 m-auto h-fit max-h-full w-(--shifa-size-dialog) max-w-full overflow-y-auto',
+        'max-md:w-auto max-md:max-w-(--shifa-size-dialog)',
         'flex flex-col gap-4 rounded-overlay bg-bg-surface p-(--shifa-inset-surface) text-text-default shadow-modal',
         'font-ui text-body leading-body',
         'backdrop:bg-bg-overlay',

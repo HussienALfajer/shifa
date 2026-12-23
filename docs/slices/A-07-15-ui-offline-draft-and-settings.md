@@ -31,4 +31,4 @@ Planned (2026-12-16).
 - Reviewer findings fixed: —; deferred to backlog: —
 
 ## Notes for the next session
-—
+- From A-07-11's review: until this slice, sign-out, «تبديل العيادة» and an idle session drop note text that is not saved yet without a question (the visit asks only when the page is left by navigation). `NoteSaver.unsaved` says whether there is any.

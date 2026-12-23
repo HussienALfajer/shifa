@@ -33,6 +33,7 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       ? null
       : VisitFollowUp.fromJson(json['followUp'] as Map<String, dynamic>),
   id: json['id'] as String,
+  own: json['own'] as bool,
   patient: PatientHead.fromJson(json['patient'] as Map<String, dynamic>),
   reasonForVisit: json['reasonForVisit'] as String?,
   sections: (json['sections'] as List<dynamic>)
@@ -71,6 +72,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'empty': instance.empty,
   'followUp': instance.followUp,
   'id': instance.id,
+  'own': instance.own,
   'patient': instance.patient,
   'reasonForVisit': instance.reasonForVisit,
   'sections': instance.sections,

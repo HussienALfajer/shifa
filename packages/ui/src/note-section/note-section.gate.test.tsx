@@ -56,6 +56,18 @@ describe.each(DIRS)('NoteSection gate in %s', (dir) => {
     expect(onPhrase).toHaveBeenLastCalledWith('mine', { start: value.length, end: value.length });
   });
 
+  it('the copy waits in its place while the text is written on', async () => {
+    const onCopyPrevious = vi.fn();
+    const screen = await renderDir(
+      <Section value="ألم" onCopyPrevious={onCopyPrevious} copyDisabled />,
+      { dir },
+    );
+    const name = ar ? 'نفس الزيارة السابقة' : 'Same as last visit';
+    await userEvent.click(screen.getByRole('button', { name }), { force: true });
+    expect(onCopyPrevious).not.toHaveBeenCalled();
+    await expect.element(screen.getByRole('textbox')).toBeEnabled();
+  });
+
   it('disabled: the text stays and nothing changes it', async () => {
     const onPhrase = vi.fn();
     const onCopyPrevious = vi.fn();

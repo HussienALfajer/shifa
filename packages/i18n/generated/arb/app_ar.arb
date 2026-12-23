@@ -8144,6 +8144,1664 @@
       }
     }
   },
+  "clinicalAddenda": "الملاحق",
+  "@clinicalAddenda": {
+    "description": "clinical.addenda"
+  },
+  "clinicalAddendaCount": "الملاحق · {count}",
+  "@clinicalAddendaCount": {
+    "description": "clinical.addendaCount",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAddendaDoctors": "الملحق للأطباء الذين يرون الملف.",
+  "@clinicalAddendaDoctors": {
+    "description": "clinical.addendaDoctors"
+  },
+  "clinicalAddendaNone": "لا ملاحق لهذه الزيارة.",
+  "@clinicalAddendaNone": {
+    "description": "clinical.addendaNone"
+  },
+  "clinicalAddendaText": "تحت الأصل، الأقدم أولًا. الملحق لا يُعدَّل ولا يُحذف؛ يُصحَّح بملحق آخر.",
+  "@clinicalAddendaText": {
+    "description": "clinical.addendaText"
+  },
+  "clinicalAddendumAdd": "إضافة ملحق",
+  "@clinicalAddendumAdd": {
+    "description": "clinical.addendumAdd"
+  },
+  "clinicalAddendumBody": "نص الملحق",
+  "@clinicalAddendumBody": {
+    "description": "clinical.addendumBody"
+  },
+  "clinicalAddendumBodyHint": "لا يُعدَّل بعد الحفظ.",
+  "@clinicalAddendumBodyHint": {
+    "description": "clinical.addendumBodyHint"
+  },
+  "clinicalAddendumBodyMissing": "اكتب نص الملحق.",
+  "@clinicalAddendumBodyMissing": {
+    "description": "clinical.addendumBodyMissing"
+  },
+  "clinicalAddendumFailedText": "لم يصل الرد من الخادم. نصّك ما زال هنا؛ أعد المحاولة.",
+  "@clinicalAddendumFailedText": {
+    "description": "clinical.addendumFailedText"
+  },
+  "clinicalAddendumFailedTitle": "لم يُحفظ الملحق:",
+  "@clinicalAddendumFailedTitle": {
+    "description": "clinical.addendumFailedTitle"
+  },
+  "clinicalAddendumLeaveGo": "اترك دون حفظ",
+  "@clinicalAddendumLeaveGo": {
+    "description": "clinical.addendumLeaveGo"
+  },
+  "clinicalAddendumLeaveStay": "رجوع إلى الملحق",
+  "@clinicalAddendumLeaveStay": {
+    "description": "clinical.addendumLeaveStay"
+  },
+  "clinicalAddendumLeaveText": "كتبت نصًا لم يُحفظ. إن خرجت يضيع، ولا يُحفظ على الجهاز.",
+  "@clinicalAddendumLeaveText": {
+    "description": "clinical.addendumLeaveText"
+  },
+  "clinicalAddendumLeaveTitle": "ترك الملحق دون حفظ؟",
+  "@clinicalAddendumLeaveTitle": {
+    "description": "clinical.addendumLeaveTitle"
+  },
+  "clinicalAddendumMark": "عليه ملحق: {reason}",
+  "@clinicalAddendumMark": {
+    "description": "clinical.addendumMark",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAddendumMarkMany": "{count, plural, zero {بلا ملاحق} one {عليه ملحق} two {عليه ملحقان} few {عليه {count} ملاحق} many {عليه {count} ملحقًا} other {عليه {count} ملحق}}",
+  "@clinicalAddendumMarkMany": {
+    "description": "clinical.addendumMarkMany",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalAddendumOfflineText": "لا يُحفظ الملحق دون اتصال، ولا يُحفظ على الجهاز. انسخ نصّك أو انتظر عودة الاتصال.",
+  "@clinicalAddendumOfflineText": {
+    "description": "clinical.addendumOfflineText"
+  },
+  "clinicalAddendumOtherText": "يظهر ملحقك باسمك تحت الأصل، ويُبلَّغ طبيب الزيارة به.",
+  "@clinicalAddendumOtherText": {
+    "description": "clinical.addendumOtherText"
+  },
+  "clinicalAddendumOtherTitle": "زيارة {name}:",
+  "@clinicalAddendumOtherTitle": {
+    "description": "clinical.addendumOtherTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAddendumRefusedText": "رفض الخادم حفظه. نصّك ما زال هنا؛ انسخه قبل الإغلاق.",
+  "@clinicalAddendumRefusedText": {
+    "description": "clinical.addendumRefusedText"
+  },
+  "clinicalAddendumSave": "أضِف الملحق",
+  "@clinicalAddendumSave": {
+    "description": "clinical.addendumSave"
+  },
+  "clinicalAddendumSaved": "أُضيف الملحق",
+  "@clinicalAddendumSaved": {
+    "description": "clinical.addendumSaved"
+  },
+  "clinicalAddendumSavedText": "يظهر تحت الأصل باسمك ووقته.",
+  "@clinicalAddendumSavedText": {
+    "description": "clinical.addendumSavedText"
+  },
+  "clinicalAddendumText": "{name} · ملف {number} · الأصل يبقى كما هو، ويظهر الملحق تحته باسمك ووقته.",
+  "@clinicalAddendumText": {
+    "description": "clinical.addendumText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAddendumTitle": "ملحق على زيارة {date}",
+  "@clinicalAddendumTitle": {
+    "description": "clinical.addendumTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAgeAboutTip": "العمر تقريبي: تاريخ الميلاد مقدّر",
+  "@clinicalAgeAboutTip": {
+    "description": "clinical.ageAboutTip"
+  },
+  "clinicalAgeMonths": "{count, plural, zero {أقل من شهر} one {شهر واحد} two {شهران} few {{count} أشهر} many {{count} شهرًا} other {{count} شهر}}",
+  "@clinicalAgeMonths": {
+    "description": "clinical.ageMonths",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalAgeYears": "{count, plural, zero {أقل من سنة} one {سنة واحدة} two {سنتان} few {{count} سنوات} many {{count} سنة} other {{count} سنة}}",
+  "@clinicalAgeYears": {
+    "description": "clinical.ageYears",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalAlerts": "تنبيهات المريض",
+  "@clinicalAlerts": {
+    "description": "clinical.alerts"
+  },
+  "clinicalAlertsLabel": "تنبيهات:",
+  "@clinicalAlertsLabel": {
+    "description": "clinical.alertsLabel"
+  },
+  "clinicalAllergies": "الحساسية",
+  "@clinicalAllergies": {
+    "description": "clinical.allergies"
+  },
+  "clinicalAllergiesNone": "لا حساسية معروفة",
+  "@clinicalAllergiesNone": {
+    "description": "clinical.allergiesNone"
+  },
+  "clinicalAllergiesNotRecorded": "لم تُسجَّل الحساسية",
+  "@clinicalAllergiesNotRecorded": {
+    "description": "clinical.allergiesNotRecorded"
+  },
+  "clinicalAnticoagulant": "مضاد تخثر",
+  "@clinicalAnticoagulant": {
+    "description": "clinical.anticoagulant"
+  },
+  "clinicalAppointment": "الموعد",
+  "@clinicalAppointment": {
+    "description": "clinical.appointment"
+  },
+  "clinicalApptCancelled": "الموعد ملغى",
+  "@clinicalApptCancelled": {
+    "description": "clinical.apptCancelled"
+  },
+  "clinicalApptInRoom": "في الغرفة {time}",
+  "@clinicalApptInRoom": {
+    "description": "clinical.apptInRoom",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalApptNoShow": "لم يحضر الموعد",
+  "@clinicalApptNoShow": {
+    "description": "clinical.apptNoShow"
+  },
+  "clinicalApptNone": "زيارة بدون موعد",
+  "@clinicalApptNone": {
+    "description": "clinical.apptNone"
+  },
+  "clinicalApptNumber": "رقم الدور {number}",
+  "@clinicalApptNumber": {
+    "description": "clinical.apptNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalBack": "رجوع",
+  "@clinicalBack": {
+    "description": "clinical.back"
+  },
+  "clinicalBackToPatients": "إلى المرضى",
+  "@clinicalBackToPatients": {
+    "description": "clinical.backToPatients"
+  },
+  "clinicalBar": "إنهاء الزيارة",
+  "@clinicalBar": {
+    "description": "clinical.bar"
+  },
+  "clinicalBarConflict": "اختر النص الذي يبقى أولًا، ثم وقّع.",
+  "@clinicalBarConflict": {
+    "description": "clinical.barConflict"
+  },
+  "clinicalBarDraft": "لا يلزم التوقيع الآن: «التالي» يُنهي الزيارة ويبقيها مسودة حتى توقّعها.",
+  "@clinicalBarDraft": {
+    "description": "clinical.barDraft"
+  },
+  "clinicalBarDraftAlone": "لا يلزم التوقيع الآن: تبقى الزيارة مسودة حتى توقّعها.",
+  "@clinicalBarDraftAlone": {
+    "description": "clinical.barDraftAlone"
+  },
+  "clinicalBarOffline": "التوقيع و«التالي» يحتاجان اتصالًا.",
+  "@clinicalBarOffline": {
+    "description": "clinical.barOffline"
+  },
+  "clinicalBarOther": "لا توقيع لغير طبيب الزيارة.",
+  "@clinicalBarOther": {
+    "description": "clinical.barOther"
+  },
+  "clinicalBarSigned": "موقّعة {time} بيد {name}. التصحيح ملحق.",
+  "@clinicalBarSigned": {
+    "description": "clinical.barSigned",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalBranch": "الفرع",
+  "@clinicalBranch": {
+    "description": "clinical.branch"
+  },
+  "clinicalCancel": "إلغاء",
+  "@clinicalCancel": {
+    "description": "clinical.cancel"
+  },
+  "clinicalCancelledText": "تبقى الزيارة لأن فيها محتوى، وتظهر في الملف بعلامة «الموعد ملغى».",
+  "@clinicalCancelledText": {
+    "description": "clinical.cancelledText"
+  },
+  "clinicalCancelledTitle": "أُلغي الموعد بعد بدء الزيارة:",
+  "@clinicalCancelledTitle": {
+    "description": "clinical.cancelledTitle"
+  },
+  "clinicalChronic": "أمراض مزمنة",
+  "@clinicalChronic": {
+    "description": "clinical.chronic"
+  },
+  "clinicalChronicNone": "لا شيء مسجّل",
+  "@clinicalChronicNone": {
+    "description": "clinical.chronicNone"
+  },
+  "clinicalClose": "إغلاق",
+  "@clinicalClose": {
+    "description": "clinical.close"
+  },
+  "clinicalConflictEmpty": "فارغ",
+  "@clinicalConflictEmpty": {
+    "description": "clinical.conflictEmpty"
+  },
+  "clinicalConflictMine": "نصّك · على هذا الجهاز",
+  "@clinicalConflictMine": {
+    "description": "clinical.conflictMine"
+  },
+  "clinicalConflictServer": "المحفوظ · {time}",
+  "@clinicalConflictServer": {
+    "description": "clinical.conflictServer",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalConflictServerBy": "المحفوظ · {name} · {time}",
+  "@clinicalConflictServerBy": {
+    "description": "clinical.conflictServerBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalConflictServerPlain": "المحفوظ",
+  "@clinicalConflictServerPlain": {
+    "description": "clinical.conflictServerPlain"
+  },
+  "clinicalConflictText": "{count, plural, zero {لا أقسام متعارضة.} one {حُفظ نص آخر لقسم {sections} بينما كنت تكتب. لم يُكتب فوق أيٍّ منهما. اختر النص الذي يبقى؛ بقية الأقسام محفوظة.} two {حُفظ نص آخر لقسمَي {sections} بينما كنت تكتب. لم يُكتب فوق أيٍّ منها. اختر النص الذي يبقى لكل قسم؛ بقية الأقسام محفوظة.} few {حُفظ نص آخر للأقسام {sections} بينما كنت تكتب. لم يُكتب فوق أيٍّ منها. اختر النص الذي يبقى لكل قسم؛ بقية الأقسام محفوظة.} many {حُفظ نص آخر للأقسام {sections} بينما كنت تكتب. لم يُكتب فوق أيٍّ منها. اختر النص الذي يبقى لكل قسم؛ بقية الأقسام محفوظة.} other {حُفظ نص آخر للأقسام {sections} بينما كنت تكتب. لم يُكتب فوق أيٍّ منها. اختر النص الذي يبقى لكل قسم؛ بقية الأقسام محفوظة.}}",
+  "@clinicalConflictText": {
+    "description": "clinical.conflictText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalConflictTitle": "تغيّرت الملاحظة على جهاز آخر:",
+  "@clinicalConflictTitle": {
+    "description": "clinical.conflictTitle"
+  },
+  "clinicalCopiedFrom": "منسوخ من زيارة {date} · {name} · راجعه وعدّل ما تغيّر قبل التوقيع. تختفي العلامة عند أول تعديل.",
+  "@clinicalCopiedFrom": {
+    "description": "clinical.copiedFrom",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalCopyFailed": "تعذّر نسخ النص. أعد المحاولة.",
+  "@clinicalCopyFailed": {
+    "description": "clinical.copyFailed"
+  },
+  "clinicalCopyNone": "لا نص لقسم «{section}» في الزيارة السابقة",
+  "@clinicalCopyNone": {
+    "description": "clinical.copyNone",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalCrumbs": "مسار الصفحة",
+  "@clinicalCrumbs": {
+    "description": "clinical.crumbs"
+  },
+  "clinicalDeniedText": "لا تشمل صلاحياتك قراءة الملاحظات السريرية.",
+  "@clinicalDeniedText": {
+    "description": "clinical.deniedText"
+  },
+  "clinicalDeniedTitle": "محتوى الزيارة للطبيب والمساعدة",
+  "@clinicalDeniedTitle": {
+    "description": "clinical.deniedTitle"
+  },
+  "clinicalDiagnosis": "التشخيص",
+  "@clinicalDiagnosis": {
+    "description": "clinical.diagnosis"
+  },
+  "clinicalDiagnosisConfirmed": "مؤكد",
+  "@clinicalDiagnosisConfirmed": {
+    "description": "clinical.diagnosisConfirmed"
+  },
+  "clinicalDiagnosisFreeText": "نص حر",
+  "@clinicalDiagnosisFreeText": {
+    "description": "clinical.diagnosisFreeText"
+  },
+  "clinicalDiagnosisNone": "لا تشخيص بعد. يكفي التشخيص أو الشكوى الرئيسية للتوقيع.",
+  "@clinicalDiagnosisNone": {
+    "description": "clinical.diagnosisNone"
+  },
+  "clinicalDiagnosisNoneSigned": "لا تشخيص في هذه الزيارة.",
+  "@clinicalDiagnosisNoneSigned": {
+    "description": "clinical.diagnosisNoneSigned"
+  },
+  "clinicalDiagnosisProvisional": "مبدئي",
+  "@clinicalDiagnosisProvisional": {
+    "description": "clinical.diagnosisProvisional"
+  },
+  "clinicalDiagnosisResolved": "منتهٍ",
+  "@clinicalDiagnosisResolved": {
+    "description": "clinical.diagnosisResolved"
+  },
+  "clinicalDoctor": "الطبيب",
+  "@clinicalDoctor": {
+    "description": "clinical.doctor"
+  },
+  "clinicalDoctorLeft": "{name} (غادر العيادة)",
+  "@clinicalDoctorLeft": {
+    "description": "clinical.doctorLeft",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalExpectedDate": "الولادة المتوقعة {date}",
+  "@clinicalExpectedDate": {
+    "description": "clinical.expectedDate",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@clinicalFailedText": {
+    "description": "clinical.failedText"
+  },
+  "clinicalFailedTitle": "تعذّر فتح الزيارة",
+  "@clinicalFailedTitle": {
+    "description": "clinical.failedTitle"
+  },
+  "clinicalFileBy": "أرفقه {name}",
+  "@clinicalFileBy": {
+    "description": "clinical.fileBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalFileFilm": "صورة فيلم",
+  "@clinicalFileFilm": {
+    "description": "clinical.fileFilm"
+  },
+  "clinicalFileLab": "نتيجة مخبر",
+  "@clinicalFileLab": {
+    "description": "clinical.fileLab"
+  },
+  "clinicalFileLabel": "ملف",
+  "@clinicalFileLabel": {
+    "description": "clinical.fileLabel"
+  },
+  "clinicalFileLate": "أُضيف بعد التوقيع",
+  "@clinicalFileLate": {
+    "description": "clinical.fileLate"
+  },
+  "clinicalFileOther": "ملف آخر",
+  "@clinicalFileOther": {
+    "description": "clinical.fileOther"
+  },
+  "clinicalFilePhoto": "صورة",
+  "@clinicalFilePhoto": {
+    "description": "clinical.filePhoto"
+  },
+  "clinicalFileReport": "تقرير خارجي",
+  "@clinicalFileReport": {
+    "description": "clinical.fileReport"
+  },
+  "clinicalFileUntitled": "ملف بلا اسم",
+  "@clinicalFileUntitled": {
+    "description": "clinical.fileUntitled"
+  },
+  "clinicalFiles": "ملفات الزيارة",
+  "@clinicalFiles": {
+    "description": "clinical.files"
+  },
+  "clinicalFilesNone": "لا ملفات على هذه الزيارة.",
+  "@clinicalFilesNone": {
+    "description": "clinical.filesNone"
+  },
+  "clinicalFollowUp": "موعد المتابعة",
+  "@clinicalFollowUp": {
+    "description": "clinical.followUp"
+  },
+  "clinicalFollowUpBooked": "محجوز",
+  "@clinicalFollowUpBooked": {
+    "description": "clinical.followUpBooked"
+  },
+  "clinicalFollowUpCancelled": "ملغى",
+  "@clinicalFollowUpCancelled": {
+    "description": "clinical.followUpCancelled"
+  },
+  "clinicalFollowUpNone": "لا موعد متابعة لهذه الزيارة.",
+  "@clinicalFollowUpNone": {
+    "description": "clinical.followUpNone"
+  },
+  "clinicalFromFile": "من الملف",
+  "@clinicalFromFile": {
+    "description": "clinical.fromFile"
+  },
+  "clinicalFromFileText": "ما يلزم بجانب الملاحظة",
+  "@clinicalFromFileText": {
+    "description": "clinical.fromFileText"
+  },
+  "clinicalKeepMine": "أبقِ نصّي",
+  "@clinicalKeepMine": {
+    "description": "clinical.keepMine"
+  },
+  "clinicalKeepMineOf": "أبقِ نصّي في «{section}»",
+  "@clinicalKeepMineOf": {
+    "description": "clinical.keepMineOf",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeepServer": "أبقِ المحفوظ",
+  "@clinicalKeepServer": {
+    "description": "clinical.keepServer"
+  },
+  "clinicalKeepServerOf": "أبقِ المحفوظ في «{section}»",
+  "@clinicalKeepServerOf": {
+    "description": "clinical.keepServerOf",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalLastVisit": "آخر زيارة",
+  "@clinicalLastVisit": {
+    "description": "clinical.lastVisit"
+  },
+  "clinicalLastVisitNone": "لا زيارة موقّعة قبلها",
+  "@clinicalLastVisitNone": {
+    "description": "clinical.lastVisitNone"
+  },
+  "clinicalLeaveGo": "غادر دون حفظ",
+  "@clinicalLeaveGo": {
+    "description": "clinical.leaveGo"
+  },
+  "clinicalLeaveStay": "البقاء في الزيارة",
+  "@clinicalLeaveStay": {
+    "description": "clinical.leaveStay"
+  },
+  "clinicalLeaveText": "لم يصل آخر ما كتبته إلى الخادم. إن غادرت الآن يضيع.",
+  "@clinicalLeaveText": {
+    "description": "clinical.leaveText"
+  },
+  "clinicalLeaveTitle": "مغادرة الزيارة قبل حفظ نصّك؟",
+  "@clinicalLeaveTitle": {
+    "description": "clinical.leaveTitle"
+  },
+  "clinicalLoading": "جارٍ فتح الزيارة",
+  "@clinicalLoading": {
+    "description": "clinical.loading"
+  },
+  "clinicalMedications": "أدوية حالية",
+  "@clinicalMedications": {
+    "description": "clinical.medications"
+  },
+  "clinicalMedicationsNone": "لا شيء مسجّل",
+  "@clinicalMedicationsNone": {
+    "description": "clinical.medicationsNone"
+  },
+  "clinicalMergedText": "تبقى الزيارة كما كُتبت، وتظهر في الملف الباقي.",
+  "@clinicalMergedText": {
+    "description": "clinical.mergedText"
+  },
+  "clinicalMergedTitle": "دُمج هذا الملف في الملف {number}:",
+  "@clinicalMergedTitle": {
+    "description": "clinical.mergedTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalMissingText": "الزيارة غير موجودة، أو ليست ضمن ما يظهر لك.",
+  "@clinicalMissingText": {
+    "description": "clinical.missingText"
+  },
+  "clinicalMissingTitle": "لا زيارة هنا",
+  "@clinicalMissingTitle": {
+    "description": "clinical.missingTitle"
+  },
+  "clinicalMyAccount": "حسابي",
+  "@clinicalMyAccount": {
+    "description": "clinical.myAccount"
+  },
+  "clinicalMyQueue": "دوري",
+  "@clinicalMyQueue": {
+    "description": "clinical.myQueue"
+  },
+  "clinicalNeedsNetwork": "يحتاج اتصالًا",
+  "@clinicalNeedsNetwork": {
+    "description": "clinical.needsNetwork"
+  },
+  "clinicalNextUnsaved": "لم يُحفظ كل ما كتبته بعد، فبقيت الزيارة مفتوحة. أعد المحاولة بعد الحفظ.",
+  "@clinicalNextUnsaved": {
+    "description": "clinical.nextUnsaved"
+  },
+  "clinicalNoShowText": "تبقى الزيارة لأن فيها محتوى.",
+  "@clinicalNoShowText": {
+    "description": "clinical.noShowText"
+  },
+  "clinicalNoShowTitle": "سُجّل الموعد «لم يحضر» بعد بدء الزيارة:",
+  "@clinicalNoShowTitle": {
+    "description": "clinical.noShowTitle"
+  },
+  "clinicalNote": "الملاحظة",
+  "@clinicalNote": {
+    "description": "clinical.note"
+  },
+  "clinicalNoteOriginal": "الأصل كما وُقّع · قالب الزيارة العام · الإصدار {version}",
+  "@clinicalNoteOriginal": {
+    "description": "clinical.noteOriginal",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalNoteTemplate": "قالب الزيارة العام · الإصدار {version}",
+  "@clinicalNoteTemplate": {
+    "description": "clinical.noteTemplate",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalOfflineText": "أبقِ هذه الصفحة مفتوحة: يُرسل ما تكتبه وحده عند عودة الاتصال. التوقيع والملاحق وبقية الأعمال تحتاج اتصالًا.",
+  "@clinicalOfflineText": {
+    "description": "clinical.offlineText"
+  },
+  "clinicalOfflineTitle": "غير متصل:",
+  "@clinicalOfflineTitle": {
+    "description": "clinical.offlineTitle"
+  },
+  "clinicalOnSection": "على قسم (اختياري)",
+  "@clinicalOnSection": {
+    "description": "clinical.onSection"
+  },
+  "clinicalOnSectionShown": "على «{section}»",
+  "@clinicalOnSectionShown": {
+    "description": "clinical.onSectionShown",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalOpenFile": "فتح الملف",
+  "@clinicalOpenFile": {
+    "description": "clinical.openFile"
+  },
+  "clinicalOpenVisit": "فتح الزيارة",
+  "@clinicalOpenVisit": {
+    "description": "clinical.openVisit"
+  },
+  "clinicalOpenVisitFailed": "تعذّر فتح الزيارة. أعد المحاولة.",
+  "@clinicalOpenVisitFailed": {
+    "description": "clinical.openVisitFailed"
+  },
+  "clinicalOpenVisitNotInRoom": "لم يعد هذا الموعد في الغرفة.",
+  "@clinicalOpenVisitNotInRoom": {
+    "description": "clinical.openVisitNotInRoom"
+  },
+  "clinicalOpenedAt": "فُتحت {date} · {time}",
+  "@clinicalOpenedAt": {
+    "description": "clinical.openedAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalOtherDoctorAddendum": "يقرأها من يملك الصلاحية، ولا يكتب فيها أو يوقّعها غيره. بعد التوقيع يمكنك إضافة ملحق.",
+  "@clinicalOtherDoctorAddendum": {
+    "description": "clinical.otherDoctorAddendum"
+  },
+  "clinicalOtherDoctorText": "يقرأها من يملك الصلاحية، ولا يكتب فيها أو يوقّعها غيره.",
+  "@clinicalOtherDoctorText": {
+    "description": "clinical.otherDoctorText"
+  },
+  "clinicalOtherDoctorTitle": "مسودة {name}:",
+  "@clinicalOtherDoctorTitle": {
+    "description": "clinical.otherDoctorTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalOtherReason": "اذكر السبب",
+  "@clinicalOtherReason": {
+    "description": "clinical.otherReason"
+  },
+  "clinicalOtherReasonHint": "كلمات قليلة تظهر مع الملحق.",
+  "@clinicalOtherReasonHint": {
+    "description": "clinical.otherReasonHint"
+  },
+  "clinicalOtherReasonMissing": "اذكر السبب بكلمات قليلة.",
+  "@clinicalOtherReasonMissing": {
+    "description": "clinical.otherReasonMissing"
+  },
+  "clinicalOtherReasonShown": "السبب: {reason}",
+  "@clinicalOtherReasonShown": {
+    "description": "clinical.otherReasonShown",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPatients": "المرضى",
+  "@clinicalPatients": {
+    "description": "clinical.patients"
+  },
+  "clinicalPhraseBody": "النص",
+  "@clinicalPhraseBody": {
+    "description": "clinical.phraseBody"
+  },
+  "clinicalPhraseCount": "{count, plural, zero {لا عبارات} one {عبارة واحدة} two {عبارتان} few {{count} عبارات} many {{count} عبارة} other {{count} عبارة}}",
+  "@clinicalPhraseCount": {
+    "description": "clinical.phraseCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalPhraseDelete": "حذف",
+  "@clinicalPhraseDelete": {
+    "description": "clinical.phraseDelete"
+  },
+  "clinicalPhraseDeleteConfirm": "احذف العبارة",
+  "@clinicalPhraseDeleteConfirm": {
+    "description": "clinical.phraseDeleteConfirm"
+  },
+  "clinicalPhraseDeleteFailed": "لم تُحذف العبارة. أعد المحاولة.",
+  "@clinicalPhraseDeleteFailed": {
+    "description": "clinical.phraseDeleteFailed"
+  },
+  "clinicalPhraseDeleteText": "تختفي من اقتراحاتك. ما كُتب بها في زيارات سابقة يبقى كما هو.",
+  "@clinicalPhraseDeleteText": {
+    "description": "clinical.phraseDeleteText"
+  },
+  "clinicalPhraseDeleteTitle": "حذف «{name}»؟",
+  "@clinicalPhraseDeleteTitle": {
+    "description": "clinical.phraseDeleteTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseDeleted": "حُذفت «{name}»",
+  "@clinicalPhraseDeleted": {
+    "description": "clinical.phraseDeleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseDeletedText": "ما كُتب بها في زيارات سابقة يبقى.",
+  "@clinicalPhraseDeletedText": {
+    "description": "clinical.phraseDeletedText"
+  },
+  "clinicalPhraseDown": "أسفل: {name}",
+  "@clinicalPhraseDown": {
+    "description": "clinical.phraseDown",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseDuplicate": "هذه العبارة في «{section}» من قبل.",
+  "@clinicalPhraseDuplicate": {
+    "description": "clinical.phraseDuplicate",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseEdit": "تعديل",
+  "@clinicalPhraseEdit": {
+    "description": "clinical.phraseEdit"
+  },
+  "clinicalPhraseEditText": "التعديل لا يغيّر ما كُتب في زيارات سابقة. اختر قسمًا آخر لنقلها إليه.",
+  "@clinicalPhraseEditText": {
+    "description": "clinical.phraseEditText"
+  },
+  "clinicalPhraseEditTitle": "تعديل العبارة",
+  "@clinicalPhraseEditTitle": {
+    "description": "clinical.phraseEditTitle"
+  },
+  "clinicalPhraseEmptyText": "حدّد نصًا في هذا القسم أثناء الزيارة واختر «احفظ النص المحدد في عباراتي»، أو أضف عبارة هنا.",
+  "@clinicalPhraseEmptyText": {
+    "description": "clinical.phraseEmptyText"
+  },
+  "clinicalPhraseEmptyTitle": "لا عبارات لك في «{section}»",
+  "@clinicalPhraseEmptyTitle": {
+    "description": "clinical.phraseEmptyTitle",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseFailed": "لم تُحفظ العبارة. أعد المحاولة.",
+  "@clinicalPhraseFailed": {
+    "description": "clinical.phraseFailed"
+  },
+  "clinicalPhraseGone": "انتهت مهلة التراجع.",
+  "@clinicalPhraseGone": {
+    "description": "clinical.phraseGone"
+  },
+  "clinicalPhraseKeepText": "تُحفظ لك في كل عياداتك: احذف منها أي شيء يخص هذا المريض قبل الحفظ.",
+  "@clinicalPhraseKeepText": {
+    "description": "clinical.phraseKeepText"
+  },
+  "clinicalPhraseKeepTitle": "احفظ النص المحدد في عباراتي",
+  "@clinicalPhraseKeepTitle": {
+    "description": "clinical.phraseKeepTitle"
+  },
+  "clinicalPhraseLabel": "اسم قصير (اختياري)",
+  "@clinicalPhraseLabel": {
+    "description": "clinical.phraseLabel"
+  },
+  "clinicalPhraseLabelHint": "يظهر على الزر بدل النص الطويل.",
+  "@clinicalPhraseLabelHint": {
+    "description": "clinical.phraseLabelHint"
+  },
+  "clinicalPhraseLastUsed": "آخرها {date}",
+  "@clinicalPhraseLastUsed": {
+    "description": "clinical.phraseLastUsed",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseLimit": "بلغ قسم «{section}» الحد: {limit} عبارة. احذف عبارة لا تستعملها أولًا.",
+  "@clinicalPhraseLimit": {
+    "description": "clinical.phraseLimit",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseLimitText": "احذف عبارة لا تستعملها لتضيف غيرها. الترتيب «الأكثر استعمالًا» يكشف ما لا يُستعمل.",
+  "@clinicalPhraseLimitText": {
+    "description": "clinical.phraseLimitText"
+  },
+  "clinicalPhraseLimitTitle": "{limit} عبارة في هذا القسم، وهو الحد:",
+  "@clinicalPhraseLimitTitle": {
+    "description": "clinical.phraseLimitTitle",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseMenu": "خيارات: {name}",
+  "@clinicalPhraseMenu": {
+    "description": "clinical.phraseMenu",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseMine": "{section} · عباراتي · {count}",
+  "@clinicalPhraseMine": {
+    "description": "clinical.phraseMine",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseMineText": "بالترتيب الذي تظهر به في الزيارة.",
+  "@clinicalPhraseMineText": {
+    "description": "clinical.phraseMineText"
+  },
+  "clinicalPhraseMineUsedText": "الأكثر استعمالًا أولًا، هنا فقط: في الزيارة تظهر بترتيبك.",
+  "@clinicalPhraseMineUsedText": {
+    "description": "clinical.phraseMineUsedText"
+  },
+  "clinicalPhraseMissing": "اكتب نص العبارة.",
+  "@clinicalPhraseMissing": {
+    "description": "clinical.phraseMissing"
+  },
+  "clinicalPhraseMove": "نقل إلى قسم آخر…",
+  "@clinicalPhraseMove": {
+    "description": "clinical.phraseMove"
+  },
+  "clinicalPhraseNew": "عبارة جديدة",
+  "@clinicalPhraseNew": {
+    "description": "clinical.phraseNew"
+  },
+  "clinicalPhraseNewText": "تظهر تحت القسم الذي تختاره، في كل عياداتك. لا تكتب فيها اسم مريض ولا شيئًا من ملفه.",
+  "@clinicalPhraseNewText": {
+    "description": "clinical.phraseNewText"
+  },
+  "clinicalPhraseOrder": "الترتيب",
+  "@clinicalPhraseOrder": {
+    "description": "clinical.phraseOrder"
+  },
+  "clinicalPhraseOrderFailed": "لم يُحفظ الترتيب. أعد المحاولة.",
+  "@clinicalPhraseOrderFailed": {
+    "description": "clinical.phraseOrderFailed"
+  },
+  "clinicalPhraseOrderMine": "ترتيبي",
+  "@clinicalPhraseOrderMine": {
+    "description": "clinical.phraseOrderMine"
+  },
+  "clinicalPhraseOrderUsed": "الأكثر استعمالًا",
+  "@clinicalPhraseOrderUsed": {
+    "description": "clinical.phraseOrderUsed"
+  },
+  "clinicalPhraseRestored": "عادت العبارة",
+  "@clinicalPhraseRestored": {
+    "description": "clinical.phraseRestored"
+  },
+  "clinicalPhraseSave": "احفظ في عباراتي",
+  "@clinicalPhraseSave": {
+    "description": "clinical.phraseSave"
+  },
+  "clinicalPhraseSaved": "حُفظت في عباراتي",
+  "@clinicalPhraseSaved": {
+    "description": "clinical.phraseSaved"
+  },
+  "clinicalPhraseSavedText": "تظهر أولًا تحت «{section}» في زياراتك.",
+  "@clinicalPhraseSavedText": {
+    "description": "clinical.phraseSavedText",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseSearch": "ابحث في عباراتك",
+  "@clinicalPhraseSearch": {
+    "description": "clinical.phraseSearch"
+  },
+  "clinicalPhraseSearchNone": "لا عبارة فيها «{term}»",
+  "@clinicalPhraseSearchNone": {
+    "description": "clinical.phraseSearchNone",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseSearchNoneText": "جرّب كلمة أخرى، أو ابحث في قسم آخر.",
+  "@clinicalPhraseSearchNoneText": {
+    "description": "clinical.phraseSearchNoneText"
+  },
+  "clinicalPhraseSearchPlaceholder": "كلمة من النص",
+  "@clinicalPhraseSearchPlaceholder": {
+    "description": "clinical.phraseSearchPlaceholder"
+  },
+  "clinicalPhraseSection": "القسم",
+  "@clinicalPhraseSection": {
+    "description": "clinical.phraseSection"
+  },
+  "clinicalPhraseStale": "تغيّرت العبارة على جهاز آخر. راجعها ثم أعد المحاولة.",
+  "@clinicalPhraseStale": {
+    "description": "clinical.phraseStale"
+  },
+  "clinicalPhraseTooLong": "العبارة أطول من {max} حرف.",
+  "@clinicalPhraseTooLong": {
+    "description": "clinical.phraseTooLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseUndo": "تراجع",
+  "@clinicalPhraseUndo": {
+    "description": "clinical.phraseUndo"
+  },
+  "clinicalPhraseUp": "أعلى: {name}",
+  "@clinicalPhraseUp": {
+    "description": "clinical.phraseUp",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPhraseUsed": "{count, plural, zero {لم تُستعمل بعد} one {استُعملت مرة واحدة} two {استُعملت مرتين} few {استُعملت {count} مرات} many {استُعملت {count} مرة} other {استُعملت {count} مرة}}",
+  "@clinicalPhraseUsed": {
+    "description": "clinical.phraseUsed",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalPhrases": "عباراتي",
+  "@clinicalPhrases": {
+    "description": "clinical.phrases"
+  },
+  "clinicalPhrasesDoctorsText": "تظهر العبارات في ملاحظة الزيارة التي يكتبها الطبيب.",
+  "@clinicalPhrasesDoctorsText": {
+    "description": "clinical.phrasesDoctorsText"
+  },
+  "clinicalPhrasesDoctorsTitle": "«عباراتي» للأطباء",
+  "@clinicalPhrasesDoctorsTitle": {
+    "description": "clinical.phrasesDoctorsTitle"
+  },
+  "clinicalPhrasesFailed": "تعذّر تحميل عباراتك",
+  "@clinicalPhrasesFailed": {
+    "description": "clinical.phrasesFailed"
+  },
+  "clinicalPhrasesFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@clinicalPhrasesFailedText": {
+    "description": "clinical.phrasesFailedText"
+  },
+  "clinicalPhrasesKeep": "احفظ النص المحدد في «عباراتي»",
+  "@clinicalPhrasesKeep": {
+    "description": "clinical.phrasesKeep"
+  },
+  "clinicalPhrasesKeepHint": "حدّد نصًا أولًا",
+  "@clinicalPhrasesKeepHint": {
+    "description": "clinical.phrasesKeepHint"
+  },
+  "clinicalPhrasesLoading": "جارٍ تحميل عباراتك",
+  "@clinicalPhrasesLoading": {
+    "description": "clinical.phrasesLoading"
+  },
+  "clinicalPhrasesManage": "إدارة عباراتي…",
+  "@clinicalPhrasesManage": {
+    "description": "clinical.phrasesManage"
+  },
+  "clinicalPhrasesOffline": "حفظ العبارات وتعديلها يحتاج اتصالًا.",
+  "@clinicalPhrasesOffline": {
+    "description": "clinical.phrasesOffline"
+  },
+  "clinicalPhrasesOpen": "إدارة عباراتي",
+  "@clinicalPhrasesOpen": {
+    "description": "clinical.phrasesOpen"
+  },
+  "clinicalPhrasesSections": "الأقسام",
+  "@clinicalPhrasesSections": {
+    "description": "clinical.phrasesSections"
+  },
+  "clinicalPhrasesText": "عبارات تكتبها كثيرًا، تظهر أولًا تحت كل قسم في الزيارة. لك وحدك، في كل عياداتك.",
+  "@clinicalPhrasesText": {
+    "description": "clinical.phrasesText"
+  },
+  "clinicalPlatformFailed": "لم يُحفظ التغيير. أعد المحاولة.",
+  "@clinicalPlatformFailed": {
+    "description": "clinical.platformFailed"
+  },
+  "clinicalPlatformHidden": "مخفية: لا تظهر في الزيارة",
+  "@clinicalPlatformHidden": {
+    "description": "clinical.platformHidden"
+  },
+  "clinicalPlatformHiddenToast": "أُخفيت «{name}»",
+  "@clinicalPlatformHiddenToast": {
+    "description": "clinical.platformHiddenToast",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformHiddenToastText": "لن تظهر تحت «{section}» في زياراتك.",
+  "@clinicalPlatformHiddenToastText": {
+    "description": "clinical.platformHiddenToastText",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformHide": "أخفِ",
+  "@clinicalPlatformHide": {
+    "description": "clinical.platformHide"
+  },
+  "clinicalPlatformHideOf": "أخفِ «{name}»",
+  "@clinicalPlatformHideOf": {
+    "description": "clinical.platformHideOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformPhrases": "عبارات شفاء · {section}",
+  "@clinicalPlatformPhrases": {
+    "description": "clinical.platformPhrases",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformPhrasesText": "من مكتبة شفاء، راجعها المستشار السريري · الإصدار {version}. أخفِ ما لا تستعمله من اقتراحاتك.",
+  "@clinicalPlatformPhrasesText": {
+    "description": "clinical.platformPhrasesText",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformShow": "أظهِر",
+  "@clinicalPlatformShow": {
+    "description": "clinical.platformShow"
+  },
+  "clinicalPlatformShowOf": "أظهِر «{name}»",
+  "@clinicalPlatformShowOf": {
+    "description": "clinical.platformShowOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalPlatformShown": "تظهر في اقتراحاتك",
+  "@clinicalPlatformShown": {
+    "description": "clinical.platformShown"
+  },
+  "clinicalReadOnly": "للقراءة فقط",
+  "@clinicalReadOnly": {
+    "description": "clinical.readOnly"
+  },
+  "clinicalReadOnlySigned": "موقّعة: الأصل لا يتغيّر",
+  "@clinicalReadOnlySigned": {
+    "description": "clinical.readOnlySigned"
+  },
+  "clinicalReason": "السبب",
+  "@clinicalReason": {
+    "description": "clinical.reason"
+  },
+  "clinicalReasonCorrection": "تصحيح",
+  "@clinicalReasonCorrection": {
+    "description": "clinical.reasonCorrection"
+  },
+  "clinicalReasonCorrectionText": "خطأ في الأصل",
+  "@clinicalReasonCorrectionText": {
+    "description": "clinical.reasonCorrectionText"
+  },
+  "clinicalReasonHint": "سبب الزيارة من الاستقبال: «{reason}». يُكتب هنا إن صحّ.",
+  "@clinicalReasonHint": {
+    "description": "clinical.reasonHint",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalReasonLate": "إضافة متأخرة",
+  "@clinicalReasonLate": {
+    "description": "clinical.reasonLate"
+  },
+  "clinicalReasonLateText": "ما حدث ولم يُكتب",
+  "@clinicalReasonLateText": {
+    "description": "clinical.reasonLateText"
+  },
+  "clinicalReasonMissing": "اختر سببًا.",
+  "@clinicalReasonMissing": {
+    "description": "clinical.reasonMissing"
+  },
+  "clinicalReasonOther": "أخرى",
+  "@clinicalReasonOther": {
+    "description": "clinical.reasonOther"
+  },
+  "clinicalReasonResult": "نتيجة",
+  "@clinicalReasonResult": {
+    "description": "clinical.reasonResult"
+  },
+  "clinicalReasonResultText": "تحليل أو صورة وصلت",
+  "@clinicalReasonResultText": {
+    "description": "clinical.reasonResultText"
+  },
+  "clinicalRefusedSign": "لا تُوقَّع زيارة فارغة: اكتب الشكوى الرئيسية أو أضف تشخيصًا.",
+  "@clinicalRefusedSign": {
+    "description": "clinical.refusedSign"
+  },
+  "clinicalRefusedSignText": "لا شكوى رئيسية ولا تشخيص. اكتب أحدهما ثم وقّع.",
+  "@clinicalRefusedSignText": {
+    "description": "clinical.refusedSignText"
+  },
+  "clinicalRefusedSignTitle": "لم تُوقَّع الزيارة:",
+  "@clinicalRefusedSignTitle": {
+    "description": "clinical.refusedSignTitle"
+  },
+  "clinicalRefusedSignedText": "لم يُحفظ آخر ما كتبته هنا، وتجده أدناه. انسخ ما يلزم منه وأضفه ملحقًا.",
+  "@clinicalRefusedSignedText": {
+    "description": "clinical.refusedSignedText"
+  },
+  "clinicalRefusedSignedTitle": "وُقّعت الزيارة على جهاز آخر:",
+  "@clinicalRefusedSignedTitle": {
+    "description": "clinical.refusedSignedTitle"
+  },
+  "clinicalRefusedText": "لم يعد بإمكانك الكتابة في هذه الزيارة. تجد نصّك أدناه لتنسخه قبل المغادرة.",
+  "@clinicalRefusedText": {
+    "description": "clinical.refusedText"
+  },
+  "clinicalRefusedTitle": "لم يُحفظ آخر ما كتبته:",
+  "@clinicalRefusedTitle": {
+    "description": "clinical.refusedTitle"
+  },
+  "clinicalRetry": "إعادة المحاولة",
+  "@clinicalRetry": {
+    "description": "clinical.retry"
+  },
+  "clinicalSave": "احفظ",
+  "@clinicalSave": {
+    "description": "clinical.save"
+  },
+  "clinicalSaveConflict": "لم يُحفظ: تعارض",
+  "@clinicalSaveConflict": {
+    "description": "clinical.saveConflict"
+  },
+  "clinicalSaveOffline": "غير متصل: لم يُحفظ بعد",
+  "@clinicalSaveOffline": {
+    "description": "clinical.saveOffline"
+  },
+  "clinicalSaveOpened": "فُتحت {time}",
+  "@clinicalSaveOpened": {
+    "description": "clinical.saveOpened",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSaveReading": "للقراءة",
+  "@clinicalSaveReading": {
+    "description": "clinical.saveReading"
+  },
+  "clinicalSaveRefused": "لم يُحفظ",
+  "@clinicalSaveRefused": {
+    "description": "clinical.saveRefused"
+  },
+  "clinicalSaveSaved": "محفوظ {time}",
+  "@clinicalSaveSaved": {
+    "description": "clinical.saveSaved",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSaveSaving": "يُحفظ…",
+  "@clinicalSaveSaving": {
+    "description": "clinical.saveSaving"
+  },
+  "clinicalSaveSigned": "موقّعة {time} · مقفلة",
+  "@clinicalSaveSigned": {
+    "description": "clinical.saveSigned",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSaveWaiting": "لم يُحفظ بعد: نعيد المحاولة",
+  "@clinicalSaveWaiting": {
+    "description": "clinical.saveWaiting"
+  },
+  "clinicalSectionAssessment": "التقييم",
+  "@clinicalSectionAssessment": {
+    "description": "clinical.sectionAssessment"
+  },
+  "clinicalSectionChiefComplaint": "الشكوى الرئيسية",
+  "@clinicalSectionChiefComplaint": {
+    "description": "clinical.sectionChiefComplaint"
+  },
+  "clinicalSectionEmpty": "لم يُكتب شيء.",
+  "@clinicalSectionEmpty": {
+    "description": "clinical.sectionEmpty"
+  },
+  "clinicalSectionExamination": "الفحص",
+  "@clinicalSectionExamination": {
+    "description": "clinical.sectionExamination"
+  },
+  "clinicalSectionFollowUpAdvice": "نصائح المتابعة",
+  "@clinicalSectionFollowUpAdvice": {
+    "description": "clinical.sectionFollowUpAdvice"
+  },
+  "clinicalSectionOther": "قسم",
+  "@clinicalSectionOther": {
+    "description": "clinical.sectionOther"
+  },
+  "clinicalSectionPlan": "الخطة",
+  "@clinicalSectionPlan": {
+    "description": "clinical.sectionPlan"
+  },
+  "clinicalSectionPresentIllness": "القصة المرضية",
+  "@clinicalSectionPresentIllness": {
+    "description": "clinical.sectionPresentIllness"
+  },
+  "clinicalSelfReported": "ذكرها المريض، لم تُؤكَّد",
+  "@clinicalSelfReported": {
+    "description": "clinical.selfReported"
+  },
+  "clinicalServiceAddedBy": "أضافها {name}",
+  "@clinicalServiceAddedBy": {
+    "description": "clinical.serviceAddedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalServiceQuantity": "العدد {count}",
+  "@clinicalServiceQuantity": {
+    "description": "clinical.serviceQuantity",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalServiceReception": "من الاستقبال",
+  "@clinicalServiceReception": {
+    "description": "clinical.serviceReception"
+  },
+  "clinicalServices": "الخدمات",
+  "@clinicalServices": {
+    "description": "clinical.services"
+  },
+  "clinicalServicesNoPrice": "السعر يظهر لمن يملك صلاحية الفوترة فقط.",
+  "@clinicalServicesNoPrice": {
+    "description": "clinical.servicesNoPrice"
+  },
+  "clinicalServicesNone": "لا خدمات على هذه الزيارة.",
+  "@clinicalServicesNone": {
+    "description": "clinical.servicesNone"
+  },
+  "clinicalServicesPrices": "الأسعار من قائمة الفرع. لا يُغيَّر السعر هنا.",
+  "@clinicalServicesPrices": {
+    "description": "clinical.servicesPrices"
+  },
+  "clinicalSeverityMild": "خفيفة",
+  "@clinicalSeverityMild": {
+    "description": "clinical.severityMild"
+  },
+  "clinicalSeverityModerate": "متوسطة",
+  "@clinicalSeverityModerate": {
+    "description": "clinical.severityModerate"
+  },
+  "clinicalSeveritySevere": "شديدة",
+  "@clinicalSeveritySevere": {
+    "description": "clinical.severitySevere"
+  },
+  "clinicalSexFemale": "أنثى",
+  "@clinicalSexFemale": {
+    "description": "clinical.sexFemale"
+  },
+  "clinicalSexMale": "ذكر",
+  "@clinicalSexMale": {
+    "description": "clinical.sexMale"
+  },
+  "clinicalSideBoth": "الجهتان",
+  "@clinicalSideBoth": {
+    "description": "clinical.sideBoth"
+  },
+  "clinicalSideLeft": "يسار",
+  "@clinicalSideLeft": {
+    "description": "clinical.sideLeft"
+  },
+  "clinicalSideRight": "يمين",
+  "@clinicalSideRight": {
+    "description": "clinical.sideRight"
+  },
+  "clinicalSign": "توقيع",
+  "@clinicalSign": {
+    "description": "clinical.sign"
+  },
+  "clinicalSignConfirm": "وقّع الزيارة",
+  "@clinicalSignConfirm": {
+    "description": "clinical.signConfirm"
+  },
+  "clinicalSignCopied": "راجع النص المنسوخ في {sections} قبل التوقيع.",
+  "@clinicalSignCopied": {
+    "description": "clinical.signCopied",
+    "placeholders": {
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignFailed": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@clinicalSignFailed": {
+    "description": "clinical.signFailed"
+  },
+  "clinicalSignText": "تُقفل الملاحظة والعلامات الحيوية والتشخيص والخدمات. أي تصحيح بعدها يكون ملحقًا بسببه.",
+  "@clinicalSignText": {
+    "description": "clinical.signText"
+  },
+  "clinicalSignTextProblems": "تُقفل الملاحظة والعلامات الحيوية والتشخيص والخدمات. يُضاف {names} إلى المشكلات النشطة. أي تصحيح بعدها يكون ملحقًا بسببه.",
+  "@clinicalSignTextProblems": {
+    "description": "clinical.signTextProblems",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignTitle": "توقيع زيارة {name}؟",
+  "@clinicalSignTitle": {
+    "description": "clinical.signTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignUnsaved": "لم يُحفظ كل ما كتبته بعد، فلم تُوقَّع الزيارة. أعد المحاولة بعد الحفظ.",
+  "@clinicalSignUnsaved": {
+    "description": "clinical.signUnsaved"
+  },
+  "clinicalSignedMeta": "وُقّعت {date} · {time} بيد {name}",
+  "@clinicalSignedMeta": {
+    "description": "clinical.signedMeta",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSignedToast": "وُقّعت الزيارة",
+  "@clinicalSignedToast": {
+    "description": "clinical.signedToast"
+  },
+  "clinicalSignedToastText": "لا يتغيّر الأصل بعد الآن. التصحيح ملحق.",
+  "@clinicalSignedToastText": {
+    "description": "clinical.signedToastText"
+  },
+  "clinicalSince": "منذ {year}",
+  "@clinicalSince": {
+    "description": "clinical.since",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalStaleText": "حُفظ فيها تغيير من جهاز آخر، أو تغيّرت خدماتها. راجع ما يظهر الآن ثم وقّع.",
+  "@clinicalStaleText": {
+    "description": "clinical.staleText"
+  },
+  "clinicalStaleTitle": "تغيّرت الزيارة قبل توقيعها:",
+  "@clinicalStaleTitle": {
+    "description": "clinical.staleTitle"
+  },
+  "clinicalStateDraft": "مسودة",
+  "@clinicalStateDraft": {
+    "description": "clinical.stateDraft"
+  },
+  "clinicalStateSigned": "موقّعة",
+  "@clinicalStateSigned": {
+    "description": "clinical.stateSigned"
+  },
+  "clinicalTooLong": "لا يتّسع القسم لهذه العبارة",
+  "@clinicalTooLong": {
+    "description": "clinical.tooLong"
+  },
+  "clinicalUnsavedCard": "نص لم يُحفظ",
+  "@clinicalUnsavedCard": {
+    "description": "clinical.unsavedCard"
+  },
+  "clinicalUnsavedCardText": "يبقى هنا ما دامت الصفحة مفتوحة.",
+  "@clinicalUnsavedCardText": {
+    "description": "clinical.unsavedCardText"
+  },
+  "clinicalVisit": "الزيارة",
+  "@clinicalVisit": {
+    "description": "clinical.visit"
+  },
+  "clinicalVisitOf": "زيارة {date}",
+  "@clinicalVisitOf": {
+    "description": "clinical.visitOf",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalVisitType": "نوع الزيارة",
+  "@clinicalVisitType": {
+    "description": "clinical.visitType"
+  },
+  "clinicalVitalBmi": "مؤشر كتلة الجسم",
+  "@clinicalVitalBmi": {
+    "description": "clinical.vitalBmi"
+  },
+  "clinicalVitalDiastolic": "الانبساطي {word}",
+  "@clinicalVitalDiastolic": {
+    "description": "clinical.vitalDiastolic",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalVitalHeight": "الطول",
+  "@clinicalVitalHeight": {
+    "description": "clinical.vitalHeight"
+  },
+  "clinicalVitalHigh": "مرتفع",
+  "@clinicalVitalHigh": {
+    "description": "clinical.vitalHigh"
+  },
+  "clinicalVitalLow": "منخفض",
+  "@clinicalVitalLow": {
+    "description": "clinical.vitalLow"
+  },
+  "clinicalVitalPressure": "الضغط",
+  "@clinicalVitalPressure": {
+    "description": "clinical.vitalPressure"
+  },
+  "clinicalVitalPulse": "النبض",
+  "@clinicalVitalPulse": {
+    "description": "clinical.vitalPulse"
+  },
+  "clinicalVitalSpo2": "الأكسجة",
+  "@clinicalVitalSpo2": {
+    "description": "clinical.vitalSpo2"
+  },
+  "clinicalVitalSystolic": "الانقباضي {word}",
+  "@clinicalVitalSystolic": {
+    "description": "clinical.vitalSystolic",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalVitalTemperature": "الحرارة",
+  "@clinicalVitalTemperature": {
+    "description": "clinical.vitalTemperature"
+  },
+  "clinicalVitalWeight": "الوزن",
+  "@clinicalVitalWeight": {
+    "description": "clinical.vitalWeight"
+  },
+  "clinicalVitals": "العلامات الحيوية",
+  "@clinicalVitals": {
+    "description": "clinical.vitals"
+  },
+  "clinicalVitalsClinicRanges": "حدود العيادة لفئة العمر.",
+  "@clinicalVitalsClinicRanges": {
+    "description": "clinical.vitalsClinicRanges"
+  },
+  "clinicalVitalsMeta": "{name} · {time} · {count, plural, zero {بلا قياس} one {قياس واحد} two {قياسان} few {{count} قياسات} many {{count} قياسًا} other {{count} قياس}}",
+  "@clinicalVitalsMeta": {
+    "description": "clinical.vitalsMeta",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalVitalsNone": "لا قياس بعد في هذه الزيارة.",
+  "@clinicalVitalsNone": {
+    "description": "clinical.vitalsNone"
+  },
+  "clinicalVitalsPlatformRanges": "الحدود المعتمدة في شفاء لفئة العمر.",
+  "@clinicalVitalsPlatformRanges": {
+    "description": "clinical.vitalsPlatformRanges"
+  },
+  "clinicalWalkIn": "بدون موعد",
+  "@clinicalWalkIn": {
+    "description": "clinical.walkIn"
+  },
+  "clinicalWalkInConfirm": "افتح الزيارة",
+  "@clinicalWalkInConfirm": {
+    "description": "clinical.walkInConfirm"
+  },
+  "clinicalWalkInFailed": "لم تُفتح الزيارة. أعد المحاولة.",
+  "@clinicalWalkInFailed": {
+    "description": "clinical.walkInFailed"
+  },
+  "clinicalWalkInOpen": "زيارة بدون موعد",
+  "@clinicalWalkInOpen": {
+    "description": "clinical.walkInOpen"
+  },
+  "clinicalWalkInRefused": "لا يمكنك فتح زيارة لهذا الملف في هذا الفرع.",
+  "@clinicalWalkInRefused": {
+    "description": "clinical.walkInRefused"
+  },
+  "clinicalWalkInText": "تُفتح اليوم في فرعك الحالي وباسمك، وتصبح من الأطباء المعالجين لهذا الملف.",
+  "@clinicalWalkInText": {
+    "description": "clinical.walkInText"
+  },
+  "clinicalWalkInTitle": "زيارة بدون موعد · {name}",
+  "@clinicalWalkInTitle": {
+    "description": "clinical.walkInTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalWalkInType": "نوع الزيارة",
+  "@clinicalWalkInType": {
+    "description": "clinical.walkInType"
+  },
+  "clinicalWalkInTypeMissing": "اختر نوع الزيارة.",
+  "@clinicalWalkInTypeMissing": {
+    "description": "clinical.walkInTypeMissing"
+  },
+  "clinicalWalkInTypeNotOffered": "لا تقدّم هذا النوع. اختر غيره.",
+  "@clinicalWalkInTypeNotOffered": {
+    "description": "clinical.walkInTypeNotOffered"
+  },
+  "clinicalWalkInTypePlaceholder": "اختر النوع",
+  "@clinicalWalkInTypePlaceholder": {
+    "description": "clinical.walkInTypePlaceholder"
+  },
+  "clinicalWalkInTypesFailed": "تعذّر تحميل أنواع الزيارات.",
+  "@clinicalWalkInTypesFailed": {
+    "description": "clinical.walkInTypesFailed"
+  },
+  "clinicalWholeVisit": "الزيارة كلها",
+  "@clinicalWholeVisit": {
+    "description": "clinical.wholeVisit"
+  },
   "commonAboutIcons": "أيقونات {iconSet} من {author}، برخصة {licence}.",
   "@commonAboutIcons": {
     "description": "common.aboutIcons",

@@ -39,6 +39,7 @@ class Visit {
     required this.empty,
     required this.followUp,
     required this.id,
+    required this.own,
     required this.patient,
     required this.reasonForVisit,
     required this.sections,
@@ -72,6 +73,7 @@ class Visit {
   @JsonKey(includeIfNull: true)
   final VisitFollowUp? followUp;
   final String id;
+  final bool own;
   final PatientHead patient;
   @JsonKey(includeIfNull: true)
   final String? reasonForVisit;

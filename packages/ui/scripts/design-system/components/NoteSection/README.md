@@ -15,7 +15,7 @@ A heading, with an asterisk when it is needed to sign, and «نفس الزيار
 A chip puts its phrase at the caret. The strip leaves once the text is edited, or with «تراجع عن النسخ». The chips are one Tab stop with the arrow keys.
 
 ## What you provide (design system)
-`title`, `headingLevel`, `required`, `value`, `placeholder`, `hint`, `error`, `maxLength`, `phrases` (`id`, `label`, `mine`, `disabled`), `copyPrevious`, `copied` (text), `disabled`, `readOnly`, `emptyText`; in code the callbacks `onValueChange`, `onPhrase`, `onCopyPrevious` and `copied.onUndo`.
+`title`, `headingLevel`, `required`, `value`, `placeholder`, `hint`, `error`, `maxLength`, `phrases` (`id`, `label`, `mine`, `disabled`), `copyPrevious`, `copyDisabled` (stays in its place, not pressed), `copied` (text), `disabled`, `readOnly`, `emptyText`; in code the callbacks `onValueChange`, `onPhrase`, `onCopyPrevious` and `copied.onUndo`.
 
 ## Tokens
 `shifa-color-brand-accent`, `shifa-color-brand-accent-soft`, `shifa-color-status-info-*`, `shifa-color-border-default`, `shifa-color-border-strong`, `shifa-size-control-sm`.

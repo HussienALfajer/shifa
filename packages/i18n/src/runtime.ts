@@ -8,6 +8,8 @@ import type { CommonKey, Namespace } from '../generated/keys.ts';
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 // A-06-10: the billing screens' words.
 import billing from './locales/ar/billing.json' with { type: 'json' };
+// A-07-11: the visit, its addenda and «عباراتي».
+import clinical from './locales/ar/clinical.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
@@ -32,6 +34,7 @@ const RESOURCES = {
   ar: {
     appointments,
     billing,
+    clinical,
     common,
     errors,
     myQueue,
@@ -87,6 +90,7 @@ export function createI18n(): i18n {
     ns: [
       'appointments',
       'billing',
+      'clinical',
       'common',
       'errors',
       'myQueue',

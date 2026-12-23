@@ -567,3 +567,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-07-09 (attachments and the expense photo)
 - **An approver finds no expense's photo** (review finding 2): `billing.cash.approve` may attach and open the photo of any session in its branch, but only «صندوقي» lists movements; the branch day on «الصناديق» carries none, and no drawing shows them there. Draw a session's movements for the approver and add their read (`movementViews` serves it), with A-07-14 or the first change to «الصناديق».
+
+## From A-07-11 (the visit screen)
+- **Toasts cover the visit's bar on phones** (critic 2): a toast lies over «توقيع» and «التالي» until it closes. Let the toast region keep clear of a sticky bottom bar (`@shifa/ui`), for every screen that has one.
+- **Tabs give no sign of more tabs** (critic 6): on a phone the sections of «عباراتي» run past the edge with nothing that says so. Draw a fade or arrows for TabList on its sheet.

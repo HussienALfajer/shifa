@@ -47,6 +47,8 @@ export const Visit = z
     id: z.uuid(),
     patient: PatientHead,
     doctor: VisitDoctor,
+    /** The member asking is that doctor. */
+    own: z.boolean(),
     branchId: z.uuid(),
     timeZone: z.string(),
     appointment: VisitAppointment.nullable(),
@@ -141,9 +143,12 @@ export const SaveNoteRequest = z
   .meta({ id: 'SaveNoteRequest' });
 export type SaveNoteRequest = z.infer<typeof SaveNoteRequest>;
 
-/** The sections sent, as the server holds them now. */
+/**
+ * The sections sent, as the server holds them now, and the visit's version after the save: the
+ * writer's own `clinical.visit` signal names it, and needs no new read.
+ */
 export const SaveNoteResult = z
-  .object({ sections: z.array(VisitSection), updatedAt: Stamp })
+  .object({ sections: z.array(VisitSection), version: z.int().min(1), updatedAt: Stamp })
   .meta({ id: 'SaveNoteResult' });
 export type SaveNoteResult = z.infer<typeof SaveNoteResult>;
 

@@ -1,8 +1,4 @@
 // Public surface of @shifa/clinical-templates: the published templates and the engine over them.
-import type { TemplateDefinition } from './definition.ts';
-import { createEngine, type TemplateEngine } from './engine.ts';
-import { VISIT_NOTE_URL, VISIT_NOTE_V1 } from './visit-note.ts';
-
 export {
   ALLERGENS_2026_1,
   type AllergenItem,
@@ -32,6 +28,14 @@ export {
   type TemplateEngine,
 } from './engine.ts';
 export {
+  answerProblem,
+  LINK_IDS,
+  PUBLISHED_TEMPLATES,
+  renderNote,
+  VISIT_NOTE_URL,
+  visitNoteTemplate,
+} from './note.ts';
+export {
   OBSERVATIONS_2026_1,
   type ObservationValue,
   type Observed,
@@ -43,7 +47,6 @@ export {
   type PhraseVersion,
   PUBLISHED_PHRASES,
 } from './phrases.ts';
-export { VISIT_NOTE_URL } from './visit-note.ts';
 export {
   isClassified,
   PUBLISHED_VITAL_RANGES,
@@ -71,24 +74,3 @@ export {
   type VitalRule,
   vitalProblem,
 } from './vitals.ts';
-
-/** Every linkId ever published with its one meaning. Add; never change or reuse one (CLN-29). */
-export const LINK_IDS: Readonly<Record<string, string>> = {
-  chief_complaint: 'why the patient came, in their words',
-  present_illness: 'the history of the present illness',
-  examination: 'what the doctor found on examination',
-  assessment: 'the doctor’s judgement of the findings',
-  plan: 'the treatment plan',
-  follow_up_advice: 'advice to the patient until the next visit',
-};
-
-/** Every published version, oldest first. Add; never edit one (test/engine.test.ts). */
-export const PUBLISHED_TEMPLATES: readonly TemplateDefinition[] = [VISIT_NOTE_V1];
-
-const engine = createEngine(PUBLISHED_TEMPLATES, LINK_IDS);
-
-/** The visit note a new visit is written with. */
-export const visitNoteTemplate = (): TemplateDefinition => engine.latest(VISIT_NOTE_URL);
-export const answerProblem: TemplateEngine['answerProblem'] = (ref, linkId, text) =>
-  engine.answerProblem(ref, linkId, text);
-export const renderNote: TemplateEngine['render'] = (response) => engine.render(response);

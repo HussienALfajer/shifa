@@ -1,6 +1,6 @@
 # A-07-09 Attachments on the chart and the expense photo
 
-Status: In review · Tier: T0 · Branch: `feat/A-07-09-attachments-and-expense-photo`
+Status: Merged ([#304](https://github.com/HussienALfajer/shifa/pull/304)) · Tier: T0 · Branch: `feat/A-07-09-attachments-and-expense-photo`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 2 (open on first attachment), 16 (timeline), 22, 25, 26, 28, 29 · Requirements: CLN-03 (attachments), CLN-14, CLN-15 · Decisions: OD-196, OD-231, OD-236
 
 ## Goal
@@ -34,7 +34,7 @@ Estimated hand-written lines: ~3,400; re-estimated at A-07-01 checkpoint 4.
 - Contract rows as built: see "As built, A-07-09" in the [contract](../specs/clinical/A-07-screen-contract.md).
 
 ## Stopped at
-Built; in review (2026-12-23).
+Merged (2026-12-23).
 
 ## Evidence
 - `pnpm verify` (2026-12-23): every step green but one test of 2,456 in `apps/api`, the list of routes that answer bytes, which did not have the new thumbnail. The list was corrected and that file re-run alone, green; nothing else changed after the run but this file.

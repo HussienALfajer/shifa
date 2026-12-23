@@ -113,8 +113,10 @@ export function DialogContent({
       ref={ref}
       initialFocus={() => initialFocus(ref.current)}
       className={cn(
-        // Centred in the top layer; inset-4 keeps a 16 px margin from the screen's edges.
+        // Centred in the top layer; inset-4 keeps a 16 px margin from the screen's edges, which a
+        // set width would run over on a phone (a caller's own `w-*` too).
         'fixed inset-4 m-auto h-fit max-h-full w-(--shifa-size-dialog) max-w-full overflow-y-auto',
+        'max-md:w-auto max-md:max-w-(--shifa-size-dialog)',
         'flex flex-col gap-4 rounded-overlay bg-bg-surface p-(--shifa-inset-surface) text-text-default shadow-modal',
         'font-ui text-body leading-body',
         'backdrop:bg-bg-overlay',

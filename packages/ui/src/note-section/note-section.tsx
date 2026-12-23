@@ -33,6 +33,8 @@ export interface NoteSectionProps {
   onValueChange?: ((value: string) => void) | undefined;
   /** «نفس الزيارة السابقة»; the button is left out when there is no earlier text. */
   onCopyPrevious?: (() => void) | undefined;
+  /** The button stays in its place and does nothing: offline, or a copy on its way. */
+  copyDisabled?: boolean | undefined;
   /** Where a copied text came from; the caller drops it once the text is edited. */
   copied?: { text: string; onUndo?: (() => void) | undefined } | undefined;
   phrases?: readonly NotePhrase[] | undefined;
@@ -143,6 +145,7 @@ export function NoteSection({
   value,
   onValueChange,
   onCopyPrevious,
+  copyDisabled = false,
   copied,
   phrases = [],
   onPhrase,
@@ -215,7 +218,7 @@ export function NoteSection({
             variant="ghost"
             size="sm"
             startIcon="copy"
-            disabled={disabled}
+            disabled={disabled || copyDisabled}
             onClick={() => {
               onCopyPrevious();
             }}
