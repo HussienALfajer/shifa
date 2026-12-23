@@ -140,6 +140,8 @@ describe('an allergy', () => {
     expect(dialog().textContent).toContain('فقد يكون حُفظ');
     expect(field(dialog(), 'المادة').value).toBe('سلفا');
     expect(callsTo(api, `GET ${HISTORY_API}`)).toBe(2);
+    // It may have been saved: the chips are asked for again too.
+    expect(callsTo(api, `GET ${ALERTS_API}`)).toBe(2);
   });
 });
 
@@ -188,11 +190,11 @@ describe('the other types', () => {
   it('a medicine; an anticoagulant is a chip without «تنبيه»', async () => {
     const api = await openHistory(NOTHING);
     await add('دواء حالي جديد');
-    expect(dialog().textContent).toContain('تنبيه في رأس الشاشات');
+    expect(dialog().textContent).toContain('تنبيه أعلى الشاشات');
     await write('الدواء', 'وارفارين');
     await write('الجرعة', 'حبة مساءً');
     await pick('نعم');
-    expect(dialog().textContent).not.toContain('تنبيه في رأس الشاشات');
+    expect(dialog().textContent).not.toContain('تنبيه أعلى الشاشات');
     keeps(api, WARFARIN);
     await save();
     expect(added(api)).toEqual({
@@ -267,6 +269,17 @@ describe('a change', () => {
     await save();
     expect(sent(api).at(-1)).toEqual({ expectVersion: 5, dose: 'حبة أسبوعيًا' });
     expect(card('medication')).toContain('فيتامين د3 · حبة أسبوعيًا');
+  });
+
+  it('changed elsewhere and not read again: the old words are not given as the new ones', async () => {
+    const api = await edit();
+    await write('الجرعة', 'حبة أسبوعيًا');
+    api.answers[path] = () => errorAnswer(409, 'stale');
+    api.answers[HISTORY_API] = () => errorAnswer(503, 'unavailable');
+    await save();
+    expect(dialog().textContent).toContain('تعذّرت قراءة ما صار عليه');
+    expect(dialog().textContent).not.toContain('الآن «');
+    expect(field(dialog(), 'الجرعة').value).toBe('حبة أسبوعيًا');
   });
 
   it('ended elsewhere: it cannot be saved, nor added a second time', async () => {

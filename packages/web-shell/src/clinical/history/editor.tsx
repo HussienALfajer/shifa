@@ -70,10 +70,17 @@ function problemOf(text: ClinicalText, result: Refusal, form: HistoryForm): Prob
 
 const TYPE_WORD = { family: 'historyFamily', social: 'historySocial' } as const;
 
-/** What the item says now, while a form of it is open. */
-function Stale({ words, item }: { words: string; item: HistoryItem | null }) {
+/** What the item says now, while a form of it is open; `sent` is the version that was refused. */
+function Stale({ words, item, sent }: { words: string; item: HistoryItem | null; sent: number }) {
   const text = useClinicalText();
   const stands = item?.ended === null ? item : null;
+  // Reading it again failed: what is held is not what it says now.
+  if (stands?.version === sent)
+    return (
+      <Callout tone="warning" title={words}>
+        {text('historyStaleUnread')}
+      </Callout>
+    );
   const now = stands && readItem(text, stands.type, stands);
   return (
     <Callout tone="warning" title={words}>
@@ -110,6 +117,7 @@ export function HistoryEditor({
   const [errors, setErrors] = useState<FormErrors>({});
   const [problem, setProblem] = useState<Problem>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(0);
   // Ended, or joined to another item by a merge, while its form was open.
   const gone = before !== null && item?.ended !== null;
 
@@ -124,6 +132,7 @@ export function HistoryEditor({
       return;
     }
     setBusy(true);
+    setSent(item?.version ?? 0);
     const result =
       item === null || change === null
         ? await writes.add(additionOf(form))
@@ -168,7 +177,7 @@ export function HistoryEditor({
               {problem.words}
             </Callout>
           )}
-          {problem?.on === 'stale' && <Stale words={problem.words} item={item} />}
+          {problem?.on === 'stale' && <Stale words={problem.words} item={item} sent={sent} />}
           {before === null && card.types.length > 1 && (
             <SegmentedControl
               aria-label={text('historyNoteType')}

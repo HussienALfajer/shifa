@@ -20,30 +20,44 @@ export function useHistoryWrites({
   patientId: string;
   /** What else shows the history is out of date. */
   onChanged: () => void;
-  reread: () => void;
+  reread: () => Promise<unknown>;
 }) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
-  const change = (part: (history: PatientHistory) => PatientHistory) => {
-    queryClient.setQueryData<PatientHistory>(historyKey(tenantId, patientId), (old) =>
+  type Part = (history: PatientHistory) => PatientHistory;
+  const put = async (part: Part) => {
+    const queryKey = historyKey(tenantId, patientId);
+    // A read still on its way is older than this answer: it must not land over it.
+    const reading = queryClient.isFetching({ queryKey, exact: true }) > 0;
+    if (reading) await queryClient.cancelQueries({ queryKey, exact: true });
+    queryClient.setQueryData<PatientHistory>(queryKey, (old) =>
       old === undefined ? old : part(old),
     );
-    onChanged();
+    if (reading) void reread();
   };
-  const settled = <T>(result: ClinicalResult<T>, put: (value: T) => void): ClinicalResult<T> => {
-    if (result.kind === 'ok') put(result.value);
-    // Not as shown any more, or perhaps saved without our hearing it.
-    else if (result.kind === 'noAnswer' || result.status === 409 || result.status === 404) reread();
+  const settled = async <T>(
+    result: ClinicalResult<T>,
+    written: (value: T) => Part,
+    chips = true,
+  ): Promise<ClinicalResult<T>> => {
+    if (result.kind === 'ok') {
+      await put(written(result.value));
+      if (chips) onChanged();
+    } else if (result.kind === 'noAnswer' || result.status === 409 || result.status === 404) {
+      // Not as shown any more, or perhaps saved without our hearing it: neither are the chips.
+      onChanged();
+      await reread();
+    }
     return result;
   };
-  const putItem = (item: HistoryItem) => {
-    change((h) => ({
+  const putItem =
+    (item: HistoryItem): Part =>
+    (h) => ({
       ...h,
       items: withItem(h.items, item),
       // An allergy ends «لا حساسية معروفة».
       noKnownAllergy: item.type === 'allergy' && item.ended === null ? null : h.noKnownAllergy,
-    }));
-  };
+    });
   const chart = { params: { path: { id: patientId } } };
   const of = (item: HistoryItem) => ({ params: { path: { id: item.id } } });
   return {
@@ -89,21 +103,18 @@ export function useHistoryWrites({
         await clinicalResult(() =>
           shell.api.PUT('/clinical/patients/{id}/history/no-known-allergy', chart),
         ),
-        ({ noKnownAllergy }) => {
-          change((h) => ({ ...h, noKnownAllergy }));
-        },
+        ({ noKnownAllergy }) =>
+          (h) => ({ ...h, noKnownAllergy }),
       ),
     reviewed: async () =>
       settled(
         await clinicalResult(() =>
           shell.api.POST('/clinical/patients/{id}/history/reviewed', chart),
         ),
-        ({ reviewed }) => {
-          // No chip and no card says when it was reviewed.
-          queryClient.setQueryData<PatientHistory>(historyKey(tenantId, patientId), (old) =>
-            old === undefined ? old : { ...old, reviewed },
-          );
-        },
+        ({ reviewed }) =>
+          (h) => ({ ...h, reviewed }),
+        // No chip and no card says when it was reviewed.
+        false,
       ),
   };
 }

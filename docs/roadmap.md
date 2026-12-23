@@ -307,7 +307,7 @@ Total estimate ~52,500 hand-written lines: design ~1,900, eight API slices (~28,
 | A-07-10 | Components approved at A-07-01 (the decimal field first), from their sheets, synced to the design system ([slice](slices/A-07-10-components.md)): DecimalField (also on «إعدادات الفوترة» and «عمولة الأطباء», OD-214), GroupedPicker, AlertChip, VitalTile, NoteSection, UploadRow, AttachmentThumb; criterion 59; three checkpoints; ~4,000 lines | T1 | Merged ([#298](https://github.com/HussienALfajer/shifa/pull/298)) |
 | A-07-11 | UI code 1: «الزيارة», the note with phrases and the last visit, autosave and conflict, signing, addenda, «عباراتي» ([slice](slices/A-07-11-ui-visit-note-sign-addenda.md)); ~4,400 lines | T0 | Merged ([#305](https://github.com/HussienALfajer/shifa/pull/305)) |
 | A-07-12 | UI code 2: vitals dialog, diagnosis picker and problems, services, follow-up, «بانتظار التوقيع» ([slice](slices/A-07-12-ui-vitals-diagnoses-services.md)); ~4,300 lines | T0 | In review |
-| A-07-13 | UI code 3: chart summary cards, alert chips, timeline, history editors ([slice](slices/A-07-13-ui-chart-history-timeline.md)); ~3,900 lines | T1 | Planned |
+| A-07-13 | UI code 3: chart summary cards, alert chips, timeline, history editors ([slice](slices/A-07-13-ui-chart-history-timeline.md)); ~3,900 lines | T1 | In review |
 | A-07-14 | UI code 4: «إرفاق ملف» with resume and the device queue, gallery, viewer, hide and restore, expense photo ([slice](slices/A-07-14-ui-attachments-and-upload.md)); ~4,300 lines | T0 | Planned |
 | A-07-15 | UI code 5: offline draft and sign-out warning, «الإعدادات السريرية», admin «القوائم السريرية» ([slice](slices/A-07-15-ui-offline-draft-and-settings.md)), the sign-out warning; ~4,300 lines | T0 | Planned |
 

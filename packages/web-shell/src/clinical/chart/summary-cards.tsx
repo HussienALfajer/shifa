@@ -45,7 +45,6 @@ export function ChartProblemsCard({
             <ProblemLine
               key={problem.id}
               problem={problem}
-              badge={<Badge tone="warning">{text('chartProblemActive')}</Badge>}
               disabled={!online}
               onResolve={
                 resolves

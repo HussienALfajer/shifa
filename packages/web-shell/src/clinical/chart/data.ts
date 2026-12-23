@@ -26,12 +26,17 @@ export const recordKey = (tenantId: string, id: string) =>
 export const historyKey = (tenantId: string, id: string) =>
   [...recordKey(tenantId, id), 'history'] as const;
 
-/** 403: no clinical reading; `ownerOff` when the clinic's owner switched it off for themselves. */
+/**
+ * Why nothing of the record is read: the member's role, the owner's own switch, or a patient of
+ * another doctor's («مرضاي فقط» reads the member's roles in every branch, the chart this branch's).
+ */
+export type ClosedWhy = 'role' | 'ownerOff' | 'notYours';
+
 export class RecordDenied extends Error {
-  readonly ownerOff: boolean;
-  constructor(ownerOff: boolean) {
+  readonly why: ClosedWhy;
+  constructor(why: ClosedWhy) {
     super('clinical reading refused');
-    this.ownerOff = ownerOff;
+    this.why = why;
   }
 }
 
@@ -49,8 +54,9 @@ export async function recordRead<T>(send: () => Promise<Answer<T>>): Promise<T> 
   const { data, error, response } = await send();
   if (response.status === 403) {
     const body = (error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
-    throw new RecordDenied(body?.accessReason === 'clinical_toggle_off');
+    throw new RecordDenied(body?.accessReason === 'clinical_toggle_off' ? 'ownerOff' : 'role');
   }
+  if (response.status === 404) throw new RecordDenied('notYours');
   if (data === undefined) throw new Error('a clinical read failed');
   return data;
 }

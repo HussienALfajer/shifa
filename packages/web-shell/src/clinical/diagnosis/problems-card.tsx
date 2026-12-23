@@ -15,7 +15,7 @@ import {
   SkeletonText,
   useToast,
 } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { fullDate, todayIn } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
@@ -28,12 +28,10 @@ import { nameOf, type Problem } from './model.ts';
 /** One active problem, beside a draft and on the chart's own card. */
 export function ProblemLine({
   problem,
-  badge,
   disabled,
   onResolve,
 }: {
   problem: Problem;
-  badge?: ReactNode;
   disabled: boolean;
   /** Null for who does not say when a problem was resolved. */
   onResolve: (() => void) | null;
@@ -42,7 +40,7 @@ export function ProblemLine({
   const { list, laterality, certainty } = problem.diagnosis;
   const name = nameOf(problem.diagnosis);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0 last:pb-0">
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
         <strong className="text-data leading-body">{name}</strong>
         <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
@@ -54,7 +52,6 @@ export function ProblemLine({
           )}
         </span>
       </span>
-      {badge}
       {onResolve !== null && (
         <Button
           variant="ghost"

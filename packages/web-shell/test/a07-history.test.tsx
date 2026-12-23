@@ -5,6 +5,7 @@ import { EndHistoryItemRequest } from '@shifa/contracts';
 import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { chart } from './a03-support.ts';
 import {
   bodiesOf,
   buttonNamed,
@@ -17,17 +18,24 @@ import {
   toasts,
 } from './a05d-support.ts';
 import {
+  AIDE,
   ALERTS_API,
   APPENDIX,
+  alerts,
   CHART_PAGE,
+  CHIP,
   HISTORY_API,
   history,
   type Item,
   itemPath,
+  NONE_KNOWN,
   NOTHING,
   OLD_PILL,
   openHistory,
+  PATIENT,
   PENICILLIN,
+  REVIEWED,
+  REVISIONS,
   recordApi,
   VITAMIN,
   WARFARIN,
@@ -46,6 +54,7 @@ const words = (name: string) => card(name).textContent;
 const row = (item: Item) => one(`[data-item="${item.id}"]`);
 const reviewed = () => one('[data-testid="history-reviewed"]').textContent;
 const ENDED = 'لم يعد قائمًا';
+const FLAG = 'تنبيه أعلى الشاشات';
 
 describe('the history as read', () => {
   it('a card per type, with who recorded each item and what was said by the patient', async () => {
@@ -103,6 +112,25 @@ describe('the history as read', () => {
     expect(words('allergy')).toContain('بنسلين');
   });
 
+  it('a chart restored while it is open is changed again without opening it anew', async () => {
+    const api = recordApi('doctor', {
+      state: 'archived',
+      archivedAt: '2026-09-02T08:00:00.000Z',
+      archivedByName: AIDE,
+      allowed: { edit: false, archive: false, restore: true, merge: false, readLog: false },
+    });
+    api.answers[HISTORY_API] = () => json(200, history({ allowed: [] }));
+    api.answers[`/api/patients/${PATIENT}/restore`] = () => json(200, chart());
+    await openPage(api, `${CHART_PAGE}?tab=history`);
+    expect(hasButton(document, 'حساسية جديدة')).toBe(false);
+    api.answers[HISTORY_API] = () => json(200, history());
+    await click(buttonNamed(document, 'استعادة الملف'));
+    await flush(40);
+    await click(buttonNamed(one('[role="alertdialog"]'), 'استعادة الملف'));
+    await flush(80);
+    expect(hasButton(document, 'حساسية جديدة')).toBe(true);
+  });
+
   it('without a connection it is read only', async () => {
     await openHistory();
     await act(async () => {
@@ -124,11 +152,12 @@ describe('the history as read', () => {
 describe('changed in place', () => {
   it('«لا حساسية معروفة» is recorded, and the chips are read again but not the history', async () => {
     const api = await openHistory(NOTHING);
-    api.answers[`${HISTORY_API}/no-known-allergy`] = () =>
-      json(200, { noKnownAllergy: { since: '2026-12-23', byName: 'د. هالة مراد' } });
+    api.answers[`${HISTORY_API}/no-known-allergy`] = () => json(200, NONE_KNOWN);
     await click(buttonNamed(card('allergy'), 'لا حساسية معروفة'));
     await flush(80);
-    expect(words('allergy')).toContain('سجّلها د. هالة مراد 23/12/2026');
+    expect(words('allergy')).toContain(
+      `سجّلها ${NONE_KNOWN.noKnownAllergy.byName ?? ''} 23/12/2026`,
+    );
     expect(toasts()).toContain('سُجّلت «لا حساسية معروفة»');
     expect(callsTo(api, `GET ${ALERTS_API}`)).toBe(2);
     expect(callsTo(api, `GET ${HISTORY_API}`)).toBe(1);
@@ -138,19 +167,45 @@ describe('changed in place', () => {
     const api = await openHistory(NOTHING);
     api.answers[`${HISTORY_API}/no-known-allergy`] = () => errorAnswer(409, 'allergies_recorded');
     api.answers[HISTORY_API] = () => json(200, history());
+    api.answers[ALERTS_API] = () => json(200, alerts([{ ...CHIP, label: 'سلفا' }]));
     await click(buttonNamed(card('allergy'), 'لا حساسية معروفة'));
     await flush(80);
     expect(toasts()).toContain('في الملف حساسية قائمة');
     expect(words('allergy')).toContain('بنسلين');
+    // The chips above it never contradict the list.
+    expect(callsTo(api, `GET ${ALERTS_API}`)).toBe(2);
+    expect(one('[data-testid="chart-alerts"]').textContent).toContain('سلفا');
+  });
+
+  it('a read still on its way does not undo a later answer', async () => {
+    const api = await openHistory();
+    api.answers[`/api${itemPath(APPENDIX)}`] = () => errorAnswer(409, 'stale');
+    let slow: (answer: Response) => void = () => undefined;
+    api.answers[HISTORY_API] = () =>
+      new Promise<Response>((resolve) => {
+        slow = resolve;
+      });
+    await choose('خيارات استئصال زائدة', FLAG);
+    const confirmed = { byName: AIDE, at: '2026-12-23T08:00:00.000Z' };
+    const after = { ...VITAMIN, confirmed, version: 2 };
+    api.answers[`/api${itemPath(VITAMIN, '/confirm')}`] = () => json(200, after);
+    const old = slow;
+    api.answers[HISTORY_API] = () => json(200, history({ items: [APPENDIX, after] }));
+    await click(buttonNamed(document, 'أكّد: فيتامين د'));
+    old(json(200, history()));
+    await flush(80);
+    expect(row(VITAMIN).textContent).toContain(`أكّده ${AIDE}`);
   });
 
   it('«راجعتُه اليوم» names who and when', async () => {
     const api = await openHistory();
-    api.answers[`${HISTORY_API}/reviewed`] = () =>
-      json(200, { reviewed: { on: '2026-12-23', byName: 'د. هالة مراد' } });
+    api.answers[`${HISTORY_API}/reviewed`] = () => json(200, REVIEWED);
     await click(buttonNamed(document, 'راجعتُه اليوم'));
     await flush(60);
-    expect(reviewed()).toBe('راجعه د. هالة مراد 23/12/2026');
+    expect(reviewed()).toBe(`راجعه ${REVIEWED.reviewed.byName ?? ''} 23/12/2026`);
+    // Done is said in its place, not asked again.
+    expect(hasButton(document, 'راجعتُه اليوم')).toBe(false);
+    expect(one('[data-testid="history"]').textContent).toContain('رُوجع اليوم');
     // No chip says it.
     expect(callsTo(api, `GET ${ALERTS_API}`)).toBe(1);
   });
@@ -167,11 +222,11 @@ describe('changed in place', () => {
     expect(hasButton(document, 'أكّد: فيتامين د')).toBe(false);
   });
 
-  it('«تنبيه في الرأس» on and off from the menu', async () => {
+  it('«تنبيه أعلى الشاشات» on and off from the menu', async () => {
     const api = await openHistory();
     api.answers[`/api${itemPath(APPENDIX)}`] = () =>
       json(200, { ...APPENDIX, flagged: true, version: 2 });
-    await choose('خيارات استئصال زائدة', 'تنبيه في الرأس');
+    await choose('خيارات استئصال زائدة', FLAG);
     expect(bodiesOf(api, itemPath(APPENDIX))).toEqual([{ expectVersion: 1, flagged: true }]);
     expect(row(APPENDIX).textContent).toContain('تنبيه');
     // An allergy is a chip by itself.
@@ -183,24 +238,14 @@ describe('changed in place', () => {
   it('one changed elsewhere is said and read again', async () => {
     const api = await openHistory();
     api.answers[`/api${itemPath(APPENDIX)}`] = () => errorAnswer(409, 'stale');
-    await choose('خيارات استئصال زائدة', 'تنبيه في الرأس');
+    await choose('خيارات استئصال زائدة', FLAG);
     expect(toasts()).toContain('تغيّر هذا البند من جهاز آخر');
     expect(callsTo(api, `GET ${HISTORY_API}`)).toBe(2);
   });
 
   it('«سجل التعديل» is read when asked: what it was, and by whom', async () => {
     const api = await openHistory();
-    const path = `/api${itemPath(WARFARIN, '/revisions')}`;
-    const { agent, reaction, severity, disease, sinceYear, name, year } = WARFARIN;
-    const said = { agent, reaction, severity, disease, sinceYear, name, year };
-    const rest = { anticoagulant: true, text: null, expectedDate: null, flagged: false };
-    api.answers[path] = () =>
-      json(200, {
-        revisions: [
-          { ...said, ...rest, dose: 'حبة مساءً', at: '2026-11-01T09:00:00.000Z', byName: null },
-          { ...said, ...rest, dose: 'نصف حبة', at: '2026-10-05T09:00:00.000Z', byName: 'لينا' },
-        ],
-      });
+    api.answers[`/api${itemPath(WARFARIN, '/revisions')}`] = () => json(200, REVISIONS);
     await choose('خيارات وارفارين', 'سجل التعديل');
     const [now, before] = [...one('[data-testid="history-revisions"]').children];
     expect(now?.textContent).toContain('الآن وارفارين · حبة مساءً');
@@ -236,6 +281,9 @@ describe('«لم يعد قائمًا»', () => {
     expect(row(PENICILLIN).textContent).toContain('تبيّن أنها ليست حساسية');
     // Asked and ended is not asked: the card offers the statement again.
     expect(hasButton(card('allergy'), 'لا حساسية معروفة')).toBe(true);
+    expect(words('allergy')).toContain('لا حساسية قائمة الآن');
+    expect(words('allergy')).not.toContain('لم يُسأل بعد');
+    expect(card('allergy').querySelector('h3')?.textContent).toBe('لم تعد قائمة');
     expect(callsTo(api, `GET ${ALERTS_API}`)).toBe(2);
   });
 

@@ -8592,6 +8592,14 @@
   "@clinicalChartNoMatchTitle": {
     "description": "clinical.chartNoMatchTitle"
   },
+  "clinicalChartNotYoursText": "يرى الطبيب في هذه العيادة سجل مرضاه فقط. بيانات المريض في التبويبات الأخرى.",
+  "@clinicalChartNotYoursText": {
+    "description": "clinical.chartNotYoursText"
+  },
+  "clinicalChartNotYoursTitle": "ليس هذا المريض من مرضاك",
+  "@clinicalChartNotYoursTitle": {
+    "description": "clinical.chartNotYoursTitle"
+  },
   "clinicalChartOldText": "تعذّر تحديث البطاقات بعد آخر تعديل. ما يظهر هنا كان قبله.",
   "@clinicalChartOldText": {
     "description": "clinical.chartOldText"
@@ -8633,10 +8641,6 @@
         "type": "String"
       }
     }
-  },
-  "clinicalChartProblemActive": "نشطة",
-  "@clinicalChartProblemActive": {
-    "description": "clinical.chartProblemActive"
   },
   "clinicalChartProblemsNone": "لا مشكلات نشطة.",
   "@clinicalChartProblemsNone": {
@@ -8729,9 +8733,14 @@
   "@clinicalChartTrendNone": {
     "description": "clinical.chartTrendNone"
   },
-  "clinicalChartTrendOff": "النقاط الممتلئة كانت خارج المجال.",
+  "clinicalChartTrendOff": "النقاط الممتلئة خارج المجال: {readings}.",
   "@clinicalChartTrendOff": {
-    "description": "clinical.chartTrendOff"
+    "description": "clinical.chartTrendOff",
+    "placeholders": {
+      "readings": {
+        "type": "String"
+      }
+    }
   },
   "clinicalChartTrendPressure": "الخطان المتقطعان أعلى المجال: {systolic} للانقباضي و{diastolic} للانبساطي.",
   "@clinicalChartTrendPressure": {
@@ -9428,7 +9437,11 @@
   "@clinicalHistoryAllergyNone": {
     "description": "clinical.historyAllergyNone"
   },
-  "clinicalHistoryAllergyText": "تظهر تنبيهًا في رأس كل شاشة سريرية، والشديدة بالأحمر",
+  "clinicalHistoryAllergyNoneNow": "لا حساسية قائمة الآن. سجّل حساسية أو «لا حساسية معروفة».",
+  "@clinicalHistoryAllergyNoneNow": {
+    "description": "clinical.historyAllergyNoneNow"
+  },
+  "clinicalHistoryAllergyText": "تظهر تنبيهًا أعلى كل شاشة سريرية، والشديدة بالأحمر",
   "@clinicalHistoryAllergyText": {
     "description": "clinical.historyAllergyText"
   },
@@ -9453,7 +9466,7 @@
       }
     }
   },
-  "clinicalHistoryAnticoagulantHint": "يظهر تنبيهًا في رأس كل شاشة سريرية.",
+  "clinicalHistoryAnticoagulantHint": "يظهر تنبيهًا أعلى كل شاشة سريرية.",
   "@clinicalHistoryAnticoagulantHint": {
     "description": "clinical.historyAnticoagulantHint"
   },
@@ -9491,7 +9504,7 @@
   "@clinicalHistoryChronicNone": {
     "description": "clinical.historyChronicNone"
   },
-  "clinicalHistoryChronicText": "مع سنة البدء. تظهر تنبيهًا في الرأس",
+  "clinicalHistoryChronicText": "مع سنة البدء. تظهر تنبيهًا أعلى الشاشات",
   "@clinicalHistoryChronicText": {
     "description": "clinical.historyChronicText"
   },
@@ -9640,7 +9653,7 @@
   "@clinicalHistoryEndStale": {
     "description": "clinical.historyEndStale"
   },
-  "clinicalHistoryEndText": "لا يُحذف: يبقى في التاريخ بعلامة «لم يعد قائمًا» ويخرج من التنبيهات.",
+  "clinicalHistoryEndText": "لا يُحذف: يبقى في التاريخ تحت «لم تعد قائمة» ويخرج من التنبيهات.",
   "@clinicalHistoryEndText": {
     "description": "clinical.historyEndText"
   },
@@ -9653,7 +9666,11 @@
       }
     }
   },
-  "clinicalHistoryEndedText": "يبقى في التاريخ بعلامة «لم يعد قائمًا».",
+  "clinicalHistoryEndedItems": "لم تعد قائمة",
+  "@clinicalHistoryEndedItems": {
+    "description": "clinical.historyEndedItems"
+  },
+  "clinicalHistoryEndedText": "يبقى في التاريخ تحت «لم تعد قائمة».",
   "@clinicalHistoryEndedText": {
     "description": "clinical.historyEndedText"
   },
@@ -9669,7 +9686,7 @@
   "@clinicalHistoryExpectedPast": {
     "description": "clinical.historyExpectedPast"
   },
-  "clinicalHistoryExpectedText": "يظهر «حامل · الولادة المتوقعة {date}» في الرأس، ويختفي وحده بعد هذا التاريخ.",
+  "clinicalHistoryExpectedText": "يظهر «حامل · الولادة المتوقعة {date}» أعلى الشاشات، ويختفي وحده بعد هذا التاريخ.",
   "@clinicalHistoryExpectedText": {
     "description": "clinical.historyExpectedText",
     "placeholders": {
@@ -9686,7 +9703,7 @@
   "@clinicalHistoryFamily": {
     "description": "clinical.historyFamily"
   },
-  "clinicalHistoryFlag": "تنبيه في رأس الشاشات",
+  "clinicalHistoryFlag": "تنبيه أعلى الشاشات",
   "@clinicalHistoryFlag": {
     "description": "clinical.historyFlag"
   },
@@ -9694,7 +9711,7 @@
   "@clinicalHistoryFlagHint": {
     "description": "clinical.historyFlagHint"
   },
-  "clinicalHistoryFlagIt": "تنبيه في الرأس",
+  "clinicalHistoryFlagIt": "تنبيه أعلى الشاشات",
   "@clinicalHistoryFlagIt": {
     "description": "clinical.historyFlagIt"
   },
@@ -9702,7 +9719,7 @@
   "@clinicalHistoryFlagged": {
     "description": "clinical.historyFlagged"
   },
-  "clinicalHistoryFlaggedToast": "يظهر «{name}» تنبيهًا في الرأس",
+  "clinicalHistoryFlaggedToast": "يظهر «{name}» تنبيهًا أعلى الشاشات",
   "@clinicalHistoryFlaggedToast": {
     "description": "clinical.historyFlaggedToast",
     "placeholders": {
@@ -9744,10 +9761,6 @@
         "type": "num"
       }
     }
-  },
-  "clinicalHistoryGone": "لم يعد قائمًا",
-  "@clinicalHistoryGone": {
-    "description": "clinical.historyGone"
   },
   "clinicalHistoryGoneBy": "أنهاه {name}",
   "@clinicalHistoryGoneBy": {
@@ -9830,6 +9843,10 @@
         "type": "String"
       }
     }
+  },
+  "clinicalHistoryNoneNow": "لا شيء قائمًا الآن.",
+  "@clinicalHistoryNoneNow": {
+    "description": "clinical.historyNoneNow"
   },
   "clinicalHistoryNoneRefused": "في الملف حساسية قائمة. أنهِها أولًا إن لم تعد صحيحة.",
   "@clinicalHistoryNoneRefused": {
@@ -9952,6 +9969,10 @@
   "@clinicalHistoryReview": {
     "description": "clinical.historyReview"
   },
+  "clinicalHistoryReviewDone": "رُوجع اليوم",
+  "@clinicalHistoryReviewDone": {
+    "description": "clinical.historyReviewDone"
+  },
   "clinicalHistoryReviewedBy": "راجعه {name} {date}",
   "@clinicalHistoryReviewedBy": {
     "description": "clinical.historyReviewedBy",
@@ -10056,6 +10077,10 @@
       }
     }
   },
+  "clinicalHistoryStaleUnread": "تعذّرت قراءة ما صار عليه. ما كتبته باقٍ هنا؛ أغلق النافذة وأعد تحميل التاريخ المرضي أولًا.",
+  "@clinicalHistoryStaleUnread": {
+    "description": "clinical.historyStaleUnread"
+  },
   "clinicalHistorySurgery": "العمليات السابقة",
   "@clinicalHistorySurgery": {
     "description": "clinical.historySurgery"
@@ -10072,11 +10097,11 @@
   "@clinicalHistorySurgeryText": {
     "description": "clinical.historySurgeryText"
   },
-  "clinicalHistoryUnflagIt": "أزل التنبيه من الرأس",
+  "clinicalHistoryUnflagIt": "أزل التنبيه من أعلى الشاشات",
   "@clinicalHistoryUnflagIt": {
     "description": "clinical.historyUnflagIt"
   },
-  "clinicalHistoryUnflaggedToast": "لم يعد «{name}» تنبيهًا في الرأس",
+  "clinicalHistoryUnflaggedToast": "لم يعد «{name}» تنبيهًا أعلى الشاشات",
   "@clinicalHistoryUnflaggedToast": {
     "description": "clinical.historyUnflaggedToast",
     "placeholders": {

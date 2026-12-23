@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
+import { recordKey } from '../../clinical/chart/data.ts';
 import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
@@ -67,6 +68,10 @@ function Chart({ id }: { id: string }) {
   const replace = (next: PatientChart) => {
     queryClient.setQueryData(chartKey(tenantId, id), next);
     void queryClient.invalidateQueries({ queryKey: ['clinic', tenantId, 'patients', 'reads', id] });
+    // Archived or restored: what may be written in the record is no longer what was read.
+    if (next.state !== data?.state)
+      for (const part of ['summary', 'history'])
+        void queryClient.invalidateQueries({ queryKey: [...recordKey(tenantId, id), part] });
   };
 
   const back = (

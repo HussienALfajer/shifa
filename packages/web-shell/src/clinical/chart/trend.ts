@@ -74,8 +74,9 @@ export function readingsOf(lines: readonly VitalTrend[]): Reading[] {
   });
 }
 
-export const BOX = { width: 320, height: 96 } as const;
-const PAD = { start: 20, end: 20, top: 8, bottom: 22 } as const;
+/** About the width of the narrow column, so its text keeps the caption's size there. */
+export const BOX = { width: 264, height: 104 } as const;
+const PAD = { start: 20, end: 20, top: 8, bottom: 26 } as const;
 
 export interface Dot {
   key: string;
@@ -129,7 +130,7 @@ export function plotOf(lines: readonly VitalTrend[]): Plot | null {
   const x = (takenAt: string) => PAD.start + moments.indexOf(takenAt) * step;
   const words = labelsOf(moments);
   // Every second label from the newest back once they would touch.
-  const every = moments.length > 7 ? 2 : 1;
+  const every = moments.length > 6 ? 2 : 1;
   return {
     lines: lines.map(({ vital, points }) => ({
       vital,

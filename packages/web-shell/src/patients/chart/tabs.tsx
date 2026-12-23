@@ -65,7 +65,7 @@ function MergedRecord({
   const text = useClinicalText();
   const number = String(into.fileNumber);
   return (
-    <Panel title={title} data-testid="record-merged">
+    <Panel title={title} titleHidden data-testid="record-merged">
       <EmptyState
         icon="copy"
         title={text('chartMovedTitle', { number })}
@@ -86,7 +86,7 @@ function BillingTab({ tenantId, patientId }: { tenantId: string; patientId: stri
   const { error } = usePatientBalance(tenantId, patientId, true);
   if (error instanceof BalanceReadError && error.status === 404)
     return (
-      <Panel title={text('chartTabBilling')}>
+      <Panel title={text('chartTabBilling')} titleHidden>
         <EmptyState
           icon="eye-slash"
           title={text('chartBillingClosedTitle')}
@@ -128,28 +128,24 @@ export function ChartTabs({
   const may = readsRecord(session);
   const record = useChartRecord({ tenantId, patientId, reads: may && into === null, tab });
   const closed = !may || record.denied !== undefined;
-  const ownerOff =
-    record.denied?.ownerOff ?? session?.roles.some((r) => r.role === 'owner') === true;
+  const owner = session?.roles.some((r) => r.role === 'owner') === true;
+  const why = record.denied?.why ?? (owner ? 'ownerOff' : 'role');
 
-  const toHistory = (next: HistoryTarget | null) => {
+  const toHistory = (next: HistoryTarget) => {
     setTarget(next);
     go('history');
   };
   const onAlert = (alert: Alert) => {
     // «لا حساسية معروفة» is no item of the lists: its card says it.
-    toHistory({ itemId: alert.kind === 'no_known_allergy' ? null : alert.historyItemId });
+    const itemId = alert.kind === 'no_known_allergy' ? null : alert.historyItemId;
+    toHistory(itemId === null ? { card: 'allergy' } : { itemId });
   };
   /** A clinical tab, or why there is none. */
   const clinical = (name: 'clinical' | 'history', body: ReactNode) => {
     const title = text(TAB_WORD[name]);
     if (closed)
       return (
-        <RecordClosed
-          title={title}
-          ownerOff={ownerOff}
-          patientId={patientId}
-          name={chart.displayName}
-        />
+        <RecordClosed title={title} why={why} patientId={patientId} name={chart.displayName} />
       );
     if (into !== null)
       return (
@@ -180,7 +176,8 @@ export function ChartTabs({
       >
         <TabList aria-label={text('chartTabs')}>
           {shown.map((t) => (
-            <Tab key={t} value={t}>
+            // Narrower than usual, so a tablet shows all of them.
+            <Tab key={t} value={t} className="px-3">
               {text(TAB_WORD[t])}
             </Tab>
           ))}
@@ -197,7 +194,7 @@ export function ChartTabs({
               name={chart.displayName}
               record={record}
               onHistory={() => {
-                toHistory(null);
+                toHistory({ card: 'medication' });
               }}
             />,
           )}

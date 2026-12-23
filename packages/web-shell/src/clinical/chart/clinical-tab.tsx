@@ -1,6 +1,6 @@
 // «السجل السريري» of «ملف المريض» (slice A-07-13; `A07Chart`; spec A-07 criteria 16, 46–48): the
 // timeline beside the active problems, the current medications and the vitals over time.
-import { Button, Callout, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import { Button, Callout, Card, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
@@ -20,11 +20,13 @@ function Loading() {
   const text = useClinicalText();
   return (
     <SkeletonGroup label={text('chartLoading')}>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <SkeletonText lines={6} />
-        </div>
-        <SkeletonText lines={6} />
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+        <Card className="p-(--shifa-card-padding) xl:col-span-2">
+          <SkeletonText lines={8} />
+        </Card>
+        <Card className="p-(--shifa-card-padding)">
+          <SkeletonText lines={4} />
+        </Card>
       </div>
     </SkeletonGroup>
   );
@@ -50,7 +52,7 @@ export function ClinicalTab({
   const data = summary.data;
   if (data === undefined)
     return (
-      <Panel title={text('chartTabClinical')} data-testid="record-failed">
+      <Panel title={text('chartTabClinical')} titleHidden data-testid="record-failed">
         <EmptyState
           icon="warning"
           title={text('chartFailedTitle')}
@@ -95,8 +97,10 @@ export function ClinicalTab({
           {text('chartMergedText', { number: String(sources[0]) })}
         </Callout>
       )}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
+      {/* In one column the problems and the medications come before the visits, which can be long;
+          two only where the narrow one holds the trend at a size to read (not at 1024). */}
+      <div className="flex flex-col gap-5 xl:grid xl:grid-cols-3 xl:items-start">
+        <div className="order-2 min-w-0 xl:order-1 xl:col-span-2">
           <TimelineCard
             tenantId={tenantId}
             patientId={patientId}
@@ -108,21 +112,25 @@ export function ClinicalTab({
             attaches={data.allowed.includes('attach')}
           />
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
-          <ChartProblemsCard
-            tenantId={tenantId}
-            patientId={patientId}
-            problems={data.problems}
-            resolves={data.allowed.includes('resolve_problem')}
-            online={online}
-            onChanged={() => void summary.refetch()}
-          />
-          <MedicationsCard
-            medications={data.medications}
-            edits={data.allowed.includes('edit_history')}
-            onEdit={onHistory}
-          />
-          <TrendCard trends={data.vitalsTrend} />
+        <div className="contents min-w-0 flex-col gap-5 xl:order-2 xl:flex">
+          <div className="order-1 flex min-w-0 flex-col gap-5">
+            <ChartProblemsCard
+              tenantId={tenantId}
+              patientId={patientId}
+              problems={data.problems}
+              resolves={data.allowed.includes('resolve_problem')}
+              online={online}
+              onChanged={() => void summary.refetch()}
+            />
+            <MedicationsCard
+              medications={data.medications}
+              edits={data.allowed.includes('edit_history')}
+              onEdit={onHistory}
+            />
+          </div>
+          <div className="order-3 min-w-0">
+            <TrendCard trends={data.vitalsTrend} />
+          </div>
         </div>
       </div>
     </div>
