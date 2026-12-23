@@ -37,12 +37,43 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,900 in the repository.
 
 ## Stopped at
-Planned (2026-12-23); research and checkpoint 1 next.
+Checkpoint 1 drawn and criticised (2026-12-23), waiting for the owner: screen 1 «الوصفة», then screen 2 «إصدار الوصفة», then the sheets. Next after approval: checkpoint 2.
+
+## What is drawn: checkpoint 1
+Page "Proposals" of "Shifa Screens · Clinic web", below the A-07 rows: `A08Prescription` and `A08Issue` (desktop, tablet, phone), `A08Sheets`, and two sources they mount, `A08IssueDialog` and `A08Paper`. The prescription works in Play: search, add, edit, reorder, acknowledge, undo and issue.
+
+Spec gaps answered on the drawing (amber «ف»); approved answers become criteria from 38 or amend the criterion named:
+
+| # | Gap | Answer drawn | Touches |
+|---|---|---|---|
+| ف1 | Where the prescription sits | Its own page from a card in the visit; phone, tablet and desktop alike | A-08-11 |
+| ف2 | "When needed" had no limit | It is added to a frequency, not chosen instead of one: «عند اللزوم، حتى 3 مرات يوميًا», «كل 6 ساعات عند اللزوم» | Amends criterion 6; A-08-04 |
+| ف3 | Allergy not recorded | Said in the alerts and in the check, with «سجّل الحساسية الآن»; issuing is not blocked | Criterion 13; A-08-11 |
+| ف4 | Order of lines | Printed in the order the doctor sets | A-08-04, A-08-11 |
+| ف5 | What a line needs before issue | Dose, frequency and duration («باستمرار» counts); timing, quantity and note stay optional | A-08-04, A-08-05 |
+| ف6 | A browser does not know whether paper came out | After issue: «هل خرجت الورقة؟»; the first print request is the original, repeats within 10 minutes stay originals (criterion 25) | A-08-07, A-08-12 |
+
+Improvements (blue numbers), each the owner keeps or drops:
+
+| # | Improvement | Source | Adds | Lines | Slices |
+|---|---|---|---|---|---|
+| 1 | «الفحص التلقائي»: what was compared, what was not, and what Shifa never checks | Criteria 15, 16; [allergy override studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC6842679) | none in the API | ~80 | A-08-11 |
+| 2 | A favourite keeps the doctor's usual dose | [Order sets](https://pmc.ncbi.nlm.nih.gov/articles/PMC3078654); speed [RN-11] | dose fields on a favourite | ~90 | A-08-02, A-08-11 |
+| 3 | Ready reasons for an acknowledgement, still editable | [Override reasons repeat](https://pmc.ncbi.nlm.nih.gov/articles/PMC11740751) | none (text) | ~40 | A-08-11 |
+| 4 | Quantity computed from dose and duration for countable forms | [Indication-based prescribing](https://pmc.ncbi.nlm.nih.gov/articles/PMC6930842) | one tested function | ~40 | A-08-04, A-08-11 |
+| 5 | Copy the visit's follow-up advice into the prescription's | Claude's own | none | ~20 | A-08-11 |
+| 6 | The allergy mark already in search results | Same allergy studies | a mark per result | ~40 | A-08-04, A-08-11 |
+| 7 | Number of drugs and a closing line on paper, «يتبع في الصفحة 2» | Critic: a line added by hand | print template only | ~20 | A-08-06 |
+
+The research links rest on search summaries; the papers were not read in full. No study of favourites was found.
+
+Not drawn as components of this canvas's bundle, which predates A-07-10: alert chips and upload rows use the approved A-07 look. New components for their own sheets: PrescriptionLine, and the paper preview.
 
 ## Evidence
 - `verify` (full): —
 - Screenshots / recordings: —
-- Critic findings fixed: —; dropped: —
+- Checkpoint 1 critic (one round, 15 findings), all fixed: doctor and page number missing on pre-printed paper; acknowledged and unchecked lines absent from the issue dialog; alerts not sticky; copy buttons that replaced text; conflict without doses; half capsules; a claim that printing was known; the diagnosis choice; the paper's blank tail; "when needed" without a limit; missing states; Arabic wording; phone preview order; delete without undo; contradicting states. Dropped: none
+- Local renders of every state without errors, unfilled holes or literal colours; the flow search → allergy → acknowledge → issue run in a browser. The canvas viewer itself could not be checked from the session
 
 ## Notes for the next session
 The drawings live in the owner's account, not in the repository.
