@@ -60,7 +60,7 @@ Contract differences are in the [contract](../specs/clinical/A-08-screen-contrac
 Built (2026-12-24). The platform's drug and allergen lists stay hidden until reviewed (OD-10).
 
 ## Evidence
-- `verify` (fast): passes; `verify` (full): in CI, on the pull request.
+- `verify` (fast): every step and package ran; the last run failed three API tests that hold exact lists (the visit's actions, the merge's keys) and, under load, one three-second wait of `a07-offline.test.tsx`; each passes after its fix, the wait three times alone. `verify` (full): in CI, on the pull request.
 - Isolation suite: passes, with a case for each of the five new tables.
 - Screenshots / recordings: none (no screen).
 - `reviewer` and `security-reviewer` (2026-12-24): no path between clinics, no route without its check. Fixed, each with a test unless said:
