@@ -14627,6 +14627,10 @@
   "@errorsStale": {
     "description": "errors.stale"
   },
+  "errorsStaleVisit": "حُفظ جزء من هذه الزيارة من جهاز آخر. راجع النصين قبل الحفظ.",
+  "@errorsStaleVisit": {
+    "description": "errors.stale_visit"
+  },
   "errorsSupportActive": "لديك دخول مفتوح لهذه العيادة.",
   "@errorsSupportActive": {
     "description": "errors.support_active"
@@ -14674,6 +14678,14 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "errorsVisitSigned": "الزيارة موقّعة ولا تتغير. أضف ملحقاً للتصحيح.",
+  "@errorsVisitSigned": {
+    "description": "errors.visit_signed"
+  },
+  "errorsVitalImplausible": "قيمة خارج الحدود المعقولة. راجع القياس ثم احفظ.",
+  "@errorsVitalImplausible": {
+    "description": "errors.vital_implausible"
   },
   "errorsVoided": "هذه الفاتورة ملغاة.",
   "@errorsVoided": {

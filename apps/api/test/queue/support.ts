@@ -140,7 +140,7 @@ const SPARE_CLINICS = 2;
  */
 export async function dayWorld(
   seed: number,
-  options: Pick<TeamWorldOptions, 'realtime' | 'forwardLogs'> = {},
+  options: Pick<TeamWorldOptions, 'realtime' | 'forwardLogs' | 'vitalRanges'> = {},
 ): Promise<DayWorld> {
   const clock = new FixedClock(START < new Date() ? new Date() : START);
   const base = await teamWorld(clock, seed, options);
@@ -282,7 +282,9 @@ export async function registered(app: TestApp, cookie: string, label: string) {
 }
 
 export const errorOf = (res: LightMyRequestResponse) =>
-  res.json<{ error: { code: string; status?: string } }>().error;
+  res.json<{
+    error: { code: string; status?: string; details?: unknown; stale?: unknown; fields?: unknown };
+  }>().error;
 
 const db = () => superuserDb(workerDatabaseName());
 

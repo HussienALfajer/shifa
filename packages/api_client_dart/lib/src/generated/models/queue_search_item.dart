@@ -12,6 +12,7 @@ import 'queue_doctor.dart';
 import 'queue_entry_invoice.dart';
 import 'queue_entry_patient.dart';
 import 'queue_entry_type.dart';
+import 'queue_entry_visit.dart';
 import 'queue_mark.dart';
 import 'queue_search_actions.dart';
 
@@ -41,6 +42,7 @@ class QueueSearchItem {
     required this.ticketNumber,
     required this.type,
     this.invoice,
+    this.visit,
   });
 
   factory QueueSearchItem.fromJson(Map<String, Object?> json) =>
@@ -79,6 +81,8 @@ class QueueSearchItem {
   @JsonKey(includeIfNull: true)
   final int? ticketNumber;
   final QueueEntryType type;
+  @JsonKey(includeIfNull: false)
+  final QueueEntryVisit? visit;
 
   Map<String, Object?> toJson() => _$QueueSearchItemToJson(this);
 }

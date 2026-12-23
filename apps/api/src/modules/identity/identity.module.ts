@@ -8,6 +8,7 @@ import { AccountService } from './account.service.ts';
 import { BetterAuthAdapter } from './better-auth.adapter.ts';
 import { createShifaAuth } from './better-auth.ts';
 import { ChartHashKey } from './chart-hash-key.ts';
+import { ClinicalHashKey } from './clinical-hash-key.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { InvitationsController } from './invitations.controller.ts';
@@ -106,6 +107,8 @@ export class IdentityModule implements OnApplicationShutdown {
         TicketLinks,
         // A-05-08: the chart replay hash's key
         ChartHashKey,
+        // A-07-02: the clinical commands' replay hash
+        ClinicalHashKey,
       ],
       exports: [
         BetterAuthAdapter,
@@ -115,6 +118,7 @@ export class IdentityModule implements OnApplicationShutdown {
         ScreenDevices,
         TicketLinks,
         ChartHashKey,
+        ClinicalHashKey,
         CLOCK,
       ],
     };

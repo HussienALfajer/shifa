@@ -1,0 +1,86 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'visit.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
+  allowed: (json['allowed'] as List<dynamic>)
+      .map((e) => $enumDecode(_$ClinicalActionEnumMap, e))
+      .toList(),
+  appointment: json['appointment'] == null
+      ? null
+      : VisitAppointment.fromJson(json['appointment'] as Map<String, dynamic>),
+  branchId: json['branchId'] as String,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  doctor: VisitDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
+  empty: json['empty'] as bool,
+  id: json['id'] as String,
+  patient: PatientHead.fromJson(json['patient'] as Map<String, dynamic>),
+  reasonForVisit: json['reasonForVisit'] as String?,
+  sections: (json['sections'] as List<dynamic>)
+      .map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  state: $enumDecode(_$VisitStateEnumMap, json['state']),
+  supportSession: json['supportSession'] as bool,
+  template: VisitTemplate.fromJson(json['template'] as Map<String, dynamic>),
+  timeZone: json['timeZone'] as String,
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  version: (json['version'] as num).toInt(),
+  visitType: VisitType.fromJson(json['visitType'] as Map<String, dynamic>),
+  vitals: (json['vitals'] as List<dynamic>)
+      .map((e) => VitalsSet.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
+
+Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
+  'allowed': instance.allowed,
+  'appointment': instance.appointment,
+  'branchId': instance.branchId,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'doctor': instance.doctor,
+  'empty': instance.empty,
+  'id': instance.id,
+  'patient': instance.patient,
+  'reasonForVisit': instance.reasonForVisit,
+  'sections': instance.sections,
+  'state': instance.state,
+  'supportSession': instance.supportSession,
+  'template': instance.template,
+  'timeZone': instance.timeZone,
+  'updatedAt': instance.updatedAt.toIso8601String(),
+  'version': instance.version,
+  'visitType': instance.visitType,
+  'vitals': instance.vitals,
+};
+
+const _$ClinicalActionEnumMap = {
+  ClinicalAction.editNote: 'edit_note',
+  ClinicalAction.copyPrevious: 'copy_previous',
+  ClinicalAction.addVitals: 'add_vitals',
+  ClinicalAction.addDiagnosis: 'add_diagnosis',
+  ClinicalAction.editDiagnosis: 'edit_diagnosis',
+  ClinicalAction.addService: 'add_service',
+  ClinicalAction.removeService: 'remove_service',
+  ClinicalAction.bookFollowUp: 'book_follow_up',
+  ClinicalAction.sign: 'sign',
+  ClinicalAction.addAddendum: 'add_addendum',
+  ClinicalAction.attach: 'attach',
+  ClinicalAction.deleteEmpty: 'delete_empty',
+  ClinicalAction.editHistory: 'edit_history',
+  ClinicalAction.endHistory: 'end_history',
+  ClinicalAction.confirmSelfReported: 'confirm_self_reported',
+  ClinicalAction.markReviewed: 'mark_reviewed',
+  ClinicalAction.resolveProblem: 'resolve_problem',
+  ClinicalAction.hideAttachment: 'hide_attachment',
+  ClinicalAction.restoreAttachment: 'restore_attachment',
+  ClinicalAction.editAttachment: 'edit_attachment',
+  ClinicalAction.viewHidden: 'view_hidden',
+};
+
+const _$VisitStateEnumMap = {
+  VisitState.draft: 'draft',
+  VisitState.signed: 'signed',
+};

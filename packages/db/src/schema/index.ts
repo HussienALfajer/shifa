@@ -73,6 +73,27 @@ export {
   cashSessionCurrency,
 } from './billing-sessions.ts';
 export {
+  CLINICAL_COMMAND_KINDS,
+  type ClinicalCommandKind,
+  type ClinicalCommandResult,
+  clinicalCommand,
+  VISIT_STATES,
+  type VisitStateName,
+  visit,
+  visitSection,
+  visitSectionRevision,
+} from './clinical.ts';
+export {
+  type BmiCategoryName,
+  clinicalSetup,
+  type RangeVital,
+  type VitalAgeBand,
+  type VitalMarkName,
+  vitalRange,
+  vitalSet,
+  vitalSetRevision,
+} from './clinical-vitals.ts';
+export {
   ADDON_MODES,
   type AddonMode,
   addon,

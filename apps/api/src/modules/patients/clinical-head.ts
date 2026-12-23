@@ -1,0 +1,74 @@
+// The chart as every clinical answer names it (spec A-07, the screen contract's `PatientHead`; slice
+// A-07-02), for the clinical module: "my patients only" applies (A-03-07: a hidden chart is not
+// found), any state (an archived chart's visits stay readable). The read's audit row is the
+// clinical module's (`clinical.visit_viewed`), so this writes none. In the caller's transaction.
+import { patientDisplayName } from '@shifa/contracts';
+import { patient, type Tx } from '@shifa/db';
+import { eq } from 'drizzle-orm';
+import { findChart } from './charts.ts';
+import { viewerOf } from './visibility.ts';
+
+export interface ClinicalChart {
+  id: string;
+  displayName: string;
+  fileNumber: number;
+  sex: 'male' | 'female';
+  birthDate: string;
+  birthDateEstimated: boolean;
+  /** The chart a merged one leads to; null otherwise. */
+  mergedInto: { id: string; fileNumber: number } | null;
+}
+
+/**
+ * Holds the chart until the transaction ends, before its clinical rows are locked: a merge locks
+ * the charts first and their rows after, so the two wait for each other and never deadlock.
+ */
+export async function holdChart(tx: Tx, id: string): Promise<void> {
+  await tx.select({ id: patient.id }).from(patient).where(eq(patient.id, id)).for('share');
+}
+
+/** A merge chain is followed at most this far, as the chart's summary does (charts.ts). */
+const MERGE_HOPS = 5;
+
+/**
+ * Whether `id` names the chart `keptId`, or one merged into it since, over a chain of merges (no
+ * read of a chart: an id leads to an id).
+ */
+export async function leadsToChart(tx: Tx, id: string, keptId: string): Promise<boolean> {
+  let current: string | null = id;
+  for (let hop = 0; current !== null && hop <= MERGE_HOPS; hop += 1) {
+    if (current === keptId) return true;
+    const [row]: { next: string | null }[] = await tx
+      .select({ next: patient.mergedIntoId })
+      .from(patient)
+      .where(eq(patient.id, current));
+    current = row?.next ?? null;
+  }
+  return false;
+}
+
+export async function clinicalChart(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+  id: string,
+): Promise<ClinicalChart | null> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  const row = await findChart(tx, id, viewer);
+  if (!row) return null;
+  const [kept] = row.mergedIntoId
+    ? await tx
+        .select({ id: patient.id, fileNumber: patient.fileNumber })
+        .from(patient)
+        .where(eq(patient.id, row.mergedIntoId))
+    : [];
+  return {
+    id: row.id,
+    displayName: patientDisplayName(row),
+    fileNumber: row.fileNumber,
+    sex: row.sex,
+    birthDate: row.birthDate,
+    birthDateEstimated: row.birthDateEstimated,
+    mergedInto: kept ?? null,
+  };
+}

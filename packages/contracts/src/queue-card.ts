@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { QueueEntryInvoice } from './billing-invoices.ts';
+import { QueueEntryVisit } from './clinical-shapes.ts';
 import { ShiftMode } from './shift-mode.ts';
 
 const Stamp = z.iso.datetime();
@@ -68,9 +69,14 @@ export const QueueEntry = z
     noShowAt: Stamp.nullable(),
     /**
      * The appointment's latest invoice that is not voided (A-06-04b), or null; absent for a
-     * member without `billing.view` in the branch, and outside «الدور اليوم».
+     * member without `billing.view` in the branch.
      */
     invoice: QueueEntryInvoice.nullable().optional(),
+    /**
+     * The appointment's visit (A-07-02), or null before it goes into the room; absent for a
+     * member with neither `clinical.notes.view` nor `clinical.intake.write` in the branch.
+     */
+    visit: QueueEntryVisit.nullable().optional(),
   })
   .meta({ id: 'QueueEntry' });
 export type QueueEntry = z.infer<typeof QueueEntry>;

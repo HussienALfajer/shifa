@@ -1,0 +1,40 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "7e6a2c8b-58f2-4f2b-a964-0eef526699ba",
+  "prevIds": [
+    "0edb74a2-627d-479d-9fcd-83def00ebe93"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "realtime_outbox"
+      ],
+      "writes": [
+        "s|ck|public.realtime_outbox.realtime_outbox_channel_check"
+      ],
+      "reads": [
+        "n|tbl|public.realtime_outbox",
+        "n|sch|public",
+        "n|col|public.realtime_outbox.channel",
+        "n|col|public.realtime_outbox.tenant_id",
+        "e|col|public.realtime_outbox.channel",
+        "e|col|public.realtime_outbox.tenant_id"
+      ],
+      "sqlHash": "86fd634be0d21afc"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"realtime_outbox\",\"realtime_outbox_channel_check\"]",
+      "set": {
+        "value": "\"channel\" ~ '^(queue|clinical|screen):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(\"channel\", ':', 2) = \"tenant_id\"::text"
+      }
+    }
+  ]
+}

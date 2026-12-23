@@ -18,6 +18,7 @@ import type {
 import {
   auditEvent,
   branch,
+  CHART_READ_EVENTS,
   patient,
   patientTreatingDoctor,
   roleAssignment,
@@ -70,6 +71,12 @@ export async function writeChartView(tx: Tx, scope: RequestScope, row: ReadAudit
   });
 }
 
+/**
+ * The events the log lists: the chart's summary and, from A-07-02, its clinical reads (the chart is
+ * their target). Constants, so the partial index's predicate matches them.
+ */
+const chartRead = sql`${auditEvent.event} in (${sql.raw(CHART_READ_EVENTS.map((e) => `'${e}'`).join(', '))})`;
+
 const supportRow = sql`(${auditEvent.data} ->> 'grantId') is not null`;
 
 /** The log's rows of one chart, newest first (exported for the plan check). */
@@ -80,7 +87,7 @@ export function readLogQuery(
   return sql`select ${auditEvent.id} as id, ${auditEvent.at} as at,
       ${auditEvent.actorId} as actor_id, ${auditEvent.data} as data
     from ${auditEvent}
-    where ${auditEvent.event} = ${VIEWED} and ${auditEvent.targetId} = ${chartId}::uuid
+    where ${chartRead} and ${auditEvent.targetId} = ${chartId}::uuid
       ${page.supportOnly ? sql`and ${supportRow}` : sql``}
     order by ${auditEvent.at} desc, ${auditEvent.id} desc
     limit ${page.limit} offset ${page.offset}`;
@@ -121,7 +128,7 @@ export async function readLog(
       support: sql<number>`(count(*) filter (where ${supportRow}))::int`,
     })
     .from(auditEvent)
-    .where(and(eq(auditEvent.event, VIEWED), eq(auditEvent.targetId, chartId)));
+    .where(and(chartRead, eq(auditEvent.targetId, chartId)));
   const grants = [...new Set(rows.flatMap((r) => text(r.data['grantId']) ?? []))];
   const branches = [...new Set(rows.flatMap((r) => text(r.data['branchId']) ?? []))];
   const agents = new Map(

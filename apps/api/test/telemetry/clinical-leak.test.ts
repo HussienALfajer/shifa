@@ -1,0 +1,166 @@
+// Spec A-07 criteria 28, 63 (slice A-07-02): a note's text, reception's reason and the chart's name
+// go through a visit's opening, saves (one stale, one with an unknown section, one too long, one
+// replayed, two that fail in the database) and reads; then appear nowhere but in the visit's own tables: not in local logs,
+// exported spans or log records, error events, audit rows, kept commands or realtime signals.
+import { randomUUID } from 'node:crypto';
+import { JsonLogsSerializer, JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
+import { auditEvent, clinicalCommand, realtimeOutbox, visitSection } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  flushErrors,
+  startErrorReporting,
+  stopErrorReporting,
+} from '../../src/telemetry/errors.ts';
+import { openOf, section, visited, visitOf } from '../clinical/support.ts';
+import { registered } from '../patients/support.ts';
+import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
+import { type ErrorSink, errorSink, TEST_DSN } from './error-sink.ts';
+import { listen, startTestTelemetry, type TestTelemetry } from './support.ts';
+
+const GIVEN = 'ميساء';
+const FAMILY = 'الشماع';
+const COMPLAINT = 'ألم حاد في الفك الأيسر بعد الطعام';
+const REPLACED = 'اشتباه خراج حول الذروة';
+const STALE = 'نص قديم لم يعد صالحًا';
+const REFUSED = 'نص في قسم غير معروف';
+const REPLAYED = 'فحص أُرسل مرتين للحفظ';
+const FAILED = 'خطة لم تصل إلى القاعدة';
+/** Weights no other number of the run looks like. */
+const WEIGHT = '187.3';
+const CORRECTED = '178.3';
+const IMPLAUSIBLE = '91873';
+const FAILED_WEIGHT = '243.7';
+const SECRETS = [GIVEN, FAMILY, COMPLAINT, REPLACED, STALE, REFUSED, REPLAYED, FAILED];
+/** Quoted, or in a list as a database error writes it; a duration may hold the same digits. */
+const VALUE = new RegExp(
+  `[",( ](${[WEIGHT, CORRECTED, IMPLAUSIBLE, FAILED_WEIGHT].map((v) => v.replace('.', '\\.')).join('|')})[\\\\",) ]`,
+);
+
+let test: TestTelemetry;
+let errors: ErrorSink;
+let w: DayWorld;
+let doctor: Member;
+
+beforeAll(async () => {
+  test = startTestTelemetry();
+  errors = errorSink();
+  startErrorReporting({
+    dsn: TEST_DSN,
+    release: 'shifa-api@0.0.0-test',
+    environment: 'test',
+    transport: errors.transport,
+  });
+  w = await dayWorld(2026_12_74, { forwardLogs: true });
+  doctor = await w.doctor();
+  const chart = await registered(w.world, w.owner, { givenName: GIVEN, familyName: FAMILY });
+  const visit = visited(
+    await openOf(w, doctor.cookie, {
+      patientId: chart.id,
+      visitTypeId: w.typeId,
+      branchId: w.clinic.branchId,
+    }),
+  );
+  // Over HTTP, so the server's own spans are recorded with the queries'.
+  const base = await listen(w.world.app.app);
+  const saveAs = async (commandId: string, ...sections: Parameters<typeof section>[]) => {
+    const res = await fetch(`${base}/clinical/visits/${visit.id}/note`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', cookie: doctor.cookie },
+      body: JSON.stringify({
+        commandId,
+        deviceTime: new Date().toISOString(),
+        sections: sections.map((s) => section(...s)),
+      }),
+    });
+    return res.status;
+  };
+  const save = (...sections: Parameters<typeof section>[]) => saveAs(randomUUID(), ...sections);
+  // Each path below must really run.
+  expect(await save(['chief_complaint', COMPLAINT], ['assessment', REPLACED])).toBe(200);
+  expect(await save(['assessment', 'سليم', 1])).toBe(200);
+  expect(await save(['chief_complaint', STALE])).toBe(409);
+  expect(await save(['home_care', REFUSED])).toBe(400);
+  expect(await save(['plan', REFUSED.repeat(300)])).toBe(400);
+  const repeated = randomUUID();
+  expect(await saveAs(repeated, ['examination', REPLAYED])).toBe(200);
+  expect(await saveAs(repeated, ['examination', REPLAYED])).toBe(200);
+  // The database fails in the middle of a save: its error would carry the statement's values.
+  const db = superuserDb(workerDatabaseName());
+  await db.execute(sql`alter table visit_section rename column text to text_away`);
+  expect(await save(['plan', FAILED])).toBe(500);
+  await db.execute(sql`alter table visit_section rename column text_away to text`);
+  await db.execute(sql`alter table visit_section add constraint refused check (link_id <> 'plan')`);
+  expect(await save(['plan', FAILED])).toBe(500);
+  await db.execute(sql`alter table visit_section drop constraint refused`);
+  // A-07-03: vitals recorded, corrected, refused as implausible, and failing in the database.
+  const vitals = async (method: string, path: string, body: Record<string, unknown>) => {
+    const now = new Date().toISOString();
+    const target =
+      method === 'POST' ? { deviceTime: now, patientId: chart.id, visitId: visit.id } : {};
+    const res = await fetch(`${base}/clinical/vitals${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', cookie: doctor.cookie },
+      body: JSON.stringify({ commandId: randomUUID(), takenAt: now, ...target, ...body }),
+    });
+    return { status: res.status, body: (await res.json()) as { set?: { id: string } } };
+  };
+  const taken = await vitals('POST', '', { values: { weight: WEIGHT, temperature: '41.3' } });
+  expect(taken.status).toBe(200);
+  const correction = { expectVersion: 1, values: { weight: CORRECTED } };
+  expect((await vitals('PUT', `/${taken.body.set?.id ?? ''}`, correction)).status).toBe(200);
+  expect((await vitals('POST', '', { values: { weight: IMPLAUSIBLE } })).status).toBe(400);
+  await db.execute(sql`alter table vital_set add constraint refused check (weight <> 243.7)`);
+  expect((await vitals('POST', '', { values: { weight: FAILED_WEIGHT } })).status).toBe(500);
+  await db.execute(sql`alter table vital_set drop constraint refused`);
+  expect((await visitOf(w, doctor.cookie, visit.id)).statusCode).toBe(200);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  await flushErrors(2000);
+}, 180_000);
+
+afterAll(async () => {
+  await w.world.app.app.close();
+  await stopErrorReporting();
+  await test.telemetry.shutdown();
+});
+
+describe('clinical leak test (A-07-02)', () => {
+  it('no clinical text or name appears in logs, spans, errors, audit, commands or signals', async () => {
+    const db = superuserDb(workerDatabaseName());
+    const audit = await db.select().from(auditEvent);
+    expect(audit.map((r) => r.event)).toEqual(
+      expect.arrayContaining([
+        'clinical.visit_opened',
+        'clinical.note_saved',
+        'clinical.visit_viewed',
+        'clinical.vitals_recorded',
+        'clinical.vitals_corrected',
+      ]),
+    );
+    // The texts are where they belong, so the searches below look for what was really written.
+    expect((await db.select().from(visitSection)).map((s) => s.text)).toContain(COMPLAINT);
+    expect((await test.spans()).length).toBeGreaterThan(0);
+    const decode = (bytes: Uint8Array | undefined) =>
+      new TextDecoder().decode(bytes ?? new Uint8Array());
+    const stores = {
+      'local logs': w.world.app.logs.text(),
+      'exported spans': decode(JsonTraceSerializer.serializeRequest(await test.spans())),
+      'exported logs': decode(
+        JsonLogsSerializer.serializeRequest(test.logExporter.getFinishedLogRecords()),
+      ),
+      'error events': errors.text(),
+      'audit rows': JSON.stringify(audit),
+      commands: JSON.stringify(await db.select().from(clinicalCommand)),
+      signals: JSON.stringify(
+        (await db.select().from(realtimeOutbox)).map((r) => [r.channel, r.payload]),
+      ),
+    };
+    for (const [store, text] of Object.entries(stores)) {
+      for (const secret of SECRETS) {
+        expect(text.includes(secret), `${store} holds a clinical text or a name`).toBe(false);
+      }
+      expect(VALUE.test(text), `${store} holds a vital’s value`).toBe(false);
+    }
+  });
+});

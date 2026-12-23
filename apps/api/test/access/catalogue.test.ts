@@ -79,6 +79,11 @@ describe('the A-01 catalogue and grants', () => {
       ['billing.void', true],
       ['billing.cash.approve', false],
       ['billing.setup.manage', false],
+      // A-07-02: the clinical record (spec A-07 Permissions)
+      ['clinical.intake.write', false],
+      ['clinical.notes.write', false],
+      ['clinical.attachments.upload', false],
+      ['clinical.setup.manage', false],
     ]);
   });
 
@@ -100,6 +105,7 @@ describe('the A-01 catalogue and grants', () => {
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
+      'clinical.setup.manage',
       'members.manage',
       'members.view',
       'patients.archive',
@@ -121,7 +127,10 @@ describe('the A-01 catalogue and grants', () => {
     // register and edit them; archive, merge, fields and the read log are the owner's. A-04-02:
     // all but the accountant book (appointments.manage). A-04-03: a doctor sets their own hours,
     // the receptionist every doctor's.
-    const clinical = ['clinical.notes.view', 'clinic.capabilities.view'];
+    // A-07-02: a doctor alone writes the note and signs; vitals and history with the assistant;
+    // reception attaches a file without reading the record.
+    const intake = ['clinical.intake.write', 'clinical.attachments.upload'];
+    const capabilities = 'clinic.capabilities.view';
     // A-04-05: every clinic role reads appointments (appointments.view).
     const charts = ['patients.view', 'patients.manage', 'appointments.view', 'appointments.manage'];
     // A-04-04: the owner and the doctor overbook by default (sensitive, switchable).
@@ -129,7 +138,10 @@ describe('the A-01 catalogue and grants', () => {
     // move and call in them (a doctor their own); offline reception for the desk roles.
     const queue = ['queue.view', 'queue.manage', 'queue.call'];
     expect(PRODUCTION_GRANTS.doctor).toEqual([
-      ...clinical,
+      'clinical.notes.view',
+      'clinical.notes.write',
+      ...intake,
+      capabilities,
       ...charts,
       'appointments.overbook',
       'schedules.manage_own',
@@ -138,7 +150,9 @@ describe('the A-01 catalogue and grants', () => {
       'billing.charge',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
-      ...clinical,
+      'clinical.notes.view',
+      ...intake,
+      capabilities,
       ...charts,
       ...queue,
       'queue.offline',
@@ -153,6 +167,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.view',
       'billing.charge',
       'billing.cash.session',
+      'clinical.attachments.upload',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([

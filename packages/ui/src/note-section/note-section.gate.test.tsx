@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { expectAxeClean, renderDir } from '../../test/support/index.ts';
-import { NoteSection, type NotePhrase, type NoteSectionProps } from './note-section.tsx';
+import { type NotePhrase, NoteSection, type NoteSectionProps } from './note-section.tsx';
 
 const DIRS = ['rtl', 'ltr'] as const;
 const PHRASES: NotePhrase[] = [

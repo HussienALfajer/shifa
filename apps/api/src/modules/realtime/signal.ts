@@ -45,6 +45,24 @@ export async function screenSignal(
   written = true;
 }
 
+/** An open visit's channel: `clinical:<tenant>:<visit>` (A-07-02). */
+export const visitChannel = (tenantId: string, visitId: string): string =>
+  `clinical:${tenantId}:${visitId}`;
+
+/** Tells a visit's open screens that it changed, in the caller's transaction (A-07-02). */
+export async function visitSignal(
+  tx: Tx,
+  tenantId: string,
+  visitId: string,
+  version: number,
+): Promise<void> {
+  const payload = SignalSchema.parse({ kind: 'clinical.visit', visitId, version });
+  await tx
+    .insert(realtimeOutbox)
+    .values({ tenantId, channel: visitChannel(tenantId, visitId), payload });
+  written = true;
+}
+
 /** Writes one signal for the branch's staff channel in the caller's transaction. */
 export async function signal(
   tx: Tx,

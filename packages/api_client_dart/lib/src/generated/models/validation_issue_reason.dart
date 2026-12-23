@@ -121,7 +121,33 @@ enum ValidationIssueReason {
   @JsonValue('not_a_doctor')
   notADoctor('not_a_doctor'),
   @JsonValue('rule_date_taken')
-  ruleDateTaken('rule_date_taken');
+  ruleDateTaken('rule_date_taken'),
+  @JsonValue('appointment_not_in_room')
+  appointmentNotInRoom('appointment_not_in_room'),
+  @JsonValue('visit_type_required')
+  visitTypeRequired('visit_type_required'),
+  @JsonValue('unknown_link_id')
+  unknownLinkId('unknown_link_id'),
+  @JsonValue('section_too_long')
+  sectionTooLong('section_too_long'),
+  @JsonValue('scale')
+  scale('scale'),
+  @JsonValue('systolic_not_above')
+  systolicNotAbove('systolic_not_above'),
+  @JsonValue('taken_at')
+  takenAt('taken_at'),
+  @JsonValue('visit_or_appointment')
+  visitOrAppointment('visit_or_appointment'),
+  @JsonValue('appointment_not_arrived')
+  appointmentNotArrived('appointment_not_arrived'),
+  @JsonValue('low_above_high')
+  lowAboveHigh('low_above_high'),
+  @JsonValue('outside_limits')
+  outsideLimits('outside_limits'),
+  @JsonValue('band_not_classified')
+  bandNotClassified('band_not_classified'),
+  @JsonValue('hours_range')
+  hoursRange('hours_range');
 
   const ValidationIssueReason(this.json);
 

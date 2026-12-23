@@ -53,6 +53,7 @@ const unit = [
   'test/billing/rate-rules.test.ts',
   'test/billing/session-rules.test.ts',
   'test/billing/credit-shares.test.ts',
+  'test/clinical/age.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg
@@ -73,6 +74,8 @@ const telemetry = [
   'test/telemetry/patients-leak.test.ts',
   // A-03-03 review 5: search terms, with query spans recorded.
   'test/telemetry/patients-search-leak.test.ts',
+  // A-07-02: a visit's note, with query spans recorded.
+  'test/telemetry/clinical-leak.test.ts',
   // A-05-07: a ticket's token, with the http and pg instrumentations recording.
   'test/telemetry/ticket-redaction.test.ts',
 ];

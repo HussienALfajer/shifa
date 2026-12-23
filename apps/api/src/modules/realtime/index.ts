@@ -5,4 +5,12 @@ export { CentrifugoPublisher, discardPublisher, type Publisher } from './publish
 export { RealtimeModule, type RealtimeOptions } from './realtime.module.ts';
 export { type RelayOptions, RelayService, type RelayStats } from './relay.service.ts';
 export { ScreenChannels } from './screen-channels.ts';
-export { queueChannel, screenChannel, screenSignal, signal } from './signal.ts';
+export {
+  queueChannel,
+  screenChannel,
+  screenSignal,
+  signal,
+  visitChannel,
+  visitSignal,
+} from './signal.ts';
+export { VISIT_CHANNELS_PORT, type VisitChannelsPort } from './visit-channels-port.ts';

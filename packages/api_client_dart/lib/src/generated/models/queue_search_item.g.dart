@@ -49,6 +49,9 @@ QueueSearchItem _$QueueSearchItemFromJson(
   invoice: json['invoice'] == null
       ? null
       : QueueEntryInvoice.fromJson(json['invoice'] as Map<String, dynamic>),
+  visit: json['visit'] == null
+      ? null
+      : QueueEntryVisit.fromJson(json['visit'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
@@ -74,6 +77,7 @@ Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
       'status': instance.status,
       'ticketNumber': instance.ticketNumber,
       'type': instance.type,
+      'visit': ?instance.visit,
     };
 
 const _$EmergencyReasonEnumMap = {

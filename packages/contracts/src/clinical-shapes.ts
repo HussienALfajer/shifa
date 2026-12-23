@@ -1,0 +1,129 @@
+// Shared clinical shapes (spec A-07; slice A-07-02 first; the A-07 screen contract's "Shared
+// shapes"), apart from the routes so the queue card and the error envelope can carry them without
+// importing a module that imports errors.ts. Keys only, never Arabic text: labels come from i18n
+// on the client, except what a person typed (a note's text, a name, reception's reason).
+import { z } from 'zod';
+import { AppointmentStatus } from './appointment-status.ts';
+import { Sex } from './patient-card.ts';
+
+const Stamp = z.iso.datetime();
+
+/** «مسودة», «موقّعة» (criterion 1). */
+export const VisitState = z.enum(['draft', 'signed']).meta({ id: 'VisitState' });
+export type VisitState = z.infer<typeof VisitState>;
+
+/**
+ * What a member may do now (criterion 29): from the state, their permissions, whose visit it is
+ * and the session. A screen offers an action only when its key is present. Keys of later A-07
+ * slices are listed and not sent yet.
+ */
+export const ClinicalAction = z
+  .enum([
+    'edit_note',
+    'copy_previous',
+    'add_vitals',
+    'add_diagnosis',
+    'edit_diagnosis',
+    'add_service',
+    'remove_service',
+    'book_follow_up',
+    'sign',
+    'add_addendum',
+    'attach',
+    'delete_empty',
+    'edit_history',
+    'end_history',
+    'confirm_self_reported',
+    'mark_reviewed',
+    'resolve_problem',
+    'hide_attachment',
+    'restore_attachment',
+    'edit_attachment',
+    'view_hidden',
+  ])
+  .meta({ id: 'ClinicalAction' });
+export type ClinicalAction = z.infer<typeof ClinicalAction>;
+
+/** Under 1, 1–17, 18 and over (criterion 9). */
+export const AgeBand = z.enum(['infant', 'child', 'adult']).meta({ id: 'AgeBand' });
+export type AgeBand = z.infer<typeof AgeBand>;
+
+/** Whole years, and whole months under two years (null from two on); `estimated` shows «~». */
+export const ClinicalAge = z
+  .object({
+    years: z.int().min(0),
+    months: z.int().min(0).max(23).nullable(),
+    estimated: z.boolean(),
+  })
+  .meta({ id: 'ClinicalAge' });
+export type ClinicalAge = z.infer<typeof ClinicalAge>;
+
+export const MergedInto = z
+  .object({ id: z.uuid(), fileNumber: z.int().min(1) })
+  .meta({ id: 'MergedInto' });
+
+/** The chart in the header of every clinical screen; `mergedInto` on a merged chart (gap 17). */
+export const PatientHead = z
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    fileNumber: z.int().min(1),
+    sex: Sex,
+    age: ClinicalAge,
+    ageBand: AgeBand,
+    mergedInto: MergedInto.nullable(),
+  })
+  .meta({ id: 'PatientHead' });
+export type PatientHead = z.infer<typeof PatientHead>;
+
+/** The template version a note is written under: `url|version` (criterion 5). */
+export const VisitTemplate = z
+  .object({ url: z.string(), version: z.int().min(1) })
+  .meta({ id: 'VisitTemplate' });
+
+/** One section of the note: its text (empty until written) and its own version (0 until then). */
+export const VisitSection = z
+  .object({ linkId: z.string(), text: z.string(), version: z.int().min(0) })
+  .meta({ id: 'VisitSection' });
+export type VisitSection = z.infer<typeof VisitSection>;
+
+/** What the server holds for a section saved from an older version (criterion 31). */
+export const VisitSectionSaved = z
+  .object({
+    text: z.string(),
+    version: z.int().min(0),
+    /** Null, both, for a section never written. */
+    savedAt: Stamp.nullable(),
+    byName: z.string().nullable(),
+  })
+  .meta({ id: 'VisitSectionSaved' });
+
+export const VisitConflict = z
+  .object({ linkId: z.string(), server: VisitSectionSaved })
+  .meta({ id: 'VisitConflict' });
+export type VisitConflict = z.infer<typeof VisitConflict>;
+
+/** The visit's doctor; `active` false once they left the clinic (gap 13). */
+export const VisitDoctor = z
+  .object({ memberId: z.uuid(), name: z.string(), active: z.boolean() })
+  .meta({ id: 'VisitDoctor' });
+
+export const VisitType = z.object({ id: z.uuid(), name: z.string() }).meta({ id: 'VisitType' });
+
+/** The appointment behind a visit; a cancelled one or a no-show marks it (criterion 4). */
+export const VisitAppointment = z
+  .object({
+    id: z.uuid(),
+    startsAt: Stamp,
+    queueNumber: z.int().min(1).nullable(),
+    inRoomSince: Stamp.nullable(),
+    state: AppointmentStatus,
+  })
+  .meta({ id: 'VisitAppointment' });
+export type VisitAppointment = z.infer<typeof VisitAppointment>;
+
+/** The visit on a queue card; `hasVitals`: at least one set taken (A-07-03). */
+export const QueueEntryVisit = z
+  .object({ id: z.uuid(), state: VisitState, hasVitals: z.boolean() })
+  .meta({ id: 'QueueEntryVisit' });
+export type QueueEntryVisit = z.infer<typeof QueueEntryVisit>;

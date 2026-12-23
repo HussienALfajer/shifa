@@ -2,7 +2,7 @@
 // tenant, branch and person of a scope the guard issued (@CurrentScope()) or a verified link
 // (linkScope()). Anything else throws before any SQL is sent.
 import { Inject, Injectable } from '@nestjs/common';
-import { auditEvent, type ShifaDb, type Tx } from '@shifa/db';
+import { auditEvent, CHART_READ_EVENTS, type ShifaDb, type Tx } from '@shifa/db';
 import { SHIFA_DB } from '../platform/database.module.ts';
 import { isIssuedScope, type RequestScope } from './scope.ts';
 
@@ -36,9 +36,10 @@ export function withScope<T>(
 
 /**
  * The only events `recordRead()` writes: the audit of a read, which a support session's READ ONLY
- * transaction cannot hold (A-03-07: `patient.chart_viewed`, spec A-03 criterion 18).
+ * transaction cannot hold (A-03-07: `patient.chart_viewed`, spec A-03 criterion 18; A-07-02: the
+ * clinical reads, spec A-07 criterion 28).
  */
-export const READ_AUDIT_EVENTS = ['patient.chart_viewed'] as const;
+export const READ_AUDIT_EVENTS = CHART_READ_EVENTS;
 export type ReadAuditEvent = (typeof READ_AUDIT_EVENTS)[number];
 
 export interface ReadAudit {

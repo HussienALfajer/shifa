@@ -1,0 +1,191 @@
+// The rows of visits and their notes (spec A-07 criteria 1–7, 31; slice A-07-02), read and written
+// in the transaction TenantDb opened (RLS bounds every row to the clinic). This module is the only
+// writer of these tables but for the chart merge (patients/merge-steps.ts). Texts leave these rows
+// only into the answer of a member who may read the visit: never into audit data, logs or signals.
+import {
+  type AuditEventName,
+  auditEvent,
+  type ClinicalCommandKind,
+  type ClinicalCommandResult,
+  clinicalCommand,
+  type Tx,
+  visit,
+  visitSection,
+  visitSectionRevision,
+} from '@shifa/db';
+import { eq, inArray, sql } from 'drizzle-orm';
+import { holdChart } from '../patients/index.ts';
+
+export type VisitRow = typeof visit.$inferSelect;
+export type SectionRow = typeof visitSection.$inferSelect;
+
+/** Who writes, for the rows' authors and the audit; `userId` null: the system. */
+export interface ClinicalActor {
+  tenantId: string;
+  userId: string | null;
+  requestId: string;
+  /** The write's time by the API's clock. */
+  at: Date;
+}
+
+export async function findVisit(tx: Tx, id: string): Promise<VisitRow | undefined> {
+  const [row] = await tx.select().from(visit).where(eq(visit.id, id));
+  return row;
+}
+
+export async function visitOfAppointment(
+  tx: Tx,
+  appointmentId: string,
+): Promise<VisitRow | undefined> {
+  const [row] = await tx.select().from(visit).where(eq(visit.appointmentId, appointmentId));
+  return row;
+}
+
+/**
+ * The visit locked until the transaction ends: its writes run one at a time. Decide on the row
+ * answered, never on one read before: it may have moved to another doctor, been signed or merged.
+ */
+export async function lockVisit(tx: Tx, id: string): Promise<VisitRow | undefined> {
+  const found = await findVisit(tx, id);
+  if (!found) return undefined;
+  await holdChart(tx, found.patientId);
+  const [row] = await tx.select().from(visit).where(eq(visit.id, id)).for('update');
+  return row;
+}
+
+/** The visits of these appointments (the queue card). */
+export async function visitsByAppointment(
+  tx: Tx,
+  appointmentIds: readonly string[],
+): Promise<Map<string, Pick<VisitRow, 'id' | 'state'>>> {
+  if (appointmentIds.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: visit.id, state: visit.state, appointmentId: visit.appointmentId })
+    .from(visit)
+    .where(inArray(visit.appointmentId, [...appointmentIds]));
+  return new Map(
+    rows.flatMap((r) =>
+      r.appointmentId ? [[r.appointmentId, { id: r.id, state: r.state }] as const] : [],
+    ),
+  );
+}
+
+/** The written sections by linkId. */
+export async function sectionsOf(tx: Tx, visitId: string): Promise<Map<string, SectionRow>> {
+  const rows = await tx.select().from(visitSection).where(eq(visitSection.visitId, visitId));
+  return new Map(rows.map((r) => [r.linkId, r]));
+}
+
+/**
+ * The doctor wrote nothing yet: the draft may still follow its appointment to another doctor, with
+ * the vitals taken of the patient (A-07-03), which are no doctor's own writing.
+ */
+export function isUnwritten(sections: ReadonlyMap<string, Pick<SectionRow, 'text'>>): boolean {
+  return [...sections.values()].every((s) => s.text.trim() === '');
+}
+
+/** The visit's next version with its stamp and author; `set` the other columns that change. */
+export async function touchVisit(
+  tx: Tx,
+  actor: ClinicalActor,
+  id: string,
+  set: Partial<Pick<VisitRow, 'doctorMemberId' | 'branchId' | 'typeId'>> = {},
+): Promise<VisitRow> {
+  const [row] = await tx
+    .update(visit)
+    .set({
+      ...set,
+      version: sql`${visit.version} + 1`,
+      // After the previous stamp, whatever the clock says.
+      updatedAt: sql`greatest(${actor.at.toISOString()}::timestamptz, ${visit.updatedAt} + interval '1 millisecond')`,
+      updatedBy: actor.userId,
+    })
+    .where(eq(visit.id, id))
+    .returning();
+  if (!row) throw new Error('visit not changed');
+  return row;
+}
+
+/**
+ * Writes a section over the version read under the visit's lock and returns the new version. The
+ * text it replaces is kept unless the new one only continues it (its words are then all still in
+ * the new text), so nothing a doctor wrote over is lost and typing keeps no row per save.
+ */
+export async function writeSection(
+  tx: Tx,
+  { tenantId, userId, at }: { tenantId: string; userId: string; at: Date },
+  visitId: string,
+  linkId: string,
+  text: string,
+  current: SectionRow | undefined,
+): Promise<number> {
+  if (!current) {
+    await tx
+      .insert(visitSection)
+      .values({ tenantId, visitId, linkId, text, version: 1, savedAt: at, savedBy: userId });
+    return 1;
+  }
+  if (!text.startsWith(current.text)) {
+    await tx.insert(visitSectionRevision).values({
+      tenantId,
+      visitId,
+      linkId,
+      version: current.version,
+      text: current.text,
+      savedAt: current.savedAt,
+      savedBy: current.savedBy,
+      replacedAt: at,
+      replacedBy: userId,
+    });
+  }
+  const version = current.version + 1;
+  await tx
+    .update(visitSection)
+    .set({ text, version, savedAt: at, savedBy: userId })
+    .where(eq(visitSection.id, current.id));
+  return version;
+}
+
+/** One audit row of a clinical write: the visit is the target; ids, keys and versions only. */
+export async function auditVisit(
+  tx: Tx,
+  actor: ClinicalActor,
+  event: AuditEventName,
+  visitId: string,
+  data: Record<string, string | number | boolean | null | readonly string[]>,
+): Promise<void> {
+  await tx.insert(auditEvent).values({
+    tenantId: actor.tenantId,
+    actorId: actor.userId,
+    targetId: visitId,
+    event,
+    requestId: actor.requestId,
+    data,
+  });
+}
+
+/** The command `id` when it was already used; its users wait for each other from here on. */
+export async function heldCommand(
+  tx: Tx,
+  tenantId: string,
+  id: string,
+): Promise<typeof clinicalCommand.$inferSelect | undefined> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${tenantId}), hashtext(${id}))`);
+  const [row] = await tx.select().from(clinicalCommand).where(eq(clinicalCommand.id, id));
+  return row;
+}
+
+export async function keepCommand(
+  tx: Tx,
+  command: {
+    tenantId: string;
+    id: string;
+    kind: ClinicalCommandKind;
+    targetId: string;
+    result?: ClinicalCommandResult;
+    userId: string;
+    deviceTime?: Date;
+  },
+): Promise<void> {
+  await tx.insert(clinicalCommand).values(command);
+}

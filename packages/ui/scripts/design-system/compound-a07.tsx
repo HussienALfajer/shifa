@@ -4,16 +4,16 @@
 // VitalTile and AttachmentThumb cross as they are.
 import { useState } from 'react';
 import {
-  Callout,
-  AlertChip as CodeAlertChip,
   AlertChipList,
   type AlertChipListProps,
   type AlertChipProps,
+  Callout,
+  AlertChip as CodeAlertChip,
   GroupedPicker as CodeGroupedPicker,
-  type GroupedPickerProps,
   NoteSection as CodeNoteSection,
-  type NoteSectionProps,
   UploadRow as CodeUploadRow,
+  type GroupedPickerProps,
+  type NoteSectionProps,
   type UploadRowProps,
 } from '../../src/index.ts';
 

@@ -138,4 +138,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_issued: 'Only an issued or partly paid invoice takes an installment plan',
   paid_installment_locked: 'A paid installment or down payment cannot change',
   no_credit: 'The patient does not hold this much credit',
+  stale_visit: 'Sections of this visit were saved elsewhere since they were read',
+  visit_signed: 'A signed visit does not change; write an addendum',
+  vital_implausible: 'A vital is outside the plausible limits',
 };

@@ -138,6 +138,18 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     commission_rule: ['SELECT', 'INSERT'],
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
+    // and the command ids of clinical writes append-only
+    visit: ['SELECT', 'INSERT', 'UPDATE'],
+    visit_section: ['SELECT', 'INSERT', 'UPDATE'],
+    visit_section_revision: ['SELECT', 'INSERT'],
+    clinical_command: ['SELECT', 'INSERT'],
+    // A-07-03: vitals corrected in place, the replaced values append-only; ranges restored in
+    // place and the clinic's settings row, never deleted
+    vital_set: ['SELECT', 'INSERT', 'UPDATE'],
+    vital_set_revision: ['SELECT', 'INSERT'],
+    vital_range: ['SELECT', 'INSERT', 'UPDATE'],
+    clinical_setup: ['SELECT', 'INSERT', 'UPDATE'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

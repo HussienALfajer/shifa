@@ -549,3 +549,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From A-07-10 (components)
 - **The compact AlertChip names no kind** (critic): on the approved sheet it shows «بنسلين» with its icon and colour, so an allergy to a drug and a drug the patient takes (an anticoagulant) differ by the icon alone; a screen reader hears the kind. The full chip says it in words. Show the owner a compact chip that keeps «حساسية» when A-07-11 or A-07-13 first places one on a screen.
+
+## From A-07-02 (the visit and its note draft)
+
+- **Rebuilding an `audit_event` index blocks writes** (security review 6): the migration of A-07-02 drops and creates the partial index of the chart's read log, instant while the table is small. Once the log is large, create the new index `CONCURRENTLY` in its own step before dropping the old one.
+
+## From A-07-03 (vitals and the clinical settings)
+
+- **A waiting patient's first vitals do not signal the queue** (review 4): the set signals its visit's channel only, so the doctor's «دوري» shows `hasVitals` at its next refresh. Raise the occurrence's version and write its queue signal with the first set when the queue card's vitals are built (A-07-12).
+- **A `deviceTime` of the year 0000 answers 500** (security review L5): `z.iso.datetime()` accepts years PostgreSQL refuses, on every route that takes a device's time (queue, billing, clinical). Nothing is stored. Give the contracts one bounded `DeviceTime` schema.

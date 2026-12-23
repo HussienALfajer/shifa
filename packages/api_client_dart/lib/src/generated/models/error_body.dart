@@ -23,6 +23,9 @@ import 'shift_overlap.dart';
 import 'stale_change.dart';
 import 'support_ended.dart';
 import 'validation_issue.dart';
+import 'visit_conflict.dart';
+import 'visit_section.dart';
+import 'vital_outside_limits.dart';
 
 part 'error_body.g.dart';
 
@@ -31,17 +34,19 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.existingName,
+    this.fieldKeys,
     this.cap,
     this.card,
     this.changePct,
     this.call,
     this.confirmPct,
+    this.conflicts,
     this.currency,
     this.details,
     this.difference,
+    this.existingName,
     this.attemptsLeft,
-    this.fieldKeys,
+    this.fields,
     this.firstPostingAt,
     this.invoice,
     this.invoiceId,
@@ -55,6 +60,7 @@ class ErrorBody {
     this.until,
     this.rates,
     this.reason,
+    this.savedSections,
     this.serviceCode,
     this.serviceId,
     this.sessionId,
@@ -86,6 +92,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final String? confirmPct;
   @JsonKey(includeIfNull: false)
+  final List<VisitConflict>? conflicts;
+  @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
@@ -95,6 +103,8 @@ class ErrorBody {
   final String? existingName;
   @JsonKey(includeIfNull: false)
   final List<String>? fieldKeys;
+  @JsonKey(includeIfNull: false)
+  final List<VitalOutsideLimits>? fields;
   @JsonKey(includeIfNull: false)
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
@@ -120,6 +130,8 @@ class ErrorBody {
   final RatesNow? rates;
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
+  @JsonKey(includeIfNull: false)
+  final List<VisitSection>? savedSections;
   @JsonKey(includeIfNull: false)
   final String? serviceCode;
   @JsonKey(includeIfNull: false)

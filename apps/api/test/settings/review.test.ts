@@ -88,6 +88,8 @@ describe('a lock whose value went invalid (N4)', () => {
         { key: 'queue.ticket_label', locked: false },
         // A-06-02: the billing values, untouched.
         ...Object.values(BILLING_KEYS).map((key) => ({ key, locked: false })),
+        // A-07-03: the unsigned period, untouched.
+        { key: 'clinical.unsigned_after_hours', locked: false },
       ],
     });
     // The super admin can still unlock it.

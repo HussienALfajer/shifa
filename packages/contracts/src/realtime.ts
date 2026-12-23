@@ -4,12 +4,14 @@
 // phone, file number, note or appointment id: every shape is `.strict()` and no string field can
 // hold free text (the leak test parses every payload the queue suite writes against it).
 // * Staff: `GET /realtime/token` gives a 5-minute connection token whose `channels` claim names
-//   one channel, `queue:<tenant>:<branch>` of the session's current branch (server-side
-//   subscription: a client cannot ask for another). A branch switch fetches a new token.
+//   `queue:<tenant>:<branch>` of the session's current branch and, for each open visit asked for
+//   that the member may read, `clinical:<tenant>:<visit>` (A-07-02). Subscriptions are
+//   server-side: a client cannot ask for another. A branch switch or an opened visit fetches a
+//   new token.
 // * Signals: `queue` (a queue changed; `version` its occurrence's new version), `screens` (the
 //   branch's screens changed), `billing.rates` (a rate entered or a branch rate ended;
 //   A-06-03), `billing.invoice` (an invoice changed; A-06-04b), `billing.session` (a cash session
-//   changed; A-06-05). `screen`, `call` and `test` go to a screen's own channel and are published by
+//   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02). `screen`, `call` and `test` go to a screen's own channel and are published by
 //   A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -54,6 +56,14 @@ export const BillingSessionSignal = z
   .object({ kind: z.literal('billing.session'), sessionId: z.uuid(), version })
   .strict()
   .meta({ id: 'BillingSessionSignal' });
+/**
+ * A visit changed (A-07-02), on its own channel `clinical:<tenant>:<visit>`: the open visit screen
+ * refetches `GET /clinical/visits/:id`.
+ */
+export const ClinicalVisitSignal = z
+  .object({ kind: z.literal('clinical.visit'), visitId: z.uuid(), version })
+  .strict()
+  .meta({ id: 'ClinicalVisitSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -67,6 +77,7 @@ export const RealtimeSignal = z
     BillingRatesSignal,
     BillingInvoiceSignal,
     BillingSessionSignal,
+    ClinicalVisitSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -74,7 +85,7 @@ export const RealtimeSignal = z
   .meta({ id: 'RealtimeSignal' });
 export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
 
-/** Signals of a staff channel `queue:<tenant>:<branch>`. */
+/** Signals of a staff member's channels: `queue:<tenant>:<branch>`, `clinical:<tenant>:<visit>`. */
 export const StaffSignal = z
   .discriminatedUnion('kind', [
     QueueSignal,
@@ -82,6 +93,7 @@ export const StaffSignal = z
     BillingRatesSignal,
     BillingInvoiceSignal,
     BillingSessionSignal,
+    ClinicalVisitSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
@@ -98,15 +110,35 @@ export const REALTIME_RULES = {
   /** While the socket is down this long, staff screens poll (criterion 19's fallback). */
   offlineBeforePollMs: 5000,
   pollMs: 15_000,
+  /** Open visits one token may listen to (A-07-02). */
+  visitsMax: 5,
 } as const;
+
+/** `visitIds`: the open visits, ids separated by commas (A-07-02), at most `visitsMax`. */
+export const RealtimeTokenQuery = z
+  .object({
+    visitIds: z
+      .string()
+      .max(200)
+      .refine((list) => {
+        const ids = list.split(',');
+        return (
+          ids.length <= REALTIME_RULES.visitsMax &&
+          ids.every((id) => z.uuid().safeParse(id).success)
+        );
+      })
+      .optional(),
+  })
+  .meta({ id: 'RealtimeTokenQuery' });
+export type RealtimeTokenQuery = z.infer<typeof RealtimeTokenQuery>;
 
 export const RealtimeToken = z
   .object({
     /** Connection JWT for Centrifugo (HS256). */
     token: z.string().min(1).max(4096),
     expiresAt: z.iso.datetime({ offset: true }),
-    /** The channels the token subscribes to (server-side), today one. */
-    channels: z.array(z.string().regex(/^queue:[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
+    /** The channels the token subscribes to (server-side): the branch's, then the open visits'. */
+    channels: z.array(z.string().regex(/^(queue|clinical):[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
     /** The WebSocket path on the same origin, e.g. `/connection/websocket`. */
     url: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/),
   })
@@ -119,5 +151,7 @@ export const realtimeToken = defineContract({
   path: '/realtime/token',
   summary: 'A short-lived Centrifugo connection token for the current branch’s queue channel',
   // 403 a branch the member does not reach; 404 an archived branch; 503 `realtime_unavailable`.
+  // A visit the member may not read is left out of `channels`, never an error (A-07-02).
+  request: { query: RealtimeTokenQuery },
   responses: { 200: RealtimeToken, 403: ErrorEnvelope, 404: ErrorEnvelope, 503: ErrorEnvelope },
 });
