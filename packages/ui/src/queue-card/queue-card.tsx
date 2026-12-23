@@ -19,7 +19,7 @@ import { Icon } from '../icons/icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Submenu } from '../menu/menu.tsx';
 import { useDirection } from '../providers/direction-provider.tsx';
-import { asText, BookedRow, SECTION, WaitingRow } from './queue-rows.tsx';
+import { asText, BookedRow, SECTION, VitalsPress, WaitingRow } from './queue-rows.tsx';
 import type { QueueCardAction, QueueCardProps } from './types.ts';
 import { QUEUE_WORDS } from './words.ts';
 
@@ -31,6 +31,7 @@ export type {
   QueueMark,
   QueueRoomOption,
   QueueRowAction,
+  QueueVitals,
   QueueWaitingEntry,
 } from './types.ts';
 
@@ -68,6 +69,7 @@ export function QueueCard({
   onUndoNoShow,
   onRowAction,
   onCardAction,
+  onVitals,
   headingLevel = 3,
   className,
 }: QueueCardProps) {
@@ -188,6 +190,14 @@ export function QueueCard({
             {inRoom.recallCount !== undefined && inRoom.recallCount > 0 && (
               <span className="text-caption">{words.recalled(inRoom.recallCount)}</span>
             )}
+            {inRoom.vitals !== undefined && inRoom.id !== undefined && (
+              <VitalsPress
+                vitals={inRoom.vitals}
+                name={inRoom.name}
+                words={words}
+                onPress={() => onVitals?.(inRoom.id ?? '')}
+              />
+            )}
           </div>
         </div>
       ) : (
@@ -240,6 +250,7 @@ export function QueueCard({
                 words={words}
                 actions={act}
                 onRowAction={onRowAction}
+                onVitals={onVitals}
               />
             ))}
           </ol>

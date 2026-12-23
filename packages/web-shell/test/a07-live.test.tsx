@@ -8,6 +8,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { visitKey } from '../src/clinical/data.ts';
+import { useUnsignedSignal } from '../src/clinical/unsigned/data.ts';
 import { NoteSaver } from '../src/clinical/visit/note-saver.ts';
 import { useVisitSignals } from '../src/clinical/visit/use-note.ts';
 import { type RealtimeClientLike, RealtimeProvider } from '../src/realtime/index.ts';
@@ -48,7 +49,12 @@ let unmount: () => Promise<void>;
 let during: ReturnType<typeof useVisitSignals>['during'];
 let saver: NoteSaver;
 
+let lists: number;
+
 function Probe({ shown }: { shown: Visit }) {
+  useUnsignedSignal(true, () => {
+    lists += 1;
+  });
   during = useVisitSignals(TENANT, shown, saver).during;
   return null;
 }
@@ -120,6 +126,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   client = new FakeClient();
   reads = 0;
+  lists = 0;
   unmount = () => Promise.resolve();
 });
 
@@ -127,6 +134,21 @@ afterEach(async () => {
   await unmount();
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+describe('«بانتظار التوقيع» is read again', () => {
+  it('at its own signal and after what was missed, not at a visit’s', async () => {
+    await mount();
+    await changed(9);
+    expect(lists).toBe(0);
+    await emit('publication', {
+      channel: CHANNEL,
+      data: { kind: 'clinical.unsigned', memberId: VISIT_ID },
+    });
+    expect(lists).toBe(1);
+    await missed();
+    expect(lists).toBe(2);
+  });
 });
 
 describe('an open visit is read again', () => {

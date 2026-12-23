@@ -30,6 +30,8 @@ export interface FilesPanelProps {
   /** The patient's, for «إرفاق ملف». */
   name: string;
   zone?: string | undefined;
+  /** One of the files was changed, hidden or restored here. */
+  onChanged?: (() => void) | undefined;
 }
 
 const ALL = 'all';
@@ -50,7 +52,7 @@ function Loading() {
   );
 }
 
-function Gallery({ patientId, name, zone }: FilesPanelProps) {
+function Gallery({ patientId, name, zone, onChanged: told }: FilesPanelProps) {
   const text = useClinicalText();
   const online = useOnline();
   const session = useSignedIn();
@@ -70,6 +72,7 @@ function Gallery({ patientId, name, zone }: FilesPanelProps) {
 
   const onChanged = (next: Attachment) => {
     changed(next);
+    told?.();
   };
   const attach = (variant: 'primary' | 'secondary') => (
     <AttachFileButton variant={variant} patientId={patientId} name={name} zone={zone} />

@@ -137,7 +137,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One doctor’s queue of today’s shift on «الدور اليوم» (A-05). The head (`doctor`, `shift`, `room`, `waitingCount`, `badge`, the card menu: `rooms` with `onRoomChange`, then `onCardAction` with `walk-in`, `delay`, `back-to-waiting`, `print`), the `delay` line, `inRoom` with the number large in the locked in-room colours and its `recallCount`, «التالي: 13» naming the number it calls (`onNext`, `busy` while the server answers; «إنهاء الحالي» when nobody waits; `shortcut` is the board’s key) and «إعادة نداء» (`onRecall`), the `waiting` list in the server’s order with its `marks` in words (emergency with a line at the start, walk-in, over capacity, late, no-shows, waiting to sync; a long-wait mark past 45 `waitedMinutes`), each row’s menu (`onRowAction`: `call`, `urgent`, `move`, `skip`, `ticket`, `no-show`), `booked` with «حضر» (`onArrive`) and no-shows with their undo (`onUndoNoShow`), the footer counts (`done`, `noShow`, `footnote`). `readOnly` shows no control; `ended` keeps only the undo.\n\n**Accessibility.** A region named «دور د. …» with an `h3`; each list is an `ol` named by its section; a number is a `role="img"` named «الرقم 13». Tab reaches the card menu, «التالي» (Enter), «إعادة نداء», each row’s menu (arrow keys inside, Escape closes) and «حضر»; `aria-keyshortcuts` announces the board’s F key. «التالي» is `aria-busy` while the server answers. The delay line is a `role="status"`. Marks are words, never colour alone.',
+          'One doctor’s queue of today’s shift on «الدور اليوم» (A-05). The head (`doctor`, `shift`, `room`, `waitingCount`, `badge`, the card menu: `rooms` with `onRoomChange`, then `onCardAction` with `walk-in`, `delay`, `back-to-waiting`, `print`), the `delay` line, `inRoom` with the number large in the locked in-room colours and its `recallCount`, «التالي: 13» naming the number it calls (`onNext`, `busy` while the server answers; «إنهاء الحالي» when nobody waits; `shortcut` is the board’s key) and «إعادة نداء» (`onRecall`), the `waiting` list in the server’s order with its `marks` in words (emergency with a line at the start, walk-in, over capacity, late, no-shows, waiting to sync; a long-wait mark past 45 `waitedMinutes`), each row’s menu (`onRowAction`: `call`, `urgent`, `move`, `skip`, `ticket`, `no-show`), `booked` with «حضر» (`onArrive`) and no-shows with their undo (`onUndoNoShow`), the footer counts (`done`, `noShow`, `footnote`). `vitals` on a patient shows «العلامات الحيوية» (`onVitals`), with «قيست العلامات» once `taken`. `readOnly` shows no other control; `ended` keeps only the undo.\n\n**Accessibility.** A region named «دور د. …» with an `h3`; each list is an `ol` named by its section; a number is a `role="img"` named «الرقم 13». Tab reaches the card menu, «التالي» (Enter), «إعادة نداء», each row’s menu (arrow keys inside, Escape closes) and «حضر»; `aria-keyshortcuts` announces the board’s F key. «التالي» is `aria-busy` while the server answers. The delay line is a `role="status"`. Marks are words, never colour alone.',
       },
     },
   },
@@ -151,6 +151,16 @@ export const Live: Story = {};
 
 /** A delayed doctor, an emergency, a long wait, an offline walk-in over capacity. */
 export const Delayed: Story = { args: DELAYED };
+
+/** For the assistant (A-07-12): «العلامات الحيوية» on each patient, taken of the one in the room. */
+export const Vitals: Story = {
+  args: {
+    ...LIVE,
+    waitingCount: 2,
+    inRoom: { ...LIVE.inRoom, number: 12, name: N[1] ?? '', id: 'z', vitals: 'taken' },
+    waiting: LIVE.waiting.slice(0, 2).map((entry) => ({ ...entry, vitals: 'due' as const })),
+  },
+};
 
 /** «التالي» waits for the server. */
 export const Busy: Story = { args: { ...DELAYED, busy: true } };

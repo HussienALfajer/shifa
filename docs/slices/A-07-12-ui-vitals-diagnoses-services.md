@@ -1,6 +1,6 @@
 # A-07-12 UI code 2: vitals, diagnoses, services, follow-up and «بانتظار التوقيع»
 
-Status: Planned · Tier: T0 (money lines; clinical values) · Branch: `feat/A-07-12-ui-vitals-diagnoses-services`
+Status: Done · Tier: T0 (money lines; clinical values) · Branch: `feat/A-07-12-ui-vitals-diagnoses-services`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), screens «العلامات الحيوية», diagnosis picker, services, «موعد متابعة», «بانتظار التوقيع»; criteria 8–13, 17, 18, 21 on screen · Requirements: CLN-06, CLN-07, CLN-09 to CLN-11, CLN-32 · Decisions: OD-214, OD-235
 
 ## Goal
@@ -21,13 +21,27 @@ Estimated hand-written lines: ~4,300 (two checkpoints: vitals and the picker, th
 - Components: DecimalField, GroupedPicker, VitalTile (A-07-10).
 
 ## Stopped at
-Planned (2026-12-16).
+Done (2026-12-23): every plan step.
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: n/a
-- Screenshots / recordings: —
-- Reviewer findings fixed: —; deferred to backlog: —
+- `pnpm verify` VERIFY_PENDING
+- Isolation suite: with `verify` (`apps/api`); no new table or route
+- Journeys: `e2e/tests/clinic-web-a07-care.spec.ts`, 3 passed three times in a row against the real backend; axe clean in light and dark at 1280, 768 and 390 px
+- Reviewer findings fixed: the booked follow-up vanished with its card when the visit was read again; a problem picked for the visit lost its side and certainty; `clinical.unsigned` was not heard by «بانتظار التوقيع» and «دوري». Security: toasts that name a patient outlived the session (with the text kept for screen readers); a service pressed again after a lost answer could be taken for the first press.
+- Critic: twelve findings, all applied (they are among the differences below).
+- Locked test changes: none.
+
+### Found while testing: the first letter typed could be lost, in every text field
+The journey once saved a pressure without its second number. UI SDK's `InputGroup` keeps «filled» as React state and sets it in a listener that runs before the field's own; when another render was waiting (a query's answer), React drew the field with its old, empty value between the two. `Input` and `DecimalField` now stand in our own `FieldGroup`, which holds no state. `packages/ui/src/field/typing-race.test.tsx` types through the browser at that moment: with the old group 24 of 60 first letters were lost, with the new one none.
+
+## Differences from the drawings
+- Vitals: the two pressure boxes have their own labels, no slash; oxygen without «اختياري»; closing with typed values asks first; earlier sets are listed under the tiles; opened from the queue card and the visit, not from «دوري».
+- Queue card: vitals on their own line under a waiting patient; two board columns from 1024 px.
+- Visit: the vitals come first on a tablet or a phone; the complaint's mark goes once a diagnosis exists.
+- Diagnosis: the chosen one takes the list's place with «تغيير»; the side has a fourth option, «دون جهة»; a row's menu also has «انتهى في هذه الزيارة».
+- Services: «أضف خدمة» when there is no usual one. Follow-up: «التاريخ المقترح», counted from today, with the visit's own type.
+- «بانتظار التوقيع»: «راجع ووقّع»; signing says what it does above the button, then opens the next draft (its button waits 0.8 s, so a second press signs nothing); empty visits are deleted without a question; «مسودات حديثة»; a line when nothing is late; times in the clinic's zone. The owner's page is linked from the clinic settings until A-07-15.
+- Offline, these cards only read (the device's store is A-07-15). The LOINC notice stands on «حول التطبيق».
 
 ## Notes for the next session
-—
+A-07-13 can use `clinical/vitals/model.ts` (words, units, marks) and `clinical/diagnosis/` (problems, `offerOf`) on the chart. A-07-15 moves the owner's link to the clinical settings and gives these cards the offline store.

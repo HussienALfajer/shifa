@@ -13,6 +13,7 @@ import type { BookPatient } from '../appointments/book/book-appointment.tsx';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { RatesStrip } from '../billing/rates-strip.tsx';
+import { useCardVitals } from '../clinical/vitals/queue-vitals.tsx';
 import { isSupport } from '../guard.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
 import type { DeviceState } from '../offline/device.ts';
@@ -146,6 +147,12 @@ function BoardBody({
   const [printing, setPrinting] = useState<Printing | null>(null);
   const readOnly = !manage && !call;
   const day = read?.day;
+  const vitals = useCardVitals({
+    tenantId,
+    timeZone: day?.timeZone ?? 'UTC',
+    now,
+    queryKey: todayKey(tenantId, branchId),
+  });
   const cardOf = (queueId: string) => day?.cards.find((c) => c.queueId === queueId);
   const answers = useBoardAnswers(
     board,
@@ -240,6 +247,7 @@ function BoardBody({
     ask: setAsk,
     walkIn: openWalkIn,
     printList: answers.printList,
+    vitals: vitals.take,
   };
   const cardOfItem = (item: QueueSearchItem) =>
     day.cards.find((c) => c.doctor.memberId === item.doctor.memberId);
@@ -291,7 +299,7 @@ function BoardBody({
           actions={<Link to="/settings/scheduling/exceptions">{text('toExceptions')}</Link>}
         />
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {day.cards.map((card, index) => (
             <BoardCard
               key={card.queueId}
@@ -328,6 +336,7 @@ function BoardBody({
           setAsk(null);
         }}
       />
+      {vitals.dialog}
       {printing && <PrintSheet printing={printing} />}
       {manage && walkIn !== null && (
         <WalkInDrawer

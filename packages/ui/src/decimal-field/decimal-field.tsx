@@ -5,8 +5,9 @@
 // measured number is typed). Arabic-Indic digits, «٫» and a comma are read as Western digits and a
 // dot; a place too many, a value out of range or a minus is refused in words, never rounded or
 // corrected; an amount is grouped once the field is left. Behaviour from UI SDK's Input.
-import { Input as BaseInput, InputGroup } from '@ui-sdk/react/input';
+import { Input as BaseInput } from '@ui-sdk/react/input';
 import { type ReactNode, type Ref, useId, useLayoutEffect, useRef, useState } from 'react';
+import { FieldGroup } from '../field/field-group.tsx';
 import { FIELD_BOX, FieldShell, hasError, useFieldAutoComplete } from '../field/field-shell.tsx';
 import { CONTROL_TEXT } from '../input/input.tsx';
 import { cn } from '../lib/cn.ts';
@@ -196,7 +197,7 @@ export function DecimalField({
       disabled={disabled}
       className={className}
     >
-      <InputGroup
+      <FieldGroup
         // A number and its unit read left to right in Arabic too, as on the sheet.
         dir="ltr"
         data-focus-ring=""
@@ -260,7 +261,7 @@ export function DecimalField({
             {unit}
           </span>
         )}
-      </InputGroup>
+      </FieldGroup>
     </FieldShell>
   );
 }

@@ -1,0 +1,130 @@
+// «السجل السريري» of «ملف المريض» (slice A-07-13; `A07Chart`; spec A-07 criteria 16, 46–48): the
+// timeline beside the active problems, the current medications and the vitals over time.
+import { Button, Callout, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import { useOnline } from '../../appointments/book/use-booking.ts';
+import { Panel } from '../panel.tsx';
+import { useClinicalText } from '../text.ts';
+import type { TimelineItem } from './data.ts';
+import { ChartProblemsCard, MedicationsCard } from './summary-cards.tsx';
+import { TimelineCard } from './timeline-card.tsx';
+import { TrendCard } from './trend-card.tsx';
+import type { ChartRecord } from './use-chart-record.ts';
+
+/** The merged charts whose visits or files are among the rows read so far. */
+const sourcesOf = (items: readonly TimelineItem[]): number[] =>
+  [
+    ...new Set(items.flatMap((i) => i.visit?.fromFileNumber ?? i.attachment?.fromFileNumber ?? [])),
+  ].sort((a, b) => a - b);
+
+function Loading() {
+  const text = useClinicalText();
+  return (
+    <SkeletonGroup label={text('chartLoading')}>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SkeletonText lines={6} />
+        </div>
+        <SkeletonText lines={6} />
+      </div>
+    </SkeletonGroup>
+  );
+}
+
+export function ClinicalTab({
+  tenantId,
+  patientId,
+  name,
+  record,
+  onHistory,
+}: {
+  tenantId: string;
+  patientId: string;
+  name: string;
+  record: ChartRecord;
+  onHistory: () => void;
+}) {
+  const text = useClinicalText();
+  const online = useOnline();
+  const { summary, timeline, filter, setFilter } = record;
+  if (summary.isPending) return <Loading />;
+  const data = summary.data;
+  if (data === undefined)
+    return (
+      <Panel title={text('chartTabClinical')} data-testid="record-failed">
+        <EmptyState
+          icon="warning"
+          title={text('chartFailedTitle')}
+          description={text('chartFailedText')}
+          actions={
+            <Button
+              variant="primary"
+              loading={summary.isFetching}
+              onClick={() => {
+                void summary.refetch();
+                if (timeline.isError) void timeline.refetch();
+              }}
+            >
+              {text('retry')}
+            </Button>
+          }
+        />
+      </Panel>
+    );
+  const sources = sourcesOf(timeline.data?.pages.flatMap((p) => p.items) ?? []);
+  return (
+    <div className="flex flex-col gap-5">
+      {summary.isError && (
+        <Callout
+          tone="warning"
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={summary.isFetching}
+              onClick={() => void summary.refetch()}
+            >
+              {text('retry')}
+            </Button>
+          }
+        >
+          {text('chartOldText')}
+        </Callout>
+      )}
+      {sources.length > 0 && (
+        <Callout tone="info" title={text('chartMergedTitle', { numbers: sources.join('، ') })}>
+          {text('chartMergedText', { number: String(sources[0]) })}
+        </Callout>
+      )}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <TimelineCard
+            tenantId={tenantId}
+            patientId={patientId}
+            name={name}
+            read={timeline}
+            filter={filter}
+            onFilter={setFilter}
+            lastVisit={data.lastVisits[0]}
+            attaches={data.allowed.includes('attach')}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <ChartProblemsCard
+            tenantId={tenantId}
+            patientId={patientId}
+            problems={data.problems}
+            resolves={data.allowed.includes('resolve_problem')}
+            online={online}
+            onChanged={() => void summary.refetch()}
+          />
+          <MedicationsCard
+            medications={data.medications}
+            edits={data.allowed.includes('edit_history')}
+            onEdit={onHistory}
+          />
+          <TrendCard trends={data.vitalsTrend} />
+        </div>
+      </div>
+    </div>
+  );
+}

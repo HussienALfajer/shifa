@@ -31,6 +31,8 @@ import {
   findAppointment,
   lockAppointment,
   namesByUser,
+  TODAY_CHANGES_PORT,
+  type TodayChangesPort,
 } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { type ClinicalChart, clinicalChart, holdChart, leadsToChart } from '../patients/index.ts';
@@ -67,6 +69,7 @@ import {
   setsOfChart,
   type VitalSetRow,
   valuesOf,
+  visitsWithVitals,
   vitalsViews,
 } from './vitals-store.ts';
 
@@ -86,6 +89,7 @@ export class VitalsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(VITAL_RANGE_VERSIONS) private readonly versions: VitalRangeVersions,
+    @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
   ) {}
 
   /** The dialog's ranges, limits and previous values; the previous values are a chart read. */
@@ -121,16 +125,24 @@ export class VitalsService {
     });
   }
 
-  record(who: ClinicalWho, body: RecordVitalsRequest, requestId: string): Promise<VitalsSaved> {
+  async record(
+    who: ClinicalWho,
+    body: RecordVitalsRequest,
+    requestId: string,
+  ): Promise<VitalsSaved> {
     const { tenantId, userId } = who.scope;
     const { commandId, deviceTime, ...sent } = body;
     const hash = this.hashes.of(sent);
-    return this.tenants.run(who.scope, async (tx) => {
+    let onCard: AppointmentRow | undefined;
+    const answer = await this.tenants.run(who.scope, async (tx) => {
+      onCard = undefined;
       const command = await heldCommand(tx, tenantId, commandId);
       if (command) return this.#again(tx, who, command, 'vitals_record', { hash, requestId });
       const values = checkedValues(body.values);
       const actor: Actor = { tenantId, userId, requestId, at: this.clock.now() };
       const { row, chart } = await this.#visitFor(tx, who, actor, body);
+      if (row.appointmentId !== null && !(await visitsWithVitals(tx, [row.id])).has(row.id))
+        onCard = await findAppointment(tx, row.appointmentId);
       const takenAt = await this.#takenAt(tx, row, body.takenAt);
       await ensureSetup(tx, tenantId, this.versions);
       const set = await insertVitals(tx, actor, {
@@ -152,6 +164,9 @@ export class VitalsService {
       });
       return this.#changed(tx, actor, row, set, 'clinical.vitals_recorded');
     });
+    // The first set changes the queue card («قيست العلامات»): its occurrence moves, after commit.
+    if (onCard) await this.today.changed(who.scope, [onCard]);
+    return answer;
   }
 
   correct(

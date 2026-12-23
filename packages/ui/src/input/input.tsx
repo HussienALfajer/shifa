@@ -4,8 +4,9 @@
 // border when invalid, raised and muted when disabled, raised and readable when read-only; an
 // optional icon at the logical start. Latin content (phone, email, medicine) takes dir="auto".
 // Behaviour from UI SDK's Input; inside a Field it is wired to the label, hint and error.
-import { Input as BaseInput, InputGroup } from '@ui-sdk/react/input';
+import { Input as BaseInput } from '@ui-sdk/react/input';
 import type { ComponentProps, ReactNode, Ref } from 'react';
+import { FieldGroup } from '../field/field-group.tsx';
 import {
   FIELD_BOX,
   useFieldAutoComplete,
@@ -90,7 +91,7 @@ export function Input({
       disabled={isDisabled}
       className={className}
     >
-      <InputGroup data-focus-ring="" className={cn(FIELD_BOX, 'px-3')}>
+      <FieldGroup data-focus-ring="" className={cn(FIELD_BOX, 'px-3')}>
         {startIcon !== undefined && (
           <span className="inline-flex shrink-0">
             <Icon name={startIcon} />
@@ -114,7 +115,7 @@ export function Input({
               })}
           className={CONTROL_TEXT}
         />
-      </InputGroup>
+      </FieldGroup>
     </WithField>
   );
 }

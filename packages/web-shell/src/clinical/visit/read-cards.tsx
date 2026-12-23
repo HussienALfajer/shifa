@@ -1,27 +1,13 @@
-// What surrounds the note, read only in this slice (A-07-11; `A07Visit`): the signed note with the
-// sections an addendum is about, the diagnoses, the services, the follow-up, the vitals, «من
-// الملف» and the visit's files. A-07-12 and A-07-14 add what is written in them. A price shows only
-// when the server sent one.
-import type { ClinicalKey } from '@shifa/i18n';
-import { Badge, Icon, NoteSection, VitalTile } from '@shifa/ui';
+// What is read beside the note (A-07-11; `A07Visit`): the signed note with the sections an addendum
+// is about, the tiles of a set of vitals and «من الملف». What is written has its own card
+// (A-07-12), and so do the visit's files (A-07-14).
+import { Badge, NoteSection, VitalTile } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
-import { fullDate, wallClock } from '../../appointments/time.ts';
-import { formatPrice } from '../../billing/format.ts';
-import { CURRENCY_SYMBOL, useBillingText } from '../../billing/text.ts';
 import type { Visit } from '../data.ts';
-import { Nothing, Panel } from '../panel.tsx';
-import {
-  dateOn,
-  FILE_WORD,
-  momentOn,
-  REASON_WORD,
-  SEVERITY_WORD,
-  SIDE_WORD,
-  sectionTitle,
-  useClinicalText,
-} from '../text.ts';
+import { Panel } from '../panel.tsx';
+import { dateOn, REASON_WORD, SEVERITY_WORD, sectionTitle, useClinicalText } from '../text.ts';
 
 /** «عليه ملحق: تصحيح», or how many when several name the section. */
 function useAddendumMark(visit: Visit) {
@@ -77,112 +63,6 @@ export function ReadNote({ visit }: { visit: Visit }) {
   );
 }
 
-const ROW =
-  'flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-default py-2 first:border-t-0';
-
-export function DiagnosesCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  return (
-    <Panel data-testid="visit-diagnoses" title={text('diagnosis')}>
-      {visit.diagnoses.length === 0 ? (
-        <Nothing>
-          {/* What signing needs is said to who can sign. */}
-          {text(visit.allowed.includes('sign') ? 'diagnosisNone' : 'diagnosisNoneSigned')}
-        </Nothing>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {visit.diagnoses.map((d) => (
-            <li key={d.id} className={ROW}>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <strong className="text-data leading-body">{d.list?.nameAr ?? d.text}</strong>
-                <span className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
-                  {d.list === null ? (
-                    <Badge tone="outline">{text('diagnosisFreeText')}</Badge>
-                  ) : (
-                    <bdi dir="ltr">
-                      {d.list.code} · {d.list.nameEn}
-                    </bdi>
-                  )}
-                  {d.laterality !== null && <span>{text(SIDE_WORD[d.laterality])}</span>}
-                </span>
-              </span>
-              {d.status === 'resolved' && <Badge tone="neutral">{text('diagnosisResolved')}</Badge>}
-              <Badge tone={d.certainty === 'confirmed' ? 'success' : 'neutral'}>
-                {text(d.certainty === 'confirmed' ? 'diagnosisConfirmed' : 'diagnosisProvisional')}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-export function ServicesCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  const billing = useBillingText();
-  const priced = visit.services.some((s) => s.price !== undefined);
-  return (
-    <Panel
-      data-testid="visit-services"
-      title={text('services')}
-      {...(visit.services.length === 0
-        ? {}
-        : { caption: text(priced ? 'servicesPrices' : 'servicesNoPrice') })}
-    >
-      {visit.services.length === 0 ? (
-        <Nothing>{text('servicesNone')}</Nothing>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {visit.services.map((s) => (
-            <li key={s.invoiceLineId} className={ROW}>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <strong className="text-data leading-body">{s.name}</strong>
-                <span className="text-caption leading-body text-text-muted">
-                  {[
-                    ...(s.quantity > 1 ? [text('serviceQuantity', { count: s.quantity })] : []),
-                    s.addedByName === null
-                      ? text('serviceReception')
-                      : text('serviceAddedBy', { name: s.addedByName }),
-                  ].join(' · ')}
-                </span>
-              </span>
-              {s.price !== undefined && (
-                <bdi className="text-data font-semibold tabular-nums">
-                  {formatPrice(s.price)} {billing(CURRENCY_SYMBOL[s.price.currency])}
-                </bdi>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-export function FollowUpCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  const next = visit.followUp;
-  const state = next?.appointment.state;
-  let word: ClinicalKey = 'followUpBooked';
-  if (state === 'cancelled') word = 'followUpCancelled';
-  else if (state === 'no_show') word = 'apptNoShow';
-  return (
-    <Panel data-testid="visit-follow-up" title={text('followUp')}>
-      {next === null ? (
-        <Nothing>{text('followUpNone')}</Nothing>
-      ) : (
-        <p className="m-0 flex flex-wrap items-center gap-3 text-data leading-body">
-          <b className="tabular-nums">
-            {fullDate(next.date)} · {wallClock(next.appointment.startsAt, visit.timeZone)}
-          </b>
-          <Badge tone={word === 'followUpBooked' ? 'success' : 'neutral'}>{text(word)}</Badge>
-        </p>
-      )}
-    </Panel>
-  );
-}
-
 type Values = Visit['vitals'][number];
 
 /** The tiles of the newest set; the pressure is one tile whose word says which side is off. */
@@ -219,7 +99,7 @@ function useTiles(set: Values) {
   ].filter((tile) => tile.value !== null);
 }
 
-function VitalTiles({ set }: { set: Values }) {
+export function VitalTiles({ set }: { set: Values }) {
   const text = useClinicalText();
   const tiles = useTiles(set);
   return (
@@ -233,28 +113,6 @@ function VitalTiles({ set }: { set: Values }) {
         {text(set.rangeSet.source === 'clinic' ? 'vitalsClinicRanges' : 'vitalsPlatformRanges')}
       </p>
     </>
-  );
-}
-
-export function VitalsCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  const [set] = visit.vitals;
-  return (
-    <Panel
-      data-testid="visit-vitals"
-      title={text('vitals')}
-      {...(set
-        ? {
-            caption: text('vitalsMeta', {
-              name: set.recordedBy.name,
-              time: momentOn(set.takenAt, visit),
-              count: visit.vitals.length,
-            }),
-          }
-        : {})}
-    >
-      {set ? <VitalTiles set={set} /> : <Nothing>{text('vitalsNone')}</Nothing>}
-    </Panel>
   );
 }
 
@@ -294,6 +152,8 @@ export function FromFileCard({ visit, canOpen }: { visit: Visit; canOpen: boolea
           <Link
             to="/patients/$id"
             params={{ id: visit.patient.id }}
+            // What this card shows is kept there.
+            search={{ tab: 'history' }}
             className={buttonLinkClass('secondary')}
           >
             {text('openFile')}
@@ -353,38 +213,6 @@ export function FromFileCard({ visit, canOpen }: { visit: Visit; canOpen: boolea
           )}
         </FileRow>
       </dl>
-    </Panel>
-  );
-}
-
-export function FilesCard({ visit }: { visit: Visit }) {
-  const text = useClinicalText();
-  return (
-    <Panel data-testid="visit-files" title={text('files')}>
-      {visit.attachments.length === 0 ? (
-        <Nothing>{text('filesNone')}</Nothing>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {visit.attachments.map((file) => (
-            <li key={file.id} className={ROW}>
-              <Icon name="file-text" size="md" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <b className="truncate text-data font-medium">
-                  <bdi>{file.fileName ?? text('fileUntitled')}</bdi>
-                </b>
-                <span className="text-caption leading-body text-text-muted">
-                  {[
-                    text(FILE_WORD[file.type]),
-                    fullDate(file.paperDate),
-                    text('fileBy', { name: file.uploadedBy.name }),
-                  ].join(' · ')}
-                </span>
-              </span>
-              {file.afterSigning && <Badge tone="info">{text('fileLate')}</Badge>}
-            </li>
-          ))}
-        </ul>
-      )}
     </Panel>
   );
 }

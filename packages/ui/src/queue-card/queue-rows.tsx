@@ -5,7 +5,13 @@ import { Button } from '../button/button.tsx';
 import { cn } from '../lib/cn.ts';
 import { toWesternDigits } from '../lib/digits.ts';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../menu/menu.tsx';
-import type { QueueBookedEntry, QueueMark, QueueRowAction, QueueWaitingEntry } from './types.ts';
+import type {
+  QueueBookedEntry,
+  QueueMark,
+  QueueRowAction,
+  QueueVitals,
+  QueueWaitingEntry,
+} from './types.ts';
 import type { QueueCardWords } from './words.ts';
 
 const LONG_WAIT = 45;
@@ -80,13 +86,47 @@ function Sub({
   );
 }
 
+/** «العلامات الحيوية» of one patient, with «قيست العلامات» once a set is taken. */
+export function VitalsPress({
+  vitals,
+  name,
+  words,
+  onPress,
+}: {
+  vitals: QueueVitals;
+  name: string;
+  words: QueueCardWords;
+  onPress: () => void;
+}) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        size="sm"
+        startIcon="heart-organ"
+        aria-label={words.vitalsFor(name)}
+        onClick={onPress}
+      >
+        {words.vitals}
+      </Button>
+      {vitals === 'taken' && (
+        <Badge tone="success" icon="check">
+          {words.vitalsTaken}
+        </Badge>
+      )}
+    </span>
+  );
+}
+
 export function WaitingRow({
   entry,
   first,
   words,
   actions,
   onRowAction,
+  onVitals,
 }: {
+  onVitals?: ((id: string) => void) | undefined;
   entry: QueueWaitingEntry;
   first: boolean;
   words: QueueCardWords;
@@ -103,6 +143,7 @@ export function WaitingRow({
       data-urgent={urgent || undefined}
       className={cn(
         ROW,
+        entry.vitals !== undefined && 'flex-wrap gap-y-1',
         first && 'bg-selection-subtle',
         urgent && 'border-s-4 border-s-status-danger-border ps-3',
       )}
@@ -154,6 +195,18 @@ export function WaitingRow({
           </Menu>
         )}
       </span>
+      {entry.vitals !== undefined && (
+        // A line of its own under the name: beside the time and the menu a narrow card has no room.
+        <span className="flex basis-full items-center gap-3">
+          <span aria-hidden="true" className="w-(--shifa-size-control-md) shrink-0" />
+          <VitalsPress
+            vitals={entry.vitals}
+            name={entry.name}
+            words={words}
+            onPress={() => onVitals?.(entry.id)}
+          />
+        </span>
+      )}
     </li>
   );
 }

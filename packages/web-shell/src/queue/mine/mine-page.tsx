@@ -16,7 +16,10 @@ import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { wallClock } from '../../appointments/time.ts';
+import { opensVisits } from '../../clinical/data.ts';
 import { OpenVisitButton } from '../../clinical/open-visit.tsx';
+import { useUnsignedSignal } from '../../clinical/unsigned/data.ts';
+import { MineTabs } from '../../clinical/unsigned/tabs.tsx';
 import {
   RealtimeProvider,
   useRefetchOnSignal,
@@ -92,6 +95,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   const text = useMyQueueText();
   const words = useQueueText();
   const queryClient = useQueryClient();
+  const writes = opensVisits(useSignedIn());
   const key = useMemo(() => mineKey(tenantId, branchId), [tenantId, branchId]);
   const store = useMemo(() => mineStore(queryClient, key), [queryClient, key]);
   const read = useQueueMine(tenantId, branchId);
@@ -99,6 +103,8 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   useRefetchOnSignal(key, {
     versionOf: (queueId) => (card?.queueId === queueId ? card.version : undefined),
   });
+  // The count over the tabs: an addendum on one's visit moves no queue.
+  useUnsignedSignal(writes, () => void queryClient.invalidateQueries({ queryKey: key }));
   // The board's writes, refusals and dialogs, drawing into this read.
   const board = useBoard(tenantId, card ? card.queueId : '', store);
   const online = useOnline();
@@ -116,13 +122,22 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   );
 
   const head = (sub: string, delay?: ReactNode) => (
-    <div className="flex flex-wrap items-start gap-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h1 className="m-0 text-heading-md leading-heading font-semibold">{text('title')}</h1>
-        <p className="m-0 text-data leading-body text-text-muted">{sub}</p>
+    <>
+      {writes && (
+        <MineTabs
+          current="now"
+          unsigned={read.data?.mine.unsignedCount ?? null}
+          addenda={read.data?.mine.newAddendaCount ?? null}
+        />
+      )}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="m-0 text-heading-md leading-heading font-semibold">{text('title')}</h1>
+          <p className="m-0 text-data leading-body text-text-muted">{sub}</p>
+        </div>
+        {delay}
       </div>
-      {delay}
-    </div>
+    </>
   );
 
   if (read.isPending)
