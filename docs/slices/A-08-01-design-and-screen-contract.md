@@ -37,7 +37,7 @@ Tests written first: none (no code). Proof: the owner's approval of each checkpo
 Estimated hand-written lines: ~1,900 in the repository.
 
 ## Stopped at
-Checkpoint 1 drawn and criticised (2026-12-23), waiting for the owner: screen 1 «الوصفة», then screen 2 «إصدار الوصفة», then the sheets. Next after approval: checkpoint 2.
+Checkpoint 1: screen 1 «الوصفة» approved by the owner 2026-12-23 with improvements 1–6 and gap answers ف1–ف5. Shown and waiting: «إصدار الوصفة» and the sheets (ف6, improvement 7). In progress: checkpoint 2 drawings.
 
 ## What is drawn: checkpoint 1
 Page "Proposals" of "Shifa Screens · Clinic web", below the A-07 rows: `A08Prescription` and `A08Issue` (desktop, tablet, phone), `A08Sheets`, and two sources they mount, `A08IssueDialog` and `A08Paper`. The prescription works in Play: search, add, edit, reorder, acknowledge, undo and issue.
