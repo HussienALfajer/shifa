@@ -26,6 +26,7 @@ import { AppointmentsCard } from '../../appointments/chart-card/appointments-car
 import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
 import { BalanceCard } from '../../billing/balance/balance-card.tsx';
 import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
+import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
 import { isSupport } from '../../guard.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
@@ -229,7 +230,12 @@ function Chart({ id }: { id: string }) {
           }
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              {!archived && !merged && <ChartInvoiceButton tenantId={tenantId} patientId={id} />}
+              {!archived && !merged && (
+                <>
+                  <WalkInVisitButton patientId={id} name={data.displayName} />
+                  <ChartInvoiceButton tenantId={tenantId} patientId={id} />
+                </>
+              )}
               <ChartActions
                 chart={data}
                 onEdit={() => {

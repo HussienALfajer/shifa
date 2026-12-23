@@ -5128,6 +5128,7 @@
           "name": "د. لينا",
           "active": true
         },
+        "own": true,
         "branchId": "01960000-0000-7000-8000-0000000000b1",
         "timeZone": "Asia/Damascus",
         "appointment": {
@@ -5339,6 +5340,7 @@
           "name": "د. سامر",
           "active": false
         },
+        "own": false,
         "branchId": "01960000-0000-7000-8000-0000000000b1",
         "timeZone": "Asia/Damascus",
         "appointment": null,
@@ -5426,6 +5428,7 @@
       "schema": "SaveNoteResult",
       "body": {
         "sections": [{ "linkId": "plan", "text": "نص تجريبي", "version": 1, "copiedFrom": null }],
+        "version": 3,
         "updatedAt": "2026-12-23T07:09:00.000Z"
       }
     },

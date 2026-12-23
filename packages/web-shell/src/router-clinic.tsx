@@ -48,6 +48,9 @@ export interface ClinicPages {
   /** «صندوقي» (A-06-12, `billing.cash.session`) and «الصناديق» (A-06-12, `billing.cash.approve`). */
   billingDrawer?: ComponentType;
   billingSessions?: ComponentType;
+  /** «الزيارة» (A-07-11, `clinical.notes.view`) and a doctor's own «عباراتي». */
+  visit?: ComponentType;
+  phrases?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -81,6 +84,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/billing/commission', 'billingCommission'],
   ['/billing/drawer', 'billingDrawer'],
   ['/billing/sessions', 'billingSessions'],
+  ['/visits/$id', 'visit'],
+  ['/account/phrases', 'phrases'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

@@ -30,6 +30,8 @@ import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
+import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
+import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
 import { FieldsPage } from './patients/fields/fields-page.tsx';
@@ -230,6 +232,8 @@ export const shellPages: ShellPages = {
   billingCommission: BillingCommissionPage,
   billingDrawer: BillingDrawerPage,
   billingSessions: BillingSessionsPage,
+  visit: VisitPage,
+  phrases: PhrasesPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

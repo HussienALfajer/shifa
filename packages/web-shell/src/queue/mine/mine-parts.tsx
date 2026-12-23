@@ -5,10 +5,12 @@
 // tablet. Times in the branch's zone.
 import { Badge, Button, Icon } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { wallClock } from '../../appointments/time.ts';
 import type { QueueCard, QueueEntry } from '../data.ts';
 import { EMERGENCY_WORD, useQueueText } from '../text.ts';
+import { useNextLabel } from './call-next.tsx';
 import { useMyQueueText } from './text.ts';
 
 const SURFACE = 'flex flex-col rounded-surface border border-border-default bg-bg-surface';
@@ -26,8 +28,11 @@ export function NowPanel({
   entry,
   timeZone,
   now,
+  visit,
 }: {
   entry: QueueEntry | null;
+  /** «فتح الزيارة» (A-07-11), before «فتح الملف». */
+  visit?: ReactNode;
   timeZone: string;
   now: number;
 }) {
@@ -67,6 +72,7 @@ export function NowPanel({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        {visit}
         <Link
           data-testid="my-queue-chart"
           to="/patients/$id"
@@ -187,13 +193,8 @@ export function ActionBar({
   onBack: () => void;
 }) {
   const text = useMyQueueText();
-  const first = card.waiting[0];
-  const nobody = card.inRoom === null && first === undefined;
-  const label = first
-    ? text('next', { number: first.ticketNumber ?? '—' })
-    : card.inRoom
-      ? text('finish')
-      : text('nextPlain');
+  const labelOf = useNextLabel();
+  const nobody = card.inRoom === null && card.waiting.length === 0;
   const off = offline || card.inRoom === null;
   return (
     <div
@@ -208,7 +209,7 @@ export function ActionBar({
         disabled={offline || nobody}
         onClick={onNext}
       >
-        {label}
+        {labelOf(card)}
       </Button>
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" startIcon="bell" disabled={off} onClick={onRecall}>

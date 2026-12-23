@@ -7,18 +7,7 @@
 // moment as reception names the other device (G5). It needs a connection and says so, its
 // buttons off while reception can still call (G13); the screen stays awake while open (I21).
 // Live from the branch's channel (A-05-05) with polling every 15 s as the board.
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  Button,
-  Callout,
-  EmptyState,
-  Skeleton,
-  SkeletonGroup,
-  SkeletonText,
-} from '@shifa/ui';
+import { Button, Callout, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -27,24 +16,23 @@ import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { wallClock } from '../../appointments/time.ts';
+import { OpenVisitButton } from '../../clinical/open-visit.tsx';
 import {
   RealtimeProvider,
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../../realtime/index.ts';
-import type { QueueCard } from '../data.ts';
 import { type Ask, BoardDialog } from '../dialogs.tsx';
 import { useQueueText } from '../text.ts';
 import { useBoardAnswers } from '../use-answers.ts';
 import { useBoard } from '../use-board.ts';
+import { useCallNext } from './call-next.tsx';
 import { type MineRead, mineKey, mineStore, useQueueMine } from './mine-data.ts';
 import { ActionBar, NextList, NowPanel } from './mine-parts.tsx';
 import { useMyQueueText } from './text.ts';
 import { useWakeLock } from './wake-lock.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** A press this soon after the patient entered is asked once (I20). */
-const QUICK_MS = 60_000;
 const TICK_MS = 30_000;
 
 /** The server's clock moved on by the time since the answer, ticking every 30 s. */
@@ -100,11 +88,6 @@ function Loading() {
   );
 }
 
-interface Quick {
-  card: QueueCard;
-  seconds: number;
-}
-
 function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: string | null }) {
   const text = useMyQueueText();
   const words = useQueueText();
@@ -121,7 +104,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   const online = useOnline();
   const now = useClock(read.data);
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [quick, setQuick] = useState<Quick | null>(null);
+  const callNext = useCallNext({ board, queryKey: key });
   const zone = read.data?.mine.timeZone ?? 'UTC';
   const answers = useBoardAnswers(
     board,
@@ -242,25 +225,6 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
           : words('delayMinutes', { minutes: delay.minutes ?? 0 })}
     </Button>
   );
-  const callNext = (target: QueueCard) => {
-    void board
-      .run(target.queueId, () => board.writes.next(target.queueId, target.version))
-      .then((answer) => {
-        if (!answer) return;
-        if (answer.call) board.announce(target.queueId, answer.call);
-        else if (answer.done?.ticketNumber) {
-          board.toast.show({ title: words('finished', { number: answer.done.ticketNumber }) });
-        }
-      });
-  };
-  const onNext = () => {
-    const since = card.inRoom?.inRoomSince;
-    // The server's clock at the press (the page renders only every 30 s).
-    const pressed = Date.parse(mine.now) + (Date.now() - read.data.receivedAt);
-    const elapsed = since ? pressed - Date.parse(since) : Number.POSITIVE_INFINITY;
-    if (elapsed < QUICK_MS) setQuick({ card, seconds: Math.max(0, Math.round(elapsed / 1000)) });
-    else callNext(card);
-  };
   const notice = board.notices[card.queueId];
 
   return (
@@ -296,12 +260,19 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
       )}
       <div className="grid items-start gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <NowPanel entry={card.inRoom} timeZone={zone} now={now} />
+          <NowPanel
+            entry={card.inRoom}
+            timeZone={zone}
+            now={now}
+            visit={card.inRoom && <OpenVisitButton entry={card.inRoom} branchId={branchId} />}
+          />
           <ActionBar
             card={card}
             busy={busy}
             offline={!online}
-            onNext={onNext}
+            onNext={() => {
+              callNext.press(read.data, card);
+            }}
             onRecall={() => {
               void board
                 .run(card.queueId, () => board.writes.recall(card.queueId))
@@ -333,60 +304,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
           setAsk(null);
         }}
       />
-      {quick && (
-        <QuickAsk
-          quick={quick}
-          onClose={() => {
-            setQuick(null);
-          }}
-          onConfirm={() => {
-            setQuick(null);
-            // The card held now: a live update while the question was open moved its version.
-            callNext(queryClient.getQueryData<MineRead>(key)?.mine.card ?? quick.card);
-          }}
-        />
-      )}
+      {callNext.question}
     </div>
-  );
-}
-
-/** «إنهاء زيارة الرقم 12 بعد 40 ثانية؟» (I20). */
-function QuickAsk({
-  quick,
-  onClose,
-  onConfirm,
-}: {
-  quick: Quick;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
-  const text = useMyQueueText();
-  const { card, seconds } = quick;
-  const inRoom = card.inRoom;
-  const first = card.waiting[0];
-  const next = first ? text('next', { number: first.ticketNumber ?? '—' }) : text('finish');
-  return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <AlertDialogContent
-        tone="info"
-        title={text('quickTitle', { number: inRoom?.ticketNumber ?? '—', seconds })}
-        description={
-          first
-            ? text('quickBody', {
-                name: inRoom?.patient.displayName ?? '',
-                number: first.ticketNumber ?? '—',
-              })
-            : text('quickBodyFinish', { name: inRoom?.patient.displayName ?? '' })
-        }
-      >
-        <AlertDialogCancel>{text('quickBack')}</AlertDialogCancel>
-        <AlertDialogAction onAction={onConfirm}>{next}</AlertDialogAction>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }

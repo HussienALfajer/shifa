@@ -53,17 +53,20 @@ export function socketUrl(origin: string, path: string): string {
 /**
  * The token through the shell's client: null when the server runs without Centrifugo (503
  * `realtime_unavailable`). Any other 503 is an outage that passes, so it is tried again.
+ * `visitId`: the open visit, whose own channel it then hears too (A-07-11).
  */
-export function useShellRealtimeToken(): () => Promise<RealtimeToken | null> {
+export function useShellRealtimeToken(visitId?: string): () => Promise<RealtimeToken | null> {
   const { shell } = useShell();
   return useMemo(
     () => async () => {
-      const { data, error, response } = await shell.api.GET('/realtime/token');
+      const { data, error, response } = await shell.api.GET('/realtime/token', {
+        params: { query: visitId === undefined ? {} : { visitIds: visitId } },
+      });
       if (response.status === 503 && errorFacts(error).code === 'realtime_unavailable') return null;
       if (!data) throw new Error(`GET /realtime/token answered ${String(response.status)}`);
       return data;
     },
-    [shell],
+    [shell, visitId],
   );
 }
 

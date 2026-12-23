@@ -42,7 +42,8 @@ type Sent = SaveNoteRequest['sections'][number];
 interface Outcome {
   saved: VisitSection[];
   conflicts: VisitConflict[];
-  updatedAt: Date;
+  /** The visit as it is after the save. */
+  row: VisitRow;
 }
 
 /** 400 with each section the visit's template does not have or that is too long. */
@@ -140,7 +141,7 @@ export class NoteService {
     body: SaveNoteRequest,
     requestId: string,
   ): Promise<SaveNoteResult> {
-    const { saved, conflicts, updatedAt } = await this.tenants.run(who.scope, (tx) =>
+    const { saved, conflicts, row } = await this.tenants.run(who.scope, (tx) =>
       this.#saveIn(tx, who, id, body, requestId),
     );
     // Thrown after the commit: the sections without a conflict stay saved.
@@ -149,7 +150,7 @@ export class NoteService {
       stale.figures = { conflicts, savedSections: saved };
       throw stale;
     }
-    return { sections: saved, updatedAt: updatedAt.toISOString() };
+    return { sections: saved, version: row.version, updatedAt: row.updatedAt.toISOString() };
   }
 
   async #saveIn(
@@ -204,10 +205,8 @@ export class NoteService {
       }
     }
     const saved = await marked(tx, who, kept);
-    const updatedAt =
-      Object.keys(written).length > 0
-        ? await this.#changed(tx, actor, row, written)
-        : row.updatedAt;
+    const now =
+      Object.keys(written).length > 0 ? await this.#changed(tx, actor, row, written) : row;
     await keepCommand(tx, {
       tenantId,
       id: body.commandId,
@@ -223,7 +222,7 @@ export class NoteService {
     });
     // A conflict's answer carries note text, so it is a read too (criterion 28).
     if (stale.length > 0) await writeView(tx, who, viewed);
-    return { saved, conflicts: await conflictsOf(tx, held, stale), updatedAt };
+    return { saved, conflicts: await conflictsOf(tx, held, stale), row: now };
   }
 
   /** The visit's new version, its audit row (keys and versions, never a text) and its signal. */
@@ -232,14 +231,14 @@ export class NoteService {
     actor: ClinicalActor,
     { id, patientId }: VisitRow,
     written: Readonly<Record<string, number>>,
-  ): Promise<Date> {
+  ): Promise<VisitRow> {
     const row = await touchVisit(tx, actor, id);
     await auditVisit(tx, actor, 'clinical.note_saved', id, {
       patientId,
       sections: Object.entries(written).map(([linkId, version]) => `${linkId}:${String(version)}`),
     });
     await visitSignal(tx, actor.tenantId, id, row.version);
-    return row.updatedAt;
+    return row;
   }
 
   /** The answer of a command already made: what it saved, and the stale sections as held now. */
@@ -262,7 +261,7 @@ export class NoteService {
     return {
       saved: await marked(tx, who, saved),
       conflicts: await conflictsOf(tx, held, stale),
-      updatedAt: row.updatedAt,
+      row,
     };
   }
 }

@@ -34,7 +34,11 @@ export interface A05World {
   bookings: AppointmentCard[];
 }
 
-async function addMember(page: Page, role: string, branchId: string | null): Promise<A04Member> {
+export async function addMember(
+  page: Page,
+  role: string,
+  branchId: string | null,
+): Promise<A04Member> {
   const who = person('female');
   const full = `${who.given} ${who.father} ${who.family}`;
   const name = role === 'doctor' ? `د. ${full}` : full;

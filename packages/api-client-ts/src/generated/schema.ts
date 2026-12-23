@@ -8631,6 +8631,7 @@ export interface components {
             sections: components["schemas"]["VisitSection"][];
             /** Format: date-time */
             updatedAt: string;
+            version: number;
         };
         Schedule: {
             /** Format: uuid */
@@ -9522,6 +9523,7 @@ export interface components {
             followUp: components["schemas"]["VisitFollowUp"] | null;
             /** Format: uuid */
             id: string;
+            own: boolean;
             patient: components["schemas"]["PatientHead"];
             reasonForVisit: string | null;
             sections: components["schemas"]["VisitNoteSection"][];

@@ -3,7 +3,7 @@
 // on Escape or close; the close button sits at the logical end of the title; axe is clean.
 // Arrows, popup side (it is centred), Arabic typeahead and digits do not apply (n/a).
 import { describe, expect, it, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { expectAxeClean, renderDir } from '../../test/support/index.ts';
 import { Button } from '../button/button.tsx';
 import { Dialog, DialogActions, DialogClose, DialogContent, DialogTrigger } from './dialog.tsx';
@@ -107,6 +107,34 @@ describe.each(DIRS)('Dialog gate in %s', (dir) => {
     } else {
       expect(close.left).toBeGreaterThanOrEqual(title.right - 1);
       expect(confirm.left).toBeGreaterThanOrEqual(back.right - 1);
+    }
+  });
+
+  it('keeps 16 px from both edges on a phone and is centred on a wide screen', async () => {
+    const { screen, dialog } = await open(dir);
+    const edges = () => {
+      const box = dialog.getBoundingClientRect();
+      return [box.left, document.documentElement.clientWidth - box.right].map(Math.round);
+    };
+    const [left, right] = edges();
+    expect(dialog.getBoundingClientRect().width).toBe(480);
+    expect(left).toBe(right);
+    await page.viewport(390, 844);
+    try {
+      await poll(edges, 'the margins').toEqual([16, 16]);
+      await screen.unmount();
+      // The same for a dialog its caller made wider.
+      const wide = await renderDir(
+        <Dialog defaultOpen>
+          <DialogContent title={TITLE} className="w-(--shifa-size-command)" />
+        </Dialog>,
+        { dir },
+      );
+      const panel = wide.getByRole('dialog').element();
+      await poll(() => panel.getBoundingClientRect().width, 'its width').toBe(358);
+      await wide.unmount();
+    } finally {
+      await page.viewport(1280, 800);
     }
   });
 

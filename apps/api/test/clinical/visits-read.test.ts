@@ -79,6 +79,7 @@ describe('reading a visit', () => {
       id: visit.visitId,
       patient: { id: visit.patientId, mergedInto: null },
       doctor: { memberId: doctor.membershipId, active: true },
+      own: true,
       branchId: w.clinic.branchId,
       appointment: { id: visit.appointmentId, state: 'in_room' },
       visitType: { id: w.typeId },
@@ -123,7 +124,7 @@ describe('reading a visit', () => {
     for (const m of [other, assistant]) {
       const body = visited(await visitByAppointment(w, m.cookie, visit.appointmentId));
       expect(body.id).toBe(visit.visitId);
-      expect(body.allowed).toEqual(['add_vitals', 'attach']);
+      expect([body.own, body.allowed]).toEqual([false, ['add_vitals', 'attach']]);
     }
   });
 
@@ -205,7 +206,7 @@ describe('a support session (criterion 28, OD-245)', () => {
     const before = (await views()).length;
     const body = visited(await visitOf(w, tab, visit.visitId));
     expect(body.supportSession).toBe(true);
-    expect(body.allowed).toEqual([]);
+    expect([body.own, body.allowed]).toEqual([false, []]);
     const rows = await views();
     expect(rows).toHaveLength(before + 1);
     expect(rows.at(-1)?.data).toMatchObject({ visitId: visit.visitId, grantId });

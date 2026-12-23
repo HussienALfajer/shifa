@@ -1,0 +1,134 @@
+// Signing one's own visit (slice A-07-11; `A07Visit` states `signAsk`, `signRefused`; spec A-07
+// criteria 19, 29): what is typed is saved first, the visit is read again so the question names
+// what is really signed, and the server signs only that version. A change meanwhile is shown and
+// never signed unseen. The note takes no change from the press to the answer (`locked`).
+import type { ClinicalKey } from '@shifa/i18n';
+import { useToast } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useShell } from '../../providers.tsx';
+import { clinicalResult, type Visit, visitKey } from '../data.ts';
+import { useClinicalText } from '../text.ts';
+import type { NoteSaver } from './note-saver.ts';
+
+const COMPLAINT = 'chief_complaint';
+
+/** Nothing to sign: no chief complaint and no diagnosis. */
+const isEmpty = (visit: Visit) =>
+  visit.diagnoses.length === 0 &&
+  (visit.sections.find((s) => s.linkId === COMPLAINT)?.text ?? '').trim() === '';
+
+/** Why the visit was not signed, above the note until the next press. */
+export type SignProblem = 'empty' | 'unsaved' | 'failed' | 'stale';
+
+export const PROBLEM_WORD = {
+  empty: 'refusedSignText',
+  unsaved: 'signUnsaved',
+  failed: 'signFailed',
+  stale: 'staleText',
+} as const satisfies Record<SignProblem, ClinicalKey>;
+
+export interface Signing {
+  /** Saving and reading before the question. */
+  preparing: boolean;
+  /** The visit the question is about. */
+  asked: Visit | null;
+  problem: SignProblem | null;
+  /** What is about to be signed is what is on the screen: the note is not written in meanwhile. */
+  locked: boolean;
+  start: () => Promise<void>;
+  /** Throws when no answer came: the question stays open and says so. */
+  confirm: () => Promise<void>;
+  cancel: () => void;
+}
+
+export function useSigning({
+  tenantId,
+  visit,
+  saver,
+  refetch,
+  during,
+}: {
+  tenantId: string;
+  visit: Visit;
+  saver: NoteSaver;
+  refetch: () => Promise<Visit | null>;
+  during: <T>(write: () => Promise<T>) => Promise<T>;
+}): Signing {
+  const text = useClinicalText();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { shell } = useShell();
+  const [preparing, setPreparing] = useState(false);
+  const [asked, setAsked] = useState<Visit | null>(null);
+  const [problem, setProblem] = useState<SignProblem | null>(null);
+
+  const start = async () => {
+    setProblem(null);
+    setPreparing(true);
+    const saved = await saver.flush();
+    const fresh = saved === 'saved' ? await refetch() : null;
+    setPreparing(false);
+    if (saved === 'conflict') return;
+    if (saved === 'failed') setProblem('unsaved');
+    else if (fresh === null) setProblem('failed');
+    else if (isEmpty(fresh)) setProblem('empty');
+    else if (fresh.allowed.includes('sign')) setAsked(fresh);
+  };
+
+  const confirm = async () => {
+    if (asked === null) return;
+    // Never locked without words on this screen: saved, read and asked again.
+    if (saver.unsaved) {
+      setAsked(null);
+      await start();
+      return;
+    }
+    const key = visitKey(tenantId, visit.id);
+    const result = await during(async () => {
+      const answer = await clinicalResult(() =>
+        shell.api.POST('/clinical/visits/{id}/sign', {
+          params: { path: { id: visit.id } },
+          body: { expectVersion: asked.version, expectServices: asked.servicesVersion },
+        }),
+      );
+      if (answer.kind === 'ok') {
+        saver.made(answer.value.version);
+        // A read on its way would draw the draft again; and once the page is left nothing is kept,
+        // or the next opening would show this answer without an audited read.
+        await queryClient.cancelQueries({ queryKey: key });
+        queryClient.setQueryData<Visit>(key, (held) => (held ? answer.value : undefined));
+      }
+      return answer;
+    });
+    if (result.kind === 'ok') {
+      setAsked(null);
+      toast.show({
+        type: 'success',
+        title: text('signedToast'),
+        description: text('signedToastText'),
+      });
+      return;
+    }
+    if (result.kind === 'noAnswer' || result.status === 429)
+      throw new Error('POST /clinical/visits/:id/sign failed');
+    setAsked(null);
+    if (result.reasons.includes('empty_visit')) setProblem('empty');
+    else if (result.code === 'stale') setProblem('stale');
+    // Signed before (a lost answer, another device): what is read now says so.
+    else if (result.code !== 'visit_signed') setProblem('failed');
+    await refetch();
+  };
+
+  return {
+    preparing,
+    asked,
+    problem,
+    locked: preparing || asked !== null,
+    start,
+    confirm,
+    cancel: () => {
+      setAsked(null);
+    },
+  };
+}

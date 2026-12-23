@@ -921,6 +921,9 @@ importers:
       '@shifa/api-client-ts':
         specifier: workspace:*
         version: link:../api-client-ts
+      '@shifa/clinical-templates':
+        specifier: workspace:*
+        version: link:../clinical-templates
       '@shifa/i18n':
         specifier: workspace:*
         version: link:../i18n

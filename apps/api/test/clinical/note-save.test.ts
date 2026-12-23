@@ -65,7 +65,7 @@ describe('saving the draft', () => {
     ]);
     const after = await read();
     expect(after.version).toBe(before.version + 1);
-    expect(after.updatedAt).toBe(res.updatedAt);
+    expect([after.version, after.updatedAt]).toEqual([res.version, res.updatedAt]);
     expect(after.empty).toBe(false);
     expect(textOf(after, 'chief_complaint')).toBe('ألم ضرس');
     expect(textOf(after, 'assessment')).toBe('');

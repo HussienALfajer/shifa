@@ -101,6 +101,7 @@ export async function visitView(
       name: doctor.name,
       active: doctor.status === 'active',
     },
+    own: visit.me !== null && visit.me === row.doctorMemberId,
     branchId: row.branchId,
     timeZone: branch.timeZone,
     appointment,
