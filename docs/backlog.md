@@ -570,3 +570,9 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-07-11 (the visit screen)
 - **Toasts cover the visit's bar on phones** (critic 2): a toast lies over «توقيع» and «التالي» until it closes. Let the toast region keep clear of a sticky bottom bar (`@shifa/ui`), for every screen that has one.
 - **Tabs give no sign of more tabs** (critic 6): on a phone the sections of «عباراتي» run past the edge with nothing that says so. Draw a fade or arrows for TabList on its sheet.
+
+## From A-07-15 (clinical settings and lists)
+- **Who hid a list, when and why** is audited but not shown: `ClinicalList` has no fields for it.
+- **Enabling answers whatever is live now** (security review): two admins can enable two versions one after the other. An `expectLive` with 409 would stop the second.
+- **Enabling a newer version after hiding vital ranges** brings back the hidden version too for the clinics that follow it (OD-247's rule); decide whether a version withdrawn for an error should stay off for them.
+- **Writes of the other settings pages do not name their clinic**: check `billing/settings` and the queue settings for a save that lands in another clinic after a switch in another tab, as fixed here with `clinicId`.

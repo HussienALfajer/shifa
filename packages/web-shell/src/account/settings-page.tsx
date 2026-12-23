@@ -25,7 +25,7 @@ import { buttonLinkClass } from '../admin/button-link.tsx';
 import { SettingsBranchesCard } from '../branches/settings-branches.tsx';
 import { errorFacts } from '../client.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
-import { useClinicalText } from '../clinical/text.ts';
+import { useSetupText } from '../clinical/setup/text.ts';
 import { useShell } from '../providers.tsx';
 import { sessionQueryKey } from '../session.ts';
 import { OwnerSupportLog } from '../support/owner-support.tsx';
@@ -195,7 +195,7 @@ function IdleCard({ tenantId }: { tenantId: string }) {
 
 export function SettingsPage() {
   const text = useText();
-  const clinical = useClinicalText();
+  const clinical = useSetupText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -210,10 +210,9 @@ export function SettingsPage() {
           : text('settingsText', { clinic: clinic.name })
       }
       actions={
-        // Until «الإعدادات السريرية» links it too (A-07-15).
         session.permissions.includes('clinical.setup.manage') && (
-          <Link to="/visits/unsigned" className={buttonLinkClass('secondary')}>
-            {clinical('unsignedLink')}
+          <Link to="/settings/clinical" className={buttonLinkClass('secondary')}>
+            {clinical('title')}
           </Link>
         )
       }

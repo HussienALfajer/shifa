@@ -4,7 +4,8 @@
 // records vitals from the queue card before the doctor calls; (2) the doctor's visit shows them,
 // takes a diagnosis, a service and a follow-up, and reception sees the service in «بانتظار الدفع
 // اليوم»; (3) the doctor reviews and signs from «بانتظار التوقيع» and deletes the empty ones; the owner
-// sees the counts. In order (the links are one-time). Every screen looked at is axe clean in light
+// sees the counts; (4) the owner sets a range and the period of «بانتظار التوقيع» in «الإعدادات
+// السريرية» (A-07-15), and the next reading takes it. In order (the links are one-time). Every screen looked at is axe clean in light
 // and dark, at the drawings' three widths.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import type { TotpEnrolStart, Visit } from '@shifa/contracts';
@@ -213,7 +214,51 @@ test('(3) the doctor works through «بانتظار التوقيع», the owner 
   await expect(doctor.getByTestId('unsigned-empty')).toHaveCount(0);
 
   await owner.goto(`${urls().clinic}/settings`);
-  await owner.getByRole('link', { name: 'بانتظار التوقيع لكل طبيب' }).click();
+  await owner.getByRole('link', { name: 'الإعدادات السريرية' }).click();
+  await owner.getByRole('link', { name: 'اعرض المسودات المنتظرة حسب الطبيب' }).click();
   await expect(owner.getByTestId('unsigned-by-doctor')).toContainText('لا زيارات متأخرة');
   await lookAtAll(owner, 'unsigned-owner');
+});
+
+test('(4) the owner sets a range and the unsigned period; the next reading takes them', async () => {
+  await owner.goto(`${urls().clinic}/settings`);
+  await owner.getByRole('link', { name: 'الإعدادات السريرية' }).click();
+  await expect(owner).toHaveURL(`${urls().clinic}/settings/clinical`);
+  const pulse = owner.getByTestId('range-pulse:adult');
+  await expect(pulse).toContainText('افتراضي شفاء 2026.1');
+  await expect(owner.getByTestId('range-pulse:child')).toContainText('ينتظر المراجعة');
+  await lookAtAll(owner, 'setup');
+
+  const [low, high] = [pulse.getByRole('textbox').first(), pulse.getByRole('textbox').last()];
+  await low.fill('120');
+  await expect(pulse).toContainText('الأدنى أكبر من الأعلى.');
+  await lookAtAll(owner, 'setup-refused');
+  await low.fill('55');
+  await high.fill('90');
+  await owner.getByRole('textbox', { name: 'المدة' }).fill('12');
+  const bar = owner.getByTestId('save-bar');
+  await expect(bar).toContainText('تغييران لم يُحفظا');
+  await lookAtAll(owner, 'setup-changed');
+  await bar.getByRole('button', { name: 'احفظ' }).click();
+  await expect(owner.getByText('حُفظت الإعدادات السريرية', { exact: true })).toBeVisible();
+  await expect(pulse).toContainText('قيمة العيادة');
+  await expect(bar).toHaveCount(0);
+
+  await owner.getByRole('button', { name: 'سجل التغييرات' }).click();
+  const log = owner.getByTestId('settings-log');
+  await expect(log).toContainText('من 24 ساعة إلى 12 ساعة');
+  await expect(log.getByRole('listitem')).toHaveCount(2);
+  await lookAtAll(owner, 'setup-log');
+
+  // A pulse of 95 was usual by the platform's range; the clinic's marks it.
+  const visit = await walkIn(5);
+  await expectCall(doctor, 200, 'POST', '/clinical/vitals', {
+    ...command(),
+    patientId: world.charts[5]?.id,
+    visitId: visit.id,
+    takenAt: new Date().toISOString(),
+    values: { pulse: '95' },
+  });
+  await doctor.goto(`${urls().clinic}/visits/${visit.id}`);
+  await expect(doctor.getByTestId('visit-vitals')).toContainText('مرتفع');
 });

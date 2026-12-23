@@ -1,13 +1,15 @@
 // The frame of admin web's signed-in pages (slice A-01-10 checkpoint 3; prototype `Main` on
 // "Shifa Screens · Admin web", approved 2026-11-24): the top bar (the logo, «إدارة شفاء», the
-// person's avatar) and the navigation at the start of the line («العيادات», «خروج»). Admin web is
-// drawn for the desktop only.
-import { Avatar, Button, cn, Icon } from '@shifa/ui';
+// person's avatar) and the navigation at the start of the line («العيادات», «خروج»). Its pages are
+// drawn for the desktop; «القوائم السريرية» for a phone too (`A07ClinicalListsPhone`, slice A-07-15),
+// where the navigation opens over the page from a menu button, as in clinic web.
+import { Avatar, Button, cn, Icon, IconButton } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.svg';
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { useProfile, useSignedIn } from '../account/data.ts';
+import { useIsPhone } from '../auth/media.ts';
 import { useText } from '../text.ts';
 import { useSignOut } from '../use-sign-out.ts';
 
@@ -21,6 +23,7 @@ const ADMIN_NAV = [
   { to: '/flags', icon: 'list', label: 'navFlags' },
   { to: '/announcements', icon: 'bell', label: 'navAnnouncements' },
   { to: '/places', icon: 'buildings', label: 'navPlaces' },
+  { to: '/clinical-lists', icon: 'stethoscope', label: 'navClinicalLists' },
 ] as const;
 
 export function AdminFrame({
@@ -39,9 +42,25 @@ export function AdminFrame({
   const session = useSignedIn();
   const { data: profile } = useProfile(session?.userId ?? '');
   const signOut = useSignOut();
+  const phone = useIsPhone();
+  const [menu, setMenu] = useState(false);
+  const closeMenu = () => {
+    setMenu(false);
+  };
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       <header className="flex h-(--shifa-size-row) shrink-0 items-center gap-3 border-b border-border-default bg-bg-surface px-4">
+        {phone && (
+          <IconButton
+            icon="list"
+            label={text('navMenu')}
+            variant="ghost"
+            aria-expanded={menu}
+            onClick={() => {
+              setMenu((open) => !open);
+            }}
+          />
+        )}
         <img
           src={logoColour}
           alt={text('appName')}
@@ -57,39 +76,51 @@ export function AdminFrame({
         <Avatar name={profile?.name ?? ''} size="sm" />
       </header>
       <div className="flex min-h-0 flex-1">
-        <nav
-          aria-label={text('navLabel')}
-          className="flex w-(--shifa-width-60) shrink-0 flex-col gap-1 border-e border-border-default bg-bg-surface px-3 py-4"
-        >
-          <Link
-            to="/"
-            className={NAV_ITEM}
-            activeOptions={{ includeSearch: false }}
-            activeProps={{ 'aria-current': 'page' }}
+        {(!phone || menu) && (
+          <nav
+            aria-label={text('navLabel')}
+            className={cn(
+              'flex w-(--shifa-width-60) shrink-0 flex-col gap-1 border-e border-border-default bg-bg-surface px-3 py-4',
+              phone && 'fixed start-0 top-(--shifa-size-row) bottom-0 z-10 shadow-overlay',
+            )}
           >
-            <Icon name="house" />
-            {text('navClinics')}
-          </Link>
-          {/* A-02-09: the drawn navigation of `A02Flags`, `A02Announcements`, `A02Cities`. */}
-          {ADMIN_NAV.map((item) => (
             <Link
-              key={item.to}
-              to={item.to}
+              to="/"
               className={NAV_ITEM}
+              activeOptions={{ includeSearch: false }}
               activeProps={{ 'aria-current': 'page' }}
+              onClick={closeMenu}
             >
-              <Icon name={item.icon} />
-              {text(item.label)}
+              <Icon name="house" />
+              {text('navClinics')}
             </Link>
-          ))}
-          <span className="flex-1" />
-          <Button variant="ghost" startIcon="sign-out" className="justify-start" onClick={signOut}>
-            {text('signOutShort')}
-          </Button>
-        </nav>
-        <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-auto px-8 py-7">
+            {/* A-02-09: the drawn navigation of `A02Flags`, `A02Announcements`, `A02Cities`. */}
+            {ADMIN_NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={NAV_ITEM}
+                activeProps={{ 'aria-current': 'page' }}
+                onClick={closeMenu}
+              >
+                <Icon name={item.icon} />
+                {text(item.label)}
+              </Link>
+            ))}
+            <span className="flex-1" />
+            <Button
+              variant="ghost"
+              startIcon="sign-out"
+              className="justify-start"
+              onClick={signOut}
+            >
+              {text('signOutShort')}
+            </Button>
+          </nav>
+        )}
+        <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5 md:px-8 md:py-7">
           <div className="flex flex-wrap items-start gap-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
               <h1 className="m-0 text-heading-md leading-heading font-semibold">{title}</h1>
               {description !== undefined && (
                 <p className="m-0 text-data leading-body text-text-muted">{description}</p>

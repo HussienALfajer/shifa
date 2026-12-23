@@ -64,7 +64,7 @@ Companion of [spec A-07](A-07-visit-and-clinical-record.md) (ADR-0047). Rows com
 | Any write after signing | every write route above | | | 409 `visit_signed` → the screen reloads as signed | | A-07-07 (database guard too) |
 | Another doctor's draft (read-only) | `GET /clinical/visits/:id` | | `allowed` without edit keys; a callout names the doctor | | `clinical.notes.view` | A-07-02 |
 | Appointment cancelled or no-show with content | `GET /clinical/visits/:id` | | `appointment.state` → a badge «أُلغي الموعد»; the visit stays (criterion 4) | | | A-07-02 |
-| Offline (`offline`) | the device store (A-07-15): the draft per visit in IndexedDB | | page banner «غير متصل · حُفظ على الجهاز»; sign, services, follow-up disabled with the reason; on reconnect the note is sent with its `baseVersion`s | conflict as above | | A-07-15 |
+| Offline (`offline`) | the device store (A-07-16): the draft per visit in IndexedDB | | page banner «غير متصل · حُفظ على الجهاز»; sign, services, follow-up disabled with the reason; on reconnect the note is sent with its `baseVersion`s | conflict as above | | A-07-16 |
 | Reception without `clinical.notes.view` | `GET /clinical/visits/:id` | | 403 `forbidden` → EmptyState; «إرفاق ملف» still offered with `clinical.attachments.upload` | | | A-07-02 |
 | Support session (read-only banner) | `GET /clinical/visits/:id` | | `supportSession: true`, no write keys in `allowed`; the read is audited as a support read | | support grant | A-07-02 |
 | Loading, error | `GET /clinical/visits/:id` | | Skeleton; EmptyState with retry | | | A-07-02 |
@@ -88,7 +88,7 @@ Companion of [spec A-07](A-07-visit-and-clinical-record.md) (ADR-0047). Rows com
 | Add to the visit (`added`) | `POST /clinical/visits/:id/diagnoses` (new) | `commandId`, `deviceTime`, `kind`, `code` + `listVersion` or `text`, `laterality`, `certainty` | `Diagnosis`; toast «يُضاف إلى المشكلات عند التوقيع» | 409 `duplicate_diagnosis` (the same code, or a name written the same but for its spelling) → «موجود في الزيارة؛ غيّر الدقة أو الجهة في سطره» (gap 10); 400 `validation_failed` `reason: not_lateral`, `unknown_diagnosis` (a code or version clinics were never given); 409 `diagnosis_limit` (50 in a visit), `visit_signed`, `command_id_taken`. A code of a version enabled once is taken also while the list is hidden or replaced (offline additions, favourites) | `clinical.notes.write`, own visit | A-07-04 |
 | Favourite on, off | `PUT /me/diagnosis-favourites/:code`; `POST /me/diagnosis-favourites` for free text; `DELETE /me/diagnosis-favourites/:code` by code or a free-text one's `id` (new; tenant-scoped) | `text` (free text, ≤ 200) | 204; `POST`: the favourite with its `id` | 409 `favourite_limit` (100); 404 `not_found` (a code clinics were never given) | `clinical.notes.write` | A-07-04 |
 | List not active (`hidden`) | `GET /clinical/diagnoses/start` | | `list.state: hidden` → free text, favourites and recent (list ones too, with the names they were kept under) | | | A-07-04 |
-| Offline (gap 9) | the device store: favourites and recent from the last read | | list search off; free text on; additions kept in the visit's draft and sent with `commandId` on reconnect | 409 `duplicate_diagnosis` on replay → shown on the row | | A-07-15 |
+| Offline (gap 9) | the device store: favourites and recent from the last read | | list search off; free text on; additions kept in the visit's draft and sent with `commandId` on reconnect | 409 `duplicate_diagnosis` on replay → shown on the row | | A-07-16 |
 | «حُلّت» on a problem (`resolve`, `resolved`) | `POST /clinical/problems/:id/resolve` (new) | `expectVersion`, `on` (date, ≤ today), `note` (optional, ≤ 200) | `Problem` | 409 `stale` (also once resolved); 400 `validation_failed` `reason: future_date`, `before_since`; 403 `forbidden` as for the start | `clinical.notes.write` and `clinical.notes.view` | A-07-04 |
 
 ### «عباراتي» (`A07Phrases`)
@@ -102,7 +102,7 @@ Phrases are the doctor's own across every clinic they work in (gap 11, approved)
 | Reorder | `PUT /me/phrases/order` | `linkId`, `ids[]` | 204 | 400 `validation_failed` `reason: ids_mismatch` | own | A-07-06 |
 | Delete, undo | `DELETE /me/phrases/:id`; undo `POST /me/phrases/:id/restore` (within 10 s) | | 204 / the phrase | 410 `gone` after the window | own | A-07-06 |
 | Hide or show a platform phrase (improvement 7) | `PUT /me/phrases/platform/:phraseId/hidden`, `DELETE …` | | 204 | | own | A-07-06 |
-| Offline | the device store | | phrases keep working in the visit; saving disabled | | | A-07-15 |
+| Offline | the device store | | phrases keep working in the visit; saving disabled | | | A-07-16 |
 
 ### «بانتظار التوقيع» (`A07Unsigned`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
@@ -113,7 +113,7 @@ Phrases are the doctor's own across every clinic they work in (gap 11, approved)
 | Sign from the panel | `POST /clinical/visits/:id/sign` | as in «الزيارة» | the count drops; toast | as in «الزيارة» | | A-07-07 |
 | «احذف الفارغة» (gap 14) | `POST /clinical/visits/delete-empty` (new) | `visitIds[]` | `deleted` (count) | 409 `not_empty` with `visitIds[]` (something was added meanwhile; those are kept) | own visits | A-07-07 |
 | Owner: per doctor (`owner`) | `GET /clinical/visits/unsigned/by-doctor` (new) | | `doctors[]` (`memberId`, `name`, `active` (false: «غادر العيادة»; gap 13), `count`, `oldestHours`) | | `clinical.setup.manage` | A-07-07 |
-| Offline | the device store | | the list as loaded; signing disabled | | | A-07-15 |
+| Offline | the device store | | the list as loaded; signing disabled | | | A-07-16 |
 
 ### «العلامات الحيوية» (`A07Vitals`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
@@ -123,7 +123,7 @@ Phrases are the doctor's own across every clinic they work in (gap 11, approved)
 | Decimal slip «هل تقصد 37.9؟» (improvement 11) | client rule | | | | | A-07-12 |
 | Save (`saving`, `saved`; a second set in the same visit) | `POST /clinical/vitals` (new) | `commandId`, `deviceTime`, `patientId`, `visitId` (from the queue card: the appointment's visit, opened if none; criterion 2), `appointmentId` (when no visit yet), `takenAt`, `values` (decimal strings) | `visitId` and `set`, the `VitalsSet` (marks and BMI by the server, its `version`) | 400 `vital_implausible` with `fields[]` (`name`, `min`, `max`) → field errors naming the limits; 400 `validation_failed` `reason: scale` (e.g. two decimals of temperature), `systolic_not_above`, `taken_at` (ahead of now, or before the visit's day), `visit_or_appointment`, `appointment_not_arrived`; 409 `visit_signed`, `command_id_taken` | `clinical.intake.write` in the visit's branch | A-07-03 (+ A-07-02 open on first vitals) |
 | Correct a set while the visit is a draft (criterion 10; «صحّح») | `PUT /clinical/vitals/:id` (new; added in A-07-03) | `commandId`, `expectVersion`, `takenAt`, `values` (all of them, as they should be) | as saving; marked by the ranges in force now; the replaced values are kept | as saving; 409 `stale` with who changed it and when | `clinical.intake.write` in the visit's branch | A-07-03 |
-| Offline (gap 15) | the device store; the same `POST` replayed with `commandId` and the real `takenAt` | | plausibility checked on the device; «بعد المزامنة» on the set for the doctor (`syncedLate`) | `vital_implausible` on replay → shown on the set with «صحّح» | | A-07-15 |
+| Offline (gap 15) | the device store; the same `POST` replayed with `commandId` and the real `takenAt` | | plausibility checked on the device; «بعد المزامنة» on the set for the doctor (`syncedLate`) | `vital_implausible` on replay → shown on the set with «صحّح» | | A-07-16 |
 | Error | | | values kept in the dialog; retry | | | A-07-12 |
 
 ### Component sheets (`A07SheetAlertChip`, `A07SheetDecimal`)
@@ -156,7 +156,7 @@ No routes. Props as drawn: AlertChip (`AlertChip` above), VitalTile with trend (
 | «لم يعد قائماً» (`ended`) | `POST /clinical/history/:itemId/end` (new) | `expectVersion`, `on`, `reason` (required, ≤ 200) | the item; never deleted (criterion 14) | 400 `validation_failed` `reason: missing_reason`, or `future_date`; 409 `stale` | `clinical.intake.write` | A-07-05 |
 | «أكّده» on a self-reported item (gap 19) | `POST /clinical/history/:itemId/confirm` (new) | `expectVersion` | the item with `source: clinic`, `confirmed` (`byName`, `at`) | 409 `not_self_reported` | `clinical.notes.write` | A-07-05 |
 | «راجعتُه اليوم» (improvement 16) | `POST /clinical/patients/:id/history/reviewed` (new) | | `reviewed` | | `clinical.intake.write` | A-07-05 |
-| Offline (gap 20) | the device store | | read-only as last loaded; editing disabled | | | A-07-15 |
+| Offline (gap 20) | the device store | | read-only as last loaded; editing disabled | | | A-07-16 |
 
 ### «إرفاق ملف» (`A07Attach`) and the upload protocol
 The protocol (A-07-08), one request at a time per file, after [tus 1.0] and draft-ietf-httpbis-resumable-upload:
@@ -197,9 +197,9 @@ No routes. UploadRow (`fileName`, `size`, `resized`, `pages`, `progress`, `state
 ### «الإعدادات السريرية» (`A07ClinicalSettings`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| Ranges and period (`defaults`, `clinicValues`) | `GET /clinical/settings` (new) | | `ranges[]` (`vital`, `band`, `low`, `high`, `source` (`platform`, `clinic`, `pending_review` (child bands until the advisor reviews them; gap 26), `not_classified` (BMI under 18, which has no fields)), `setByName`, `setOn`), `platform` (`version`, `reviewedByName`, `reviewedOn`, `newVersion` (null or the version waiting; gap 26)), `limits` (plausible, fixed), `unsignedAfterHours`, `version` | | `clinical.setup.manage` (support: read) | A-07-03 |
-| Save (`edited`, `invalid`, `saving`, `saved`) | `PUT /clinical/settings` (new) | `expectVersion`, `ranges[]` (only clinic values; `low`/`high` decimal strings or null to restore the default), `unsignedAfterHours` (4–72) | the settings; changes apply to new readings only (gap 25) | 400 `validation_failed` with `details[]` (`path`, `reason`: `low_above_high`, `outside_limits`, `scale`, `band_not_classified`, `hours_range`); 409 `stale` | `clinical.setup.manage` | A-07-03 |
-| A new platform version (gap 26) | `POST /clinical/settings/accept-platform-version` (new) | `version` | the settings: clinic values stay, the rest follow | 409 `stale`: not the version waiting | `clinical.setup.manage` | A-07-03 |
+| Ranges and period (`defaults`, `clinicValues`) | `GET /clinical/settings` (new) | | `ranges[]` (`vital`, `band`, `low`, `high`, `source` (`platform`, `clinic`, `pending_review` (child bands until the advisor reviews them; gap 26), `not_classified` (BMI under 18, which has no fields)), `setByName`, `setOn`), `platform` (`version`, `reviewedByName`, `reviewedOn`, `newVersion` (null or the version waiting; gap 26), `hidden` (the platform hides its ranges: restoring gives none)), `limits` (plausible, fixed), `unsignedAfterHours`, `version` | | `clinical.setup.manage` (support: read) | A-07-03 |
+| Save (`edited`, `invalid`, `saving`, `saved`) | `PUT /clinical/settings` (new) | `clinicId` (the clinic on the page), `expectVersion`, `ranges[]` (only clinic values; `low`/`high` decimal strings or null to restore the default), `unsignedAfterHours` (4–72) | the settings; changes apply to new readings only (gap 25) | 400 `validation_failed` with `details[]` (`path`, `reason`: `low_above_high`, `outside_limits`, `scale`, `band_not_classified`, `hours_range`); 409 `stale` (without who and when: the session is in another clinic) | `clinical.setup.manage` | A-07-03 |
+| A new platform version (gap 26) | `POST /clinical/settings/accept-platform-version` (new) | `clinicId`, `version` | the settings: clinic values stay, the rest follow | 409 `stale`: not the version waiting, or the session is in another clinic | `clinical.setup.manage` | A-07-03 |
 | The sample tile (improvement 21) | client | | VitalTile with the edited range | | | A-07-15 |
 | «سجل التغييرات» (improvement 22) | `GET /clinical/settings/changes?before=` (new; from the audit table, ids and values only) | | `items[]` (`at`, `byName`, `key` (`range:<vital>:<band>`, `unsigned_after_hours` or `platform_ranges`), `before`, `after` (each `low`, `high`, `value`; all null: the platform's default)), `next` | | `clinical.setup.manage` | A-07-03 |
 | A manager without the permission, support, loading, error | | | 403 → denied state; read-only; Skeleton; retry | | | A-07-03 |
@@ -211,7 +211,7 @@ No routes. UploadRow (`fileName`, `size`, `resized`, `pages`, `progress`, `state
 | Save the expense with the photo | `POST /billing/sessions/:id/expenses` (A-06) gains `photoFileId` (optional) | | the movement gains `photo` (null or `fileId`) → «الإيصال» on its line | 404 `file_not_found` → saved without the photo, «أرفق الصورة لاحقًا» | `billing.cash.session` | A-07-09 (+ A-06 field) |
 | Attach the photo later from the line (gap 28) | `PUT /billing/movements/:id/photo` (new) | `fileId` | the movement | 409 `not_expense`; 409 `session_closed` after approval | the session's cashier or `billing.cash.approve` | A-07-09 |
 | Open the photo | `POST /billing/movements/:id/photo/link` (new; same rules as step 6) | | `url`, `expiresAt` | | `billing.cash.session` (own) or `billing.cash.approve` | A-07-09 |
-| Sign-out warning (online, sending then out, offline, delete question; gap 27; improvement 23) | client: the device store lists unsent note text (visit, section `linkId`), queued vitals and diagnoses, queued uploads (name, size); `POST /auth/sign-out` (A-01) after | | «أرسلها ثم اخرج» sends then signs out; offline «اخرج وأبقِها على الجهاز» keeps them encrypted with a key bound to the member on this device (sent when that member signs in again; another member neither sees nor sends them); «اخرج واحذفها من الجهاز» asks again and names what is lost | | | A-07-15 |
+| Sign-out warning (online, sending then out, offline, delete question; gap 27; improvement 23) | client: the device store lists unsent note text (visit, section `linkId`), queued vitals and diagnoses, queued uploads (name, size); `POST /auth/sign-out` (A-01) after | | «أرسلها ثم اخرج» sends then signs out; offline «اخرج وأبقِها على الجهاز» keeps them encrypted with a key bound to the member on this device (sent when that member signs in again; another member neither sees nor sends them); «اخرج واحذفها من الجهاز» asks again and names what is lost | | | A-07-16 |
 
 ### «القوائم السريرية» (admin web, `A07ClinicalLists`)
 Versions of each list are defined in code with their content (gap 30); the review record, the live version and the hidden state are stored on the platform (not per tenant). One version is live for every clinic at a time; a saved diagnosis keeps its `listVersion` and renders with it; hiding a list returns doctors to free text and favourites (a kill switch).
@@ -245,7 +245,7 @@ No name, file number, clinical text or file name in any signal; a client refetch
 7. **`GET /auth/session`** gains the four new `clinical.*` keys; the owner's clinical toggle (OD-106) and the sensitive keys go through A-01b's team permissions (A-07-02).
 8. **Settings**: `clinical.unsigned_after_hours` lives in the settings cascade (A-02), read and written only through `/clinical/settings`, so the generic `/clinic/settings` stays for its own keys (as billing did).
 9. **Super admin routes** follow `/platform/...` (A-02) and the platform audit; no tenant context is set on them.
-10. **A-01's sign-out** is unchanged on the server; the warning is client-only (A-07-15).
+10. **A-01's sign-out** is unchanged on the server; the warning is client-only (A-07-16).
 
 ## As built, A-07-06 (2026-12-23)
 Where this differs from a row above, this holds.

@@ -57,6 +57,8 @@ export interface ShellPages extends ClinicPages {
   flags?: ComponentType;
   announcements?: ComponentType;
   places?: ComponentType;
+  /** Admin web only: «القوائم السريرية» (A-07-15). */
+  clinicalLists?: ComponentType;
   notFound?: ComponentType;
 }
 
@@ -214,6 +216,9 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
       children.push(route('/announcements', 'signed-in', pages.announcements));
     }
     if (pages.places) children.push(route('/places', 'signed-in', pages.places));
+    if (pages.clinicalLists) {
+      children.push(route('/clinical-lists', 'signed-in', pages.clinicalLists));
+    }
   }
   return root.addChildren(children);
 }

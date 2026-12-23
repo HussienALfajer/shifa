@@ -44,10 +44,14 @@ export const settingsOf = (w: DayWorld, cookie: string) =>
   get(w.world.app, '/clinical/settings', cookie);
 
 export const updateOf = (w: DayWorld, cookie: string, body: Body) =>
-  put(w.world.app, '/clinical/settings', body, cookie);
+  put(w.world.app, '/clinical/settings', { clinicId: w.clinic.clinicId, ...body }, cookie);
 
-export const acceptOf = (w: DayWorld, cookie: string, version: string) =>
-  post(w.world.app, '/clinical/settings/accept-platform-version', { version }, cookie);
+export const acceptOf = (
+  w: DayWorld,
+  cookie: string,
+  version: string,
+  clinicId = w.clinic.clinicId,
+) => post(w.world.app, '/clinical/settings/accept-platform-version', { clinicId, version }, cookie);
 
 export const changesOf = (w: DayWorld, cookie: string, before?: string) =>
   get(w.world.app, `/clinical/settings/changes${before ? `?before=${before}` : ''}`, cookie);

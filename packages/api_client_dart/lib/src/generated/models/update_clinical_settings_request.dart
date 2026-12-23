@@ -11,6 +11,7 @@ part 'update_clinical_settings_request.g.dart';
 @JsonSerializable()
 class UpdateClinicalSettingsRequest {
   const UpdateClinicalSettingsRequest({
+    required this.clinicId,
     required this.expectVersion,
     this.ranges,
     this.unsignedAfterHours,
@@ -19,6 +20,7 @@ class UpdateClinicalSettingsRequest {
   factory UpdateClinicalSettingsRequest.fromJson(Map<String, Object?> json) =>
       _$UpdateClinicalSettingsRequestFromJson(json);
 
+  final String clinicId;
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final List<ClinicalRangeInput>? ranges;

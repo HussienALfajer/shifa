@@ -53,6 +53,8 @@ export interface ClinicPages {
   phrases?: ComponentType;
   /** «بانتظار التوقيع» (A-07-12): a doctor's own drafts; the owner's counts by doctor. */
   unsigned?: ComponentType;
+  /** «الإعدادات السريرية» (A-07-15, `clinical.setup.manage`). */
+  clinicalSetup?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -86,6 +88,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/billing/commission', 'billingCommission'],
   ['/billing/drawer', 'billingDrawer'],
   ['/billing/sessions', 'billingSessions'],
+  ['/settings/clinical', 'clinicalSetup'],
   ['/visits/unsigned', 'unsigned'],
   ['/visits/$id', 'visit'],
   ['/account/phrases', 'phrases'],

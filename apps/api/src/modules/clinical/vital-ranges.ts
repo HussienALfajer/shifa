@@ -27,6 +27,7 @@ type ClinicRange = VitalRange & { setBy: string; setAt: Date };
 export interface RangesInForce {
   /** The version followed; without its ranges while the list is hidden. */
   readonly platform: VitalRangeSet;
+  readonly hidden: boolean;
   /** The version waiting for the owner, null when the clinic follows the one offered. */
   readonly newVersion: string | null;
   /** The settings' version (0 before the first save). */
@@ -108,6 +109,7 @@ export async function rangesInForce(
   }
   return {
     platform: hidden ? { ...followed, ranges: NO_RANGES } : followed,
+    hidden,
     newVersion: hidden || followed === offered ? null : offered.version,
     version: setup?.version ?? 0,
     own,

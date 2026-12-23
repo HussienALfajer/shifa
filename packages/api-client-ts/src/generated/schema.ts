@@ -4636,6 +4636,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AcceptPlatformRangesRequest: {
+            /** Format: uuid */
+            clinicId: string;
             version: string;
         };
         /** @enum {string} */
@@ -5673,6 +5675,7 @@ export interface components {
             lists: components["schemas"]["ClinicalList"][];
         };
         ClinicalPlatformRanges: {
+            hidden: boolean;
             newVersion: string | null;
             reviewedByName: string | null;
             reviewedOn: string | null;
@@ -9359,6 +9362,8 @@ export interface components {
             myPatientsOnly?: boolean;
         };
         UpdateClinicalSettingsRequest: {
+            /** Format: uuid */
+            clinicId: string;
             expectVersion: number;
             ranges?: components["schemas"]["ClinicalRangeInput"][];
             unsignedAfterHours?: number;

@@ -42,6 +42,8 @@ export const ClinicalPlatformRanges = z
     reviewedByName: z.string().nullable(),
     reviewedOn: CalendarDate.nullable(),
     newVersion: z.string().nullable(),
+    /** The platform took its ranges from every clinic: only the clinic's own mark a reading. */
+    hidden: z.boolean(),
   })
   .meta({ id: 'ClinicalPlatformRanges' });
 
@@ -76,9 +78,13 @@ export const ClinicalRangeInput = z
   .meta({ id: 'ClinicalRangeInput' });
 export type ClinicalRangeInput = z.infer<typeof ClinicalRangeInput>;
 
-/** Only what changes. */
+/**
+ * Only what changes. `clinicId`: the clinic whose settings were on the screen. Another window may
+ * have moved the session to another clinic, whose version can be the same number: 409 `stale` then.
+ */
 export const UpdateClinicalSettingsRequest = z
   .strictObject({
+    clinicId: z.uuid(),
     expectVersion: z.int().min(0),
     ranges: z
       .array(ClinicalRangeInput)
@@ -91,7 +97,7 @@ export const UpdateClinicalSettingsRequest = z
 export type UpdateClinicalSettingsRequest = z.infer<typeof UpdateClinicalSettingsRequest>;
 
 export const AcceptPlatformRangesRequest = z
-  .strictObject({ version: z.string().min(1).max(20) })
+  .strictObject({ clinicId: z.uuid(), version: z.string().min(1).max(20) })
   .meta({ id: 'AcceptPlatformRangesRequest' });
 export type AcceptPlatformRangesRequest = z.infer<typeof AcceptPlatformRangesRequest>;
 

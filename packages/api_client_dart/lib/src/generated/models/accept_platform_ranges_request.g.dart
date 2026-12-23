@@ -8,8 +8,14 @@ part of 'accept_platform_ranges_request.dart';
 
 AcceptPlatformRangesRequest _$AcceptPlatformRangesRequestFromJson(
   Map<String, dynamic> json,
-) => AcceptPlatformRangesRequest(version: json['version'] as String);
+) => AcceptPlatformRangesRequest(
+  clinicId: json['clinicId'] as String,
+  version: json['version'] as String,
+);
 
 Map<String, dynamic> _$AcceptPlatformRangesRequestToJson(
   AcceptPlatformRangesRequest instance,
-) => <String, dynamic>{'version': instance.version};
+) => <String, dynamic>{
+  'clinicId': instance.clinicId,
+  'version': instance.version,
+};

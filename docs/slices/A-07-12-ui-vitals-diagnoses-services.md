@@ -1,6 +1,6 @@
 # A-07-12 UI code 2: vitals, diagnoses, services, follow-up and «بانتظار التوقيع»
 
-Status: Done · Tier: T0 (money lines; clinical values) · Branch: `feat/A-07-12-ui-vitals-diagnoses-services`
+Status: Merged ([#306](https://github.com/HussienALfajer/shifa/pull/306)) · Tier: T0 (money lines; clinical values) · Branch: `feat/A-07-12-ui-vitals-diagnoses-services`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), screens «العلامات الحيوية», diagnosis picker, services, «موعد متابعة», «بانتظار التوقيع»; criteria 8–13, 17, 18, 21 on screen · Requirements: CLN-06, CLN-07, CLN-09 to CLN-11, CLN-32 · Decisions: OD-214, OD-235
 
 ## Goal
