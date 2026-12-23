@@ -1,0 +1,335 @@
+// What a chart merge does with the clinical record (spec A-07 criterion 46, gap 17; slices A-07-02,
+// A-07-04, A-07-05): visits, problems and the history move to the kept chart, and what both charts
+// say alike is combined once: one row stays, the other points at it and is kept as its source.
+// Only active rows saying the same are combined; two that differ (another severity or dose) both
+// stay for the doctor to settle, and an ended one stays as the history it is. Nothing is deleted.
+// Each changed row leaves an audit row of ids; every version moves, so a screen opened before the
+// merge answers 409 `stale`.
+import { PUBLISHED_ALLERGENS } from '@shifa/clinical-templates';
+import { DEFAULT_TIME_ZONE, foldArabic, type MergeClinicalCounts } from '@shifa/contracts';
+import {
+  type AuditEventName,
+  auditEvent,
+  chartProblem,
+  historyItem,
+  historyItemRevision,
+  type Tx,
+  visit,
+} from '@shifa/db';
+import { and, asc, count, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { visitSignal } from '../realtime/index.ts';
+import type { MergeContext } from './merge-steps.ts';
+
+type ItemRow = typeof historyItem.$inferSelect;
+type ProblemRow = typeof chartProblem.$inferSelect;
+
+interface Row {
+  readonly id: string;
+}
+
+async function auditRows(
+  tx: Tx,
+  { tenantId, keepId, actorId, requestId }: MergeContext,
+  event: Extract<AuditEventName, `clinical.${string}`>,
+  rows: readonly { id: string; data: Record<string, string | number | readonly string[]> }[],
+): Promise<void> {
+  if (rows.length === 0) return;
+  await tx.insert(auditEvent).values(
+    rows.map(({ id, data }) => ({
+      tenantId,
+      actorId,
+      targetId: id,
+      event,
+      requestId,
+      data: { patientId: keepId, ...data },
+    })),
+  );
+}
+
+/**
+ * A row for each that moved, with the chart it left, and for each combined, with what it was
+ * combined into (`into`, by row): one of the kept chart left none.
+ */
+function auditMoves(
+  tx: Tx,
+  merge: MergeContext,
+  event: Extract<AuditEventName, `clinical.${string}_moved`>,
+  moved: readonly Row[],
+  into: ReadonlyMap<string, string> = new Map(),
+): Promise<void> {
+  const left = new Set(moved.map((m) => m.id));
+  const rows = [...new Set([...left, ...into.keys()])].map((id) => {
+    const combinedIntoId = into.get(id);
+    return {
+      id,
+      data: {
+        ...(left.has(id) ? { fromPatientId: merge.otherId } : {}),
+        ...(combinedIntoId === undefined ? {} : { combinedIntoId }),
+      },
+    };
+  });
+  return auditRows(tx, merge, event, rows);
+}
+
+/**
+ * Visits (A-07-02): the other chart's visits, drafts and signed, belong to the kept chart; their
+ * notes stay as written, and each keeps the chart it was first written on (its file number is
+ * shown beside it). Its open screens are told.
+ */
+export async function moveVisits(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId, actorId } = merge;
+  const moved = await tx
+    .update(visit)
+    .set({
+      patientId: keepId,
+      fromPatientId: sql`coalesce(${visit.fromPatientId}, ${otherId}::uuid)`,
+      version: sql`${visit.version} + 1`,
+      updatedAt: sql`greatest(now(), ${visit.updatedAt} + interval '1 millisecond')`,
+      updatedBy: actorId,
+    })
+    .where(and(eq(visit.tenantId, tenantId), eq(visit.patientId, otherId)))
+    .returning({ id: visit.id, version: visit.version });
+  await auditMoves(tx, merge, 'clinical.visit_moved', moved);
+  for (const v of moved) await visitSignal(tx, tenantId, v.id, v.version);
+}
+
+const folded = (text: string) => foldArabic(text).toLowerCase().trim().replace(/\s+/gu, ' ');
+
+/**
+ * Pairs each row of one chart with one of the other saying the same; the first of the two by
+ * `order` stays and takes the other. Two alike on one chart are two (operations of one name).
+ */
+function combining<T extends { id: string; patientId: string }>(
+  rows: readonly T[],
+  keyOf: (row: T) => string,
+  order: (a: T, b: T) => number,
+): { into: T; row: T }[] {
+  const groups = Map.groupBy(rows, keyOf);
+  return [...groups.values()].flatMap((group) => {
+    const charts = Map.groupBy([...group].sort(order), (r) => r.patientId);
+    const [mine = [], theirs = []] = [...charts.values()];
+    return mine.flatMap((a, i) => {
+      const b = theirs[i];
+      if (!b) return [];
+      return [order(a, b) <= 0 ? { into: a, row: b } : { into: b, row: a }];
+    });
+  });
+}
+
+const problemKey = (p: ProblemRow) =>
+  JSON.stringify([p.kind, p.code ?? folded(p.text ?? ''), p.laterality]);
+
+/**
+ * The problem list (A-07-04, A-07-05): the other chart's problems, active and resolved, join the
+ * kept chart's. Two active ones of the same diagnosis and side are one: the confirmed, then the
+ * older.
+ */
+export async function moveProblems(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId } = merge;
+  const active = await tx
+    .select()
+    .from(chartProblem)
+    .where(
+      and(
+        inArray(chartProblem.patientId, [keepId, otherId]),
+        isNull(chartProblem.resolvedOn),
+        isNull(chartProblem.combinedIntoId),
+      ),
+    )
+    .orderBy(asc(chartProblem.id));
+  const certain = (p: ProblemRow) => (p.certainty === 'confirmed' ? 0 : 1);
+  const pairs = combining(
+    active,
+    problemKey,
+    (a, b) => certain(a) - certain(b) || (a.since < b.since ? -1 : a.since > b.since ? 1 : 0),
+  );
+  const next = { version: sql`${chartProblem.version} + 1` };
+  const combined = new Map<string, string>();
+  for (const { into, row } of pairs) {
+    // What an earlier merge combined into this one follows it.
+    const rows = await tx
+      .update(chartProblem)
+      .set({ ...next, combinedIntoId: into.id })
+      .where(
+        and(
+          eq(chartProblem.tenantId, tenantId),
+          sql`${chartProblem.id} = ${row.id} or ${chartProblem.combinedIntoId} = ${row.id}`,
+        ),
+      )
+      .returning({ id: chartProblem.id });
+    for (const { id } of rows) combined.set(id, into.id);
+  }
+  const moved = await tx
+    .update(chartProblem)
+    .set({ ...next, patientId: keepId })
+    .where(and(eq(chartProblem.tenantId, tenantId), eq(chartProblem.patientId, otherId)))
+    .returning({ id: chartProblem.id });
+  await auditMoves(tx, merge, 'clinical.problem_moved', moved, combined);
+}
+
+/** An agent by one name: a listed one by its id, whichever of its names was written. */
+function agentKey(agent: string): string {
+  const typed = folded(agent);
+  const listed = PUBLISHED_ALLERGENS.flatMap((l) => l.items).find((i) =>
+    [i.nameAr, i.nameEn].some((name) => folded(name) === typed),
+  );
+  return listed ? `id:${listed.id}` : typed;
+}
+
+/**
+ * What an item says, whatever the spelling and the order of its keys: a code is one disease in
+ * every list version, and a medicine not said to be a blood thinner is none.
+ */
+function itemKey({ type, fields }: ItemRow): string {
+  const said = Object.entries({
+    ...fields,
+    ...(fields.agent === undefined ? {} : { agent: agentKey(fields.agent) }),
+    ...(fields.anticoagulant === true ? {} : { anticoagulant: undefined }),
+    listVersion: undefined,
+  });
+  return JSON.stringify([
+    type,
+    ...said
+      .filter(([, value]) => value !== undefined)
+      .map(([field, value]) => [field, typeof value === 'string' ? folded(value) : value])
+      .sort(([a], [b]) => (String(a) < String(b) ? -1 : 1)),
+  ]);
+}
+
+/** An allergy active on either chart ends «لا حساسية معروفة» of both, the day of the merge. */
+async function endStatements(
+  tx: Tx,
+  merge: MergeContext,
+  statements: readonly ItemRow[],
+): Promise<void> {
+  if (statements.length === 0) return;
+  const { actorId, at } = merge;
+  await tx
+    .update(historyItem)
+    .set({
+      endedOn: sql`(${at.toISOString()}::timestamptz at time zone ${DEFAULT_TIME_ZONE})::date`,
+      endedBy: actorId,
+      endedAt: at,
+      version: sql`${historyItem.version} + 1`,
+    })
+    .where(
+      inArray(
+        historyItem.id,
+        statements.map((s) => s.id),
+      ),
+    );
+  await auditRows(
+    tx,
+    merge,
+    'clinical.history_ended',
+    statements.map((s) => ({ id: s.id, data: { version: s.version + 1 } })),
+  );
+}
+
+/** «تنبيه» on either stays on the one kept, its change kept as any change is. */
+async function keepFlag(tx: Tx, merge: MergeContext, row: ItemRow) {
+  const { tenantId, actorId, at } = merge;
+  await tx.insert(historyItemRevision).values({
+    tenantId,
+    itemId: row.id,
+    version: row.version,
+    fields: row.fields,
+    flagged: row.flagged,
+    savedBy: row.savedBy,
+    savedAt: row.savedAt,
+    replacedBy: actorId,
+    replacedAt: at,
+  });
+  await tx
+    .update(historyItem)
+    .set({
+      flagged: true,
+      revisions: row.revisions + 1,
+      savedBy: actorId,
+      savedAt: at,
+      version: row.version + 1,
+    })
+    .where(eq(historyItem.id, row.id));
+  const change = { id: row.id, data: { version: row.version + 1, fields: ['flagged'] } };
+  await auditRows(tx, merge, 'clinical.history_changed', [change]);
+}
+
+/**
+ * The history (A-07-05): the other chart's items, active and ended, join the kept chart's. Two
+ * active items saying the same are one: the clinic's over the patient's own word, then the kept
+ * chart's.
+ */
+export async function moveHistory(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId } = merge;
+  const active = await tx
+    .select()
+    .from(historyItem)
+    .where(
+      and(
+        inArray(historyItem.patientId, [keepId, otherId]),
+        isNull(historyItem.endedOn),
+        isNull(historyItem.combinedIntoId),
+      ),
+    )
+    .orderBy(asc(historyItem.recordedAt), asc(historyItem.id));
+  const statements = active.filter((r) => r.type === 'no_known_allergy');
+  const allergic = active.some((r) => r.type === 'allergy');
+  if (allergic) await endStatements(tx, merge, statements);
+  const said = (r: ItemRow) => (r.source === 'clinic' ? 0 : 1);
+  const kept = (r: ItemRow) => (r.patientId === keepId ? 0 : 1);
+  const pairs = combining(
+    allergic ? active.filter((r) => r.type !== 'no_known_allergy') : active,
+    itemKey,
+    (a, b) => said(a) - said(b) || kept(a) - kept(b),
+  );
+  const flagged = new Map(
+    pairs.filter((p) => p.row.flagged && !p.into.flagged).map((p) => [p.into.id, p.into]),
+  );
+  for (const row of flagged.values()) await keepFlag(tx, merge, row);
+  const combined = new Map<string, string>();
+  for (const { into, row } of pairs) {
+    const rows = await tx
+      .update(historyItem)
+      .set({ combinedIntoId: into.id, version: sql`${historyItem.version} + 1` })
+      .where(
+        and(
+          eq(historyItem.tenantId, tenantId),
+          sql`${historyItem.id} = ${row.id} or ${historyItem.combinedIntoId} = ${row.id}`,
+        ),
+      )
+      .returning({ id: historyItem.id });
+    for (const { id } of rows) combined.set(id, into.id);
+  }
+  const moved = await tx
+    .update(historyItem)
+    .set({
+      patientId: keepId,
+      fromPatientId: sql`coalesce(${historyItem.fromPatientId}, ${otherId}::uuid)`,
+      joinedAt: merge.at,
+      version: sql`${historyItem.version} + 1`,
+    })
+    .where(and(eq(historyItem.tenantId, tenantId), eq(historyItem.patientId, otherId)))
+    .returning({ id: historyItem.id });
+  await auditMoves(tx, merge, 'clinical.history_moved', moved, combined);
+}
+
+/** The preview's counts: numbers alone, for an owner who may not read the record. */
+export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeClinicalCounts> {
+  const n = { n: count() };
+  const [visits] = await tx.select(n).from(visit).where(eq(visit.patientId, chartId));
+  const [problems] = await tx
+    .select(n)
+    .from(chartProblem)
+    .where(and(eq(chartProblem.patientId, chartId), isNull(chartProblem.combinedIntoId)));
+  const [history] = await tx
+    .select(n)
+    .from(historyItem)
+    .where(
+      and(
+        eq(historyItem.patientId, chartId),
+        isNull(historyItem.combinedIntoId),
+        ne(historyItem.type, 'no_known_allergy'),
+      ),
+    );
+  return { visits: visits?.n ?? 0, problems: problems?.n ?? 0, history: history?.n ?? 0 };
+}

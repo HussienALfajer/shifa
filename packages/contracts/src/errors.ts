@@ -8,6 +8,7 @@ import { RefundCap } from './billing-receipts.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
+  AccessReason,
   LimitReached,
   PlaceKind,
   SessionEndReason,
@@ -246,6 +247,11 @@ export const ErrorCode = z
     // the platform's clinical lists (A-07-04): a version's review recorded already, or missing
     'already_reviewed',
     'not_reviewed',
+    // the chart's history (A-07-05): an active allergy to the same agent; «لا حساسية معروفة»
+    // with an active allergy; a confirmation of what the clinic recorded itself
+    'duplicate_agent',
+    'allergies_recorded',
+    'not_self_reported',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -394,6 +400,14 @@ export const ValidationIssueReason = z
     'before_since',
     // the platform's clinical lists (A-07-04): a reason under ten characters
     'reason_too_short',
+    // the chart's history (A-07-05): a field its type needs or does not have; a pregnancy's
+    // expected date before today; a year after this one; an ending without its reason; a chart
+    // with the most items it can hold
+    'history_field',
+    'expected_date_past',
+    'future_year',
+    'missing_reason',
+    'history_full',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
@@ -411,6 +425,7 @@ export const ValidationIssue = z
 export type ValidationIssue = z.infer<typeof ValidationIssue>;
 
 export {
+  AccessReason,
   LimitReached,
   PlaceKind,
   SessionEndReason,
@@ -508,6 +523,8 @@ export const ErrorBody = z
     savedSections: z.array(VisitSection).optional(),
     /** The values refused and their limits: only with `vital_implausible` (A-07-03). */
     fields: z.array(VitalOutsideLimits).optional(),
+    /** Why reading is refused: only with `forbidden` on a clinical read (A-07-05, gap 18). */
+    accessReason: AccessReason.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

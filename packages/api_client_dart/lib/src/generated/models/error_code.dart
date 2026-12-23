@@ -326,7 +326,13 @@ enum ErrorCode {
   @JsonValue('already_reviewed')
   alreadyReviewed('already_reviewed'),
   @JsonValue('not_reviewed')
-  notReviewed('not_reviewed');
+  notReviewed('not_reviewed'),
+  @JsonValue('duplicate_agent')
+  duplicateAgent('duplicate_agent'),
+  @JsonValue('allergies_recorded')
+  allergiesRecorded('allergies_recorded'),
+  @JsonValue('not_self_reported')
+  notSelfReported('not_self_reported');
 
   const ErrorCode(this.json);
 

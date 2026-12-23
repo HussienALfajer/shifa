@@ -3265,6 +3265,7 @@
         "fieldsFilled": [{ "key": "cf_1", "label": "طريقة الدفع" }],
         "doctorsJoined": [{ "name": "د. هالة" }],
         "familyPhone": "+963930012345",
+        "clinicalCounts": { "visits": 3, "problems": 1, "history": 2 },
         "expectedUpdatedAt": {
           "keep": "2026-11-27T10:05:00.000Z",
           "other": "2026-11-20T08:00:00.000Z"
@@ -5197,6 +5198,65 @@
             "version": 2
           }
         ],
+        "alerts": [
+          {
+            "kind": "allergy",
+            "severity": "critical",
+            "label": "البنسلين",
+            "detail": "طفح جلدي",
+            "source": "clinic",
+            "historyItemId": "01960000-0000-7000-8000-0000000000a8"
+          },
+          {
+            "kind": "pregnancy",
+            "severity": "info",
+            "label": null,
+            "detail": "2027-04-11",
+            "source": "self_reported",
+            "historyItemId": "01960000-0000-7000-8000-0000000000a9"
+          }
+        ],
+        "summary": {
+          "allergies": [
+            {
+              "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+              "agent": "البنسلين",
+              "reaction": "طفح جلدي",
+              "severity": "severe",
+              "source": "clinic"
+            }
+          ],
+          "noKnownAllergy": false,
+          "chronic": [
+            {
+              "historyItemId": "01960000-0000-7000-8000-0000000000aa",
+              "name": "مرض تجريبي",
+              "sinceYear": 2019,
+              "source": "clinic"
+            }
+          ],
+          "medications": [
+            {
+              "historyItemId": "01960000-0000-7000-8000-0000000000ab",
+              "name": "دواء تجريبي",
+              "dose": null,
+              "anticoagulant": true,
+              "source": "self_reported"
+            }
+          ],
+          "lastVisit": {
+            "visitId": "01960000-0000-7000-8000-0000000000e2",
+            "at": "2026-11-20T07:06:00.000Z",
+            "visitType": "استشارة",
+            "doctorMemberId": "01960000-0000-7000-8000-000000000d02",
+            "doctorName": "د. لينا",
+            "state": "signed",
+            "hasAddenda": false,
+            "diagnosisLabel": null,
+            "diagnosisCount": 0,
+            "fromFileNumber": null
+          }
+        },
         "version": 3,
         "createdAt": "2026-12-23T07:06:00.000Z",
         "updatedAt": "2026-12-23T07:09:00.000Z",
@@ -5234,6 +5294,23 @@
         "sections": [],
         "vitals": [],
         "diagnoses": [],
+        "alerts": [
+          {
+            "kind": "allergy_not_recorded",
+            "severity": "none",
+            "label": null,
+            "detail": null,
+            "source": null,
+            "historyItemId": null
+          }
+        ],
+        "summary": {
+          "allergies": [],
+          "noKnownAllergy": false,
+          "chronic": [],
+          "medications": [],
+          "lastVisit": null
+        },
         "version": 1,
         "createdAt": "2026-12-22T07:06:00.000Z",
         "updatedAt": "2026-12-22T07:06:00.000Z",
@@ -5335,6 +5412,308 @@
       "schema": "ErrorEnvelope",
       "body": {
         "error": { "code": "not_reviewed", "message": "The version has no review yet" }
+      }
+    },
+    {
+      "name": "error duplicate_agent",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "duplicate_agent", "message": "The chart has this allergy" }
+      }
+    },
+    {
+      "name": "error allergies_recorded",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "allergies_recorded", "message": "The chart has an active allergy" }
+      }
+    },
+    {
+      "name": "error not_self_reported",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_self_reported", "message": "Only what the patient reported" }
+      }
+    },
+    {
+      "name": "error forbidden: an owner whose clinical switch is off",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "Not allowed",
+          "accessReason": "clinical_toggle_off"
+        }
+      }
+    },
+    {
+      "name": "a chart's alerts: never recorded an allergy, an anticoagulant",
+      "schema": "PatientAlerts",
+      "body": {
+        "patient": {
+          "id": "01960000-0000-7000-8000-0000000000c1",
+          "displayName": "مريض تجريبي",
+          "fileNumber": 118,
+          "sex": "female",
+          "age": { "years": 34, "months": null, "estimated": false },
+          "ageBand": "adult",
+          "mergedInto": null
+        },
+        "alerts": [
+          {
+            "kind": "anticoagulant",
+            "severity": "warning",
+            "label": "دواء تجريبي",
+            "detail": null,
+            "source": "clinic",
+            "historyItemId": "01960000-0000-7000-8000-0000000000ab"
+          },
+          {
+            "kind": "allergy_not_recorded",
+            "severity": "none",
+            "label": null,
+            "detail": null,
+            "source": null,
+            "historyItemId": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "a chart's history: an allergy combined from a merged chart, an ended medication",
+      "schema": "PatientHistory",
+      "body": {
+        "patientId": "01960000-0000-7000-8000-0000000000c1",
+        "noKnownAllergy": null,
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000a8",
+            "type": "allergy",
+            "agent": "البنسلين",
+            "reaction": "طفح جلدي",
+            "severity": "severe",
+            "disease": null,
+            "sinceYear": null,
+            "name": null,
+            "dose": null,
+            "anticoagulant": null,
+            "year": null,
+            "text": null,
+            "expectedDate": null,
+            "flagged": true,
+            "source": "clinic",
+            "recordedByName": "د. لينا",
+            "recordedAt": "2026-12-20T07:09:00.000Z",
+            "confirmed": { "byName": "د. لينا", "at": "2026-12-21T07:09:00.000Z" },
+            "ended": null,
+            "alsoFrom": [
+              {
+                "source": "self_reported",
+                "recordedByName": null,
+                "recordedAt": "2026-11-20T07:09:00.000Z",
+                "fileNumber": 240
+              }
+            ],
+            "revisions": 1,
+            "allowed": ["edit_history", "end_history"],
+            "version": 2
+          },
+          {
+            "id": "01960000-0000-7000-8000-0000000000ab",
+            "type": "medication",
+            "agent": null,
+            "reaction": null,
+            "severity": null,
+            "disease": null,
+            "sinceYear": null,
+            "name": "دواء تجريبي",
+            "dose": "مرة يومياً",
+            "anticoagulant": true,
+            "year": null,
+            "text": null,
+            "expectedDate": null,
+            "flagged": false,
+            "source": "clinic",
+            "recordedByName": null,
+            "recordedAt": "2026-10-20T07:09:00.000Z",
+            "confirmed": null,
+            "ended": { "on": "2026-12-01", "reason": "أوقفه الطبيب", "byName": "د. لينا" },
+            "alsoFrom": [],
+            "revisions": 0,
+            "allowed": [],
+            "version": 2
+          }
+        ],
+        "reviewed": { "on": "2026-12-22", "byName": "د. لينا" },
+        "allowed": ["edit_history", "mark_reviewed"]
+      }
+    },
+    {
+      "name": "a chronic disease from the curated list",
+      "schema": "HistoryItem",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000aa",
+        "type": "chronic",
+        "agent": null,
+        "reaction": null,
+        "severity": null,
+        "disease": {
+          "kind": "list",
+          "list": {
+            "codeSystem": "ICD-10",
+            "codeVersion": "2019",
+            "code": "H00.0",
+            "nameAr": "الشعيرة (الجنجل)",
+            "nameEn": "Stye",
+            "listVersion": "2026.1",
+            "lateral": true
+          },
+          "text": null
+        },
+        "sinceYear": 2019,
+        "name": null,
+        "dose": null,
+        "anticoagulant": null,
+        "year": null,
+        "text": null,
+        "expectedDate": null,
+        "flagged": false,
+        "source": "clinic",
+        "recordedByName": "هبة",
+        "recordedAt": "2026-12-23T07:09:00.000Z",
+        "confirmed": null,
+        "ended": null,
+        "alsoFrom": [],
+        "revisions": 0,
+        "allowed": ["edit_history", "end_history"],
+        "version": 1
+      }
+    },
+    {
+      "name": "no known allergy stated",
+      "schema": "NoKnownAllergyResult",
+      "body": { "noKnownAllergy": { "since": "2026-12-23", "byName": "هبة" } }
+    },
+    {
+      "name": "the history reviewed today",
+      "schema": "HistoryReviewResult",
+      "body": { "reviewed": { "on": "2026-12-23", "byName": null } }
+    },
+    {
+      "name": "what a pregnancy was before its date changed",
+      "schema": "HistoryRevisions",
+      "body": {
+        "revisions": [
+          {
+            "agent": null,
+            "reaction": null,
+            "severity": null,
+            "disease": null,
+            "sinceYear": null,
+            "name": null,
+            "dose": null,
+            "anticoagulant": null,
+            "year": null,
+            "text": null,
+            "expectedDate": "2027-04-11",
+            "flagged": false,
+            "at": "2026-12-23T07:09:00.000Z",
+            "byName": "د. لينا"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a chart's cards",
+      "schema": "ChartSummary",
+      "body": {
+        "problems": [],
+        "medications": [
+          {
+            "historyItemId": "01960000-0000-7000-8000-0000000000ab",
+            "name": "دواء تجريبي",
+            "dose": "مرة يومياً",
+            "anticoagulant": false,
+            "source": "clinic"
+          }
+        ],
+        "lastVisits": [
+          {
+            "visitId": "01960000-0000-7000-8000-0000000000e2",
+            "at": "2026-11-20T07:06:00.000Z",
+            "visitType": "استشارة",
+            "doctorMemberId": "01960000-0000-7000-8000-000000000d02",
+            "doctorName": "د. لينا",
+            "state": "draft",
+            "hasAddenda": false,
+            "diagnosisLabel": "الشعيرة (الجنجل)",
+            "diagnosisCount": 2,
+            "fromFileNumber": 240
+          }
+        ],
+        "vitalsTrend": [
+          {
+            "vital": "systolic",
+            "points": [
+              { "takenAt": "2026-11-20T07:04:00.000Z", "value": "142", "mark": "high" },
+              { "takenAt": "2026-12-23T07:04:00.000Z", "value": "118", "mark": "normal" }
+            ],
+            "low": "90",
+            "high": "130"
+          },
+          {
+            "vital": "weight",
+            "points": [{ "takenAt": "2026-12-23T07:04:00.000Z", "value": "71.5", "mark": null }],
+            "low": null,
+            "high": null
+          }
+        ],
+        "reviewedHistory": null,
+        "allowed": ["edit_history", "mark_reviewed", "resolve_problem"]
+      }
+    },
+    {
+      "name": "a page of a chart's timeline",
+      "schema": "ChartTimeline",
+      "body": {
+        "items": [
+          {
+            "kind": "visit",
+            "at": "2026-11-20T07:06:00.000Z",
+            "visit": {
+              "visitId": "01960000-0000-7000-8000-0000000000e2",
+              "at": "2026-11-20T07:06:00.000Z",
+              "visitType": "استشارة",
+              "doctorMemberId": "01960000-0000-7000-8000-000000000d02",
+              "doctorName": "د. لينا",
+              "state": "signed",
+              "hasAddenda": true,
+              "diagnosisLabel": null,
+              "diagnosisCount": 0,
+              "fromFileNumber": null
+            }
+          }
+        ],
+        "doctors": [{ "memberId": "01960000-0000-7000-8000-000000000d02", "name": "د. لينا" }],
+        "next": "2026-11-20T07:06:00.000Z_01960000-0000-7000-8000-0000000000e2"
+      }
+    },
+    {
+      "name": "a visit in its timeline row, no vitals taken",
+      "schema": "VisitBrief",
+      "body": {
+        "visitId": "01960000-0000-7000-8000-0000000000e2",
+        "chiefComplaint": "نص تجريبي",
+        "diagnoses": ["الشعيرة (الجنجل)", "تشخيص تجريبي"],
+        "vitals": null
+      }
+    },
+    {
+      "name": "the common allergens",
+      "schema": "AllergenList",
+      "body": {
+        "state": "live",
+        "items": [{ "id": "penicillin", "nameAr": "البنسلين", "nameEn": "Penicillin" }]
       }
     },
     {

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'access_reason.dart';
 import 'appointment_status.dart';
 import 'billing_currency.dart';
 import 'currency_lock_reason.dart';
@@ -34,18 +35,19 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.fieldKeys,
+    this.existingName,
+    this.candidates,
     this.cap,
     this.card,
     this.changePct,
-    this.call,
+    this.attemptsLeft,
     this.confirmPct,
     this.conflicts,
     this.currency,
     this.details,
     this.difference,
-    this.existingName,
-    this.attemptsLeft,
+    this.accessReason,
+    this.fieldKeys,
     this.fields,
     this.firstPostingAt,
     this.invoice,
@@ -54,10 +56,10 @@ class ErrorBody {
     this.limitReached,
     this.lockReason,
     this.maxPct,
-    this.candidates,
+    this.call,
     this.paid,
-    this.place,
     this.until,
+    this.previous,
     this.rates,
     this.reason,
     this.savedSections,
@@ -70,12 +72,14 @@ class ErrorBody {
     this.state,
     this.status,
     this.supportEnded,
-    this.previous,
+    this.place,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
       _$ErrorBodyFromJson(json);
 
+  @JsonKey(includeIfNull: false)
+  final AccessReason? accessReason;
   @JsonKey(includeIfNull: false)
   final int? attemptsLeft;
   @JsonKey(includeIfNull: false)

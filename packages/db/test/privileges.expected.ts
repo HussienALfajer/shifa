@@ -31,6 +31,11 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   visit_diagnosis_revision: ['SELECT', 'INSERT'],
   chart_problem: ['SELECT', 'INSERT', 'UPDATE'],
   doctor_diagnosis_favourite: ['SELECT', 'INSERT', 'DELETE'],
+  // A-07-05: history changed and ended in place, never deleted; what it was and its reviews
+  // append-only
+  history_item: ['SELECT', 'INSERT', 'UPDATE'],
+  history_item_revision: ['SELECT', 'INSERT'],
+  history_review: ['SELECT', 'INSERT'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

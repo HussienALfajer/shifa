@@ -9,8 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
-      ?.map((e) => e as String)
+  existingName: json['existingName'] as String?,
+  candidates: (json['candidates'] as List<dynamic>?)
+      ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
   cap: json['cap'] == null
       ? null
@@ -19,9 +20,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
   changePct: json['changePct'] as String?,
-  call: json['call'] == null
-      ? null
-      : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
+  attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
   confirmPct: json['confirmPct'] as String?,
   conflicts: (json['conflicts'] as List<dynamic>?)
       ?.map((e) => VisitConflict.fromJson(e as Map<String, dynamic>))
@@ -33,8 +32,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   difference: json['difference'] == null
       ? null
       : Money.fromJson(json['difference'] as Map<String, dynamic>),
-  existingName: json['existingName'] as String?,
-  attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
+  accessReason: $enumDecodeNullable(
+    _$AccessReasonEnumMap,
+    json['accessReason'],
+  ),
+  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   fields: (json['fields'] as List<dynamic>?)
       ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -54,14 +58,14 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
     json['lockReason'],
   ),
   maxPct: json['maxPct'] as String?,
-  candidates: (json['candidates'] as List<dynamic>?)
-      ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  call: json['call'] == null
+      ? null
+      : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   paid: json['paid'] == null
       ? null
       : Money.fromJson(json['paid'] as Map<String, dynamic>),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
+  previous: json['previous'] as String?,
   rates: json['rates'] == null
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
@@ -86,10 +90,11 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   supportEnded: json['supportEnded'] == null
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
-  previous: json['previous'] as String?,
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
+  'accessReason': ?instance.accessReason,
   'attemptsLeft': ?instance.attemptsLeft,
   'call': ?instance.call,
   'candidates': ?instance.candidates,
@@ -292,6 +297,9 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.favouriteLimit: 'favourite_limit',
   ErrorCode.alreadyReviewed: 'already_reviewed',
   ErrorCode.notReviewed: 'not_reviewed',
+  ErrorCode.duplicateAgent: 'duplicate_agent',
+  ErrorCode.allergiesRecorded: 'allergies_recorded',
+  ErrorCode.notSelfReported: 'not_self_reported',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -300,12 +308,14 @@ const _$BillingCurrencyEnumMap = {
   BillingCurrency.usd: 'USD',
 };
 
+const _$AccessReasonEnumMap = {
+  AccessReason.clinicalToggleOff: 'clinical_toggle_off',
+};
+
 const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.payment: 'payment',
   CurrencyLockReason.deposit: 'deposit',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
 
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
@@ -331,3 +341,5 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
+
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

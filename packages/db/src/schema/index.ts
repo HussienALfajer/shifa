@@ -94,6 +94,16 @@ export {
   visitDiagnosisRevision,
 } from './clinical-diagnoses.ts';
 export {
+  HISTORY_ITEM_TYPES,
+  HISTORY_SOURCES,
+  type HistoryItemFields,
+  type HistoryItemTypeName,
+  type HistorySourceName,
+  historyItem,
+  historyItemRevision,
+  historyReview,
+} from './clinical-history.ts';
+export {
   CLINICAL_LISTS,
   type ClinicalListActionName,
   type ClinicalListName,

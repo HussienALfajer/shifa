@@ -16,15 +16,16 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clinicRoles, namesByUser } from '../appointments/index.ts';
+import { namesByUser } from '../appointments/index.ts';
 import { reviewOf } from '../clinical-lists/index.ts';
-import { type ClinicalChart, clinicalChart, holdChart } from '../patients/index.ts';
+import { type ClinicalChart, holdChart } from '../patients/index.ts';
 import {
   appointmentBranch,
   DEFAULT_TIME_ZONE,
   memberOfUser,
   todayIn,
 } from '../scheduling/index.ts';
+import { keptRecord, recordViewRow, visibleRecord } from './chart-access.ts';
 import {
   activeProblems,
   type FavouriteRow,
@@ -59,10 +60,7 @@ export class ProblemsService {
 
   start(who: ClinicalWho, patientId: string, requestId: string): Promise<DiagnosisStart> {
     return this.tenants.run(who.scope, async (tx) => {
-      // A chart merged away holds no problems: a screen opened before the merge must not read as
-      // "none", so it answers with the kept chart's.
-      let chart = await this.#chart(tx, who, patientId);
-      while (chart.mergedInto) chart = await this.#chart(tx, who, chart.mergedInto.id);
+      const chart = await keptRecord(tx, who, patientId);
       const live = await liveList(tx, this.lists);
       const review = live ? await reviewOf(tx, 'diagnoses', live.version) : null;
       const me = await memberOfUser(tx, who.scope.userId);
@@ -70,17 +68,7 @@ export class ProblemsService {
       const problems = await activeProblems(tx, chart.id);
       const favourites = me === null ? [] : await favouritesOf(tx, me);
       const recent = await recentOf(tx, who.scope.userId, since);
-      const { branchId } = who.scope;
-      await writeView(tx, who, {
-        event: 'clinical.chart_viewed',
-        targetId: chart.id,
-        requestId,
-        data: {
-          part: 'problems',
-          roles: [...new Set(clinicRoles(who.principal))].sort(),
-          ...(branchId ? { branchId } : {}),
-        },
-      });
+      await writeView(tx, who, recordViewRow(who, chart.id, 'problems', requestId));
       return {
         list: {
           state: live ? 'live' : 'hidden',
@@ -137,7 +125,7 @@ export class ProblemsService {
     const { tenantId, userId } = who.scope;
     return this.tenants.run(who.scope, async (tx) => {
       const { row, chart } = await this.#problem(tx, who, id);
-      if (row.version !== expectVersion || row.resolvedOn !== null) {
+      if (row.version !== expectVersion || row.resolvedOn !== null || row.combinedIntoId !== null) {
         const by = row.resolvedBy ?? row.createdBy;
         const names = await namesByUser(tx, [by]);
         throw ApiError.stale({
@@ -175,20 +163,6 @@ export class ProblemsService {
     });
   }
 
-  /**
-   * The chart the member may see through any role they hold, or 404. Problems are clinical content:
-   * a doctor whose `clinical.notes.view` was switched off gets 403, as on a visit.
-   */
-  async #chart(tx: Tx, who: ClinicalWho, patientId: string): Promise<ClinicalChart> {
-    if (!who.permissions.holds(who.principal, 'clinical.notes.view')) {
-      throw new ApiError(403, 'forbidden');
-    }
-    const roles = [...new Set(clinicRoles(who.principal))].sort();
-    const chart = await clinicalChart(tx, who.scope, roles, patientId);
-    if (!chart) throw new NotFoundException();
-    return chart;
-  }
-
   /** The problem locked after its chart, as a merge locks (visit-store.ts, lockVisit). */
   async #problem(
     tx: Tx,
@@ -200,7 +174,7 @@ export class ProblemsService {
     await holdChart(tx, found.patientId);
     const [row] = await tx.select().from(chartProblem).where(eq(chartProblem.id, id)).for('update');
     if (!row) throw new NotFoundException();
-    return { row, chart: await this.#chart(tx, who, row.patientId) };
+    return { row, chart: await visibleRecord(tx, who, row.patientId) };
   }
 
   /** Keeps a favourite once; the member's own are counted and added one at a time. */

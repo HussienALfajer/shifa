@@ -15,6 +15,12 @@
         ],
         "type": "object"
       },
+      "AccessReason": {
+        "enum": [
+          "clinical_toggle_off"
+        ],
+        "type": "string"
+      },
       "ActiveClinic": {
         "properties": {
           "branchId": {
@@ -105,6 +111,76 @@
         },
         "required": [
           "text"
+        ],
+        "type": "object"
+      },
+      "AddHistoryItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "anticoagulant": {
+            "type": "boolean"
+          },
+          "code": {
+            "pattern": "^[A-Z][0-9]{2}(\\.[0-9])?$",
+            "type": "string"
+          },
+          "dose": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expectedDate": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "flagged": {
+            "default": false,
+            "type": "boolean"
+          },
+          "listVersion": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reaction": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AllergySeverity"
+          },
+          "sinceYear": {
+            "maximum": 2200,
+            "minimum": 1900,
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/HistoryType"
+          },
+          "year": {
+            "maximum": 2200,
+            "minimum": 1900,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type"
         ],
         "type": "object"
       },
@@ -275,6 +351,125 @@
         "enum": [
           "years",
           "months"
+        ],
+        "type": "string"
+      },
+      "AlertChip": {
+        "properties": {
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "historyItemId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AlertChipKind"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistorySource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "severity",
+          "label",
+          "detail",
+          "source",
+          "historyItemId"
+        ],
+        "type": "object"
+      },
+      "AlertChipKind": {
+        "enum": [
+          "allergy",
+          "no_known_allergy",
+          "allergy_not_recorded",
+          "chronic",
+          "anticoagulant",
+          "pregnancy",
+          "flagged"
+        ],
+        "type": "string"
+      },
+      "AlertSeverity": {
+        "enum": [
+          "critical",
+          "warning",
+          "info",
+          "none"
+        ],
+        "type": "string"
+      },
+      "Allergen": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "AllergenList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Allergen"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DiagnosisListVisibility"
+          }
+        },
+        "required": [
+          "state",
+          "items"
+        ],
+        "type": "object"
+      },
+      "AllergySeverity": {
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
         ],
         "type": "string"
       },
@@ -2982,6 +3177,133 @@
         ],
         "type": "object"
       },
+      "ChangeHistoryItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "anticoagulant": {
+            "type": "boolean"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][0-9]{2}(\\.[0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dose": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedDate": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "listVersion": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sinceYear": {
+            "anyOf": [
+              {
+                "maximum": 2200,
+                "minimum": 1900,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 2200,
+                "minimum": 1900,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "ChangeHow": {
         "enum": [
           "whole_units",
@@ -3102,6 +3424,154 @@
           "only"
         ],
         "type": "string"
+      },
+      "ChartSummary": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
+          "lastVisits": {
+            "items": {
+              "$ref": "#/components/schemas/ChartVisit"
+            },
+            "type": "array"
+          },
+          "medications": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentMedication"
+            },
+            "type": "array"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "type": "array"
+          },
+          "reviewedHistory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryReviewed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vitalsTrend": {
+            "items": {
+              "$ref": "#/components/schemas/VitalTrend"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "problems",
+          "medications",
+          "lastVisits",
+          "vitalsTrend",
+          "reviewedHistory",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "ChartTimeline": {
+        "properties": {
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineDoctor"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "type": "array"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "doctors",
+          "next"
+        ],
+        "type": "object"
+      },
+      "ChartVisit": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "diagnosisCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "diagnosisLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doctorMemberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "fromFileNumber": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasAddenda": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/VisitState"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "visitType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "visitId",
+          "at",
+          "visitType",
+          "doctorMemberId",
+          "doctorName",
+          "state",
+          "hasAddenda",
+          "diagnosisLabel",
+          "diagnosisCount",
+          "fromFileNumber"
+        ],
+        "type": "object"
       },
       "City": {
         "properties": {
@@ -4475,6 +4945,20 @@
         ],
         "type": "string"
       },
+      "ConfirmHistoryItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "CorrectVitalsRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5352,6 +5836,38 @@
         ],
         "type": "string"
       },
+      "CurrentMedication": {
+        "properties": {
+          "anticoagulant": {
+            "type": "boolean"
+          },
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "historyItemId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/HistorySource"
+          }
+        },
+        "required": [
+          "historyItemId",
+          "name",
+          "dose",
+          "anticoagulant",
+          "source"
+        ],
+        "type": "object"
+      },
       "DeviceRef": {
         "properties": {
           "deviceId": {
@@ -5841,6 +6357,30 @@
         ],
         "type": "string"
       },
+      "EndHistoryItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "on": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectVersion",
+          "on",
+          "reason"
+        ],
+        "type": "object"
+      },
       "EndedSessions": {
         "properties": {
           "ended": {
@@ -6078,6 +6618,9 @@
       },
       "ErrorBody": {
         "properties": {
+          "accessReason": {
+            "$ref": "#/components/schemas/AccessReason"
+          },
           "attemptsLeft": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -6402,7 +6945,10 @@
           "list_hidden",
           "favourite_limit",
           "already_reviewed",
-          "not_reviewed"
+          "not_reviewed",
+          "duplicate_agent",
+          "allergies_recorded",
+          "not_self_reported"
         ],
         "type": "string"
       },
@@ -6593,6 +7139,79 @@
         "propertyNames": {
           "type": "string"
         },
+        "type": "object"
+      },
+      "FileAllergy": {
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "historyItemId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/HistorySource"
+          }
+        },
+        "required": [
+          "historyItemId",
+          "agent",
+          "reaction",
+          "severity",
+          "source"
+        ],
+        "type": "object"
+      },
+      "FileDisease": {
+        "properties": {
+          "historyItemId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sinceYear": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/HistorySource"
+          }
+        },
+        "required": [
+          "historyItemId",
+          "name",
+          "sinceYear",
+          "source"
+        ],
         "type": "object"
       },
       "FlagClinic": {
@@ -6878,6 +7497,463 @@
         "enum": [
           "member",
           "system"
+        ],
+        "type": "string"
+      },
+      "HistoryConfirmation": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "byName",
+          "at"
+        ],
+        "type": "object"
+      },
+      "HistoryEnding": {
+        "properties": {
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "on": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "reason",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "HistoryItem": {
+        "properties": {
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
+          "alsoFrom": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryOrigin"
+            },
+            "type": "array"
+          },
+          "anticoagulant": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "confirmed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disease": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedDiagnosis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryEnding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedDate": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "recordedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revisions": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sinceYear": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/HistorySource"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/HistoryType"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "agent",
+          "reaction",
+          "severity",
+          "disease",
+          "sinceYear",
+          "name",
+          "dose",
+          "anticoagulant",
+          "year",
+          "text",
+          "expectedDate",
+          "flagged",
+          "source",
+          "recordedByName",
+          "recordedAt",
+          "confirmed",
+          "ended",
+          "alsoFrom",
+          "revisions",
+          "allowed",
+          "version"
+        ],
+        "type": "object"
+      },
+      "HistoryOrigin": {
+        "properties": {
+          "fileNumber": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "recordedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/HistorySource"
+          }
+        },
+        "required": [
+          "source",
+          "recordedByName",
+          "recordedAt",
+          "fileNumber"
+        ],
+        "type": "object"
+      },
+      "HistoryReviewResult": {
+        "properties": {
+          "reviewed": {
+            "$ref": "#/components/schemas/HistoryReviewed"
+          }
+        },
+        "required": [
+          "reviewed"
+        ],
+        "type": "object"
+      },
+      "HistoryReviewed": {
+        "properties": {
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "on": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "HistoryRevision": {
+        "properties": {
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "anticoagulant": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disease": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedDiagnosis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expectedDate": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sinceYear": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "agent",
+          "reaction",
+          "severity",
+          "disease",
+          "sinceYear",
+          "name",
+          "dose",
+          "anticoagulant",
+          "year",
+          "text",
+          "expectedDate",
+          "flagged",
+          "at",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "HistoryRevisions": {
+        "properties": {
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRevision"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "revisions"
+        ],
+        "type": "object"
+      },
+      "HistorySource": {
+        "enum": [
+          "clinic",
+          "self_reported"
+        ],
+        "type": "string"
+      },
+      "HistoryType": {
+        "enum": [
+          "allergy",
+          "chronic",
+          "medication",
+          "surgery",
+          "family",
+          "social",
+          "pregnancy"
         ],
         "type": "string"
       },
@@ -8211,6 +9287,31 @@
         },
         "type": "object"
       },
+      "MergeClinicalCounts": {
+        "properties": {
+          "history": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "problems": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "visits": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "visits",
+          "problems",
+          "history"
+        ],
+        "type": "object"
+      },
       "MergeDifference": {
         "properties": {
           "field": {
@@ -9132,6 +10233,36 @@
           "amount",
           "state",
           "overdueDays"
+        ],
+        "type": "object"
+      },
+      "NoKnownAllergy": {
+        "properties": {
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "NoKnownAllergyResult": {
+        "properties": {
+          "noKnownAllergy": {
+            "$ref": "#/components/schemas/NoKnownAllergy"
+          }
+        },
+        "required": [
+          "noKnownAllergy"
         ],
         "type": "object"
       },
@@ -10965,6 +12096,24 @@
         ],
         "type": "object"
       },
+      "PatientAlerts": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertChip"
+            },
+            "type": "array"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientHead"
+          }
+        },
+        "required": [
+          "patient",
+          "alerts"
+        ],
+        "type": "object"
+      },
       "PatientAllowed": {
         "properties": {
           "archive": {
@@ -12340,6 +13489,55 @@
         ],
         "type": "object"
       },
+      "PatientHistory": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "type": "array"
+          },
+          "noKnownAllergy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoKnownAllergy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryReviewed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "patientId",
+          "noKnownAllergy",
+          "items",
+          "reviewed",
+          "allowed"
+        ],
+        "type": "object"
+      },
       "PatientLastPast": {
         "properties": {
           "doctorName": {
@@ -12372,6 +13570,9 @@
       },
       "PatientMergePreview": {
         "properties": {
+          "clinicalCounts": {
+            "$ref": "#/components/schemas/MergeClinicalCounts"
+          },
           "differences": {
             "items": {
               "$ref": "#/components/schemas/MergeDifference"
@@ -12416,6 +13617,7 @@
           "fieldsFilled",
           "doctorsJoined",
           "familyPhone",
+          "clinicalCounts",
           "expectedUpdatedAt"
         ],
         "type": "object"
@@ -20224,6 +21426,66 @@
         ],
         "type": "object"
       },
+      "TimelineDoctor": {
+        "properties": {
+          "memberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TimelineItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TimelineItemKind"
+          },
+          "visit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartVisit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "at",
+          "visit"
+        ],
+        "type": "object"
+      },
+      "TimelineItemKind": {
+        "enum": [
+          "visit",
+          "attachment"
+        ],
+        "type": "string"
+      },
+      "TimelineType": {
+        "enum": [
+          "all",
+          "visits",
+          "files"
+        ],
+        "type": "string"
+      },
       "TotpChallenge": {
         "properties": {
           "code": {
@@ -20320,6 +21582,19 @@
           "active"
         ],
         "type": "object"
+      },
+      "TrendVital": {
+        "enum": [
+          "systolic",
+          "diastolic",
+          "pulse",
+          "temperature",
+          "spo2",
+          "weight",
+          "height",
+          "bmi"
+        ],
+        "type": "string"
       },
       "TypePreview": {
         "properties": {
@@ -21519,12 +22794,23 @@
           "unknown_diagnosis",
           "future_date",
           "before_since",
-          "reason_too_short"
+          "reason_too_short",
+          "history_field",
+          "expected_date_past",
+          "future_year",
+          "missing_reason",
+          "history_full"
         ],
         "type": "string"
       },
       "Visit": {
         "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertChip"
+            },
+            "type": "array"
+          },
           "allowed": {
             "items": {
               "$ref": "#/components/schemas/ClinicalAction"
@@ -21586,6 +22872,9 @@
           "state": {
             "$ref": "#/components/schemas/VisitState"
           },
+          "summary": {
+            "$ref": "#/components/schemas/VisitChartSummary"
+          },
           "supportSession": {
             "type": "boolean"
           },
@@ -21630,6 +22919,8 @@
           "sections",
           "vitals",
           "diagnoses",
+          "alerts",
+          "summary",
           "version",
           "createdAt",
           "updatedAt",
@@ -21684,6 +22975,84 @@
           "queueNumber",
           "inRoomSince",
           "state"
+        ],
+        "type": "object"
+      },
+      "VisitBrief": {
+        "properties": {
+          "chiefComplaint": {
+            "type": "string"
+          },
+          "diagnoses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "vitals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VitalsSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "visitId",
+          "chiefComplaint",
+          "diagnoses",
+          "vitals"
+        ],
+        "type": "object"
+      },
+      "VisitChartSummary": {
+        "properties": {
+          "allergies": {
+            "items": {
+              "$ref": "#/components/schemas/FileAllergy"
+            },
+            "type": "array"
+          },
+          "chronic": {
+            "items": {
+              "$ref": "#/components/schemas/FileDisease"
+            },
+            "type": "array"
+          },
+          "lastVisit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartVisit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "medications": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentMedication"
+            },
+            "type": "array"
+          },
+          "noKnownAllergy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allergies",
+          "noKnownAllergy",
+          "chronic",
+          "medications",
+          "lastVisit"
         ],
         "type": "object"
       },
@@ -22062,6 +23431,66 @@
         "required": [
           "memberId",
           "name"
+        ],
+        "type": "object"
+      },
+      "VitalTrend": {
+        "properties": {
+          "high": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "low": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/VitalTrendPoint"
+            },
+            "type": "array"
+          },
+          "vital": {
+            "$ref": "#/components/schemas/TrendVital"
+          }
+        },
+        "required": [
+          "vital",
+          "points",
+          "low",
+          "high"
+        ],
+        "type": "object"
+      },
+      "VitalTrendPoint": {
+        "properties": {
+          "mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VitalMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "takenAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "takenAt",
+          "value",
+          "mark"
         ],
         "type": "object"
       },
@@ -28649,6 +30078,952 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/clinical/history/{id}": {
+      "patch": {
+        "operationId": "clinicalHistoryChange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeHistoryItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Change an active item’s fields or its flag; what it was is kept",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/history/{id}/confirm": {
+      "post": {
+        "operationId": "clinicalHistoryConfirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmHistoryItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "«أكّده»: a doctor confirms what the patient said; its source becomes the clinic",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/history/{id}/end": {
+      "post": {
+        "operationId": "clinicalHistoryEnd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndHistoryItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "«لم يعد قائماً»: end an item on a date with a reason; never deleted",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/history/{id}/revisions": {
+      "get": {
+        "operationId": "clinicalHistoryRevisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryRevisions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "What an item was before each change (writes one `clinical.chart_viewed` audit row)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/lists/allergens": {
+      "get": {
+        "operationId": "clinicalAllergens",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The common agents of the allergy editor",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/patients/{id}/alerts": {
+      "get": {
+        "operationId": "clinicalPatientAlerts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientAlerts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The chart’s head and its alert chips, critical first",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/patients/{id}/history": {
+      "get": {
+        "operationId": "clinicalHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientHistory"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "A chart’s history (writes one `clinical.chart_viewed` audit row)",
+        "x-permission": "clinical.notes.view"
+      },
+      "post": {
+        "operationId": "clinicalHistoryAdd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddHistoryItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Add an item to a chart’s history",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/patients/{id}/history/no-known-allergy": {
+      "put": {
+        "operationId": "clinicalNoKnownAllergy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoKnownAllergyResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "State «لا حساسية معروفة»; one already stated stays",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/patients/{id}/history/reviewed": {
+      "post": {
+        "operationId": "clinicalHistoryReviewed",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryReviewResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Stamp the whole history as reviewed today («راجعتُه اليوم»)",
+        "x-permission": "clinical.intake.write"
+      }
+    },
+    "/clinical/patients/{id}/summary": {
+      "get": {
+        "operationId": "clinicalChartSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The chart’s cards: problems, medications, last visits, vitals trend",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/patients/{id}/timeline": {
+      "get": {
+        "operationId": "clinicalChartTimeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z_[0-9a-f-]{36}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "doctorId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimelineType",
+              "default": "all"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartTimeline"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The chart’s visits newest first, by page, filtered by type and doctor",
+        "x-permission": "clinical.notes.view"
+      }
+    },
     "/clinical/problems/{id}/resolve": {
       "post": {
         "operationId": "clinicalProblemResolve",
@@ -29194,6 +31569,77 @@
           }
         },
         "summary": "One visit with its note (writes one `clinical.visit_viewed` audit row)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/visits/{id}/brief": {
+      "get": {
+        "operationId": "clinicalVisitBrief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitBrief"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "A visit in its timeline row (writes one `clinical.visit_viewed` audit row)",
         "x-permission": "clinical.notes.view"
       }
     },

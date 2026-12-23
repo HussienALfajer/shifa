@@ -7,11 +7,16 @@
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
+import { ChartController } from './chart.controller.ts';
+import { ChartService } from './chart.service.ts';
 import { ClinicalSettingsController } from './clinical-settings.controller.ts';
 import { ClinicalSettingsService } from './clinical-settings.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
+import { HistoryController } from './history.controller.ts';
+import { HistoryService } from './history.service.ts';
+import { ALLERGEN_LISTS } from './history-input.ts';
 import { NoteService } from './note.service.ts';
 import { ProblemsService } from './problems.service.ts';
 import { VisitChannels } from './visit-channels.ts';
@@ -46,6 +51,8 @@ export class ClinicalModule {
         ClinicalSettingsController,
         DiagnosesController,
         DiagnosisFavouritesController,
+        ChartController,
+        HistoryController,
       ],
       providers: [
         VisitsService,
@@ -54,6 +61,9 @@ export class ClinicalModule {
         ClinicalSettingsService,
         DiagnosesService,
         ProblemsService,
+        ChartService,
+        HistoryService,
+        { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },
         { provide: VISIT_CHANNELS_PORT, useClass: VisitChannels },

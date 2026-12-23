@@ -115,4 +115,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.futureDate: 'future_date',
   ValidationIssueReason.beforeSince: 'before_since',
   ValidationIssueReason.reasonTooShort: 'reason_too_short',
+  ValidationIssueReason.historyField: 'history_field',
+  ValidationIssueReason.expectedDatePast: 'expected_date_past',
+  ValidationIssueReason.futureYear: 'future_year',
+  ValidationIssueReason.missingReason: 'missing_reason',
+  ValidationIssueReason.historyFull: 'history_full',
 };

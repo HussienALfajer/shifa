@@ -1,0 +1,22 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'merge_clinical_counts.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+MergeClinicalCounts _$MergeClinicalCountsFromJson(Map<String, dynamic> json) =>
+    MergeClinicalCounts(
+      history: (json['history'] as num).toInt(),
+      problems: (json['problems'] as num).toInt(),
+      visits: (json['visits'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$MergeClinicalCountsToJson(
+  MergeClinicalCounts instance,
+) => <String, dynamic>{
+  'history': instance.history,
+  'problems': instance.problems,
+  'visits': instance.visits,
+};

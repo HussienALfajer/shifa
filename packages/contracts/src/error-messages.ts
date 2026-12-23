@@ -147,4 +147,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   favourite_limit: 'The favourites are full',
   already_reviewed: 'The review of this version is recorded already',
   not_reviewed: 'This version has no recorded review yet',
+  duplicate_agent: 'The chart already has an active allergy to this agent',
+  allergies_recorded: 'The chart has an active allergy',
+  not_self_reported: 'Only what the patient reported is confirmed',
 };

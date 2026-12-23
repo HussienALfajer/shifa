@@ -18,8 +18,22 @@ export const CLINICAL_OWNED: readonly string[] = [
   'visitDiagnosisRevision',
   'chartProblem',
   'doctorDiagnosisFavourite',
+  // A-07-05: the chart's history, what a change replaced, its reviews
+  'historyItem',
+  'historyItemRevision',
+  'historyReview',
   'auditEvent',
 ];
+
+/** The clinical tables a chart merge of the patients module moves, each with its reason. */
+export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
+  visit: 'a merge moves the other chart’s visits to the kept chart (A-03 criterion 8, A-07-02)',
+  chartProblem:
+    'a merge moves the other chart’s problem list to the kept chart (A-07-04) and combines those alike (A-07-05)',
+  historyItem:
+    'a merge moves the other chart’s history to the kept chart and combines items alike (A-07-05)',
+  historyItemRevision: 'a merge that adds «تنبيه» to a kept item keeps what it was (A-07-05)',
+};
 
 /** Tables the clinical module reads outside what it owns, each with its reason. */
 export const CLINICAL_EXCEPTIONS: Readonly<Record<string, string>> = {

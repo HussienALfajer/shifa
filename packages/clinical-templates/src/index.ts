@@ -4,6 +4,12 @@ import { createEngine, type TemplateEngine } from './engine.ts';
 import { VISIT_NOTE_URL, VISIT_NOTE_V1 } from './visit-note.ts';
 
 export {
+  ALLERGENS_2026_1,
+  type AllergenItem,
+  type AllergenVersion,
+  PUBLISHED_ALLERGENS,
+} from './allergens.ts';
+export {
   parseTemplateRef,
   type TemplateDefinition,
   TemplateError,

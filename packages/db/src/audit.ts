@@ -273,6 +273,16 @@ export const TENANT_EVENTS = [
   'clinical.diagnosis_removed',
   'clinical.problem_resolved',
   'clinical.problem_moved',
+  // A-07-05: an item of the chart's history recorded (the statement «لا حساسية معروفة» too),
+  // changed (which of its fields), ended, confirmed or moved by a chart merge (the item is the
+  // target; its chart's id and version), and the history reviewed (the chart is the target);
+  // never what an item says
+  'clinical.history_added',
+  'clinical.history_changed',
+  'clinical.history_ended',
+  'clinical.history_confirmed',
+  'clinical.history_moved',
+  'clinical.history_reviewed',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

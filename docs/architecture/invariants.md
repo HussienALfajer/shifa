@@ -13,6 +13,6 @@ What must stay true whatever fails: a slow database, a killed server, a cut line
 | 5 | Reception keeps working when the server is away, slow or answering 502, 503 or 504. | Browser deadline 15 s, the offline store and outbox (OD-242) | `packages/web-shell/test/deadline.test.ts`, `a05o-offline-board.test.tsx`; rehearsals `stall`, `cut`, `lock`, `blackhole` (every answer is 2xx or 503 within 15 s) |
 | 6 | Everything answers again within 5 s of the cause going away, without a restart. | Database time limits, broken connections destroyed (OD-243) | Rehearsals `stall`, `lock`, `cut`, `blackhole` |
 | 7 | Reception, doctor and screens see a queue change within 2 s on a LAN (A-05 criterion 20). | Outbox relay and Centrifugo; polling every 15 s without it | `apps/api/test/realtime/latency.test.ts` |
-| 8 | A chart with a long history opens within a limit. | **Limit not set: OD-244** | Nothing yet: needs the visit slices (A-07) and data of that size |
+| 8 | A chart with ten years of visits opens within 1 s at p95 on the server (OD-244). | Indexes that lead with the chart, a timeline in pages, the last ten readings only | `apps/api/test/clinical/chart-speed.test.ts` (500 visits, one caller); on the staging server: not yet |
 | 9 | No patient data in logs, metrics, traces, errors or URLs. | Allowlists in `telemetry/scrub.ts` and the Collector | `apps/api/test/telemetry/*-leak.test.ts` |
 | 10 | A signed clinical note never changes; corrections are addenda. | Database guard (planned, A-07-07) | Not built yet |

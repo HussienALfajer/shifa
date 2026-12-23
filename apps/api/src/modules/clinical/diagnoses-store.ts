@@ -159,12 +159,18 @@ export function favouritesOf(tx: Tx, memberId: string): Promise<FavouriteRow[]> 
     .orderBy(desc(doctorDiagnosisFavourite.createdAt), desc(doctorDiagnosisFavourite.id));
 }
 
-/** A chart's active problems, newest first. */
+/** A chart's active problems, newest first; one combined into another by a merge is that one. */
 export function activeProblems(tx: Tx, patientId: string): Promise<ProblemRow[]> {
   return tx
     .select()
     .from(chartProblem)
-    .where(and(eq(chartProblem.patientId, patientId), isNull(chartProblem.resolvedOn)))
+    .where(
+      and(
+        eq(chartProblem.patientId, patientId),
+        isNull(chartProblem.resolvedOn),
+        isNull(chartProblem.combinedIntoId),
+      ),
+    )
     .orderBy(desc(chartProblem.since), desc(chartProblem.id));
 }
 

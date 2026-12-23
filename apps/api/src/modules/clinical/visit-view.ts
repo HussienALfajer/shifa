@@ -10,9 +10,12 @@ import type { ReadAudit } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { entriesByAppointment, findAppointment } from '../appointments/index.ts';
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
-import { ageBandOf, clinicalAge } from './age.ts';
+import { headOf } from './age.ts';
+import { alertsOf, fileOf } from './alerts.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
+import { activeHistory } from './history-store.ts';
+import { chartVisitRows, chartVisits, readableBranches } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
 import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
@@ -55,23 +58,15 @@ export async function visitView(
   const branch = await appointmentBranch(tx, row.branchId);
   const type = (await typeRefs(tx, [row.typeId])).get(row.typeId);
   if (!doctor || !branch || !type) throw new Error('a visit without its doctor, branch or type');
-  const age = clinicalAge(
-    chart.birthDate,
-    todayIn(branch.timeZone, clock),
-    chart.birthDateEstimated,
-  );
+  const today = todayIn(branch.timeZone, clock);
   const { appointment, reason } = await appointmentOf(tx, row.appointmentId);
+  const history = await activeHistory(tx, chart.id);
+  const branches = await readableBranches(tx, who, chart.id);
+  const last = await chartVisitRows(tx, chart.id, branches, { signedBefore: row, limit: 1 });
+  const [lastVisit] = await chartVisits(tx, lists, last);
   return {
     id: row.id,
-    patient: {
-      id: chart.id,
-      displayName: chart.displayName,
-      fileNumber: chart.fileNumber,
-      sex: chart.sex,
-      age,
-      ageBand: ageBandOf(age),
-      mergedInto: chart.mergedInto,
-    },
+    patient: headOf(chart, today),
     doctor: {
       memberId: row.doctorMemberId,
       name: doctor.name,
@@ -93,6 +88,8 @@ export async function visitView(
     })),
     vitals: await vitalsViews(tx, vitals),
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
+    alerts: alertsOf(lists, history, today),
+    summary: { ...fileOf(lists, history), lastVisit: lastVisit ?? null },
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

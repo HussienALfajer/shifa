@@ -3,7 +3,7 @@
 // reviewed one for every clinic and hides the list; every call is audited by list and version, never
 // with the reason; clinic members reach none of it.
 
-import { DIAGNOSES_2026_1, type DiagnosisList } from '@shifa/clinical-templates';
+import { ALLERGENS_2026_1, DIAGNOSES_2026_1, type DiagnosisList } from '@shifa/clinical-templates';
 import {
   ClinicalList,
   ClinicalListDiff,
@@ -100,6 +100,12 @@ describe('browsing', () => {
     );
     const ranges = ClinicalListVersions.parse(ok(await read('/vital_ranges/versions')));
     expect(ranges.versions[0]).toMatchObject({ source: 'common_references', codeSystem: null });
+    // A-07-05: the common allergens (criterion 51).
+    const agents = ClinicalListVersions.parse(ok(await read('/allergens/versions')));
+    const { version, items } = ALLERGENS_2026_1;
+    expect(agents.versions).toMatchObject([{ version, count: items.length, codeSystem: null }]);
+    const page = ClinicalListItems.parse(ok(await read(`/allergens/versions/${version}/items`)));
+    expect(page.items[0]).toMatchObject({ code: items[0]?.id, nameAr: items[0]?.nameAr });
   });
 
   it('pages a version’s items', async () => {

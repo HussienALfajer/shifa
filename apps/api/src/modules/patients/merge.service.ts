@@ -39,6 +39,7 @@ import { fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
 import { holds } from './fields/field-values.ts';
 import { differencesOf, mergedIdentity, previewCards } from './merge.ts';
+import { clinicalCountsOf } from './merge-clinical.ts';
 import { runMergeSteps } from './merge-steps.ts';
 import { namesChanged, writeNameKey } from './name-keys.ts';
 import { chartViewRow, writeChartView } from './reads.ts';
@@ -95,6 +96,7 @@ export class PatientMergeService {
           fieldsFilled: await fieldsFilledBy(tx, keep.id, other.id, fields),
           doctorsJoined: joined.map((d) => ({ name: d.name })),
           familyPhone: keep.contactPhone,
+          clinicalCounts: await clinicalCountsOf(tx, other.id),
           expectedUpdatedAt: {
             keep: keep.updatedAt.toISOString(),
             other: other.updatedAt.toISOString(),
@@ -141,6 +143,7 @@ export class PatientMergeService {
         otherId: other.id,
         actorId: scope.userId,
         requestId,
+        at,
       });
       // A previous number is unique in the clinic. When the kept chart takes the other's, the two
       // swap while both are active, so the number left behind stays on the merged row and keeps

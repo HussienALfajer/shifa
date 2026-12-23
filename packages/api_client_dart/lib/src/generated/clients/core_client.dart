@@ -9,9 +9,11 @@ import '../models/accept_platform_ranges_request.dart';
 import '../models/active_clinic.dart';
 import '../models/add_diagnosis_request.dart';
 import '../models/add_favourite_text_request.dart';
+import '../models/add_history_item_request.dart';
 import '../models/add_member_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
+import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
@@ -38,9 +40,12 @@ import '../models/cancel_appointment_request.dart';
 import '../models/capabilities.dart';
 import '../models/change_billing_base_request.dart';
 import '../models/change_diagnosis_request.dart';
+import '../models/change_history_item_request.dart';
 import '../models/change_password_request.dart';
 import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
+import '../models/chart_summary.dart';
+import '../models/chart_timeline.dart';
 import '../models/city.dart';
 import '../models/city_list.dart';
 import '../models/clinic_created.dart';
@@ -67,6 +72,7 @@ import '../models/commission_doctor.dart';
 import '../models/commission_rule_request.dart';
 import '../models/commission_rules.dart';
 import '../models/confirm_appointment_request.dart';
+import '../models/confirm_history_item_request.dart';
 import '../models/correct_vitals_request.dart';
 import '../models/count_request.dart';
 import '../models/create_announcement_request.dart';
@@ -88,6 +94,7 @@ import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
+import '../models/end_history_item_request.dart';
 import '../models/ended_sessions.dart';
 import '../models/enter_rate_request.dart';
 import '../models/enter_rate_result.dart';
@@ -102,6 +109,9 @@ import '../models/flag_view.dart';
 import '../models/float_adjustment_request.dart';
 import '../models/free_time.dart';
 import '../models/health_status.dart';
+import '../models/history_item.dart';
+import '../models/history_review_result.dart';
+import '../models/history_revisions.dart';
 import '../models/invitation_request.dart';
 import '../models/invitation_view.dart';
 import '../models/invoice.dart';
@@ -128,6 +138,7 @@ import '../models/my_session.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
+import '../models/no_known_allergy_result.dart';
 import '../models/offline_changes.dart';
 import '../models/offline_commands_request.dart';
 import '../models/offline_commands_result.dart';
@@ -141,6 +152,7 @@ import '../models/opened_support_grant.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
+import '../models/patient_alerts.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
 import '../models/patient_balance.dart';
@@ -154,6 +166,7 @@ import '../models/patient_field_definitions.dart';
 import '../models/patient_field_key.dart';
 import '../models/patient_field_order_request.dart';
 import '../models/patient_form_fields.dart';
+import '../models/patient_history.dart';
 import '../models/patient_merge_preview.dart';
 import '../models/patient_merge_request.dart';
 import '../models/patient_merge_result.dart';
@@ -260,6 +273,7 @@ import '../models/switch_request.dart';
 import '../models/ticket.dart';
 import '../models/time_zone_preview.dart';
 import '../models/time_zone_preview_request.dart';
+import '../models/timeline_type.dart';
 import '../models/totp_challenge.dart';
 import '../models/totp_enrol_confirm.dart';
 import '../models/totp_enrol_start.dart';
@@ -286,6 +300,7 @@ import '../models/update_room_request.dart';
 import '../models/update_schedule_exception_request.dart';
 import '../models/update_service_request.dart';
 import '../models/visit.dart';
+import '../models/visit_brief.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/void_invoice_request.dart';
@@ -787,6 +802,77 @@ abstract class CoreClient {
     @Query('patientId') required String patientId,
   });
 
+  /// Change an active item’s fields or its flag; what it was is kept
+  @PATCH('/clinical/history/{id}')
+  Future<HistoryItem> clinicalHistoryChange({
+    @Path('id') required String id,
+    @Body() required ChangeHistoryItemRequest body,
+  });
+
+  /// «أكّده»: a doctor confirms what the patient said; its source becomes the clinic
+  @POST('/clinical/history/{id}/confirm')
+  Future<HistoryItem> clinicalHistoryConfirm({
+    @Path('id') required String id,
+    @Body() required ConfirmHistoryItemRequest body,
+  });
+
+  /// «لم يعد قائماً»: end an item on a date with a reason; never deleted
+  @POST('/clinical/history/{id}/end')
+  Future<HistoryItem> clinicalHistoryEnd({
+    @Path('id') required String id,
+    @Body() required EndHistoryItemRequest body,
+  });
+
+  /// What an item was before each change (writes one `clinical.chart_viewed` audit row)
+  @GET('/clinical/history/{id}/revisions')
+  Future<HistoryRevisions> clinicalHistoryRevisions({
+    @Path('id') required String id,
+  });
+
+  /// The common agents of the allergy editor
+  @GET('/clinical/lists/allergens')
+  Future<AllergenList> clinicalAllergens();
+
+  /// The chart’s head and its alert chips, critical first
+  @GET('/clinical/patients/{id}/alerts')
+  Future<PatientAlerts> clinicalPatientAlerts({@Path('id') required String id});
+
+  /// A chart’s history (writes one `clinical.chart_viewed` audit row)
+  @GET('/clinical/patients/{id}/history')
+  Future<PatientHistory> clinicalHistory({@Path('id') required String id});
+
+  /// Add an item to a chart’s history
+  @POST('/clinical/patients/{id}/history')
+  Future<HistoryItem> clinicalHistoryAdd({
+    @Path('id') required String id,
+    @Body() required AddHistoryItemRequest body,
+  });
+
+  /// State «لا حساسية معروفة»; one already stated stays
+  @PUT('/clinical/patients/{id}/history/no-known-allergy')
+  Future<NoKnownAllergyResult> clinicalNoKnownAllergy({
+    @Path('id') required String id,
+  });
+
+  /// Stamp the whole history as reviewed today («راجعتُه اليوم»)
+  @POST('/clinical/patients/{id}/history/reviewed')
+  Future<HistoryReviewResult> clinicalHistoryReviewed({
+    @Path('id') required String id,
+  });
+
+  /// The chart’s cards: problems, medications, last visits, vitals trend
+  @GET('/clinical/patients/{id}/summary')
+  Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
+
+  /// The chart’s visits newest first, by page, filtered by type and doctor
+  @GET('/clinical/patients/{id}/timeline')
+  Future<ChartTimeline> clinicalChartTimeline({
+    @Path('id') required String id,
+    @Query('type') TimelineType? type = TimelineType.all,
+    @Query('before') String? before,
+    @Query('doctorId') String? doctorId,
+  });
+
   /// Resolve a problem of a chart on a date
   @POST('/clinical/problems/{id}/resolve')
   Future<Problem> clinicalProblemResolve({
@@ -829,6 +915,10 @@ abstract class CoreClient {
   /// One visit with its note (writes one `clinical.visit_viewed` audit row)
   @GET('/clinical/visits/{id}')
   Future<Visit> clinicalVisitGet({@Path('id') required String id});
+
+  /// A visit in its timeline row (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/visits/{id}/brief')
+  Future<VisitBrief> clinicalVisitBrief({@Path('id') required String id});
 
   /// Add a diagnosis to one’s own draft visit, from the list or as free text
   @POST('/clinical/visits/{id}/diagnoses')

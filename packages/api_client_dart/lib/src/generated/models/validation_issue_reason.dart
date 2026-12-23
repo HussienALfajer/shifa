@@ -157,7 +157,17 @@ enum ValidationIssueReason {
   @JsonValue('before_since')
   beforeSince('before_since'),
   @JsonValue('reason_too_short')
-  reasonTooShort('reason_too_short');
+  reasonTooShort('reason_too_short'),
+  @JsonValue('history_field')
+  historyField('history_field'),
+  @JsonValue('expected_date_past')
+  expectedDatePast('expected_date_past'),
+  @JsonValue('future_year')
+  futureYear('future_year'),
+  @JsonValue('missing_reason')
+  missingReason('missing_reason'),
+  @JsonValue('history_full')
+  historyFull('history_full');
 
   const ValidationIssueReason(this.json);
 

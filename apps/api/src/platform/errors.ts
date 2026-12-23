@@ -3,6 +3,7 @@
 // so a database error is logged as SQLSTATE, constraint, table and column only.
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import {
+  type AccessReason,
   type AppointmentStatus,
   CODE_MESSAGES,
   type DuplicateCandidate,
@@ -207,6 +208,16 @@ export class ApiError extends HttpException {
     return error;
   }
 
+  /** Why a clinical read is refused, where a screen explains it: only with `forbidden` (A-07-05). */
+  accessReason?: AccessReason;
+
+  /** 403 `forbidden` to an owner who has not switched clinical reading on (A-07 criterion 47). */
+  static clinicalToggleOff(): ApiError {
+    const error = new ApiError(403, 'forbidden');
+    error.accessReason = 'clinical_toggle_off';
+    return error;
+  }
+
   /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
   firstPostingAt?: Date;
 
@@ -247,6 +258,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
         ...(exception.card ? { card: exception.card } : {}),
         ...(exception.call ? { call: exception.call } : {}),
         ...(exception.attemptsLeft === undefined ? {} : { attemptsLeft: exception.attemptsLeft }),
+        ...(exception.accessReason ? { accessReason: exception.accessReason } : {}),
         ...(exception.firstPostingAt
           ? { firstPostingAt: exception.firstPostingAt.toISOString() }
           : {}),

@@ -7,6 +7,9 @@ part of 'visit.dart';
 // **************************************************************************
 
 Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
+  alerts: (json['alerts'] as List<dynamic>)
+      .map((e) => AlertChip.fromJson(e as Map<String, dynamic>))
+      .toList(),
   allowed: (json['allowed'] as List<dynamic>)
       .map((e) => $enumDecode(_$ClinicalActionEnumMap, e))
       .toList(),
@@ -27,6 +30,7 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       .map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
       .toList(),
   state: $enumDecode(_$VisitStateEnumMap, json['state']),
+  summary: VisitChartSummary.fromJson(json['summary'] as Map<String, dynamic>),
   supportSession: json['supportSession'] as bool,
   template: VisitTemplate.fromJson(json['template'] as Map<String, dynamic>),
   timeZone: json['timeZone'] as String,
@@ -39,6 +43,7 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
 );
 
 Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
+  'alerts': instance.alerts,
   'allowed': instance.allowed,
   'appointment': instance.appointment,
   'branchId': instance.branchId,
@@ -51,6 +56,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'reasonForVisit': instance.reasonForVisit,
   'sections': instance.sections,
   'state': instance.state,
+  'summary': instance.summary,
   'supportSession': instance.supportSession,
   'template': instance.template,
   'timeZone': instance.timeZone,
