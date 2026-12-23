@@ -15,7 +15,12 @@ The doctor issues a prescription before the visit is signed; it gets a number, n
 6. End-to-end — none.
 
 Tests written first: issue before signing; every later write refused by the API and by the database guard; parallel numbering; an allergy added after drafting stops the issue; cancel and replace after signing; medications added once and ended on cancel; a merged chart; isolation cases.
-Estimated hand-written lines: ~4,300.
+Estimated hand-written lines: ~4,350.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): issue, preview, cancel, replace, last prescription, recent drugs, the signing gate; the merge preview gains `documents`.
+- Spec criteria added or amended: 39, 42, 49, 50.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

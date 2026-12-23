@@ -1,7 +1,7 @@
 # Spec A-08: prescriptions, medical reports, printing and clinic branding
 
-Status: Approved by the owner 2026-12-23 · Date: 2026-12-23 · Risk tier: T0 (patient clinical data, immutability of issued documents, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
-Builds on [A-07](A-07-visit-and-clinical-record.md), [A-03](../patients/A-03-patients.md), [A-06](../billing/A-06-billing-three-currencies.md) and [A-02](../platform/A-02-settings-entitlements-console.md). Domain: [clinical-records](../../domain/clinical-records.md), [platform-and-configuration](../../domain/platform-and-configuration.md) §6. Decisions: ADR-0009, ADR-0021, ADR-0034, ADR-0046, ADR-0047, ADR-0053, ADR-0054; OD-10, OD-20, OD-39, OD-144, OD-226, OD-260 to OD-262. One spec, as A-07 (OD-226); `/slice-plan` splits it.
+Status: Approved by the owner 2026-12-23; amended by A-08-01's drawings 2026-12-23 (criteria 6, 31, 38–58) · Date: 2026-12-23 · Risk tier: T0 (patient clinical data, immutability of issued documents, tenancy/RLS, permissions, migrations, file storage, audit) · Owner: product owner
+Builds on [A-07](A-07-visit-and-clinical-record.md), [A-03](../patients/A-03-patients.md), [A-06](../billing/A-06-billing-three-currencies.md) and [A-02](../platform/A-02-settings-entitlements-console.md). Domain: [clinical-records](../../domain/clinical-records.md), [platform-and-configuration](../../domain/platform-and-configuration.md) §6. Decisions: ADR-0009, ADR-0021, ADR-0034, ADR-0046, ADR-0047, ADR-0053, ADR-0054; OD-10, OD-20, OD-39, OD-144, OD-226, OD-260 to OD-263. One spec, as A-07 (OD-226); `/slice-plan` splits it.
 
 ## Goal
 The patient leaves the room with a clear printed prescription on the clinic's own letterhead. The doctor builds it in seconds from a drug list, favourites, a saved template or the last prescription, with the allergy and pregnancy banner in view and a warning when a drug meets a recorded allergy. One «باقة خطة» fills diagnosis, prescription, advice and follow-up together. Sick leaves, medical reports and referral letters fill themselves from the chart and, once issued, never change. The owner sets logo, letterhead and layout once, and every print follows.
@@ -25,7 +25,7 @@ Drug catalogue (CLN-16, CLN-37; OD-10)
 
 Prescription (CLN-16 to CLN-19)
 5. A prescription belongs to one visit and its doctor. A visit may have several. Each has 1–15 lines and an optional general advice text (≤ 500 characters).
-6. A line has the drug (name, strength, form as printed), dose (exact decimal and unit), frequency (1–6 times daily, every N hours, once, or when needed), timing (before, with or after food, at bedtime, none), duration (days, weeks, months or ongoing), an optional quantity and a note (≤ 200 characters). The Arabic instruction is composed by one tested function from these fields. A free-text line needs a name and an instruction.
+6. A line has the drug (name, strength, form as printed), dose (exact decimal and unit), frequency (1–6 times daily, every N hours or once; «عند اللزوم» is added to a frequency, never instead of one), timing (before, with or after food, at bedtime, none), duration (days, weeks, months or ongoing), an optional quantity and a note (≤ 200 characters). The Arabic instruction is composed by one tested function from these fields. A free-text line needs a name and an instruction.
 7. Lines come from search, favourites, a named template «قالب وصفة», a bundle, or «آخر وصفة» (the chart's last issued one). Copied lines are drafts to review: every allergy check runs again and archived drugs are marked. A doctor saves the current lines as a template (≤ 100 per doctor).
 8. States: draft «مسودة», issued «صادرة», cancelled «ملغاة». A draft saves itself with a version; a stale save answers 409 `stale` and loses no typed line. Only the visit's doctor writes and issues.
 9. **Issuing** (OD-260) is the doctor's own act, separate from signing the visit. It needs the network, gives a number (criterion 21), freezes lines, patient, doctor and clinic data as printed, and locks the prescription: any later write answers 409 `document_issued`.
@@ -64,7 +64,7 @@ Clinic branding (PLT-37, PLT-38, PLT-05)
 28. The owner sets in «هوية العيادة والطباعة»: logo (PNG, JPEG or WebP, ≤ 2 MB; no SVG), printed clinic name, a second line, footer text, and which branch address and phones appear. A branch may override the second line and footer; address and phones come from the branch.
 29. Fixed layout choices per document kind: paper size, logo right, centre or none, header «ترويسة مطبوعة من النظام» or «ورق مطبوع مسبقاً» (leaves 20–60 mm empty at the top and optionally 0–40 mm at the bottom), file number on or off, text size normal or large. No free HTML or CSS. A live sample with synthetic data shows every choice, and «طباعة تجريبية» prints it.
 30. **Signature and stamp** (OD-262): when issuing each prescription or report the doctor chooses «توقيع وختم بالصورة» or «مساحة للتوقيع والختم باليد». The dialog opens on the doctor's own default from «طباعتي», which is the hand space until they change it. The image choice needs the doctor's uploaded signature, with or without a stamp; with none uploaded it is disabled and links to «طباعتي». The choice is frozen with the document, so every reprint looks the same and reception cannot change it. Only the doctor uploads, replaces or removes their images, per clinic (type and size as the logo's); nobody else, the owner included, sees them outside an issued document. They never appear on drafts or on another doctor's documents, and are no longer usable once the doctor leaves the clinic; issued documents keep them.
-31. A doctor sets their printed title, specialty and optional licence number per clinic. Until A-11 verifies doctors these are the doctor's own statement; changes are audited.
+31. A doctor sets their printed title («د.» or «أ.د.»), specialty and optional number per clinic, and says whether it is a licence or a syndicate number, which is the label printed. The name itself comes from the team record and is not editable here. Until A-11 verifies doctors these are the doctor's own statement; changes are audited.
 32. The logo and printed name also appear on A-06's A5 invoice and thermal receipts. Queue tickets stay as they are.
 33. A-03 custom fields marked «يظهر في الطباعة» print in the patient block of reports, not on prescriptions. Fields marked sensitive never print, and neither do fields the issuing doctor may not view.
 
@@ -73,6 +73,29 @@ Chart, access and audit
 35. Opening a document writes one audit row; so does each issue, cancel, print, acknowledgement, branding change and signature change. Rows carry ids, keys and versions, never drug names, diagnoses or report text.
 36. Every answer carries `allowed` (A-07 criterion 29). «مرضاي فقط» applies to documents, templates of others and prints from the chart.
 37. Issuing is idempotent by `commandId`: a repeated request returns the same document and number.
+
+Amendments from the drawings (A-08-01, approved by the owner 2026-12-23; "ف" and "improvement" numbers are the slice file's)
+38. **Place** (ف1): the prescription is its own page, opened from a card in the visit.
+39. **Before issue** (ف5): each line needs dose, frequency and duration («باستمرار» counts); timing, quantity and note are optional. Lines print in the doctor's order (ف4).
+40. **Allergy not recorded** (ف3) is said in the alerts and the check, with «سجّل الحساسية الآن»; issuing is not blocked.
+41. **«الفحص التلقائي»** (improvement 1) says what was compared, what was not and what Shifa never checks; a search result already carries the allergy mark (6); ready reasons for an acknowledgement stay editable (3).
+42. **Speed**: a favourite keeps the doctor's usual dose (2); the quantity is computed from dose and duration for countable forms and stays editable (4); the visit's follow-up advice can be copied into the prescription's (5); an issued prescription's lines can start a new draft from the viewer (13).
+43. **After a print request** (ف6) the screen asks «هل خرجت الورقة؟» and never claims that paper came out; criterion 25's rule for originals and copies is unchanged.
+44. **On paper** (7): the number of drugs, a closing line, and «يتبع في الصفحة 2» when it continues.
+45. **«قوالبي وباقاتي»** (ف7) is one page in «حسابي»: favourites, templates, bundles, shared by colleagues, Shifa's. Templates and bundles show and sort by times used and last use (8).
+46. **A bundle's drug that matches an allergy** (ف8) is left out unless the doctor ticks it, with the allergy written above the tick; ticked, it still needs criterion 14's reason. A whole applied bundle can be undone until something it added is changed or the visit is signed (9).
+47. **What a report needs before issue** (ف9): sick leave, start and days; medical report, addressee and one section; referral, addressee, reason and allergies. A referral that omits a recorded allergy warns.
+48. **Sick leave** shows and prints the first day after it (10), and an earlier leave that overlaps is named without blocking (11). A referral offers the doctor's recent addressees (12).
+49. **Cancelling** (ف10, OD-263): only the doctor who issued a document cancels it. Once that doctor has left the clinic nobody does; another doctor writes a new document.
+50. **A cancelled document and its replacement** link to each other; with the reason «مريض آخر» no copied replacement is offered (ف11).
+51. **Printing works from the first day** (ف12) with the clinic's name and the branch's address; an empty branch field takes the clinic's text (ف13).
+52. **The layout page** prints a measuring sheet for pre-printed paper (14) and shows the sample in black and white (15). The sample uses an invented doctor and patient and never a real signature.
+53. **Signature images**: removing one acts at once after a question, and the default returns to the hand space (ف14). The server crops the photo and drops the paper's colour, the doctor may use the original, and a faint one is warned about (16).
+54. **Clinic drugs** (ف15) sit in the owner's settings and the doctor's account, one list; a doctor edits and archives only what they added. A new one that is already in Shifa's list is said, not refused (17); one that equals an archived drug offers to restore it.
+55. **«أوراق اليوم»** shows patient, file number, type, number, doctor, time and state, never the content or a preview (ف17). A patient's papers can be printed together (18).
+56. **A document cancelled after it was printed** appears first to reception as «استردّ الورقة من المريض» (ف16) until someone marks it «استُردّت» (20).
+57. **A list's review** records the reviewer's profession, pharmacist or doctor (ف18). The super admin searches a version and filters it by group and by «يحتاج وصفة خاصة» (19).
+58. **Hiding the drug list** hides Shifa's templates with it, and they cannot be enabled before it (ف19).
 
 ## Edge cases
 - The doctor leaves the clinic: issued documents stay and may be reprinted; their drafts can be discarded by nobody else and issued by nobody.
@@ -116,6 +139,7 @@ Support sessions read documents, marked and audited (OD-245); they never print, 
 | 23–25, 27 | Golden PDFs at A5 and A4 (short, 15 lines, long Latin names, two pages, copy, cancelled, pre-printed paper, blank sheet); browser print against PDF parity; text checks; API tests of the copy rule |
 | 26, 34–36 | Route permission matrix; API tests: reception's list holds no clinical field, only today and the active branch; `allowed`; one audit row per act; leak test; isolation cases |
 | 28–33 | API tests: file types by content, layout limits, signature access by owner, other doctor and support refused; both signature choices, the image choice refused without an image, a reprint keeping the choice; goldens per layout choice; custom fields sensitive and not |
+| 38–58 | With the criterion they extend, in the slice the contract names: API tests of what a line and each report needs, undo of a bundle, who may cancel, hiding two lists, reviewer's profession, recovered papers; goldens of the closing line and measuring sheet; image tests of cropping and faint ink; browser tests of the rest |
 | Offline | Browser test: lines typed offline survive a reload, are sent on reconnect and checked again; issue disabled |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend (prescription with an allergy warning → issue → print; sick leave → cancel and replace; reception prints from «أوراق اليوم») |
 | Paper | Owner's run on a real A5 and A4 printer before the pilot, with OD-39's printer run |
@@ -133,7 +157,7 @@ Reception: **«أوراق اليوم»**: list, empty, printed, loading, error, 
 Owner: **«هوية العيادة والطباعة»**: branding, layout per document kind, branch overrides, live sample, test print; **«أدوية العيادة»**: list, add, edit, archive.
 Admin web: **«القوائم السريرية»** gains drugs, prescription templates and report wording.
 Print sheets: prescription A5 and A4, three reports A4, blank sheet, and the logo on A-06's prints.
-Components expected (confirmed at the design slice, ADR-0046): prescription line, document preview, image upload field, layout sample.
+Components (approved at A-08-01, each with every state): PrescriptionLine, DocumentPreview (the layout sample too), ImageUploadField. Screen-to-API contract: [A-08-screen-contract.md](A-08-screen-contract.md).
 
 ## Out of scope
 Release to the patient app and the prescription on the phone (A-11, OD-14); sending documents by WhatsApp (A-09); brand colours and the public page (A-11); consent forms and specialty templates, seeds and procedure lines in bundles (Phases B, C); drug interactions, dose limits and paediatric dose calculation; lab and radiology requests; dispensing, stock and prices of drugs; QR verification of documents; electronic signature with legal force; a template or layout editor; English or Turkish documents (OD-16); ATC codes.

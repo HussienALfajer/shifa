@@ -15,7 +15,12 @@ The doctor writes a prescription draft in the visit from search, favourites, a s
 6. End-to-end — none.
 
 Tests written first: the instruction function over every frequency, timing and duration with Arabic number forms; table-driven name, group and related-group matches; free text and a missing group answer `unchecked`; limits; `stale` loses no line; isolation cases.
-Estimated hand-written lines: ~4,300.
+Estimated hand-written lines: ~4,400.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «الوصفة» drafts, saves, acknowledgement, templates, `safety` in search.
+- Spec criteria added or amended: 6 (amended), 38–42, 45.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

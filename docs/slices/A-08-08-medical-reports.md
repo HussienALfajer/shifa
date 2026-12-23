@@ -15,7 +15,12 @@ A doctor starts a report from a visit or the chart, finds it filled from the rec
 6. End-to-end — none.
 
 Tests written first: each type's prefill; the end day over month and year ends; numbering per type; replaced number printed; custom fields sensitive, hidden and allowed; goldens of the three reports on one and two pages; isolation case.
-Estimated hand-written lines: ~4,200 (goldens counted apart).
+Estimated hand-written lines: ~4,300 (goldens counted apart).
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): every row of «التقارير».
+- Spec criteria added or amended: 47, 48, 50.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

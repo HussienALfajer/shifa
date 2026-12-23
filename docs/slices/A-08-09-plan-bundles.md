@@ -15,7 +15,12 @@ A doctor saves diagnoses, prescription lines, advice and follow-up as one bundle
 6. End-to-end — none.
 
 Tests written first: ownership and sharing; partial apply; append without overwriting; the section limit; rollback on any failure; a signed or another doctor's visit refused; isolation cases.
-Estimated hand-written lines: ~2,900.
+Estimated hand-written lines: ~2,950.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): bundles, preview, apply, undo.
+- Spec criteria added or amended: 45, 46.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).

@@ -15,7 +15,12 @@ The doctor finds a drug by an Arabic or Latin, generic or trade name, from their
 6. End-to-end — none.
 
 Tests written first: the list's unit tests (unique ids, a group for each entry, published versions frozen); the search golden set in Arabic and Latin; hidden until enabled; 409 `duplicate_drug`; who may edit and archive; route matrix; isolation cases.
-Estimated hand-written lines: ~3,900, plus ~900 lines of seed data counted apart.
+Estimated hand-written lines: ~4,050, plus ~900 lines of seed data counted apart.
+
+## From A-08-01 (checkpoint 4, 2026-12-23)
+- Contract rows ([contract](../specs/clinical/A-08-screen-contract.md)): «الوصفة» start list, search, favourites; Shifa's templates; report wording; «أدوية العيادة»; every admin row.
+- Spec criteria added or amended: 2, 45 (Shifa's), 42 (dose on a favourite), 54, 57, 58.
+- Components: none.
 
 ## Stopped at
 Planned (2026-12-23).
