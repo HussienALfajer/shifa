@@ -177,16 +177,16 @@ describe('the words of the published list', () => {
     const single = [...new Map(DRUGS_2026_1.items.map((d) => [d.nameLatin, d])).values()].filter(
       (d) => !d.nameLatin.includes('+'),
     );
-    const confused = single.flatMap((a) =>
-      single
-        .filter((b) => a !== b)
-        .filter((b) => {
-          const met = hidden.check(listed(b.nameLatin), [{ agent: a.nameAr }], true).state;
-          const latin = hidden.check(listed(b.nameLatin), [{ agent: a.nameLatin }], true).state;
-          return met === 'match' && latin !== 'match';
-        })
-        .map((b) => `${a.nameAr} · ${b.nameAr}`),
-    );
+    // Names alone are compared, all of them against one drug at a time.
+    const confused = single.flatMap((b) => {
+      const others = single.filter((a) => a !== b);
+      const met = (agents: readonly { agent: string; ar: string }[]) =>
+        hidden.check(listed(b.nameLatin), agents, true).met.map((m) => m.ar);
+      const latin = met(others.map((a) => ({ agent: a.nameLatin, ar: a.nameAr })));
+      return met(others.map((a) => ({ agent: a.nameAr, ar: a.nameAr })))
+        .filter((ar) => !latin.includes(ar))
+        .map((ar) => `${ar} · ${b.nameAr}`);
+    });
     // Only a name that stands whole in the other's: one family, so a warning is right.
     expect(confused.sort()).toEqual(
       [
