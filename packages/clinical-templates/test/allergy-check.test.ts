@@ -139,14 +139,15 @@ describe('what was not compared', () => {
 });
 
 it('never calls a drug clear for an allergy to its own group', () => {
-  const silent = DRUGS_2026_1.items.filter((drug) => {
-    const others = DRUGS_2026_1.items.filter((d) => d.group === drug.group);
-    const group = DRUGS_2026_1.groups.find((g) => g.key === drug.group);
-    const agents = [...others.map((d) => d.nameLatin), group?.nameAr ?? '', group?.nameEn ?? ''];
-    const compared = { ...listed(drug.nameLatin), group: drug.group };
-    return agents.some((agent) => checker.check(compared, [{ agent }], true).state === 'clear');
+  const silent = DRUGS_2026_1.groups.flatMap(({ key, nameAr, nameEn }) => {
+    const members = DRUGS_2026_1.items.filter((d) => d.group === key).map((d) => d.nameLatin);
+    // A name no list has: the group alone is compared.
+    const drug = { names: ['xyz'], group: key, free: false };
+    return [...new Set([...members, nameAr, nameEn])]
+      .filter((agent) => checker.check(drug, [{ agent }], true).state === 'clear')
+      .map((agent) => `${key} · ${agent}`);
   });
-  expect(silent.map((d) => d.id)).toEqual([]);
+  expect(silent).toEqual([]);
 });
 
 describe('while a list is hidden', () => {
