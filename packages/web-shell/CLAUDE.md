@@ -8,7 +8,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/guard.ts` — `decideRoute()`, the one decision of every route's `beforeLoad` (MFA owed → `/mfa`; clinic web without a clinic → `/choose`); `src/router.tsx` builds the routes and the mid-session rule (401 with a known session → cache cleared → `/sign-in?reason=`).
 - The router drops every cached query but the session when the person, session, clinic or branch changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`).
 - `src/idle-timer.ts` (pure, fake-clock tests, the server's clock) and `src/use-idle.tsx`: `IdleBoundary` at the root runs it for every page and draws `src/idle-dialog.tsx` (the 12-hour limit: `SessionEndsNotice`); pages read `useIdleView()`.
-- `src/auth/` — the signed-out screens (A-01-07): `auth-layout.tsx`, `sign-in.tsx`, `sign-in-notice.tsx` (`?reason=`), `setup-link.tsx` (`/setup`, the token from the fragment, removed at once, sent in bodies only), `mfa.tsx` (challenge or enrolment, then `recovery-codes.tsx`), `lock.ts`, `me.ts` (GET /me), `codes-left-notice.tsx`.
+- `src/auth/` — the signed-out screens (A-01-07): `auth-layout.tsx`, `sign-in.tsx`, `sign-in-notice.tsx` (`?reason=`), `setup-link.tsx` (`/setup`, the token from the fragment, removed at once, sent in bodies only), `mfa.tsx` (challenge or enrolment, then `recovery-codes.tsx`), `lock.ts`, `me.ts` (GET /me).
 - `src/chooser/` — `/choose` on clinic web: `use-clinic-switch.ts` (POST /me/switch, the session re-read, every refusal mapped).
 - `src/account/` — My account, clinic setting (A-01-10): `reenrol-dialog.tsx` (OD-98, OD-101), `codes-once.tsx`.
 - `src/team/` — `/team`, owner only (A-01-08).
