@@ -89,6 +89,8 @@ export const CLINICAL_ROWS: Matrix = {
   // A-07-06: copying, services and «عباراتي». Past the permission the samples name no visit and no
   // phrase, or a section no template has; hiding is of no phrase, showing changes nothing.
   'GET /clinical/visits/:id/previous-section/:linkId': noteWriters,
+  // A-09-03: the follow-up a doctor means
+  'PUT /clinical/visits/:id/follow-up': noteWriters,
   'GET /clinical/visits/:id/services/choices': noteWriters,
   'POST /clinical/visits/:id/services': noteWriters,
   'DELETE /clinical/visits/:id/services/:invoiceLineId': noteWriters,
@@ -262,6 +264,10 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
   'PUT /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
   'POST /me/diagnosis-favourites': () => ({ body: { text: 'مصفوفة' } }),
   'DELETE /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
+  'PUT /clinical/visits/:id/follow-up': () => ({
+    url: `/clinical/visits/${randomUUID()}/follow-up`,
+    body: { commandId: randomUUID(), interval: '1m' },
+  }),
   'GET /clinical/visits/:id/previous-section/:linkId': () => ({
     url: `/clinical/visits/${randomUUID()}/previous-section/plan`,
   }),

@@ -248,6 +248,13 @@ export const CLINIC_ROWS: Matrix = {
     receptionist: 404,
     assistant: 404,
   },
+  'POST /queue/:queueId/delay/audience': {
+    ...patientManagers,
+    owner: 404,
+    doctor: 404,
+    receptionist: 404,
+    assistant: 404,
+  },
   'PUT /queue/:queueId/room': {
     ...patientManagers,
     owner: 404,

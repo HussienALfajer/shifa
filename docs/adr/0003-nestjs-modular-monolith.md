@@ -1,6 +1,6 @@
 # ADR-0003: Backend — NestJS 12 modular monolith with bounded contexts and a transactional outbox (pg-boss)
 
-Status: Accepted · Date: 2026-11-08 · Deciders: product owner (with Claude)
+Status: Accepted · Amended by ADR-0064 · Date: 2026-11-08 · Deciders: product owner (with Claude)
 
 ## Context
 A small team (owner + Claude Code) must build a large domain: tenancy, scheduling and queue, EMR with specialty packs, billing in three currencies, imaging, messaging. Sources agree a modular monolith suits teams under ~15 engineers [RN-01], [RN-05]. TypeScript has the largest talent and AI-training pool and shares schemas with the web apps [RN-16 §1].

@@ -75,6 +75,8 @@ export const COUNT_FUNCTIONS: Readonly<Record<string, string>> = {
     'a clinic’s custom fields (active, and archived after the cutoff) beside its limits and in a type preview (A-03 criterion 15; A-03-05)',
   'clinic_opt_in_count(uuid)':
     'how many phones turned messages on with a clinic’s linked number, on its messaging health page (A-09 criterion 31; A-09-02)',
+  'messages_waiting_count(bigint)':
+    'how many messages wait to leave now, shown before the super admin stops all sending (A-09 criteria 31, 46; A-09-03)',
   'clinic_member_counts(uuid)':
     'a clinic’s members, active members and branches beside its usage (A-02 criterion 17; A-02-07)',
 };
@@ -329,6 +331,8 @@ export const TABLE_CLASSIFICATION: TableClassification = {
         'the clinic chooser shows the name, status and idle time of the clinics the signed-in person belongs to (A-01b 10, 11)',
       tenant_auth_link_read:
         'a setup page shows the name of the clinic its link belongs to, found by the token hash alone (A-01a 4)',
+      tenant_gateway_read:
+        'shifa_gateway (NOLOGIN) owns messages_due() (GATEWAY_FUNCTIONS) and goes through the clinics’ ids to find those with a message due (spec A-09 criterion 19)',
     },
   },
   platform_admin: {

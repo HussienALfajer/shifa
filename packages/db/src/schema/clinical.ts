@@ -62,6 +62,7 @@ export const CLINICAL_COMMAND_KINDS = [
   'bundle_add',
   'bundle_copy',
   'bundle_apply',
+  'follow_up_plan',
   'release_document',
   'release_attachment',
   'release_summary',

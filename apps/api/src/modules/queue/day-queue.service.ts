@@ -11,8 +11,11 @@
 //   today after now that is not the card's.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
+  DelayAudience,
+  DelayTold,
   QueueCardResult,
   QueueCommandRequest,
+  QueueDelayClearRequest,
   QueueDelayRequest,
   QueueDelayResult,
   QueueMine,
@@ -23,12 +26,14 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { unsignedCounts } from '../clinical/index.ts';
-import { activeRooms, memberOfUser, scheduleBranchesOf } from '../scheduling/index.ts';
-import { viewReach, type Who } from './access.ts';
+import { delayAudience, delayBegan } from '../messaging/index.ts';
+import { activeRooms, memberOfUser, scheduleBranchesOf, todayIn } from '../scheduling/index.ts';
+import { assertManage, viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
-import { insertDelay, type NewDelay, setDayRoom } from './call-store.ts';
-import { loadDay } from './day.ts';
-import { cardAnswer, openQueue, type QueueOpened } from './queue-command.ts';
+import { insertDelay, latestDelays, type NewDelay, setDayRoom } from './call-store.ts';
+import { branchZone, loadDay } from './day.ts';
+import { assertMaySend, delayOfShift, maySendIn, newsOfDelay } from './delay-news.ts';
+import { cardAnswer, findOccurrence, openQueue, type QueueOpened } from './queue-command.ts';
 import { bumpOccurrence } from './queue-store.ts';
 
 type Data = Record<string, string | number | boolean | null>;
@@ -70,7 +75,7 @@ export class QueueDayService {
     );
   }
 
-  clearDelay(who: Who, queueId: string, body: QueueCommandRequest, requestId: string) {
+  clearDelay(who: Who, queueId: string, body: QueueDelayClearRequest, requestId: string) {
     return this.tenants.run(who.scope, (tx) =>
       this.clearDelayIn(tx, who, queueId, body, requestId),
     );
@@ -80,7 +85,7 @@ export class QueueDayService {
     tx: Tx,
     who: Who,
     queueId: string,
-    body: QueueCommandRequest,
+    body: QueueDelayClearRequest,
     requestId: string,
     dayAt?: Date,
   ): Promise<QueueDelayResult> {
@@ -194,11 +199,26 @@ export class QueueDayService {
     });
   }
 
+  /** Who would be told of a delay (A-09-03); nothing is written. */
+  audience(who: Who, queueId: string, minutes: number): Promise<DelayAudience> {
+    return this.tenants.run(who.scope, async (tx) => {
+      const now = this.clock.now();
+      const { tenantId } = who.scope;
+      const o = await findOccurrence(tx, tenantId, queueId, who.scope.branchId, now);
+      if (!o) throw new NotFoundException();
+      const reach = await assertManage(tx, who, o.branchId, o.memberId, null, 'queue.manage');
+      const zone = await branchZone(tx, o.branchId);
+      if (o.date !== todayIn(zone, this.clock)) throw new ApiError(409, 'occurrence_not_live');
+      const shift = await delayOfShift(tx, { tenantId, reach, occurrence: o, minutes, now });
+      return delayAudience(tx, shift, maySendIn(who, o.branchId));
+    });
+  }
+
   async #delay(
     tx: Tx,
     who: Who,
     queueId: string,
-    body: QueueCommandRequest,
+    body: QueueCommandRequest & { notify?: boolean | undefined },
     delay: Omit<NewDelay, 'queueId'>,
     event: AuditEventName,
     data: Data,
@@ -218,14 +238,27 @@ export class QueueDayService {
       dayAt,
     );
     const o = opened.occurrence;
+    const { tenantId } = who.scope;
+    const now = this.clock.now();
+    const notify = body.notify === true;
+    if (notify) assertMaySend(who, o.branchId);
+    let told: DelayTold | null = null;
     if (opened.claim === 'new') {
       if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
-      await bumpOccurrence(tx, opened.actor.tenantId, o);
-      await insertDelay(tx, opened.actor, { queueId, ...delay });
-      await this.#audit(tx, who, opened, event, data);
+      await bumpOccurrence(tx, tenantId, o);
+      const { reach } = opened;
+      const minutes = delay.minutes ?? 0;
+      const shift = await delayOfShift(tx, { tenantId, reach, occurrence: o, minutes, now });
+      const delayId = await insertDelay(tx, opened.actor, { queueId, ...delay });
+      told = await newsOfDelay(tx, shift, { delayId, kind: delay.kind, notify });
+      await this.#audit(tx, who, opened, event, notify ? { ...data, notify } : data);
+    } else if (notify) {
+      // The same command again: what it began, as it stands.
+      const last = (await latestDelays(tx, [queueId])).get(queueId);
+      if (last) told = await delayBegan(tx, last.id);
     }
-    const { card } = await cardAnswer(tx, who.scope.tenantId, opened.reach, o, this.clock.now());
-    return { card, affectedCount: card.waiting.length };
+    const { card } = await cardAnswer(tx, tenantId, opened.reach, o, now);
+    return { card, affectedCount: card.waiting.length, told };
   }
 
   async #audit(

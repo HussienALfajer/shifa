@@ -30,6 +30,7 @@ import { DrugFavouritesService } from './drug-favourites.service.ts';
 import { DRUG_LISTS } from './drug-list.ts';
 import { DrugFavouritesController, DrugsController } from './drugs.controller.ts';
 import { DrugsService, REPORT_WORDING_LISTS, RX_TEMPLATE_LISTS } from './drugs.service.ts';
+import { FollowUpPlans } from './follow-up-plans.ts';
 import { FollowUps } from './follow-ups.ts';
 import { HistoryController } from './history.controller.ts';
 import { HistoryService } from './history.service.ts';
@@ -124,6 +125,7 @@ export class ClinicalModule {
         ChartService,
         HistoryService,
         VisitExtrasService,
+        FollowUpPlans,
         SigningService,
         UnsignedService,
         PhrasesService,

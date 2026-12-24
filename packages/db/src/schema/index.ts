@@ -118,6 +118,11 @@ export {
 } from './clinical-documents.ts';
 export { clinicDrug, type DrugSourceName, doctorDrugFavourite } from './clinical-drugs.ts';
 export {
+  FOLLOW_UP_INTERVALS,
+  type FollowUpIntervalName,
+  visitFollowUpPlan,
+} from './clinical-follow-ups.ts';
+export {
   HISTORY_ITEM_TYPES,
   HISTORY_SOURCES,
   type HistoryItemFields,
@@ -207,6 +212,7 @@ export {
   user,
   verification,
 } from './identity.ts';
+export * from './messages.ts';
 export {
   messagingDaily,
   messagingStop,
@@ -225,17 +231,7 @@ export {
   whatsappSession,
   whatsappTest,
 } from './messaging.ts';
-export {
-  PLATFORM_WHATSAPP_ID,
-  PROOF_PURPOSES,
-  PROOF_STATES,
-  type ProofPurpose,
-  type ProofState,
-  phoneClaim,
-  phoneProof,
-  platformInbound,
-  platformWhatsapp,
-} from './messaging-platform.ts';
+export * from './messaging-platform.ts';
 export {
   billingDeviceCounter,
   OFFLINE_CHANGE_ENTITIES,

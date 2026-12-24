@@ -8,6 +8,7 @@ import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { cancelDirectly, memberWith } from '../appointments/support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
+import { put } from '../scheduling/support.ts';
 import { addOf, typed } from './diagnoses-support.ts';
 import { okBody } from './drugs-support.ts';
 import { bookOf, followUpBody } from './extras-support.ts';
@@ -97,6 +98,14 @@ describe('the draft (criterion 22)', () => {
 
     await cancelDirectly(tenantId(), booking.json<{ id: string }>().id);
     expect(drafted(await draftRaw(w, doctor.cookie, visitId)).followUp).toBe('');
+    // With no booking standing, the one the doctor meant (A-09-03).
+    const meant = { commandId: randomUUID(), interval: 'other', date: addDays(DAY, 2) };
+    const url = `/clinical/visits/${visitId}/follow-up`;
+    okBody(await put(w.world.app, url, meant, doctor.cookie));
+    const [y = '', m = '', d = ''] = meant.date.split('-');
+    expect(drafted(await draftRaw(w, doctor.cookie, visitId)).followUp).toBe(
+      `بعد يومين، يوم ${d}/${m}/${y}`,
+    );
   });
 
   it('is empty where the visit says nothing, and only of one’s own signed visit', async () => {

@@ -59,6 +59,8 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-07-06: follow-ups booked from a visit append-only; a doctor's own phrases, deleted for good
   // once their undo is over, and the platform phrases they hid (own rows only, by policy)
   visit_follow_up: ['SELECT', 'INSERT'],
+  // A-09-03: the follow-up a doctor picked, booked or not (append-only)
+  visit_follow_up_plan: ['SELECT', 'INSERT'],
   doctor_phrase: DML,
   doctor_hidden_phrase: ['SELECT', 'INSERT', 'DELETE'],
   // A-07-07: what a visit was signed with and its addenda append-only; a notice is marked seen by a
@@ -118,6 +120,12 @@ const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   whatsapp_seen: ['SELECT', 'INSERT', 'DELETE'],
   messaging_daily: ['SELECT', 'INSERT', 'UPDATE'],
   messaging_stop: ['SELECT'],
+  // A-09-03: messages with their attempts and tasks are deleted after 12 months; wordings are kept
+  message_event: ['SELECT', 'INSERT', 'UPDATE'],
+  message_wording_set: ['SELECT', 'INSERT'],
+  message: DML,
+  message_attempt: DML,
+  message_task: DML,
 };
 
 /**

@@ -1,6 +1,6 @@
 // «ملخص الزيارة» as it is prepared for the doctor to correct (spec A-11b criterion 22; slice A-11b-03):
-// the signed visit's diagnoses as they are printed, its plan, and the follow-up booked from it.
-// Nothing else of the note is read, and nothing is kept.
+// the signed visit's diagnoses as they are printed, its plan, and the follow-up booked from it, or
+// the one the doctor meant (A-09-03) when no booking stands. Nothing else of the note is read, and nothing is kept.
 import { daysInWords } from '@shifa/clinical-templates/report';
 import type { VisitSummaryDraft } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
@@ -9,6 +9,7 @@ import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { printedDiagnosis } from './document-page.ts';
 import { branchZone } from './document-paper.ts';
+import { plannedFollowUpOf } from './follow-up-plans.ts';
 import { followUpOf } from './follow-ups.ts';
 import { PLAN } from './visit-plan.ts';
 import { sectionsOf, type VisitRow } from './visit-store.ts';
@@ -31,11 +32,12 @@ export async function summaryDraft(
   const zone = await branchZone(tx, visit.branchId);
   const diagnoses = await diagnosesOf(tx, visit.id);
   const plan = (await sectionsOf(tx, visit.id)).get(PLAN);
-  const next = await followUpOf(tx, visit, zone);
-  const stands = next !== null && !['cancelled', 'no_show'].includes(next.appointment.state);
+  const booked = await followUpOf(tx, visit, zone);
+  const stands = booked !== null && !['cancelled', 'no_show'].includes(booked.appointment.state);
+  const next = stands ? booked : await plannedFollowUpOf(tx, visit.id);
   return {
     found: diagnoses.map((d) => printedDiagnosis(diagnosisView(lists, d))).join('، '),
     todo: plan?.text.trim() ?? '',
-    followUp: stands ? followUpWords(wallClockOf(visit.createdAt, zone).date, next.date) : '',
+    followUp: next ? followUpWords(wallClockOf(visit.createdAt, zone).date, next.date) : '',
   };
 }

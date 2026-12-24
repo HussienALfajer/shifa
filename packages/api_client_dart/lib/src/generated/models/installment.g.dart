@@ -12,6 +12,9 @@ Installment _$InstallmentFromJson(Map<String, dynamic> json) => Installment(
   id: json['id'] as String,
   overdueDays: (json['overdueDays'] as num).toInt(),
   paid: Money.fromJson(json['paid'] as Map<String, dynamic>),
+  reminder: json['reminder'] == null
+      ? null
+      : InstallmentReminder.fromJson(json['reminder'] as Map<String, dynamic>),
   state: $enumDecode(_$InstallmentStateEnumMap, json['state']),
 );
 
@@ -22,6 +25,7 @@ Map<String, dynamic> _$InstallmentToJson(Installment instance) =>
       'id': instance.id,
       'overdueDays': instance.overdueDays,
       'paid': instance.paid,
+      'reminder': instance.reminder,
       'state': instance.state,
     };
 

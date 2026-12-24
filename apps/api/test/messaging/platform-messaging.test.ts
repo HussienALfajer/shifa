@@ -73,12 +73,15 @@ describe('a clinic’s messaging, for the super admin', () => {
     await w.clinics.inbound(clinic.session, { from: '700100@lid', body: 'نص مخفي' });
     await w.clinics.warn(clinic.session, 'FIRST_WARNING');
     const res = await admin('GET', `/platform/clinics/${clinic.clinicId}/messaging`);
-    expect(ClinicMessaging.parse(res.json())).toMatchObject({
+    const seen = ClinicMessaging.parse(res.json());
+    // A-09-03: the last 30 days, a day without messages too.
+    expect(seen.days).toHaveLength(30);
+    expect(seen.days.every((d) => d.sent === 0 && d.failed === 0)).toBe(true);
+    expect(seen).toMatchObject({
       state: 'paused',
       warnings30d: 1,
       hiddenNumbers: 1,
       optIns: 1,
-      days: [],
       stopped: false,
       stopReason: null,
       version: 0,

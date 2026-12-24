@@ -12,6 +12,7 @@ QueueDelayRequest _$QueueDelayRequestFromJson(Map<String, dynamic> json) =>
       deviceTime: DateTime.parse(json['deviceTime'] as String),
       deviceId: json['deviceId'] as String?,
       minutes: (json['minutes'] as num?)?.toInt(),
+      notify: json['notify'] as bool?,
       reason: $enumDecodeNullable(_$QueueDelayReasonEnumMap, json['reason']),
       started: json['started'] as bool?,
     );
@@ -22,6 +23,7 @@ Map<String, dynamic> _$QueueDelayRequestToJson(QueueDelayRequest instance) =>
       'deviceId': ?instance.deviceId,
       'deviceTime': instance.deviceTime.toIso8601String(),
       'minutes': ?instance.minutes,
+      'notify': ?instance.notify,
       'reason': ?instance.reason,
       'started': ?instance.started,
     };
