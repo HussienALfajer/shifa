@@ -61,6 +61,9 @@ const unit = [
   'test/clinical/age.test.ts',
   'test/clinical/diagnosis-search.test.ts',
   'test/clinical/plan-words.test.ts',
+  'test/public-page/online-times.test.ts',
+  'test/public-page/map-tiles.test.ts',
+  'test/verification/paper-image.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg
@@ -85,6 +88,8 @@ const telemetry = [
   'test/telemetry/clinical-leak.test.ts',
   // A-08-03: a prescription's drugs, texts and reasons, with query spans recorded.
   'test/telemetry/prescription-leak.test.ts',
+  // A-11a-02: a doctor's name, licence and papers, the platform's notes and a page's address.
+  'test/telemetry/verification-leak.test.ts',
   // A-08-05: a report's fields and a plan bundle's parts, with query spans recorded.
   'test/telemetry/report-leak.test.ts',
   // A-07-08: a file's name, text, link and the storage keys.

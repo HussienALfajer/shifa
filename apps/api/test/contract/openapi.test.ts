@@ -361,7 +361,6 @@ describe('OpenAPI document', () => {
       '/platform/support-grants/{id}/end',
       '/platform/support-grants/{id}/handoff',
       ...VOICE_PACK_PATHS,
-      '/public/queue/{token}',
       '/queue/calls/{callId}/undo',
       '/queue/entries/{appointmentId}/back-to-waiting',
       '/queue/entries/{appointmentId}/call',
@@ -380,7 +379,6 @@ describe('OpenAPI document', () => {
       '/queue/settings/branch/{branchId}',
       '/queue/settings/doctors/{memberId}',
       '/queue/today',
-      '/queue/voice/clips',
       '/queue/walk-in-options',
       '/queue/walk-ins',
       '/queue/{queueId}/delay',
@@ -426,7 +424,6 @@ describe('OpenAPI document', () => {
       '/team/members/{id}/reset-mfa',
       '/team/members/{id}/setup-link',
       '/team/permissions',
-      '/voice/clips/{sha256}',
     ];
     expect(Object.keys(prod.paths).sort()).toEqual(paths.sort());
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);

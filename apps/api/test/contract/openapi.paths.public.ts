@@ -1,6 +1,8 @@
 // The paths of doctors' verification, the public page, the online rules and the public site
 // (A-11a-02), for openapi.test.ts.
 export const PUBLIC_PAGE_PATHS = [
+  // The QR page of A-05-07.
+  '/public/queue/{token}',
   '/booking/online-rules',
   '/booking/online-rules/{scheduleId}',
   '/booking/online-rules/{scheduleId}/online-count',
