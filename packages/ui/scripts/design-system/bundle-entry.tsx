@@ -49,6 +49,7 @@ import { PageBanner, UsageChart } from './compound-a02.tsx';
 import { EditableList, RecordHeader, RecordList } from './compound-a03.tsx';
 import { CalendarGrid, SlotPicker, SwatchPicker } from './compound-a04.tsx';
 import { AlertChip, GroupedPicker, NoteSection, UploadRow } from './compound-a07.tsx';
+import { DocumentPreview, PrescriptionLine, ToggleChip } from './compound-a08.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -134,6 +135,9 @@ const COMPONENTS = {
   NoteSection,
   UploadRow,
   AttachmentThumb,
+  PrescriptionLine,
+  DocumentPreview,
+  ToggleChip,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

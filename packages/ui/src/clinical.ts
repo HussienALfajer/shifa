@@ -1,4 +1,4 @@
-// The clinical components of A-07 (slice A-07-10), part of the public API: index.ts exports all of
+// The clinical components of A-07 and A-08 (slices A-07-10, A-08-06), part of the public API: index.ts exports all of
 // this file, so apps import from '@shifa/ui' as for every other component.
 export {
   AlertChip,
@@ -27,6 +27,11 @@ export {
   type DecimalRules,
 } from './decimal-field/decimal-text.ts';
 export {
+  DocumentPreview,
+  type DocumentPreviewProps,
+  type PaperSize,
+} from './document-preview/document-preview.tsx';
+export {
   GroupedPicker,
   type GroupedPickerBadge,
   type GroupedPickerGroup,
@@ -38,6 +43,14 @@ export {
   NoteSection,
   type NoteSectionProps,
 } from './note-section/note-section.tsx';
+export {
+  PrescriptionLine,
+  type PrescriptionLineAlert,
+  type PrescriptionLineBadge,
+  PrescriptionLineList,
+  type PrescriptionLineProps,
+} from './prescription-line/prescription-line.tsx';
+export { ToggleChip, type ToggleChipProps } from './toggle-chip/toggle-chip.tsx';
 export { UploadRow, type UploadRowProps, type UploadState } from './upload-row/upload-row.tsx';
 export {
   Sparkline,

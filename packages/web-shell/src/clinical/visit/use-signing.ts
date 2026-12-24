@@ -2,14 +2,21 @@
 // criteria 19, 29): what is typed is saved first, the visit is read again so the question names
 // what is really signed, and the server signs only that version. A change meanwhile is shown and
 // never signed unseen. The note takes no change from the press to the answer (`locked`).
+import type { Schemas } from '@shifa/api-client-ts';
 import type { ClinicalKey } from '@shifa/i18n';
 import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type Visit, visitKey } from '../data.ts';
+import { discardDraft } from '../prescription/data.ts';
 import { useClinicalText } from '../text.ts';
 import type { NoteSaver } from './note-saver.ts';
+
+type Draft = Schemas['PrescriptionDraft'];
+
+const draftsOf = (visit: Visit) =>
+  visit.prescriptions.flatMap(({ draft }) => (draft === null ? [] : [draft]));
 
 const COMPLAINT = 'chief_complaint';
 
@@ -33,13 +40,21 @@ export interface Signing {
   preparing: boolean;
   /** The visit the question is about. */
   asked: Visit | null;
+  /** The prescriptions not issued that hold the signing back: asked about first (A-08-06). */
+  drafts: readonly Draft[];
+  /** Deletes them and goes on to the signing question; throws when one of them stays. */
+  discardDrafts: () => Promise<void>;
   problem: SignProblem | null;
   /** What is about to be signed is what is on the screen: the note is not written in meanwhile. */
   locked: boolean;
   start: () => Promise<void>;
   /** Throws when no answer came: the question stays open and says so. */
   confirm: () => Promise<void>;
-  cancel: () => void;
+  /**
+   * Closes the question about `question`, `asked` or `drafts`. A dialog closes itself after its
+   * action, and by then another question may have taken its place.
+   */
+  cancel: (question: Visit | readonly Draft[]) => void;
 }
 
 export function useSigning({
@@ -61,7 +76,14 @@ export function useSigning({
   const { shell } = useShell();
   const [preparing, setPreparing] = useState(false);
   const [asked, setAsked] = useState<Visit | null>(null);
+  const [drafts, setDrafts] = useState<readonly Draft[]>([]);
   const [problem, setProblem] = useState<SignProblem | null>(null);
+
+  const ask = (fresh: Visit) => {
+    const waiting = draftsOf(fresh);
+    if (waiting.length > 0) setDrafts(waiting);
+    else setAsked(fresh);
+  };
 
   const start = async () => {
     setProblem(null);
@@ -73,7 +95,15 @@ export function useSigning({
     if (saved === 'failed') setProblem('unsaved');
     else if (fresh === null) setProblem('failed');
     else if (isEmpty(fresh)) setProblem('empty');
-    else if (fresh.allowed.includes('sign')) setAsked(fresh);
+    else if (fresh.allowed.includes('sign')) ask(fresh);
+  };
+
+  const discardDrafts = async () => {
+    for (const draft of drafts)
+      if (!(await discardDraft(shell.api, draft.id)))
+        throw new Error('DELETE /clinical/prescriptions/:id failed');
+    setDrafts([]);
+    await start();
   };
 
   const confirm = async () => {
@@ -113,6 +143,13 @@ export function useSigning({
     if (result.kind === 'noAnswer' || result.status === 429)
       throw new Error('POST /clinical/visits/:id/sign failed');
     setAsked(null);
+    // A prescription was started after the question: asked about now.
+    if (result.code === 'draft_prescription') {
+      const fresh = await refetch();
+      if (fresh === null) setProblem('failed');
+      else ask(fresh);
+      return;
+    }
     if (result.reasons.includes('empty_visit')) setProblem('empty');
     else if (result.code === 'stale') setProblem('stale');
     // Signed before (a lost answer, another device): what is read now says so.
@@ -123,12 +160,15 @@ export function useSigning({
   return {
     preparing,
     asked,
+    drafts,
+    discardDrafts,
     problem,
-    locked: preparing || asked !== null,
+    locked: preparing || asked !== null || drafts.length > 0,
     start,
     confirm,
-    cancel: () => {
-      setAsked(null);
+    cancel: (question) => {
+      setAsked((now) => (now === question ? null : now));
+      setDrafts((now) => (now === question ? [] : now));
     },
   };
 }

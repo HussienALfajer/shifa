@@ -75,6 +75,13 @@ describe('the dose', () => {
     expect(doseText({ amount: '1', unit: 'tablet' }, 'lozenge')).toBe('قرص واحد');
     expect(doseText({ amount: '2', unit: 'tablet' }, 'lozenge')).toBe('قرصان');
   });
+
+  it('calls a patch «لصاقة», never a layer', () => {
+    expect(doseText({ amount: null, unit: 'application' }, 'patch')).toBe('لصاقة واحدة');
+    expect(doseText({ amount: '1', unit: 'application' }, 'patch')).toBe('لصاقة واحدة');
+    expect(doseText({ amount: '2', unit: 'application' }, 'patch')).toBe('لصاقتان');
+    expect(doseText({ amount: null, unit: 'application' }, 'cream')).toBe('طبقة رقيقة');
+  });
 });
 
 describe('the frequency', () => {

@@ -136,7 +136,10 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     if (signal.kind === 'clinical.visit' && signal.visitId === id) {
       heard.current.push(signal.version);
       settle();
-    } else if (signal.kind === 'clinical.attachment' && signal.patientId === visit.patient.id)
+    } else if (
+      (signal.kind === 'clinical.attachment' && signal.patientId === visit.patient.id) ||
+      (signal.kind === 'clinical.prescription' && signal.visitId === id)
+    )
       filesChanged();
   }, rereadOnce);
   // What changed while this device was away was never heard.

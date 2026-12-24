@@ -172,6 +172,20 @@ describe('an open visit is read again', () => {
     expect(reads).toBe(1);
   });
 
+  it('for a prescription of its own, not of another visit (A-08-06)', async () => {
+    await mount();
+    const prescription = (visitId: string) =>
+      emit('publication', {
+        channel: CHANNEL,
+        data: { kind: 'clinical.prescription', visitId, version: 1 },
+      });
+    await prescription(TENANT);
+    expect(reads).toBe(0);
+    await prescription(VISIT_ID);
+    await wait(400);
+    expect(reads).toBe(1);
+  });
+
   it('signed: only at a version that is not on the screen', async () => {
     await mount(signedVisit());
     await changed(4);
