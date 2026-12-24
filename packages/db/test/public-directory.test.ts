@@ -143,7 +143,9 @@ describe('a verification', () => {
   it('is written for nobody else', async () => {
     expect(
       await refused(() =>
-        inA(OWNER, (tx) => tx.insert(doctorPhoto).values({ userId: DOCTOR, bytes: Buffer.from('x') })),
+        inA(OWNER, (tx) =>
+          tx.insert(doctorPhoto).values({ userId: DOCTOR, bytes: Buffer.from('x') }),
+        ),
       ),
     ).toBe('42501');
     const changed = await inA(OWNER, (tx) =>
@@ -181,6 +183,11 @@ describe('a verification', () => {
   });
 
   it('loses a paper’s key only with its deletion', async () => {
+    await inA(DOCTOR, (tx) =>
+      tx
+        .update(verificationPaper)
+        .set({ state: 'in_review', received: 10, pages: 1, uploadedAt: NOW, sentAt: NOW }),
+    );
     const drop = (event: PlatformEvent) =>
       asAdmin(event, (tx) =>
         tx.update(verificationPaper).set({ wrappedKey: null, deletedAt: NOW }),
@@ -235,11 +242,19 @@ describe('addresses and the published copy', () => {
   it('an old address leads to the current one, and the copy is its own clinic’s to write', async () => {
     await add(inA, A, 'old-name');
     await asAdmin('clinic.address_changed', async (tx) => {
-      await tx
-        .update(publicAddress)
-        .set({ redirectsUntil: new Date('2027-12-24T09:00:00Z'), changedAt: NOW });
-      await tx.insert(publicAddress).values({ address: 'new-name', clinicId: A });
+      await tx.update(publicAddress).set({
+        redirectsUntil: new Date('2027-12-24T09:00:00Z'),
+        changedAt: NOW,
+        changeReason: 'خطأ في الاسم',
+      });
+      await tx.insert(publicAddress).values({ address: 'new-name', clinicId: A, version: 2 });
     });
+    // The reason is the platform's alone.
+    expect(
+      await refused(() =>
+        inA(OWNER, (tx) => tx.select({ why: publicAddress.changeReason }).from(publicAddress)),
+      ),
+    ).toBe('42501');
     expect(
       await refused(() =>
         inB(OWNER, (tx) =>

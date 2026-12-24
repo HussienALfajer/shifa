@@ -22088,6 +22088,10 @@
   "@errorsNoOpenSession": {
     "description": "errors.no_open_session"
   },
+  "errorsNoPack": "لا توجد حزمة صوت منشورة بعد.",
+  "@errorsNoPack": {
+    "description": "errors.no_pack"
+  },
   "errorsNoPrevious": "لا توجد زيارة سابقة موقّعة كُتب فيها هذا القسم.",
   "@errorsNoPrevious": {
     "description": "errors.no_previous"
@@ -22107,6 +22111,10 @@
   "errorsNobodyWaiting": "لا أحد في الانتظار أو في الغرفة.",
   "@errorsNobodyWaiting": {
     "description": "errors.nobody_waiting"
+  },
+  "errorsNotAPack": "هذا الملف ليس حزمة صوت صالحة. اختر الملف الذي أخرجته أداة التوليد.",
+  "@errorsNotAPack": {
+    "description": "errors.not_a_pack"
   },
   "errorsNotAcceptable": "تعذّر تقديم الاستجابة بالصيغة المطلوبة.",
   "@errorsNotAcceptable": {
@@ -22151,6 +22159,18 @@
   "errorsNotNotClosed": "هذا الصندوق ليس متروكًا مفتوحًا من يوم سابق.",
   "@errorsNotNotClosed": {
     "description": "errors.not_not_closed"
+  },
+  "errorsNotPlayed": "استمع إلى المقطع حتى نهايته قبل اعتماده.",
+  "@errorsNotPlayed": {
+    "description": "errors.not_played"
+  },
+  "errorsNotReady": "لم تكتمل مراجعة هذه الحزمة بعد.",
+  "@errorsNotReady": {
+    "description": "errors.not_ready"
+  },
+  "errorsNotRestorable": "لا يمكن الرجوع إلى هذه النسخة.",
+  "@errorsNotRestorable": {
+    "description": "errors.not_restorable"
   },
   "errorsNotReviewed": "سجّل مراجعة هذا الإصدار قبل تفعيله.",
   "@errorsNotReviewed": {
@@ -22463,6 +22483,10 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "errorsVersionTaken": "هذه النسخة مرفوعة من قبل. ولّد الحزمة برقم نسخة جديد.",
+  "@errorsVersionTaken": {
+    "description": "errors.version_taken"
   },
   "errorsVisitNotSigned": "هذه الزيارة مسودة. عدّلها مباشرة، فالملحق للزيارة الموقّعة.",
   "@errorsVisitNotSigned": {

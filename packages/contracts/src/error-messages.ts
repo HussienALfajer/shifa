@@ -180,7 +180,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
-  not_ready: 'The page cannot be published yet; something it needs is missing',
+  not_ready: 'It cannot be published yet; something it needs is missing',
   address_taken: 'Another clinic has this address',
   address_fixed: 'The clinic’s address is chosen once',
   not_published: 'The clinic’s page is not published',
@@ -188,4 +188,9 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   stopped: 'The platform stopped this verification',
   in_review: 'A request is already waiting for its decision',
   already_decided: 'Another super admin decided this first',
+  not_a_pack: 'The archive is not a voice pack',
+  version_taken: 'A voice pack of this version is already here',
+  not_played: 'The clip was not played to its end',
+  not_restorable: 'This voice pack version cannot be returned to',
+  no_pack: 'No voice pack is published yet',
 };

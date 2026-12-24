@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "8dc6d206-b325-4108-ad0f-d14e862e8255",
+  "id": "eabfdbcd-bc1c-47b6-8438-315c0f20f8c3",
   "prevIds": [
-    "53440271-c916-42c5-b710-376f3e7f9e9d"
+    "352a5032-01de-4f0b-a561-7a46aaba423c"
   ],
   "footprints": [
     {
@@ -2496,12 +2496,44 @@
       "row": {
         "schema": "public",
         "table": "public_address",
+        "name": "change_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_address",
         "name": "command_id",
         "type": "uuid",
         "typeSchema": null,
         "notNull": false,
         "dimensions": 0,
         "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_address",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -3860,7 +3892,7 @@
         "schema": "public",
         "table": "public_address",
         "name": "public_address_check",
-        "value": "\"address\" ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and (\"redirects_until\" is null) = (\"changed_at\" is null)",
+        "value": "\"address\" ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and (\"redirects_until\" is null) = (\"changed_at\" is null) and (\"redirects_until\" is null) = (\"change_reason\" is null)",
         "entityType": "checks"
       }
     },

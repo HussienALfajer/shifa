@@ -112,9 +112,11 @@ CREATE TABLE "public_address" (
 	"clinic_id" uuid NOT NULL,
 	"redirects_until" timestamp with time zone,
 	"changed_at" timestamp with time zone,
+	"change_reason" text,
 	"command_id" uuid,
+	"version" integer DEFAULT 1 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "public_address_check" CHECK ("address" ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and ("redirects_until" is null) = ("changed_at" is null))
+	CONSTRAINT "public_address_check" CHECK ("address" ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and ("redirects_until" is null) = ("changed_at" is null) and ("redirects_until" is null) = ("change_reason" is null))
 );
 --> statement-breakpoint
 CREATE TABLE "public_page" (

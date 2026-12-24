@@ -46,7 +46,7 @@ export function listingOf(clinic: ClinicFacts, doctor: DoctorFacts): Listing {
 export function isHalted(clinic: ClinicFacts, doctor: DoctorFacts): boolean {
   return (
     doctor.verification === 'stopped' &&
-    doctor.profile?.approvedName != null &&
+    (doctor.profile?.approvedName ?? null) !== null &&
     listingOf(clinic, doctor).checks.every((c) => c.ok || c.key === 'verified')
   );
 }

@@ -24,6 +24,7 @@ import {
   FILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
+import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -357,6 +358,7 @@ describe('OpenAPI document', () => {
       '/platform/flags/{key}',
       '/platform/support-grants/{id}/end',
       '/platform/support-grants/{id}/handoff',
+      ...VOICE_PACK_PATHS,
       '/public/queue/{token}',
       '/queue/calls/{callId}/undo',
       '/queue/entries/{appointmentId}/back-to-waiting',
@@ -376,6 +378,7 @@ describe('OpenAPI document', () => {
       '/queue/settings/branch/{branchId}',
       '/queue/settings/doctors/{memberId}',
       '/queue/today',
+      '/queue/voice/clips',
       '/queue/walk-in-options',
       '/queue/walk-ins',
       '/queue/{queueId}/delay',
@@ -412,10 +415,7 @@ describe('OpenAPI document', () => {
       '/scheduling/schedules/{id}/pending',
       '/scheduling/schedules/{id}/preview',
       '/scheduling/shifts',
-      '/screen-devices/pairing-codes',
-      '/screen-devices/pairing-codes/poll',
-      '/screen/realtime-token',
-      '/screen/state',
+      ...SCREEN_DEVICE_PATHS,
       '/team/members',
       '/team/members/{id}',
       '/team/members/{id}/deactivate',
@@ -424,6 +424,7 @@ describe('OpenAPI document', () => {
       '/team/members/{id}/reset-mfa',
       '/team/members/{id}/setup-link',
       '/team/permissions',
+      '/voice/clips/{sha256}',
     ]);
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);
   });

@@ -52,7 +52,9 @@ export type OnlineType = z.infer<typeof OnlineType>;
 export const OnlineDoctor = z
   .object({ memberId: z.uuid(), name: z.string() })
   .meta({ id: 'OnlineDoctor' });
-export const OnlineBranch = z.object({ id: z.uuid(), name: z.string() }).meta({ id: 'OnlineBranch' });
+export const OnlineBranch = z
+  .object({ id: z.uuid(), name: z.string() })
+  .meta({ id: 'OnlineBranch' });
 
 export const OnlineRule = z
   .object({

@@ -1,9 +1,9 @@
-// Fixed windows counted in memory per API process (A-05-07, A-11a-02): for reads that must stay
-// cheap, where a database counter would put a write on each. The map is bounded: when full, ended
-// windows go first, then the oldest. Callers keep no address: a key is an HMAC of it.
+// Fixed windows counted in memory per API process, for limits a database write per request would cost
+// more than what they protect (the public QR read, the public voice clips). The map is bounded: when
+// full, ended windows go first, then the oldest.
 
 /** Keys tracked at most. */
-export const WINDOW_MAX_KEYS = 50_000;
+export const MAX_KEYS = 50_000;
 
 interface Window {
   start: number;
@@ -32,7 +32,7 @@ export class FixedWindows {
       w.count += 1;
       return;
     }
-    if (this.#windows.size >= WINDOW_MAX_KEYS) this.#evict(now);
+    if (this.#windows.size >= MAX_KEYS) this.#evict(now);
     this.#windows.set(key, { start: now, count: 1 });
   }
 
@@ -60,7 +60,7 @@ export class FixedWindows {
   #evict(now: number): void {
     for (const [key, w] of this.#windows) {
       const ended = now - w.start >= this.windowMs;
-      if (!ended && this.#windows.size < WINDOW_MAX_KEYS) break;
+      if (!ended && this.#windows.size < MAX_KEYS) break;
       this.#windows.delete(key);
     }
   }

@@ -72,21 +72,14 @@ async function branchesOf(tx: Tx): Promise<BranchFacts[]> {
     .from(branch)
     .leftJoin(city, eq(city.id, branch.cityId))
     .orderBy(asc(branch.createdAt), asc(branch.id));
-  return rows
-    .map(({ row, city: town }, i) => ({
-      id: row.id,
-      slug: `b-${String(i + 1)}`,
-      name: row.name,
-      address: row.address,
-      landmark: row.landmark,
-      publicPhone: row.publicPhone,
-      pin: row.pinLat === null || row.pinLng === null ? null : { lat: row.pinLat, lng: row.pinLng },
-      timeZone: row.timeZone,
-      city: town,
-      archived: row.archivedAt !== null,
-    }))
-    .filter((b) => !b.archived)
-    .map(({ archived: _, ...b }) => b);
+  // Archived ones keep their number, so a branch's link never comes to mean another.
+  return rows.flatMap(({ row, city: town }, i) => {
+    if (row.archivedAt !== null) return [];
+    const { id, name, address, landmark, publicPhone, pinLat, pinLng, timeZone } = row;
+    const pin = pinLat === null || pinLng === null ? null : { lat: pinLat, lng: pinLng };
+    const slug = `b-${String(i + 1)}`;
+    return [{ id, slug, name, address, landmark, publicPhone, pin, timeZone, city: town }];
+  });
 }
 
 /** The clinic of the transaction; `entitled`: what `public.booking` says now. */

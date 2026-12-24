@@ -6,9 +6,9 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { WallTime } from './schedules.ts';
 import { Fee, NextFree, PublicBranch, PublicDay, PublicDoctor } from './public-shapes.ts';
 import { PUBLIC_RULES } from './public-text.ts';
+import { WallTime } from './schedules.ts';
 
 const Stamp = z.iso.datetime();
 const Slug = z.string().regex(/^[a-z0-9-]{1,40}$/);

@@ -8,7 +8,6 @@ import {
   doctorVerification,
   type PlatformDb,
   type PlatformTx,
-  type Tx,
   tenant,
   verificationPaper,
 } from '@shifa/db';
@@ -44,7 +43,7 @@ export interface Reviewed extends Held {
 /** The doctor's rows in a verification action; 404 when nothing was ever sent. */
 export async function reviewedOf(tx: PlatformTx, userId: string): Promise<Reviewed> {
   // The same reads as the doctor's own: the platform's policies decide what they show.
-  const { verification, profile, papers } = await heldOf(tx as unknown as Tx, userId);
+  const { verification, profile, papers } = await heldOf(tx, userId);
   if (!verification || !profile) throw new NotFoundException();
   return { verification, profile, papers };
 }

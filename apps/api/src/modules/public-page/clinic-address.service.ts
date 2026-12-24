@@ -1,7 +1,7 @@
 // A clinic's public address changed by the platform (spec A-11a criteria 7, 44; ADR-0063): the old one
 // leads to the new for 12 months and is never given to another clinic; the clinic may have it back.
-// The reason is asked for and kept by nobody but the person who typed it: the audit row names the
-// clinic, never an address or a word.
+// The reason stays on the address it took away, where no clinic reads it; the audit row names the
+// clinic alone.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   addressProblem,
@@ -25,7 +25,7 @@ const viewOf = (rows: readonly AddressRow[]): ClinicPublicAddress => ({
   address: rows.find((r) => r.redirectsUntil === null)?.address ?? null,
   redirectsUntil:
     rows.find((r) => r.redirectsUntil !== null)?.redirectsUntil?.toISOString() ?? null,
-  version: rows.length,
+  version: rows.find((r) => r.redirectsUntil === null)?.version ?? 0,
 });
 
 async function rowsOf(tx: PlatformTx, clinicId: string): Promise<AddressRow[]> {
@@ -55,7 +55,7 @@ export class ClinicAddressService {
   change(
     { userId }: Principal,
     clinicId: string,
-    { commandId, expectVersion, address: typed }: ChangeAddressRequest,
+    { commandId, expectVersion, address: typed, reason }: ChangeAddressRequest,
     requestId: string,
   ): Promise<ClinicPublicAddress> {
     return this.platformDb.withPlatformAdmin(
@@ -68,7 +68,7 @@ export class ClinicAddressService {
         if (rows.some((r) => r.commandId === commandId)) return viewOf(rows);
         const current = rows.find((r) => r.redirectsUntil === null);
         if (!current) throw new ApiError(409, 'not_published');
-        if (rows.length !== expectVersion) throw new ApiError(409, 'stale');
+        if (current.version !== expectVersion) throw new ApiError(409, 'stale');
         const address = cleanAddress(typed);
         const problem = addressProblem(address);
         if (problem || address === current.address) {
@@ -81,18 +81,19 @@ export class ClinicAddressService {
         until.setUTCMonth(until.getUTCMonth() + PUBLIC_RULES.redirectMonths);
         await tx
           .update(publicAddress)
-          .set({ redirectsUntil: until, changedAt: now })
+          .set({ redirectsUntil: until, changedAt: now, changeReason: reason })
           .where(eq(publicAddress.address, current.address));
+        const version = current.version + 1;
         const old = rows.find((r) => r.address === address);
         if (old) {
           await tx
             .update(publicAddress)
-            .set({ redirectsUntil: null, changedAt: null, commandId })
+            .set({ redirectsUntil: null, changedAt: null, changeReason: null, commandId, version })
             .where(eq(publicAddress.address, address));
         } else {
           const added = await tx
             .insert(publicAddress)
-            .values({ address, clinicId, commandId })
+            .values({ address, clinicId, commandId, version })
             .onConflictDoNothing({ target: publicAddress.address })
             .returning({ address: publicAddress.address });
           if (added.length === 0) throw new ApiError(409, 'address_taken');

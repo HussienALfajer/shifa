@@ -19,7 +19,6 @@ import {
   doctorVerification,
   type PlatformDb,
   type PlatformTx,
-  type Tx,
   verificationPaper,
 } from '@shifa/db';
 import { eq } from 'drizzle-orm';
@@ -254,7 +253,7 @@ export class DecisionsService {
         data,
       },
       async (tx) => {
-        await lockVerification(tx as unknown as Tx, id);
+        await lockVerification(tx, id);
         const held = await reviewedOf(tx, id);
         const { verification } = held;
         if (verification.lastCommandId === commandId) return this.reviews.view(tx, held, clinics);

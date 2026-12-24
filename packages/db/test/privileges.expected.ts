@@ -90,7 +90,8 @@ export const PUBLIC_APP: Readonly<Record<string, readonly Priv[]>> = {
   doctor_profile: ['SELECT', 'INSERT'],
   verification_paper: ['SELECT', 'INSERT'],
   doctor_photo: ['SELECT', 'INSERT', 'DELETE'],
-  public_address: ['SELECT', 'INSERT'],
+  // SELECT by column: why the platform changed an address stays the platform's (below)
+  public_address: ['INSERT'],
   published_clinic: ['SELECT', 'INSERT'],
   public_page: ['SELECT', 'INSERT', 'UPDATE'],
   doctor_listing: ['SELECT', 'INSERT', 'UPDATE'],
@@ -106,16 +107,8 @@ const PUBLIC_UPDATES: readonly [role: string, table: string, columns: string][] 
     'doctor_verification',
     'sent_name name_key sent_specialty sent_licence licence_key sent_licence_ends_on sent_at sent_clinic_id sent_city_id version last_command_id updated_at',
   ],
-  [
-    'shifa_app',
-    'doctor_profile',
-    'request bio photo_id version last_command_id updated_at',
-  ],
-  [
-    'shifa_app',
-    'verification_paper',
-    'state mime received pages uploaded_at sent_at delete_after',
-  ],
+  ['shifa_app', 'doctor_profile', 'request bio photo_id version last_command_id updated_at'],
+  ['shifa_app', 'verification_paper', 'state mime received pages uploaded_at sent_at delete_after'],
   ['shifa_app', 'published_clinic', 'content built_at'],
   [
     'shifa_app',
@@ -133,7 +126,11 @@ const PUBLIC_UPDATES: readonly [role: string, table: string, columns: string][] 
     'standing request approved_name approved_specialty verified_at updated_at',
   ],
   ['shifa_platform', 'verification_paper', 'state note wrapped_key delete_after deleted_at'],
-  ['shifa_platform', 'public_address', 'redirects_until changed_at command_id'],
+  [
+    'shifa_platform',
+    'public_address',
+    'redirects_until changed_at change_reason command_id version',
+  ],
   [
     'shifa_platform',
     'branch_place_check',
@@ -141,10 +138,15 @@ const PUBLIC_UPDATES: readonly [role: string, table: string, columns: string][] 
   ],
 ];
 
-/** As `privileges-columns.test.ts` lists them: `role table.column UPDATE`. */
-export const PUBLIC_COLUMN_GRANTS: readonly string[] = PUBLIC_UPDATES.flatMap(
-  ([role, table, columns]) => columns.split(' ').map((c) => `${role} ${table}.${c} UPDATE`),
-);
+/** As `privileges-columns.test.ts` lists them: `role table.column PRIVILEGE`. */
+export const PUBLIC_COLUMN_GRANTS: readonly string[] = [
+  ...PUBLIC_UPDATES.flatMap(([role, table, columns]) =>
+    columns.split(' ').map((c) => `${role} ${table}.${c} UPDATE`),
+  ),
+  ...'address clinic_id redirects_until changed_at command_id version created_at'
+    .split(' ')
+    .map((c) => `shifa_app public_address.${c} SELECT`),
+];
 
 export const AUTH_AND_PLATFORM: Readonly<
   Record<string, Readonly<Record<string, readonly Priv[]>>>
@@ -216,5 +218,13 @@ export const AUTH_AND_PLATFORM: Readonly<
     verification_paper: ['SELECT'],
     public_address: ['SELECT', 'INSERT'],
     branch_place_check: ['SELECT'],
+    // A-10-02: voice packs (voice pack actions, policies): an upload is deleted once over; a pack's
+    // check and an upload's content by column (privileges-columns.test.ts); the rest append-only
+    voice_pack_upload: ['SELECT', 'INSERT', 'DELETE'],
+    voice_pack: ['SELECT', 'INSERT'],
+    voice_clip_audio: ['SELECT', 'INSERT'],
+    voice_pack_clip: ['SELECT', 'INSERT'],
+    voice_clip_mark: ['SELECT', 'INSERT'],
+    voice_pack_release: ['SELECT', 'INSERT'],
   },
 };

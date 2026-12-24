@@ -1,5 +1,5 @@
 -- A-11a-02 (expand): row security and grants of doctors' verification, the published directory, the
--- public page and the online rules (20261224115549_a11_public_directory), and the entitlement
+-- public page and the online rules (the migration before), and the entitlement
 -- `public.booking`, on in every plan. Runs as shifa_owner, which is NOBYPASSRLS.
 -- Global tables (ADR-0063):
 -- * doctor_verification, doctor_profile, verification_paper: the person reaches their own rows; no
@@ -175,7 +175,11 @@ CREATE POLICY doctor_photo_self_add ON "doctor_photo" FOR INSERT TO shifa_app
 CREATE POLICY doctor_photo_self_remove ON "doctor_photo" FOR DELETE TO shifa_app
   USING (user_id = current_user_id());
 --> statement-breakpoint
-GRANT SELECT, INSERT ON "public_address" TO shifa_app;
+GRANT INSERT ON "public_address" TO shifa_app;
+--> statement-breakpoint
+-- Every column but change_reason: why the platform changed an address stays the platform's.
+GRANT SELECT (address, clinic_id, redirects_until, changed_at, command_id, version, created_at)
+  ON "public_address" TO shifa_app;
 --> statement-breakpoint
 CREATE POLICY public_address_read ON "public_address" FOR SELECT TO shifa_app USING (true);
 --> statement-breakpoint
@@ -184,7 +188,8 @@ CREATE POLICY public_address_first ON "public_address" FOR INSERT TO shifa_app
 --> statement-breakpoint
 GRANT SELECT, INSERT ON "public_address" TO shifa_platform;
 --> statement-breakpoint
-GRANT UPDATE (redirects_until, changed_at, command_id) ON "public_address" TO shifa_platform;
+GRANT UPDATE (redirects_until, changed_at, change_reason, command_id, version)
+  ON "public_address" TO shifa_platform;
 --> statement-breakpoint
 CREATE POLICY public_address_platform_read ON "public_address" FOR SELECT TO shifa_platform
   USING (current_setting('app.admin_reason', true) IN
@@ -236,7 +241,8 @@ GRANT UPDATE (state, note, checked_place, decided_at, decided_by, decided_by_nam
 CREATE POLICY branch_place_check_platform_read ON "branch_place_check" FOR SELECT
   TO shifa_platform
   USING (current_setting('app.admin_reason', true) IN
-         ('verification.listed', 'verification.searched', 'place.viewed', 'place.checked', 'place.returned'));
+         ('verification.listed', 'verification.searched', 'place.viewed', 'place.checked',
+          'place.returned'));
 --> statement-breakpoint
 CREATE POLICY branch_place_check_platform_decide ON "branch_place_check" FOR UPDATE
   TO shifa_platform

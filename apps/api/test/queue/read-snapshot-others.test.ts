@@ -4,6 +4,7 @@
 // their own, never in the snapshot, where an update meeting a concurrent one fails with 40001.
 // The public QR read also uses `read`, but its token lookup needs a real pool, so no test here
 // pins that (public-queue.test.ts checks what it answers, not its isolation level).
+import type { ShifaDb } from '@shifa/db';
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/tenant-db.ts';
 import type { ScreenDevices } from '../../src/modules/identity/index.ts';
@@ -21,6 +22,7 @@ const BRANCH = '0b4c1c62-4c39-4d39-9a43-6f1b8d1a0a01';
 const SCREEN = '9a1e3c55-2d4b-4f6a-8b7c-1e2d3f4a5b02';
 const NOW = new Date('2026-12-14T08:00:00Z');
 const STOP = new Error('stopped at the snapshot');
+const noDb = {} as ShifaDb;
 const clock: Clock = { now: () => NOW };
 
 /** A TenantDb that records each transaction's kind; `run` answers in order, `read` as given. */
@@ -55,7 +57,7 @@ describe('the TV screen marks itself seen, then reads in one snapshot', () => {
     const devices = {
       verify: () => ({ tenantId: TENANT, screenId: SCREEN, secretHash: 'h' }),
     } as unknown as ScreenDevices;
-    const service = new ScreenDeviceService(tenants, clock, devices, {} as ScreenChannels);
+    const service = new ScreenDeviceService(tenants, clock, devices, {} as ScreenChannels, noDb);
     return { calls, service };
   }
 

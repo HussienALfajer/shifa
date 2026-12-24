@@ -67,3 +67,4 @@ export * from './schema/index.ts';
 export { type TenantContext, TenantContextError } from './tenant.ts';
 export { type FoundTicket, lookupTicket } from './tickets.ts';
 export type { Tx } from './transaction.ts';
+export { type PlayableClips, playableClips, playableSound } from './voice.ts';

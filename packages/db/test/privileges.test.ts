@@ -9,6 +9,7 @@ import {
   RELAY_FUNCTIONS,
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
+import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
 import {
   AUTH_AND_PLATFORM,
@@ -144,6 +145,9 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     commission_rule: ['SELECT', 'INSERT'],
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-10-02: the released voice pack's clips and sounds; the rest by column
+    voice_pack_clip: ['SELECT'],
+    voice_clip_audio: ['SELECT'],
     // A-07: visits and the clinical record (privileges.expected.ts)
     ...CLINICAL_APP,
     // A-11a-02: verification, the public page and the online rules (privileges.expected.ts)
@@ -472,6 +476,7 @@ describe('application role privileges', () => {
         ...Object.keys(COUNT_FUNCTIONS),
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
+        ...Object.keys(VOICE_FUNCTIONS),
       ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {

@@ -40,7 +40,10 @@ import { listingOf, pageChecks } from './listing.ts';
 import { type Command, pageForChange, saveListing, savePage } from './page-store.ts';
 import { PublicSiteLimiter } from './public-limits.ts';
 
-type AddressRow = typeof publicAddress.$inferSelect;
+type AddressRow = Pick<
+  typeof publicAddress.$inferSelect,
+  'address' | 'redirectsUntil' | 'changedAt'
+>;
 type Data = Record<string, string | number | boolean | null>;
 
 /** The clinic's addresses, its own now and the last one it left. */
@@ -50,7 +53,11 @@ async function addressesOf(
   now: Date,
 ): Promise<{ current: string | null; left: AddressRow | null }> {
   const rows = await tx
-    .select()
+    .select({
+      address: publicAddress.address,
+      redirectsUntil: publicAddress.redirectsUntil,
+      changedAt: publicAddress.changedAt,
+    })
     .from(publicAddress)
     .where(eq(publicAddress.clinicId, tenantId))
     .orderBy(desc(publicAddress.changedAt));
@@ -76,7 +83,7 @@ function doctorView(facts: ClinicFacts, doctor: DoctorFacts): PublicPageDoctor {
     listing: listingOf(facts, doctor),
     fee: { serviceId, fell: serviceId !== null && shown.kind === 'at_clinic', shown },
     hidden: { photo: row?.hidePhoto ?? false, text: row?.hideText ?? false },
-    hasPhoto: profile?.photoId != null,
+    hasPhoto: (profile?.photoId ?? null) !== null,
     text: profile?.bio ?? null,
   };
 }

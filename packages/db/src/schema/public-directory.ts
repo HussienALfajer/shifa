@@ -208,8 +208,12 @@ export const publicAddress = pgTable(
     /** Null: the clinic's address now. Set: an old one, leading to it until then (gap 15). */
     redirectsUntil: at('redirects_until'),
     changedAt: at('changed_at'),
+    /** Why the platform took it away: the platform's own, no column the clinics' role may read. */
+    changeReason: text('change_reason'),
     /** The super admin's command that made it the clinic's address. */
     commandId: uuid('command_id'),
+    /** The how-manieth address of the clinic it is, or was. */
+    version: integer('version').notNull().default(1),
     createdAt: createdAt(),
   },
   (t) => [
@@ -218,7 +222,7 @@ export const publicAddress = pgTable(
       .where(sql`${t.redirectsUntil} is null`),
     check(
       'public_address_check',
-      sql`${t.address} ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and (${t.redirectsUntil} is null) = (${t.changedAt} is null)`,
+      sql`${t.address} ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and (${t.redirectsUntil} is null) = (${t.changedAt} is null) and (${t.redirectsUntil} is null) = (${t.changeReason} is null)`,
     ),
   ],
 );

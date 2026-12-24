@@ -39,8 +39,9 @@ interface Cursor {
   since: Date;
   id: string;
 }
-interface Found extends VerificationItem {
+interface Found {
   at: Date;
+  item: VerificationItem;
 }
 
 /** First sending, one sent again, or a change of a verified doctor (the page keeps the old). */
@@ -82,12 +83,12 @@ export class PlatformQueue {
         const found: Found[] = [];
         if (list !== 'places') found.push(...(await this.#doctors(tx, list, from)));
         if (list === 'places' || list === 'all') found.push(...(await places(tx, list, from)));
-        found.sort((a, b) => a.at.getTime() - b.at.getTime() || (a.id < b.id ? -1 : 1));
-        const page = found.slice(0, PAGE);
+        found.sort((a, b) => a.at.getTime() - b.at.getTime() || (a.item.id < b.item.id ? -1 : 1));
+        const page = found.slice(0, PAGE).map((f) => f.item);
         const last = page.at(-1);
         return {
           counts: await this.#counts(tx),
-          items: page.map(itemOf),
+          items: page,
           next: last && found.length > PAGE ? `${last.since}_${last.id}` : null,
         };
       },
@@ -104,7 +105,7 @@ export class PlatformQueue {
         const found = await doctors(tx, where, FOUND);
         return {
           counts: await this.#counts(tx),
-          items: found.map((row) => itemOf(doctorItem(row))),
+          items: found.map((row) => doctorItem(row).item),
           next: null,
         };
       },
@@ -164,8 +165,6 @@ export class PlatformQueue {
   }
 }
 
-const itemOf = ({ at: _, ...item }: Found): VerificationItem => item;
-
 type DoctorRow = Awaited<ReturnType<typeof doctors>>[number];
 
 function doctors(tx: PlatformTx, where: SQL | undefined, limit: number, since?: SQL) {
@@ -186,28 +185,27 @@ function doctors(tx: PlatformTx, where: SQL | undefined, limit: number, since?: 
 }
 
 function doctorItem({ verification, profile, clinic, city: town }: DoctorRow): Found {
+  const { standing, request } = profile;
   return {
-    id: verification.userId,
-    kind: kindOf(profile, verification),
-    name: verification.sentName,
-    clinic,
-    city: town,
-    since: verification.sentAt.toISOString(),
     at: verification.sentAt,
-    // A change waiting beside an approval reads as the wait it is, not as `verified`.
-    state: profile.standing === 'verified' && profile.request ? profile.request : stateOf(profile),
+    item: {
+      id: verification.userId,
+      kind: kindOf(profile, verification),
+      name: verification.sentName,
+      clinic,
+      city: town,
+      since: verification.sentAt.toISOString(),
+      // A change waiting beside an approval reads as the wait it is, not as `verified`.
+      state: standing === 'verified' && request ? request : stateOf(profile),
+    },
   };
 }
 
 function licenceItem(row: DoctorRow): Found {
   const at = new Date(`${row.verification.approvedLicenceEndsOn ?? ''}T00:00:00.000Z`);
-  return {
-    ...doctorItem(row),
-    kind: 'licence',
-    name: row.profile.approvedName ?? row.verification.sentName,
-    since: at.toISOString(),
-    at,
-  };
+  const { item } = doctorItem(row);
+  const name = row.profile.approvedName ?? item.name;
+  return { at, item: { ...item, kind: 'licence', name, since: at.toISOString() } };
 }
 
 async function places(
@@ -237,13 +235,15 @@ async function places(
     .orderBy(asc(branchPlaceCheck.changedAt), asc(branchPlaceCheck.branchId))
     .limit(PAGE + 1);
   return rows.map(({ check, clinic, city: town }) => ({
-    id: check.branchId,
-    kind: 'place',
-    name: check.branchName,
-    clinic,
-    city: town,
-    since: check.changedAt.toISOString(),
     at: check.changedAt,
-    state: check.state,
+    item: {
+      id: check.branchId,
+      kind: 'place',
+      name: check.branchName,
+      clinic,
+      city: town,
+      since: check.changedAt.toISOString(),
+      state: check.state,
+    },
   }));
 }

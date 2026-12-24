@@ -76,6 +76,21 @@ export const PLATFORM_EVENTS = [
   'clinical_list.reviewed',
   'clinical_list.enabled',
   'clinical_list.hidden',
+  // A-10-02: voice packs (spec A-10, "Money, abuse and privacy"): the versions or a version's clips
+  // read, an archive sent and made a pack, its machine check, a clip heard or marked, a version
+  // published or returned to. The pack is the target; the clip's key, the verdict or the version in
+  // the data, never the reviewer's name
+  'voice_pack.listed',
+  'voice_pack.viewed',
+  'voice_pack.upload_started',
+  'voice_pack.upload_continued',
+  'voice_pack.uploaded',
+  'voice_pack.check_started',
+  'voice_pack.checked',
+  'voice_pack.clip_played',
+  'voice_pack.clip_marked',
+  'voice_pack.published',
+  'voice_pack.restored',
 ] as const;
 
 /**

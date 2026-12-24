@@ -1,10 +1,12 @@
 // The public QR read's rate limit (slice A-05-07): per address (an IPv4 address, or an IPv6 /48:
 // identity's networkOf), 120 reads a minute (a waiting room behind one Wi-Fi: 30 phones every
 // 20 s) and 20 misses (an unknown or expired token) per 10 minutes; past either, 429 with the
-// seconds left in the window. Keys are an HMAC of the network under a key made at start (no
-// address is kept). The reverse proxy's limit stands in front (production note).
+// seconds left in the window. Fixed windows counted in memory per API process: a read must stay
+// cheap, and a database counter would put a write on every patient's 20-second refresh. Keys are
+// an HMAC of the network under a key made at start (no address is kept), and the map is bounded
+// (fixed-windows.ts). The reverse proxy's limit stands in front (production note).
 import { createHmac, randomBytes } from 'node:crypto';
-import { FixedWindows, WINDOW_MAX_KEYS } from '../../platform/fixed-windows.ts';
+import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { networkOf } from '../identity/index.ts';
 
 export const PUBLIC_QUEUE_LIMITS = {
@@ -12,8 +14,6 @@ export const PUBLIC_QUEUE_LIMITS = {
   readWindowMs: 60_000,
   misses: 20,
   missWindowMs: 10 * 60_000,
-  /** Addresses tracked per kind at most. */
-  maxKeys: WINDOW_MAX_KEYS,
 } as const;
 
 export class PublicQueueLimiter {
@@ -31,7 +31,10 @@ export class PublicQueueLimiter {
    * (a refused read is not counted).
    */
   read(key: string, now: number): number | null {
-    return this.#reads.take(key, now);
+    const wait = this.#reads.blocked(key, now);
+    if (wait !== null) return wait;
+    this.#reads.add(key, now);
+    return null;
   }
 
   /**
@@ -41,6 +44,9 @@ export class PublicQueueLimiter {
    * every patient's page away).
    */
   miss(key: string, now: number): number | null {
-    return this.#misses.take(key, now);
+    const wait = this.#misses.blocked(key, now);
+    if (wait !== null) return wait;
+    this.#misses.add(key, now);
+    return null;
   }
 }

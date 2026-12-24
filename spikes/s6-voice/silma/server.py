@@ -1,4 +1,4 @@
-"""A small HTTP wrapper around SILMA TTS v1 (spike 0.3-S6): POST /synthesize {"text": "..."}
+"""A small HTTP wrapper around SILMA TTS v1 (spike 0.3-S6): POST /synthesize {"text": "...", "seed": 0}
 (Content-Type application/json) returns audio/wav (16-bit PCM). GET /health answers "ok".
 Default reference voice only: the Arabic sample shipped inside the silma-tts package, never a
 recording of a real person we chose (no cloning). Bound to 127.0.0.1 by
@@ -30,7 +30,7 @@ class Synthesizer:
         self.tts = SilmaTTS()
         self.ref = str(files("silma_tts").joinpath("infer/ref_audio_samples/ar.ref.24k.wav"))
 
-    def synthesize(self, text: str) -> bytes:
+    def synthesize(self, text: str, seed: int = 0) -> bytes:
         import soundfile as sf
 
         sink = io.StringIO()
@@ -42,7 +42,7 @@ class Synthesizer:
                 ref_text=REF_TEXT,
                 gen_text=text,
                 file_wave=os.path.join(tmp, "out.wav"),
-                seed=0,
+                seed=seed,
                 speed=1,
             )
         out = io.BytesIO()
@@ -53,8 +53,8 @@ class Synthesizer:
 SYNTH: "Synthesizer | None" = None
 
 
-def parse_text(handler: BaseHTTPRequestHandler) -> "str | None":
-    """The request text, or None for anything but a small JSON body from a loopback page."""
+def parse_request(handler: BaseHTTPRequestHandler) -> "tuple[str, int] | None":
+    """The text and the seed (0 when left out: another take of the same words), or None for anything but a small JSON body from a loopback page."""
     try:
         if handler.headers.get("Host") not in ALLOWED_HOSTS:
             return None
@@ -63,8 +63,11 @@ def parse_text(handler: BaseHTTPRequestHandler) -> "str | None":
         length = int(handler.headers.get("Content-Length") or "0")
         if not 0 < length <= MAX_BODY:
             return None
-        text = json.loads(handler.rfile.read(length))["text"]
-        return text if isinstance(text, str) and 0 < len(text) <= MAX_TEXT else None
+        body = json.loads(handler.rfile.read(length))
+        text, seed = body["text"], body.get("seed", 0)
+        if not isinstance(text, str) or not 0 < len(text) <= MAX_TEXT:
+            return None
+        return (text, seed) if type(seed) is int and 0 <= seed < 2**31 else None
     except Exception:  # noqa: BLE001 - any malformed request is a 400
         return None
 
@@ -90,13 +93,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/synthesize":
             self._send(404, b"", "text/plain")
             return
-        text = parse_text(self)
-        if text is None:
+        request = parse_request(self)
+        if request is None:
             self._send(400, b"", "text/plain")
             return
         try:
             assert SYNTH is not None
-            self._send(200, SYNTH.synthesize(text), "audio/wav")
+            self._send(200, SYNTH.synthesize(*request), "audio/wav")
         except Exception:  # noqa: BLE001 - no stack trace or input in the response
             self._send(500, b"", "text/plain")
 

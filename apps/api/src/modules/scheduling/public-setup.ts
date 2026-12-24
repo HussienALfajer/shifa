@@ -101,7 +101,7 @@ const offered = {
 /** The active types by the doctor who offers them, by name. */
 export async function offeredTypes(tx: Tx): Promise<(memberId: string) => OfferedType[]> {
   const types = await tx
-    .select({ ...offered, allDoctors: appointmentType.allDoctors })
+    .select({ type: offered, allDoctors: appointmentType.allDoctors })
     .from(appointmentType)
     .where(isNull(appointmentType.archivedAt))
     .orderBy(asc(appointmentType.name), asc(appointmentType.id));
@@ -111,8 +111,8 @@ export async function offeredTypes(tx: Tx): Promise<(memberId: string) => Offere
   const named = new Set(links.map((l) => `${l.typeId} ${l.memberId}`));
   return (memberId) =>
     types
-      .filter((t) => t.allDoctors || named.has(`${t.id} ${memberId}`))
-      .map(({ allDoctors: _, ...type }) => type);
+      .filter((t) => t.allDoctors || named.has(`${t.type.id} ${memberId}`))
+      .map(({ type }) => type);
 }
 
 /**

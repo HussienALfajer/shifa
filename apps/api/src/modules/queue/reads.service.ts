@@ -18,15 +18,17 @@ import {
   type QueueSearchResult,
   type QueueToday,
 } from '@shifa/contracts';
-import type { Tx } from '@shifa/db';
+import type { ShifaDb, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
+import { SHIFA_DB } from '../../platform/database.module.ts';
 import { dayRefusal, queueRefusal } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
+import { type NamedPlayList, playList } from '../voice/index.ts';
 import { managesIn, viewReach, type Who } from './access.ts';
 import { buildBoard } from './board.ts';
-import { loadDay } from './day.ts';
+import { branchZone, loadDay } from './day.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
 import { lastCallOf, liveScreens, statusOf } from './screens-store.ts';
@@ -65,7 +67,17 @@ export class QueueReadsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(QueueMovesService) private readonly moves: QueueMovesService,
+    @Inject(SHIFA_DB) private readonly db: ShifaDb,
   ) {}
+
+  /** The voice clips a member of the branch may hear now (A-10-02); 404 in another branch. */
+  async voiceClips(who: Who, branchId: string): Promise<NamedPlayList> {
+    await this.tenants.run(who.scope, async (tx) => {
+      await viewReach(tx, who, branchId);
+      await branchZone(tx, branchId);
+    });
+    return playList(this.db);
+  }
 
   async today(who: Who, branchId: string, requestId: string): Promise<QueueToday> {
     await this.#sweep(who, branchId, requestId);

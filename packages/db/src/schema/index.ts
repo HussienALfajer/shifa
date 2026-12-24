@@ -366,3 +366,17 @@ export {
   setupLink,
 } from './tenancy.ts';
 export { usageDaily } from './usage.ts';
+export {
+  VOICE_PACK_STATES,
+  VOICE_RELEASE_ACTIONS,
+  VOICE_VERDICTS,
+  type VoicePackStateName,
+  type VoiceReleaseActionName,
+  type VoiceVerdictName,
+  voiceClipAudio,
+  voiceClipMark,
+  voicePack,
+  voicePackClip,
+  voicePackRelease,
+  voicePackUpload,
+} from './voice.ts';
