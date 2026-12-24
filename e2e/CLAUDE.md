@@ -5,12 +5,12 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 ## Layout
 - `support/global-setup.ts` starts `scripts/backend.ts` with plain Node (Playwright's loader cannot) and hands the URLs and seed to the workers by their environment; closing its stdin stops it all.
 - `scripts/backend.ts` — harness container under a DB test slot, Centrifugo, Garage (files), `startApi()` (`apps/api/scripts/api-process.ts`), both previews, then `scripts/seed.ts` (super admins, clinics and owners; synthetic). Its READY line carries URLs and tokens: stdout stays a pipe.
-- `support/page.ts` — API calls as a `fetch` run in the page (same origin, the cookie lands in the browser's jar): `callInPage()`, `expectCall()` (a wrong status names the code, never the body); `expireSession()` is the only raw database access.
+- `support/page.ts` — API calls as a `fetch` run in the page (same origin, the cookie lands in the browser's jar): `callInPage()`, `expectCall()` (a wrong status names the code, never the body); raw database access only in `expireSession()` and `rewritePast()`.
 - `support/screens.ts` — the entry-path steps (setup link, enrolment, sign-in, challenge, `tabTo()`); `support/totp.ts` the journeys' authenticator (an unused 30 s step); `support/axe.ts` axe on a whole page (WCAG 2.2 A/AA, page rules).
 - `support/prints.ts`: `catchPrints()` wherever a journey prints (`print()` hangs headless).
 - `support/look.ts`: axe in light and dark; `E2E_SHOTS` adds screenshots, secrets masked. `tests/account-clinics.spec.ts` (A-01-10), `admin-clinic-tabs.spec.ts` (A-02-08), `admin-console.spec.ts` (A-02-09): super admins 3, 5, 6.
-- `tests/team-branches.spec.ts`: super admin 4; 1280, 768, 390 px.
-- `entry-path.spec.ts`: five, in turn: (5) the second super admin enrols, then (1)–(4). `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, `a05-board` 9th, `a05-doctor` 10th, `a05-offline` 11th, `a05-after-sync` 12th, `a06-setup` 13th, `a06-pay` 14th, `a06-account` 15th, `a06-drawer` 16th, `a06-offline` 17th, `a07-visit` 18th, `a07-care` 19th, `a07-chart` 20th, `a07-files` 21st, `a07-offline` 22nd, `a08-prescription` 23rd, `a08-printing` 24th, `a08-bundles` 25th, `a08-reports` 26th, `a12-reports` 27th, `a10-voice` 28th.
+- `tests/team-branches.spec.ts`: super admin 4.
+- `entry-path.spec.ts`: five, in turn: (5) the second super admin enrols, then (1)–(4). `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, `a05-board` 9th, `a05-doctor` 10th, `a05-offline` 11th, `a05-after-sync` 12th, `a06-setup` 13th, `a06-pay` 14th, `a06-account` 15th, `a06-drawer` 16th, `a06-offline` 17th, `a07-visit` 18th, `a07-care` 19th, `a07-chart` 20th, `a07-files` 21st, `a07-offline` 22nd, `a08-prescription` 23rd, `a08-printing` 24th, `a08-bundles` 25th, `a08-reports` 26th, `a12-reports` 27th, `a10-voice` 28th, `a12-statements` 29th, `a12-export` 30th (super admin 9).
 - Clinic web: `localhost`, admin: `127.0.0.1` (cookies ignore ports).
 
 ## Rules
@@ -20,7 +20,7 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 - A journey checks what a person sees (headings, `data-testid` hooks); keep them or update it. Sign-in (checkpoint 2) keeps `sign-in-reason` with `data-reason` and adds `sign-in-error` with `data-code`. Checkpoint 3 replaced the `/mfa` placeholder (no more `mfa-state`): enrolment opens on «ثبّت تطبيق المصادقة»; locks there carry `data-testid="lock"` with `data-code`.
 
 ## Commands
-- `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium: `pnpm --filter @shifa/e2e exec playwright install chromium`).
+- `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium: `playwright install chromium`).
 - `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s screens for the drawings.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `test-results/`.
 - The apps by hand on the real backend: `tail -f /dev/null | node e2e/scripts/backend.ts` (stdin must stay open).

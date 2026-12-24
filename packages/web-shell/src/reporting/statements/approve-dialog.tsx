@@ -4,6 +4,7 @@
 import { Callout, Checkbox, useToast } from '@shifa/ui';
 import { useState } from 'react';
 import type { BillingFailure } from '../../billing/errors.ts';
+import { useSameMember } from '../../clinical/same-member.ts';
 import { useShell } from '../../providers.tsx';
 import { countText, type Money, moneyText, monthText } from '../format.ts';
 import { useWords } from '../frame.tsx';
@@ -29,6 +30,7 @@ export function ApproveDialog({
   const text = useStatementsText();
   const toast = useToast();
   const { shell } = useShell();
+  const sameMember = useSameMember();
   const command = useCommandId();
   const { busy, once } = useOnce();
   const [was, setWas] = useState<Money | null>(null);
@@ -43,10 +45,13 @@ export function ApproveDialog({
     once(async () => {
       setFailure(null);
       const body = { expectTotal: total, ...(noRule ? { acceptNoRule: true } : {}) };
+      const here = sameMember();
       const answer = await statementWrites(shell.api).approve(s, {
         commandId: command(body),
         ...body,
       });
+      // Signed out meanwhile: it is written, and the next person here reads nothing of it.
+      if (!here()) return;
       if (answer.ok) {
         onSettled(answer.data);
         toast.show({

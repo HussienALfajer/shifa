@@ -15,6 +15,7 @@ import type { BillingFailure } from '../../billing/errors.ts';
 import { formatRate } from '../../billing/format.ts';
 import { cashUnits, fieldOf, minorOf } from '../../billing/pay/amounts.ts';
 import { CURRENCY_NAME, CURRENCY_SYMBOL, CURRENCY_UNIT } from '../../billing/text.ts';
+import { useSameMember } from '../../clinical/same-member.ts';
 import { holds } from '../../patients/data.ts';
 import { useShell } from '../../providers.tsx';
 import { type Money, moneyText, monthText } from '../format.ts';
@@ -30,12 +31,16 @@ type Source = PayoutPreview['source'];
 const codeOf = (failure: BillingFailure | null): string | null =>
   failure?.kind === 'refused' ? (failure.reason ?? failure.code) : null;
 
-/** What a drawer that is short holds, in whole notes; null when the payer may not be told. */
-function inDrawer(failure: BillingFailure | null, unit: bigint): Money | null {
+/** What a drawer that is short holds; null when the payer may not be told. */
+function inDrawer(failure: BillingFailure | null): Money | null {
   if (failure?.kind !== 'refused' || failure.code !== 'drawer_short') return null;
-  const held = failure.figures['holds'] as Money | undefined;
-  if (held === undefined) return null;
+  return (failure.figures['holds'] as Money | undefined) ?? null;
+}
+
+/** How much of it can be paid: whole notes, and dollars to the cent as the server pays them. */
+function payable(held: Money, note: bigint): Money {
   const minor = BigInt(held.minor);
+  const unit = held.currency === 'USD' ? 1n : note;
   return { ...held, minor: (minor <= 0n ? 0n : minor - (minor % unit)).toString() };
 }
 
@@ -55,6 +60,7 @@ export function PayDialog({
   const text = useStatementsText();
   const toast = useToast();
   const { shell } = useShell();
+  const sameMember = useSameMember();
   const command = useCommandId();
   const { busy, once } = useOnce();
   const branchId = session.branchId ?? branches[0]?.id ?? '';
@@ -80,8 +86,8 @@ export function PayDialog({
         : { source, currency, amount: minor.toString() };
   const { preview, failure: unpriced, again } = usePreview(s, asked);
   const why = codeOf(unpriced);
-  const unit = context ? cashUnits(context)[currency] : 1n;
-  const short = inDrawer(unpriced, unit);
+  const held = inDrawer(unpriced);
+  const short = held && payable(held, context ? cashUnits(context)[currency] : 1n);
   const value =
     typed === null
       ? preview === null
@@ -116,9 +122,13 @@ export function PayDialog({
         currency,
         amount: preview.rounded.minor,
         rateId: preview.rateId,
-        ...(said === '' ? {} : { note: said }),
+        // The field is there outside the drawer only: what was typed in it does not follow.
+        ...(source === 'outside' ? { note: said } : {}),
       };
+      const here = sameMember();
       const answer = await statementWrites(shell.api).pay(s, { commandId: command(body), ...body });
+      // Signed out meanwhile: it is written, and the next person here reads nothing of it.
+      if (!here()) return;
       if (answer.ok) {
         onSettled(answer.data);
         toast.show({
@@ -249,9 +259,9 @@ export function PayDialog({
         <Callout
           tone="warning"
           title={
-            short === null
+            held === null
               ? text('payShortHidden')
-              : text('payShortTitle', { amount: moneyText(words, short) })
+              : text('payShortTitle', { amount: moneyText(words, held) })
           }
           action={
             short !== null &&

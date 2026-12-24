@@ -1,7 +1,7 @@
 // The full export's reads and writes (slice A-12-06; screen contract A-12, «تصدير بيانات العيادة»;
 // spec A-12 criteria 31–42, 59, 60). The page is one read: what there is, the export of now and the
-// list. While one is being made it is read again every five seconds, then every thirty, then no
-// more: a page left open must not go on for hours. The key names the person and their clinic; a
+// list. While one is being made that export alone is read again, every five seconds, then every
+// thirty, then no more: a page left open must not go on for hours. The key names the person and their clinic; a
 // suspended clinic's session names no clinic, so the session stands in its place.
 import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,10 +39,22 @@ export const waitBefore = (look: number): number | null => {
 
 export class Denied extends Error {}
 
+/** The export while it waits or runs; null once it does neither, or when no answer came. */
+async function stillMoving(api: Api, id: string, signal: AbortSignal): Promise<ExportJob | null> {
+  try {
+    const { data } = await api.GET('/clinic/exports/{id}', { params: { path: { id } }, signal });
+    return data?.state === 'waiting' || data?.state === 'running' ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useExportPage(session: SessionView, enabled: boolean) {
   const { shell } = useShell();
+  const queryClient = useQueryClient();
+  const key = exportKey(session);
   const page = useQuery({
-    queryKey: exportKey(session),
+    queryKey: key,
     queryFn: async ({ signal }): Promise<ExportPage> => {
       const { data, response } = await shell.api.GET('/clinic/exports', { signal });
       if (data) return data;
@@ -65,15 +77,25 @@ export function useExportPage(session: SessionView, enabled: boolean) {
     if (looked.current.id !== id) looked.current = { id, times: 0 };
     const wait = waitBefore(looked.current.times);
     if (wait === null) return undefined;
-    const timer = setTimeout(() => {
+    const left = new AbortController();
+    const again = async () => {
       looked.current.times += 1;
-      void refetch();
-    }, wait);
+      const job = await stillMoving(shell.api, id, left.signal);
+      if (left.signal.aborted) return;
+      // The page counts the clinic's whole record: only an export that ended is worth that again.
+      if (job === null) await refetch();
+      else
+        queryClient.setQueryData<ExportPage>(key, (page) =>
+          page?.current?.id === id ? { ...page, current: job } : page,
+        );
+    };
+    const timer = setTimeout(() => void again(), wait);
     return () => {
       clearTimeout(timer);
+      left.abort();
     };
     // Each answer, and each failure to answer, sets the next look.
-  }, [enabled, id, dataUpdatedAt, errorUpdatedAt, refetch]);
+  }, [enabled, id, dataUpdatedAt, errorUpdatedAt, refetch, queryClient, shell.api]);
   return {
     ...page,
     /** The person asked: the looks begin again. */
@@ -146,7 +168,7 @@ export async function startExport(api: Api, body: StartAsk): Promise<Started> {
   }
 }
 
-export type RestartProblem = 'storage' | 'offline' | 'late' | 'refused';
+export type RestartProblem = 'storage' | 'offline' | 'late' | 'running' | 'forbidden' | 'refused';
 
 export async function restartExport(
   api: Api,
@@ -161,6 +183,8 @@ export async function restartExport(
     if (data) return { ok: true, job: data };
     const { code } = refusalOf(error, response.status);
     if (code === 'storage_unavailable') return { ok: false, problem: 'storage' };
+    if (code === 'export_running') return { ok: false, problem: 'running' };
+    if (response.status === 403) return { ok: false, problem: 'forbidden' };
     if (response.status === 410) return { ok: false, problem: 'late' };
     return { ok: false, problem: response.status >= 500 ? 'offline' : 'refused' };
   } catch {
@@ -168,11 +192,12 @@ export async function restartExport(
   }
 }
 
-/** Stops it, or deletes its parts; one that is gone already is what was asked for. */
-export async function deleteExport(api: Api, id: string): Promise<void> {
+/** Stops it, or deletes its parts; false when the clinic of now has no such export. */
+export async function deleteExport(api: Api, id: string): Promise<boolean> {
   const { data, response } = await api.DELETE('/clinic/exports/{id}', { params: { path: { id } } });
-  if (!data && response.status !== 404)
-    throw new Error(`DELETE /clinic/exports/:id answered ${String(response.status)}`);
+  if (data) return true;
+  if (response.status === 404) return false;
+  throw new Error(`DELETE /clinic/exports/:id answered ${String(response.status)}`);
 }
 
 /** The exports another owner started that this one has not put away; read once a page. */

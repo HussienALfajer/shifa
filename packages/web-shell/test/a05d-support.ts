@@ -230,6 +230,7 @@ export async function closePage(): Promise<void> {
 }
 
 export const routerOf = () => must(current, 'page').router;
+export const queriesOf = () => must(current, 'page').queryClient;
 
 export const bodiesOf = (api: FakeApi, path: string) => api.bodies[`/api${path}`] ?? [];
 

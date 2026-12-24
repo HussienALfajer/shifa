@@ -56,7 +56,10 @@ export function ClinicExportPage() {
 
 function SuspendedShell({ session }: { session: SessionView }) {
   const text = useExportText();
-  const others = (useMyClinics(session).data?.clinics.length ?? 0) > 1;
+  const clinics = useMyClinics(session).data?.clinics ?? [];
+  const others = clinics.length > 1;
+  // The session names no clinic while it is suspended: known when only one of theirs is.
+  const [clinic, another] = clinics.filter((c) => c.exportOnly === true);
   return (
     <ChooserFrame
       name={useMyName(session.userId)}
@@ -70,7 +73,14 @@ function SuspendedShell({ session }: { session: SessionView }) {
         )
       }
     >
-      <Callout tone="warning" title={text('suspendedTitle')}>
+      <Callout
+        tone="warning"
+        title={
+          clinic === undefined || another !== undefined
+            ? text('suspendedTitle')
+            : text('suspendedTitleOf', { name: clinic.name })
+        }
+      >
         {text('suspendedText')}
       </Callout>
       <Head />
@@ -217,10 +227,13 @@ function Body({
   const { current, contents, nextAllowedAt } = page;
   const job = current ?? lastEnded(page, Date.now());
   const foreign = current?.state === 'ready' && !current.mine;
+  // A made one keeps its parts for three days, and the next may begin on the second.
+  const mayBegin = current === null || (current.state === 'ready' && nextAllowedAt === null);
   return (
     <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-5 xl:col-span-2">
-        {!contents.clinical && (
+        {/* Of the next export: a made one says in the log what it holds. */}
+        {mayBegin && !contents.clinical && (
           <Callout tone="info" title={text('clinicalTitle')}>
             {text(isExportOnly(session) ? 'clinicalTextSuspended' : 'clinicalText')}
           </Callout>
@@ -249,7 +262,7 @@ function Body({
             onDone={settle}
           />
         )}
-        {current === null && <Form page={page} online={online} settle={settle} />}
+        {mayBegin && <Form page={page} online={online} settle={settle} />}
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <Before />
@@ -340,7 +353,9 @@ function Form({
             </Radio>
           </RadioGroup>
         ) : (
-          <p className="m-0 text-data leading-body">{text('filesNone', named('withoutFiles'))}</p>
+          <p className="m-0 text-data leading-body">
+            {text(contents.clinical ? 'filesNone' : 'filesNoneNoClinical')}
+          </p>
         )}
         <p role="status" className="m-0 text-data leading-body font-medium tabular-nums">
           {text('expected', {

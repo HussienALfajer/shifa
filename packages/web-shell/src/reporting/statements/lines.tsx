@@ -1,9 +1,9 @@
 // «ما قُبض من أعماله» (slice A-12-06; drawings `A12Statements`, `A12MyStatement`): each amount
 // collected with its lab cost, percentage, share and what the patient paid in their own currency.
 // The first lines are here; the button brings every one.
-import { Button, Callout, ReportTable } from '@shifa/ui';
+import { Button, Callout, ReportTable, type ReportTableCell } from '@shifa/ui';
 import { useState } from 'react';
-import { useIsPhone } from '../../auth/media.ts';
+import { useBelowDesktop, useIsPhone } from '../../auth/media.ts';
 import { Panel } from '../../clinical/panel.tsx';
 import { countText, dayText, moneyText, NONE } from '../format.ts';
 import { useWords } from '../frame.tsx';
@@ -29,6 +29,7 @@ export function LinesCard({
   const words = useWords();
   const text = useStatementsText();
   const phone = useIsPhone();
+  const narrow = useBelowDesktop() && !phone;
   const [all, setAll] = useState(false);
   const [failed, setFailed] = useState(false);
   if (s.lineCount === 0) return null;
@@ -37,6 +38,9 @@ export function LinesCard({
   const shown = (all && whole) || s.lineCount <= first + SLACK ? s.lines : s.lines.slice(0, first);
   const left = s.lineCount - shown.length;
   const title = text(own ? 'mineLines' : 'linesTitle');
+  // A tablet shows the first columns and scrolls to the rest: the share is among the first there.
+  const share = <T,>(cells: readonly T[]): T[] =>
+    narrow ? [...cells.slice(-2, -1), ...cells.slice(0, -2), ...cells.slice(-1)] : [...cells];
   return (
     <Panel
       title={title}
@@ -47,12 +51,14 @@ export function LinesCard({
         caption={title}
         columns={[
           text('colPatient'),
-          text('colDay'),
-          text('colCollected'),
-          text('colLab'),
-          text('colPct'),
-          text('colShare'),
-          text('colOwn'),
+          ...share([
+            text('colDay'),
+            text('colCollected'),
+            text('colLab'),
+            text('colPct'),
+            text('colShare'),
+            text('colOwn'),
+          ]),
         ]}
         cap={shown.length}
         rows={shown.map((l, at) => ({
@@ -60,7 +66,7 @@ export function LinesCard({
           key: `${l.receiptId}${String(at)}`,
           label: l.patientName ?? text('noPatient'),
           sub: l.service,
-          cells: [
+          cells: share<ReportTableCell>([
             { text: dayText(l.on) },
             { text: moneyText(words, l.collected) },
             { text: isZero(l.labCost) ? NONE : moneyText(words, l.labCost), tone: 'muted' },
@@ -69,7 +75,7 @@ export function LinesCard({
               : { text: text('percent', { n: l.pct }), tone: 'muted' },
             { text: moneyText(words, l.share), tone: 'strong' },
             { text: moneyText(words, l.own), tone: 'muted' },
-          ],
+          ]),
         }))}
       />
       {failed && <Callout tone="warning">{text('linesFailed')}</Callout>}

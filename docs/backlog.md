@@ -647,3 +647,12 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A browser print is not audited** (security review): after `pdf_unavailable` nothing records that a report was printed; audit the refused ask with its ids.
 - **An appointment opened from a report's rows** finds its branch by name (security review): a branch archived or named as another falls back to the session's. Put the branch id in the row's link.
 - **Prints of papers and tickets** (`papers/`, `tickets/`) check who asked before the layout, not after it: pass `stillHere` to `printHtml` there too, and give `printPage` the same.
+
+## From slice A-12-06 (statements and the full export)
+- **A suspended clinic's session names no clinic** (security review): with two suspended clinics, a tab left on the first acts on the one the session went to. Deleting says it was not found; starting would export the other. Let the session's answer name the clinic.
+- **A long download and the automatic sign-out:** reading a part does not count as activity, so an unattended download stops with the session. The page says so; decide whether a running download may hold the session.
+- **A suspended owner without the right to read clinical notes** cannot add the clinical record to the export: «الفريق» is closed. Shifa changes the right for them until a clinic asks for more.
+- **The notice of an export** stands on the home page only; put it in the A-09 inbox too.
+- **A doctor is not told of a month that waits for the owner,** nor of the last payment's date in the list: add both to `/commissions/mine`.
+- **A dialog of billing answered after sign-out** may show its toast and fill the cleared cache (security review; fixed here for statements with `useSameMember`): check the older billing dialogs.
+- **Words that fit a man only** in `billing.json` (`drawerSubApproved`): word them as «الموافقة: …».

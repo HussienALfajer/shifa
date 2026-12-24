@@ -60,8 +60,9 @@ export function StatementRow({
   open: ReactNode;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border-default px-(--shifa-card-padding) py-4 last:border-b-0">
-      <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
+    // Two columns on a phone and a tablet, whose navigation leaves no room for one line.
+    <li className="grid grid-cols-2 items-center gap-x-5 gap-y-3 border-b border-border-default px-(--shifa-card-padding) py-4 last:border-b-0 lg:flex">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 max-md:col-span-2">
         <span className="text-body leading-body font-semibold">{title}</span>
         {sub !== undefined && (
           <span className="text-caption leading-body text-text-muted tabular-nums">{sub}</span>
@@ -74,7 +75,7 @@ export function StatementRow({
           <span className="text-caption leading-body text-text-muted tabular-nums">{note}</span>
         )}
       </div>
-      {open}
+      <div className="flex max-md:col-span-2">{open}</div>
     </li>
   );
 }

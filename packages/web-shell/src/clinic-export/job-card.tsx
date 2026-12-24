@@ -14,6 +14,7 @@ import {
   Icon,
   type IconName,
   PasswordInput,
+  useToast,
 } from '@shifa/ui';
 import { useState } from 'react';
 import { Panel } from '../clinical/panel.tsx';
@@ -117,7 +118,9 @@ const RESTART: Record<RestartProblem, ClinicExportKey> = {
   storage: 'startStorage',
   offline: 'failOffline',
   late: 'stoppedLate',
-  refused: 'failOther',
+  running: 'restartRunning',
+  forbidden: 'restartForbidden',
+  refused: 'restartFailed',
 };
 
 /** «ابدأ من جديد»: from the beginning, and only its starter knows the password. */
@@ -148,7 +151,7 @@ function Restart({
         return;
       }
       setProblem(answer.problem);
-      if (answer.problem === 'late' || answer.problem === 'refused') await onDone();
+      if (answer.problem !== 'storage' && answer.problem !== 'offline') await onDone();
     });
   return (
     <div className="flex flex-col gap-3">
@@ -202,6 +205,7 @@ function End({
 }) {
   const text = useExportText();
   const { shell } = useShell();
+  const toast = useToast();
   const [asked, setAsked] = useState(false);
   const may = job.allowed.includes('delete') || job.allowed.includes('cancel');
   if (!may || !(job.state in END)) return null;
@@ -226,7 +230,9 @@ function End({
           <AlertDialogAction
             errorText={text('deleteFailed')}
             onAction={async () => {
-              await deleteExport(shell.api, job.id);
+              const there = await deleteExport(shell.api, job.id);
+              // Gone, or the session went to another suspended clinic of theirs: never a success.
+              if (!there) toast.show({ type: 'info', title: text('deleteAbsent') });
               await onDone();
             }}
           >

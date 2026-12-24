@@ -140,7 +140,7 @@ test('(3) the owner of a suspended clinic has this page and no other', async () 
   if (new URL(owner.url()).pathname === '/choose')
     await owner.getByTestId('clinic-card').filter({ hasText: 'يمكنك تصدير بياناتها' }).click();
   await expect(owner).toHaveURL(`${urls().clinic}${PAGE}`);
-  await expect(owner.getByText('العيادة موقوفة')).toBeVisible();
+  await expect(owner.getByText('العيادة موقوفة: عيادة رحلات التصدير')).toBeVisible();
   await expect(owner.getByRole('navigation')).toHaveCount(0);
   expect((await sessionOf(owner)).suspended).toBe(true);
   await lookEach('a12-export-suspended');

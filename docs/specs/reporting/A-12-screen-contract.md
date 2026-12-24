@@ -87,6 +87,24 @@ Where the pages differ from the drawings, because the API has no such data (each
 - The appointments also group by weekday and by how early they were booked, as the API offers.
 - A chart draws at most twelve bars; the table under it has every group.
 
+### As built in A-12-06
+Where the pages differ from the drawings, because the API has no such data or a rule asks otherwise:
+- Home: the card «كشوف الأطباء» shows how many statements wait, not the month's total.
+- «كشفي» lists approved months only: the API does not tell a doctor of a month that waits for the owner, so the drawn row «ينتظر موافقة المالك» is absent. The doctor prints a month once it is approved.
+- Staff read a statement whole (`all=true`); the doctor's own arrives by cursor, «أظهر الباقي».
+- A payment is always the server's preview: the page shows the nearest amount the cash unit allows and sends nothing it worked out itself. The fraction stands on the payout's line.
+- The progress of an export is read (`GET /clinic/exports/:id`) every 5 s for two minutes, then every 30 s for ten, then on «حدّث الحال» only (the contract said every 5 s while the page is open). The whole page is read again when it ends.
+- An export that is ready since an earlier day keeps its card, and the form of the next one stands under it: the API allows one a day.
+- A stopped or failed export and an expired one stay as a card for 24 hours, then only in the log.
+- «كشفي» shows no date of the last payment in its list: `MyStatementHead` has none.
+- On a tablet the lines' table puts «الحصة» first, so it is seen without scrolling.
+- The title of a suspended clinic's page names it only when one of the person's clinics is suspended: the session names none.
+- Parts are read in ranges of 2 MiB and kept in the page's memory until whole; another person's sign-in on that page drops them. The drawn promise that storage failures lengthen a part's life is absent.
+- The suggested password is longer than drawn (six words and two numbers, over 62 bits): the archive's format fixes its key derivation at 1,000 rounds.
+- While a part downloads the page says that the automatic sign-out stops it.
+- Deleting an export the clinic of now does not have says so, never «حُذف».
+- The page of a suspended clinic has «عيادات أخرى» when the person has another clinic, and says to contact Shifa, not to open «الفريق», when the clinical record is outside the export.
+
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 

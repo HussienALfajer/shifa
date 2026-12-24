@@ -309,7 +309,13 @@ function One({ place, which }: { place: ReportsPlace; which: Which }) {
         <PayDialog place={place} statement={s} onSettled={settle} onClose={close} />
       )}
       {doing?.kind === 'reverse' && (
-        <ReverseDialog payout={doing.payout} day={doing.day} onSettled={settle} onClose={close} />
+        <ReverseDialog
+          payout={doing.payout}
+          day={doing.day}
+          onSettled={settle}
+          onStale={() => void read.refetch()}
+          onClose={close}
+        />
       )}
       {doing?.kind === 'invoice' && (
         <InvoiceDrawer

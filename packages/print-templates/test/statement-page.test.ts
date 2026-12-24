@@ -49,13 +49,22 @@ describe('a doctor’s statement on paper', () => {
   });
 
   it('the day of the approval is the clinic’s, not the server’s', () => {
-    expect(said()).toMatch(/وافق .+ 03\/12\/2026/);
+    expect(said()).toMatch(/الموافقة: .+ · +03\/12\/2026/);
   });
 
   it('a reversed payout is struck out and its reversal says why', () => {
     const html = statementHtml(paperOf(), options);
     expect(html.match(/class="off"/g)).toHaveLength(1);
     expect(wordsOf(html)).toContain('عكس دفعة · سُلّمت لشخص آخر');
+  });
+
+  it('the payment that closed it says its fraction', () => {
+    const { payouts } = statement();
+    const closing = (payouts ?? [])
+      .slice(0, 1)
+      .map((p) => ({ ...p, fraction: { currency: 'USD' as const, minor: '44' } }));
+    expect(said({ payouts: closing })).toMatch(/الكسر \S*0\.44/);
+    expect(said()).not.toContain('الكسر');
   });
 
   it('what is carried in stands among the adjustments', () => {
@@ -66,7 +75,15 @@ describe('a doctor’s statement on paper', () => {
 
   it('signed only when it is approved', () => {
     expect(said()).toContain('توقيع الطبيب بالاستلام');
-    const ready = { state: 'ready', approval: null, payouts: null, remaining: null } as const;
+    // As the API answers before the approval: zero, never «nothing left».
+    const none = { currency: 'USD', minor: '0' } as const;
+    const ready = {
+      state: 'ready' as const,
+      approval: null,
+      payouts: [],
+      paid: none,
+      remaining: none,
+    };
     expect(said(ready)).toContain('لم يوافق عليه المالك بعد');
     expect(said(ready)).not.toContain('توقيع');
     expect(said(ready)).not.toContain('الباقي');

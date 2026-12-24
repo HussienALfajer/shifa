@@ -40,10 +40,12 @@ function pick(below: number): number {
 const word = () => WORDS[pick(WORDS.length)] ?? WORDS[0];
 
 /**
- * «qamar-7294-zaytun-barada-nahr-3018»: four words and two numbers of four, over 50 bits, and the
- * archive's key derivation makes each guess slow. Longer than the drawn example on purpose.
+ * «qamar-7294-zaytun-barada-nahr-shams-laymun-3018»: six words and two numbers of four, over 62
+ * bits. The archive's format derives its key in 1,000 rounds and no more, so a guess is cheap and
+ * the length carries all the strength: longer than the drawn example on purpose.
  */
 export function suggestPassword(): string {
   const number = () => String(pick(10_000)).padStart(4, '0');
-  return [word(), number(), word(), word(), word(), number()].join('-');
+  const more = Array.from({ length: 5 }, word);
+  return [word(), number(), ...more, number()].join('-');
 }

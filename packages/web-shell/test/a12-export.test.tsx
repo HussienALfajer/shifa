@@ -191,10 +191,10 @@ describe('the start', () => {
     await click(buttonNamed(document, 'ابدأ التصدير'));
     const [drawn, rolled] = [random.mock.calls.length, unsafe.mock.calls.length];
     await click(buttonNamed(dialog(), 'اقترح كلمة قوية'));
-    expect(random.mock.calls.length).toBeGreaterThanOrEqual(drawn + 6);
+    expect(random.mock.calls.length).toBeGreaterThanOrEqual(drawn + 8);
     expect(unsafe.mock.calls.length).toBe(rolled);
     const chosen = passwords().value;
-    expect(chosen).toMatch(/^[a-z]+-\d{4}-[a-z]+-[a-z]+-[a-z]+-\d{4}$/);
+    expect(chosen).toMatch(/^[a-z]+-\d{4}(-[a-z]+){5}-\d{4}$/);
     await type(repeat(), chosen);
     await click(next());
     await type(field(dialog(), 'كلمة مرور حسابك'), 'synthetic-only');
@@ -318,16 +318,38 @@ describe('an export', () => {
     expect(hasButton(document, 'ابدأ التصدير')).toBe(true);
   });
 
-  it('is looked at again by itself, slower and then no more', async () => {
-    const { waitBefore } = await import('../src/clinic-export/data.ts');
-    expect(waitBefore(0)).toBe(5_000);
-    expect(waitBefore(24)).toBe(30_000);
-    expect(waitBefore(44)).toBeNull();
-    const api = await open({ current: job('running') });
-    const before = asks(api);
-    await click(buttonNamed(document, 'حدّث الحال'));
-    await flush(50);
-    expect(asks(api)).toBe(before + 1);
+  it('ready since an earlier day leaves room for the next one; of today it does not', async () => {
+    await open({ current: job('ready'), contents: { clinical: false, hasFiles: true } });
+    expect(buttonNamed(document, 'ابدأ التصدير').disabled).toBe(false);
+    expect(text()).toContain('السجل الطبي خارج هذا التصدير');
+    await closePage();
+    await open({ current: job('ready'), nextAllowedAt: '2026-12-02T21:00:00.000Z' });
+    expect(hasButton(document, 'ابدأ التصدير')).toBe(false);
+  });
+
+  it('that is not in the clinic of now is never said to be deleted', async () => {
+    const api = await open({ current: job('ready') });
+    api.answers[`${EXPORT_API}/${JOB_ID}`] = () => errorAnswer(404, 'not_found');
+    await click(buttonNamed(document, 'حذف الآن'));
+    await click(buttonNamed(document, 'احذف الأجزاء'));
+    await flush(100);
+    expect(text()).toContain('لم نجد هذا التصدير في العيادة المفتوحة الآن');
+  });
+
+  it('a new beginning that is refused says why', async () => {
+    const api = await open({ current: job('stopped') });
+    const answers = [
+      () => errorAnswer(403, 'forbidden'),
+      () => errorAnswer(409, 'export_running'),
+      () => errorAnswer(500, 'internal'),
+    ];
+    api.answers[`${EXPORT_API}/${JOB_ID}/restart`] = () => (answers.shift() as () => Response)();
+    await type(field(document.body, 'كلمة مرور الأرشيف'), 'jasmine-2026-aleppo');
+    for (const words of ['بعد تغيّر صلاحياته', 'تصدير آخر يعمل الآن', 'لم يصل الرد']) {
+      await click(buttonNamed(document, 'ابدأ من جديد'));
+      await flush(100);
+      expect(card()).toContain(words);
+    }
   });
 
   it('stopped begins again with the password, by its starter alone', async () => {
@@ -358,7 +380,7 @@ describe('an export', () => {
     const api = await open({
       current: job('ready', { mine: false, startedBy: OTHER_OWNER, allowed: ['delete'] }),
     });
-    expect(text()).toContain(`بدأ ${OTHER_OWNER.name} هذا التصدير`);
+    expect(text()).toContain(`بدأ هذا التصدير من حساب ${OTHER_OWNER.name}`);
     expect(document.querySelectorAll('[data-testid="export-part"]')).toHaveLength(3);
     expect([...document.querySelectorAll('[data-testid="export-part"] button')]).toEqual([]);
     api.answers[`${EXPORT_API}/${JOB_ID}`] = () => errorAnswer(500, 'internal');

@@ -141,12 +141,12 @@ function payoutsHtml({ payouts, remaining }: Statement): string {
   const line = (p: Payout) => {
     const amount = money(p.amount);
     const reversed = p.reversedBy !== null;
-    const said =
-      p.reverses !== null
-        ? `عكس دفعة${p.note === null ? '' : ` · ${bdi(p.note)}`}`
-        : p.note === null
-          ? ''
-          : bdi(p.note);
+    const said = [
+      ...(p.reverses === null ? [] : ['عكس دفعة']),
+      ...(p.note === null ? [] : [bdi(p.note)]),
+      // What the last payment leaves or adds: without it the payments do not come to what was due.
+      ...(isZero(p.fraction) ? [] : [`الكسر ${money(p.fraction)}`]),
+    ].join(' · ');
     return [
       dayOf(p.at),
       `${reversed ? `<span class="off">${amount}</span>` : amount}${
@@ -183,7 +183,8 @@ export function statementHtml(
       ladder.total.minor.startsWith('-') ? 'يُنقل إلى الشهر التالي' : 'المستحق',
       { money: ladder.total },
     ],
-    ...(s.remaining === null
+    // Before the approval the server says zero: nothing is owed yet, which is not «nothing left».
+    ...(s.remaining === null || s.approval === null
       ? []
       : ([['الباقي', { money: s.remaining }]] as [string, ReportCell][])),
   ];
@@ -192,7 +193,7 @@ export function statementHtml(
       ? s.state === 'open'
         ? 'غير نهائي: الشهر لم ينتهِ'
         : 'لم يوافق عليه المالك بعد'
-      : `وافق ${s.approval.byName === null ? 'المالك' : bdi(s.approval.byName)} ${dayOf(s.approval.at)}`;
+      : `الموافقة: ${s.approval.byName === null ? 'المالك' : bdi(s.approval.byName)} · ${dayOf(s.approval.at)}`;
   const meta = [monthText(s.month), ruleHtml(s.rules), approved]
     .map((m) => `<span>${m}</span>`)
     .join('');

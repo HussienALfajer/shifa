@@ -2,6 +2,7 @@
 // 21, 46, 48, 58; gaps 7, 10): what is sent is what was read, another total or rate is shown before
 // anything is written, and a double press or a lost answer moves the money once.
 import { onlineManager } from '@tanstack/react-query';
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chooseOption, radioNamed } from './a04-book-support.tsx';
 import {
@@ -13,6 +14,7 @@ import {
   noDialog,
   one,
   openPage,
+  queriesOf,
 } from './a05d-support.ts';
 import type { Member } from './a12-reporting-api.ts';
 import { ID, m, NOW } from './a12-reporting-support.ts';
@@ -219,14 +221,56 @@ describe('paying', () => {
     expect(sent(api, PAY)[0]).toMatchObject({ source: 'outside', note: 'حوالة 1182' });
   });
 
+  it('a note typed for outside the drawer does not follow a payment from it', async () => {
+    const api = await open();
+    api.answers[PAY] = () => json(201, partlyPaid());
+    await settle();
+    await click(radioNamed(dialog(), 'من خارج الصندوق'));
+    await type(field(dialog(), 'ملاحظة'), 'حوالة 1182');
+    await click(radioNamed(dialog(), 'من صندوقي المفتوح'));
+    await settle();
+    await click(go());
+    await flush(100);
+    expect(sent(api, PAY)).toHaveLength(1);
+    expect(sent(api, PAY)[0]).not.toHaveProperty('note');
+  });
+
+  it('answered after the person left, it shows and keeps nothing of the statement', async () => {
+    const api = statementsApi('owner', approved());
+    let answer: (r: Response) => void = () => undefined;
+    api.answers[PAY] = () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      });
+    await open(approved(), api);
+    await settle();
+    await click(go());
+    api.session = null;
+    await act(async () => {
+      queriesOf().clear();
+      await Promise.resolve();
+    });
+    answer(json(201, partlyPaid()));
+    await flush(100);
+    expect(page()).not.toContain('سُجّلت الدفعة');
+    const kept = queriesOf().getQueriesData({ queryKey: ['clinic'] });
+    expect(JSON.stringify(kept)).not.toContain('ladder');
+  });
+
   it('a short drawer, no rate today and no open drawer say what to do', async () => {
     const api = statementsApi('owner', approved());
     let answer = () => errorAnswer(409, 'drawer_short', { holds: m('60050') });
     api.answers[PREVIEW] = () => answer();
     await open(approved(), api);
     await settle();
-    expect(dialog().textContent).toContain('في صندوقك');
+    // Dollars to the cent, though no note is so small: the server pays them so.
+    expect(dialog().textContent).toContain('في صندوقك 600.50 دولار فقط');
     expect(go().disabled).toBe(true);
+    answer = () => json(200, preview({ rounded: m('60050'), closes: false, fraction: m('0') }));
+    await click(buttonNamed(dialog(), 'ادفع 600.50 دولار الآن'));
+    await settle();
+    expect(sent(api, PREVIEW).at(-1)).toMatchObject({ amount: '60050' });
+    expect(go().disabled).toBe(false);
     answer = () => errorAnswer(409, 'no_open_session');
     await click(radioNamed(dialog(), 'من خارج الصندوق'));
     await settle();
@@ -291,6 +335,8 @@ describe('reversing', () => {
     api.answers[`/api/commissions/payouts/${ID(401)}/reverse`] = () =>
       (answers.shift() as () => Response)();
     await openWith(partlyPaid(), 'اعكس دفعة 500.00 دولار يوم 02/12/2026', 'owner', api);
+    const reads = () => api.calls.filter((c) => c === `GET ${ONE_API}`).length;
+    const before = reads();
     await type(field(dialog(), 'السبب'), 'خطأ');
     await click(buttonNamed(dialog(), 'اعكس الدفعة'));
     await flush(100);
@@ -298,5 +344,7 @@ describe('reversing', () => {
     await click(buttonNamed(dialog(), 'اعكس الدفعة'));
     await flush(100);
     expect(dialog().textContent).toContain('عُكست هذه الدفعة من قبل');
+    // The page behind showed it as if it stood.
+    expect(reads()).toBe(before + 1);
   });
 });

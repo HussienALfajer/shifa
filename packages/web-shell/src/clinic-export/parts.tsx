@@ -162,6 +162,9 @@ export function PartList({
                   <span className="text-caption leading-body text-text-muted tabular-nums">
                     {text('downloading', { n: percent(share) })}
                   </span>
+                  <span className="text-caption leading-body text-text-muted">
+                    {text('downloadingStay')}
+                  </span>
                 </div>
               )}
             </li>

@@ -11,8 +11,11 @@ export function useExportText(): ExportText {
   return (key, values) => t(key, values ?? {});
 }
 
+/** A Latin name inside an Arabic line: kept left to right, or «7-Zip» is read «Zip-7», and unbroken. */
+const latin = (name: string) => `\u2066${name.replace('-', '\u2060-\u2060')}\u2069`;
+
 /** The two programs that open the archive (names, never translated). */
-export const PROGRAMS = { first: '7-Zip', second: 'WinRAR' } as const;
+export const PROGRAMS = { first: latin('7-Zip'), second: latin('WinRAR') } as const;
 
 const KILO = 1000;
 

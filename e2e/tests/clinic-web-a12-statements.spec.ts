@@ -180,10 +180,10 @@ test('(2) pays part of it from the drawer, then the rest', async () => {
   const amount = pay.getByRole('spinbutton', { name: 'المبلغ' });
   await owner.getByRole('button', { name: 'سجّل دفعة' }).click();
   await expect(amount).toHaveValue('40');
-  await expect(pay.getByTestId('pay-says')).toContainText('يُقفل الكشف كاملًا');
+  await expect(pay.getByTestId('pay-says')).toContainText('يكتمل بها دفع الكشف');
   await lookEach('a12-pay');
   await amount.fill('15');
-  await expect(pay.getByTestId('pay-says')).not.toContainText('يُقفل');
+  await expect(pay.getByTestId('pay-says')).not.toContainText('يكتمل');
   await pay.getByRole('button', { name: 'سجّل الدفعة' }).click();
   await expect(pay).toHaveCount(0);
   await expect(badge(owner, 'دُفع بعضه')).toBeVisible();

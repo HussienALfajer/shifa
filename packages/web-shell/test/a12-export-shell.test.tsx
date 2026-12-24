@@ -41,7 +41,7 @@ describe('the other owners', () => {
     api.answers[`${EXPORT_API}/${JOB_ID}/notice/dismiss`] = () =>
       new Response(null, { status: 204 });
     await openPage(api, '/reports');
-    expect(text()).toContain(`بدأ ${OTHER_OWNER.name} تصدير بيانات العيادة كلها`);
+    expect(text()).toContain(`بدأ تصدير بيانات العيادة كلها من حساب ${OTHER_OWNER.name}`);
     await click(buttonNamed(document, 'أخفِ الإشعار'));
     await flush(50);
     expect(text()).not.toContain('تصدير بيانات العيادة كلها');

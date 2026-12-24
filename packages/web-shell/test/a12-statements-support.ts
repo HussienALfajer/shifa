@@ -67,10 +67,11 @@ export function statement(extra: Partial<Statement> = {}): Statement {
     rule: RULE,
     collected: m('283100'),
     share: m('102744'),
-    paid: null,
-    remaining: null,
+    // As the API answers before the approval: nothing is owed yet. Null is a support session's.
+    paid: m('0'),
+    remaining: m('0'),
     blockedBy: null,
-    version: 3,
+    version: 0,
     allowed: ['approve', 'show_live'],
     ladder: {
       collected: m('283100'),
@@ -98,7 +99,7 @@ export function statement(extra: Partial<Statement> = {}): Statement {
         amount: m('-96'),
       },
     ],
-    payouts: null,
+    payouts: [],
     checks: { openSessions: [], missingLabCost: [], matchesReport: true },
     approval: null,
     liveForDoctor: false,

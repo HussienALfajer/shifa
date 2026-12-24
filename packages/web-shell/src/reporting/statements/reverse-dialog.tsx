@@ -5,6 +5,7 @@ import { STATEMENT_LIMITS } from '@shifa/contracts';
 import { Textarea, useToast } from '@shifa/ui';
 import { useState } from 'react';
 import type { BillingFailure } from '../../billing/errors.ts';
+import { useSameMember } from '../../clinical/same-member.ts';
 import { useShell } from '../../providers.tsx';
 import { moneyText } from '../format.ts';
 import { useWords } from '../frame.tsx';
@@ -16,18 +17,22 @@ export function ReverseDialog({
   payout,
   day,
   onSettled,
+  onStale,
   onClose,
 }: {
   payout: Payout;
   /** The payment's day, as the page shows it. */
   day: string;
   onSettled: (now: Statement) => void;
+  /** Another reversed it meanwhile: the page behind is out of date. */
+  onStale: () => void;
   onClose: () => void;
 }) {
   const words = useWords();
   const text = useStatementsText();
   const toast = useToast();
   const { shell } = useShell();
+  const sameMember = useSameMember();
   const command = useCommandId();
   const { busy, once } = useOnce();
   const [reason, setReason] = useState('');
@@ -36,12 +41,16 @@ export function ReverseDialog({
   const send = () =>
     once(async () => {
       setFailure(null);
+      const here = sameMember();
       const answer = await statementWrites(shell.api).reverse(payout.id, {
         commandId: command(said),
         reason: said,
       });
+      if (!here()) return;
       if (!answer.ok) {
-        setFailure(answer.failure);
+        const { failure: why } = answer;
+        setFailure(why);
+        if (why.kind === 'refused' && why.code === 'already_reversed') onStale();
         return;
       }
       onSettled(answer.data);

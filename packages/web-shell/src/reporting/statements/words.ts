@@ -82,7 +82,23 @@ export interface Step {
   main?: true;
 }
 
-const isDone = (state: Statement['state']) => state !== 'open' && state !== 'ready';
+const isDone = (
+  state: Statement['state'],
+): state is Exclude<Statement['state'], 'open' | 'ready'> => state !== 'open' && state !== 'ready';
+
+/** The line of what is due: alone, and with the percentage that made it. */
+const DUE = {
+  staff: {
+    done: ['ladderDue', 'ladderDueOf'],
+    open: ['ladderSoFar', 'ladderSoFarOf'],
+    ready: ['ladderShare', 'ladderShareOf'],
+  },
+  mine: {
+    done: ['mineDue', 'mineDueOf'],
+    open: ['mineSoFar', 'mineSoFarOf'],
+    ready: ['mineShare', 'mineShareOf'],
+  },
+} as const;
 
 /** `own`: the doctor reads their own. */
 export function stepsOf(text: StatementsText, s: Statement, own: boolean): Step[] {
@@ -91,15 +107,13 @@ export function stepsOf(text: StatementsText, s: Statement, own: boolean): Step[
   const lab = !isZero(ladder.labCost);
   const before = !isZero(ladder.adjustments) || !isZero(ladder.carriedIn);
   const negative = isNegative(ladder.total);
+  // The percentage stands on the line of what is due, unless something comes between the two.
+  const [plain, withPct] = DUE[own ? 'mine' : 'staff'][isDone(state) ? 'done' : state];
   const main = negative
     ? text('ladderCarried', { month: monthText(monthAfter(s.month)) })
-    : isDone(state)
-      ? text(own ? 'mineDue' : 'ladderDue')
-      : state === 'open'
-        ? text(own ? 'mineSoFar' : 'ladderSoFar')
-        : pct !== null && !before
-          ? text(own ? 'mineShareOf' : 'ladderShareOf', { pct })
-          : text(own ? 'mineShare' : 'ladderShare');
+    : pct !== null && !before
+      ? text(withPct, { pct })
+      : text(plain);
   return [
     {
       key: 'collected',
@@ -112,7 +126,7 @@ export function stepsOf(text: StatementsText, s: Statement, own: boolean): Step[
           { key: 'afterLab', label: text('ladderAfterLab'), amount: ladder.afterLab },
         ]
       : []),
-    ...(before || pct === null || state !== 'ready'
+    ...(before
       ? [
           {
             key: 'own',
