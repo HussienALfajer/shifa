@@ -12,13 +12,15 @@ const PLATFORM_READS_ONLY =
 
 /**
  * SECURITY DEFINER functions of the messaging jobs (A-09-02, A-09-03): owned by the NOLOGIN role
- * shifa_gateway, which reads a few columns of whatsapp_session, tenant, message and installment
- * alone; EXECUTE for shifa_app alone. Pinned in test/messaging-policies.test.ts. Signature → what
+ * shifa_gateway, which reads a few columns of whatsapp_session, tenant, message, message_task,
+ * notice and installment alone; EXECUTE for shifa_app alone. Pinned in test/messaging-policies.test.ts. Signature → what
  * the job does with it.
  */
 export const GATEWAY_FUNCTIONS: Readonly<Record<string, string>> = {
   'messages_due(timestamp with time zone,integer)':
     'the clinics with a message due, one a channel never answered for, or one past its 12 months: their ids only; the worker then opens each clinic’s own scope',
+  'message_tasks_due(timestamp with time zone,integer)':
+    'the clinics with a task past its time, or near it and not told yet, or a notice past its 30 days (A-09-04): their ids only; the worker then opens each clinic’s own scope',
   'installments_due_clinics(date,date)':
     'the clinics with an installment due between two days: their ids only; the worker then asks in each clinic’s own scope what is unpaid',
   'whatsapp_sessions_due(timestamp with time zone,integer)':
@@ -47,7 +49,24 @@ export const MESSAGING_TABLES: TableClassification = {
     },
   },
   message_attempt: { kind: 'tenant' },
-  message_task: { kind: 'tenant' },
+  message_task: {
+    kind: 'tenant',
+    roleAccess: {
+      message_task_due_read:
+        'shifa_gateway (NOLOGIN) owns message_tasks_due() (GATEWAY_FUNCTIONS) and reads the state and times of tasks through it only (spec A-09 criterion 42)',
+    },
+  },
+  // A-09-04: what patients answered goes with the clinic's messages in its export; what members were
+  // told of, and read, is plumbing kept 30 days.
+  message_reply: { kind: 'tenant' },
+  notice: {
+    kind: 'tenant',
+    roleAccess: {
+      notice_old_read:
+        'shifa_gateway (NOLOGIN) owns message_tasks_due() (GATEWAY_FUNCTIONS) and reads which clinics hold notices past their 30 days through it only',
+    },
+  },
+  notice_read: { kind: 'tenant' },
   whatsapp_risk_acceptance: { kind: 'tenant', access: 'append-only' },
   whatsapp_opt_in: { kind: 'tenant' },
   verified_phone: { kind: 'tenant' },

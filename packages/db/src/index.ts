@@ -48,6 +48,7 @@ export {
   clinicOptInCount,
   clinicsWithInstallmentsDue,
   clinicsWithMessagesDue,
+  clinicsWithTasksDue,
   dueWhatsAppSessions,
   messagesWaitingCount,
 } from './messaging.ts';

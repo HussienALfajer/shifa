@@ -635,6 +635,10 @@
       }
     }
   },
+  "appointmentsHCancelRequested": "ردّ المريض «إلغاء» على التذكير · واتساب",
+  "@appointmentsHCancelRequested": {
+    "description": "appointments.hCancelRequested"
+  },
   "appointmentsHCancelled": "أُلغي · {reason} · {actor}",
   "@appointmentsHCancelled": {
     "description": "appointments.hCancelled",
@@ -658,6 +662,10 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsHConfirmedByPatient": "أكّد المريض الموعد · واتساب",
+  "@appointmentsHConfirmedByPatient": {
+    "description": "appointments.hConfirmedByPatient"
   },
   "appointmentsHCreated": "حُجز · {actor}",
   "@appointmentsHCreated": {
@@ -768,6 +776,15 @@
       }
     }
   },
+  "appointmentsHRequestKept": "أُبقي الموعد بعد طلب الإلغاء · {actor}",
+  "@appointmentsHRequestKept": {
+    "description": "appointments.hRequestKept",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentsHRescheduled": "نُقل من {from} · {actor}",
   "@appointmentsHRescheduled": {
     "description": "appointments.hRescheduled",
@@ -779,6 +796,10 @@
         "type": "String"
       }
     }
+  },
+  "appointmentsHUnclearReply": "رد غير محدد · واتساب",
+  "@appointmentsHUnclearReply": {
+    "description": "appointments.hUnclearReply"
   },
   "appointmentsHasNext": "له موعد في {date}",
   "@appointmentsHasNext": {
@@ -21808,6 +21829,14 @@
   "@errorsAlreadyReviewed": {
     "description": "errors.already_reviewed"
   },
+  "errorsAlreadySent": "وصلت هذه الرسالة إلى المريض من قبل.",
+  "@errorsAlreadySent": {
+    "description": "errors.already_sent"
+  },
+  "errorsAlreadyWaiting": "الرسالة تنتظر دورها أصلاً.",
+  "@errorsAlreadyWaiting": {
+    "description": "errors.already_waiting"
+  },
   "errorsAnnouncementEnded": "انتهى هذا الإعلان.",
   "@errorsAnnouncementEnded": {
     "description": "errors.announcement_ended"
@@ -22316,6 +22345,10 @@
   "@errorsNotToday": {
     "description": "errors.not_today"
   },
+  "errorsNotTrueNow": "تغيّر الموعد، فلم تعد هذه الرسالة صحيحة.",
+  "@errorsNotTrueNow": {
+    "description": "errors.not_true_now"
+  },
   "errorsNotWaiting": "لم يعد هذا المراجع في الانتظار، فلا تُعاد طباعة بطاقته.",
   "@errorsNotWaiting": {
     "description": "errors.not_waiting"
@@ -22500,6 +22533,10 @@
   "@errorsRefundExceedsPaid": {
     "description": "errors.refund_exceeds_paid"
   },
+  "errorsReplyHandled": "تعامل زميل لك مع هذا الرد.",
+  "@errorsReplyHandled": {
+    "description": "errors.reply_handled"
+  },
   "errorsReportTimeout": "استغرق التقرير وقتاً طويلاً. اختر فترة أقصر.",
   "@errorsReportTimeout": {
     "description": "errors.report_timeout"
@@ -22615,6 +22652,14 @@
   "errorsSupportReadOnly": "للقراءة فقط: دخول الدعم لا يغيّر شيئًا.",
   "@errorsSupportReadOnly": {
     "description": "errors.support_read_only"
+  },
+  "errorsTaken": "يرسلها زميل لك الآن.",
+  "@errorsTaken": {
+    "description": "errors.taken"
+  },
+  "errorsTaskClosed": "أُغلقت هذه المهمة: مضى موعدها أو أنهاها زميل لك.",
+  "@errorsTaskClosed": {
+    "description": "errors.task_closed"
   },
   "errorsTooManyRequests": "طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.",
   "@errorsTooManyRequests": {

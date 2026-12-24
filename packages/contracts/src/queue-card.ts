@@ -3,7 +3,12 @@
 // the fresh card with 409 `stale` (A-05-03) without importing a module that imports errors.ts.
 // Keys only, never Arabic text: labels come from i18n on the client.
 import { z } from 'zod';
-import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
+import {
+  AppointmentReply,
+  AppointmentSource,
+  AppointmentStatus,
+  ConfirmedVia,
+} from './appointment-status.ts';
 import { QueueEntryInvoice } from './billing-invoices.ts';
 import { QueueEntryVisit } from './clinical-shapes.ts';
 import { ShiftMode } from './shift-mode.ts';
@@ -68,6 +73,9 @@ export const QueueEntry = z
     recallCount: z.int().min(0),
     noShowBy: NoShowBy.nullable(),
     noShowAt: Stamp.nullable(),
+    /** A-09-04: the patient's answer that waits for a person, and how the time was confirmed. */
+    reply: AppointmentReply.nullable(),
+    confirmedVia: ConfirmedVia.nullable(),
     /**
      * The appointment's latest invoice that is not voided (A-06-04b), or null; absent for a
      * member without `billing.view` in the branch.

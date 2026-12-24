@@ -129,6 +129,8 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
     recallCount: 0,
     noShowBy: null,
     noShowAt: null,
+    reply: null,
+    confirmedVia: null,
   };
   insertWaiting(state, card, walkInPlace(state, card), entry, made);
   card.occurrence = { ...card.occurrence, taken: card.occurrence.taken + 1 };

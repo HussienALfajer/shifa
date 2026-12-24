@@ -26,6 +26,7 @@ import 'queue_call.dart';
 import 'queue_card.dart';
 import 'rates_now.dart';
 import 'refund_cap.dart';
+import 'reply_handled.dart';
 import 'report_draft.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
@@ -33,6 +34,7 @@ import 'stale_change.dart';
 import 'statement.dart';
 import 'statement_month.dart';
 import 'support_ended.dart';
+import 'task_taken.dart';
 import 'unacknowledged_line.dart';
 import 'validation_issue.dart';
 import 'visit_conflict.dart';
@@ -47,7 +49,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.fields,
+    this.firstPostingAt,
     this.candidates,
     this.cap,
     this.card,
@@ -66,8 +68,8 @@ class ErrorBody {
     this.drug,
     this.existingName,
     this.fieldKeys,
+    this.fields,
     this.accessReason,
-    this.firstPostingAt,
     this.holds,
     this.invoice,
     this.invoiceId,
@@ -86,12 +88,13 @@ class ErrorBody {
     this.pageChecks,
     this.paid,
     this.payoutPreview,
+    this.place,
     this.voice,
-    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
     this.reason,
+    this.replyHandled,
     this.reportDraft,
     this.rows,
     this.savedSections,
@@ -105,9 +108,10 @@ class ErrorBody {
     this.statement,
     this.status,
     this.supportEnded,
+    this.taken,
     this.until,
     this.visitIds,
-    this.place,
+    this.prescription,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -206,6 +210,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
   @JsonKey(includeIfNull: false)
+  final ReplyHandled? replyHandled;
+  @JsonKey(includeIfNull: false)
   final ReportDraft? reportDraft;
   @JsonKey(includeIfNull: false)
   final int? rows;
@@ -231,6 +237,8 @@ class ErrorBody {
   final AppointmentStatus? status;
   @JsonKey(includeIfNull: false)
   final SupportEnded? supportEnded;
+  @JsonKey(includeIfNull: false)
+  final TaskTaken? taken;
   @JsonKey(includeIfNull: false)
   final DateTime? until;
   @JsonKey(includeIfNull: false)

@@ -15,7 +15,9 @@ import type {
   AppointmentAllowed,
   AppointmentDetail,
   CancelAppointmentRequest,
+  CancelledAppointment,
   ConfirmAppointmentRequest,
+  FreedPlace,
   RescheduleAppointmentRequest,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
@@ -27,7 +29,7 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { appointmentTold } from '../messaging/index.ts';
+import { appointmentTold, assertAnswers, settleReplies } from '../messaging/index.ts';
 import {
   chartForDetail,
   type DetailChart,
@@ -81,6 +83,20 @@ interface Actor {
   principal: Principal;
 }
 
+/** What each change makes of a reply that waited. */
+const OUTCOME = { confirm: 'confirmed', cancel: 'cancelled', reschedule: 'moved' } as const;
+
+/** The doctor's time a cancellation gives back, for another patient (A-09 criterion 55). */
+function freedBy(row: AppointmentRow, now: Date): FreedPlace | null {
+  const held = row.queueNumber === null && !row.overbooked && row.source !== 'walk_in';
+  if (!held || hasPassed(row, now)) return null;
+  return {
+    doctorId: row.memberId,
+    startsAt: row.startsAt.toISOString(),
+    minutes: Math.round((row.endsAt.getTime() - row.startsAt.getTime()) / 60_000),
+  };
+}
+
 /** A change once the row is locked and its checks passed: what it writes. */
 type Plan = (tx: Tx, row: AppointmentRow) => Promise<AppointmentRow>;
 
@@ -103,7 +119,7 @@ export class LifecycleService {
   }
 
   confirm(actor: Actor, id: string, input: ConfirmAppointmentRequest, requestId: string) {
-    return this.#change(actor, id, 'confirm', input.expectedUpdatedAt, (tx, row) =>
+    return this.#change(actor, id, 'confirm', input, (tx, row) =>
       applyChange(
         tx,
         actor.scope,
@@ -119,9 +135,16 @@ export class LifecycleService {
     );
   }
 
-  cancel(actor: Actor, id: string, input: CancelAppointmentRequest, requestId: string) {
-    return this.#change(actor, id, 'cancel', input.expectedUpdatedAt, (tx, row) =>
-      applyChange(
+  async cancel(
+    actor: Actor,
+    id: string,
+    input: CancelAppointmentRequest,
+    requestId: string,
+  ): Promise<CancelledAppointment> {
+    let freed: FreedPlace | null = null;
+    const detail = await this.#change(actor, id, 'cancel', input, (tx, row) => {
+      freed = freedBy(row, this.clock.now());
+      return applyChange(
         tx,
         actor.scope,
         row.id,
@@ -132,12 +155,13 @@ export class LifecycleService {
           data: { reason: input.reason },
         },
         requestId,
-      ),
-    );
+      );
+    });
+    return { ...detail, freed };
   }
 
   reschedule(actor: Actor, id: string, input: RescheduleAppointmentRequest, requestId: string) {
-    return this.#change(actor, id, 'reschedule', input.expectedUpdatedAt, (tx, row) =>
+    return this.#change(actor, id, 'reschedule', input, (tx, row) =>
       this.#move(tx, actor, row, input, requestId),
     );
   }
@@ -147,7 +171,7 @@ export class LifecycleService {
     actor: Actor,
     id: string,
     action: LifecycleAction,
-    expectedUpdatedAt: string,
+    { expectedUpdatedAt, replyId }: { expectedUpdatedAt: string; replyId?: string | undefined },
     plan: Plan,
   ): Promise<AppointmentDetail> {
     const view = viewReach(actor.permissions, actor.principal);
@@ -162,15 +186,26 @@ export class LifecycleService {
         const reach = bookingReach(actor.permissions, actor.principal, row.branchId);
         await assertCalendar(tx, reach, actor.scope.userId, row.memberId);
         const chart = await this.#chart(tx, actor, row);
+        // A-09-04: two members on one request: the second hears who was first, whatever changed.
+        if (replyId !== undefined) {
+          await assertAnswers(tx, actor, { replyId, appointmentId: id, branchId: row.branchId });
+        }
         if (row.status === 'cancelled') throw new ApiError(409, 'appointment_cancelled');
         await assertFresh(tx, row, expectedUpdatedAt);
         const refusal = refusalOf(row.status, action, hasPassed(row, this.clock.now()));
         if (refusal) throw new ApiError(409, refusal);
         const written = await plan(tx, row);
+        const now = this.clock.now();
+        await settleReplies(tx, {
+          tenantId: actor.scope.tenantId,
+          appointmentId: id,
+          outcome: OUTCOME[action],
+          userId: actor.scope.userId,
+          now,
+        });
         // A-09-03: what still waited of the old state goes, and the patient hears of the new one.
         if (action !== 'confirm') {
           const event = action === 'cancel' ? 'cancelled' : 'moved';
-          const now = this.clock.now();
           await appointmentTold(tx, event, { row: written, before: row, now });
         }
         changed = [row, written];

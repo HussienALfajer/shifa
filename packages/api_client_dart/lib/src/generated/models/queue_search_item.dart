@@ -4,8 +4,10 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'appointment_reply.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
+import 'confirmed_via.dart';
 import 'emergency_reason.dart';
 import 'no_show_by.dart';
 import 'queue_doctor.dart';
@@ -26,6 +28,7 @@ class QueueSearchItem {
     required this.appointmentId,
     required this.arrivedAt,
     required this.calledAt,
+    required this.confirmedVia,
     required this.doctor,
     required this.emergencyReason,
     required this.expectedAt,
@@ -36,6 +39,7 @@ class QueueSearchItem {
     required this.patient,
     required this.phoneMasked,
     required this.recallCount,
+    required this.reply,
     required this.slotStart,
     required this.source,
     required this.status,
@@ -56,6 +60,8 @@ class QueueSearchItem {
   final DateTime? arrivedAt;
   @JsonKey(includeIfNull: true)
   final DateTime? calledAt;
+  @JsonKey(includeIfNull: true)
+  final ConfirmedVia? confirmedVia;
   final QueueDoctor doctor;
   @JsonKey(includeIfNull: true)
   final EmergencyReason? emergencyReason;
@@ -74,6 +80,8 @@ class QueueSearchItem {
   @JsonKey(includeIfNull: true)
   final String? phoneMasked;
   final int recallCount;
+  @JsonKey(includeIfNull: true)
+  final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final DateTime? slotStart;
   final AppointmentSource source;

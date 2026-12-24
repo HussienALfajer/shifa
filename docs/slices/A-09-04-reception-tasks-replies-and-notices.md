@@ -1,7 +1,7 @@
 # A-09-04 Reception's list, patients' replies, message state and notices (API)
 
-Status: Planned · Tier: T0 (patient data, tenancy/RLS, migration, permissions) · Branch: `feat/A-09-04-reception-tasks-replies-and-notices` (a project thread uses its own)
-Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 9, 12, 17, 18, 20–23, 36, 37, 39–41, 43, 53–56 · Requirements: MSG-04, MSG-16, SCH-25 · Decisions: ADR-0036, ADR-0060, OD-158, OD-266
+Status: Built (2026-12-24) · Tier: T0 (patient data, tenancy/RLS, migration, permissions) · Branch: `feat/A-09-04-reception-tasks-replies-and-notices` (a project thread uses its own)
+Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 9, 12, 17, 18, 20–23, 36, 37, 39–41, 43, 53–56 · Requirements: MSG-04, MSG-16, SCH-25 · Decisions: ADR-0036, ADR-0060, OD-158, OD-266, OD-287, OD-288
 Needs: A-09-03.
 
 ## Goal
@@ -20,8 +20,30 @@ Estimated hand-written lines: ~7,000 (above ADR-0032 by the owner's choice, OD-2
 ## From A-09-01
 Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by A-09-04.
 
+## Decided while building
+- **«ذُكّروا ولم يردّوا» is read live** (OD-287). A row is stored only once a member takes it, calls or puts it aside, so a confirmation needs no clean-up.
+- **A taken row** is changed only by who took it. «أكملها أنا» (`takeOver`) does not check the version: whoever takes over saw who had it.
+- **Late and old replies** leave the list by themselves (OD-288). «أبقِ الموعد» answers only a request to cancel, and «رأيتها» only an unclear or late reply; the other way round answers 404.
+- **Matching a word to an appointment:** a quoted message decides; else the only reminder that waits for an answer; with several, all are marked unclear and nothing changes. The appointment is read again under its lock, so a word never confirms a time that was moved. A «تأكيد» delivered after a newer «إلغاء» does not win over it.
+- **What the patient wrote is kept nowhere:** a reply is its kind and time.
+- **Any change of the appointment closes its reply** in the same transaction, in the lock order appointment, messages, replies.
+- **Sending again** never repeats what left. A doubtful one («ربما أُرسلت») comes back only as a member's task.
+- **Without `billing.view`** an installment's row, message and text do not exist, in the lists, the counts and by id.
+- **The bell** is worked out when read: a notice shows only to who may act on it now and may see the chart. A support session has no unread count.
+- **Reading messages** writes `patient.chart_viewed` with `part: messages`; the recently opened charts leave these rows out.
+
+## Migrations
+- `20261224204626_a09_reception_tasks_replies_notices` (expand, generated): `message_reply`, `notice`, `notice_read`; the taker, who closed it and how on `message_task`.
+- `20261224204629_a09_reception_tasks_policies` (expand, custom): row security, grants, and one function that returns ids of clinics with work due.
+- Rollback: as in the second file's header.
+
+## Evidence
+- Slice tests: `reception-tasks`, `reception-replies`, `message-state`, `follow-ups-remind`, `installment-tasks` (`apps/api/test/messaging/`), the isolation cases and the route matrix. As in A-09-03 the contracts and the plan's list came first and the tests after the code. The shared fixtures found three date fields the Dart client would have turned into times; they are fixed.
+
 ## Stopped at
-Not started.
+Built. No screen uses it yet (A-09-06). Nothing was sent to a real number.
 
 ## Notes for the next session
-The read of unbooked follow-ups takes a period and a doctor scope, because A-12's «المتابعات» (its criterion 25) uses the same one; the window of 3 and 14 days belongs to this route only.
+- **A-09-06:** every shape is in the [contract](../specs/messaging/A-09-screen-contract.md). `text` is null for a call and in a support session. The offline day keeps no `reply` nor `confirmedVia`: both are null until the live board is read.
+- **A-11a-04, A-11b-04:** `PATIENT_ANSWERS_PORT` confirms an appointment as the patient; `settleReplies` must be called by any new writer of an appointment.
+- **A-12's «المتابعات»** reads the same `unbookedFollowUps()`; the window of 3 and 14 days belongs to this route only.

@@ -8,6 +8,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import {
   type AppointmentCard,
   type AppointmentDetail,
+  type CancelledAppointment,
   appointmentsCancel,
   appointmentsConfirm,
   appointmentsCreate,
@@ -108,7 +109,7 @@ export class AppointmentsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<AppointmentDetail> {
+  ): Promise<CancelledAppointment> {
     const actor = { scope, permissions: this.permissions, principal };
     return this.lifecycle.cancel(actor, params.id, body, request.requestId);
   }

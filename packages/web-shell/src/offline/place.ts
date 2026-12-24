@@ -71,6 +71,9 @@ export function entryOf(state: DayState, id: string): Entry | null {
     recallCount: 0,
     noShowBy: null,
     noShowAt: null,
+    // The day's store keeps neither: the live board shows them again.
+    reply: null,
+    confirmedVia: null,
   };
 }
 

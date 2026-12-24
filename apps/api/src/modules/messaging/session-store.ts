@@ -4,18 +4,17 @@
 import {
   type AuditEventName,
   auditEvent,
-  membership,
   messagingDaily,
   messagingStop,
   platformWhatsapp,
-  roleAssignment,
   type Tx,
   whatsappSession,
 } from '@shifa/db';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { NO_PERSON } from '../../access/index.ts';
 import { memberSignal } from '../realtime/index.ts';
 import { damascusDay } from '../usage/index.ts';
+import { ownersOf } from './audience.ts';
 
 export type SessionRow = typeof whatsappSession.$inferSelect;
 export type SessionSet = Partial<Omit<SessionRow, 'tenantId' | 'version' | 'updatedAt'>>;
@@ -53,23 +52,10 @@ export async function tellOwners(
   tx: Tx,
   row: Pick<SessionRow, 'tenantId' | 'version'>,
 ): Promise<void> {
-  const owners = await tx
-    .selectDistinct({ id: membership.id })
-    .from(membership)
-    .innerJoin(
-      roleAssignment,
-      and(
-        eq(roleAssignment.tenantId, membership.tenantId),
-        eq(roleAssignment.membershipId, membership.id),
-      ),
-    )
-    .where(and(eq(membership.status, 'active'), eq(roleAssignment.role, 'owner')));
-  await memberSignal(
-    tx,
-    row.tenantId,
-    owners.map((o) => o.id),
-    { kind: 'messaging.whatsapp', version: row.version },
-  );
+  await memberSignal(tx, row.tenantId, await ownersOf(tx), {
+    kind: 'messaging.whatsapp',
+    version: row.version,
+  });
 }
 
 /** One audit row; the gateway's own events have no actor. */

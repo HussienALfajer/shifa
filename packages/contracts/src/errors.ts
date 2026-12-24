@@ -20,10 +20,12 @@ import {
   LimitReached,
   PlaceKind,
   PublicPageCheck,
+  ReplyHandled,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
   SupportEnded,
+  TaskTaken,
 } from './error-shapes.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
@@ -174,6 +176,15 @@ export const ErrorCode = z
     'recall_too_soon',
     // patients' messages (A-09-03): moved and cancelled are never switched off
     'event_locked',
+    // reception's list and patients' replies (A-09-04): another member holds the task; its time
+    // passed or someone dealt with it; the reply was dealt with; the message waits, or left,
+    // already; what it would say is not so
+    'taken',
+    'task_closed',
+    'reply_handled',
+    'already_waiting',
+    'already_sent',
+    'not_true_now',
     // the clinic's WhatsApp (A-09-02): the risk text changed since it was read; a number is linked;
     // none is; the super admin stopped sending; the gateway does not answer; the QR was not scanned
     // in time; the 24 hours after a warning are not over
@@ -397,11 +408,14 @@ export {
   PlaceKind,
   PublicPageCheck,
   PublicPageCheckKey,
+  ReplyHandled,
+  ReplyOutcome,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
   SupportEnded,
   SupportEndedBy,
+  TaskTaken,
 } from './error-shapes.ts';
 export {
   ValidationIssue,
@@ -546,6 +560,10 @@ export const ErrorBody = z
     payoutPreview: PayoutPreview.optional(),
     /** The branch's voice as it is now: only with `stale` on its save (A-10-03). */
     voice: VoiceSettings.optional(),
+    /** Who holds the task: only with `taken` (A-09-04). */
+    taken: TaskTaken.optional(),
+    /** Who dealt with the patient's reply: only with `reply_handled` (A-09-04). */
+    replyHandled: ReplyHandled.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

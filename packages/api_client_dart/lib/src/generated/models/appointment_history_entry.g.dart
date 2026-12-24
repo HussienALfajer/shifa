@@ -59,11 +59,15 @@ const _$AppointmentActionEnumMap = {
   AppointmentAction.noShowUndone: 'no_show_undone',
   AppointmentAction.emergency: 'emergency',
   AppointmentAction.movedInQueue: 'moved_in_queue',
+  AppointmentAction.cancelRequested: 'cancel_requested',
+  AppointmentAction.requestKept: 'request_kept',
+  AppointmentAction.unclearReply: 'unclear_reply',
 };
 
 const _$HistoryActorKindEnumMap = {
   HistoryActorKind.member: 'member',
   HistoryActorKind.system: 'system',
+  HistoryActorKind.patient: 'patient',
 };
 
 const _$ConfirmChannelEnumMap = {

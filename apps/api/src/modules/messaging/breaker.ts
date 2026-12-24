@@ -6,6 +6,7 @@
 import { WHATSAPP_RULES } from '@shifa/contracts';
 import type { Tx, WhatsAppCause } from '@shifa/db';
 import { NO_PERSON } from '../../access/index.ts';
+import { addNotice } from './notices/notice-store.ts';
 import {
   auditWhatsApp,
   countToday,
@@ -35,6 +36,15 @@ export async function pauseSending(
     causeAt: of.at,
   });
   await countToday(tx, row.tenantId, 'warnings', of.now);
+  // A longer pause is not told of again.
+  if (!row.needsResume) {
+    await addNotice(tx, {
+      tenantId: row.tenantId,
+      kind: 'whatsapp_paused',
+      branchId: null,
+      at: of.now,
+    });
+  }
   await auditWhatsApp(
     tx,
     { tenantId: row.tenantId, userId: NO_PERSON, requestId: of.requestId },

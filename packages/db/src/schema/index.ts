@@ -211,6 +211,7 @@ export {
   user,
   verification,
 } from './identity.ts';
+export * from './message-replies.ts';
 export * from './messages.ts';
 export {
   messagingDaily,
