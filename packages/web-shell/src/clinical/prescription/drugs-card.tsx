@@ -179,7 +179,12 @@ export function DrugsCard(props: DrugsCardProps) {
           <EmptyState
             icon="medicines"
             title={text('drugsEmptyTitle')}
-            description={text('drugsEmptyText', { sex: props.sex })}
+            // Only what is there to start from.
+            description={
+              props.last === null && (start?.favourites.length ?? 0) === 0
+                ? text('drugsEmptyFirst')
+                : text('drugsEmptyText', { sex: props.sex })
+            }
           />
         ) : (
           <p className="m-0 text-data leading-body text-text-muted">{text('drugsNone')}</p>

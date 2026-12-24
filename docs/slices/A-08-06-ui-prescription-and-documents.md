@@ -67,18 +67,26 @@ All by Claude (delegated), none against the spec or the drawings.
 - The page reads the visit and the prescription, both audited, and re-reads only on a live signal of another member's change, never on focus or by polling.
 - Added to the drawing: a unit choice where a form is dosed in more than one unit. A patch is counted as «لصاقة».
 - «منسوخ» and «كان مختلفًا» clear once the doctor opens the line.
+- The dose is a typed decimal (`DecimalField`) without the drawn steppers: a stepper rounds what is typed to its own step (3 ml became 2.5). The usual amounts stay one press each. Patches need a number too, on the server as well.
+- «خروج» with an unsaved draft saves it first, and asks when it cannot (`holdSignOut()`).
+- The signing question's buttons keep AlertDialog's order (the least harmful first, and focused), not the drawing's; its way on says «افتح الوصفة» until issuing exists.
 - At most eight favourite chips are shown; the search finds the rest.
 
 ## Not here yet
 - «معاينة وإصدار» is off and says why; issued rows of the visit have no «فتح»; a prescription issued elsewhere shows a short read-only page: part 3.
+- The drug names on the visit's card (drawn): the visit's answer has the count only; add them to the contract. Deleting a draft from its own page (contract row «Discard the draft»): it is deleted only when signing.
 - «باقة» among the copy sources: A-08-07, on A-08-05's API. A draft kept on the device: A-08-08; until then, leaving with an unsaved draft asks first.
 
 ## Evidence
 - `verify` (fast): pending
 - Isolation suite: unchanged (no API or schema change); `verify` (full) in CI.
 - Journey `e2e/tests/clinic-web-a08-prescription.spec.ts`: 4 of 4 on the built API (write with an allergy warning, a stale save, the signing question, axe in light and dark at 390, 768 and 1280 px); its screenshots compared with the approved drawings.
-- Reviewer findings fixed: pending; deferred to backlog: —
+- `reviewer`, `security-reviewer`, `critic` (2026-12-24). Fixed, each blocking one with a test in `a08-review.test.tsx` or `a08-draft-saver.test.ts`:
+  - Blocking: a typed dose rounded when its field was left; a save repeated after a lost answer took another device's version for its own and could erase it; undo after another device's version erased it; the check could say «no known drug allergy» of a file with one; a reason could be kept for an allergy corrected since it was shown (client half; the server half is in the backlog).
+  - «احذف المسودة ووقّع» deleted lines written since the question; clearing the hours removed their field; a patch without a number printed «one»; signing out lost unsaved words; a check could outlive a newer read; fields cut off in the clinic-drug dialog on a phone; a toast over the allergy decision; six wordings.
+- Deferred to backlog: the server half of the reason, and a signal that names its prescription.
 
 ## Notes for the next session
 - Part 3 starts from `prescription/view.tsx` (the disabled button), `visit-card.tsx` (issued rows) and `prescription-page.tsx` (409 `document_issued`).
+- **Before issuing is switched on:** the acknowledgement must send the allergies it was given for, and the server answer 409 when they changed (backlog, «From A-08-06»).
 - Flush the saver (`draft-saver.ts`) before the preview: the preview reads the saved draft.

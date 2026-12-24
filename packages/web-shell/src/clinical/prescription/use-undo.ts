@@ -1,7 +1,8 @@
 // What the doctor changes in the draft, and the last change that can be taken back (slice A-08-06):
-// a line deleted, lines copied, the visit's advice. The way back holds until the next change.
+// a line deleted, lines copied, the visit's advice. The way back holds until the next change, or
+// until a version saved elsewhere is taken: going back past it would erase what it brought.
 import { useState } from 'react';
-import type { DraftSaver } from './draft-saver.ts';
+import type { DraftSaver, DraftView } from './draft-saver.ts';
 import type { DraftContent } from './model.ts';
 
 export interface Undo {
@@ -18,36 +19,41 @@ export type Change = (
   words?: string,
 ) => void;
 
-export function useUndo(saver: DraftSaver): {
+export function useUndo(
+  saver: DraftSaver,
+  { taken }: Pick<DraftView, 'taken'>,
+): {
   change: Change;
   undo: Undo | null;
   close: () => void;
 } {
-  const [undo, setUndo] = useState<Undo | null>(null);
+  const [held, setHeld] = useState<(Undo & { taken: number }) | null>(null);
   const change: Change = (next, options = {}, words) => {
+    const { lines, advice, taken: now } = saver.view();
     if (next === null) {
-      setUndo(words === undefined ? null : { words, back: null });
+      setHeld(words === undefined ? null : { words, back: null, taken: now });
       return;
     }
-    const { lines, advice } = saver.view();
     saver.change(next, options);
-    setUndo(
+    setHeld(
       words === undefined
         ? null
         : {
             words,
+            taken: now,
             back: () => {
-              saver.change(() => ({ lines, advice }), { now: true });
-              setUndo(null);
+              if (saver.view().taken === now)
+                saver.change(() => ({ lines, advice }), { now: true });
+              setHeld(null);
             },
           },
     );
   };
   return {
     change,
-    undo,
+    undo: held?.taken === taken ? held : null,
     close: () => {
-      setUndo(null);
+      setHeld(null);
     },
   };
 }

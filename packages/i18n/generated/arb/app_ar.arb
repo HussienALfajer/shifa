@@ -23993,7 +23993,7 @@
       }
     }
   },
-  "prescriptionsAddFreeText": "تكتب التعليمات بنفسك، ولا تُفحص الحساسية له تلقائيًا",
+  "prescriptionsAddFreeText": "تكتب التعليمات بنفسك، ولا يُقارن بالحساسية إلا اسمه",
   "@prescriptionsAddFreeText": {
     "description": "prescriptions.addFreeText"
   },
@@ -24128,7 +24128,7 @@
   "@prescriptionsAllergyNotRecorded": {
     "description": "prescriptions.allergyNotRecorded"
   },
-  "prescriptionsAllergyReaction": "المسجّل في الملف: {reactions}.",
+  "prescriptionsAllergyReaction": "التفاعل المسجّل: {reactions}.",
   "@prescriptionsAllergyReaction": {
     "description": "prescriptions.allergyReaction",
     "placeholders": {
@@ -24313,6 +24313,15 @@
       }
     }
   },
+  "prescriptionsCheckClearRecorded": "{drugs}: لا تطابق مع الحساسية المسجّلة في الملف",
+  "@prescriptionsCheckClearRecorded": {
+    "description": "prescriptions.checkClearRecorded",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionsCheckDecision": "{count, plural, zero {لا دواء يحتاج قرارك بسبب الحساسية} one {دواء واحد يحتاج قرارك بسبب الحساسية} two {دواءان يحتاجان قرارك بسبب الحساسية} few {{count} أدوية تحتاج قرارك بسبب الحساسية} many {{count} دواءً يحتاج قرارك بسبب الحساسية} other {{count} دواء يحتاج قرارك بسبب الحساسية}}",
   "@prescriptionsCheckDecision": {
     "description": "prescriptions.checkDecision",
@@ -24411,7 +24420,7 @@
   "@prescriptionsClinicDrugGroup": {
     "description": "prescriptions.clinicDrugGroup"
   },
-  "prescriptionsClinicDrugGroupHint": "بلا مجموعة لا تُفحص الحساسية لهذا الدواء تلقائيًا.",
+  "prescriptionsClinicDrugGroupHint": "بلا مجموعة لا يُقارن بالحساسية إلا اسم هذا الدواء.",
   "@prescriptionsClinicDrugGroupHint": {
     "description": "prescriptions.clinicDrugGroupHint"
   },
@@ -24567,6 +24576,10 @@
         "type": "num"
       }
     }
+  },
+  "prescriptionsDrugsEmptyFirst": "اكتب اسم الدواء فوق.",
+  "@prescriptionsDrugsEmptyFirst": {
+    "description": "prescriptions.drugsEmptyFirst"
   },
   "prescriptionsDrugsEmptyText": "{sex, select, female {اكتب اسم الدواء فوق، أو ابدأ من مفضلتك أو من آخر وصفة لها.} other {اكتب اسم الدواء فوق، أو ابدأ من مفضلتك أو من آخر وصفة له.}}",
   "@prescriptionsDrugsEmptyText": {
@@ -24952,7 +24965,7 @@
   "@prescriptionsMedications": {
     "description": "prescriptions.medications"
   },
-  "prescriptionsMedicationsNone": "لا دواء مسجّلًا",
+  "prescriptionsMedicationsNone": "لا شيء مسجّل",
   "@prescriptionsMedicationsNone": {
     "description": "prescriptions.medicationsNone"
   },
@@ -25151,6 +25164,10 @@
   "@prescriptionsSaveWaiting": {
     "description": "prescriptions.saveWaiting"
   },
+  "prescriptionsSignDraftChanged": "تغيّرت المسودة على جهاز آخر",
+  "@prescriptionsSignDraftChanged": {
+    "description": "prescriptions.signDraftChanged"
+  },
   "prescriptionsSignDraftDiscard": "{count, plural, zero {تابع التوقيع} one {احذف المسودة ووقّع} two {احذف المسودتين ووقّع} few {احذف المسودات ووقّع} many {احذف المسودات ووقّع} other {احذف المسودات ووقّع}}",
   "@prescriptionsSignDraftDiscard": {
     "description": "prescriptions.signDraftDiscard",
@@ -25164,7 +25181,7 @@
   "@prescriptionsSignDraftFailed": {
     "description": "prescriptions.signDraftFailed"
   },
-  "prescriptionsSignDraftOpen": "افتح الوصفة لإصدارها",
+  "prescriptionsSignDraftOpen": "افتح الوصفة",
   "@prescriptionsSignDraftOpen": {
     "description": "prescriptions.signDraftOpen"
   },
@@ -25219,7 +25236,7 @@
       }
     }
   },
-  "prescriptionsStaleMergeText": "الجمع يُبقي كل الأدوية. وإن اختلف الدواء نفسه تبقى جرعتك، وتُعلَّم لتراجعها.",
+  "prescriptionsStaleMergeText": "الجمع يُبقي كل الأدوية. وإن اختلف الدواء نفسه تبقى جرعتك، وتُعلَّم لتراجعها. وتُجمع النصائح، فإن لم يتسع لها المكان بقيت نصائحك.",
   "@prescriptionsStaleMergeText": {
     "description": "prescriptions.staleMergeText"
   },
@@ -25428,7 +25445,7 @@
   "@prescriptionsWhyMissing": {
     "description": "prescriptions.whyMissing"
   },
-  "prescriptionsWhyNotYet": "المسودة تُحفظ في الزيارة. المعاينة والإصدار والطباعة غير متاحة بعد في هذا الإصدار من شفاء.",
+  "prescriptionsWhyNotYet": "المسودة تُحفظ في الزيارة. المعاينة والإصدار والطباعة لم تُفعَّل بعد في شفاء.",
   "@prescriptionsWhyNotYet": {
     "description": "prescriptions.whyNotYet"
   },

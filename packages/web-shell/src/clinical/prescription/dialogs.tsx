@@ -106,7 +106,7 @@ export function ClinicDrugDialog({
           onValueChange={setName}
           {...(problem?.on === 'name' ? { error: text(problem.word) } : {})}
         />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Input
             label={text('clinicDrugStrength')}
             dir="auto"

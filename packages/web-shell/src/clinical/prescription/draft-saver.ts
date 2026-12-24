@@ -9,6 +9,14 @@
 // * a draft changed elsewhere keeps both versions until the doctor picks one, or joins them.
 // Nothing typed here is stored on the device yet (A-08-08).
 import {
+  type AckAnswer,
+  checksOf,
+  type DraftAnswer,
+  type DraftState,
+  type DraftView,
+  metBy,
+} from './draft-types.ts';
+import {
   type DraftContent,
   draftOfServer,
   inputOf,
@@ -19,45 +27,12 @@ import {
   newId,
   type Prescription,
   type SaveRequest,
-  type ServerLine,
   savedPart,
 } from './model.ts';
 
+export type { AckAnswer, DraftAnswer, DraftView } from './draft-types.ts';
+
 export const DRAFT_TIMES = { quietMs: 1000, longestMs: 3000, retryMs: 4000, retryMaxMs: 30_000 };
-
-export type DraftAnswer =
-  | { kind: 'saved'; prescription: Prescription }
-  | { kind: 'stale'; prescription: Prescription }
-  /** Nothing came back, or not a word about the draft: the same save goes again. */
-  | { kind: 'none' }
-  /** `closed`: it takes no more changes; otherwise the content was refused, and may be mended. */
-  | { kind: 'refused'; closed: boolean };
-
-export type AckAnswer =
-  | { kind: 'done'; line: ServerLine; version: number; at: string }
-  | { kind: 'stale'; prescription: Prescription }
-  /** The line meets no allergy any more: the draft is read again. */
-  | { kind: 'nothing' }
-  | { kind: 'failed' };
-
-export type DraftState =
-  | { kind: 'saved'; at: string }
-  | { kind: 'unsaved' }
-  | { kind: 'saving' }
-  /** All is saved but free text whose instruction is still empty. */
-  | { kind: 'incomplete' }
-  | { kind: 'stale' }
-  | { kind: 'waiting' }
-  | { kind: 'refused'; closed: boolean };
-
-export interface DraftView extends DraftContent {
-  state: DraftState;
-  /** The check of each line the server has seen, as it last answered. */
-  checks: ReadonlyMap<string, LineSafety>;
-  summary: Prescription['safety'];
-  /** The version saved elsewhere, until one is chosen. */
-  theirs: { content: DraftContent; at: string } | null;
-}
 
 export interface DraftSaverOptions {
   prescription: Prescription;
@@ -83,6 +58,7 @@ export class DraftSaver {
   #retry = DRAFT_TIMES.retryMs;
   #timer: ReturnType<typeof setTimeout> | null = null;
   #firstUnsavedAt: number | null = null;
+  #taken = 0;
   readonly #listeners = new Set<() => void>();
   #view: DraftView;
 
@@ -153,7 +129,8 @@ export class DraftSaver {
       return;
     }
     if (prescription.version === this.#version) this.#takeChecks(prescription);
-    else if (this.#dirty) return;
+    // The next save brings that version beside this one; until then these checks are out of date.
+    else if (this.#dirty) this.#checks = new Map();
     else this.#replace(prescription);
     this.#publish();
   }
@@ -173,14 +150,24 @@ export class DraftSaver {
     lineId: string,
     send: (expectVersion: number) => Promise<AckAnswer>,
   ): Promise<'done' | 'unsaved' | 'failed' | 'changed'> {
+    const seen = metBy(this.#checks.get(lineId));
     if (!(await this.flush())) return 'unsaved';
+    // The allergy was corrected meanwhile: the reason was not given for what it says now.
+    if (metBy(this.#checks.get(lineId)) !== seen) return 'changed';
     return this.#run(async () => {
       const answer = await send(this.#version);
       switch (answer.kind) {
-        case 'done':
-          this.#checks = new Map(this.#checks).set(lineId, answer.line.safety);
+        case 'done': {
+          const { safety } = answer.line;
+          // Same, found only with the answer: it is asked again, with what is recorded now.
+          const same = metBy(safety) === seen;
+          this.#checks = new Map(this.#checks).set(
+            lineId,
+            same ? safety : { ...safety, acknowledgement: null },
+          );
           this.#took(answer.version, answer.at);
           return 'done';
+        }
         case 'stale':
           this.#meet(answer.prescription);
           // It had landed before, and its answer was lost.
@@ -304,6 +291,12 @@ export class DraftSaver {
       return this.#stale === null;
     }
     this.#savedKey = key;
+    // A save that had landed, its answer lost, is answered with the draft as it is by now: changed
+    // elsewhere since, over these words, so it is another version and never «saved» as typed here.
+    if (answer.prescription.version !== body.expectVersion + 1) {
+      this.#meet(answer.prescription);
+      return this.#stale === null;
+    }
     this.#takeChecks(answer.prescription);
     this.#took(answer.prescription.version, answer.prescription.updatedAt);
     return true;
@@ -348,6 +341,7 @@ export class DraftSaver {
   /** The server's version is what the next save goes over; `content` is what is on the screen. */
   #take(prescription: Prescription, content: DraftContent): void {
     this.#content = content;
+    this.#taken += 1;
     this.#version = prescription.version;
     this.#savedAt = prescription.updatedAt;
     this.#savedKey = keyOf(draftOfServer(prescription));
@@ -382,6 +376,7 @@ export class DraftSaver {
       state: this.#state(),
       checks: this.#checks,
       summary: this.#summary,
+      taken: this.#taken,
       theirs:
         this.#stale === null
           ? null
@@ -394,6 +389,3 @@ export class DraftSaver {
     for (const listener of this.#listeners) listener();
   }
 }
-
-const checksOf = ({ lines }: Prescription): ReadonlyMap<string, LineSafety> =>
-  new Map(lines.map((l) => [l.id, l.safety]));

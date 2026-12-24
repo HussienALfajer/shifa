@@ -63,11 +63,23 @@ function ownerOf(queryClient: QueryClient): Owner | null {
   return { userId, tenantId, branchId: branchId ?? null };
 }
 
+// The open page's own words that nothing keeps yet (a prescription's draft, A-08-06); one page at a time.
+let holder: (() => Promise<boolean>) | null = null;
+
+/** `safe`: saves what the page holds, or asks; false keeps the person here. Undone on leaving. */
+export function holdSignOut(safe: () => Promise<boolean>): () => void {
+  holder = safe;
+  return () => {
+    if (holder === safe) holder = null;
+  };
+}
+
 /**
- * Before a chosen sign-out: `proceed` when nothing clinical waits, nothing is pending and every row
- * of «بعد المزامنة» is reviewed, else the person's answer.
+ * Before a chosen sign-out: `proceed` when the open page holds nothing unsaved, nothing clinical
+ * waits, nothing is pending and every row of «بعد المزامنة» is reviewed, else the person's answer.
  */
 export async function guardSignOut(queryClient: QueryClient): Promise<SignOutChoice> {
+  if (holder !== null && !(await holder())) return 'stay';
   const owner = ownerOf(queryClient);
   return owner === null || asker === null ? 'proceed' : asker(owner);
 }

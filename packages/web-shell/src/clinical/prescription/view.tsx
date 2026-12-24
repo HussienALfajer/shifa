@@ -2,17 +2,9 @@
 // 13–16, 38–42): written by the visit's doctor alone, by what `allowed` says, read by the others.
 // Issuing and printing come with their own part of the slice: the bar says so, and what still stands
 // in the way of issuing is said already.
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  Button,
-  Callout,
-  Icon,
-} from '@shifa/ui';
-import { Link, useBlocker } from '@tanstack/react-router';
-import { type ReactNode, useEffect } from 'react';
+import { Button, Callout, Icon } from '@shifa/ui';
+import { Link } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { Crumbs } from '../crumbs.tsx';
@@ -25,14 +17,15 @@ import {
   useLastPrescription,
   useRxTemplates,
 } from './data.ts';
-import type { DraftSaver, DraftView } from './draft-saver.ts';
+import type { DraftView } from './draft-saver.ts';
 import { DrugsCard } from './drugs-card.tsx';
 import { AlertsAndSave, RxHeader } from './head.tsx';
+import { LeaveQuestion } from './leave-question.tsx';
 import { missingOf } from './model.ts';
 import { AdviceCard, ChecksCard, FromFileCard } from './side-cards.tsx';
 import { StaleChoice } from './stale-choice.tsx';
 import { type RxText, useRxText } from './text.ts';
-import { useDraft, useDraftSignals, useDraftView } from './use-draft.ts';
+import { useDraft, useDraftSignals, useDraftView, useFreshAlerts } from './use-draft.ts';
 import { useUndo } from './use-undo.ts';
 
 export function RxCrumbs({ visit }: { visit: Visit }) {
@@ -148,56 +141,6 @@ function Bar({ visit, writing, why }: { visit: Visit; writing: boolean; why: str
   );
 }
 
-/** How long leaving waits for the last save before it asks. */
-const LEAVE_MS = 3000;
-
-/** What was typed is saved on the way out; the doctor is asked only when it could not be. */
-function LeaveQuestion({
-  saver,
-  view,
-  online,
-}: {
-  saver: DraftSaver;
-  view: DraftView;
-  online: boolean;
-}) {
-  const text = useRxText();
-  const saved = async () => {
-    const late = new Promise<void>((resolve) => {
-      setTimeout(resolve, LEAVE_MS);
-    });
-    await Promise.race([saver.flush(), late]);
-    return !saver.unsaved;
-  };
-  const blocker = useBlocker({
-    shouldBlockFn: async ({ next }) =>
-      next.pathname !== '/sign-in' && saver.unsaved && !(online && (await saved())),
-    enableBeforeUnload: () => saver.unsaved,
-    withResolver: true,
-  });
-  const done = view.state.kind === 'saved';
-  const { status, proceed } = blocker;
-  useEffect(() => {
-    if (status === 'blocked' && done) proceed();
-  }, [status, done, proceed]);
-  if (blocker.status !== 'blocked') return null;
-  return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open) blocker.reset();
-      }}
-    >
-      <AlertDialogContent tone="danger" title={text('leaveTitle')} description={text('leaveText')}>
-        <AlertDialogCancel>{text('leaveStay')}</AlertDialogCancel>
-        <AlertDialogAction variant="danger" onAction={blocker.proceed}>
-          {text('leaveGo')}
-        </AlertDialogAction>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
 export function PrescriptionView({
   tenantId,
   page,
@@ -222,7 +165,8 @@ export function PrescriptionView({
   const saver = useDraft(prescription);
   const view = useDraftView(saver);
   useDraftSignals(saver, visit.id, reread);
-  const { change, undo, close } = useUndo(saver);
+  const { change, undo, close } = useUndo(saver, view);
+  useFreshAlerts(view, alerts, reread);
   const closed = gone !== null || (view.state.kind === 'refused' && view.state.closed);
   const writing = prescription.allowed.includes('edit_prescription') && !closed;
   const start = useDrugStart(tenantId, writing);

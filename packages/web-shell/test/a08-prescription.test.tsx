@@ -87,7 +87,7 @@ describe('the page', () => {
     expect(buttonNamed(part('bar'), 'معاينة وإصدار').disabled).toBe(true);
     expect(bar()).toContain('دواء واحد ينتظر قرارك بسبب الحساسية');
     await click(buttonNamed(lineAt(2), 'احذف Amoxicillin'));
-    expect(bar()).toContain('غير متاحة بعد');
+    expect(bar()).toContain('لم تُفعَّل بعد');
   });
 
   it('is for reading when the draft is another doctor’s', async () => {
@@ -328,7 +328,7 @@ describe('a drug that meets a recorded allergy', () => {
     expect(lineAt(1).textContent).toContain('10:47');
     expect(server.api.bodies[ACK]).toEqual([{ expectVersion: 2, reason: 'لا بديل مناسب' }]);
     expect(part('checks').textContent).toContain('السطر 1: تنبيه حساسية أُقرَّ به');
-    expect(bar()).toContain('غير متاحة بعد');
+    expect(bar()).toContain('لم تُفعَّل بعد');
   });
 
   it('is deleted in one press instead', async () => {

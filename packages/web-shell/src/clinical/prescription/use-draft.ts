@@ -6,8 +6,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
 import { useQueueSignals } from '../../realtime/index.ts';
+import type { Alert } from '../alerts.tsx';
 import { draftSender } from './data.ts';
-import { DraftSaver } from './draft-saver.ts';
+import { DraftSaver, type DraftView } from './draft-saver.ts';
 import type { Prescription } from './model.ts';
 
 export function useDraft(prescription: Prescription): DraftSaver {
@@ -37,6 +38,39 @@ export function useDraft(prescription: Prescription): DraftSaver {
 
 export const useDraftView = (saver: DraftSaver) =>
   useSyncExternalStore(saver.subscribe, saver.view);
+
+/** What the alerts shown lack of the allergies the check met; empty while the two agree. */
+function unseenBy(view: DraftView, alerts: readonly Alert[]): string {
+  const shown = alerts.filter((a) => a.kind === 'allergy');
+  const state = view.summary.allergyState;
+  const ids = new Set(shown.map((a) => a.historyItemId));
+  const labels = new Set(shown.map((a) => a.label));
+  const met = [...view.checks.values()].flatMap((c) => c.allergies.map((a) => a.historyItemId));
+  const unseen = [
+    ...((state === 'recorded') === shown.length > 0 ? [] : [state]),
+    ...met.filter((id) => !ids.has(id)),
+    ...view.summary.agentsUnknown.filter((agent) => !labels.has(agent)),
+  ];
+  return [...new Set(unseen)].sort().join('\n');
+}
+
+/**
+ * An allergy recorded elsewhere sends no signal, and a save's answer is the first to know of it: the
+ * page is read again for its alerts, once for each thing they lack (each read is audited).
+ */
+export function useFreshAlerts(
+  view: DraftView,
+  alerts: readonly Alert[],
+  reread: () => void,
+): void {
+  const unseen = unseenBy(view, alerts);
+  const asked = useRef('');
+  useEffect(() => {
+    if (unseen === '' || unseen === asked.current) return;
+    asked.current = unseen;
+    reread();
+  }, [unseen, reread]);
+}
 
 /** Reads the draft again when it changed elsewhere, once however many signs of it there are. */
 export function useDraftSignals(saver: DraftSaver, visitId: string, reread: () => void): void {

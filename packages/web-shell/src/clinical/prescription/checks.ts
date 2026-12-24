@@ -23,16 +23,9 @@ export type LineCheck =
   | 'decide'
   | 'acknowledged';
 
-const FREE_TEXT: LineSafety = {
-  state: 'unchecked',
-  cause: 'free_text',
-  allergies: [],
-  acknowledgement: null,
-};
-
-/** The server's word about a line; free text is never compared, saved or not. */
+/** The server's word about a line; null until it has seen it, free text too (its name is compared). */
 export const safetyOf = (line: DraftLine, view: DraftView): LineSafety | null =>
-  view.checks.get(line.id) ?? (line.free === null ? null : FREE_TEXT);
+  view.checks.get(line.id) ?? null;
 
 /** The recorded agents that were compared. */
 export const knownAgents = (view: DraftView, alerts: readonly Alert[]): string[] =>
@@ -158,9 +151,11 @@ export function checkRows(
       add(
         'clear',
         'good',
-        known.length === 0
+        view.summary.allergyState === 'none_known'
           ? text('checkClearNoAgents', { drugs: drugs(clear) })
-          : text('checkClear', { drugs: drugs(clear), agents: known.join('، ') }),
+          : known.length === 0
+            ? text('checkClearRecorded', { drugs: drugs(clear) })
+            : text('checkClear', { drugs: drugs(clear), agents: known.join('، ') }),
       );
     const unchecked = count('unchecked');
     if (unchecked > 0)

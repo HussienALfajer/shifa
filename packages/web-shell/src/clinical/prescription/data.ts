@@ -185,13 +185,22 @@ export const acknowledger =
     return { kind: result.reasons.includes('nothing_to_acknowledge') ? 'nothing' : 'failed' };
   };
 
-/** Deletes one's draft over the version it has now; one already gone is done. */
-export async function discardDraft(api: Api, id: string): Promise<boolean> {
+/**
+ * Deletes one's draft as the question showed it; one already gone is done, and one changed since
+ * (`changed`) stays, to be asked about again.
+ */
+export async function discardDraft(
+  api: Api,
+  { id, updatedAt }: Pick<Schemas['PrescriptionDraft'], 'id' | 'updatedAt'>,
+): Promise<'done' | 'changed' | 'failed'> {
   const read = await clinicalResult(() =>
     api.GET('/clinical/prescriptions/{id}', { params: { path: { id } } }),
   );
-  if (read.kind === 'refused') return read.status === 404 || read.code === 'document_issued';
-  if (read.kind === 'noAnswer') return false;
+  if (read.kind === 'refused')
+    return read.status === 404 || read.code === 'document_issued' ? 'done' : 'failed';
+  if (read.kind === 'noAnswer') return 'failed';
+  // Each change of a draft moves this time on, whatever the clock says.
+  if (read.value.prescription.updatedAt !== updatedAt) return 'changed';
   const result = await clinicalResult(() =>
     api.DELETE('/clinical/prescriptions/{id}', {
       params: {
@@ -200,5 +209,8 @@ export async function discardDraft(api: Api, id: string): Promise<boolean> {
       },
     }),
   );
-  return result.kind === 'ok' || (result.kind === 'refused' && result.status === 404);
+  if (result.kind === 'ok') return 'done';
+  if (result.kind === 'noAnswer') return 'failed';
+  if (result.status === 404) return 'done';
+  return result.code === 'stale' ? 'changed' : 'failed';
 }

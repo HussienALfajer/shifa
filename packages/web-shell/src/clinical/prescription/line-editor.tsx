@@ -33,7 +33,9 @@ function FrequencyRow({
   set: (part: Partial<Dose>) => void;
 }) {
   const { frequency, asNeeded } = dose;
-  const kind = frequency?.kind ?? null;
+  // The number of hours is being typed again: its field stays while it is empty.
+  const [hours, setHours] = useState(false);
+  const kind = frequency?.kind ?? (hours ? 'everyHours' : null);
   return (
     <Row label={text('frequency')}>
       {PER_DAY.map((n) => (
@@ -41,6 +43,7 @@ function FrequencyRow({
           key={n}
           pressed={kind === 'perDay' && frequency?.value === n}
           onClick={() => {
+            setHours(false);
             set({ frequency: { kind: 'perDay', value: n } });
           }}
         >
@@ -58,6 +61,7 @@ function FrequencyRow({
       <ToggleChip
         pressed={kind === 'once'}
         onClick={() => {
+          setHours(false);
           // One dose has no duration, and is not «عند اللزوم».
           set({ frequency: { kind: 'once', value: null }, duration: null, asNeeded: false });
         }}
@@ -72,6 +76,7 @@ function FrequencyRow({
           max={72}
           value={frequency?.value ?? null}
           onValueChange={(n) => {
+            setHours(n === null);
             set({ frequency: n === null ? null : { kind: 'everyHours', value: Math.round(n) } });
           }}
           className={NUMBER}
@@ -147,7 +152,7 @@ function DurationRow({
         {text('durationOngoing')}
       </ToggleChip>
       {!ongoing && (
-        <>
+        <div className="flex w-full flex-wrap items-end gap-2">
           <NumberInput
             label={text('durationOther')}
             min={1}
@@ -169,7 +174,7 @@ function DurationRow({
               if (count !== null) set({ duration: { unit: next, count } });
             }}
           />
-        </>
+        </div>
       )}
     </Row>
   );

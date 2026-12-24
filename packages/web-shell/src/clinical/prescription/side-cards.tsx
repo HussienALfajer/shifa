@@ -17,7 +17,8 @@ import type { Change } from './use-undo.ts';
 const TONE: Record<CheckRow['tone'], { icon: string; words: string }> = {
   good: { icon: 'text-status-success-fg', words: '' },
   warning: { icon: 'text-status-warning-fg', words: '' },
-  danger: { icon: 'text-status-danger-fg', words: 'font-semibold' },
+  // The colour of the allergy itself, not of a mistake.
+  danger: { icon: 'text-alert-critical-fg', words: 'font-semibold text-alert-critical-fg' },
   never: { icon: 'text-text-muted', words: 'text-text-muted' },
 };
 

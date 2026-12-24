@@ -1,8 +1,8 @@
 // How much is taken at once, a row of the line's editor (slice A-08-06; `A08Prescription` state
 // `editor`; spec A-08 criteria 6, 8), and the row every choice of the editor sits in.
 import { doseText } from '@shifa/clinical-templates/instruction';
-import { NumberInput, Select, ToggleChip } from '@shifa/ui';
-import type { ReactNode } from 'react';
+import { acceptedDecimal, DecimalField, Select, ToggleChip } from '@shifa/ui';
+import { type ReactNode, useState } from 'react';
 import { type Dose, type DoseUnit, type DraftLine, unitsOf } from './model.ts';
 import { type RxText, unitWord } from './text.ts';
 
@@ -14,10 +14,7 @@ export function Row({ label, children }: { label: string; children: ReactNode })
       aria-label={label}
       className="flex flex-col gap-2 @lg:grid @lg:grid-cols-6 @lg:gap-3"
     >
-      <span
-        aria-hidden="true"
-        className="text-data leading-heading font-medium text-text-muted @lg:pt-2"
-      >
+      <span aria-hidden="true" className="text-data leading-heading font-semibold @lg:pt-2">
         {label}
       </span>
       <div className="flex min-w-0 flex-wrap items-end gap-2 @lg:col-span-5">{children}</div>
@@ -39,11 +36,40 @@ const AMOUNTS: Partial<Record<DoseUnit, readonly number[]>> = {
   suppository: [1],
   injection: [1],
 };
-const STEP: Partial<Record<DoseUnit, number>> = { ml: 2.5, tablet: 0.5 };
 
-/** A dose is written to three decimals, as text. */
-const amountOf = (n: number | null): string | null =>
-  n === null || n <= 0 ? null : String(Number(n.toFixed(3)));
+/** A dose is a decimal above zero to three places, kept as it was typed and never rounded. */
+const RULES = { scale: 3, min: '0.001', max: '999999' };
+const amountOf = (typed: string): string | null => {
+  const accepted = acceptedDecimal(typed, RULES);
+  return accepted === null || accepted === '' ? null : String(Number(accepted));
+};
+
+/** No steppers: a step rounds what is typed to its own multiples. */
+function AmountField({
+  amount,
+  onAmount,
+  ...field
+}: {
+  label: string;
+  unit?: string;
+  amount: string | null;
+  onAmount: (amount: string | null) => void;
+}) {
+  const [typed, setTyped] = useState(amount ?? '');
+  return (
+    <DecimalField
+      {...field}
+      {...RULES}
+      // As typed («2.», or refused) while that says the dose there is.
+      value={amountOf(typed) === amount ? typed : (amount ?? '')}
+      onValueChange={(next) => {
+        setTyped(next);
+        onAmount(amountOf(next));
+      }}
+      className={NUMBER}
+    />
+  );
+}
 
 export function AmountRow({
   text,
@@ -68,17 +94,15 @@ export function AmountRow({
   return (
     <Row label={text('dose')}>
       {counts && (
-        <NumberInput
+        <AmountField
+          // Refused words of one unit say nothing of another.
+          key={unit}
           label={text('doseOne')}
           {...(word === undefined ? {} : { unit: word })}
-          min={0}
-          max={999_999}
-          step={STEP[unit] ?? 1}
-          value={amount}
-          onValueChange={(n) => {
-            set({ amount: amountOf(n) });
+          amount={dose.amount}
+          onAmount={(next) => {
+            if (next !== dose.amount) set({ amount: next });
           }}
-          className={NUMBER}
         />
       )}
       {units.length > 1 && (

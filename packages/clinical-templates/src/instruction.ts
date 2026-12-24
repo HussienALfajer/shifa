@@ -82,7 +82,7 @@ export function doseText(
   if (unit === null) return null;
   // Applied too, but a patch is one thing stuck on, never a layer spread.
   const patch = unit === 'application' && form === 'patch';
-  const n = amount === null ? (patch ? 1 : null) : Number(amount);
+  const n = amount === null ? null : Number(amount);
   if (unit === 'application' && !patch && (n === null || n === 1)) return LAYER;
   if (n === null) return null;
   const measured = MEASURED[unit];
@@ -184,9 +184,11 @@ export function instructionOf(dose: InstructionDose, form?: string): string {
 export type MissingPart = 'amount' | 'frequency' | 'duration';
 
 /** What a line needs before it is issued (criterion 39): dose, frequency and duration. */
-export function missingParts(dose: InstructionDose): MissingPart[] {
+export function missingParts(dose: InstructionDose, form?: string): MissingPart[] {
   const missing: MissingPart[] = [];
-  if (dose.unit === null || (dose.amount === null && dose.unit !== 'application')) {
+  // A layer needs no number; patches are counted.
+  const layer = dose.unit === 'application' && form !== 'patch';
+  if (dose.unit === null || (dose.amount === null && !layer)) {
     missing.push('amount');
   }
   if (dose.frequency === null) missing.push('frequency');

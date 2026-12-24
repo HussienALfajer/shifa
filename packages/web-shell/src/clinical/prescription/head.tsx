@@ -128,6 +128,7 @@ function RecordAllergy({
           item={null}
           noKnownAllergy={false}
           writes={writes}
+          quiet
           onClose={() => {
             setOpen(false);
           }}

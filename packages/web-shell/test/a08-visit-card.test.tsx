@@ -106,7 +106,7 @@ describe('«توقيع» over a draft', () => {
     await asked();
     expect(dialog().textContent).toContain('في الزيارة وصفة لم تصدر');
     expect(dialog().textContent).toContain('وصفة مسودة فيها دواءان');
-    await click(buttonNamed(dialog(), 'افتح الوصفة لإصدارها'));
+    await click(buttonNamed(dialog(), 'افتح الوصفة'));
     await until(() => routerOf().state.location.pathname === RX_PAGE, 'the prescription');
   });
 

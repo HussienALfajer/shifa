@@ -286,6 +286,38 @@ describe('changed on another device', () => {
     expect(sent.at(-1)?.lines).toHaveLength(3);
   });
 
+  // A save repeated after a lost answer is answered with the draft as it is by now.
+  it('is never called saved for a save whose answer was lost: it is taken when nothing is typed since', async () => {
+    const { saver, sent, names } = begin({ kind: 'none' }, { kind: 'saved', prescription: other });
+    saver.change(added().next, { now: true });
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(new Set(sent.map((b) => b.commandId)).size).toBe(1);
+    expect(names()).toEqual(['Paracetamol', 'Ibuprofen']);
+    expect(saver.view().taken).toBe(1);
+    saver.change(advice('راحة'));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(sent.at(-1)).toMatchObject({ expectVersion: 6 });
+    expect(sent.at(-1)?.lines).toHaveLength(2);
+  });
+
+  it('nor when more is typed since: both wait for a choice', async () => {
+    const { saver, sent } = begin({ kind: 'none' }, { kind: 'saved', prescription: other });
+    saver.change(added().next, { now: true });
+    await vi.advanceTimersByTimeAsync(0);
+    saver.change(advice('راحة'));
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(saver.view().state.kind).toBe('stale');
+    expect(sent).toHaveLength(2);
+  });
+
+  it('leaves no check standing while words typed here keep the newer version out', () => {
+    const { saver } = begin();
+    saver.change(advice('راحة'));
+    saver.adopt(other);
+    expect(saver.view().checks.size).toBe(0);
+  });
+
   it('asks nothing when both say the same', async () => {
     const { saver, sent } = begin((body) => ({ kind: 'stale', prescription: kept(body, 9) }));
     saver.change(advice('راحة'));

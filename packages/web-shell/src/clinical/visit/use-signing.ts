@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type Visit, visitKey } from '../data.ts';
 import { discardDraft } from '../prescription/data.ts';
+import { useRxText } from '../prescription/text.ts';
 import { useClinicalText } from '../text.ts';
 import type { NoteSaver } from './note-saver.ts';
 
@@ -71,6 +72,7 @@ export function useSigning({
   during: <T>(write: () => Promise<T>) => Promise<T>;
 }): Signing {
   const text = useClinicalText();
+  const rx = useRxText();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { shell } = useShell();
@@ -99,9 +101,17 @@ export function useSigning({
   };
 
   const discardDrafts = async () => {
-    for (const draft of drafts)
-      if (!(await discardDraft(shell.api, draft.id)))
-        throw new Error('DELETE /clinical/prescriptions/:id failed');
+    for (const draft of drafts) {
+      const end = await discardDraft(shell.api, draft);
+      if (end === 'failed') throw new Error('DELETE /clinical/prescriptions/:id failed');
+      // Written in since the question: asked again below, about what it holds now.
+      if (end === 'changed')
+        toast.show({
+          type: 'warning',
+          title: rx('signDraftChanged'),
+          description: rx('staleText'),
+        });
+    }
     setDrafts([]);
     await start();
   };

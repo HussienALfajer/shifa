@@ -228,7 +228,7 @@ export type MissingPart = 'amount' | 'frequency' | 'duration' | 'instruction';
 /** What it lacks before it can be issued. */
 export function missingOf(line: DraftLine): MissingPart[] {
   if (line.free !== null) return line.free.instruction.trim() === '' ? ['instruction'] : [];
-  return line.dose === null ? [] : [...missingParts(line.dose)];
+  return line.dose === null ? [] : missingParts(line.dose, line.drug?.form);
 }
 
 /** The number of pieces the line prints; null for none. */
