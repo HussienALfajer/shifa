@@ -187,7 +187,12 @@ export function VisitView({
             online={online}
             around={around}
           />
-          <PrescriptionsCard visit={visit} online={online} />
+          <PrescriptionsCard
+            tenantId={tenantId}
+            visit={visit}
+            online={online}
+            onChanged={filesChanged}
+          />
           <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
           <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
         </div>

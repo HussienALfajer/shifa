@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'seen_safety.dart';
+
 part 'acknowledge_allergy_request.g.dart';
 
 @JsonSerializable()
@@ -11,6 +13,7 @@ class AcknowledgeAllergyRequest {
   const AcknowledgeAllergyRequest({
     required this.expectVersion,
     required this.reason,
+    required this.seen,
   });
 
   factory AcknowledgeAllergyRequest.fromJson(Map<String, Object?> json) =>
@@ -18,6 +21,7 @@ class AcknowledgeAllergyRequest {
 
   final int expectVersion;
   final String reason;
+  final SeenSafety seen;
 
   Map<String, Object?> toJson() => _$AcknowledgeAllergyRequestToJson(this);
 }

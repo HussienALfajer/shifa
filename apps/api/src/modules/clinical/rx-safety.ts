@@ -11,6 +11,7 @@ import {
   type LineSafety,
   type RxLineContent,
   type SafetySummary,
+  type SeenSafety,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { listState } from '../clinical-lists/index.ts';
@@ -30,8 +31,6 @@ export interface ChartCheck {
   /** Agents no list knows, as they were typed. */
   readonly agentsUnknown: readonly string[];
   readonly namesOnly: boolean;
-  /** How often each active allergy was changed, by its id. */
-  readonly revisions: ReadonlyMap<string, number>;
 }
 
 /** Whether a finding needs the doctor's reason before the drug is issued. */
@@ -53,7 +52,7 @@ export class AllergyChecks {
     const agents = liveOf(this.allergens, await listState(tx, 'allergens'));
     const list = agents === null ? null : live;
     const checker = this.#checker(list);
-    const allergies = active.flatMap(({ id, type, fields }) =>
+    const allergies = active.flatMap(({ id, type, fields, revisions }) =>
       type === 'allergy' && fields.agent !== undefined
         ? [
             {
@@ -61,6 +60,7 @@ export class AllergyChecks {
               agent: fields.agent,
               reaction: fields.reaction ?? null,
               severity: fields.severity ?? null,
+              revision: revisions,
             },
           ]
         : [],
@@ -92,7 +92,6 @@ export class AllergyChecks {
         ).values(),
       ],
       namesOnly: list === null,
-      revisions: new Map(active.map((r) => [r.id, r.revisions])),
     };
   }
 
@@ -119,7 +118,6 @@ export class AllergyChecks {
 export function answered(
   finding: Finding,
   row: Pick<LineRow, 'ackReason' | 'ackAt' | 'ackItemIds' | 'ackItemRevisions' | 'ackState'>,
-  { revisions }: Pick<ChartCheck, 'revisions'>,
 ): LineSafety {
   const { ackReason, ackAt, ackItemIds, ackItemRevisions, ackState } = row;
   const said = new Map((ackItemIds ?? []).map((id, i) => [id, ackItemRevisions?.[i]]));
@@ -128,11 +126,19 @@ export function answered(
     ackReason !== null &&
     ackAt !== null &&
     (finding.state === 'related' || ackState === 'match') &&
-    finding.allergies.every(
-      ({ historyItemId: id }) => said.has(id) && said.get(id) === revisions.get(id),
-    );
+    finding.allergies.every(({ historyItemId, revision }) => said.get(historyItemId) === revision);
   const acknowledgement = holds ? { reason: ackReason, at: ackAt.toISOString() } : null;
   return { ...finding, acknowledgement };
+}
+
+/** Whether the doctor read what the check finds now: the same state, the same allergies unchanged. */
+export function sawAll({ state, allergies }: Finding, seen: SeenSafety): boolean {
+  const read = new Map(seen.allergies.map((a) => [a.historyItemId, a.revision]));
+  return (
+    seen.state === state &&
+    read.size === allergies.length &&
+    allergies.every((a) => read.get(a.historyItemId) === a.revision)
+  );
 }
 
 /** «الفحص التلقائي» over the lines of a prescription. */

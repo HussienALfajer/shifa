@@ -58,7 +58,7 @@ export const PRESCRIPTION_SAMPLES: Readonly<Record<string, Sample>> = {
   'DELETE /clinical/prescriptions/:id': () => ({ url: rx('?expectVersion=1') }),
   'PUT /clinical/prescriptions/:id/lines/:lineId/acknowledgement': () => ({
     url: rx(`/lines/${randomUUID()}/acknowledgement`),
-    body: { expectVersion: 1, reason: 'مصفوفة' },
+    body: { expectVersion: 1, reason: 'مصفوفة', seen: { state: 'match', allergies: [] } },
   }),
   'POST /clinical/prescriptions/:id/preview': () => ({
     url: rx('/preview'),

@@ -22,6 +22,7 @@ import {
   AMOXICILLIN,
   freeLine,
   line,
+  seenOf,
   unnamed,
   visitFor,
 } from '../clinical/prescriptions-support.ts';
@@ -114,6 +115,7 @@ beforeAll(async () => {
   expect(await save(2, SECRETS.failed)).toBe(500);
   await db.execute(sql`alter table prescription drop constraint refused`);
   expect((await send('GET', rx)).status).toBe(200);
+  const seen = await seenOf(w, doctor.cookie, added.body.id ?? '', lines[0]?.id ?? '');
   const search = { query: SECRETS.listed, prescriptionId: added.body.id };
   expect((await send('POST', '/clinical/drugs/search', search)).status).toBe(200);
   const choice = { signing: 'hand', diagnosis: false };
@@ -127,7 +129,7 @@ beforeAll(async () => {
     });
   expect((await issue(2)).status).toBe(409);
   const [met] = lines;
-  const reason = { expectVersion: 2, reason: SECRETS.reason };
+  const reason = { expectVersion: 2, reason: SECRETS.reason, seen };
   const acknowledgement = `${rx}/lines/${met?.id ?? ''}/acknowledgement`;
   expect((await send('PUT', acknowledgement, reason)).status).toBe(200);
   // The issue fails with the whole page among its values.

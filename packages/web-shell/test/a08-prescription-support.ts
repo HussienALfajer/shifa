@@ -94,6 +94,7 @@ export const PENICILLIN: LineSafety['allergies'][number] = {
   agent: 'بنسلين',
   reaction: 'طفح',
   severity: 'severe',
+  revision: 1,
 };
 export const MATCH: LineSafety = {
   state: 'match',
@@ -238,6 +239,7 @@ export const issued = (extra: Partial<Schemas['DocumentHead']> = {}): Schemas['D
 export const draftRow = (lineCount = 2, n = 0): Schemas['VisitPrescription'] => ({
   draft: { id: n === 0 ? RX_ID : AID(860 + n), lineCount, updatedAt: at('10:44') },
   document: null,
+  drugs: [],
 });
 
 /** The visit whose doctor may write a prescription. */

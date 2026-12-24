@@ -20498,6 +20498,794 @@
       }
     }
   },
+  "documentsAbout": "عن المستند",
+  "@documentsAbout": {
+    "description": "documents.about"
+  },
+  "documentsAfterText": "يُصحَّح الخطأ بإلغائها وإصدار بديل برقم جديد. توقيع الزيارة خطوة منفصلة.",
+  "@documentsAfterText": {
+    "description": "documents.afterText"
+  },
+  "documentsAfterTitle": "بعد الإصدار لا تُعدَّل الوصفة",
+  "@documentsAfterTitle": {
+    "description": "documents.afterTitle"
+  },
+  "documentsBack": "رجوع",
+  "@documentsBack": {
+    "description": "documents.back"
+  },
+  "documentsBackToEdit": "رجوع إلى التعديل",
+  "@documentsBackToEdit": {
+    "description": "documents.backToEdit"
+  },
+  "documentsBeforeIssue": "قبل أن تصدر",
+  "@documentsBeforeIssue": {
+    "description": "documents.beforeIssue"
+  },
+  "documentsCancel": "ألغِها",
+  "@documentsCancel": {
+    "description": "documents.cancel"
+  },
+  "documentsCancelArchived": "الملف مؤرشف، فلا تُنهى أدويته الحالية. ألغِها دون إنهائها.",
+  "@documentsCancelArchived": {
+    "description": "documents.cancelArchived"
+  },
+  "documentsCancelDeparted": "لا تُلغى، لأن {doctor} لم يعد في العيادة. أصدر مستندًا جديدًا عند الحاجة.",
+  "@documentsCancelDeparted": {
+    "description": "documents.cancelDeparted",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsCancelDose": "خطأ في الجرعة",
+  "@documentsCancelDose": {
+    "description": "documents.cancelDose"
+  },
+  "documentsCancelDrug": "دواء غير مناسب",
+  "@documentsCancelDrug": {
+    "description": "documents.cancelDrug"
+  },
+  "documentsCancelLost": "لم يصل تأكيد الإلغاء. أعد المحاولة: لن تُلغى مرتين.",
+  "@documentsCancelLost": {
+    "description": "documents.cancelLost"
+  },
+  "documentsCancelMedications": "أُضيف منها إلى الأدوية الحالية",
+  "@documentsCancelMedications": {
+    "description": "documents.cancelMedications"
+  },
+  "documentsCancelMedicationsEnd": "{count, plural, zero {لا دواء يُنهى} one {أنهِ الدواء الذي أضافته إلى «الأدوية الحالية»} two {أنهِ الدواءين اللذين أضافتهما إلى «الأدوية الحالية»} few {أنهِ {count} أدوية أضافتها إلى «الأدوية الحالية»} many {أنهِ {count} دواءً أضافتها إلى «الأدوية الحالية»} other {أنهِ {count} دواء أضافتها إلى «الأدوية الحالية»}}",
+  "@documentsCancelMedicationsEnd": {
+    "description": "documents.cancelMedicationsEnd",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "documentsCancelOnly": "ألغِ فقط",
+  "@documentsCancelOnly": {
+    "description": "documents.cancelOnly"
+  },
+  "documentsCancelOnlyDoctor": "يلغيها {doctor} وحده، لأنه من أصدرها.",
+  "@documentsCancelOnlyDoctor": {
+    "description": "documents.cancelOnlyDoctor",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsCancelPatient": "مريض آخر",
+  "@documentsCancelPatient": {
+    "description": "documents.cancelPatient"
+  },
+  "documentsCancelPatientText": "البيانات تخص شخصًا آخر، فلا يُنسخ منها بديل. ألغِها واكتب مستندًا جديدًا في الملف الصحيح.",
+  "@documentsCancelPatientText": {
+    "description": "documents.cancelPatientText"
+  },
+  "documentsCancelReason": "سبب الإلغاء",
+  "@documentsCancelReason": {
+    "description": "documents.cancelReason"
+  },
+  "documentsCancelReasonMissing": "اكتب سبب الإلغاء أو اختر واحدًا.",
+  "@documentsCancelReasonMissing": {
+    "description": "documents.cancelReasonMissing"
+  },
+  "documentsCancelReasons": "أسباب جاهزة",
+  "@documentsCancelReasons": {
+    "description": "documents.cancelReasons"
+  },
+  "documentsCancelRefused": "لم تُلغَ. أعد فتح المستند ثم حاول ثانية.",
+  "@documentsCancelRefused": {
+    "description": "documents.cancelRefused"
+  },
+  "documentsCancelReplace": "ألغِ وأصدر بديلًا",
+  "@documentsCancelReplace": {
+    "description": "documents.cancelReplace"
+  },
+  "documentsCancelText": "تبقى في الملف وعليها «ملغاة»، ولا يعود رقمها. إن خرجت الورقة من العيادة فاستردّها.",
+  "@documentsCancelText": {
+    "description": "documents.cancelText"
+  },
+  "documentsCancelTitle": "إلغاء {title}؟",
+  "@documentsCancelTitle": {
+    "description": "documents.cancelTitle",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsCancelledBy": "ألغاها {doctor} {time}",
+  "@documentsCancelledBy": {
+    "description": "documents.cancelledBy",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsCancelledDraft": "فُتحت مسودة بديل ببياناتها لتصححها. تصدر برقم جديد.",
+  "@documentsCancelledDraft": {
+    "description": "documents.cancelledDraft"
+  },
+  "documentsCancelledNow": "أُلغيت الآن",
+  "@documentsCancelledNow": {
+    "description": "documents.cancelledNow"
+  },
+  "documentsCancelledReason": "السبب: {reason}",
+  "@documentsCancelledReason": {
+    "description": "documents.cancelledReason",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsClose": "إغلاق",
+  "@documentsClose": {
+    "description": "documents.close"
+  },
+  "documentsCopyFailed": "لم تُنسخ الأدوية. أعد المحاولة.",
+  "@documentsCopyFailed": {
+    "description": "documents.copyFailed"
+  },
+  "documentsCopyFrom": "الوصفة {number}",
+  "@documentsCopyFrom": {
+    "description": "documents.copyFrom",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsCopyLines": "انسخ أدويتها إلى وصفة جديدة",
+  "@documentsCopyLines": {
+    "description": "documents.copyLines"
+  },
+  "documentsCopyLinesText": "تأتي مسودةً، ويُعاد فحص الحساسية عليها.",
+  "@documentsCopyLinesText": {
+    "description": "documents.copyLinesText"
+  },
+  "documentsCopyNeedsVisit": "تُنسخ إلى زيارة مفتوحة لك. افتح زيارة للمريض أولًا، ثم انسخها منها.",
+  "@documentsCopyNeedsVisit": {
+    "description": "documents.copyNeedsVisit"
+  },
+  "documentsDiscard": "احذف المسودة",
+  "@documentsDiscard": {
+    "description": "documents.discard"
+  },
+  "documentsDiscardChanged": "تغيّرت المسودة على جهاز آخر. راجعها ثم احذفها.",
+  "@documentsDiscardChanged": {
+    "description": "documents.discardChanged"
+  },
+  "documentsDiscardFailed": "لم تُحذف المسودة. أعد المحاولة.",
+  "@documentsDiscardFailed": {
+    "description": "documents.discardFailed"
+  },
+  "documentsDiscardText": "تُحذف أسطرها ونصائحها ولا تعود. لم يصدر منها شيء.",
+  "@documentsDiscardText": {
+    "description": "documents.discardText"
+  },
+  "documentsDiscardTitle": "حذف مسودة الوصفة؟",
+  "@documentsDiscardTitle": {
+    "description": "documents.discardTitle"
+  },
+  "documentsDoctor": "الطبيب",
+  "@documentsDoctor": {
+    "description": "documents.doctor"
+  },
+  "documentsFailedText": "الوصفة نفسها سليمة في الملف. لم يصل الرد من الخادم، فأعد المحاولة.",
+  "@documentsFailedText": {
+    "description": "documents.failedText"
+  },
+  "documentsFailedTitle": "تعذّر فتح المستند",
+  "@documentsFailedTitle": {
+    "description": "documents.failedTitle"
+  },
+  "documentsFinish": "أنهِ",
+  "@documentsFinish": {
+    "description": "documents.finish"
+  },
+  "documentsIssueOnly": "إصدار فقط",
+  "@documentsIssueOnly": {
+    "description": "documents.issueOnly"
+  },
+  "documentsIssuePrint": "إصدار وطباعة",
+  "@documentsIssuePrint": {
+    "description": "documents.issuePrint"
+  },
+  "documentsIssueSubtitle": "{name} · ملف {file} · {drugs}",
+  "@documentsIssueSubtitle": {
+    "description": "documents.issueSubtitle",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsIssueTitle": "إصدار الوصفة",
+  "@documentsIssueTitle": {
+    "description": "documents.issueTitle"
+  },
+  "documentsIssuedAt": "صدرت",
+  "@documentsIssuedAt": {
+    "description": "documents.issuedAt"
+  },
+  "documentsIssuedCaption": "كما صدرت",
+  "@documentsIssuedCaption": {
+    "description": "documents.issuedCaption"
+  },
+  "documentsIssuedDone": "نعم، أنهِ",
+  "@documentsIssuedDone": {
+    "description": "documents.issuedDone"
+  },
+  "documentsIssuedOnlyText": "لم تُطبع بعد. تطبعها الآن، أو يطبعها الاستقبال من «أوراق اليوم».",
+  "@documentsIssuedOnlyText": {
+    "description": "documents.issuedOnlyText"
+  },
+  "documentsIssuedOnlyTitle": "صدرت الوصفة {number}",
+  "@documentsIssuedOnlyTitle": {
+    "description": "documents.issuedOnlyTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsIssuedPrint": "اطبع الأصل الآن",
+  "@documentsIssuedPrint": {
+    "description": "documents.issuedPrint"
+  },
+  "documentsIssuedPrintedText": "إن لم تخرج فاطبع ثانية: خلال {minutes} دقائق من أول طباعة تبقى أصلًا، لا نسخة. لا تُصدرها مرة أخرى.",
+  "@documentsIssuedPrintedText": {
+    "description": "documents.issuedPrintedText",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsIssuedPrintedTitle": "صدرت الوصفة {number}. هل خرجت الورقة؟",
+  "@documentsIssuedPrintedTitle": {
+    "description": "documents.issuedPrintedTitle",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsIssuedReprint": "لا، اطبع ثانية",
+  "@documentsIssuedReprint": {
+    "description": "documents.issuedReprint"
+  },
+  "documentsIssuedTitle": "الوصفة صادرة",
+  "@documentsIssuedTitle": {
+    "description": "documents.issuedTitle"
+  },
+  "documentsLoading": "جارٍ فتح المستند",
+  "@documentsLoading": {
+    "description": "documents.loading"
+  },
+  "documentsLostText": "أعد المحاولة: إن كانت صدرت فستعود بالرقم نفسه، ولن تصدر مرتين.",
+  "@documentsLostText": {
+    "description": "documents.lostText"
+  },
+  "documentsLostTitle": "لم يصل تأكيد الإصدار",
+  "@documentsLostTitle": {
+    "description": "documents.lostTitle"
+  },
+  "documentsMedications": "{sex, select, female {أضف إلى «الأدوية الحالية» في ملفها} other {أضف إلى «الأدوية الحالية» في ملفه}}",
+  "@documentsMedications": {
+    "description": "documents.medications",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsMedicationsText": "{sex, select, female {للأدوية التي ستستمر عليها. لا شيء محدد مسبقًا.} other {للأدوية التي سيستمر عليها. لا شيء محدد مسبقًا.}}",
+  "@documentsMedicationsText": {
+    "description": "documents.medicationsText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsMergedText": "بقي عليها رقم الملف {number} كما طُبع يوم الإصدار.",
+  "@documentsMergedText": {
+    "description": "documents.mergedText",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsMergedTitle": "صدرت في ملف دُمج",
+  "@documentsMergedTitle": {
+    "description": "documents.mergedTitle"
+  },
+  "documentsMissingText": "ليس ضمن ما يظهر لك، أو لم تعد لديك صلاحية قراءته.",
+  "@documentsMissingText": {
+    "description": "documents.missingText"
+  },
+  "documentsMissingTitle": "لا مستند هنا",
+  "@documentsMissingTitle": {
+    "description": "documents.missingTitle"
+  },
+  "documentsNoneText": "تظهر هنا بعد إصدارها من الزيارة أو الملف.",
+  "@documentsNoneText": {
+    "description": "documents.noneText"
+  },
+  "documentsNoneTitle": "لا وصفات ولا تقارير بعد",
+  "@documentsNoneTitle": {
+    "description": "documents.noneTitle"
+  },
+  "documentsNounPrescription": "وصفة",
+  "@documentsNounPrescription": {
+    "description": "documents.nounPrescription"
+  },
+  "documentsNounReferral": "رسالة إحالة",
+  "@documentsNounReferral": {
+    "description": "documents.nounReferral"
+  },
+  "documentsNounReport": "تقرير طبي",
+  "@documentsNounReport": {
+    "description": "documents.nounReport"
+  },
+  "documentsNounSickLeave": "إجازة مرضية",
+  "@documentsNounSickLeave": {
+    "description": "documents.nounSickLeave"
+  },
+  "documentsOfflineText": "غير متصل: الفتح والطباعة والإلغاء تعود مع الاتصال.",
+  "@documentsOfflineText": {
+    "description": "documents.offlineText"
+  },
+  "documentsOpen": "افتح",
+  "@documentsOpen": {
+    "description": "documents.open"
+  },
+  "documentsOpenDraft": "افتح مسودة البديل",
+  "@documentsOpenDraft": {
+    "description": "documents.openDraft"
+  },
+  "documentsOpenOf": "افتح {title}",
+  "@documentsOpenOf": {
+    "description": "documents.openOf",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsOpenPrescription": "افتح الوصفة",
+  "@documentsOpenPrescription": {
+    "description": "documents.openPrescription"
+  },
+  "documentsOpenReplaced": "افتح الملغاة {number}",
+  "@documentsOpenReplaced": {
+    "description": "documents.openReplaced",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsOpenReplacement": "افتح البديل {number}",
+  "@documentsOpenReplacement": {
+    "description": "documents.openReplacement",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPaper": "الورقة",
+  "@documentsPaper": {
+    "description": "documents.paper"
+  },
+  "documentsPaperFailedText": "الوصفة نفسها سليمة. أعد فتحها، أو اطبعها.",
+  "@documentsPaperFailedText": {
+    "description": "documents.paperFailedText"
+  },
+  "documentsPaperFailedTitle": "تعذّر عرض الورقة",
+  "@documentsPaperFailedTitle": {
+    "description": "documents.paperFailedTitle"
+  },
+  "documentsPaperFrame": "الورقة كما تُطبع",
+  "@documentsPaperFrame": {
+    "description": "documents.paperFrame"
+  },
+  "documentsPaperPreprinted": "{size} · ورق العيادة المطبوع مسبقًا، تُترك مساحة ترويسته فارغة. يضبطه المالك في «هوية العيادة والطباعة».",
+  "@documentsPaperPreprinted": {
+    "description": "documents.paperPreprinted",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPaperSystem": "{size} · ترويسة مطبوعة من النظام. يضبطه المالك في «هوية العيادة والطباعة».",
+  "@documentsPaperSystem": {
+    "description": "documents.paperSystem",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPendingText": "تُحفظ وحدها. الطباعة تعمل الآن من المتصفح.",
+  "@documentsPendingText": {
+    "description": "documents.pendingText"
+  },
+  "documentsPendingTitle": "النسخة المحفوظة قيد الإنشاء",
+  "@documentsPendingTitle": {
+    "description": "documents.pendingTitle"
+  },
+  "documentsPointAcknowledged": "السطر {index}: تنبيه حساسية أقررتَ به. السبب: {reason}",
+  "@documentsPointAcknowledged": {
+    "description": "documents.pointAcknowledged",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPointNamesOnly": "السطر {index}: قورن اسم الدواء فقط مع الحساسية",
+  "@documentsPointNamesOnly": {
+    "description": "documents.pointNamesOnly",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPointUnchecked": "السطر {index}: لم تُفحص الحساسية تلقائيًا",
+  "@documentsPointUnchecked": {
+    "description": "documents.pointUnchecked",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPreviewCaption": "معاينة كما ستُطبع · ليست أصلًا",
+  "@documentsPreviewCaption": {
+    "description": "documents.previewCaption"
+  },
+  "documentsPreviewLabel": "معاينة الوصفة",
+  "@documentsPreviewLabel": {
+    "description": "documents.previewLabel"
+  },
+  "documentsPrintAgain": "اطبع ثانية",
+  "@documentsPrintAgain": {
+    "description": "documents.printAgain"
+  },
+  "documentsPrintAgainText": "طُبعت قبل قليل. من طبعها أولًا تبقى طباعته أصلًا حتى {minutes} دقائق من أول مرة، وغيره تُطبع له «نسخة».",
+  "@documentsPrintAgainText": {
+    "description": "documents.printAgainText",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPrintBusyText": "طُبعت أوراق كثيرة في دقيقة واحدة. انتظر قليلًا ثم أعد المحاولة.",
+  "@documentsPrintBusyText": {
+    "description": "documents.printBusyText"
+  },
+  "documentsPrintCancelled": "اطبعها وعليها «ملغاة»",
+  "@documentsPrintCancelled": {
+    "description": "documents.printCancelled"
+  },
+  "documentsPrintCancelledText": "لا تُطبع إلا بهذه العلامة.",
+  "@documentsPrintCancelledText": {
+    "description": "documents.printCancelledText"
+  },
+  "documentsPrintCopy": "اطبع نسخة",
+  "@documentsPrintCopy": {
+    "description": "documents.printCopy"
+  },
+  "documentsPrintCopyText": "خرج الأصل من قبل، فيُطبع عليها «نسخة» ووقتها.",
+  "@documentsPrintCopyText": {
+    "description": "documents.printCopyText"
+  },
+  "documentsPrintDeniedText": "ليست لديك صلاحية طباعة هذا المستند.",
+  "@documentsPrintDeniedText": {
+    "description": "documents.printDeniedText"
+  },
+  "documentsPrintDiagnosis": "اطبع التشخيص: {diagnosis}",
+  "@documentsPrintDiagnosis": {
+    "description": "documents.printDiagnosis",
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPrintFailedText": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@documentsPrintFailedText": {
+    "description": "documents.printFailedText"
+  },
+  "documentsPrintFailedTitle": "لم تُطبع",
+  "@documentsPrintFailedTitle": {
+    "description": "documents.printFailedTitle"
+  },
+  "documentsPrintOriginal": "اطبع الأصل",
+  "@documentsPrintOriginal": {
+    "description": "documents.printOriginal"
+  },
+  "documentsPrintOriginalText": "أول طباعة هي الأصل.",
+  "@documentsPrintOriginalText": {
+    "description": "documents.printOriginalText"
+  },
+  "documentsPrintUnopenedText": "تعذّر تجهيز الورقة في المتصفح. أعد المحاولة.",
+  "@documentsPrintUnopenedText": {
+    "description": "documents.printUnopenedText"
+  },
+  "documentsPrintedNever": "لم تُطبع بعد",
+  "@documentsPrintedNever": {
+    "description": "documents.printedNever"
+  },
+  "documentsPrintedTimes": "{count, plural, zero {لم تُطبع بعد} one {مرة واحدة · {time}} two {مرتان · آخرهما {time}} few {{count} مرات · آخرها {time}} many {{count} مرة · آخرها {time}} other {{count} مرة · آخرها {time}}}",
+  "@documentsPrintedTimes": {
+    "description": "documents.printedTimes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsPrinting": "الطباعة",
+  "@documentsPrinting": {
+    "description": "documents.printing"
+  },
+  "documentsReasonOther": "سبب آخر",
+  "@documentsReasonOther": {
+    "description": "documents.reasonOther"
+  },
+  "documentsReasonWrongContent": "خطأ في المحتوى",
+  "@documentsReasonWrongContent": {
+    "description": "documents.reasonWrongContent"
+  },
+  "documentsReasonWrongDates": "خطأ في التواريخ",
+  "@documentsReasonWrongDates": {
+    "description": "documents.reasonWrongDates"
+  },
+  "documentsReasonWrongPatient": "مريض آخر",
+  "@documentsReasonWrongPatient": {
+    "description": "documents.reasonWrongPatient"
+  },
+  "documentsRefusedAllergyBack": "عُد إلى السطر",
+  "@documentsRefusedAllergyBack": {
+    "description": "documents.refusedAllergyBack"
+  },
+  "documentsRefusedAllergyLine": "السطر {index} ({name}): {state, select, related {قد يتشارك مع حساسية {agents}} other {يطابق حساسية {agents}}}، ولم تُقرّ به بعد.",
+  "@documentsRefusedAllergyLine": {
+    "description": "documents.refusedAllergyLine",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsRefusedAllergyNote": "يُعاد فحص الحساسية على الخادم عند كل إصدار.",
+  "@documentsRefusedAllergyNote": {
+    "description": "documents.refusedAllergyNote"
+  },
+  "documentsRefusedAllergyText": "لم يُصدر شيء ولم يُستهلك رقم.",
+  "@documentsRefusedAllergyText": {
+    "description": "documents.refusedAllergyText"
+  },
+  "documentsRefusedAllergyTitle": "لم تصدر: سُجّلت حساسية بعد أن كتبت الوصفة",
+  "@documentsRefusedAllergyTitle": {
+    "description": "documents.refusedAllergyTitle"
+  },
+  "documentsRefusedArchived": "الملف مؤرشف، فلا تُضاف إليه أدوية حالية. أصدر الوصفة دون إضافتها.",
+  "@documentsRefusedArchived": {
+    "description": "documents.refusedArchived"
+  },
+  "documentsRefusedBusy": "محاولات كثيرة في دقيقة واحدة. انتظر قليلًا ثم أعد المحاولة.",
+  "@documentsRefusedBusy": {
+    "description": "documents.refusedBusy"
+  },
+  "documentsRefusedHistoryFull": "بلغت «الأدوية الحالية» في الملف حدها. أصدر الوصفة دون إضافة أدوية إليها.",
+  "@documentsRefusedHistoryFull": {
+    "description": "documents.refusedHistoryFull"
+  },
+  "documentsRefusedIncomplete": "سطر ناقص. ارجع إلى التعديل وأكمله.",
+  "@documentsRefusedIncomplete": {
+    "description": "documents.refusedIncomplete"
+  },
+  "documentsRefusedNoImage": "لا صورة توقيع لك. اختر التوقيع باليد.",
+  "@documentsRefusedNoImage": {
+    "description": "documents.refusedNoImage"
+  },
+  "documentsRefusedOther": "لم يقبلها الخادم. ارجع إلى التعديل وراجعها، ثم أعد المحاولة.",
+  "@documentsRefusedOther": {
+    "description": "documents.refusedOther"
+  },
+  "documentsRefusedSigned": "وُقّعت الزيارة، فلا تصدر منها وصفة جديدة.",
+  "@documentsRefusedSigned": {
+    "description": "documents.refusedSigned"
+  },
+  "documentsRefusedStaleBack": "راجع الوصفة",
+  "@documentsRefusedStaleBack": {
+    "description": "documents.refusedStaleBack"
+  },
+  "documentsRefusedStaleText": "لم يُصدر شيء ولم يُستهلك رقم. راجع الأسطر كما هي الآن ثم أصدرها.",
+  "@documentsRefusedStaleText": {
+    "description": "documents.refusedStaleText"
+  },
+  "documentsRefusedStaleTitle": "لم تصدر: تغيّرت المسودة بعد أن فتحت هذه النافذة",
+  "@documentsRefusedStaleTitle": {
+    "description": "documents.refusedStaleTitle"
+  },
+  "documentsRefusedTitle": "لم تصدر الوصفة",
+  "@documentsRefusedTitle": {
+    "description": "documents.refusedTitle"
+  },
+  "documentsReplacedBy": "بديلها {number}",
+  "@documentsReplacedBy": {
+    "description": "documents.replacedBy",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsReplacementOf": "بديل عن {number}",
+  "@documentsReplacementOf": {
+    "description": "documents.replacementOf",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsReplacementText": "أُلغيت الأولى، وهذه صدرت مكانها برقم جديد.",
+  "@documentsReplacementText": {
+    "description": "documents.replacementText"
+  },
+  "documentsRetry": "إعادة المحاولة",
+  "@documentsRetry": {
+    "description": "documents.retry"
+  },
+  "documentsSheetHide": "أخفِ الورقة",
+  "@documentsSheetHide": {
+    "description": "documents.sheetHide"
+  },
+  "documentsSheetShow": "اعرض الورقة",
+  "@documentsSheetShow": {
+    "description": "documents.sheetShow"
+  },
+  "documentsSignHand": "توقيع وختم باليد",
+  "@documentsSignHand": {
+    "description": "documents.signHand"
+  },
+  "documentsSignHandText": "تُترك مساحة فارغة توقّع فيها وتختم بيدك.",
+  "@documentsSignHandText": {
+    "description": "documents.signHandText"
+  },
+  "documentsSignImage": "توقيع وختم بالصورة",
+  "@documentsSignImage": {
+    "description": "documents.signImage"
+  },
+  "documentsSignImageNone": "لم ترفع صورة توقيعك بعد، فالخيار الثاني غير متاح.",
+  "@documentsSignImageNone": {
+    "description": "documents.signImageNone"
+  },
+  "documentsSignImageText": "يُطبع توقيعك وختمك على الورقة. يبقى الخيار محفوظًا مع هذه الوصفة.",
+  "@documentsSignImageText": {
+    "description": "documents.signImageText"
+  },
+  "documentsSignature": "التوقيع",
+  "@documentsSignature": {
+    "description": "documents.signature"
+  },
+  "documentsSignedHand": "باليد",
+  "@documentsSignedHand": {
+    "description": "documents.signedHand"
+  },
+  "documentsSignedImage": "بالصورة",
+  "@documentsSignedImage": {
+    "description": "documents.signedImage"
+  },
+  "documentsSigning": "التوقيع والختم",
+  "@documentsSigning": {
+    "description": "documents.signing"
+  },
+  "documentsStateCancelled": "ملغاة",
+  "@documentsStateCancelled": {
+    "description": "documents.stateCancelled"
+  },
+  "documentsStateIssued": "صادرة",
+  "@documentsStateIssued": {
+    "description": "documents.stateIssued"
+  },
+  "documentsSummary": "ما ستُصدره",
+  "@documentsSummary": {
+    "description": "documents.summary"
+  },
+  "documentsSupportText": "فتحك مُسجَّل. الدعم لا يطبع ولا يلغي.",
+  "@documentsSupportText": {
+    "description": "documents.supportText"
+  },
+  "documentsSupportTitle": "قراءة فقط",
+  "@documentsSupportTitle": {
+    "description": "documents.supportTitle"
+  },
+  "documentsThePrescription": "الوصفة",
+  "@documentsThePrescription": {
+    "description": "documents.thePrescription"
+  },
+  "documentsTheReferral": "رسالة الإحالة",
+  "@documentsTheReferral": {
+    "description": "documents.theReferral"
+  },
+  "documentsTheReport": "التقرير الطبي",
+  "@documentsTheReport": {
+    "description": "documents.theReport"
+  },
+  "documentsTheSickLeave": "الإجازة المرضية",
+  "@documentsTheSickLeave": {
+    "description": "documents.theSickLeave"
+  },
+  "documentsTypePrescriptions": "الوصفات",
+  "@documentsTypePrescriptions": {
+    "description": "documents.typePrescriptions"
+  },
+  "documentsTypeReports": "التقارير",
+  "@documentsTypeReports": {
+    "description": "documents.typeReports"
+  },
   "errorsAccountShared": "هذا الحساب مستخدم في عيادة أخرى؛ استعادة كلمة المرور عبر إدارة المنصة.",
   "@errorsAccountShared": {
     "description": "errors.account_shared"
@@ -24257,15 +25045,6 @@
   "@prescriptionsCardNone": {
     "description": "prescriptions.cardNone"
   },
-  "prescriptionsCardNumber": "وصفة {number}",
-  "@prescriptionsCardNumber": {
-    "description": "prescriptions.cardNumber",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
   "prescriptionsCardRead": "اقرأ",
   "@prescriptionsCardRead": {
     "description": "prescriptions.cardRead"
@@ -24933,7 +25712,11 @@
   "@prescriptionsIssue": {
     "description": "prescriptions.issue"
   },
-  "prescriptionsIssuedText": "لم تعد مسودة، فلا تُعدَّل. تجد رقمها ووقت إصدارها في بطاقة «الوصفات» في الزيارة.",
+  "prescriptionsIssuedOpen": "افتح الوصفة",
+  "@prescriptionsIssuedOpen": {
+    "description": "prescriptions.issuedOpen"
+  },
+  "prescriptionsIssuedText": "لم تعد مسودة، فلا تُعدَّل. افتحها لتقرأها أو تطبعها.",
   "@prescriptionsIssuedText": {
     "description": "prescriptions.issuedText"
   },
@@ -25113,6 +25896,19 @@
         "type": "String"
       }
     }
+  },
+  "prescriptionsReplacing": "بديل عن الوصفة {number}",
+  "@prescriptionsReplacing": {
+    "description": "prescriptions.replacing",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsReplacingText": "نُسخت أسطرها كما كانت. صحّح الخطأ ثم أصدرها: تأخذ رقمًا جديدًا.",
+  "@prescriptionsReplacingText": {
+    "description": "prescriptions.replacingText"
   },
   "prescriptionsRetry": "إعادة المحاولة",
   "@prescriptionsRetry": {
@@ -25449,13 +26245,13 @@
       }
     }
   },
+  "prescriptionsWhyEmpty": "أضف دواءً واحدًا على الأقل قبل الإصدار.",
+  "@prescriptionsWhyEmpty": {
+    "description": "prescriptions.whyEmpty"
+  },
   "prescriptionsWhyMissing": "سطر ناقص: الجرعة وعدد المرات والمدة لازمة قبل الإصدار.",
   "@prescriptionsWhyMissing": {
     "description": "prescriptions.whyMissing"
-  },
-  "prescriptionsWhyNotYet": "المسودة تُحفظ في الزيارة. المعاينة والإصدار والطباعة لم تُفعَّل بعد في شفاء.",
-  "@prescriptionsWhyNotYet": {
-    "description": "prescriptions.whyNotYet"
   },
   "prescriptionsWhyOffline": "الإصدار يحتاج اتصالًا.",
   "@prescriptionsWhyOffline": {
@@ -25473,6 +26269,14 @@
   "prescriptionsWhyReading": "قراءة فقط.",
   "@prescriptionsWhyReading": {
     "description": "prescriptions.whyReading"
+  },
+  "prescriptionsWhyReady": "جاهزة للمعاينة. لا يصدر شيء قبل أن تؤكد.",
+  "@prescriptionsWhyReady": {
+    "description": "prescriptions.whyReady"
+  },
+  "prescriptionsWhyUnsaved": "لم تُحفظ المسودة بعد، فلم تُفتح المعاينة. أعد المحاولة.",
+  "@prescriptionsWhyUnsaved": {
+    "description": "prescriptions.whyUnsaved"
   },
   "prescriptionsWillPrint": "ستُطبع هكذا",
   "@prescriptionsWillPrint": {

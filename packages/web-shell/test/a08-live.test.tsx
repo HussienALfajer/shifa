@@ -10,7 +10,7 @@ import { useDraftSignals } from '../src/clinical/prescription/use-draft.ts';
 import { type RealtimeClientLike, RealtimeProvider } from '../src/realtime/index.ts';
 import { TENANT } from './a04-support.ts';
 import { VISIT_ID } from './a07-visit-support.ts';
-import { prescription } from './a08-prescription-support.ts';
+import { prescription, RX_ID } from './a08-prescription-support.ts';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,7 +47,7 @@ let answer: (a: DraftAnswer) => void;
 let unmount: () => Promise<void>;
 
 function Probe() {
-  useDraftSignals(saver, VISIT_ID, reread);
+  useDraftSignals(saver, RX_ID, reread);
   return null;
 }
 
@@ -87,13 +87,13 @@ const emit = (event: string, ctx: unknown) =>
     client.emit(event, ctx);
     await Promise.resolve();
   });
-const changed = (version: number, visitId = VISIT_ID) =>
+const changed = (version: number, prescriptionId = RX_ID) =>
   emit('publication', {
     channel: CHANNEL,
-    data: { kind: 'clinical.prescription', visitId, version },
+    data: { kind: 'clinical.prescription', visitId: VISIT_ID, prescriptionId, version },
   });
 
-it('at a version it does not have, of its own visit', async () => {
+it('at a version it does not have, never for another prescription of the visit', async () => {
   await changed(2);
   await changed(9, TENANT);
   expect(reread).not.toHaveBeenCalled();

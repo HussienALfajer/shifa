@@ -144,7 +144,8 @@ export class DocumentsService {
         result: { body: hash },
         userId,
       });
-      await signalRx(tx, tenantId, { visitId, version });
+      const of = await prescriptionOfDocument(tx, id);
+      if (of) await signalRx(tx, tenantId, of);
       const { branchId } = row;
       await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
       return { document: await documentHead(tx, who, me, cancelled), draftId };

@@ -40,6 +40,22 @@ describe.each(DIRS)('DocumentPreview gate in %s', (dir) => {
     expect(screen.container.textContent).toContain(ar ? 'كما ستُطبع' : 'As it will be printed');
   });
 
+  it.each([
+    [false, 360],
+    [true, 560],
+  ])('wide %s: the paper grows to %i px', async (wide, most) => {
+    const screen = await renderDir(
+      <div style={{ width: 800 }}>
+        <DocumentPreview label="معاينة الوصفة" wide={wide}>
+          ورقة
+        </DocumentPreview>
+      </div>,
+      { dir },
+    );
+    const frame = screen.getByRole('group', { name: 'معاينة الوصفة' }).element();
+    expect(frame.getBoundingClientRect().width).toBeCloseTo(most, 0);
+  });
+
   it('being prepared holds the same place', async () => {
     const ready = await renderDir(preview(), { dir });
     const height = ready.container.getBoundingClientRect().height;

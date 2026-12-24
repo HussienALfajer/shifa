@@ -106,7 +106,7 @@ describe('a reason', () => {
   const twoDrugs = () => rxServer(prescription([line(1, PARACETAMOL), line(2, AMOXICILLIN)]));
   const worse = {
     ...MATCH,
-    allergies: [{ ...PENICILLIN, reaction: 'صدمة تأقية', severity: 'severe' as const }],
+    allergies: [{ ...PENICILLIN, reaction: 'صدمة تأقية', revision: 2 }],
   };
   const goOn = async () => {
     await click(buttonNamed(lineAt(2), 'لا بديل مناسب'));
@@ -173,7 +173,7 @@ describe('another device', () => {
     await until(() => !noDialog(), 'the question');
     const updatedAt = at('10:50');
     shown = rxVisit({
-      prescriptions: [{ draft: { id: RX_ID, lineCount: 4, updatedAt }, document: null }],
+      prescriptions: [{ draft: { id: RX_ID, lineCount: 4, updatedAt }, document: null, drugs: [] }],
     });
     server.api.answers[RX_API] = () => json(200, rxPage(prescription(undefined, { updatedAt })));
     await click(buttonNamed(dialog(), 'احذف المسودة ووقّع'));

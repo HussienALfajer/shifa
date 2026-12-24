@@ -34,6 +34,7 @@ import { activeProblems, diagnosesOf, problemViews } from './diagnoses-store.ts'
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { type DocumentRow, documentHeads } from './documents-store.ts';
 import { activeHistory, lastReview } from './history-store.ts';
+import { drugsIn } from './rx-lines.ts';
 import {
   type Cursor,
   chartDoctors,
@@ -170,7 +171,7 @@ export class ChartService {
     chart: ClinicalChart,
     page: readonly Row[],
   ): Promise<TimelineItem[]> {
-    const none = { visit: null, attachment: null, document: null };
+    const none = { visit: null, attachment: null, document: null, drugs: [] };
     const visits = await chartVisits(
       tx,
       this.lists,
@@ -193,8 +194,11 @@ export class ChartService {
       const at = attachment.uploadedAt;
       items.set(attachment.id, { ...none, kind: 'attachment', at, attachment });
     }
-    for (const [id, document] of heads) {
-      items.set(id, { ...none, kind: 'document', at: document.issuedAt, document });
+    for (const row of documents) {
+      const document = heads.get(row.id);
+      if (!document) continue;
+      const at = document.issuedAt;
+      items.set(row.id, { ...none, kind: 'document', at, document, drugs: drugsIn(row) });
     }
     return page.flatMap((p) => items.get(p.id) ?? []);
   }

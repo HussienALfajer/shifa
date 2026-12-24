@@ -115,7 +115,8 @@ describe('issuing', () => {
 
     const visit = visited(await visitOf(w, doctor.cookie, visitId));
     expect([visit.state, visit.empty]).toEqual(['draft', false]);
-    expect(visit.prescriptions).toEqual([{ draft: null, document: head }]);
+    const drugs = ['Paracetamol 1 g', 'شراب الأعشاب'];
+    expect(visit.prescriptions).toEqual([{ draft: null, document: head, drugs }]);
 
     const [first] = lines;
     const ack = { expectVersion: 3, reason: 'سبب' };
@@ -195,7 +196,8 @@ describe('issuing', () => {
     const stopped = refused(await issue(id, 2));
     expect([stopped.status, stopped.code]).toEqual([409, 'allergy_unacknowledged']);
     expect(stopped.lineIds).toEqual([lines[0]?.id, lines[1]?.id]);
-    const allergies = [{ historyItemId, agent: 'البنسلين', reaction: null, severity: null }];
+    const unsaid = { reaction: null, severity: null };
+    const allergies = [{ historyItemId, agent: 'البنسلين', ...unsaid, revision: 0 }];
     expect(stopped.lineAllergies).toEqual([
       { lineId: lines[0]?.id, state: 'match', allergies },
       { lineId: lines[1]?.id, state: 'related', allergies },

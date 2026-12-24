@@ -8,6 +8,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { dayIn, dayMonth, fullDate, wallClock } from '../../appointments/time.ts';
+import { type DocumentHead, listTitle, numberWords, useDocumentText } from '../documents/text.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { lineOf } from '../vitals/model.ts';
 import { OffMarks } from '../vitals/vital-field.tsx';
@@ -188,23 +189,112 @@ function VisitRow({
   );
 }
 
+/** A prescription or a report (A-08-06): its number, its drugs, and which it replaced. */
+function DocumentRow({
+  at,
+  document,
+  drugs,
+  online,
+  onOpen,
+}: {
+  at: string;
+  document: DocumentHead;
+  drugs: readonly string[];
+  online: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const text = useDocumentText();
+  const { replaces, replacedBy } = document;
+  return (
+    <Row
+      icon="file-text"
+      title={
+        <>
+          {listTitle(text, document)}
+          {drugs.length > 0 && (
+            <span className="font-normal">
+              {' · '}
+              {drugs.map((drug, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: names as printed, which can repeat
+                <span key={i}>
+                  {i > 0 && '، '}
+                  <bdi>{drug}</bdi>
+                </span>
+              ))}
+            </span>
+          )}
+        </>
+      }
+      facts={[whenOf(at), document.doctor.name]}
+      badges={
+        <>
+          {document.state === 'cancelled' ? (
+            <Badge tone="danger">{text('stateCancelled')}</Badge>
+          ) : (
+            <Badge tone="success">{text('stateIssued')}</Badge>
+          )}
+          {replaces !== null && (
+            <Badge tone="outline">
+              {text('replacementOf', { number: numberWords(replaces.number) })}
+            </Badge>
+          )}
+          {replacedBy !== null && (
+            <Badge tone="outline">
+              {text('replacedBy', { number: numberWords(replacedBy.number) })}
+            </Badge>
+          )}
+        </>
+      }
+      tools={
+        <Button
+          variant="ghost"
+          size="sm"
+          startIcon="eye"
+          aria-label={text('openOf', { title: listTitle(text, document) })}
+          disabled={!online}
+          onClick={() => {
+            onOpen(document.id);
+          }}
+        >
+          {text('open')}
+        </Button>
+      }
+    />
+  );
+}
+
 export function TimelineRow({
   tenantId,
   patientId,
   name,
   item,
+  online,
   onChanged,
+  onDocument,
 }: {
   tenantId: string;
   patientId: string;
   /** The patient's. */
   name: string;
   item: TimelineItem;
+  online: boolean;
   onChanged: () => void;
+  /** A document, to its viewer. */
+  onDocument: (id: string) => void;
 }) {
   const text = useClinicalText();
-  const { visit, attachment } = item;
+  const { visit, document, attachment } = item;
   if (visit !== null) return <VisitRow tenantId={tenantId} patientId={patientId} visit={visit} />;
+  if (document !== null)
+    return (
+      <DocumentRow
+        at={item.at}
+        document={document}
+        drugs={item.drugs}
+        online={online}
+        onOpen={onDocument}
+      />
+    );
   if (attachment === null) return null;
   return (
     <Row

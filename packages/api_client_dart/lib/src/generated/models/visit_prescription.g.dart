@@ -14,7 +14,12 @@ VisitPrescription _$VisitPrescriptionFromJson(Map<String, dynamic> json) =>
       draft: json['draft'] == null
           ? null
           : PrescriptionDraft.fromJson(json['draft'] as Map<String, dynamic>),
+      drugs: (json['drugs'] as List<dynamic>).map((e) => e as String).toList(),
     );
 
 Map<String, dynamic> _$VisitPrescriptionToJson(VisitPrescription instance) =>
-    <String, dynamic>{'document': instance.document, 'draft': instance.draft};
+    <String, dynamic>{
+      'document': instance.document,
+      'draft': instance.draft,
+      'drugs': instance.drugs,
+    };

@@ -97,5 +97,5 @@ export async function auditRx(
 export const signalRx = (
   tx: Tx,
   tenantId: string,
-  { visitId, version }: Pick<PrescriptionRow, 'visitId' | 'version'>,
-): Promise<void> => prescriptionSignal(tx, tenantId, visitId, version);
+  { id: prescriptionId, visitId, version }: Pick<PrescriptionRow, 'id' | 'visitId' | 'version'>,
+): Promise<void> => prescriptionSignal(tx, tenantId, { visitId, prescriptionId, version });

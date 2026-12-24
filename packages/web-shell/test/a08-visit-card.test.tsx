@@ -17,6 +17,7 @@ import {
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
 import { signedVisit, VISIT_API, VISIT_ID, VISIT_PAGE, type Visit } from './a07-visit-support.ts';
+import { documentRow } from './a08-documents-support.ts';
 import {
   draftRow,
   issued,
@@ -67,19 +68,15 @@ describe('the card', () => {
       rxVisit({
         prescriptions: [
           draftRow(3),
-          { draft: null, document: issued() },
-          {
-            draft: null,
-            document: issued({
-              id: VISIT_ID,
-              number: '2026-000124',
-              state: 'cancelled',
-              cancelled,
-            }),
-          },
+          documentRow(issued(), ['Paracetamol 500 mg', 'شاي بابونج']),
+          documentRow(
+            issued({ id: VISIT_ID, number: '2026-000124', state: 'cancelled', cancelled }),
+          ),
         ],
       }),
     );
+    expect(card().textContent).toContain('Paracetamol 500 mg، شاي بابونج');
+    expect(hasButton(card(), 'افتح وصفة \u20662026-000124\u2069')).toBe(true);
     expect(card().textContent).toContain('3 أدوية');
     expect(card().textContent).toContain('\u20662026-000123\u2069');
     expect(card().textContent).toContain('ملغاة');

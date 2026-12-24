@@ -3,15 +3,16 @@
 // with its Arabic line composed by `@shifa/clinical-templates/instruction`, and the quantity counted
 // from it. Lines are the patient's record: never in audit data, logs or errors.
 import { instructionOf, isCountable, quantityOf } from '@shifa/clinical-templates/instruction';
-import type {
-  Dose,
-  Drug,
-  DrugRef,
-  RxLineContent,
-  RxTemplateLineInput,
-  ValidationIssue,
+import {
+  type Dose,
+  type Drug,
+  type DrugRef,
+  Frozen,
+  type RxLineContent,
+  type RxTemplateLineInput,
+  type ValidationIssue,
 } from '@shifa/contracts';
-import { clinicDrug, type prescriptionLine, type Tx } from '@shifa/db';
+import { clinicDrug, type clinicalDocument, type prescriptionLine, type Tx } from '@shifa/db';
 import { inArray } from 'drizzle-orm';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { drugById, versionsGiven } from '../clinical-lists/index.ts';
@@ -66,6 +67,17 @@ export async function drugBook(
 /** The printed name and strength in one, as «الأدوية الحالية» names it. */
 export function drugTitle({ nameLatin, nameAr, strength }: Drug): string {
   return [nameLatin ?? nameAr ?? '', strength].filter((p) => p !== null).join(' ');
+}
+
+/** What an issued prescription names, from what was frozen; none for another kind of document. */
+export function drugsIn({
+  kind,
+  content,
+}: Pick<typeof clinicalDocument.$inferSelect, 'kind' | 'content'>): string[] {
+  if (kind !== 'prescription') return [];
+  return Frozen.parse(content).content.lines.map(({ drug, freeText }) =>
+    drug === null ? (freeText?.name ?? '') : drugTitle(drug),
+  );
 }
 
 // ---- Lines ----

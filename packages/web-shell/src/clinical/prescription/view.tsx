@@ -1,32 +1,50 @@
 // An open draft (slice A-08-06; `A08Prescription`, desktop, tablet and phone; spec A-08 criteria 5–8,
 // 13–16, 38–42): written by the visit's doctor alone, by what `allowed` says, read by the others.
-// Issuing and printing come with their own part of the slice: the bar says so, and what still stands
-// in the way of issuing is said already.
-import { Button, Callout, Icon } from '@shifa/ui';
-import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
-import { buttonLinkClass } from '../../admin/button-link.tsx';
+// Issued from its bar (issue-bar.tsx, issue-dialog.tsx).
+import { Callout } from '@shifa/ui';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { Crumbs } from '../crumbs.tsx';
 import type { Visit } from '../data.ts';
 import { useClinicalText } from '../text.ts';
-import { checkOf, knownAgents, safetyOf } from './checks.ts';
+import { takeCopied } from './copied-lines.ts';
 import {
   type PrescriptionPage,
   useDrugStart,
   useLastPrescription,
   useRxTemplates,
 } from './data.ts';
-import type { DraftView } from './draft-saver.ts';
-import { DrugsCard } from './drugs-card.tsx';
+import type { DraftSaver, DraftView } from './draft-saver.ts';
+import { addedWords, DrugsCard } from './drugs-card.tsx';
 import { AlertsAndSave, RxHeader } from './head.tsx';
+import { IssueBar } from './issue-bar.tsx';
+import { IssueDialog } from './issue-dialog.tsx';
 import { LeaveQuestion } from './leave-question.tsx';
-import { missingOf } from './model.ts';
+import { isolated, withCopied } from './model.ts';
 import { AdviceCard, ChecksCard, FromFileCard } from './side-cards.tsx';
 import { StaleChoice } from './stale-choice.tsx';
-import { type RxText, useRxText } from './text.ts';
+import { useRxText } from './text.ts';
 import { useDraft, useDraftSignals, useDraftView, useFreshAlerts } from './use-draft.ts';
-import { useUndo } from './use-undo.ts';
+import type { Asked } from './use-issue.ts';
+import { type Change, useUndo } from './use-undo.ts';
+
+/** «انسخ أدويتها إلى وصفة جديدة» led here: its lines join the draft, marked to be looked at. */
+function useCopiedHere(id: string, saver: DraftSaver, change: Change): void {
+  const text = useRxText();
+  useEffect(() => {
+    const copied = takeCopied(id);
+    if (copied === null) return;
+    const mark = { kind: 'copied', date: copied.date } as const;
+    const added = withCopied(saver.view().lines, copied.lines, mark);
+    change(
+      added.count === 0 ? null : (c) => ({ ...c, lines: added.lines }),
+      { now: true },
+      addedWords(text, added, copied.from),
+    );
+    // `change` is a new function at each draw; what was held is taken once, so nothing repeats.
+  }, [id, saver, change, text]);
+}
 
 export function RxCrumbs({ visit }: { visit: Visit }) {
   const text = useRxText();
@@ -56,9 +74,12 @@ function Notices({
   writing,
   online,
   closed,
+  replaces,
   hidden,
 }: {
   view: DraftView;
+  /** The number of the cancelled one it takes the place of. */
+  replaces: string | null;
   writing: boolean;
   online: boolean;
   /** It takes no more changes, and words typed here did not reach it. */
@@ -73,6 +94,11 @@ function Notices({
       {(closed || view.state.kind === 'refused') && (
         <Callout tone="danger" title={text('refusedTitle')}>
           {text(closed ? 'refusedClosed' : 'refusedInvalid')}
+        </Callout>
+      )}
+      {replaces !== null && (
+        <Callout tone="info" title={text('replacing', { number: isolated(replaces) })}>
+          {text('replacingText')}
         </Callout>
       )}
       {writing && !online && (
@@ -98,47 +124,13 @@ function Notices({
   );
 }
 
-/** What stands in the way of issuing, the first of it. */
-function whyNot(
-  text: RxText,
-  { view, page, online }: { view: DraftView; page: PrescriptionPage; online: boolean },
-): string {
-  const known = knownAgents(view, page.alerts).length;
-  const decide = view.lines.filter((l) => checkOf(safetyOf(l, view), known) === 'decide').length;
-  if (view.theirs !== null) return text('saveStale');
-  if (!online) return text('whyOffline');
-  if (decide > 0) return text('whyDecision', { count: decide });
-  if (view.lines.some((l) => missingOf(l).length > 0)) return text('whyMissing');
-  return text('whyNotYet');
-}
-
-function Bar({ visit, writing, why }: { visit: Visit; writing: boolean; why: string }) {
-  const text = useRxText();
-  const reading = visit.own || visit.supportSession;
-  return (
-    <section
-      aria-label={text('rx')}
-      data-testid="rx-bar"
-      className="sticky bottom-0 z-1 -mx-4 flex flex-wrap items-center gap-3 border-t border-border-default bg-bg-surface px-4 py-3 md:mx-0 md:rounded-surface md:border"
-    >
-      {writing && (
-        <Button variant="primary" size="lg" startIcon="printer" disabled onClick={() => undefined}>
-          {text('issue')}
-        </Button>
-      )}
-      <span className="min-w-0 flex-1 basis-(--shifa-width-60) text-caption leading-body text-text-muted">
-        {writing
-          ? why
-          : reading
-            ? text('whyReading')
-            : text('whyOther', { name: visit.doctor.name })}
-      </span>
-      <Link to="/visits/$id" params={{ id: visit.id }} className={buttonLinkClass('ghost')}>
-        <Icon name="arrow-back" />
-        {text('backToVisit')}
-      </Link>
-    </section>
-  );
+/** Where a refused issue left off: the line is looked for once the dialog has given focus back. */
+function goToLine(index: number): void {
+  setTimeout(() => {
+    const line = document.querySelector<HTMLElement>(`[data-line="${String(index)}"]`);
+    line?.scrollIntoView({ block: 'center' });
+    line?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }, 100);
 }
 
 export function PrescriptionView({
@@ -159,21 +151,30 @@ export function PrescriptionView({
   /** The draft was issued or deleted elsewhere: what says so, unless words of it are still here. */
   gone: ReactNode;
 }) {
-  const text = useRxText();
   const { prescription, patient, alerts } = page;
   const online = useOnline();
   const saver = useDraft(prescription);
   const view = useDraftView(saver);
-  useDraftSignals(saver, visit.id, reread);
+  useDraftSignals(saver, prescription.id, reread);
   const { change, undo, close } = useUndo(saver, view);
   useFreshAlerts(view, alerts, reread);
+  useCopiedHere(prescription.id, saver, change);
+  const navigate = useNavigate();
+  // The issue dialog, over the draft as it was when it was opened.
+  const [asked, setAsked] = useState<Asked | null>(null);
+  // Issued or deleted here: nothing more is asked on the way to the visit.
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (over) void navigate({ to: '/visits/$id', params: { id: visit.id } });
+  }, [over, navigate, visit.id]);
   const closed = gone !== null || (view.state.kind === 'refused' && view.state.closed);
   const writing = prescription.allowed.includes('edit_prescription') && !closed;
   const start = useDrugStart(tenantId, writing);
   const last = useLastPrescription(tenantId, patient.id, writing);
   const templates = useRxTemplates(tenantId, writing);
   const facts = { view, visit, writing, online };
-  if (gone !== null && !saver.unsaved) return gone;
+  // Issued from here, the dialog still says so and prints it.
+  if (gone !== null && !saver.unsaved && asked === null && !over) return gone;
   return (
     <div data-testid="prescription" className="flex flex-col gap-5">
       <RxCrumbs visit={visit} />
@@ -183,7 +184,8 @@ export function PrescriptionView({
         view={view}
         writing={writing}
         online={online}
-        closed={closed}
+        closed={closed && asked === null && !over}
+        replaces={prescription.replaces?.number ?? null}
         hidden={start.data?.listState.state === 'hidden'}
       />
       {view.theirs !== null ? (
@@ -219,8 +221,41 @@ export function PrescriptionView({
           </div>
         </div>
       )}
-      <Bar visit={visit} writing={writing} why={whyNot(text, { view, page, online })} />
-      <LeaveQuestion saver={saver} view={view} online={online} />
+      <IssueBar
+        visit={visit}
+        page={page}
+        view={view}
+        saver={saver}
+        writing={writing}
+        online={online}
+        onAsk={setAsked}
+        onDiscarded={() => {
+          setOver(true);
+        }}
+      />
+      {asked !== null && (
+        <IssueDialog
+          tenantId={tenantId}
+          page={page}
+          asked={asked}
+          onStale={(now) => {
+            saver.adopt(now);
+          }}
+          onLine={(index) => {
+            setAsked(null);
+            reread();
+            goToLine(index);
+          }}
+          onClose={(unsure) => {
+            setAsked(null);
+            if (unsure) reread();
+          }}
+          onFinish={() => {
+            setOver(true);
+          }}
+        />
+      )}
+      {!over && <LeaveQuestion saver={saver} view={view} online={online} />}
     </div>
   );
 }

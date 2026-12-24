@@ -15,6 +15,8 @@ import {
   type DraftState,
   type DraftView,
   metBy,
+  type Seen,
+  seenOf,
 } from './draft-types.ts';
 import {
   type DraftContent,
@@ -99,6 +101,11 @@ export class DraftSaver {
     return this.#content.lines.some((l) => inputOf(l) === null);
   }
 
+  /** Of the draft the server holds: what is issued is this one. */
+  get version(): number {
+    return this.#version;
+  }
+
   /** Its signal needs no new read of the draft (each is audited): made here, or older. */
   knows(version: number): boolean {
     return version <= this.#version;
@@ -148,14 +155,15 @@ export class DraftSaver {
   /** «أقرّ وأكمل»: what is typed goes first, then the reason, over the version that made. */
   async acknowledge(
     lineId: string,
-    send: (expectVersion: number) => Promise<AckAnswer>,
+    send: (expectVersion: number, seen: Seen) => Promise<AckAnswer>,
   ): Promise<'done' | 'unsaved' | 'failed' | 'changed'> {
-    const seen = metBy(this.#checks.get(lineId));
+    const shown = this.#checks.get(lineId);
+    const seen = metBy(shown);
     if (!(await this.flush())) return 'unsaved';
     // The allergy was corrected meanwhile: the reason was not given for what it says now.
-    if (metBy(this.#checks.get(lineId)) !== seen) return 'changed';
+    if (shown === undefined || metBy(this.#checks.get(lineId)) !== seen) return 'changed';
     return this.#run(async () => {
-      const answer = await send(this.#version);
+      const answer = await send(this.#version, seenOf(shown));
       switch (answer.kind) {
         case 'done': {
           const { safety } = answer.line;

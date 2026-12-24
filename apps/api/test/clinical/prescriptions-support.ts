@@ -107,13 +107,33 @@ export const discardRaw = (w: DayWorld, cookie: string, id: string, expectVersio
     headers: { cookie },
   });
 
-export const acknowledgeRaw = (
+/** What the check says of a line now, as a screen sends it back with the reason. */
+export async function seenOf(w: DayWorld, cookie: string, id: string, lineId: string) {
+  const res = await pageRaw(w, cookie, id);
+  if (res.statusCode !== 200) return { state: 'match', allergies: [] };
+  const { lines } = PrescriptionPage.parse(okBody(res)).prescription;
+  const safety = lines.find((l) => l.id === lineId)?.safety;
+  const allergies = (safety?.allergies ?? []).map(({ historyItemId, revision }) => ({
+    historyItemId,
+    revision,
+  }));
+  return { state: safety?.state ?? 'match', allergies };
+}
+
+/** Without `seen` in `body`: what the check says at this moment. */
+export const acknowledgeRaw = async (
   w: DayWorld,
   cookie: string,
   id: string,
   lineId: string,
   body: Body,
-) => put(w.world.app, path(id, `/lines/${lineId}/acknowledgement`), body, cookie);
+) =>
+  put(
+    w.world.app,
+    path(id, `/lines/${lineId}/acknowledgement`),
+    { seen: await seenOf(w, cookie, id, lineId), ...body },
+    cookie,
+  );
 export const acknowledged = (res: LightMyRequestResponse) => AcknowledgedLine.parse(okBody(res));
 
 export const previewRaw = (w: DayWorld, cookie: string, id: string, body: Body = {}) =>
