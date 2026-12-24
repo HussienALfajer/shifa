@@ -99,6 +99,11 @@ export const PRODUCTION_PERMISSIONS = [
   // a doctor their own only, decided in the handlers).
   { key: 'public.page.manage', sensitive: false },
   { key: 'booking.online.manage', sensitive: false },
+  // A-12-02 (spec A-12 Permissions; PLT-46): the money reports and every clinic total (the owner
+  // and the accountant; sensitive, switchable), and the visit reports (the owner; a doctor their
+  // own, decided in the handler). Receivables and installments open with `billing.view`.
+  { key: 'reports.finance', sensitive: true },
+  { key: 'reports.activity', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

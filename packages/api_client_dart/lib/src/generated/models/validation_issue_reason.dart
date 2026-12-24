@@ -241,7 +241,17 @@ enum ValidationIssueReason {
   @JsonValue('nothing_changed')
   nothingChanged('nothing_changed'),
   @JsonValue('ended')
-  ended('ended');
+  ended('ended'),
+  @JsonValue('period_too_long')
+  periodTooLong('period_too_long'),
+  @JsonValue('period_reversed')
+  periodReversed('period_reversed'),
+  @JsonValue('unknown_rows')
+  unknownRows('unknown_rows'),
+  @JsonValue('unknown_group_by')
+  unknownGroupBy('unknown_group_by'),
+  @JsonValue('promise_in_past')
+  promiseInPast('promise_in_past');
 
   const ValidationIssueReason(this.json);
 

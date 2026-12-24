@@ -148,6 +148,13 @@ export const invoice = pgTable(
       .where(sql`${t.state} = 'draft' and ${t.appointmentId} is not null`),
     index('invoice_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
     index('invoice_tenant_id_branch_id_created_at_idx').on(t.tenantId, t.branchId, t.createdAt),
+    // A-12-02: the reports read a period's issued and voided invoices
+    index('invoice_tenant_id_branch_id_issued_at_idx')
+      .on(t.tenantId, t.branchId, t.issuedAt)
+      .where(sql`${t.issuedAt} is not null`),
+    index('invoice_tenant_id_branch_id_voided_at_idx')
+      .on(t.tenantId, t.branchId, t.voidedAt)
+      .where(sql`${t.voidedAt} is not null`),
     index('invoice_tenant_id_appointment_id_idx').on(t.tenantId, t.appointmentId),
     uniqueIndex('invoice_tenant_id_visit_id_draft_key')
       .on(t.tenantId, t.visitId)

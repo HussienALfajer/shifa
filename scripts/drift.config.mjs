@@ -32,7 +32,8 @@ export default [
   // (services, signing, addenda, attachments). A-08-03 (prescriptions, templates and documents: 14
   // routes and their named schemas) took it to 1,670 files and 66,282 lines; raised to about
   // 1.1 × that, for the rest of A-08's routes (printing, reports). A-11a-02 (verification, public
-  // page, online rules: 43 routes and their named schemas) took it to 2,004 files and 79,089 lines;
+  // page, online rules: 43 routes and their named schemas) and A-12-02 (reports)
+  // took it to 2,060 files and 81,153 lines;
   // raised to about 1.2 × that, for the rest of A-09's to A-12's routes.
   apiClientDartCheck({ budget: { files: 2400, lines: 95000 } }),
   i18nCheck(),

@@ -143,6 +143,7 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     installment_plan: ['SELECT', 'INSERT'],
     installment: ['SELECT', 'INSERT'],
     commission_rule: ['SELECT', 'INSERT'],
+    installment_call: ['SELECT', 'INSERT'], // A-12-02: append-only
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-10-02: the released voice pack's clips and sounds; the rest by column

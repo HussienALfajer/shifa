@@ -5505,6 +5505,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reports the reader may open, with this month’s main figure on each */
+        get: operations["reportsHome"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/installments/{installmentId}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records a call about an unpaid installment */
+        post: operations["installmentCallAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One report with its figures, series and groups */
+        get: operations["reportRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{key}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind a figure or a group of a report */
+        get: operations["reportRowsRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scheduling/appointment-types": {
         parameters: {
             query?: never;
@@ -8245,7 +8313,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -8572,6 +8640,28 @@ export interface components {
             overdueDays: number;
             paid: components["schemas"]["Money"];
             state: components["schemas"]["InstallmentState"];
+        };
+        /** @enum {string} */
+        InstallmentBasis: "due" | "overdue";
+        InstallmentCall: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            promisedOn: string | null;
+            result: components["schemas"]["InstallmentCallOutcome"];
+        };
+        /** @enum {string} */
+        InstallmentCallOutcome: "promised" | "no_answer" | "wrong_number";
+        InstallmentCallRequest: {
+            /** Format: uuid */
+            commandId: string;
+            promisedOn?: string;
+            result: components["schemas"]["InstallmentCallOutcome"];
+        };
+        InstallmentCallResult: {
+            /** Format: uuid */
+            installmentId: string;
+            lastCall: components["schemas"]["InstallmentCall"];
         };
         /** @enum {string} */
         InstallmentState: "paid" | "due" | "overdue" | "upcoming";
@@ -11333,6 +11423,28 @@ export interface components {
             documentId: string;
             number: components["schemas"]["DocumentNumber"];
         };
+        Report: {
+            allowed: components["schemas"]["ReportAction"][];
+            byLeadTime: components["schemas"]["ReportBreakdown"][];
+            byWeekday: components["schemas"]["ReportBreakdown"][];
+            columns: components["schemas"]["ReportColumn"][];
+            comparedTo: components["schemas"]["ReportComparison"] | null;
+            coverage: components["schemas"]["ReportCoverage"];
+            figures: components["schemas"]["ReportFigure"][];
+            filters: components["schemas"]["ReportFilters"];
+            /** Format: date-time */
+            generatedAt: string;
+            groups: components["schemas"]["ReportGroup"][];
+            key: components["schemas"]["ReportKey"];
+            reconciliation: components["schemas"]["ReportReconciliation"] | null;
+            rowCount: number;
+            series: components["schemas"]["ReportPoint"][];
+            seriesKeys: string[];
+            timeZone: string;
+            unconverted: components["schemas"]["ReportUnconverted"][];
+        };
+        /** @enum {string} */
+        ReportAction: "export" | "call";
         ReportAddressees: {
             items: string[];
         };
@@ -11344,12 +11456,56 @@ export interface components {
             linkId: string;
             text: string;
         };
+        ReportAttention: {
+            amount: components["schemas"]["Money"] | null;
+            count: number;
+            key: components["schemas"]["ReportAttentionKey"];
+            report: components["schemas"]["ReportKey"] | null;
+        };
+        /** @enum {string} */
+        ReportAttentionKey: "overdue" | "unapproved" | "session_difference" | "unbooked";
+        ReportBreakdown: {
+            booked: number;
+            cancelled: number;
+            key: string;
+            noShow: number;
+            noShowRate: string | null;
+            seen: number;
+        };
+        ReportCard: {
+            figure: components["schemas"]["ReportFigure"] | null;
+            key: components["schemas"]["ReportKey"];
+            series: components["schemas"]["ReportPoint"][];
+        };
+        ReportCell: {
+            code?: string;
+            count?: number;
+            date?: string;
+            money?: components["schemas"]["Money"];
+            percent?: string;
+            text?: string;
+        };
+        ReportColumn: {
+            key: string;
+            rows: boolean;
+            type: components["schemas"]["ReportColumnType"];
+        };
+        /** @enum {string} */
+        ReportColumnType: "text" | "code" | "money" | "count" | "percent" | "date";
+        ReportComparison: {
+            from: string;
+            to: string;
+        };
         ReportContent: {
             answers: components["schemas"]["ReportAnswer"][];
             leave: components["schemas"]["LeaveSpan"] | null;
             ownVisit: boolean;
             template: components["schemas"]["ReportTemplate"];
             visitDay: string | null;
+        };
+        ReportCoverage: {
+            branches: number;
+            ofBranches: number;
         };
         ReportDraft: {
             allowed: components["schemas"]["ClinicalAction"][];
@@ -11372,8 +11528,52 @@ export interface components {
             visit: components["schemas"]["ReportVisit"] | null;
             warnings: components["schemas"]["ReportWarning"][];
         };
+        ReportFigure: {
+            changePct: string | null;
+            key: string;
+            own: components["schemas"]["Money"][];
+            previous: components["schemas"]["ReportCell"] | null;
+            rowsKey: string | null;
+            value: components["schemas"]["ReportCell"];
+        };
+        ReportFilters: {
+            basis: components["schemas"]["InstallmentBasis"] | null;
+            branchIds: string[];
+            currency: components["schemas"]["BillingCurrency"];
+            from: string | null;
+            groupBy: components["schemas"]["ReportGroupBy"] | null;
+            memberIds: string[];
+            period: components["schemas"]["ReportPeriod"];
+            to: string | null;
+        };
+        ReportGroup: {
+            installment: components["schemas"]["ReportInstallment"] | null;
+            key: string;
+            label: string | null;
+            rowsKey: string | null;
+            values: components["schemas"]["ReportCell"][];
+        };
+        /** @enum {string} */
+        ReportGroupBy: "doctor" | "branch" | "service" | "category" | "source" | "day" | "month";
+        ReportIdList: string;
+        ReportInstallment: {
+            /** Format: uuid */
+            id: string;
+            lastCall: components["schemas"]["InstallmentCall"] | null;
+            overdueDays: number;
+            phone: string;
+        };
+        /** @enum {string} */
+        ReportKey: "revenue" | "receivables" | "installments" | "expenses" | "rounding" | "sessions" | "appointments" | "new_patients" | "follow_ups";
         /** @enum {string} */
         ReportKind: "sick_leave" | "medical_report" | "referral";
+        ReportLink: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ReportLinkKind"];
+        };
+        /** @enum {string} */
+        ReportLinkKind: "invoice" | "receipt" | "appointment" | "session" | "patient" | "expense";
         ReportPage: {
             alerts: components["schemas"]["AlertChip"][];
             images: components["schemas"]["PageImages"] | null;
@@ -11381,6 +11581,12 @@ export interface components {
             patient: components["schemas"]["PatientHead"];
             report: components["schemas"]["ReportDraft"];
             signing: components["schemas"]["SigningOffer"];
+        };
+        /** @enum {string} */
+        ReportPeriod: "today" | "month" | "last_month" | "custom";
+        ReportPoint: {
+            day: string;
+            values: components["schemas"]["ReportCell"][];
         };
         ReportPrefill: {
             allergies: components["schemas"]["ReportPrefillAllergy"][];
@@ -11403,9 +11609,40 @@ export interface components {
             linkId: string;
             text: string;
         };
+        ReportReconciliation: {
+            collected: components["schemas"]["Money"];
+            creditAdded: components["schemas"]["Money"];
+            creditRefunded: components["schemas"]["Money"];
+            creditUsed: components["schemas"]["Money"];
+            difference: components["schemas"]["Money"];
+            ok: boolean;
+            received: components["schemas"]["Money"];
+            rounding: components["schemas"]["Money"];
+        };
+        ReportRow: {
+            /** Format: date-time */
+            at: string;
+            cells: components["schemas"]["ReportCell"][];
+            id: string;
+            installment: components["schemas"]["ReportInstallment"] | null;
+            link: components["schemas"]["ReportLink"] | null;
+            own: components["schemas"]["Money"] | null;
+        };
+        ReportRows: {
+            columns: components["schemas"]["ReportColumn"][];
+            count: number;
+            items: components["schemas"]["ReportRow"][];
+            nextCursor: string | null;
+            total: components["schemas"]["ReportCell"] | null;
+        };
         ReportTemplate: {
             url: string;
             version: number;
+        };
+        ReportUnconverted: {
+            amount: components["schemas"]["Money"];
+            count: number;
+            figure: string;
         };
         ReportVisit: {
             day: string;
@@ -11427,6 +11664,19 @@ export interface components {
         ReportWordings: {
             items: components["schemas"]["ReportWording"][];
             listState: components["schemas"]["PlatformListState"];
+        };
+        ReportsHome: {
+            attention: components["schemas"]["ReportAttention"][];
+            cards: components["schemas"]["ReportCard"][];
+            currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            generatedAt: string;
+            month: string;
+            statements: components["schemas"]["ReportsHomeStatements"] | null;
+            timeZone: string;
+        };
+        ReportsHomeStatements: {
+            waiting: number;
         };
         RescheduleAppointmentRequest: {
             /** Format: uuid */
@@ -12716,7 +12966,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past";
         /** @enum {string} */
         VerificationAction: "upload" | "send";
         VerificationCounts: {
@@ -35541,6 +35791,300 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportsHome: {
+        parameters: {
+            query?: {
+                branchIds?: components["schemas"]["ReportIdList"];
+                currency?: components["schemas"]["BillingCurrency"];
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportsHome"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    installmentCallAdd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallmentCallRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentCallResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportRead: {
+        parameters: {
+            query?: {
+                basis?: components["schemas"]["InstallmentBasis"];
+                branchIds?: components["schemas"]["ReportIdList"];
+                currency?: components["schemas"]["BillingCurrency"];
+                from?: string;
+                groupBy?: components["schemas"]["ReportGroupBy"];
+                memberIds?: components["schemas"]["ReportIdList"];
+                period?: components["schemas"]["ReportPeriod"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                key: components["schemas"]["ReportKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportRowsRead: {
+        parameters: {
+            query: {
+                basis?: components["schemas"]["InstallmentBasis"];
+                branchIds?: components["schemas"]["ReportIdList"];
+                currency?: components["schemas"]["BillingCurrency"];
+                cursor?: string;
+                from?: string;
+                groupBy?: components["schemas"]["ReportGroupBy"];
+                memberIds?: components["schemas"]["ReportIdList"];
+                period?: components["schemas"]["ReportPeriod"];
+                rowsKey: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                key: components["schemas"]["ReportKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRows"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

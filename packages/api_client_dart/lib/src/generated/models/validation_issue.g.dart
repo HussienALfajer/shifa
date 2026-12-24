@@ -157,4 +157,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.paperMissing: 'paper_missing',
   ValidationIssueReason.nothingChanged: 'nothing_changed',
   ValidationIssueReason.ended: 'ended',
+  ValidationIssueReason.periodTooLong: 'period_too_long',
+  ValidationIssueReason.periodReversed: 'period_reversed',
+  ValidationIssueReason.unknownRows: 'unknown_rows',
+  ValidationIssueReason.unknownGroupBy: 'unknown_group_by',
+  ValidationIssueReason.promiseInPast: 'promise_in_past',
 };

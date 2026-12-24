@@ -10555,6 +10555,171 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<ReportsHome> reportsHome({
+    String? branchIds,
+    BillingCurrency? currency,
+    String? month,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'branchIds': branchIds,
+      r'currency': currency?.toJson(),
+      r'month': month,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ReportsHome>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/reports',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late ReportsHome _value;
+    try {
+      _value = ReportsHome.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<InstallmentCallResult> installmentCallAdd({
+    required String installmentId,
+    required InstallmentCallRequest body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<InstallmentCallResult>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/reports/installments/${installmentId}/calls',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late InstallmentCallResult _value;
+    try {
+      _value = InstallmentCallResult.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Report> reportRead({
+    required ReportKey key,
+    InstallmentBasis? basis,
+    String? branchIds,
+    BillingCurrency? currency,
+    String? from,
+    ReportGroupBy? groupBy,
+    String? memberIds,
+    ReportPeriod? period,
+    String? to,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'basis': basis?.toJson(),
+      r'branchIds': branchIds,
+      r'currency': currency?.toJson(),
+      r'from': from,
+      r'groupBy': groupBy?.toJson(),
+      r'memberIds': memberIds,
+      r'period': period?.toJson(),
+      r'to': to,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Report>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/reports/${key.toJson()}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late Report _value;
+    try {
+      _value = Report.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ReportRows> reportRowsRead({
+    required ReportKey key,
+    required String rowsKey,
+    InstallmentBasis? basis,
+    String? branchIds,
+    BillingCurrency? currency,
+    String? cursor,
+    String? from,
+    ReportGroupBy? groupBy,
+    String? memberIds,
+    ReportPeriod? period,
+    String? to,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'rowsKey': rowsKey,
+      r'basis': basis?.toJson(),
+      r'branchIds': branchIds,
+      r'currency': currency?.toJson(),
+      r'cursor': cursor,
+      r'from': from,
+      r'groupBy': groupBy?.toJson(),
+      r'memberIds': memberIds,
+      r'period': period?.toJson(),
+      r'to': to,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ReportRows>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/reports/${key.toJson()}/rows',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late ReportRows _value;
+    try {
+      _value = ReportRows.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<AppointmentTypeList> schedulingTypesList({String? archived}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'archived': archived};

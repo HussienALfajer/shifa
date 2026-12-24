@@ -30,16 +30,16 @@ const PAGE_BYTES = 65_536;
 function capMemory(): void {
   const { Memory } = (globalThis as unknown as { WebAssembly: { Memory: { prototype: Memory } } })
     .WebAssembly;
-  const grow = Reflect.get(Memory.prototype, 'grow') as Memory['grow'];
+  const { grow } = Memory.prototype;
   Memory.prototype.grow = function (this: Memory, pages: number) {
     if (this.buffer.byteLength + pages * PAGE_BYTES > MAX_MEMORY) throw new RangeError();
-    return Reflect.apply(grow, this, [pages]);
+    return grow.call(this, pages);
   };
 }
 /** What is used of `WebAssembly.Memory`, which Node's own types leave out. */
 interface Memory {
   readonly buffer: ArrayBuffer;
-  grow(pages: number): number;
+  grow: (this: Memory, pages: number) => number;
 }
 
 async function run({ bytes, page }: PdfJob): Promise<PdfPage | null> {

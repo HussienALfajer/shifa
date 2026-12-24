@@ -319,6 +319,11 @@ export { queueSetting } from './queue-settings.ts';
 export { queueTicketToken, TICKET_TOKEN_ORIGINS } from './queue-tickets.ts';
 export { realtimeOutbox } from './realtime.ts';
 export {
+  INSTALLMENT_CALL_RESULTS,
+  type InstallmentCallResultName,
+  installmentCall,
+} from './reports.ts';
+export {
   CLOSURE_REASONS,
   EXCEPTION_KINDS,
   LEAVE_REASONS,

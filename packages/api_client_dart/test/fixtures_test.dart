@@ -247,6 +247,12 @@ final _decoders = <String, Object Function(_Json)>{
   'PatientMovements': (json) => PatientMovements.fromJson(json).toJson(),
   'RefundPreview': (json) => RefundPreview.fromJson(json).toJson(),
   'CommissionRules': (json) => CommissionRules.fromJson(json).toJson(),
+  // A-12-02
+  'Report': (json) => Report.fromJson(json).toJson(),
+  'ReportRows': (json) => ReportRows.fromJson(json).toJson(),
+  'ReportsHome': (json) => ReportsHome.fromJson(json).toJson(),
+  'InstallmentCallResult': (json) =>
+      InstallmentCallResult.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

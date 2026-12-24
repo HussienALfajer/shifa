@@ -27,6 +27,7 @@ import { PrintModule } from './modules/print/index.ts';
 import { PublicPageModule } from './modules/public-page/index.ts';
 import { QueueModule } from './modules/queue/index.ts';
 import { RealtimeModule, type RealtimeOptions } from './modules/realtime/index.ts';
+import { ReportsModule } from './modules/reports/index.ts';
 import { SchedulingModule } from './modules/scheduling/index.ts';
 import { type SettingDefinition, SettingsModule } from './modules/settings/index.ts';
 import { SupportModule } from './modules/support/index.ts';
@@ -141,6 +142,7 @@ export class AppModule {
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
         PublicPageModule.register({ platformDb, identity, entitlements, mapTilesPath }),
+        ReportsModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

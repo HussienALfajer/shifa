@@ -18796,6 +18796,10 @@
   "@commonPermOpened": {
     "description": "common.permOpened"
   },
+  "commonPermReportsFinance": "التقارير المالية للعيادة",
+  "@commonPermReportsFinance": {
+    "description": "common.permReportsFinance"
+  },
   "commonPermReset": "إعادة إلى ما يعطيه دوره",
   "@commonPermReset": {
     "description": "common.permReset"
@@ -21976,6 +21980,10 @@
   "@errorsInReview": {
     "description": "errors.in_review"
   },
+  "errorsInstallmentPaid": "لم يعد هذا القسط مستحقاً.",
+  "@errorsInstallmentPaid": {
+    "description": "errors.installment_paid"
+  },
   "errorsInternalError": "حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.",
   "@errorsInternalError": {
     "description": "errors.internal_error"
@@ -22375,6 +22383,10 @@
   "errorsRefundExceedsPaid": "المبلغ أكثر مما يمكن ردّه للمريض.",
   "@errorsRefundExceedsPaid": {
     "description": "errors.refund_exceeds_paid"
+  },
+  "errorsReportTimeout": "استغرق التقرير وقتاً طويلاً. اختر فترة أقصر.",
+  "@errorsReportTimeout": {
+    "description": "errors.report_timeout"
   },
   "errorsRequestTimeout": "استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.",
   "@errorsRequestTimeout": {

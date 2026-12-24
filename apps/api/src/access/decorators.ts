@@ -14,6 +14,17 @@ export const Public = (): MethodDecorator => SetMetadata(PUBLIC_METADATA, true);
 export const RequirePermission = (key: PermissionKey): MethodDecorator =>
   SetMetadata(PERMISSION_METADATA, key);
 
+export const ANY_PERMISSION_METADATA = 'shifa:access:any-permission';
+
+/**
+ * Needs an authenticated principal holding one of `keys` in its active tenant/branch (A-12-02: a
+ * report's key is in the path, and each report has its own right). The handler then checks the one
+ * it needs with PermissionCheck; this annotation alone never says which was held.
+ */
+export const RequireAnyPermission = (
+  ...keys: readonly [PermissionKey, PermissionKey, ...PermissionKey[]]
+): MethodDecorator => SetMetadata(ANY_PERMISSION_METADATA, keys);
+
 /**
  * Needs a signed-in person, whatever their roles and clinic: their own session and account
  * routes (A-01-02). Never for tenant data: that needs @RequirePermission.

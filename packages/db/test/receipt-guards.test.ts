@@ -128,6 +128,45 @@ describe('receipts are append-only', () => {
   );
 });
 
+describe('an allocation’s sign (A-12-02)', () => {
+  const REFUND = fixtureId('receipt guard refund');
+  const allocate = (receiptId: string, amountMinor: bigint) =>
+    inClinic((tx) =>
+      tx.insert(paymentAllocation).values({
+        tenantId: TENANT,
+        receiptId,
+        invoiceId: INVOICE,
+        invoiceLineId: LINE,
+        amountMinor,
+      }),
+    );
+
+  it('is negative on a refund and positive on anything else', async () => {
+    await inClinic((tx) =>
+      tx.insert(receipt).values({
+        tenantId: TENANT,
+        id: REFUND,
+        branchId: parentsOf(TENANT).branch,
+        sessionId: SESSION,
+        patientId: chartId(0),
+        cashierMemberId: parentsOf(TENANT).membership,
+        kind: 'refund',
+        reasonCode: 'patient_request',
+        numberYear: 2026,
+        number: 9,
+        currency: 'SYP',
+        baseCurrency: 'USD',
+        commandId: fixtureId('receipt guard refund command'),
+        createdBy: ACTOR,
+      }),
+    );
+    expect(await refusal(allocate(RECEIPT, -100n))).toBe('23514');
+    expect(await refusal(allocate(REFUND, 100n))).toBe('23514');
+    expect(await refusal(allocate(RECEIPT, 100n))).toBe(undefined);
+    expect(await refusal(allocate(REFUND, -100n))).toBe(undefined);
+  });
+});
+
 describe('receipt checks', () => {
   const another = (set: Partial<typeof receipt.$inferInsert>) =>
     inClinic((tx) =>

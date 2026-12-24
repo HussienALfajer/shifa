@@ -35,7 +35,7 @@ All by Claude (delegated).
 - **The privacy text** is version 1, in the code; its legal review is in the [backlog](../backlog.md).
 
 ## Database
-Migrations `20261224125702_a11_public_directory` and `20261224125704_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
+Migrations `20261224130255_a11_public_directory` and `20261224130257_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
 Rollback: the earlier build runs with them in place, as nothing older reads them. Turning `public.booking` off closes a clinic's page at once.
 
 ## Evidence

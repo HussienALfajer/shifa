@@ -54,6 +54,8 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'files.use',
     'public.page.manage',
     'booking.online.manage',
+    'reports.finance',
+    'reports.activity',
   ],
   doctor: [
     'clinical.notes.view',
@@ -75,6 +77,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'clinical.documents.print',
     'files.use',
     'booking.online.manage',
+    'reports.activity',
   ],
   receptionist: [
     'clinic.capabilities.view',
@@ -125,6 +128,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'billing.void',
     'billing.cash.approve',
     'files.use',
+    'reports.finance',
   ],
   // Platform work goes through withPlatformAdmin() on the shifa_platform pool (ADR-0043),
   // never through tenant grants.

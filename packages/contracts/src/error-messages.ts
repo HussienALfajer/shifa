@@ -193,4 +193,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_played: 'The clip was not played to its end',
   not_restorable: 'This voice pack version cannot be returned to',
   no_pack: 'No voice pack is published yet',
+  installment_paid: 'This installment is not owed any more',
+  report_timeout: 'The report took too long; choose a shorter period',
 };

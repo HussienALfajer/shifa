@@ -91,6 +91,9 @@ describe('the A-01 catalogue and grants', () => {
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],
+      // A-12-02: the clinic's money reports, switchable per member, and the visit reports
+      ['reports.finance', true],
+      ['reports.activity', false],
     ]);
   });
 
@@ -129,6 +132,8 @@ describe('the A-01 catalogue and grants', () => {
       'queue.offline',
       'queue.setup.manage',
       'queue.view',
+      'reports.activity',
+      'reports.finance',
       'schedules.manage',
       'schedules.manage_own',
       'scheduling.setup.manage',
@@ -161,6 +166,8 @@ describe('the A-01 catalogue and grants', () => {
       'clinical.documents.print',
       'files.use',
       'booking.online.manage',
+      // A-12-02: the visit reports of their own patients.
+      'reports.activity',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -202,6 +209,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.void',
       'billing.cash.approve',
       'files.use',
+      'reports.finance',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });
