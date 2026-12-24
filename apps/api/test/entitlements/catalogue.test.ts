@@ -10,11 +10,12 @@ import {
 } from '../../src/modules/entitlements/index.ts';
 
 describe('entitlement catalogue', () => {
-  it('holds the three limits of A-02 and no feature', () => {
+  it('holds the three limits of A-02 and the public page of A-11a', () => {
     expect(PRODUCTION_ENTITLEMENTS.map((d) => [d.key, d.kind])).toEqual([
       ['limits.practitioners', 'limit'],
       ['limits.branches', 'limit'],
       ['limits.custom_fields', 'limit'],
+      ['public.booking', 'feature'],
     ]);
   });
 

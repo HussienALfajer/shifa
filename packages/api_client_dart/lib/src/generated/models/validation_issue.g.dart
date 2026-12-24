@@ -148,4 +148,13 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.dayRange: 'day_range',
   ValidationIssueReason.missingRequired: 'missing_required',
   ValidationIssueReason.emptyBundle: 'empty_bundle',
+  ValidationIssueReason.link: 'link',
+  ValidationIssueReason.number: 'number',
+  ValidationIssueReason.tooLong: 'too_long',
+  ValidationIssueReason.shape: 'shape',
+  ValidationIssueReason.reserved: 'reserved',
+  ValidationIssueReason.noType: 'no_type',
+  ValidationIssueReason.paperMissing: 'paper_missing',
+  ValidationIssueReason.nothingChanged: 'nothing_changed',
+  ValidationIssueReason.ended: 'ended',
 };

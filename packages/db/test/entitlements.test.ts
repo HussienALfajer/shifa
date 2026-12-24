@@ -101,6 +101,7 @@ describe('plan seeds (criterion 1)', () => {
       'limits.branches',
       'limits.custom_fields',
       'limits.practitioners',
+      'public.booking',
     ]);
   });
 });
@@ -117,7 +118,7 @@ describe('shifa_app (read only)', () => {
       plans: (await tx.select().from(planFeature)).length,
       overrides: await tx.select().from(tenantOverride),
     }));
-    expect(seen.plans).toBe(9);
+    expect(seen.plans).toBe(12);
     expect(seen.overrides).toMatchObject([{ tenantId: A, value: 15 }]);
   });
 

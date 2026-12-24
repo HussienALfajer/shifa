@@ -24,6 +24,7 @@ import {
   FILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
+import { PUBLIC_PAGE_PATHS } from './openapi.paths.public.ts';
 import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { ContractProbeController } from './probe.ts';
 
@@ -248,7 +249,8 @@ describe('OpenAPI document', () => {
   }, 30_000);
 
   it('the production document lists only production routes', () => {
-    expect(Object.keys(prod.paths).sort()).toEqual([
+    const paths = [
+      ...PUBLIC_PAGE_PATHS,
       '/appointments',
       '/appointments/{id}',
       '/appointments/{id}/arrive',
@@ -425,7 +427,8 @@ describe('OpenAPI document', () => {
       '/team/members/{id}/setup-link',
       '/team/permissions',
       '/voice/clips/{sha256}',
-    ]);
+    ];
+    expect(Object.keys(prod.paths).sort()).toEqual(paths.sort());
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);
   });
 });

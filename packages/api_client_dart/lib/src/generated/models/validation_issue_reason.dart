@@ -223,7 +223,25 @@ enum ValidationIssueReason {
   @JsonValue('missing_required')
   missingRequired('missing_required'),
   @JsonValue('empty_bundle')
-  emptyBundle('empty_bundle');
+  emptyBundle('empty_bundle'),
+  @JsonValue('link')
+  link('link'),
+  @JsonValue('number')
+  number('number'),
+  @JsonValue('too_long')
+  tooLong('too_long'),
+  @JsonValue('shape')
+  shape('shape'),
+  @JsonValue('reserved')
+  reserved('reserved'),
+  @JsonValue('no_type')
+  noType('no_type'),
+  @JsonValue('paper_missing')
+  paperMissing('paper_missing'),
+  @JsonValue('nothing_changed')
+  nothingChanged('nothing_changed'),
+  @JsonValue('ended')
+  ended('ended');
 
   const ValidationIssueReason(this.json);
 

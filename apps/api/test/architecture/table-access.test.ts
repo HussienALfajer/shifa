@@ -17,6 +17,7 @@ import {
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
+import { PUBLIC_EXCEPTIONS, PUBLIC_OWNED, PUBLIC_WRITES } from './table-access.public.ts';
 import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
@@ -125,10 +126,13 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   // A-08-02: the letterhead, the layouts by version, each doctor's print profile
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   ...PLATFORM_OWNED,
+  // A-11a-02: verification and the public page: table-access.public.ts
+  ...PUBLIC_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
 const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ...PUBLIC_EXCEPTIONS,
   identity: {
     tenant:
       'the principal reads the active clinic’s idle limit and status; the chooser lists clinics',
@@ -158,6 +162,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     tenant: 'read: the subscription card shows the clinic’s plan, status and end date (A-02 6)',
   },
   branches: {
+    ...PUBLIC_EXCEPTIONS['branches'],
     membership: 'read: the members whose sessions end when a branch is archived (A-01b 4, 9)',
     roleAssignment: 'read: who holds a role in a branch (cards, archive preview)',
   },
@@ -229,6 +234,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 
 /** Exception tables a module also writes, each with its reason. */
 const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ...PUBLIC_WRITES,
   patients: {
     appointment:
       'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',

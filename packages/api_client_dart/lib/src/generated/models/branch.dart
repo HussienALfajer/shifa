@@ -5,6 +5,8 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'branch_place.dart';
+import 'geo_pin.dart';
+import 'place_check.dart';
 
 part 'branch.g.dart';
 
@@ -16,9 +18,13 @@ class Branch {
     required this.area,
     required this.city,
     required this.id,
+    required this.landmark,
     required this.memberCount,
     required this.name,
     required this.phone,
+    required this.pin,
+    required this.placeCheck,
+    required this.publicPhone,
     required this.timeZone,
     required this.updatedAt,
   });
@@ -34,10 +40,18 @@ class Branch {
   @JsonKey(includeIfNull: true)
   final BranchPlace? city;
   final String id;
+  @JsonKey(includeIfNull: true)
+  final String? landmark;
   final int memberCount;
   final String name;
   @JsonKey(includeIfNull: true)
   final String? phone;
+  @JsonKey(includeIfNull: true)
+  final GeoPin? pin;
+  @JsonKey(includeIfNull: true)
+  final PlaceCheck? placeCheck;
+  @JsonKey(includeIfNull: true)
+  final String? publicPhone;
   final String timeZone;
   final DateTime updatedAt;
 

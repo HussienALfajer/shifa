@@ -88,6 +88,9 @@ describe('the A-01 catalogue and grants', () => {
       ['files.use', false],
       // A-08-02: printing issued prescriptions and reports (OD-261), switchable per member
       ['clinical.documents.print', true],
+      // A-11a-02: the public page (owner); the online rules (a doctor their own)
+      ['public.page.manage', false],
+      ['booking.online.manage', false],
     ]);
   });
 
@@ -106,6 +109,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.setup.manage',
       'billing.view',
       'billing.void',
+      'booking.online.manage',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.settings.manage',
@@ -119,6 +123,7 @@ describe('the A-01 catalogue and grants', () => {
       'patients.merge',
       'patients.read_log.view',
       'patients.view',
+      'public.page.manage',
       'queue.call',
       'queue.manage',
       'queue.offline',
@@ -155,6 +160,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.charge',
       'clinical.documents.print',
       'files.use',
+      'booking.online.manage',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -178,6 +184,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.cash.session',
       'clinical.attachments.upload',
       'files.use',
+      'booking.online.manage',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([

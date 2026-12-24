@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'access_reason.dart';
+import 'already_decided.dart';
 import 'appointment_status.dart';
 import 'billing_currency.dart';
 import 'currency_lock_reason.dart';
@@ -19,6 +20,7 @@ import 'place_kind.dart';
 import 'prescription.dart';
 import 'prescription_draft.dart';
 import 'print_settings.dart';
+import 'public_page_check.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
 import 'rates_now.dart';
@@ -52,6 +54,7 @@ class ErrorBody {
     this.conflicts,
     this.currency,
     this.dailyLimit,
+    this.decided,
     this.details,
     this.difference,
     this.documentId,
@@ -73,8 +76,9 @@ class ErrorBody {
     this.call,
     this.missing,
     this.offset,
-    this.paid,
+    this.pageChecks,
     this.visitIds,
+    this.place,
     this.prescription,
     this.previous,
     this.printSettings,
@@ -92,7 +96,7 @@ class ErrorBody {
     this.status,
     this.supportEnded,
     this.until,
-    this.place,
+    this.paid,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -123,6 +127,8 @@ class ErrorBody {
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
   final int? dailyLimit;
+  @JsonKey(includeIfNull: false)
+  final AlreadyDecided? decided;
   @JsonKey(includeIfNull: false)
   final List<ValidationIssue>? details;
   @JsonKey(includeIfNull: false)
@@ -164,6 +170,8 @@ class ErrorBody {
   final int? missing;
   @JsonKey(includeIfNull: false)
   final int? offset;
+  @JsonKey(includeIfNull: false)
+  final List<PublicPageCheck>? pageChecks;
   @JsonKey(includeIfNull: false)
   final Money? paid;
   @JsonKey(includeIfNull: false)

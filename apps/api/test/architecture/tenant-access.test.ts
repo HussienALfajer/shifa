@@ -35,6 +35,14 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the same play list for a screen, after its token was checked (A-10-02)',
     'voice/clip-sound.service.ts':
       'a published clip’s sound for the public route: platform data without a clinic (A-10-02)',
+    'public-page/copies.service.ts':
+      'the public site finds a clinic by its published address only through lookupPublicClinic (public columns alone), before any clinic is known (A-11a-02)',
+  },
+  publicScope: {
+    'public-page/copies.service.ts':
+      'the public site has no session: its clinic comes from a published address; or a change just made in that clinic writes its copy (A-11a-02)',
+    'public-page/my-profile.service.ts':
+      'a doctor’s agreement in another of their clinics, found among their own active doctor memberships first (A-11a criterion 47)',
   },
   withTenant: {
     'identity/support-sessions.ts':
