@@ -1,0 +1,1450 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "cc72ec11-5217-45aa-a402-0cde5efd294a",
+  "prevIds": [
+    "352a5032-01de-4f0b-a561-7a46aaba423c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call_result"
+      ],
+      "writes": [
+        "s|tbl|public.queue_call_result",
+        "n|tbl|public.queue_call_result",
+        "e|tbl|public.queue_call_result",
+        "n|rel|public.queue_call_result",
+        "n|type|public.queue_call_result",
+        "n|rel|public.queue_call_result_pkey",
+        "n|rel|public.queue_call_result_call_screen_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice"
+      ],
+      "writes": [
+        "s|tbl|public.queue_voice",
+        "n|tbl|public.queue_voice",
+        "e|tbl|public.queue_voice",
+        "n|rel|public.queue_voice",
+        "n|type|public.queue_voice",
+        "n|rel|public.queue_voice_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_room"
+      ],
+      "writes": [
+        "s|tbl|public.queue_voice_room",
+        "n|tbl|public.queue_voice_room",
+        "e|tbl|public.queue_voice_room",
+        "n|rel|public.queue_voice_room",
+        "n|type|public.queue_voice_room",
+        "n|rel|public.queue_voice_room_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_screen"
+      ],
+      "writes": [
+        "s|tbl|public.queue_voice_screen",
+        "n|tbl|public.queue_voice_screen",
+        "e|tbl|public.queue_voice_screen",
+        "n|rel|public.queue_voice_screen",
+        "n|type|public.queue_voice_screen",
+        "n|rel|public.queue_voice_screen_pkey",
+        "n|rel|public.queue_voice_screen_branch_screen_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_call",
+        "voice"
+      ],
+      "writes": [
+        "s|col|public.queue_call.voice",
+        "n|col|public.queue_call.voice",
+        "e|col|public.queue_call.voice"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call_result"
+      ],
+      "writes": [
+        "s|fk|public.queue_call_result.queue_call_result_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_call_result.queue_call_result_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_call_result.queue_call_result_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_call_result.queue_call_result_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call_result",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_call_result.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call_result"
+      ],
+      "writes": [
+        "s|fk|public.queue_call_result.queue_call_result_call_fk",
+        "n|fk|public.queue_call_result.queue_call_result_call_fk",
+        "e|fk|public.queue_call_result.queue_call_result_call_fk",
+        "n|con|public.queue_call_result.queue_call_result_call_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call_result",
+        "n|sch|public",
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|col|public.queue_call_result.tenant_id",
+        "n|col|public.queue_call_result.call_id",
+        "n|col|public.queue_call.tenant_id",
+        "n|col|public.queue_call.id",
+        "e|uniqueness|public.queue_call.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call_result"
+      ],
+      "writes": [
+        "s|fk|public.queue_call_result.queue_call_result_screen_fk",
+        "n|fk|public.queue_call_result.queue_call_result_screen_fk",
+        "e|fk|public.queue_call_result.queue_call_result_screen_fk",
+        "n|con|public.queue_call_result.queue_call_result_screen_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call_result",
+        "n|sch|public",
+        "n|tbl|public.queue_screen",
+        "n|sch|public",
+        "n|col|public.queue_call_result.tenant_id",
+        "n|col|public.queue_call_result.screen_id",
+        "n|col|public.queue_screen.tenant_id",
+        "n|col|public.queue_screen.id",
+        "e|uniqueness|public.queue_screen.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice.queue_voice_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_voice.queue_voice_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_voice.queue_voice_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_voice.queue_voice_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_voice.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice.queue_voice_branch_fk",
+        "n|fk|public.queue_voice.queue_voice_branch_fk",
+        "e|fk|public.queue_voice.queue_voice_branch_fk",
+        "n|con|public.queue_voice.queue_voice_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.queue_voice.tenant_id",
+        "n|col|public.queue_voice.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice_room.queue_voice_room_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_voice_room.queue_voice_room_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_voice_room.queue_voice_room_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_voice_room.queue_voice_room_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice_room",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_voice_room.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_room"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice_room.queue_voice_room_room_fk",
+        "n|fk|public.queue_voice_room.queue_voice_room_room_fk",
+        "e|fk|public.queue_voice_room.queue_voice_room_room_fk",
+        "n|con|public.queue_voice_room.queue_voice_room_room_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice_room",
+        "n|sch|public",
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.queue_voice_room.tenant_id",
+        "n|col|public.queue_voice_room.room_id",
+        "n|col|public.room.tenant_id",
+        "n|col|public.room.id",
+        "e|uniqueness|public.room.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_screen"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice_screen.queue_voice_screen_tenant_id_tenant_id_fkey",
+        "n|fk|public.queue_voice_screen.queue_voice_screen_tenant_id_tenant_id_fkey",
+        "e|fk|public.queue_voice_screen.queue_voice_screen_tenant_id_tenant_id_fkey",
+        "n|con|public.queue_voice_screen.queue_voice_screen_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice_screen",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.queue_voice_screen.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_screen"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice_screen.queue_voice_screen_branch_fk",
+        "n|fk|public.queue_voice_screen.queue_voice_screen_branch_fk",
+        "e|fk|public.queue_voice_screen.queue_voice_screen_branch_fk",
+        "n|con|public.queue_voice_screen.queue_voice_screen_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice_screen",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.queue_voice_screen.tenant_id",
+        "n|col|public.queue_voice_screen.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_voice_screen"
+      ],
+      "writes": [
+        "s|fk|public.queue_voice_screen.queue_voice_screen_screen_fk",
+        "n|fk|public.queue_voice_screen.queue_voice_screen_screen_fk",
+        "e|fk|public.queue_voice_screen.queue_voice_screen_screen_fk",
+        "n|con|public.queue_voice_screen.queue_voice_screen_screen_fk"
+      ],
+      "reads": [
+        "n|tbl|public.queue_voice_screen",
+        "n|sch|public",
+        "n|tbl|public.queue_screen",
+        "n|sch|public",
+        "n|col|public.queue_voice_screen.tenant_id",
+        "n|col|public.queue_voice_screen.screen_id",
+        "n|col|public.queue_screen.tenant_id",
+        "n|col|public.queue_screen.id",
+        "e|uniqueness|public.queue_screen.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_call"
+      ],
+      "writes": [
+        "s|ck|public.queue_call.queue_call_voice_check",
+        "n|ck|public.queue_call.queue_call_voice_check",
+        "e|ck|public.queue_call.queue_call_voice_check",
+        "n|con|public.queue_call.queue_call_voice_check"
+      ],
+      "reads": [
+        "n|tbl|public.queue_call",
+        "n|sch|public",
+        "n|col|public.queue_call.voice"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_call_result",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_voice",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_voice_room",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "queue_voice_screen",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "voice",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "call_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "screen_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "result",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "times",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "volume",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "periods",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "saved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "saved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "muted_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "muted_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "phrase_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "room_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "set_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "set_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "screen_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "speaks",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "speaks_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "correction",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "sound",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "percent",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "pack_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "sound_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_call_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "call_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_call",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_screen_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "screen_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_screen",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "queue_voice_room_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "queue_voice_room_room_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_screen_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "screen_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "queue_screen",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_pkey",
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "queue_voice_room_pkey",
+        "columns": [
+          "tenant_id",
+          "room_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_call_screen_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "call_id",
+          "screen_id"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_branch_screen_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id",
+          "screen_id"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call",
+        "name": "queue_call_voice_check",
+        "value": "\"voice\" is null or \"voice\" in ('due', 'none', 'late')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_result_check",
+        "value": "\"result\" in ('voice', 'partial', 'chime', 'silent', 'missed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_call_result",
+        "name": "queue_call_result_reason_check",
+        "value": "\"reason\" is null or \"reason\" in ('blocked', 'quiet', 'muted', 'show_only', 'clip_missing', 'clip_stopped', 'undone', 'late', 'voice_off')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_times_check",
+        "value": "\"times\" in (1, 2)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_volume_check",
+        "value": "\"volume\" between 10 and 100 and \"volume\" % 10 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_periods_check",
+        "value": "case when jsonb_typeof(\"periods\") = 'array'\n        then jsonb_array_length(\"periods\") <= 4 else false end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice",
+        "name": "queue_voice_muted_check",
+        "value": "(\"muted_until\" is null) = (\"muted_by\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_room",
+        "name": "queue_voice_room_phrase_key_check",
+        "value": "\"phrase_key\" is null or \"phrase_key\" ~ '^d[.][a-z]+[.][a-z0-9_-]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_correction_check",
+        "value": "\"correction\" between -50 and 50 and \"correction\" % 10 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_sound_check",
+        "value": "(\"sound\" is null) = (\"sound_at\" is null)\n        and (\"sound\" is null or \"sound\" in ('on', 'blocked', 'downloading', 'quiet', 'muted', 'show_only', 'off'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_percent_check",
+        "value": "\"percent\" is null or \"percent\" between 0 and 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_voice_screen",
+        "name": "queue_voice_screen_pack_version_check",
+        "value": "\"pack_version\" is null or \"pack_version\" ~ '^20[0-9]{2}[.][1-9][0-9]{0,2}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

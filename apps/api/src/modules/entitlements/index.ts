@@ -16,6 +16,7 @@ export {
   UnknownEntitlementError,
 } from './catalogue.ts';
 export { EntitlementsModule } from './entitlements.module.ts';
+export { featureIn } from './feature-in.ts';
 export { ClinicLimits, type EnforcedLimit } from './limits.ts';
 export {
   type AddonSource,

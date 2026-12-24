@@ -621,3 +621,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Sounds nothing uses any more:** the sounds of versions that failed their check stay in `voice_clip_audio` (about 5 MB each). Remove those no version lists when it matters.
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
+
+## From slice A-10-03 (voice settings, results and the log)
+- **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).

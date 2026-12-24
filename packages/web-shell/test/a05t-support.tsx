@@ -185,9 +185,13 @@ export const screenState = (over: Partial<ScreenState> = {}): ScreenState => ({
       label: 'العيادة 3',
       at: '2026-12-02T07:38:00.000Z',
       recall: false,
+      phraseKey: null,
+      undone: false,
+      reported: false,
     },
   ],
   nextShift: null,
+  voice: null,
   ...over,
 });
 
@@ -233,6 +237,8 @@ const entry = (n: number, status: QueueEntry['status']): QueueEntry =>
     noShowBy: null,
     noShowAt: null,
   }) as unknown as QueueEntry;
+
+const CALL_REST = { deviceLabel: 'استقبال-1', phraseKey: null, confirm: null };
 
 /** One doctor's card: `now` in the room and `waiting` numbers, a room unless `room` is null. */
 export function card(
@@ -286,10 +292,19 @@ export function card(
     counts: { waiting: waiting.length, done: 9, noShow: 1 },
     lastCall:
       over.lastCall === undefined
-        ? { number: over.now ?? 12, at: '2026-12-02T07:35:00.000Z', deviceLabel: 'استقبال-1' }
+        ? {
+            ...CALL_REST,
+            callId: `${over.queueId ?? 'q'}:${String(over.now ?? 12)}`,
+            number: over.now ?? 12,
+            at: '2026-12-02T07:35:00.000Z',
+          }
         : over.lastCall === null
           ? null
-          : { ...over.lastCall, deviceLabel: 'استقبال-1' },
+          : {
+              ...CALL_REST,
+              callId: `${over.queueId ?? 'q'}:${String(over.lastCall.number)}`,
+              ...over.lastCall,
+            },
     nextOccurrence: null,
     autoNoShowAt: '2026-12-02T11:00:00.000Z',
     version: 7,

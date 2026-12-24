@@ -59,7 +59,7 @@ describe('GET /clinic/capabilities (criterion 5)', () => {
       const res = await capabilities(cookie);
       expect(res.statusCode, res.body).toBe(200);
       expect(Capabilities.parse(res.json())).toEqual({
-        entitlements: { 'test.feature': false, 'test.other_feature': false },
+        entitlements: { 'queue.voice': true, 'test.feature': false, 'test.other_feature': false },
         limits: [
           { key: 'limits.practitioners', limit: 10, used: 1 },
           { key: 'limits.branches', limit: 1, used: 1 },
@@ -112,11 +112,11 @@ describe('GET /clinic/subscription (criterion 6)', () => {
         { key: 'limits.branches', limit: 1, used: 1 },
         { key: 'limits.custom_fields', limit: 20, used: 0 },
       ],
-      features: [],
+      features: ['queue.voice'],
     });
     await override(other, 'test.feature', true);
     const after = Subscription.parse((await subscription(other.owner.cookie)).json());
-    expect(after.features).toEqual(['test.feature']);
+    expect(after.features).toEqual(['queue.voice', 'test.feature']);
   });
 
   it('any other member: 403 forbidden', async () => {

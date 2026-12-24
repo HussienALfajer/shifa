@@ -275,6 +275,7 @@ export {
 } from './queue.ts';
 export {
   QUEUE_CALL_KINDS,
+  QUEUE_CALL_VOICE,
   QUEUE_DELAY_KINDS,
   QUEUE_DELAY_REASONS,
   queueCall,
@@ -289,6 +290,16 @@ export {
 } from './queue-screens.ts';
 export { queueSetting } from './queue-settings.ts';
 export { queueTicketToken, TICKET_TOKEN_ORIGINS } from './queue-tickets.ts';
+export {
+  CALL_RESULT_REASONS,
+  CALL_RESULTS,
+  queueCallResult,
+  queueVoice,
+  queueVoiceRoom,
+  queueVoiceScreen,
+  SOUND_REPORTS,
+  type StoredVoicePeriod,
+} from './queue-voice.ts';
 export { realtimeOutbox } from './realtime.ts';
 export {
   CLOSURE_REASONS,

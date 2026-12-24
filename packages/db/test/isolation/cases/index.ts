@@ -75,6 +75,12 @@ import { queueCallCase, queueDelayCase, queueDoctorRoomCase } from './queue-call
 import { queueScreenCase } from './queue-screens.ts';
 import { queueSettingCase } from './queue-settings.ts';
 import { queueTicketTokenCase } from './queue-tickets.ts';
+import {
+  queueCallResultCase,
+  queueVoiceCase,
+  queueVoiceRoomCase,
+  queueVoiceScreenCase,
+} from './queue-voice.ts';
 import { realtimeOutboxCase } from './realtime-outbox.ts';
 import {
   paymentAllocationCase,
@@ -164,6 +170,10 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   realtimeOutboxCase,
   queueScreenCase,
   queueTicketTokenCase,
+  queueVoiceCase,
+  queueVoiceRoomCase,
+  queueVoiceScreenCase,
+  queueCallResultCase,
   offlineCounterCase,
   offlineChangeCase,
   offlineCommandCase,

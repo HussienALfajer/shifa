@@ -81,6 +81,14 @@ describe('a clinic’s entitlements (criterion 1, row `sub`)', () => {
           // Counted from A-03-05 (spec A-03 criterion 15).
           used: 0,
         },
+        {
+          key: 'queue.voice',
+          kind: 'feature',
+          planValue: true,
+          override: null,
+          effective: true,
+          used: null,
+        },
       ],
     });
     const viewed = (await platformAuditRows()).filter((r) => r.event === 'entitlement.viewed');

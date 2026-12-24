@@ -18,7 +18,7 @@
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
-import { VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
+import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -105,6 +105,7 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
 
 export const TABLE_CLASSIFICATION: TableClassification = {
   ...VOICE_TABLES,
+  ...BRANCH_VOICE_TABLES,
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
   addon: { kind: 'global', reason: PLAN_TABLE },

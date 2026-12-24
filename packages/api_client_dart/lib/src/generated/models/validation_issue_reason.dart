@@ -223,7 +223,19 @@ enum ValidationIssueReason {
   @JsonValue('missing_required')
   missingRequired('missing_required'),
   @JsonValue('empty_bundle')
-  emptyBundle('empty_bundle');
+  emptyBundle('empty_bundle'),
+  @JsonValue('periods_overlap')
+  periodsOverlap('periods_overlap'),
+  @JsonValue('period_empty')
+  periodEmpty('period_empty'),
+  @JsonValue('too_many_periods')
+  tooManyPeriods('too_many_periods'),
+  @JsonValue('unknown_phrase')
+  unknownPhrase('unknown_phrase'),
+  @JsonValue('unknown_room')
+  unknownRoom('unknown_room'),
+  @JsonValue('unknown_screen')
+  unknownScreen('unknown_screen');
 
   const ValidationIssueReason(this.json);
 

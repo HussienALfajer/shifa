@@ -11,7 +11,13 @@ import {
 } from '../src/schema/classification.ts';
 import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
+import {
+  AUTH_AND_PLATFORM,
+  CALLS_APP,
+  CLINICAL_APP,
+  DML,
+  type Priv,
+} from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -85,14 +91,9 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_command: ['SELECT', 'INSERT'],
     // A-05-03: a doctor × branch's walk-in rule and default room, never deleted
     queue_setting: ['SELECT', 'INSERT', 'UPDATE'],
-    // A-05-04: calls (an undo sets `undone_at`), delays (append-only), the room of the day
-    queue_call: ['SELECT', 'INSERT', 'UPDATE'],
-    queue_delay: ['SELECT', 'INSERT'],
-    queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
+    ...CALLS_APP,
     // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
     realtime_outbox: ['SELECT', 'INSERT'],
-    // A-05-06: a branch's screens, revoked (never deleted)
-    queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
     // A-05-07: tickets' token hashes, minted once and deleted two days after their day
     queue_ticket_token: ['SELECT', 'INSERT', 'DELETE'],
     // A-05-08: the change counter (moved, never deleted) and its changes (never updated)

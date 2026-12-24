@@ -36,6 +36,7 @@ import {
   screenRealtimeToken,
   screenState,
   screenVoiceClips,
+  screenVoiceResults,
 } from '@shifa/contracts';
 import {
   CurrentPrincipal,
@@ -132,10 +133,11 @@ export class QueueScreensController {
   @Post(':id/test')
   async test(
     @Param() params: RequestParams<typeof queueScreenTest>,
+    @Body() body: RequestBody<typeof queueScreenTest>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<void> {
-    await this.screens.test(this.#who(scope, principal), params.id);
+    await this.screens.test(this.#who(scope, principal), params.id, body);
   }
 }
 
@@ -187,5 +189,17 @@ export class ScreenDeviceController {
     const { list, etag } = await this.screen.voiceClips(request.screenToken);
     request.setEtag(etag);
     return list;
+  }
+
+  /** What the TV did with the calls, and its sound (A-10-03). */
+  @Public()
+  @Contract(screenVoiceResults)
+  @HttpCode(202)
+  @Post('screen/voice/results')
+  async voiceResults(
+    @Body() body: RequestBody<typeof screenVoiceResults>,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<void> {
+    await this.screen.report(request.screenToken, body);
   }
 }

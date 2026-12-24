@@ -14,9 +14,10 @@ import {
   type QueueScreenList,
   type QueueScreenResult,
   SCREEN_RULES,
+  type TestQueueScreen,
   type UpdateQueueScreen,
 } from '@shifa/contracts';
-import { type AuditEventName, auditEvent, queueScreen, type Tx } from '@shifa/db';
+import { type AuditEventName, auditEvent, queueScreen, type Tx, voicePackInUse } from '@shifa/db';
 import { and, eq, gt, isNull, ne, sql, sum } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
@@ -28,6 +29,9 @@ import { activeRooms, branchDoctors } from '../scheduling/index.ts';
 import type { Who } from './access.ts';
 import { branchZone } from './day.ts';
 import { liveScreen, liveScreens, reachable, type ScreenRow, screensOf } from './screens-store.ts';
+import { branchSound } from './voice-heard.ts';
+import { speaksOnPairing, writePairedVoice } from './voice-pairing.ts';
+import { loadVoice } from './voice-state.ts';
 
 const WINDOW_MS = SCREEN_RULES.codeMinutes * 60_000;
 
@@ -49,6 +53,14 @@ function checkSelection(s: Selection): { memberIds: string[]; roomIds: string[] 
     : { memberIds: [], roomIds: s.roomIds ?? [] };
 }
 
+/** 409 `no_pack`, `voice_off` or `muted`; quiet time does not refuse a test. */
+async function assertAudible(tx: Tx, branchId: string, now: Date): Promise<void> {
+  if ((await voicePackInUse(tx)) === null) throw new ApiError(409, 'no_pack');
+  const voice = await loadVoice(tx, branchId, now);
+  if (voice === null) throw new ApiError(409, 'voice_off');
+  if (voice.mutedUntil !== null) throw new ApiError(409, 'muted');
+}
+
 @Injectable()
 export class ScreensService {
   /** Wrong or expired codes are logged with the screen's id (never the code). */
@@ -64,7 +76,9 @@ export class ScreensService {
   list(who: Who, branchId: string): Promise<QueueScreenList> {
     return this.tenants.run(who.scope, async (tx) => {
       await this.#branch(tx, who, branchId);
-      return { items: await screensOf(tx, await liveScreens(tx, branchId), this.clock.now()) };
+      const now = this.clock.now();
+      const sound = await branchSound(tx, branchId, now);
+      return { items: await screensOf(tx, await liveScreens(tx, branchId), now, sound) };
     });
   }
 
@@ -159,6 +173,7 @@ export class ScreensService {
         this.#log.warn({ screenId: row.id, outcome: claim, failures }, 'screen pairing refused');
         return { refused: claim, left: Math.max(0, SCREEN_RULES.attempts - failures) };
       }
+      const speaks = await speaksOnPairing(tx, row);
       const [saved] = await tx
         .update(queueScreen)
         .set({
@@ -174,6 +189,7 @@ export class ScreensService {
         .where(eq(queueScreen.id, row.id))
         .returning();
       if (!saved) throw new NotFoundException();
+      await writePairedVoice(tx, saved, speaks, now);
       await this.#changed(tx, who, saved, 'queue.screen_paired', requestId, {
         deviceKind: claim.deviceKind,
       });
@@ -204,15 +220,23 @@ export class ScreensService {
     await this.channels.disconnect(id);
   }
 
-  /** «اختبار الشاشة»: reception (`queue.manage` in the screen's branch). */
-  test(who: Who, id: string): Promise<void> {
+  /**
+   * «اختبار الشاشة», or with `sound` «اختبار الصوت» (A-10-03): reception (`queue.manage` in the
+   * screen's branch). It is no call: nothing is written, so no log or total holds it.
+   */
+  test(who: Who, id: string, { sound }: TestQueueScreen): Promise<void> {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await liveScreen(tx, id);
       if (!row) throw new NotFoundException();
       const { here } = who.permissions.rolesGranting(who.principal, 'queue.manage', row.branchId);
       if (here.length === 0) throw new NotFoundException();
-      if (!reachable(row, this.clock.now())) throw new ApiError(409, 'screen_offline');
-      await screenSignal(tx, who.scope.tenantId, [row.id], { kind: 'test' });
+      const now = this.clock.now();
+      if (!reachable(row, now)) throw new ApiError(409, 'screen_offline');
+      if (sound) await assertAudible(tx, row.branchId, now);
+      await screenSignal(tx, who.scope.tenantId, [row.id], {
+        kind: 'test',
+        ...(sound ? { sound } : {}),
+      });
     });
   }
 
@@ -284,7 +308,8 @@ export class ScreensService {
   }
 
   async #one(tx: Tx, row: ScreenRow): Promise<QueueScreen> {
-    const [screen] = await screensOf(tx, [row], this.clock.now());
+    const now = this.clock.now();
+    const [screen] = await screensOf(tx, [row], now, await branchSound(tx, row.branchId, now));
     if (!screen) throw new Error('screen not built');
     return screen;
   }

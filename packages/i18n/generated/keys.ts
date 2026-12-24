@@ -3054,6 +3054,7 @@ export type CommonKey =
   | 'enrolWhyOwner'
   | 'featureOff'
   | 'featureOn'
+  | 'featureQueueVoice'
   | 'fieldClinicName'
   | 'fieldClinicType'
   | 'fieldEnd'
@@ -4118,6 +4119,7 @@ export type ErrorsKey =
   | 'mfa_not_enrolled'
   | 'mfa_not_owed'
   | 'mfa_not_started'
+  | 'muted'
   | 'name_taken'
   | 'needs_drug_list'
   | 'no_branch_override'
@@ -4227,6 +4229,7 @@ export type ErrorsKey =
   | 'visit_not_signed'
   | 'visit_signed'
   | 'vital_implausible'
+  | 'voice_off'
   | 'voided';
 export type MyQueueKey =
   | 'back'

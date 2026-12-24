@@ -24,7 +24,7 @@ import {
   FILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
-import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
+import { QUEUE_PATHS, SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -360,32 +360,7 @@ describe('OpenAPI document', () => {
       '/platform/support-grants/{id}/handoff',
       ...VOICE_PACK_PATHS,
       '/public/queue/{token}',
-      '/queue/calls/{callId}/undo',
-      '/queue/entries/{appointmentId}/back-to-waiting',
-      '/queue/entries/{appointmentId}/call',
-      '/queue/entries/{appointmentId}/emergency',
-      '/queue/entries/{appointmentId}/move',
-      '/queue/entries/{appointmentId}/reopen',
-      '/queue/entries/{appointmentId}/ticket',
-      '/queue/mine',
-      '/queue/screens',
-      '/queue/screens/{id}',
-      '/queue/screens/{id}/pair',
-      '/queue/screens/{id}/revoke',
-      '/queue/screens/{id}/test',
-      '/queue/search',
-      '/queue/settings',
-      '/queue/settings/branch/{branchId}',
-      '/queue/settings/doctors/{memberId}',
-      '/queue/today',
-      '/queue/voice/clips',
-      '/queue/walk-in-options',
-      '/queue/walk-ins',
-      '/queue/{queueId}/delay',
-      '/queue/{queueId}/list',
-      '/queue/{queueId}/next',
-      '/queue/{queueId}/recall',
-      '/queue/{queueId}/room',
+      ...QUEUE_PATHS,
       '/realtime/token',
       '/scheduling/appointment-types',
       '/scheduling/appointment-types/starter',

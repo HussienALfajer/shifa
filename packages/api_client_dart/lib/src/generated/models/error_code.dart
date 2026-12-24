@@ -404,7 +404,11 @@ enum ErrorCode {
   @JsonValue('not_restorable')
   notRestorable('not_restorable'),
   @JsonValue('no_pack')
-  noPack('no_pack');
+  noPack('no_pack'),
+  @JsonValue('voice_off')
+  voiceOff('voice_off'),
+  @JsonValue('muted')
+  muted('muted');
 
   const ErrorCode(this.json);
 

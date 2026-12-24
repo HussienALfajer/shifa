@@ -26,6 +26,8 @@ import {
 import { Sex } from './patient-card.ts';
 import { QueueCard, QueueDoctor } from './queue-card.ts';
 import { QueueBranchSettings, QueueWalkInRule } from './queue-settings.ts';
+import { PlayList } from './voice-packs.ts';
+import { ScreenVoice } from './voice-sound.ts';
 
 const Stamp = z.iso.datetime();
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -82,7 +84,10 @@ export const OfflinePatient = z
   .meta({ id: 'OfflinePatient' });
 export type OfflinePatient = z.infer<typeof OfflinePatient>;
 
-export const OfflineRoom = z.object({ id: z.uuid(), name: z.string() }).meta({ id: 'OfflineRoom' });
+/** `phraseKey`: what the reception's window says of it (A-10-03). */
+export const OfflineRoom = z
+  .object({ id: z.uuid(), name: z.string(), phraseKey: z.string().nullable() })
+  .meta({ id: 'OfflineRoom' });
 
 export const OfflineType = z
   .object({ id: z.uuid(), name: z.string(), durationMinutes: z.int().min(1) })
@@ -128,6 +133,12 @@ export const OfflineSnapshot = z
     counters: z.array(OfflineCounter),
     /** Offline cash (A-06-08): null without `billing.charge` in the branch or billing set up. */
     billing: OfflineBilling.nullable(),
+    /**
+     * The voice of the reception's window and the clips it keeps (A-10-03): null while the branch
+     * does not call by voice. Without internet the window speaks whatever `speaks` says.
+     */
+    voice: ScreenVoice.nullable(),
+    playList: PlayList.nullable(),
   })
   .meta({ id: 'OfflineSnapshot' });
 export type OfflineSnapshot = z.infer<typeof OfflineSnapshot>;

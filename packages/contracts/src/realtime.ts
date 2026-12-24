@@ -14,7 +14,7 @@
 //   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02), `clinical.unsigned`
 //   (a doctor's list to sign; A-07-07), `clinical.attachment` (a chart's files; A-07-09), `clinical.prescription`
 //   (a visit's draft or issued prescription; A-08-03), `clinical.documents` (the branch's papers of
-//   the day; A-08-04). `screen`, `call` and `test` go to a screen's own channel and are published
+//   the day; A-08-04), `call_result` (what a screen did with a call; A-10-03). `screen`, `call` and `test` go to a screen's own channel and are published
 //   by A-05-06 (`GET /screen/realtime-token`); `voice` as well (A-10-02).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -104,14 +104,23 @@ export const ClinicalDocumentsSignal = z
   .object({ kind: z.literal('clinical.documents'), branchId: z.uuid() })
   .strict()
   .meta({ id: 'ClinicalDocumentsSignal' });
+/** `sound`: the chime and «الرقم واحد» as well (A-10-03). */
 export const TestSignal = z
-  .object({ kind: z.literal('test') })
+  .object({ kind: z.literal('test'), sound: z.literal(true).optional() })
   .strict()
   .meta({ id: 'TestSignal' });
 
+/** A screen said what it did with a call (A-10-03): refetch the board, «دوري» or the open log. */
+export const CallResultSignal = z
+  .object({ kind: z.literal('call_result'), callId: z.uuid() })
+  .strict()
+  .meta({ id: 'CallResultSignal' });
+
 /**
- * What the screens may say changed (A-10-02: a voice pack published, returned to, or one of its
- * clips stopped): read `GET /screen/voice/clips` again. `version` only grows.
+ * What the screens may say changed: a voice pack published, returned to, or one of its clips
+ * stopped (A-10-02), or the branch's voice saved or muted (A-10-03). Read `GET /screen/state` and
+ * `GET /screen/voice/clips` again on every one: the two kinds count `version` apart, so one is not
+ * to be compared with another.
  */
 export const VoiceSignal = z
   .object({ kind: z.literal('voice'), version })
@@ -131,6 +140,7 @@ export const RealtimeSignal = z
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
     ClinicalDocumentsSignal,
+    CallResultSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -152,6 +162,7 @@ export const StaffSignal = z
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
     ClinicalDocumentsSignal,
+    CallResultSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;

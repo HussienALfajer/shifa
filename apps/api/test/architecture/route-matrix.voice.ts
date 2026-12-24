@@ -17,6 +17,13 @@ const everyone = (status: Expected): MatrixRow => ({
 /** @PlatformAdmin(): super admins only. */
 const superAdmin: MatrixRow = { ...everyone(403), anonymous: 401, platform_admin: 200 };
 const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };
+const ownerOnly: MatrixRow = { ...everyone(403), anonymous: 401, owner: 200 };
+const queueManagers = (status: Expected): MatrixRow => ({
+  ...everyone(status),
+  anonymous: 401,
+  accountant: 403,
+  platform_admin: 403,
+});
 
 const PACKS = '/platform/voice-packs';
 const pack = (rest: string) => `${PACKS}/${randomUUID()}/${rest}`;
@@ -39,7 +46,19 @@ export const VOICE_ROWS: Matrix = {
   'GET /screen/voice/clips': everyone(401),
   // `queue.view`: every clinic role, as for `GET /queue/today`.
   'GET /queue/voice/clips': { ...everyone(409), anonymous: 401, platform_admin: 403 },
+  // A-10-03. The voice document: `queue.setup.manage`, the owner alone.
+  'GET /queue/voice': ownerOnly,
+  'PUT /queue/voice': ownerOnly,
+  // `queue.manage`: not the accountant; nothing speaks in the matrix's branch (409 `voice_off`).
+  'PUT /queue/voice/mute': queueManagers(409),
+  'POST /queue/voice/results': queueManagers(200),
+  // «سجل النداءات»: `queue.view`.
+  'GET /queue/calls': { ...everyone(200), anonymous: 401, platform_admin: 403 },
+  // A screen's token, never a person's session.
+  'POST /screen/voice/results': everyone(401),
 };
+
+const SOUND = { state: 'on', percent: null, packVersion: null };
 
 export const VOICE_SAMPLES: Readonly<Record<string, Sample>> = {
   'POST /platform/voice-packs/uploads': () => ({ body: { size: 10, sha256: HASH } }),
@@ -62,5 +81,30 @@ export const VOICE_SAMPLES: Readonly<Record<string, Sample>> = {
   'GET /voice/clips/:sha256': () => ({ url: `/voice/clips/${HASH}` }),
   'GET /queue/voice/clips': async (ctx) => ({
     url: `/queue/voice/clips?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'GET /queue/voice': async (ctx) => ({
+    url: `/queue/voice?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'PUT /queue/voice': async (ctx) => ({
+    url: '/queue/voice',
+    body: {
+      ...{ branchId: (await readDoctor(ctx)).branchId, expectedUpdatedAt: null, enabled: false },
+      ...{ times: 1, volume: 70, periods: [], rooms: [], screens: [] },
+    },
+  }),
+  'PUT /queue/voice/mute': async (ctx) => ({
+    url: '/queue/voice/mute',
+    body: { branchId: (await readDoctor(ctx)).branchId, minutes: 15 },
+  }),
+  'POST /queue/voice/results': async (ctx) => ({
+    url: '/queue/voice/results',
+    body: { branchId: (await readDoctor(ctx)).branchId, results: [], sound: SOUND },
+  }),
+  'GET /queue/calls': async (ctx) => ({
+    url: `/queue/calls?branchId=${(await readDoctor(ctx)).branchId}`,
+  }),
+  'POST /screen/voice/results': () => ({
+    url: '/screen/voice/results',
+    body: { results: [], sound: SOUND },
   }),
 };

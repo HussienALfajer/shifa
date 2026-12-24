@@ -81,15 +81,16 @@ describe('the offline pull reads in one snapshot and writes after it', () => {
     principal: { sessionId: 's-1' },
   } as unknown as Who;
   const moves = { sweep: () => Promise.resolve() } as unknown as QueueMovesService;
+  const offline = (tenants: TenantDb) => new OfflineService(tenants, clock, moves, noDb);
 
   it('snapshot: the reach, the pruning, the snapshot, then the audit and billing mark', async () => {
-    const answer = { appointments: [], patients: [], deviceId: null, cursor: 'c' };
+    const answer = { appointments: [], patients: [], deviceId: null, cursor: 'c', voice: null };
     const { calls, tenants } = tenantsOf([null, null, null], () =>
       Promise.resolve({ answer, billing: null }),
     );
-    const got = await new OfflineService(tenants, clock, moves).snapshot(who, BRANCH, 'r-1');
+    const got = await offline(tenants).snapshot(who, BRANCH, 'r-1');
     expect(calls).toEqual(['run', 'run', 'read', 'run']);
-    expect(got).toEqual({ ...answer, billing: null });
+    expect(got).toEqual({ ...answer, billing: null, playList: null });
   });
 
   const since = formatCursor({ date: '2026-12-14', branchId: BRANCH, seq: 1, billing: false });
@@ -97,7 +98,7 @@ describe('the offline pull reads in one snapshot and writes after it', () => {
   it('changes without a chart sent: nothing written after the snapshot', async () => {
     const sent = { cursor: since, now: NOW.toISOString(), changes: [], more: false };
     const { calls, tenants } = tenantsOf([], () => Promise.resolve({ ...sent, device: null }));
-    const got = await new OfflineService(tenants, clock, moves).changes(who, BRANCH, since, 'r-1');
+    const got = await offline(tenants).changes(who, BRANCH, since, 'r-1');
     expect(calls).toEqual(['run', 'run', 'read']);
     expect(got).toEqual(sent);
   });
@@ -106,7 +107,7 @@ describe('the offline pull reads in one snapshot and writes after it', () => {
     const changes = [{ entity: 'patient', id: 'p-1', op: 'upsert', data: {} }];
     const sent = { cursor: since, now: NOW.toISOString(), changes, more: false };
     const { calls, tenants } = tenantsOf([], () => Promise.resolve({ ...sent, device: null }));
-    const got = await new OfflineService(tenants, clock, moves).changes(who, BRANCH, since, 'r-1');
+    const got = await offline(tenants).changes(who, BRANCH, since, 'r-1');
     expect(calls).toEqual(['run', 'run', 'read', 'run']);
     expect(got).toEqual(sent);
   });

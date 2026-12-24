@@ -16,7 +16,16 @@ import {
   useState,
 } from 'react';
 import { clockOf, useWaitingText } from '../public-frame.tsx';
-import { burnIn, freshCalls, isQuiet, pageCount, pageOf, scaleFor, TV_RULES } from './tv-model.ts';
+import {
+  burnIn,
+  freshCalls,
+  isQuiet,
+  pageCount,
+  pageOf,
+  scaleFor,
+  stripCalls,
+  TV_RULES,
+} from './tv-model.ts';
 
 /** The corner badge's inline start: 12 TV units, as the drawing. */
 const CORNER: CSSProperties = { insetInlineStart: 'calc(var(--tv-unit) * 12)' };
@@ -223,7 +232,7 @@ export function TvScreen({ state, polling, failed, test }: TvScreenProps) {
             className="flex items-center tv-gap-8 border-t border-border-default bg-bg-surface tv-px-12 tv-py-5 tv-text-12"
           >
             <span className="tv-text-10 text-text-muted">{t('tvLastCalls')}</span>
-            {state.lastCalls.map((c) => (
+            {stripCalls(state).map((c) => (
               <span
                 key={c.callId}
                 className="inline-flex items-center tv-gap-2 font-semibold tabular-nums"

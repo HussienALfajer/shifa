@@ -17,7 +17,7 @@ import {
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
-import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { PLATFORM_OWNED, QUEUE_EXCEPTIONS, QUEUE_OWNED } from './table-access.queue.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -91,30 +91,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-04-04: appointments, their history and the queue counters (audited per booking)
   appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
-  // A-05-02: the day's occurrences, queue entries, kept commands and reception devices (audited
-  // per move); an appointment's status and history go through the appointments module
-  // A-05-03: each doctor × branch's walk-in rule and default room
-  queue: [
-    'queueOccurrence',
-    'queueEntry',
-    'queueCommand',
-    'memberDevice',
-    'queueSetting',
-    // A-05-04: calls and recalls, the occurrence's delays, a doctor's room for a day
-    'queueCall',
-    'queueDelay',
-    'queueDoctorRoom',
-    // A-05-06: a branch's waiting-room screens
-    'queueScreen',
-    // A-05-07: tickets' QR token hashes
-    'queueTicketToken',
-    // A-05-08: the change feed (rows written by triggers; read and pruned by the offline pull)
-    'offlineCounter',
-    'offlineChange',
-    // A-05-09: the uploaded offline commands' stored results
-    'offlineCommand',
-    'auditEvent',
-  ],
+  // A-05 and A-10-03: table-access.queue.ts
+  queue: QUEUE_OWNED,
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
   // A-06 billing, A-07 visits and the clinical record: table-access.{billing,clinical}.ts
@@ -150,6 +128,8 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   entitlements: {
     tenant: 'a clinic’s type is its plan (A-02 criterion 1); read only',
+    branch:
+      'read: `featureIn` finds the clinic of the branch a transaction works on (a paired screen’s read has no session, A-10-03)',
   },
   flags: {
     tenant: 'read: the flags list names the selected clinics; a selection must name a clinic',

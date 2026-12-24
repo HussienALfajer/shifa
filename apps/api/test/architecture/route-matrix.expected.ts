@@ -25,7 +25,7 @@ export type Caller = 'anonymous' | Role;
  * 410: access passed and the request reached its own rule (A-05-08: a cursor the server never gave).
  * 503: access passed and the service is not configured here (A-05-05: no Centrifugo).
  */
-export type Expected = 200 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 500 | 503;
+export type Expected = 200 | 202 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 500 | 503;
 export type MatrixRow = Readonly<Record<Caller, Expected>>;
 export type Matrix = Readonly<Record<string, MatrixRow>>;
 
@@ -156,6 +156,8 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'GET /screen/realtime-token',
   // A-10-02: what the paired screen may play.
   'GET /screen/voice/clips',
+  // A-10-03: what it did with the calls.
+  'POST /screen/voice/results',
   // A-10-02: the clip's hash in the path.
   'GET /voice/clips/:sha256',
   // A-05-07: the ticket's token in the path.

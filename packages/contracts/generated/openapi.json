@@ -4615,6 +4615,295 @@
         ],
         "type": "object"
       },
+      "CallConfirm": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallConfirmCause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmBy": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CallResult"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallConfirmState"
+          }
+        },
+        "required": [
+          "state",
+          "results",
+          "confirmBy",
+          "cause"
+        ],
+        "type": "object"
+      },
+      "CallConfirmCause": {
+        "enum": [
+          "offline",
+          "blocked",
+          "no_answer"
+        ],
+        "type": "string"
+      },
+      "CallConfirmState": {
+        "enum": [
+          "waiting",
+          "heard",
+          "unconfirmed",
+          "not_expected"
+        ],
+        "type": "string"
+      },
+      "CallLog": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CallLogItem"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CallLogSummary"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "voiceEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "timeZone",
+          "items",
+          "summary",
+          "voiceEnabled",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "CallLogItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "callId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "calledBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destination": {
+            "type": "string"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CallLogKind"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CallResult"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallConfirmState"
+          },
+          "ticketNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "undone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "callId",
+          "at",
+          "ticketNumber",
+          "destination",
+          "doctorName",
+          "calledBy",
+          "kind",
+          "undone",
+          "state",
+          "results"
+        ],
+        "type": "object"
+      },
+      "CallLogKind": {
+        "enum": [
+          "call",
+          "recall"
+        ],
+        "type": "string"
+      },
+      "CallLogSummary": {
+        "properties": {
+          "calls": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "heard": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recalls": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unheard": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "heard",
+          "unheard",
+          "recalls"
+        ],
+        "type": "object"
+      },
+      "CallOutcome": {
+        "enum": [
+          "voice",
+          "partial",
+          "chime",
+          "silent",
+          "missed"
+        ],
+        "type": "string"
+      },
+      "CallOutcomeReason": {
+        "enum": [
+          "blocked",
+          "quiet",
+          "muted",
+          "show_only",
+          "clip_missing",
+          "clip_stopped",
+          "undone",
+          "late",
+          "voice_off"
+        ],
+        "type": "string"
+      },
+      "CallReport": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "callId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcomeReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/CallOutcome"
+          }
+        },
+        "required": [
+          "callId",
+          "result",
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
+      "CallResult": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcomeReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/CallOutcome"
+          },
+          "screenId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screenName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "screenId",
+          "screenName",
+          "result",
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
       "CancelAppointmentRequest": {
         "additionalProperties": false,
         "properties": {
@@ -9844,6 +10133,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "voice": {
+            "$ref": "#/components/schemas/VoiceSettings"
           }
         },
         "required": [
@@ -10053,7 +10345,9 @@
           "not_played",
           "not_ready",
           "not_restorable",
-          "no_pack"
+          "no_pack",
+          "voice_off",
+          "muted"
         ],
         "type": "string"
       },
@@ -13380,6 +13674,33 @@
         ],
         "type": "object"
       },
+      "MuteQueueVoice": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "off": {
+            "const": true,
+            "type": "boolean"
+          },
+          "restOfDay": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "branchId"
+        ],
+        "type": "object"
+      },
       "MyAnnouncement": {
         "properties": {
           "body": {
@@ -15305,11 +15626,18 @@
           },
           "name": {
             "type": "string"
+          },
+          "phraseKey": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "phraseKey"
         ],
         "type": "object"
       },
@@ -15438,6 +15766,16 @@
             },
             "type": "array"
           },
+          "playList": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "rooms": {
             "items": {
               "$ref": "#/components/schemas/OfflineRoom"
@@ -15455,6 +15793,16 @@
               "$ref": "#/components/schemas/OfflineType"
             },
             "type": "array"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenVoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -15471,7 +15819,9 @@
           "types",
           "settings",
           "counters",
-          "billing"
+          "billing",
+          "voice",
+          "playList"
         ],
         "type": "object"
       },
@@ -20731,6 +21081,21 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
           },
+          "callId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallConfirm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "deviceLabel": {
             "type": [
               "string",
@@ -20741,12 +21106,21 @@
             "maximum": 9007199254740991,
             "minimum": 1,
             "type": "integer"
+          },
+          "phraseKey": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
+          "callId",
           "number",
           "at",
-          "deviceLabel"
+          "deviceLabel",
+          "phraseKey",
+          "confirm"
         ],
         "type": "object"
       },
@@ -21278,6 +21652,9 @@
           "showBy": {
             "$ref": "#/components/schemas/ScreenShowBy"
           },
+          "sound": {
+            "$ref": "#/components/schemas/SoundState"
+          },
           "status": {
             "$ref": "#/components/schemas/ScreenListStatus"
           },
@@ -21297,6 +21674,7 @@
           "status",
           "lastSeenAt",
           "lastCall",
+          "sound",
           "deviceKind",
           "pairedAt",
           "updatedAt"
@@ -21317,12 +21695,23 @@
             "maximum": 9007199254740991,
             "minimum": 1,
             "type": "integer"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "number",
           "label",
-          "at"
+          "at",
+          "result"
         ],
         "type": "object"
       },
@@ -21391,6 +21780,9 @@
           "name": {
             "type": "string"
           },
+          "sound": {
+            "$ref": "#/components/schemas/SoundState"
+          },
           "status": {
             "$ref": "#/components/schemas/QueueScreenState"
           }
@@ -21400,7 +21792,8 @@
           "name",
           "status",
           "lastSeenAt",
-          "lastCall"
+          "lastCall",
+          "sound"
         ],
         "type": "object"
       },
@@ -21799,6 +22192,9 @@
           },
           "timeZone": {
             "type": "string"
+          },
+          "voice": {
+            "$ref": "#/components/schemas/QueueTodayVoice"
           }
         },
         "required": [
@@ -21809,7 +22205,87 @@
           "cards",
           "summary",
           "screens",
-          "ticketLabel"
+          "ticketLabel",
+          "voice"
+        ],
+        "type": "object"
+      },
+      "QueueTodayVoice": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "mutedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mutedUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenVoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "windowSound": {
+            "$ref": "#/components/schemas/SoundState"
+          }
+        },
+        "required": [
+          "enabled",
+          "mutedUntil",
+          "mutedByName",
+          "windowSound",
+          "window"
+        ],
+        "type": "object"
+      },
+      "QueueVoice": {
+        "properties": {
+          "now": {
+            "$ref": "#/components/schemas/VoiceNow"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoicePackInUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phrases": {
+            "items": {
+              "$ref": "#/components/schemas/VoicePhrase"
+            },
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/VoiceSettings"
+          }
+        },
+        "required": [
+          "settings",
+          "phrases",
+          "pack",
+          "now"
         ],
         "type": "object"
       },
@@ -24844,6 +25320,74 @@
         ],
         "type": "object"
       },
+      "SaveQueueVoice": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedUpdatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/VoicePeriod"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/SaveVoiceRoom"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/SaveVoiceScreen"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "times": {
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "volume": {
+            "maximum": 100,
+            "minimum": 10,
+            "multipleOf": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branchId",
+          "expectedUpdatedAt",
+          "enabled",
+          "times",
+          "volume",
+          "periods",
+          "rooms",
+          "screens"
+        ],
+        "type": "object"
+      },
       "SaveReportRequest": {
         "additionalProperties": false,
         "properties": {
@@ -24863,6 +25407,64 @@
         "required": [
           "expectVersion",
           "answers"
+        ],
+        "type": "object"
+      },
+      "SaveVoiceRoom": {
+        "additionalProperties": false,
+        "properties": {
+          "phraseKey": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roomId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roomId",
+          "phraseKey"
+        ],
+        "type": "object"
+      },
+      "SaveVoiceScreen": {
+        "additionalProperties": false,
+        "properties": {
+          "correction": {
+            "maximum": 50,
+            "minimum": -50,
+            "multipleOf": 10,
+            "type": "integer"
+          },
+          "screenId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaks": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "screenId",
+          "speaks",
+          "correction"
         ],
         "type": "object"
       },
@@ -25323,13 +25925,25 @@
           "label": {
             "type": "string"
           },
+          "phraseKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "recall": {
+            "type": "boolean"
+          },
+          "reported": {
             "type": "boolean"
           },
           "ticketNumber": {
             "maximum": 9007199254740991,
             "minimum": 1,
             "type": "integer"
+          },
+          "undone": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -25337,7 +25951,10 @@
           "ticketNumber",
           "label",
           "at",
-          "recall"
+          "recall",
+          "phraseKey",
+          "undone",
+          "reported"
         ],
         "type": "object"
       },
@@ -25596,7 +26213,7 @@
             "items": {
               "$ref": "#/components/schemas/ScreenCall"
             },
-            "maxItems": 5,
+            "maxItems": 50,
             "type": "array"
           },
           "nextShift": {
@@ -25616,6 +26233,16 @@
           },
           "timeZone": {
             "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenVoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -25625,7 +26252,76 @@
           "now",
           "columns",
           "lastCalls",
-          "nextShift"
+          "nextShift",
+          "voice"
+        ],
+        "type": "object"
+      },
+      "ScreenVoice": {
+        "properties": {
+          "mutedUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "packVersion": {
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/VoicePeriod"
+            },
+            "type": "array"
+          },
+          "speaks": {
+            "type": "boolean"
+          },
+          "times": {
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "volume": {
+            "maximum": 100,
+            "minimum": 10,
+            "multipleOf": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "packVersion",
+          "speaks",
+          "times",
+          "volume",
+          "periods",
+          "mutedUntil"
+        ],
+        "type": "object"
+      },
+      "ScreenVoiceReport": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CallReport"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "sound": {
+            "$ref": "#/components/schemas/SoundReport"
+          }
+        },
+        "required": [
+          "results",
+          "sound"
         ],
         "type": "object"
       },
@@ -27355,6 +28051,125 @@
         ],
         "type": "object"
       },
+      "SoundReport": {
+        "additionalProperties": false,
+        "properties": {
+          "packVersion": {
+            "anyOf": [
+              {
+                "pattern": "^20\\d{2}\\.[1-9]\\d{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoundReportState"
+          }
+        },
+        "required": [
+          "state",
+          "percent",
+          "packVersion"
+        ],
+        "type": "object"
+      },
+      "SoundReportState": {
+        "enum": [
+          "on",
+          "blocked",
+          "downloading",
+          "quiet",
+          "muted",
+          "show_only",
+          "off"
+        ],
+        "type": "string"
+      },
+      "SoundState": {
+        "properties": {
+          "packVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "silentSince": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoundStateName"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "percent",
+          "until",
+          "silentSince",
+          "packVersion"
+        ],
+        "type": "object"
+      },
+      "SoundStateName": {
+        "enum": [
+          "on",
+          "blocked",
+          "downloading",
+          "quiet",
+          "muted",
+          "show_only",
+          "off",
+          "unknown"
+        ],
+        "type": "string"
+      },
       "StaleChange": {
         "properties": {
           "updatedAt": {
@@ -27702,6 +28517,16 @@
         "required": [
           "tenantId"
         ],
+        "type": "object"
+      },
+      "TestQueueScreen": {
+        "additionalProperties": false,
+        "properties": {
+          "sound": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "Ticket": {
@@ -29809,7 +30634,13 @@
           "days_range",
           "day_range",
           "missing_required",
-          "empty_bundle"
+          "empty_bundle",
+          "periods_overlap",
+          "period_empty",
+          "too_many_periods",
+          "unknown_phrase",
+          "unknown_room",
+          "unknown_screen"
         ],
         "type": "string"
       },
@@ -31093,6 +31924,12 @@
         ],
         "type": "object"
       },
+      "VoiceAction": {
+        "enum": [
+          "save"
+        ],
+        "type": "string"
+      },
       "VoiceClip": {
         "properties": {
           "group": {
@@ -31249,6 +32086,78 @@
         ],
         "type": "string"
       },
+      "VoiceMute": {
+        "properties": {
+          "mutedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mutedUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mutedUntil",
+          "mutedByName"
+        ],
+        "type": "object"
+      },
+      "VoiceNow": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/VoiceNowSource"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 10,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "volume",
+          "source",
+          "until"
+        ],
+        "type": "object"
+      },
+      "VoiceNowSource": {
+        "enum": [
+          "general",
+          "period",
+          "mute"
+        ],
+        "type": "string"
+      },
       "VoicePackAction": {
         "enum": [
           "review",
@@ -31375,6 +32284,17 @@
         ],
         "type": "object"
       },
+      "VoicePackInUse": {
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/VoicePackVersion"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
       "VoicePackList": {
         "properties": {
           "items": {
@@ -31428,6 +32348,246 @@
           "superseded"
         ],
         "type": "string"
+      },
+      "VoicePackVersion": {
+        "description": "The year and the pack’s number in it: 2026.1.",
+        "pattern": "^20\\d{2}\\.[1-9]\\d{0,2}$",
+        "type": "string"
+      },
+      "VoicePeriod": {
+        "properties": {
+          "from": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 10,
+                "multipleOf": 10,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "volume"
+        ],
+        "type": "object"
+      },
+      "VoicePhrase": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/VoicePhraseGroup"
+          },
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "group"
+        ],
+        "type": "object"
+      },
+      "VoicePhraseGroup": {
+        "enum": [
+          "clinic",
+          "room",
+          "chair",
+          "place"
+        ],
+        "type": "string"
+      },
+      "VoiceRoom": {
+        "properties": {
+          "doctorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "phraseKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renamedFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roomId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "sharedWith": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceRoomRef"
+            },
+            "type": "array"
+          },
+          "suggestedKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "roomId",
+          "name",
+          "doctorName",
+          "phraseKey",
+          "suggestedKey",
+          "renamedFrom",
+          "sharedWith"
+        ],
+        "type": "object"
+      },
+      "VoiceRoomRef": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "roomId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roomId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "VoiceScreen": {
+        "properties": {
+          "correction": {
+            "maximum": 50,
+            "minimum": -50,
+            "multipleOf": 10,
+            "type": "integer"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "screenId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sound": {
+            "$ref": "#/components/schemas/SoundState"
+          },
+          "speaks": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "screenId",
+          "name",
+          "speaks",
+          "correction",
+          "sound"
+        ],
+        "type": "object"
+      },
+      "VoiceSettings": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceAction"
+            },
+            "type": "array"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/VoicePeriod"
+            },
+            "type": "array"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceRoom"
+            },
+            "type": "array"
+          },
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceScreen"
+            },
+            "type": "array"
+          },
+          "times": {
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volume": {
+            "maximum": 100,
+            "minimum": 10,
+            "multipleOf": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "times",
+          "volume",
+          "periods",
+          "rooms",
+          "screens",
+          "updatedAt",
+          "allowed"
+        ],
+        "type": "object"
       },
       "VoiceVerdict": {
         "enum": [
@@ -31531,6 +32691,32 @@
           "end",
           "mode",
           "capacity"
+        ],
+        "type": "object"
+      },
+      "WindowVoiceReport": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CallReport"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "sound": {
+            "$ref": "#/components/schemas/SoundReport"
+          }
+        },
+        "required": [
+          "branchId",
+          "results",
+          "sound"
         ],
         "type": "object"
       },
@@ -53516,6 +54702,104 @@
         "x-public": true
       }
     },
+    "/queue/calls": {
+      "get": {
+        "operationId": "queueCallLog",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{1,15}_[0-9a-f-]{36}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "memberId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unheard",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallLog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The branch’s calls of today and what each screen did with them",
+        "x-permission": "queue.view"
+      }
+    },
     "/queue/calls/{callId}/undo": {
       "post": {
         "operationId": "queueCallUndo",
@@ -54633,6 +55917,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestQueueScreen"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "202": {
             "description": "Accepted"
@@ -54688,7 +55982,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Show «اختبار» on a paired screen for 3 s",
+        "summary": "Show «اختبار» on a paired screen for 3 s, or test its sound",
         "x-permission": "queue.manage"
       }
     },
@@ -55095,6 +56389,154 @@
         "x-permission": "queue.view"
       }
     },
+    "/queue/voice": {
+      "get": {
+        "operationId": "queueVoice",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueVoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "A branch’s voice document, the ready phrases and what applies now",
+        "x-permission": "queue.setup.manage"
+      },
+      "put": {
+        "operationId": "queueVoiceSave",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveQueueVoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueVoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save the branch’s voice document; its screens follow within seconds",
+        "x-permission": "queue.setup.manage"
+      }
+    },
     "/queue/voice/clips": {
       "get": {
         "operationId": "queueVoiceClips",
@@ -55177,6 +56619,157 @@
         },
         "summary": "The same list for «استمع» and the reception’s window",
         "x-permission": "queue.view"
+      }
+    },
+    "/queue/voice/mute": {
+      "put": {
+        "operationId": "queueVoiceMute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MuteQueueVoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceMute"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Mute the branch’s screens for a while, or give the sound back",
+        "x-permission": "queue.manage"
+      }
+    },
+    "/queue/voice/results": {
+      "post": {
+        "operationId": "queueVoiceResults",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WindowVoiceReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "What the reception’s own window did with the calls, and its sound",
+        "x-permission": "queue.manage"
       }
     },
     "/queue/walk-in-options": {
@@ -58980,6 +60573,58 @@
           }
         },
         "summary": "What the paired screen may play: the published version’s usable clips",
+        "x-public": true
+      }
+    },
+    "/screen/voice/results": {
+      "post": {
+        "operationId": "screenVoiceResults",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenVoiceReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "What the paired screen did with the calls, and its sound",
         "x-public": true
       }
     },

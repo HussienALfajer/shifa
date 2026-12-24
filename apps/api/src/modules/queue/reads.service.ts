@@ -33,9 +33,15 @@ import { QueueMovesService } from './moves.service.ts';
 import { occurrenceBranch } from './queue-store.ts';
 import { lastCallOf, liveScreens, statusOf } from './screens-store.ts';
 import { ticketSettings } from './tickets.ts';
+import { type BranchSound, boardVoice, branchSound } from './voice-heard.ts';
 
 /** The board's strip (A-05-06): the branch's paired screens, how each is reached, its last call. */
-async function screenStrip(tx: Tx, branchId: string, now: Date): Promise<QueueScreenStatus[]> {
+async function screenStrip(
+  tx: Tx,
+  branchId: string,
+  now: Date,
+  sound: BranchSound,
+): Promise<QueueScreenStatus[]> {
   const rows = (await liveScreens(tx, branchId)).filter((r) => r.tokenHash !== null);
   const out: QueueScreenStatus[] = [];
   for (const row of rows) {
@@ -45,7 +51,8 @@ async function screenStrip(tx: Tx, branchId: string, now: Date): Promise<QueueSc
       name: row.name,
       status: status === 'unpaired' ? 'offline' : status,
       lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
-      lastCall: await lastCallOf(tx, row, now),
+      lastCall: await lastCallOf(tx, row, now, sound),
+      sound: sound.soundOf(row.id),
     });
   }
   return out;
@@ -90,6 +97,7 @@ export class QueueReadsService {
       const day = await loadDay(tx, who.scope.tenantId, branchId, reach, now);
       const board = await buildBoard(tx, day);
       await reach.extras?.(tx, board.entries);
+      const sound = await branchSound(tx, branchId, now, board.voice);
       return {
         timeZone: day.zone,
         date: day.today,
@@ -97,8 +105,9 @@ export class QueueReadsService {
         hasShiftsToday: day.hasShifts || board.shown.length > 0,
         cards: board.shown,
         summary: board.summary,
-        screens: await screenStrip(tx, branchId, now),
+        screens: await screenStrip(tx, branchId, now, sound),
         ticketLabel: (await ticketSettings(tx, who.scope.tenantId, branchId)).label,
+        voice: await boardVoice(tx, sound),
       };
     });
   }

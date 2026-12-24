@@ -16599,6 +16599,10 @@
   "@commonFeatureOn": {
     "description": "common.featureOn"
   },
+  "commonFeatureQueueVoice": "نداء الدور بالصوت",
+  "@commonFeatureQueueVoice": {
+    "description": "common.featureQueueVoice"
+  },
   "commonFieldClinicName": "اسم العيادة",
   "@commonFieldClinicName": {
     "description": "common.fieldClinicName"
@@ -22064,6 +22068,10 @@
   "@errorsMfaNotStarted": {
     "description": "errors.mfa_not_started"
   },
+  "errorsMuted": "صوت الفرع مكتوم الآن.",
+  "@errorsMuted": {
+    "description": "errors.muted"
+  },
   "errorsNameTaken": "هذا الاسم مستخدم هنا. اختر اسمًا آخر.",
   "@errorsNameTaken": {
     "description": "errors.name_taken"
@@ -22499,6 +22507,10 @@
   "errorsVitalImplausible": "قيمة خارج الحدود المعقولة. راجع القياس ثم احفظ.",
   "@errorsVitalImplausible": {
     "description": "errors.vital_implausible"
+  },
+  "errorsVoiceOff": "النداء الصوتي متوقف في هذا الفرع.",
+  "@errorsVoiceOff": {
+    "description": "errors.voice_off"
   },
   "errorsVoided": "هذه الفاتورة ملغاة.",
   "@errorsVoided": {

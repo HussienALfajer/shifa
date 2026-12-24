@@ -33,6 +33,7 @@ import 'validation_issue.dart';
 import 'visit_conflict.dart';
 import 'visit_section.dart';
 import 'vital_outside_limits.dart';
+import 'voice_settings.dart';
 
 part 'error_body.g.dart';
 
@@ -41,7 +42,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.drug,
+    this.existingName,
     this.candidates,
     this.cap,
     this.card,
@@ -56,8 +57,8 @@ class ErrorBody {
     this.difference,
     this.documentId,
     this.drafts,
+    this.drug,
     this.accessReason,
-    this.existingName,
     this.fieldKeys,
     this.fields,
     this.firstPostingAt,
@@ -74,8 +75,8 @@ class ErrorBody {
     this.missing,
     this.offset,
     this.paid,
-    this.visitIds,
-    this.prescription,
+    this.place,
+    this.voice,
     this.previous,
     this.printSettings,
     this.rates,
@@ -92,7 +93,8 @@ class ErrorBody {
     this.status,
     this.supportEnded,
     this.until,
-    this.place,
+    this.visitIds,
+    this.prescription,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -204,6 +206,8 @@ class ErrorBody {
   final DateTime? until;
   @JsonKey(includeIfNull: false)
   final List<String>? visitIds;
+  @JsonKey(includeIfNull: false)
+  final VoiceSettings? voice;
 
   Map<String, Object?> toJson() => _$ErrorBodyToJson(this);
 }

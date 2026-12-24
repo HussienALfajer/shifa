@@ -5,19 +5,21 @@
 // seen (and whether it holds a socket) at most every 10 s, unless that changed. A device scope
 // carries no person: nothing here writes an audit row or reads a chart for anyone to see.
 import { timingSafeEqual } from 'node:crypto';
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import type { ScreenRealtimeToken, ScreenState } from '@shifa/contracts';
+import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import type { ScreenRealtimeToken, ScreenState, ScreenVoiceReport } from '@shifa/contracts';
 import { queueScreen, type ShifaDb, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { deviceScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { ScreenDevices } from '../identity/index.ts';
 import { ScreenChannels } from '../realtime/index.ts';
 import { type NamedPlayList, playList } from '../voice/index.ts';
 import { readScreen } from './screen-read.ts';
 import { liveScreen, type ScreenRow } from './screens-store.ts';
+import { VOICE_REPORT_LIMITS, writeReport } from './voice-results.ts';
 
 const SEEN_EVERY_MS = 10_000;
 
@@ -26,6 +28,9 @@ const sameHash = (a: string, b: string) =>
 
 @Injectable()
 export class ScreenDeviceService {
+  readonly #log = new Logger('Screens');
+  readonly #reports = new FixedWindows(VOICE_REPORT_LIMITS.reports, VOICE_REPORT_LIMITS.windowMs);
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -68,6 +73,22 @@ export class ScreenDeviceService {
   async voiceClips(token: string | undefined): Promise<NamedPlayList> {
     await this.#screen(token);
     return playList(this.db);
+  }
+
+  /** What the screen did with the calls it shows, and its sound (A-10-03). */
+  async report(token: string | undefined, body: ScreenVoiceReport): Promise<void> {
+    const screen = await this.#screen(token);
+    const now = this.clock.now();
+    const wait = this.#reports.blocked(screen.row.id, now.getTime());
+    if (wait !== null) throw ApiError.rateLimited(wait);
+    this.#reports.add(screen.row.id, now.getTime());
+    await this.#within(screen, 'run', async (tx, scope, row) => {
+      const from = { tenantId: scope.tenantId, branchId: row.branchId, screen: row };
+      const ignored = await writeReport(tx, from, body, now);
+      if (ignored > 0) {
+        this.#log.warn({ screenId: row.id, ignored }, 'voice results of unknown calls');
+      }
+    });
   }
 
   /** The token's live screen, else 401. */

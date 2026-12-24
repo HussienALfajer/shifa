@@ -202,6 +202,14 @@ export const ValidationIssueReason = z
     'missing_required',
     // plan bundles (A-08-05): one with nothing in it
     'empty_bundle',
+    // a branch's voice (A-10-03): two of its periods overlap, one lasts no time, more than four;
+    // a phrase, a room or a screen that is not one of the ready list or the branch's
+    'periods_overlap',
+    'period_empty',
+    'too_many_periods',
+    'unknown_phrase',
+    'unknown_room',
+    'unknown_screen',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

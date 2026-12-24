@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'screen_call.dart';
 import 'screen_column.dart';
 import 'screen_next_shift.dart';
+import 'screen_voice.dart';
 
 part 'screen_state.g.dart';
 
@@ -20,6 +21,7 @@ class ScreenState {
     required this.nextShift,
     required this.now,
     required this.timeZone,
+    required this.voice,
   });
 
   factory ScreenState.fromJson(Map<String, Object?> json) =>
@@ -33,6 +35,8 @@ class ScreenState {
   final ScreenNextShift? nextShift;
   final DateTime now;
   final String timeZone;
+  @JsonKey(includeIfNull: true)
+  final ScreenVoice? voice;
 
   Map<String, Object?> toJson() => _$ScreenStateToJson(this);
 }
