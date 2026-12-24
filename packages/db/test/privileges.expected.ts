@@ -136,6 +136,9 @@ const REPORTS_APP: Readonly<Record<string, readonly Priv[]>> = {
   doctor_statement_line: ['SELECT', 'INSERT'],
   doctor_payout: ['SELECT', 'INSERT'],
   report_file: ['SELECT', 'INSERT', 'DELETE'],
+  // A-12-04: an export's line is never deleted, its parts' lines with a run that did not end
+  clinic_export: ['SELECT', 'INSERT'],
+  clinic_export_part: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 /** All of the above, for shifa_app's row in privileges.test.ts. */
@@ -192,6 +195,32 @@ export const MESSAGING_COLUMN_GRANTS: readonly string[] = [
     'status',
     'status_at',
     'tenant_id',
+  ]),
+];
+
+/** A-12-04: what a full export's line and its parts change in place; never who asked or for what. */
+export const EXPORT_COLUMN_GRANTS: readonly string[] = [
+  ...grants('shifa_app', 'clinic_export', 'UPDATE', [
+    'dismissed_by',
+    'done',
+    'ended_at',
+    'ended_by',
+    'expires_at',
+    'lease_until',
+    'progress_pct',
+    'purge_owed',
+    'queued_at',
+    'ready_at',
+    'run_id',
+    'state',
+    'step',
+    'total',
+  ]),
+  ...grants('shifa_app', 'clinic_export_part', 'UPDATE', [
+    'bytes',
+    'downloaded_at',
+    'sha256',
+    'wrapped_key',
   ]),
 ];
 

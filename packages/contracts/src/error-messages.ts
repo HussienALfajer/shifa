@@ -231,4 +231,11 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   already_reversed: 'The payment is reversed already',
   voice_off: 'Voice calling is switched off in this branch',
   muted: 'The sound of this branch is muted now',
+  mfa_required: 'This needs a second factor',
+  export_running: 'An export of this clinic is waiting or running',
+  export_today: 'The clinic was exported today already',
+  export_not_ready: 'The export is not ready',
+  not_stopped: 'Only a stopped export begins again',
+  not_starter: 'Only the owner who started the export may do this',
+  deleted: 'This was deleted',
 };

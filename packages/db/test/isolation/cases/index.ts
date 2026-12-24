@@ -35,6 +35,7 @@ import { documentPdfCase, documentPrintCase } from './document-copies.ts';
 import { clinicDrugCase, doctorDrugFavouriteCase } from './drugs.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
+import { clinicExportCase, clinicExportPartCase } from './exports.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
 import { storedFileCase, tenantStorageCase, uploadSessionCase } from './files.ts';
 import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './history.ts';
@@ -242,6 +243,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   doctorStatementLineCase,
   doctorPayoutCase,
   reportFileCase,
+  clinicExportCase,
+  clinicExportPartCase,
   visitCase,
   visitSectionCase,
   visitSectionRevisionCase,

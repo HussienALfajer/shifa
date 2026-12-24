@@ -246,6 +246,90 @@
       }
     },
     {
+      "name": "a full export another owner made, ready",
+      "schema": "ClinicExportPage",
+      "body": {
+        "contents": { "clinical": false, "hasFiles": true },
+        "estimate": {
+          "withFiles": { "bytes": 412000000, "parts": 3 },
+          "withoutFiles": { "bytes": 1250000, "parts": 1 }
+        },
+        "nextAllowedAt": "2026-12-24T21:00:00.000Z",
+        "current": {
+          "id": "0193a4c2-7d1e-7a00-8000-000000000b01",
+          "state": "ready",
+          "startedBy": {
+            "memberId": "0193a4c2-7d1e-7a00-8000-000000000b02",
+            "name": "مالك تجريبي"
+          },
+          "startedAt": "2026-12-24T07:00:00.000Z",
+          "withFiles": true,
+          "clinical": false,
+          "place": null,
+          "step": null,
+          "done": 0,
+          "total": 0,
+          "progressPct": 100,
+          "parts": [
+            {
+              "n": 1,
+              "name": "shifa-export-2026-12-24.zip.001",
+              "bytes": 197132288,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "downloadedAt": null
+            }
+          ],
+          "readyAt": "2026-12-24T07:20:00.000Z",
+          "expiresAt": "2026-12-27T07:20:00.000Z",
+          "endedAt": null,
+          "endedBy": null,
+          "mine": false,
+          "allowed": ["delete"]
+        },
+        "log": []
+      }
+    },
+    {
+      "name": "a full export waiting for its turn",
+      "schema": "ExportJob",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000b03",
+        "state": "waiting",
+        "startedBy": { "memberId": null, "name": "" },
+        "startedAt": "2026-12-24T07:00:00.000Z",
+        "withFiles": false,
+        "clinical": true,
+        "place": 1,
+        "step": null,
+        "done": 0,
+        "total": 0,
+        "progressPct": 0,
+        "parts": [],
+        "readyAt": null,
+        "expiresAt": null,
+        "endedAt": null,
+        "endedBy": null,
+        "mine": true,
+        "allowed": ["cancel"]
+      }
+    },
+    {
+      "name": "the owners told of an export",
+      "schema": "ClinicExportNotices",
+      "body": {
+        "items": [
+          {
+            "exportId": "0193a4c2-7d1e-7a00-8000-000000000b01",
+            "startedBy": {
+              "memberId": "0193a4c2-7d1e-7a00-8000-000000000b02",
+              "name": "مالك تجريبي"
+            },
+            "startedAt": "2026-12-24T07:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
       "name": "the clinic's WhatsApp paused by a warning",
       "schema": "WhatsAppState",
       "body": {
@@ -9803,9 +9887,70 @@
       "body": {
         "error": { "code": "no_pack", "requestId": null, "message": "لا توجد حزمة صوت منشورة بعد." }
       }
+    },
+    {
+      "name": "error mfa_required",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "mfa_required", "message": "This needs a second factor" } }
+    },
+    {
+      "name": "error export_running",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "export_running",
+          "message": "An export of this clinic is waiting or running"
+        }
+      }
+    },
+    {
+      "name": "error export_today",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "export_today", "message": "The clinic was exported today already" }
+      }
+    },
+    {
+      "name": "error export_not_ready",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "export_not_ready", "message": "The export is not ready" } }
+    },
+    {
+      "name": "error not_stopped",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_stopped", "message": "Only a stopped export begins again" }
+      }
+    },
+    {
+      "name": "error not_starter",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_starter",
+          "message": "Only the owner who started the export may do this"
+        }
+      }
+    },
+    {
+      "name": "error deleted",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "deleted", "message": "This was deleted" } }
     }
   ],
   "invalid": [
+    {
+      "name": "notices without who started the export",
+      "schema": "ClinicExportNotices",
+      "body": {
+        "items": [
+          {
+            "exportId": "0193a4c2-7d1e-7a00-8000-000000000b01",
+            "startedAt": "2026-12-24T07:00:00.000Z"
+          }
+        ]
+      }
+    },
     {
       "name": "a call with an unknown result",
       "schema": "InstallmentCallResult",

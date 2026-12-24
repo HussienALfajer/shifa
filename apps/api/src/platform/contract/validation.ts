@@ -79,6 +79,7 @@ export type ErrorFigures = Pick<
   | 'holds'
   | 'payoutPreview'
   | 'voice'
+  | 'nextAllowedAt'
   | 'taken'
   | 'replyHandled'
 >;

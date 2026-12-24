@@ -21961,6 +21961,10 @@
   "@errorsCursorTooOld": {
     "description": "errors.cursor_too_old"
   },
+  "errorsDeleted": "حُذف هذا التصدير.",
+  "@errorsDeleted": {
+    "description": "errors.deleted"
+  },
   "errorsDeviceMismatch": "هذا الجهاز غير مسجّل لهذه الجلسة. سجّل الجهاز مجددًا.",
   "@errorsDeviceMismatch": {
     "description": "errors.device_mismatch"
@@ -22040,6 +22044,18 @@
   "errorsExpired": "انتهت صلاحية الرابط.",
   "@errorsExpired": {
     "description": "errors.expired"
+  },
+  "errorsExportNotReady": "لم يجهز التصدير بعد.",
+  "@errorsExportNotReady": {
+    "description": "errors.export_not_ready"
+  },
+  "errorsExportRunning": "يوجد تصدير لهذه العيادة لم ينتهِ بعد.",
+  "@errorsExportRunning": {
+    "description": "errors.export_running"
+  },
+  "errorsExportToday": "صُدّرت بيانات العيادة اليوم. يمكن تصديرها مرة واحدة في اليوم.",
+  "@errorsExportToday": {
+    "description": "errors.export_today"
   },
   "errorsFavouriteLimit": "اكتملت المفضلة. أزل تشخيصاً منها ثم أضف غيره.",
   "@errorsFavouriteLimit": {
@@ -22201,6 +22217,10 @@
   "@errorsMfaNotStarted": {
     "description": "errors.mfa_not_started"
   },
+  "errorsMfaRequired": "فعّل التحقق بخطوتين أولاً، فهذه الخطوة تطلب رمزاً.",
+  "@errorsMfaRequired": {
+    "description": "errors.mfa_required"
+  },
   "errorsMonthOpen": "لم ينتهِ الشهر بعد.",
   "@errorsMonthOpen": {
     "description": "errors.month_open"
@@ -22340,6 +22360,14 @@
   "errorsNotSelfReported": "هذا البند مؤكّد من العيادة.",
   "@errorsNotSelfReported": {
     "description": "errors.not_self_reported"
+  },
+  "errorsNotStarter": "هذا لمن بدأ التصدير وحده.",
+  "@errorsNotStarter": {
+    "description": "errors.not_starter"
+  },
+  "errorsNotStopped": "لا يُعاد إلا تصدير توقف.",
+  "@errorsNotStopped": {
+    "description": "errors.not_stopped"
   },
   "errorsNotSynced": "لم تتم المزامنة بعد. أعد المحاولة بعد قليل.",
   "@errorsNotSynced": {

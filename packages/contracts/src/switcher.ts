@@ -19,6 +19,11 @@ export const MyClinic = z
     status: ClinicStatus,
     /** False for a suspended clinic; a clinic where no role is left is not listed at all. */
     selectable: z.boolean(),
+    /**
+     * True for a suspended clinic the person owns: `POST /me/switch` takes it, for its data export
+     * alone (A-12-04, OD-274). Absent otherwise.
+     */
+    exportOnly: z.boolean().optional(),
     roles: z.array(SessionRole),
     /**
      * The person holds a tenant-wide role here. False with roles in two or more branches: the

@@ -6,14 +6,7 @@ import { type FileStorage, ObjectMissingError, type StoredFileParts } from '@shi
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import {
-  type FileRow,
-  keyOf,
-  recordStorage,
-  refOf,
-  storageOf,
-  type UploadRow,
-} from './upload-store.ts';
+import { type FileRow, recordStorage, refOf, storageOf, type UploadRow } from './upload-store.ts';
 
 /** `FileStorage | null` (null: no file storage configured). */
 export const FILE_STORAGE = Symbol('FILE_STORAGE');
@@ -47,10 +40,19 @@ export class ClinicStorage {
   }
 
   /** The stored parts of a file or of an upload on its way. */
-  async parts(scope: RequestScope, row: UploadRow | FileRow): Promise<StoredFileParts> {
+  parts(scope: RequestScope, row: UploadRow | FileRow): Promise<StoredFileParts> {
+    return this.keyed(scope, row);
+  }
+
+  /** What is stored for `id` of the clinic of `scope`, under the key beside it. */
+  async keyed(
+    scope: RequestScope,
+    { id, keyId, wrappedKey }: { id: string; keyId: string; wrappedKey: Buffer },
+  ): Promise<StoredFileParts> {
     const { storage } = this;
     const known = await this.tenants.run(scope, storageOf);
     if (!known) throw new ObjectMissingError('the clinic has no bucket');
-    return storage.file(refOf(row), keyOf(row), known.keyId);
+    const file = refOf({ tenantId: scope.tenantId, id });
+    return storage.file(file, { keyId, wrapped: wrappedKey }, known.keyId);
   }
 }

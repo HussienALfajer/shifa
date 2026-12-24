@@ -9,9 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  firstPostingAt: json['firstPostingAt'] == null
-      ? null
-      : DateTime.parse(json['firstPostingAt'] as String),
+  fields: (json['fields'] as List<dynamic>?)
+      ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
+      .toList(),
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -52,13 +52,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  fields: (json['fields'] as List<dynamic>?)
-      ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
-      .toList(),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
+  firstPostingAt: json['firstPostingAt'] == null
+      ? null
+      : DateTime.parse(json['firstPostingAt'] as String),
   holds: json['holds'] == null
       ? null
       : Money.fromJson(json['holds'] as Map<String, dynamic>),
@@ -88,6 +88,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   missing: (json['missing'] as num?)?.toInt(),
   month: json['month'] as StatementMonth?,
+  nextAllowedAt: json['nextAllowedAt'] == null
+      ? null
+      : DateTime.parse(json['nextAllowedAt'] as String),
   offset: (json['offset'] as num?)?.toInt(),
   pageChecks: (json['pageChecks'] as List<dynamic>?)
       ?.map((e) => PublicPageCheck.fromJson(e as Map<String, dynamic>))
@@ -190,6 +193,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'message': instance.message,
   'missing': ?instance.missing,
   'month': ?instance.month,
+  'nextAllowedAt': ?instance.nextAllowedAt?.toIso8601String(),
   'offset': ?instance.offset,
   'pageChecks': ?instance.pageChecks,
   'paid': ?instance.paid,
@@ -465,6 +469,13 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.alreadyReversed: 'already_reversed',
   ErrorCode.voiceOff: 'voice_off',
   ErrorCode.muted: 'muted',
+  ErrorCode.mfaRequired: 'mfa_required',
+  ErrorCode.exportRunning: 'export_running',
+  ErrorCode.exportToday: 'export_today',
+  ErrorCode.exportNotReady: 'export_not_ready',
+  ErrorCode.notStopped: 'not_stopped',
+  ErrorCode.notStarter: 'not_starter',
+  ErrorCode.deleted: 'deleted',
 };
 
 const _$BillingCurrencyEnumMap = {

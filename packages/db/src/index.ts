@@ -43,6 +43,14 @@ export {
   tenantUsageCounts,
   type UsageCounts,
 } from './entitlements.ts';
+export {
+  clinicsWithFilesDue,
+  type ExportColumn,
+  type ExportTable,
+  exportPlan,
+  exportsAhead,
+  type LeftOutTable,
+} from './exports.ts';
 export { DatabaseUnavailableError } from './limits.ts';
 export {
   clinicOptInCount,

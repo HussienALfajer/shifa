@@ -49,7 +49,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.firstPostingAt,
+    this.fields,
     this.candidates,
     this.cap,
     this.card,
@@ -68,8 +68,8 @@ class ErrorBody {
     this.drug,
     this.existingName,
     this.fieldKeys,
-    this.fields,
     this.accessReason,
+    this.firstPostingAt,
     this.holds,
     this.invoice,
     this.invoiceId,
@@ -84,6 +84,7 @@ class ErrorBody {
     this.call,
     this.missing,
     this.month,
+    this.nextAllowedAt,
     this.offset,
     this.pageChecks,
     this.paid,
@@ -189,6 +190,8 @@ class ErrorBody {
   final int? missing;
   @JsonKey(includeIfNull: false)
   final StatementMonth? month;
+  @JsonKey(includeIfNull: false)
+  final DateTime? nextAllowedAt;
   @JsonKey(includeIfNull: false)
   final int? offset;
   @JsonKey(includeIfNull: false)

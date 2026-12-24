@@ -264,6 +264,10 @@ enum ValidationIssueReason {
   unknownGroupBy('unknown_group_by'),
   @JsonValue('promise_in_past')
   promiseInPast('promise_in_past'),
+  @JsonValue('archive_password_short')
+  archivePasswordShort('archive_password_short'),
+  @JsonValue('archive_password_letters')
+  archivePasswordLetters('archive_password_letters'),
   @JsonValue('placeholder_missing')
   placeholderMissing('placeholder_missing'),
   @JsonValue('link_not_allowed')

@@ -37,8 +37,8 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **Reading messages** writes `patient.chart_viewed` with `part: messages`; the recently opened charts leave these rows out.
 
 ## Migrations
-- `20261224204626_a09_reception_tasks_replies_notices` (expand, generated): `message_reply`, `notice`, `notice_read`; the taker, who closed it and how on `message_task`.
-- `20261224204629_a09_reception_tasks_policies` (expand, custom): row security, grants, and one function that returns ids of clinics with work due.
+- `20261224220228_a09_reception_tasks_replies_notices` (expand, generated): `message_reply`, `notice`, `notice_read`; the taker, who closed it and how on `message_task`.
+- `20261224220230_a09_reception_tasks_policies` (expand, custom): row security, grants, and one function that returns ids of clinics with work due.
 - Rollback: as in the second file's header.
 
 ## Evidence

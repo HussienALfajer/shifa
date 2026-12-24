@@ -1,4 +1,5 @@
 // The headers of every answer, set as it leaves.
+import { Readable } from 'node:stream';
 import { voiceClipAudio } from '@shifa/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { REQUEST_ID_HEADER } from './logging.ts';
@@ -26,8 +27,18 @@ export function registerAnswerHook(fastify: FastifyInstance): void {
       void reply.header('x-robots-tag', 'noindex, nofollow');
       void reply.header('referrer-policy', 'no-referrer');
     }
-    if (!isHeld(request, reply)) return payload;
-    void reply.code(304).removeHeader('content-type').removeHeader('content-length');
+    if (!isHeld(request, reply)) {
+      // A handler that names a range answers a part of the whole (A-12-04).
+      if (reply.statusCode === 200 && reply.hasHeader('content-range')) void reply.code(206);
+      return payload;
+    }
+    void reply
+      .code(304)
+      .removeHeader('content-type')
+      .removeHeader('content-length')
+      .removeHeader('content-range');
+    // A stream nobody will read lets go of what it holds.
+    if (payload instanceof Readable) payload.destroy();
     return '';
   });
 }

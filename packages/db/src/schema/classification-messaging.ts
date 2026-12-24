@@ -27,7 +27,7 @@ export const GATEWAY_FUNCTIONS: Readonly<Record<string, string>> = {
     'the clinics whose WhatsApp session was last checked before a time, oldest first: their ids only; the job then opens each clinic’s own scope',
 };
 
-export const MESSAGING_TABLES: TableClassification = {
+export const MESSAGING_TABLES = {
   whatsapp_session: {
     kind: 'tenant',
     roleAccess: {
@@ -144,4 +144,4 @@ export const MESSAGING_TABLES: TableClassification = {
         'the super admin sees how many senders of the day hid their number (columns granted; spec A-09 criterion 31)',
     },
   },
-};
+} satisfies TableClassification;
