@@ -197,7 +197,7 @@ function answer(request: IncomingMessage): { status: number; body?: unknown; loc
   if (kind === 'map') return { status: 503 };
   if (address === 'broken') return { status: 500 };
   const to = MOVED[address];
-  if (part === undefined && to) return { status: 301, location: `/public/clinics/${to}` };
+  if (part === undefined && to) return { status: 301, location: to };
   const home = CLINICS[to ?? address];
   if (!home) return { status: 404 };
   if (part === undefined) return { status: 200, body: home };

@@ -13,6 +13,7 @@
   "dependencies": {
     "@shifa/admin-web": "workspace:*",
     "@shifa/api": "workspace:*",
+    "@shifa/booking-web": "workspace:*",
     "@shifa/clinic-web": "workspace:*",
     "@shifa/contracts": "workspace:*",
     "@shifa/db": "workspace:*",

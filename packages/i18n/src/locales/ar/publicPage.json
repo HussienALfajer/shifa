@@ -103,7 +103,7 @@
   "feeDiffers": "سعر هذه الخدمة مختلف بين فروع الطبيب، فتعرض الصفحة «السعر في العيادة».",
   "feeItem": "{name} {amount}",
   "hideOpen": "أخفِ صورة أو نصًا",
-  "hideOpenOf": "أخفِ صورة {doctor} أو نصه",
+  "hideOpenOf": "أخفِ صورة أو نصًا: {doctor}",
   "hiddenPhoto": "الصورة مخفية",
   "hiddenText": "النص مخفي",
   "hiddenBoth": "الصورة والنص مخفيان",

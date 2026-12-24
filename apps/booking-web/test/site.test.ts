@@ -68,15 +68,15 @@ function get(host: string, path = '/', more: { method?: string; agent?: string }
 const clinic = (address: string, path?: string, agent?: string) =>
   get(`${address}.${SITE}`, path, agent === undefined ? {} : { agent });
 
-const run = (script: string, args: string[], env: Record<string, string>) =>
-  spawn(process.execPath, [script, ...args], {
+const run = (script: string, env: Record<string, string> = {}) =>
+  spawn(process.execPath, [script], {
     cwd: APP,
     env: { ...process.env, SHIFA_SITE_DIST: DIST, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
 beforeAll(async () => {
-  const build = run('scripts/build.mjs', [], {});
+  const build = run('scripts/build.mjs');
   let log = '';
   build.stdout.on('data', (d) => (log += String(d)));
   build.stderr.on('data', (d) => (log += String(d)));
@@ -84,8 +84,11 @@ beforeAll(async () => {
   if (code !== 0) throw new Error(`next build failed:\n${log}`);
   api = await startFakeApi();
   port = await freePort();
-  server = run('node_modules/next/dist/bin/next', ['start', '--port', String(port)], {
-    NODE_ENV: 'production',
+  // The folder the image holds, not `next start`.
+  server = run(`${DIST}/standalone/apps/booking-web/server.js`, {
+    PORT: String(port),
+    // The image's value; with 127.0.0.1 Next takes its own rewrites for another server's.
+    HOSTNAME: '0.0.0.0',
     BOOKING_WEB_URL: `https://${SITE}`,
     SHIFA_API_URL: api.url,
   });

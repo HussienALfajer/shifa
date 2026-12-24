@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev --port 5175",
     "build": "node scripts/build.mjs",
-    "start": "next start --port 5175",
+    "image-check": "node scripts/image-check.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run"

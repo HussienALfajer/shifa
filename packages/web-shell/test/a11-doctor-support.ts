@@ -211,7 +211,7 @@ export function doctorBench(
     json(200, {
       userId: api.session?.userId,
       name,
-      phoneE164: '+963900000100',
+      phoneE164: '+963940000100',
       passwordChangedAt: null,
     });
   answers['/api/me/verification'] = () => json(200, bench.verification);

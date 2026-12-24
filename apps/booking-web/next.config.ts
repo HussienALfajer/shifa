@@ -9,6 +9,14 @@ const config: NextConfig = {
   // The site's own test builds beside a real build (test/site.test.ts).
   distDir: process.env['SHIFA_SITE_DIST'] ?? '.next',
   outputFileTracingRoot: join(import.meta.dirname, '../..'),
+  // The image service is off, so its 16 MB of native code stay out of the image.
+  outputFileTracingExcludes: {
+    '*': [
+      '../../node_modules/.pnpm/sharp@*/**',
+      '../../node_modules/.pnpm/@img+*/**',
+      '../../node_modules/.pnpm/detect-libc@*/**',
+    ],
+  },
   turbopack: { root: join(import.meta.dirname, '../..') },
   transpilePackages: [
     '@shifa/contracts',

@@ -546,6 +546,9 @@ importers:
       '@shifa/api':
         specifier: workspace:*
         version: link:../apps/api
+      '@shifa/booking-web':
+        specifier: workspace:*
+        version: link:../apps/booking-web
       '@shifa/clinic-web':
         specifier: workspace:*
         version: link:../apps/clinic-web

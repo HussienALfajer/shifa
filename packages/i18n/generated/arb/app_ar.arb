@@ -28378,7 +28378,7 @@
   "@publicPageHideOpen": {
     "description": "publicPage.hideOpen"
   },
-  "publicPageHideOpenOf": "أخفِ صورة {doctor} أو نصه",
+  "publicPageHideOpenOf": "أخفِ صورة أو نصًا: {doctor}",
   "@publicPageHideOpenOf": {
     "description": "publicPage.hideOpenOf",
     "placeholders": {

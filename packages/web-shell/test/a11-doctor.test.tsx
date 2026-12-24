@@ -258,7 +258,7 @@ describe('what patients see', () => {
   it('refuses a phone number or a link while it is typed', async () => {
     await open({}, PROFILE_PAGE);
     const bio = field(document.body, 'نبذة يقرؤها المريض');
-    await type(bio, 'للحجز اتصل على 0900 000 100');
+    await type(bio, 'للحجز اتصل على 0940 000 100');
     expect(said()).toContain('احذف رقم الهاتف.');
     expect(buttonNamed(document, 'احفظ').disabled).toBe(true);
     await type(bio, 'موقعي www.example.com');

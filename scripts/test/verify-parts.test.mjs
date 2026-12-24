@@ -28,6 +28,7 @@ describe('verify parts', () => {
       'api-3:api-test',
       'build:boot',
       'build:build',
+      'build:site-image',
       'dart:drift',
       'dart:pub-get',
       'dart:typecheck+lint+test',

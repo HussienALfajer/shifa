@@ -133,7 +133,7 @@ describe('a published page', () => {
   it('hides a photo or a text, asked in words', async () => {
     const bench = a11Bench();
     await openPage(bench.api, PUBLIC_PAGE);
-    await click(buttonNamed(document, 'أخفِ صورة د. سامر حداد أو نصه'));
+    await click(buttonNamed(document, 'أخفِ صورة أو نصًا: د. سامر حداد'));
     const boxes = dialog().querySelectorAll('[role="checkbox"]');
     expect(dialog().textContent).toContain('طب الأسرة منذ 2010.');
     if (boxes[0]) await click(boxes[0]);

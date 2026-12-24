@@ -2,7 +2,7 @@
 // loader does not run the API's start script): the @shifa/db harness container (PostgreSQL 18,
 // roles, migrations) under a DB test slot, Centrifugo (A-05-11), Garage (A-07-14), the built API through
 // api-process.ts, and `vite
-// preview` of both built apps with /api proxied to that API. When everything answers it writes
+// preview` of both built apps with /api proxied to that API, and the public site (A-11a-03). When everything answers it writes
 // one READY line (URLs and seed, to the parent's pipe only) and runs until its stdin closes; then,
 // or when a step of the start fails, it stops all of it.
 import { randomBytes } from 'node:crypto';
@@ -21,6 +21,7 @@ import {
 import { startCentrifugo } from '../../apps/api/test/realtime/centrifugo.ts';
 import { READY_PREFIX, type RunUrls, type Seeded } from '../support/run.ts';
 import { seed } from './seed.ts';
+import { startSite } from './site.ts';
 
 const appDir = (name: string) => fileURLToPath(new URL(`../../apps/${name}/`, import.meta.url));
 const say = (line: string) => process.stderr.write(`e2e backend: ${line}\n`);
@@ -55,6 +56,8 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   const clinic = `http://localhost:${String(clinicPort)}`;
   const admin = `http://127.0.0.1:${String(adminPort)}`;
   const api = `http://127.0.0.1:${String(apiPort)}`;
+  const sitePort = await freePort();
+  const site = `http://localhost:${String(sitePort)}`;
 
   setIdentityEnv({
     DATABASE_URL_AUTH: harness.url('auth'),
@@ -77,6 +80,7 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
     STORAGE_ADMIN_TOKEN: garage.config.adminToken,
     STORAGE_ROOT_KEYS: garage.config.rootKeys,
     CLINIC_WEB_URL: clinic,
+    BOOKING_WEB_URL: site,
     REALTIME_API_URL: realtime.apiUrl,
     REALTIME_API_KEY: realtime.apiKey,
     REALTIME_TOKEN_SECRET: realtime.tokenSecret,
@@ -100,6 +104,7 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   stops.push(() => clinicServer.close());
   const adminServer = await previewApp('admin-web', adminPort, api);
   stops.push(() => adminServer.close());
+  stops.push(await startSite(sitePort, api));
   say('apps ready');
 
   const seeded = await seed({
@@ -107,7 +112,7 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
     platform: harness.url('platform'),
     clinicWebUrl: clinic,
   });
-  return { run: { clinic, admin, api, database: harness.url('superuser') }, seeded };
+  return { run: { clinic, admin, api, site, database: harness.url('superuser') }, seeded };
 }
 
 try {

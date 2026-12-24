@@ -28,7 +28,8 @@ function visitor(asked: Headers): Record<string, string> {
 const MOVED = /^\/public\/clinics\/([a-z0-9-]{1,63})$/;
 
 export async function ask(path: string, asked: Headers): Promise<Read<unknown>> {
-  const response = await fetch(`${env().api}${path}`, {
+  const url = `${env().api}${path}`;
+  const response = await fetch(url, {
     headers: visitor(asked),
     redirect: 'manual',
     cache: 'no-store',
@@ -36,7 +37,8 @@ export async function ask(path: string, asked: Headers): Promise<Read<unknown>> 
   });
   if (response.status === 200) return { found: (await response.json()) as unknown };
   if (response.status === 404) return null;
-  const to = MOVED.exec(response.headers.get('location') ?? '')?.[1];
+  // The API names the new address beside the old one, as a relative link.
+  const to = MOVED.exec(new URL(response.headers.get('location') ?? '', url).pathname)?.[1];
   if (response.status === 301 && to !== undefined) return { movedTo: to };
   throw new SiteUnavailable(response.status);
 }

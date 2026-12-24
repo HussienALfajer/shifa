@@ -21,6 +21,8 @@ export interface Seeded {
   consoleAdmin: SeededPerson;
   /** A seventh super admin, for the A-02-10 journeys seen in clinic web. */
   clinicWebAdmin: SeededPerson;
+  /** An eighth super admin, for the A-11a-03 journey: verifies a doctor, moves a clinic's address. */
+  verifyAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 
@@ -28,6 +30,8 @@ export interface RunUrls {
   clinic: string;
   admin: string;
   api: string;
+  /** The public site's own name; a clinic's page is `<address>.` in front of its host. */
+  site: string;
   /** Superuser URL of the harness database the API runs on (throwaway container). */
   database: string;
 }

@@ -51,9 +51,9 @@ const SPECIALTY: Record<MedicalSpecialty, PublicSiteKey> = {
 export const specialtyWord = (text: SiteText, specialty: MedicalSpecialty): string =>
   text(SPECIALTY[specialty]);
 
-/** «د. سامر حداد». */
+/** «د. سامر حداد», once, also when the doctor wrote the title into the name. */
 export const doctorName = (d: Pick<PublicDoctor, 'title' | 'name'>): string =>
-  `${d.title} ${d.name}`;
+  /^(?:أ\.\s*)?د\s*\.|^د\s/.test(d.name) ? d.name : `${d.title} ${d.name}`;
 
 /** «الشهباء» of «فرع الشهباء», where the word stands above the names already. */
 export const shortBranch = (name: string): string => name.replace(/^فرع\s+/, '');

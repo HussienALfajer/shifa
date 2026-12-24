@@ -92,7 +92,7 @@ describe('the page', () => {
   it('refuses a number out of its limits before it is sent', async () => {
     const bench = a11Bench();
     await openPage(bench.api, ONLINE_PAGE);
-    await type(field(document.body, 'مراجعة'), 'اتصل على 0900 000 111');
+    await type(field(document.body, 'مراجعة'), 'اتصل على 0940 000 111');
     expect(said()).toContain('احذف الرقم الطويل من النص.');
     expect(buttonNamed(document, 'احفظ').disabled).toBe(true);
   });

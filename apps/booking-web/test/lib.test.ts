@@ -1,6 +1,6 @@
 // Slice A-11a-03: hosts, configuration, and how days, hours, prices and phones are written.
 import { describe, expect, it } from 'vitest';
-import { amountWords, feeLine, phoneWords, shortBranch } from '../src/lib/say.ts';
+import { amountWords, doctorName, feeLine, phoneWords, shortBranch } from '../src/lib/say.ts';
 import { placeOf, readEnv } from '../src/lib/site.ts';
 import { text } from '../src/lib/text.ts';
 import {
@@ -126,6 +126,13 @@ describe('what is said', () => {
     expect(phoneWords('+963930012345')).toBe('0930 012 345');
     expect(phoneWords('+963212000456')).toBe('021 200 0456');
     expect(phoneWords('+905320012345')).toBe('+905320012345');
+  });
+
+  it('writes the title once', () => {
+    const named = (name: string) => doctorName({ title: 'د.', name });
+    expect(named('دالية حداد')).toBe('د. دالية حداد');
+    expect(named('د. سامر حداد')).toBe('د. سامر حداد');
+    expect(named('أ. د. سامر حداد')).toBe('أ. د. سامر حداد');
   });
 
   it('leaves out a word said already', () => {
