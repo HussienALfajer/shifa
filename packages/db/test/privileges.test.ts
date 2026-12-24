@@ -8,8 +8,8 @@ import {
   COUNT_FUNCTIONS,
   RELAY_FUNCTIONS,
   TICKET_FUNCTIONS,
-  VOICE_FUNCTIONS,
 } from '../src/schema/classification.ts';
+import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
 import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
 

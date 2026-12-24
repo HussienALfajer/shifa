@@ -1,5 +1,6 @@
 // `pnpm voice:pack` (docs/process/voice-pack.md): run by hand on the owner's machine, with the
 // speech engine's container up. Never in CI or production.
+/* eslint-disable no-console -- a command line's words */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -10,7 +11,7 @@ import { generatePack } from './generate.ts';
 import { silma } from './provider.ts';
 
 const USAGE = `pnpm voice:pack --version 2026.1 [--out file.tar]
-  [--from earlier.tar --wrong list.txt]   make only the clips marked wrong, copy the rest
+  [--from earlier.tar [--wrong list.txt]] make only the clips marked wrong or missing, copy the rest
   [--spellings file.json]                 { "n.7": "the words with tashkeel" }
   [--container name]                      use the ffmpeg inside this container
   [--endpoint http://127.0.0.1:8088]`;
@@ -41,20 +42,22 @@ function spellingsOf(file: string): Record<string, string> {
 }
 
 const version = VoicePackVersion.safeParse(values.version);
-if (!version.success || !values.from !== !values.wrong) {
+if (!version.success || (values.wrong && !values.from)) {
   console.error(USAGE);
   process.exit(2);
 }
 const out = path(values.out ?? `voice-pack-${version.data}.tar`);
-const archive = await generatePack({
+const { archive, bad } = await generatePack({
   version: version.data,
   provider: silma(values.endpoint),
   encode: ffmpeg(values.container),
-  ...(values.from && values.wrong
+  ...(values.from
     ? {
         earlier: {
           pack: readPack(readFileSync(path(values.from))),
-          wrong: new Set(readWrongClips(readFileSync(path(values.wrong), 'utf8'))),
+          wrong: new Set(
+            values.wrong ? readWrongClips(readFileSync(path(values.wrong), 'utf8')) : [],
+          ),
         },
       }
     : {}),
@@ -65,3 +68,11 @@ const archive = await generatePack({
 });
 writeFileSync(out, archive);
 console.log(`${out}: ${(archive.length / 1024 / 1024).toFixed(1)} MB`);
+if (bad.length > 0) {
+  console.error(`${String(bad.length)} clips are not in it, no take of them passed:`);
+  for (const { key, problem } of bad) console.error(`  ${key}: ${problem}`);
+  console.error(`Make them alone: --from ${out} --spellings words.json, under the same version.`);
+  process.exitCode = 1;
+}
+// Refused here rather than after an upload (too large for a screen).
+readPack(archive);

@@ -1,9 +1,10 @@
 // Spec A-10 criteria 7, 8, 34 (slice A-10-02): an archive sent in chunks by its own sender, refused
 // when it is no pack, checked by the machine in the background, and sent again when it failed.
+import { createHash } from 'node:crypto';
 import { VoicePackHead } from '@shifa/contracts';
 import { auditEvent, voicePack, voicePackUpload } from '@shifa/db';
 import { fixtureId, superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { toneClip, tonePack } from '@shifa/voice-pack/testing';
+import { SPOILT, toneClip, tonePack } from '@shifa/voice-pack/testing';
 import { eq, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PackChecks } from '../../src/modules/voice/index.ts';
@@ -14,6 +15,7 @@ import { ok, packsAs, refusal } from './support.ts';
 
 const db = () => superuserDb(workerDatabaseName());
 const MB = 1024 * 1024;
+const hashOf = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 let world: TeamWorld;
 let admin: ReturnType<typeof packsAs>;
@@ -52,6 +54,16 @@ describe('sending an archive', () => {
     }
     expect(refusal(await other.commitOf(uploadId))).toEqual([404, 'not_found']);
     expect(ok(await admin.chunkOf(uploadId, MB, last))).toEqual({ offset: MB + 10 });
+  });
+
+  it('writes a chunk once when it comes twice at the same time', async () => {
+    const archive = Buffer.alloc(MB * 3, 1);
+    const { uploadId } = ok(await admin.startOf(archive)) as { uploadId: string };
+    const chunk = archive.subarray(0, MB);
+    const both = await Promise.all([0, 0, 0].map((at) => admin.chunkOf(uploadId, at, chunk)));
+    expect(both.map((res) => res.statusCode).sort()).toEqual([200, 409, 409]);
+    const [row] = await db().select({ content: voicePackUpload.content }).from(voicePackUpload);
+    expect(row?.content.length).toBe(MB);
   });
 
   it('ends with the person’s next one, and after a day', async () => {
@@ -97,6 +109,8 @@ describe('the machine’s check', () => {
         .filter((c) => c.key !== 'n.900')
         .map((c) => {
           if (c.key === 'n.8') return { ...c, bytes: toneClip('n.9').bytes };
+          if (c.key === 'n.11')
+            return { ...c, bytes: SPOILT.silent, sha256: hashOf(SPOILT.silent) };
           // A chime where a phrase belongs says nothing wrong; its length is not the manifest's.
           return c.key === 'n.10'
             ? { ...toneClip('chime', 7), key: 'n.10', text: c.text, ms: 700 }
@@ -116,6 +130,7 @@ describe('the machine’s check', () => {
       { key: 'n.8', problem: 'hash' },
       { key: 'n.900', problem: 'missing' },
       { key: 'n.10', problem: 'length' },
+      { key: 'n.11', problem: 'silent' },
     ]);
     const mark = await admin.markOf(sent.id, 'look', { sha256: toneClip('look').sha256 });
     expect(refusal(mark)).toEqual([409, 'not_ready']);

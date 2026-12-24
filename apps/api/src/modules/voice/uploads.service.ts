@@ -37,7 +37,10 @@ import { VOICE_PLATFORM_DB } from './tokens.ts';
 const BATCH = 200;
 
 /** Why an archive makes no version; the upload ends with the answer. */
-interface Refusal { status: 400 | 409; code: 'checksum_mismatch' | 'not_a_pack' | 'version_taken' }
+interface Refusal {
+  status: 400 | 409;
+  code: 'checksum_mismatch' | 'not_a_pack' | 'version_taken';
+}
 
 const mismatch = (offset: number): ApiError => {
   const error = new ApiError(409, 'offset_mismatch');
@@ -94,10 +97,18 @@ export class VoicePackUploads {
       if (bytes.length !== Math.min(VOICE_PACK_RULES.chunkBytes, size - offset)) {
         throw new RequestValidationError([{ path: 'body', code: 'custom', reason: 'chunk_size' }]);
       }
-      await tx
+      // The same chunk sent again meanwhile waits here for the first, then finds the length changed.
+      const written = await tx
         .update(voicePackUpload)
         .set({ content: sql`${voicePackUpload.content} || ${bytes}::bytea` })
-        .where(eq(voicePackUpload.id, id));
+        .where(
+          and(
+            eq(voicePackUpload.id, id),
+            sql`octet_length(${voicePackUpload.content}) = ${offset}::integer`,
+          ),
+        )
+        .returning({ id: voicePackUpload.id });
+      if (written.length === 0) throw mismatch((await this.#own(tx, userId, id)).received);
       return { offset: offset + bytes.length };
     });
   }
@@ -188,7 +199,7 @@ export class VoicePackUploads {
     return pack;
   }
 
-  /** The person's own upload, held until commit: 404 when it is another's or over. */
+  /** The person's own upload: 404 when it is another's or over. */
   async #own(tx: PlatformTx, userId: string, id: string) {
     const [row] = await tx
       .select({

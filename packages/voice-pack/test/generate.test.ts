@@ -3,7 +3,7 @@
 import { VOICE_CLIPS } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import { readPack } from '../src/archive.ts';
-import { BadClip, generatePack } from '../src/generate/generate.ts';
+import { generatePack } from '../src/generate/generate.ts';
 import type { TtsProvider } from '../src/generate/provider.ts';
 import { chime, levelled, trimmed } from '../src/generate/sound.ts';
 import { readWav, type Sound } from '../src/generate/wav.ts';
@@ -85,7 +85,7 @@ describe('the sound', () => {
 describe('the generator', () => {
   it('makes a pack the API accepts, and later only what was wrong', async () => {
     const first = fake();
-    const pack = readPack(await generatePack({ version: '2026.1', ...first }));
+    const pack = readPack((await generatePack({ version: '2026.1', ...first })).archive);
     expect(pack.problems).toEqual([]);
     expect(pack.clips).toHaveLength(VOICE_CLIPS.length);
     expect(pack.manifest).toMatchObject({ version: '2026.1', engine: 'fake 1', weights: 'none' });
@@ -96,12 +96,14 @@ describe('the generator', () => {
     // The fake encoder starts over: skip the takes the first pack used.
     for (let i = 0; i < 2000; i += 1) await again.encode(sine(700, 0.2));
     const second = readPack(
-      await generatePack({
-        version: '2026.2',
-        ...again,
-        earlier: { pack, wrong: new Set(['n.103', 'd.room.2']) },
-        spellings: { 'n.103': 'الرَّقْمُ مِئَةٌ وَثَلَاثَةٌ' },
-      }),
+      (
+        await generatePack({
+          version: '2026.2',
+          ...again,
+          earlier: { pack, wrong: new Set(['n.103', 'd.room.2']) },
+          spellings: { 'n.103': 'الرَّقْمُ مِئَةٌ وَثَلَاثَةٌ' },
+        })
+      ).archive,
     );
     expect(again.asked.map((a) => a.text)).toEqual(['إلى الغرفة رقم اثنان', 'الرَّقْمُ مِئَةٌ وَثَلَاثَةٌ']);
     expect(again.asked.every((a) => a.seed > 4)).toBe(true);
@@ -114,11 +116,24 @@ describe('the generator', () => {
     expect(second.clips.find((c) => c.key === 'n.103')?.text).toBe('الرقم مئة وثلاثة');
   });
 
-  it('speaks a clipped clip again and stops on one that never passes', async () => {
+  it('speaks a clipped clip again and goes on without one that never passes', async () => {
     const square = { rate: RATE, samples: new Float32Array(RATE).fill(1) };
     const stubborn = fake((text) => (text === 'الرقم واحد' ? square : sine(700, 0.2)));
-    await expect(generatePack({ version: '2026.1', ...stubborn })).rejects.toThrow(BadClip);
+    const { archive, bad } = await generatePack({ version: '2026.1', ...stubborn });
+    expect(bad).toEqual([{ key: 'n.1', problem: 'clipping' }]);
+    const pack = readPack(archive);
+    expect(pack.problems).toEqual([{ key: 'n.1', problem: 'missing' }]);
     const seeds = stubborn.asked.filter((a) => a.text === 'الرقم واحد').map((a) => a.seed);
     expect(seeds).toEqual([0, 1, 2, 3, 4]);
+
+    // Made alone afterwards, the rest copied.
+    const again = fake();
+    const whole = await generatePack({
+      version: '2026.1',
+      ...again,
+      earlier: { pack, wrong: new Set() },
+    });
+    expect(again.asked.map((a) => a.text)).toEqual(['الرقم واحد']);
+    expect([whole.bad, readPack(whole.archive).problems]).toEqual([[], []]);
   });
 });

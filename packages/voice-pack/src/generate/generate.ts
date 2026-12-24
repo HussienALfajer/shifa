@@ -1,5 +1,6 @@
 // Makes a pack (spec A-10 criterion 7): every clip spoken, trimmed, levelled, encoded and checked
-// as the API will check it; a clip that fails is spoken again. With an earlier pack only the clips
+// as the API will check it; a clip that fails is spoken again, and one that never passes is named
+// at the end, so hours of work are not lost for it. With an earlier pack only the clips
 // a listener marked wrong are made anew and the rest are copied byte for byte, so their review
 // stays (criterion 44).
 import {
@@ -7,6 +8,7 @@ import {
   VOICE_CLIPS,
   type VoiceClipEntry,
   type VoiceClipProblem,
+  type VoicePackCheck,
 } from '@shifa/contracts';
 import { type PackClip, type ReadPack, sha256, writePack } from '../archive.ts';
 import { ClipChecker, isClipped } from '../check.ts';
@@ -27,15 +29,13 @@ export interface GenerateOptions {
   readonly onClip?: (key: string, done: number, all: number) => void;
 }
 
-/** A clip no take of which passed. */
-export class BadClip extends Error {
-  override name = 'BadClip';
-  constructor(key: string, problem: VoiceClipProblem) {
-    super(`${key}: ${problem} after ${String(TAKES)} takes`);
-  }
+export interface GeneratedPack {
+  readonly archive: Buffer;
+  /** The clips no take of which passed. They are not in the archive, which holds all the others. */
+  readonly bad: readonly VoicePackCheck[];
 }
 
-export async function generatePack(options: GenerateOptions): Promise<Buffer> {
+export async function generatePack(options: GenerateOptions): Promise<GeneratedPack> {
   const { version, provider, encode, earlier, spellings = {}, onClip } = options;
   const kept = new Map(
     earlier?.pack.clips.filter((c) => !earlier.wrong.has(c.key)).map((c) => [c.key, c]),
@@ -55,7 +55,7 @@ export async function generatePack(options: GenerateOptions): Promise<Buffer> {
     return { key: clip.key, text: clip.text, sha256: sha256(bytes), ms, bytes };
   }
 
-  async function make(clip: VoiceClipEntry): Promise<PackClip> {
+  async function make(clip: VoiceClipEntry): Promise<PackClip | VoiceClipProblem> {
     // A wrong clip needs a take its listener has not refused: other seeds than the first pack's.
     const base = earlier ? Number(version.replace('.', '')) * TAKES : 0;
     let problem: VoiceClipProblem = 'silent';
@@ -64,16 +64,20 @@ export async function generatePack(options: GenerateOptions): Promise<Buffer> {
       if (typeof made === 'string') problem = made;
       else if (made.sha256 !== used.get(clip.key) || clip.key === CHIME_KEY) return made;
     }
-    throw new BadClip(clip.key, problem);
+    return problem;
   }
 
   try {
     const clips: PackClip[] = [];
+    const bad: VoicePackCheck[] = [];
     for (const clip of VOICE_CLIPS) {
-      clips.push(kept.get(clip.key) ?? (await make(clip)));
-      onClip?.(clip.key, clips.length, VOICE_CLIPS.length);
+      const made = kept.get(clip.key) ?? (await make(clip));
+      if (typeof made === 'string') bad.push({ key: clip.key, problem: made });
+      else clips.push(made);
+      onClip?.(clip.key, clips.length + bad.length, VOICE_CLIPS.length);
     }
-    return writePack({ version, engine: provider.engine, weights: provider.weights }, clips);
+    const { engine, weights } = provider;
+    return { archive: writePack({ version, engine, weights }, clips), bad };
   } finally {
     checker.close();
   }

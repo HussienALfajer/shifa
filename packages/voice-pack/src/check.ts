@@ -4,7 +4,7 @@
 import { CHIME_KEY, type VoiceClipProblem } from '@shifa/contracts';
 import { OpusDecoder } from 'opus-decoder';
 import { loudness } from './loudness.ts';
-import { OggError, readOpus } from './ogg.ts';
+import { OggError, readOpus, TooLongError } from './ogg.ts';
 
 /** Opus decodes to this rate whatever went in. */
 export const DECODED_RATE = 48_000;
@@ -70,10 +70,26 @@ export class ClipChecker {
     const limit = (LENGTHS.phrase[1] * DECODED_RATE) / 1000;
     const { packets, preSkip, samples } = readOpus(bytes, limit);
     await this.#decoder.reset();
-    const { channelData, errors } = this.#decoder.decodeFrames([...packets]);
-    const sound = channelData[0]?.subarray(preSkip, preSkip + samples);
-    if (errors.length > 0 || sound?.length !== samples) throw new OggError('it does not decode');
-    return sound;
+    const parts = packets.map((packet) => this.#packet(packet));
+    const sound = new Float32Array(parts.reduce((sum, part) => sum + part.length, 0));
+    let at = 0;
+    for (const part of parts) {
+      sound.set(part, at);
+      at += part.length;
+    }
+    if (sound.length < preSkip + samples) throw new OggError('it does not decode');
+    return sound.subarray(preSkip, preSkip + samples);
+  }
+
+  /** One at a time: a hostile clip stops at its first bad packet, whatever the decoder throws. */
+  #packet(packet: Uint8Array): Float32Array {
+    try {
+      const { channelData, errors } = this.#decoder.decodeFrame(packet);
+      if (errors.length === 0 && channelData[0]) return channelData[0];
+    } catch {
+      // Told below.
+    }
+    throw new OggError('it does not decode');
   }
 
   /** The first problem of the clip `key`, if any; `ms` is the manifest's word for its length. */
@@ -82,6 +98,7 @@ export class ClipChecker {
     try {
       sound = await this.decode(bytes);
     } catch (err) {
+      if (err instanceof TooLongError) return { ms: 0, problem: 'length' };
       if (err instanceof OggError) return { ms: 0, problem: 'format' };
       throw err;
     }

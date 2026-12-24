@@ -17,6 +17,8 @@ import { VOICE_PLATFORM_DB } from './tokens.ts';
 export class PackChecks implements BeforeApplicationShutdown {
   readonly #log = new Logger('VoicePacks');
   readonly #running = new Map<string, Promise<void>>();
+  /** One pack at a time: decoding shares the thread that answers requests. */
+  #turn: Promise<void> = Promise.resolve();
   #stopping = false;
 
   constructor(
@@ -27,7 +29,8 @@ export class PackChecks implements BeforeApplicationShutdown {
   /** Checks the pack unless a check of it runs here already; never fails its caller. */
   start(packId: string, actorId: string): void {
     if (this.#stopping || this.#running.has(packId)) return;
-    const run = this.#check(packId, actorId)
+    const run = this.#turn
+      .then(() => (this.#stopping ? undefined : this.#check(packId, actorId)))
       .catch((err: unknown) => {
         this.#log.warn({ err: describeError(err), packId }, 'the check of a voice pack failed');
       })
@@ -35,6 +38,7 @@ export class PackChecks implements BeforeApplicationShutdown {
         this.#running.delete(packId);
       });
     this.#running.set(packId, run);
+    this.#turn = run;
   }
 
   /** The checks in progress have ended (shutdown, tests). */

@@ -29,6 +29,12 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the relay (A-05-05) works across clinics only through the realtime_outbox_* SECURITY DEFINER functions (ids and integers, never tenant rows)',
     'queue/public-queue.service.ts':
       'the public QR read (A-05-07) finds a ticket across clinics only through the queue_ticket_lookup SECURITY DEFINER function (lookupTicket), before any clinic is known',
+    'queue/reads.service.ts':
+      'the play list of the voice pack (A-10-02), platform data without a clinic, after the board’s permission was checked',
+    'queue/screen-device.service.ts':
+      'the same play list for a screen, after its token was checked (A-10-02)',
+    'voice/clip-sound.service.ts':
+      'a published clip’s sound for the public route: platform data without a clinic (A-10-02)',
   },
   withTenant: {
     'identity/support-sessions.ts':

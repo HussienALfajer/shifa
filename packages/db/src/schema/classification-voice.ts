@@ -68,3 +68,25 @@ export const VOICE_TABLES: TableClassification = {
     },
   },
 };
+
+/**
+ * SECURITY DEFINER function of the voice packs (A-10-02): owned by the NOLOGIN role shifa_voice,
+ * which reads which screens are paired and adds signals to realtime_outbox; EXECUTE for
+ * shifa_platform alone. Pinned in test/voice-packs.test.ts. Signature → what it does.
+ */
+export const VOICE_FUNCTIONS: Readonly<Record<string, string>> = {
+  'voice_pack_signal(integer)':
+    'tells every paired screen seen in the last day, across clinics, that what it may play changed; returns how many (integer only)',
+};
+
+/** What shifa_voice reaches of two clinic tables, through that function only. */
+export const VOICE_SIGNAL_ACCESS = {
+  queue_screen: {
+    queue_screen_voice_signal:
+      'shifa_voice (NOLOGIN) reads ids and times by column through voice_pack_signal() only, to tell every clinic’s screens that a voice pack was published (A-10 criterion 9)',
+  },
+  realtime_outbox: {
+    realtime_outbox_voice_signal:
+      'shifa_voice (NOLOGIN) owns voice_pack_signal() (VOICE_FUNCTIONS) and adds `voice` signals to screens’ channels through it only (A-10 criteria 9, 11, 35)',
+  },
+} as const;

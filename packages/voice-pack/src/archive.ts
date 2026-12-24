@@ -61,7 +61,7 @@ export function readPack(archive: Buffer): ReadPack {
     const bytes = files.get(clipName(key));
     if (!clip || !bytes) problems.push({ key, problem: 'missing' });
     else if (sha256(bytes) !== clip.sha256) problems.push({ key, problem: 'hash' });
-    else if (bytes.length > VOICE_PACK_RULES.clipMaxBytes)
+    else if (bytes.length === 0 || bytes.length > VOICE_PACK_RULES.clipMaxBytes)
       problems.push({ key, problem: 'format' });
     else clips.push({ ...clip, bytes });
     total += bytes?.length ?? 0;

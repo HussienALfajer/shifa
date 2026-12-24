@@ -96,8 +96,12 @@ export async function addMark(
   await tx.insert(voiceClipMark).values({ ...mark, seq: sql`(${seq})` });
 }
 
-/** Tells the screens of every clinic that what they may play changed (`voice`). */
-export async function signalScreens(tx: PlatformTx, version: number): Promise<void> {
+/**
+ * Tells the screens of every clinic that what they may play changed (`voice`). The version is the
+ * number of releases and verdicts so far: both are only ever added, one at a time (lockPacks).
+ */
+export async function signalScreens(tx: PlatformTx): Promise<void> {
+  const version = (await tx.$count(voicePackRelease)) + (await tx.$count(voiceClipMark));
   await tx.execute(sql`select voice_pack_signal(${version}::integer)`);
 }
 

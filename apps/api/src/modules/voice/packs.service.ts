@@ -162,7 +162,7 @@ export class VoicePacks {
           .from(voicePackClip)
           .where(and(eq(voicePackClip.packId, current.packId), eq(voicePackClip.key, key)));
         // A stopped clip leaves every screen at once; an approved one reaches them.
-        if (playing?.sha256 === sha256) await signalScreens(tx, current.seq);
+        if (playing?.sha256 === sha256) await signalScreens(tx);
       }
       const clips = await clipRows(tx, [id]);
       const clip = clips.find((c) => c.key === key);
@@ -225,7 +225,7 @@ export class VoicePacks {
         })
         .returning();
       if (!release) throw new Error('the release was not written');
-      await signalScreens(tx, release.seq);
+      await signalScreens(tx);
       return headOf(pack, clips, [release, ...released]);
     });
   }

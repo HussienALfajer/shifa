@@ -3,10 +3,19 @@ import { CHIME_KEY, VOICE_CLIPS } from '@shifa/contracts';
 import { type PackClip, sha256, writePack } from '../src/archive.ts';
 import { pageCrc } from '../src/ogg.ts';
 import { CHIME, TONE } from './tones-data.ts';
+import { SPOILT_DATA } from './tones-spoilt.ts';
 
 const tone = Buffer.from(TONE, 'base64');
 const chime = Buffer.from(CHIME, 'base64');
 const MS = { tone: 700, chime: 1000 } as const;
+
+/** One recording for each thing the machine hears wrong, by its problem. */
+export const SPOILT = {
+  silent: Buffer.from(SPOILT_DATA.silent, 'base64'),
+  clipping: Buffer.from(SPOILT_DATA.clipping, 'base64'),
+  loudness: Buffer.from(SPOILT_DATA.loudness, 'base64'),
+  length: Buffer.from(SPOILT_DATA.length, 'base64'),
+} as const;
 
 /** The same sound under another serial number: other bytes, so another hash. */
 export function renumbered(file: Buffer, serial: number): Buffer {

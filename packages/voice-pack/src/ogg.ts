@@ -6,6 +6,14 @@ export class OggError extends Error {
   override name = 'OggError';
 }
 
+/** One of ours, but longer than a clip may be. */
+export class TooLongError extends OggError {
+  override name = 'TooLongError';
+}
+
+/** The longest packet the decoder takes; ours hold one frame of 1,275 bytes at most. */
+const PACKET_MAX_BYTES = 3840;
+
 export interface OpusStream {
   readonly packets: readonly Uint8Array[];
   /** Samples at 48 kHz to drop at the start, then to keep. */
@@ -33,6 +41,7 @@ export function pageCrc(page: Uint8Array): number {
 function packetSamples(packet: Uint8Array): number {
   const toc = packet[0];
   if (toc === undefined) throw new OggError('an empty packet');
+  if (packet.length > PACKET_MAX_BYTES) throw new OggError('a packet too large');
   if (toc & 4) throw new OggError('a stereo packet');
   const config = toc >> 3;
   const frame =
@@ -107,11 +116,12 @@ export function readOpus(bytes: Uint8Array, maxSamples: number): OpusStream {
   let held = 0;
   for (const packet of audio) {
     held += packetSamples(packet);
-    if (held > maxSamples + preSkip + 5760) throw new OggError('longer than a clip may be');
+    if (held > maxSamples + preSkip + 5760) throw new TooLongError('its packets go on');
   }
   const samples = Number(granule) - preSkip;
-  if (samples <= 0 || samples > held - preSkip || samples > maxSamples) {
+  if (samples <= 0 || samples > held - preSkip) {
     throw new OggError('a length its packets do not hold');
   }
+  if (samples > maxSamples) throw new TooLongError('longer than a clip may be');
   return { packets: audio, preSkip, samples };
 }

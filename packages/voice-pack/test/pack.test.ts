@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { sha256, writePack } from '../src/archive.ts';
 import { ArchiveError, ClipChecker, readPack } from '../src/index.ts';
 import { loudness } from '../src/loudness.ts';
+import { readOpus } from '../src/ogg.ts';
 import { readTar, writeTar } from '../src/tar.ts';
-import { renumbered, toneClip, tonePack } from './tones.ts';
+import { renumbered, SPOILT, toneClip, tonePack } from './tones.ts';
 
 const tar = (files: Record<string, string>) =>
   writeTar(Object.entries(files).map(([name, text]) => [name, Buffer.from(text)]));
@@ -80,8 +81,8 @@ describe('the pack', () => {
         .filter((c) => c.key !== 'n.7')
         .map((c) => {
           if (c.key === 'n.8') return { ...c, bytes: toneClip('n.9').bytes };
-          if (c.key !== 'n.9') return c;
-          const bytes = Buffer.alloc(64 * 1024 + 1);
+          if (c.key !== 'n.9' && c.key !== 'n.10') return c;
+          const bytes = Buffer.alloc(c.key === 'n.9' ? 64 * 1024 + 1 : 0);
           return { ...c, bytes, sha256: sha256(bytes) };
         }),
     );
@@ -89,6 +90,7 @@ describe('the pack', () => {
       { key: 'n.7', problem: 'missing' },
       { key: 'n.8', problem: 'hash' },
       { key: 'n.9', problem: 'format' },
+      { key: 'n.10', problem: 'format' },
     ]);
   });
 
@@ -142,6 +144,26 @@ describe('a clip', () => {
 
   it('fails when its length is not the manifest’s', async () => {
     expect(await problem('look', look, 1200)).toBe('length');
+  });
+
+  it.each(Object.entries(SPOILT))('fails when it is spoilt: %s', async (found, bytes) => {
+    expect(await problem('look', bytes)).toBe(found);
+  });
+
+  it('is no clip with a packet its decoder cannot take', () => {
+    // One page of one packet of 3,841 bytes after the two headers, its checksums right.
+    const lacing = [...Array<number>(15).fill(255), 16];
+    const page = Buffer.alloc(27 + lacing.length + 3841);
+    page.write('OggS', 0);
+    page.writeUInt8(4, 5);
+    page.writeBigInt64LE(960n + 312n, 6);
+    page.writeUInt32LE(2, 18);
+    page.writeUInt8(lacing.length, 26);
+    page.set(lacing, 27);
+    page.writeUInt8(0x98, 27 + lacing.length);
+    const second = look.indexOf('OggS', look.indexOf('OpusTags'));
+    const file = renumbered(Buffer.concat([look.subarray(0, second), page]), 1);
+    expect(() => readOpus(file, 48_000)).toThrow('too large');
   });
 
   it.each<[string, Buffer]>([

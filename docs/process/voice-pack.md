@@ -11,6 +11,8 @@ Needs Docker; with an NVIDIA GPU it takes about 10 minutes, without one hours ([
 3. `pnpm voice:pack --version 2026.1` writes `voice-pack-2026.1.tar` in the current folder (4 to 8 MB). It needs `ffmpeg` with libopus; without it add `--container <name>`, a running container that has it.
 4. Super admin, «حزم الصوت»: upload the file. The server checks every clip again and names each one that fails.
 
+If some clips never pass, the command names them and still writes the rest: run it again with `--from` that file and a spelling for each. Numbers and phrases already made are not made again.
+
 Never commit a pack to the repository.
 
 ## Correct clips
@@ -26,3 +28,4 @@ Applied by `packages/voice-pack/src/check.ts` both when a pack is made and when 
 - `packages/db/sql/roles.sql` creates `shifa_voice` (NOLOGIN), which owns the function that tells the screens. Run it before the A-10-02 migrations.
 - The proxy must let `PUT /platform/voice-packs/uploads/*` through with a body of 1 MB.
 - `GET /voice/clips/:sha256` is public and never changes: the proxy may cache it. Screens stop a clip by their play list, which is never cached.
+- Its limit counts per network address: the API must see the real one behind the proxy ([backlog](../backlog.md), a release blocker with the QR page's).

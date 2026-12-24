@@ -17,7 +17,7 @@ import {
   voicePackRelease,
   voicePackUpload,
 } from '../src/index.ts';
-import { VOICE_FUNCTIONS } from '../src/schema/classification.ts';
+import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import {
   createTestTenants,
   fixtureId,
@@ -87,7 +87,7 @@ const mark = (
   key: string,
   n: number,
   verdict: 'right' | 'wrong' = 'right',
-  { event = 'voice_pack.clip_marked' as PlatformEvent, by = ADMIN } = {},
+  { event = 'voice_pack.clip_marked', by = ADMIN }: { event?: PlatformEvent; by?: string } = {},
 ) =>
   act(event, (tx) =>
     tx.insert(voiceClipMark).values({

@@ -8382,6 +8382,64 @@
           }
         }
       }
+    },
+    {
+      "name": "error not_a_pack",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_a_pack",
+          "message": "The archive is not a voice pack"
+        }
+      }
+    },
+    {
+      "name": "error version_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "version_taken",
+          "message": "The version is already uploaded"
+        }
+      }
+    },
+    {
+      "name": "error not_played",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_played",
+          "message": "The clip was not played to its end"
+        }
+      }
+    },
+    {
+      "name": "error not_ready",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_ready",
+          "message": "Clips still wait for a listener",
+          "missing": 3
+        }
+      }
+    },
+    {
+      "name": "error not_restorable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_restorable",
+          "message": "The version was never in use"
+        }
+      }
+    },
+    {
+      "name": "error no_pack",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_pack", "requestId": null, "message": "لا توجد حزمة صوت منشورة بعد." }
+      }
     }
   ],
   "invalid": [
