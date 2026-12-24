@@ -201,6 +201,7 @@ describe('a kept version', () => {
     expect(await keep({ found: '', todo: '', followUp: '' })).toBe('23514');
     expect(await keep({ ...TEXTS, todo: 'ن'.repeat(1000) })).toBe('23514');
     expect(await keep(TEXTS)).toBeUndefined();
+    expect(await keep({ version: 1 })).toBe('23505');
     expect(await keep({ version: 2 })).toBeUndefined();
     const change = inClinic((tx) => tx.update(patientReleaseVersion).set({ found: 'آخر' }));
     expect(await refusal(change)).toBe('42501');

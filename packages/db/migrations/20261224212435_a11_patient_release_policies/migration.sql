@@ -1,5 +1,5 @@
 -- A-11b-03 (expand): row security, grants and the guard of what the clinic lets the patient see
--- (20261224204714_a11_patient_releases). Runs as shifa_owner, which is NOBYPASSRLS; the trigger runs
+-- (20261224212432_a11_patient_releases). Runs as shifa_owner, which is NOBYPASSRLS; the trigger runs
 -- as the caller, under its row security. That migration also widens the word check of
 -- clinical_command (scanned once).
 -- * patient_release (tenant, never deleted): patient_release_guard keeps its subject, moves it one

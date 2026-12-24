@@ -105,6 +105,7 @@ export const patientReleaseVersion = pgTable(
   'patient_release_version',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     releaseId: uuid('release_id').notNull(),
     version: integer('version').notNull(),
     state: text('state').$type<ReleaseStateName>().notNull(),
@@ -117,10 +118,12 @@ export const patientReleaseVersion = pgTable(
     followUp: text('follow_up'),
   },
   (t) => [
-    primaryKey({
-      name: 'patient_release_version_pkey',
-      columns: [t.tenantId, t.releaseId, t.version],
-    }),
+    primaryKey({ name: 'patient_release_version_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('patient_release_version_tenant_id_release_id_version_key').on(
+      t.tenantId,
+      t.releaseId,
+      t.version,
+    ),
     foreignKey({
       name: 'patient_release_version_release_fk',
       columns: [t.tenantId, t.releaseId],

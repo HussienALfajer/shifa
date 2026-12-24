@@ -36,8 +36,8 @@ Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned
 - **`file_hidden` and `not_signed`** are new codes; `visit_not_signed` keeps its meaning (an addendum).
 
 ## Migrations
-- `20261224204714_a11_patient_releases` (expand, generated): `patient_release`, `patient_release_version`, `patient_app_setup`; four words more in `clinical_command`.
-- `20261224204717_a11_patient_release_policies` (expand, custom): row security, grants, the guard that moves a release one version at a time and shows nothing cancelled as another patient's, hidden in the chart or of an unsigned visit; at the same version only `checked_at` changes.
+- `20261224212432_a11_patient_releases` (expand, generated): `patient_release`, `patient_release_version`, `patient_app_setup`; four words more in `clinical_command`.
+- `20261224212435_a11_patient_release_policies` (expand, custom): row security, grants, the guard that moves a release one version at a time and shows nothing cancelled as another patient's, hidden in the chart or of an unsigned visit; at the same version only `checked_at` changes.
 - Rollback: as in the second file's header.
 - **Export (ADR-0062):** the three tables leave with the clinic. The classification's field for it comes with A-12-04; whichever of the two merges second fills it in.
 

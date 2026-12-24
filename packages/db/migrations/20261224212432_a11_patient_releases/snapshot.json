@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "7b414de4-ea52-4992-9d26-49229e47325e",
+  "id": "a08a2a2e-103e-4e63-b999-1779de798952",
   "prevIds": [
     "c8dd2e16-047a-42ea-aaf4-5039f8158393"
   ],
@@ -125,6 +125,28 @@
         "n|sch|public",
         "n|col|public.patient_release.tenant_id",
         "n|col|public.patient_release.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_release_version",
+        "patient_release_version_tenant_id_release_id_version_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_release_version_tenant_id_release_id_version_key",
+        "n|idx|public.patient_release_version_tenant_id_release_id_version_key",
+        "e|idx|public.patient_release_version_tenant_id_release_id_version_key",
+        "n|rel|public.patient_release_version_tenant_id_release_id_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public",
+        "n|col|public.patient_release_version.tenant_id",
+        "n|col|public.patient_release_version.release_id",
+        "n|col|public.patient_release_version.version"
       ]
     },
     {
@@ -748,6 +770,22 @@
       "row": {
         "schema": "public",
         "table": "patient_release_version",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
         "name": "release_id",
         "type": "uuid",
         "typeSchema": null,
@@ -984,6 +1022,44 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "patient_release_version",
+        "name": "patient_release_version_tenant_id_release_id_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "release_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "patient_app_setup",
         "name": "patient_app_setup_tenant_id_tenant_id_fkey",
         "nameExplicit": false,
@@ -1150,8 +1226,7 @@
         "name": "patient_release_version_pkey",
         "columns": [
           "tenant_id",
-          "release_id",
-          "version"
+          "id"
         ],
         "nameExplicit": true,
         "entityType": "pks"

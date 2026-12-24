@@ -34,8 +34,9 @@ CREATE TABLE "patient_release" (
 --> statement-breakpoint
 CREATE TABLE "patient_release_version" (
 	"tenant_id" uuid,
-	"release_id" uuid,
-	"version" integer,
+	"id" uuid DEFAULT uuidv7(),
+	"release_id" uuid NOT NULL,
+	"version" integer NOT NULL,
 	"state" text NOT NULL,
 	"how" text NOT NULL,
 	"at" timestamp with time zone NOT NULL,
@@ -43,7 +44,7 @@ CREATE TABLE "patient_release_version" (
 	"found" text,
 	"todo" text,
 	"follow_up" text,
-	CONSTRAINT "patient_release_version_pkey" PRIMARY KEY("tenant_id","release_id","version"),
+	CONSTRAINT "patient_release_version_pkey" PRIMARY KEY("tenant_id","id"),
 	CONSTRAINT "patient_release_version_check" CHECK ("state" in ('hidden', 'shown', 'withdrawn') and "how" in ('by_itself', 'by_doctor') and "version" >= 1),
 	CONSTRAINT "patient_release_version_text_check" CHECK (num_nulls("found", "todo", "follow_up") in (0, 3) and ("found" is null or char_length("found") + char_length("todo") + char_length("follow_up") between 1 and 1000))
 );
@@ -51,6 +52,7 @@ CREATE TABLE "patient_release_version" (
 CREATE UNIQUE INDEX "patient_release_tenant_id_document_id_key" ON "patient_release" ("tenant_id","document_id") WHERE "document_id" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "patient_release_tenant_id_attachment_id_key" ON "patient_release" ("tenant_id","attachment_id") WHERE "attachment_id" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "patient_release_tenant_id_visit_id_key" ON "patient_release" ("tenant_id","visit_id") WHERE "visit_id" is not null;--> statement-breakpoint
+CREATE UNIQUE INDEX "patient_release_version_tenant_id_release_id_version_key" ON "patient_release_version" ("tenant_id","release_id","version");--> statement-breakpoint
 ALTER TABLE "patient_app_setup" ADD CONSTRAINT "patient_app_setup_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "patient_release" ADD CONSTRAINT "patient_release_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "patient_release" ADD CONSTRAINT "patient_release_document_fk" FOREIGN KEY ("tenant_id","document_id") REFERENCES "clinical_document"("tenant_id","id");--> statement-breakpoint
