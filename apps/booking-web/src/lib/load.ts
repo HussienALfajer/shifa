@@ -2,7 +2,7 @@
 import { publicPageUrl } from '@shifa/contracts';
 import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
-import type { Read } from './api.ts';
+import type { Read } from './ask.ts';
 import { env } from './env.ts';
 import { text } from './text.ts';
 import type { Clock } from './time.ts';

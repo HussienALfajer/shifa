@@ -194,15 +194,27 @@ describe('addresses', () => {
       expect(status, host).toBe(404);
       expect(words, host).toContain('لا صفحة بهذا العنوان');
     }
-    expect((await clinic('yasmin', '/dr-9')).status).toBe(404);
-    expect((await clinic('yasmin', '/s/yasmin')).status).toBe(404);
+    for (const path of ['/dr-9', '/s/yasmin', '/none']) {
+      const { status, words } = await clinic('yasmin', path);
+      expect(status, path).toBe(404);
+      expect(words, path).toContain('لا صفحة بهذا العنوان');
+    }
+  });
+
+  it('asks the API once for what a page begins with', async () => {
+    api.seen.length = 0;
+    await clinic('single');
+    await clinic('yasmin', '/dr-2');
+    const lines = api.seen.map((s) => s.line);
+    expect(lines).toHaveLength(new Set(lines).size);
+    expect(lines).toContain('GET /public/clinics/yasmin/doctors/dr-2');
   });
 
   it('leads from an old address to the new one, with the doctor', async () => {
     const home = await clinic('old');
-    expect([home.status, home.headers.location]).toEqual([308, 'https://yasmin.shifa.invalid']);
+    expect([home.status, home.headers['location']]).toEqual([308, 'https://yasmin.shifa.invalid']);
     const doctor = await clinic('old', '/dr-2');
-    expect([doctor.status, doctor.headers.location]).toEqual([
+    expect([doctor.status, doctor.headers['location']]).toEqual([
       308,
       'https://yasmin.shifa.invalid/dr-2',
     ]);
@@ -299,10 +311,12 @@ describe('what reaches the API', () => {
       '/api/auth/sign-in',
       '/api/public/../platform/clinics',
       '/api/public/clinics/yasmin/visits',
-      '/api//platform/clinics',
     ]) {
       expect((await clinic('yasmin', path)).status, path).toBe(404);
     }
+    // Next names the address without its second slash; that one is not served either.
+    const twice = await clinic('yasmin', '/api//platform/clinics');
+    expect([twice.status, twice.headers['location']]).toEqual([308, '/api/platform/clinics']);
     expect(api.seen).toEqual([]);
   });
 });

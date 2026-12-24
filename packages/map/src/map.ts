@@ -27,7 +27,7 @@ export interface MapOptions {
   centre?: Point | undefined;
   /** Makes the pin the owner's to set: called with each new place. */
   onMove?: ((to: Point) => void) | undefined;
-  /** The first tile that could not be read: the map cannot be trusted to show anything. */
+  /** A tile could not be read before any was: there is no map to show. */
   onFail?: (() => void) | undefined;
 }
 
@@ -92,10 +92,15 @@ export function openMap(options: MapOptions): OpenMap {
   });
   map.touchZoomRotate.disableRotation();
 
-  let failed = false;
+  // One lost tile on a weak line leaves a gap in a map that is already drawn, no more.
+  let settled = false;
+  map.on('sourcedata', (event) => {
+    const { tile } = event as { tile?: { state?: string } };
+    if (tile?.state === 'loaded') settled = true;
+  });
   map.on('error', () => {
-    if (failed) return;
-    failed = true;
+    if (settled) return;
+    settled = true;
     onFail?.();
   });
 

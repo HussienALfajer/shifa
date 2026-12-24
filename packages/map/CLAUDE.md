@@ -6,4 +6,4 @@ A branch on a map (slice A-11a-03): MapLibre GL on the tiles of `GET /public/map
 - `src/style.ts` is the whole style: a few layers over the Protomaps schema of our extract, colours read from the design tokens, Arabic names first. No glyph or sprite is fetched: MapLibre draws the letters with the page's own font and shapes Arabic itself.
 - `workerUrl` comes from the app, because each bundler names the worker file its own way.
 - The credit «© OpenStreetMap» is the caller's (`MapBox` of `@shifa/ui`); a map without it breaks the data's licence.
-- `mapsLink()` is «الاتجاهات»: the phone's map app.
+- `mapsLink()` (from `@shifa/map/points`, which does not load MapLibre) is «الاتجاهات»: the phone's map app.

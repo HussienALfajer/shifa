@@ -171,7 +171,7 @@ function HaltedPage({ page: { clinicName, address, doctor, phone, others } }: Pi
     <Frame name={clinicName} visits={address}>
       <h1 className={H1}>{doctorName(doctor)}</h1>
       <Card>
-        <Callout tone="info" title={text('haltedTitle')}>
+        <Callout tone="warning" title={text('haltedTitle')}>
           {phone === null
             ? text('haltedBodyNoPhone')
             : text('haltedBody', { phone: phoneIn(phone) })}

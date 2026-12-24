@@ -2,7 +2,9 @@
 // `najjar.<site>/dr-2` is drawn by `app/s/[address]/[doctor]`; `/api/public/*` goes to the API, and
 // only what the site's own pages ask for; the headers keep other sites' scripts and frames out.
 import { type NextRequest, NextResponse } from 'next/server';
+import { ask, clinicPath, doctorPath } from './lib/ask.ts';
 import { env } from './lib/env.ts';
+import { HANDOVER, handOver } from './lib/handover.ts';
 import { placeOf } from './lib/site.ts';
 
 export const config = {
@@ -45,24 +47,54 @@ function policy(nonce: string): string {
   ].join('; ');
 }
 
-export function proxy(request: NextRequest): NextResponse {
+/** No page has this address: Next answers 404 with app/not-found.tsx, its words in the document. */
+const NONE = '/none';
+
+const DOCTOR = /^\/([a-z0-9-]{1,40})$/;
+
+/** The read a page of this clinic begins with; undefined for an address no page has. */
+function firstRead(address: string, pathname: string): string | undefined {
+  if (pathname === '/' || pathname === '/privacy') return clinicPath(address);
+  const slug = DOCTOR.exec(pathname)?.[1];
+  return slug === undefined ? undefined : doctorPath(address, slug);
+}
+
+/** Where the page of this request is drawn, and the answer it begins with. */
+async function drawnAt(request: NextRequest): Promise<{ to: string; read?: string }> {
+  const { pathname } = request.nextUrl;
+  const place = placeOf(request.headers.get('host'), env().site);
+  if (place.kind === 'platform' && pathname === '/privacy') return { to: pathname };
+  const path = place.kind === 'clinic' ? firstRead(place.address, pathname) : undefined;
+  if (place.kind !== 'clinic' || path === undefined) return { to: NONE };
+  const answer = ask(path, request.headers);
+  // A read that failed is the page's to show.
+  const missing = await answer.then(
+    (a) => a === null,
+    () => false,
+  );
+  if (missing) return { to: NONE };
+  return {
+    to: `/s/${place.address}${pathname === '/' ? '' : pathname}`,
+    read: handOver(path, answer),
+  };
+}
+
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/api/')) return toApi(request, pathname.slice('/api'.length));
 
-  const place = placeOf(request.headers.get('host'), env().site);
+  const { to, read } = await drawnAt(request);
   const url = request.nextUrl.clone();
-  if (place.kind === 'clinic') {
-    url.pathname = `/s/${place.address}${pathname === '/' ? '' : pathname}`;
-  } else if (place.kind === 'unknown' || pathname !== '/privacy') {
-    // No page there: Next answers 404 with app/not-found.tsx.
-    url.pathname = '/none';
-  }
+  url.pathname = to;
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = policy(nonce);
   const headers = new Headers(request.headers);
   headers.set('content-security-policy', csp);
   headers.delete('cookie');
+  // Ours alone: a visitor's own header of this name goes no further.
+  headers.delete(HANDOVER);
+  if (read !== undefined) headers.set(HANDOVER, read);
   const response = NextResponse.rewrite(url, { request: { headers } });
   response.headers.set('content-security-policy', csp);
   response.headers.set('referrer-policy', 'no-referrer');
