@@ -17,7 +17,8 @@
     "@shifa/contracts": "workspace:*",
     "@shifa/db": "workspace:*",
     "@shifa/storage": "workspace:*",
-    "@shifa/testing": "workspace:*"
+    "@shifa/testing": "workspace:*",
+    "@shifa/voice-pack": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

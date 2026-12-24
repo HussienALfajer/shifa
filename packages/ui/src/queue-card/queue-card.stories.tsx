@@ -6,6 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { storyStates } from '../../.storybook/story-states.tsx';
 import { people } from '../../test/fixtures.ts';
+import { CallConfirm } from '../call-confirm/call-confirm.tsx';
 import { QueueCard, type QueueCardProps } from './queue-card.tsx';
 
 const N = people(12, { seed: 51 }).map((p) => p.name);
@@ -237,6 +238,21 @@ export const Ended: Story = {
     done: 18,
     noShow: 1,
     footnote: 'التراجع ممكن اليوم',
+  },
+};
+
+/** Nobody confirmed that the call was heard (A10QueueCard, approved 2026-12-24). */
+export const Unheard: Story = {
+  args: {
+    ...LIVE,
+    callNotice: (
+      <CallConfirm
+        text="«شاشة الصالة» غير متصلة. نادِ المريض بنفسك."
+        actionPlace="below"
+        actionSize="md"
+        recall={{ label: 'إعادة نداء 12', onClick: () => undefined }}
+      />
+    ),
   },
 };
 

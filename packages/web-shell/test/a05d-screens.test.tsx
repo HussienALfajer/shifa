@@ -70,7 +70,7 @@ describe('the list (list, none)', () => {
     expect(hall.textContent).toContain('متصلة');
     expect(hall.textContent).toContain(SAMER.name);
     expect(hall.textContent).toContain(DIMA.name);
-    expect(hall.textContent).toContain('12 ← العيادة 3');
+    expect(hall.textContent).toContain('12 إلى العيادة 3');
     expect(hall.textContent).toContain('Android TV');
     const up = cardOf('شاشة الطابق الثاني');
     expect(up.textContent).toContain('غير متصلة');

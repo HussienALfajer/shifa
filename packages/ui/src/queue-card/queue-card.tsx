@@ -47,6 +47,7 @@ export function QueueCard({
   delay,
   inRoom,
   roomEmpty,
+  callNotice,
   waiting,
   more,
   waitingEmpty,
@@ -206,6 +207,11 @@ export function QueueCard({
             {roomEmpty}
           </div>
         )
+      )}
+
+      {callNotice !== undefined && callNotice !== null && (
+        // Without the calls below it, the notice keeps the space before the lists itself.
+        <div className={cn('px-4 pt-3', !act && 'pb-3')}>{callNotice}</div>
       )}
 
       {act && (
