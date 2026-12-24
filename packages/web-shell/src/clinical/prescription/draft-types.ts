@@ -50,5 +50,5 @@ export const seenOf = (safety: LineSafety): Seen => ({
 export const metBy = (safety: LineSafety | undefined): string | null =>
   safety === undefined ? null : JSON.stringify(seenOf(safety));
 
-export const checksOf = ({ lines }: Prescription): ReadonlyMap<string, LineSafety> =>
+export const checksOf = ({ lines }: Pick<Prescription, 'lines'>): ReadonlyMap<string, LineSafety> =>
   new Map(lines.map((l) => [l.id, l.safety]));

@@ -31,8 +31,11 @@ import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
+import { PapersPage } from './clinical/papers/papers-page.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
 import { PrescriptionPage } from './clinical/prescription/prescription-page.tsx';
+import { BrandingPage } from './clinical/printing/branding-page.tsx';
+import { MyPrintPage } from './clinical/printing/my-print-page.tsx';
 import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
@@ -261,6 +264,9 @@ export const shellPages: ShellPages = {
   phrases: PhrasesPage,
   unsigned: UnsignedPage,
   clinicalSetup: ClinicalSetupPage,
+  branding: BrandingPage,
+  myPrint: MyPrintPage,
+  papers: PapersPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

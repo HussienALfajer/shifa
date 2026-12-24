@@ -34,6 +34,44 @@ export async function drawPicture(page: Page, name: string, tint: string): Promi
   return { name, mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') };
 }
 
+/**
+ * A mark drawn by nobody, as PNG (A-08-08): `ink` strokes on cream paper, as a signature is
+ * photographed, or a clinic's `logo` on nothing.
+ */
+export async function drawMark(page: Page, name: string, kind: 'ink' | 'logo'): Promise<Paper> {
+  const other = await page.context().newPage();
+  const base64 = await other.evaluate((logo) => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = logo ? [600, 600] : [1200, 700];
+    const pen = canvas.getContext('2d');
+    if (!pen) throw new Error('no canvas');
+    if (logo) {
+      pen.fillStyle = '#0f6b6b';
+      pen.beginPath();
+      pen.arc(300, 300, 280, 0, Math.PI * 2);
+      pen.fill();
+      pen.fillStyle = '#ffffff';
+      pen.fillRect(260, 140, 80, 320);
+      pen.fillRect(140, 260, 320, 80);
+    } else {
+      pen.fillStyle = '#efe9da';
+      pen.fillRect(0, 0, 1200, 700);
+      pen.strokeStyle = '#1b2350';
+      pen.lineWidth = 14;
+      pen.lineCap = 'round';
+      pen.beginPath();
+      pen.moveTo(260, 420);
+      pen.bezierCurveTo(360, 160, 430, 560, 520, 330);
+      pen.bezierCurveTo(600, 160, 640, 560, 760, 360);
+      pen.bezierCurveTo(820, 260, 880, 460, 960, 380);
+      pen.stroke();
+    }
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  }, kind === 'logo');
+  await other.close();
+  return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
+}
+
 /** A PDF of `pages` pages that opens in a reader, filled up to at least `size` bytes. */
 export function writePdf(name: string, pages: number, size = 0): Paper {
   const kids = Array.from({ length: pages }, (_, i) => `${String(4 + i * 2)} 0 R`);

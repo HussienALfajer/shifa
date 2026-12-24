@@ -308,7 +308,7 @@ describe('the note of an open visit', () => {
     await device.settle(500);
     saver.edit('plan', before);
     bench.api.answers[NOTE_API] = (body) => json(200, savedNote(body));
-    await device.closeNote(note);
+    await device.leave(note);
     await vi.waitFor(() => {
       expect(device.waiting()).toBe(false);
     });
@@ -367,7 +367,7 @@ describe('the note of an open visit', () => {
     const second = two.open(VISIT_ID, NAME, saverOf(bench));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(second.keeps()).toBe(false);
-    await one.closeNote(first);
+    await one.leave(first);
     await vi.waitFor(() => {
       expect(second.keeps()).toBe(true);
     });

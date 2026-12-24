@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { printDocument } from '../../print/document-page.ts';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
+import { useSameMember } from '../same-member.ts';
 import type { Printable } from './paper.tsx';
 import type { DocumentHead } from './text.ts';
 
@@ -40,11 +41,13 @@ export function usePrintDocument(): Printing {
   const { shell } = useShell();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<DocumentsKey | null>(null);
+  const sameMember = useSameMember();
   const command = useRef<{ id: string; documentId: string } | null>(null);
   const print: Printing['print'] = async (documentId, onGiven) => {
     if (command.current?.documentId !== documentId)
       command.current = { id: crypto.randomUUID(), documentId };
     const commandId = command.current.id;
+    const here = sameMember();
     setBusy(true);
     setProblem(null);
     try {
@@ -54,6 +57,7 @@ export function usePrintDocument(): Printing {
           body: { commandId },
         }),
       );
+      if (!here()) return;
       if (result.kind !== 'ok') {
         if (result.kind === 'refused') command.current = null;
         setProblem(result.kind === 'refused' ? refusedWord(result.status) : 'printFailedText');

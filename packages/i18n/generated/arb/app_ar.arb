@@ -10676,6 +10676,18 @@
       }
     }
   },
+  "clinicalKeptDraftChanged": "تغيّرت الوصفة على جهاز آخر. افتحها واختر النسخة التي تبقى.",
+  "@clinicalKeptDraftChanged": {
+    "description": "clinical.keptDraftChanged"
+  },
+  "clinicalKeptDraftClosed": "أُصدرت الوصفة أو حُذفت قبل وصول هذه الأسطر. انقل ما يلزم إلى وصفة جديدة.",
+  "@clinicalKeptDraftClosed": {
+    "description": "clinical.keptDraftClosed"
+  },
+  "clinicalKeptDraftIncomplete": "حُفظ الباقي. سطر النص الحر ينتظر تعليماته: افتح الوصفة وأكمله.",
+  "@clinicalKeptDraftIncomplete": {
+    "description": "clinical.keptDraftIncomplete"
+  },
   "clinicalKeptDuplicate": "التشخيص موجود في الزيارة.",
   "@clinicalKeptDuplicate": {
     "description": "clinical.keptDuplicate"
@@ -10704,6 +10716,19 @@
   "clinicalKeptOpenNow": "مفتوحة الآن في هذه الصفحة",
   "@clinicalKeptOpenNow": {
     "description": "clinical.keptOpenNow"
+  },
+  "clinicalKeptOpenRx": "افتح الوصفة",
+  "@clinicalKeptOpenRx": {
+    "description": "clinical.keptOpenRx"
+  },
+  "clinicalKeptOpenRxOf": "افتح وصفة {name}",
+  "@clinicalKeptOpenRxOf": {
+    "description": "clinical.keptOpenRxOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "clinicalKeptOpenVisit": "افتح الزيارة",
   "@clinicalKeptOpenVisit": {
@@ -10739,6 +10764,19 @@
         "type": "String"
       }
     }
+  },
+  "clinicalKeptRx": "وصفة: {drugs}",
+  "@clinicalKeptRx": {
+    "description": "clinical.keptRx",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptRxAdvice": "نصائح الوصفة",
+  "@clinicalKeptRxAdvice": {
+    "description": "clinical.keptRxAdvice"
   },
   "clinicalKeptSigned": "وُقّعت الزيارة قبل وصوله. انسخ ما يلزم وأضفه ملحقًا.",
   "@clinicalKeptSigned": {
@@ -12075,6 +12113,15 @@
       }
     }
   },
+  "clinicalSignOutLostRx": "أسطر وصفة {name}",
+  "@clinicalSignOutLostRx": {
+    "description": "clinical.signOutLostRx",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "clinicalSignOutLostVitals": "علامات {name}",
   "@clinicalSignOutLostVitals": {
     "description": "clinical.signOutLostVitals",
@@ -12151,6 +12198,10 @@
         "type": "String"
       }
     }
+  },
+  "clinicalSignOutRowRx": "وصفة لم تُرسل",
+  "@clinicalSignOutRowRx": {
+    "description": "clinical.signOutRowRx"
   },
   "clinicalSignOutRowVitals": "علامات لم تُرسل",
   "@clinicalSignOutRowVitals": {
@@ -13386,9 +13437,17 @@
   "@clinicalSetupBrowse": {
     "description": "clinicalSetup.browse"
   },
+  "clinicalSetupBrowseAllGroups": "كل المجموعات",
+  "@clinicalSetupBrowseAllGroups": {
+    "description": "clinicalSetup.browseAllGroups"
+  },
   "clinicalSetupBrowseFailed": "تعذّر تحميل العناصر",
   "@clinicalSetupBrowseFailed": {
     "description": "clinicalSetup.browseFailed"
+  },
+  "clinicalSetupBrowseGroup": "المجموعة",
+  "@clinicalSetupBrowseGroup": {
+    "description": "clinicalSetup.browseGroup"
   },
   "clinicalSetupBrowseLateral": "بجانب (أيمن أو أيسر)",
   "@clinicalSetupBrowseLateral": {
@@ -13402,9 +13461,17 @@
   "@clinicalSetupBrowseMore": {
     "description": "clinicalSetup.browseMore"
   },
+  "clinicalSetupBrowseNone": "لا شيء بهذا البحث.",
+  "@clinicalSetupBrowseNone": {
+    "description": "clinicalSetup.browseNone"
+  },
   "clinicalSetupBrowseNotLateral": "دون جانب",
   "@clinicalSetupBrowseNotLateral": {
     "description": "clinicalSetup.browseNotLateral"
+  },
+  "clinicalSetupBrowseNotSpecial": "دون وصفة خاصة",
+  "@clinicalSetupBrowseNotSpecial": {
+    "description": "clinicalSetup.browseNotSpecial"
   },
   "clinicalSetupBrowseOf": "تصفّح النسخة {version}",
   "@clinicalSetupBrowseOf": {
@@ -13415,6 +13482,14 @@
       }
     }
   },
+  "clinicalSetupBrowseSearch": "ابحث",
+  "@clinicalSetupBrowseSearch": {
+    "description": "clinicalSetup.browseSearch"
+  },
+  "clinicalSetupBrowseSpecial": "يحتاج وصفة خاصة",
+  "@clinicalSetupBrowseSpecial": {
+    "description": "clinicalSetup.browseSpecial"
+  },
   "clinicalSetupBrowseTitle": "{list}، النسخة {version}",
   "@clinicalSetupBrowseTitle": {
     "description": "clinicalSetup.browseTitle",
@@ -13423,6 +13498,15 @@
         "type": "String"
       },
       "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBrowseTrade": "تجاري: {names}",
+  "@clinicalSetupBrowseTrade": {
+    "description": "clinicalSetup.browseTrade",
+    "placeholders": {
+      "names": {
         "type": "String"
       }
     }
@@ -13453,9 +13537,27 @@
       }
     }
   },
+  "clinicalSetupCountDrugs": "{count, plural, zero {بلا أدوية} one {دواء واحد} two {دواءان} few {{count} أدوية} many {{count} دواءً} other {{count} دواء}}",
+  "@clinicalSetupCountDrugs": {
+    "description": "clinicalSetup.countDrugs",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "clinicalSetupCountPhrases": "{count, plural, zero {بلا عبارات} one {عبارة واحدة} two {عبارتان} few {{count} عبارات} many {{count} عبارة} other {{count} عبارة}}",
   "@clinicalSetupCountPhrases": {
     "description": "clinicalSetup.countPhrases",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCountRxTemplates": "{count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {{count} قوالب} many {{count} قالبًا} other {{count} قالب}}",
+  "@clinicalSetupCountRxTemplates": {
+    "description": "clinicalSetup.countRxTemplates",
     "placeholders": {
       "count": {
         "type": "num"
@@ -13529,6 +13631,14 @@
       }
     }
   },
+  "clinicalSetupDiffRegrouped": "تغيّرت مجموعته",
+  "@clinicalSetupDiffRegrouped": {
+    "description": "clinicalSetup.diffRegrouped"
+  },
+  "clinicalSetupDiffRegroupedNote": "يُعاد فحص الحساسية عليها في الوصفات الجديدة.",
+  "@clinicalSetupDiffRegroupedNote": {
+    "description": "clinicalSetup.diffRegroupedNote"
+  },
   "clinicalSetupDiffRemoved": "أُزيل",
   "@clinicalSetupDiffRemoved": {
     "description": "clinicalSetup.diffRemoved"
@@ -13587,6 +13697,10 @@
   "@clinicalSetupEnableDiagnosesText": {
     "description": "clinicalSetup.enableDiagnosesText"
   },
+  "clinicalSetupEnableDrugsText": "تظهر فورًا في بحث الوصفة، ويُفحص بها ما يُكتب من الآن. ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableDrugsText": {
+    "description": "clinicalSetup.enableDrugsText"
+  },
   "clinicalSetupEnableGo": "فعّلها",
   "@clinicalSetupEnableGo": {
     "description": "clinicalSetup.enableGo"
@@ -13642,6 +13756,25 @@
       }
     }
   },
+  "clinicalSetupEnableReviewRole": "راجعها {name} ({role}) في {date}.",
+  "@clinicalSetupEnableReviewRole": {
+    "description": "clinicalSetup.enableReviewRole",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableRxTemplatesText": "تظهر فورًا في «قوالب شفاء». ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableRxTemplatesText": {
+    "description": "clinicalSetup.enableRxTemplatesText"
+  },
   "clinicalSetupEnableTitle": "تفعيل {list}، النسخة {version}، في كل العيادات؟",
   "@clinicalSetupEnableTitle": {
     "description": "clinicalSetup.enableTitle",
@@ -13657,6 +13790,10 @@
   "clinicalSetupEnableVitalRangesText": "تُعرض على مالك كل عيادة ليعتمدها. والعيادة التي لم تسجّل علامات ولم تحفظ إعداداتها بعد تأخذها فورًا. القياسات المسجّلة لا تتغيّر.",
   "@clinicalSetupEnableVitalRangesText": {
     "description": "clinicalSetup.enableVitalRangesText"
+  },
+  "clinicalSetupEnableWordingText": "تظهر فورًا في محرر التقارير. ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableWordingText": {
+    "description": "clinicalSetup.enableWordingText"
   },
   "clinicalSetupEnabled": "فُعّلت {list}، النسخة {version}",
   "@clinicalSetupEnabled": {
@@ -13727,6 +13864,10 @@
       }
     }
   },
+  "clinicalSetupHiddenAlso": "وأُخفيت معها قوالب الوصفات.",
+  "@clinicalSetupHiddenAlso": {
+    "description": "clinicalSetup.hiddenAlso"
+  },
   "clinicalSetupHiddenText": "لا تُعلَّم قيمة «مرتفع» أو «منخفض» إلا حيث تضع العيادة مجالها هنا.",
   "@clinicalSetupHiddenText": {
     "description": "clinicalSetup.hiddenText"
@@ -13747,6 +13888,14 @@
   "@clinicalSetupHideDiagnosesText": {
     "description": "clinicalSetup.hideDiagnosesText"
   },
+  "clinicalSetupHideDrugsAlso": "وتُخفى معها قوالب شفاء، لأنها تستعمل أدويتها.",
+  "@clinicalSetupHideDrugsAlso": {
+    "description": "clinicalSetup.hideDrugsAlso"
+  },
+  "clinicalSetupHideDrugsText": "يكتب الأطباء أدويتهم بأيديهم أو من أدوية العيادة، وفحص الحساسية يقارن الأسماء فقط. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideDrugsText": {
+    "description": "clinicalSetup.hideDrugsText"
+  },
   "clinicalSetupHideGo": "أخفِها",
   "@clinicalSetupHideGo": {
     "description": "clinicalSetup.hideGo"
@@ -13763,6 +13912,10 @@
   "@clinicalSetupHidePhrasesText": {
     "description": "clinicalSetup.hidePhrasesText"
   },
+  "clinicalSetupHideRxTemplatesText": "تبقى لكل طبيب قوالبه وحدها. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideRxTemplatesText": {
+    "description": "clinicalSetup.hideRxTemplatesText"
+  },
   "clinicalSetupHideTitle": "إخفاء {list} في كل العيادات؟",
   "@clinicalSetupHideTitle": {
     "description": "clinicalSetup.hideTitle",
@@ -13775,6 +13928,10 @@
   "clinicalSetupHideVitalRangesText": "لا تُعلَّم القياسات الجديدة «مرتفع» أو «منخفض» إلا حيث وضعت العيادة مجالها. القياسات المسجّلة لا تتغيّر.",
   "@clinicalSetupHideVitalRangesText": {
     "description": "clinicalSetup.hideVitalRangesText"
+  },
+  "clinicalSetupHideWordingText": "يكتب الأطباء تقاريرهم دون اقتراحات. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideWordingText": {
+    "description": "clinicalSetup.hideWordingText"
   },
   "clinicalSetupHigh": "الأعلى",
   "@clinicalSetupHigh": {
@@ -13840,6 +13997,22 @@
   "@clinicalSetupListDiagnosesTitle": {
     "description": "clinicalSetup.listDiagnosesTitle"
   },
+  "clinicalSetupListDrugs": "الأدوية",
+  "@clinicalSetupListDrugs": {
+    "description": "clinicalSetup.listDrugs"
+  },
+  "clinicalSetupListDrugsHidden": "يكتب الأطباء أدويتهم بأيديهم أو من أدوية العيادة، وفحص الحساسية يقارن الأسماء فقط.",
+  "@clinicalSetupListDrugsHidden": {
+    "description": "clinicalSetup.listDrugsHidden"
+  },
+  "clinicalSetupListDrugsText": "تظهر في بحث الوصفة بالاسم العربي واللاتيني والتجاري.",
+  "@clinicalSetupListDrugsText": {
+    "description": "clinicalSetup.listDrugsText"
+  },
+  "clinicalSetupListDrugsTitle": "قائمة الأدوية",
+  "@clinicalSetupListDrugsTitle": {
+    "description": "clinicalSetup.listDrugsTitle"
+  },
   "clinicalSetupListHidden": "مخفية",
   "@clinicalSetupListHidden": {
     "description": "clinicalSetup.listHidden"
@@ -13881,6 +14054,22 @@
   "@clinicalSetupListPhrasesTitle": {
     "description": "clinicalSetup.listPhrasesTitle"
   },
+  "clinicalSetupListRxTemplates": "قوالب الوصفات",
+  "@clinicalSetupListRxTemplates": {
+    "description": "clinicalSetup.listRxTemplates"
+  },
+  "clinicalSetupListRxTemplatesHidden": "قوالب الأطباء أنفسهم تعمل كالمعتاد.",
+  "@clinicalSetupListRxTemplatesHidden": {
+    "description": "clinicalSetup.listRxTemplatesHidden"
+  },
+  "clinicalSetupListRxTemplatesText": "تظهر للأطباء في «قوالبي وباقاتي»، قسم «قوالب شفاء».",
+  "@clinicalSetupListRxTemplatesText": {
+    "description": "clinicalSetup.listRxTemplatesText"
+  },
+  "clinicalSetupListRxTemplatesTitle": "قوالب الوصفات",
+  "@clinicalSetupListRxTemplatesTitle": {
+    "description": "clinicalSetup.listRxTemplatesTitle"
+  },
   "clinicalSetupListUnreviewed": "تعمل العيادات بالنسخة {version} دون مراجعة مسجّلة. سجّل مراجعة المستشار السريري عند وصولها.",
   "@clinicalSetupListUnreviewed": {
     "description": "clinicalSetup.listUnreviewed",
@@ -13905,6 +14094,22 @@
   "clinicalSetupListVitalRangesTitle": "المجالات الافتراضية للعلامات الحيوية",
   "@clinicalSetupListVitalRangesTitle": {
     "description": "clinicalSetup.listVitalRangesTitle"
+  },
+  "clinicalSetupListWording": "عبارات التقارير",
+  "@clinicalSetupListWording": {
+    "description": "clinicalSetup.listWording"
+  },
+  "clinicalSetupListWordingHidden": "يكتب الأطباء تقاريرهم دون اقتراحات.",
+  "@clinicalSetupListWordingHidden": {
+    "description": "clinicalSetup.listWordingHidden"
+  },
+  "clinicalSetupListWordingText": "صياغات مقترحة في التقرير الطبي والإحالة.",
+  "@clinicalSetupListWordingText": {
+    "description": "clinicalSetup.listWordingText"
+  },
+  "clinicalSetupListWordingTitle": "عبارات التقارير",
+  "@clinicalSetupListWordingTitle": {
+    "description": "clinicalSetup.listWordingTitle"
   },
   "clinicalSetupListsFailedTitle": "تعذّر تحميل القوائم",
   "@clinicalSetupListsFailedTitle": {
@@ -14011,6 +14216,14 @@
       }
     }
   },
+  "clinicalSetupNeedsDrugsText": "القوالب تستعمل أدوية من قائمة شفاء، فلا تُفعَّل قبلها. تستطيع تسجيل مراجعتها الآن.",
+  "@clinicalSetupNeedsDrugsText": {
+    "description": "clinicalSetup.needsDrugsText"
+  },
+  "clinicalSetupNeedsDrugsTitle": "فعّل قائمة الأدوية أولًا",
+  "@clinicalSetupNeedsDrugsTitle": {
+    "description": "clinicalSetup.needsDrugsTitle"
+  },
   "clinicalSetupNewOnly": "التغيير يسري على القياسات الجديدة. علامة القياس القديم تبقى كما سُجّلت.",
   "@clinicalSetupNewOnly": {
     "description": "clinicalSetup.newOnly"
@@ -14047,6 +14260,34 @@
   "clinicalSetupOneBound": "اكتب الحدّين معًا.",
   "@clinicalSetupOneBound": {
     "description": "clinicalSetup.oneBound"
+  },
+  "clinicalSetupPartAddressee": "الجهة",
+  "@clinicalSetupPartAddressee": {
+    "description": "clinicalSetup.partAddressee"
+  },
+  "clinicalSetupPartClosing": "الخاتمة",
+  "@clinicalSetupPartClosing": {
+    "description": "clinicalSetup.partClosing"
+  },
+  "clinicalSetupPartFindings": "الفحص والنتائج",
+  "@clinicalSetupPartFindings": {
+    "description": "clinicalSetup.partFindings"
+  },
+  "clinicalSetupPartHistory": "القصة المرضية",
+  "@clinicalSetupPartHistory": {
+    "description": "clinicalSetup.partHistory"
+  },
+  "clinicalSetupPartReason": "السبب",
+  "@clinicalSetupPartReason": {
+    "description": "clinicalSetup.partReason"
+  },
+  "clinicalSetupPartRecommendation": "التوصية",
+  "@clinicalSetupPartRecommendation": {
+    "description": "clinicalSetup.partRecommendation"
+  },
+  "clinicalSetupPartSummary": "ملخص الحالة",
+  "@clinicalSetupPartSummary": {
+    "description": "clinicalSetup.partSummary"
   },
   "clinicalSetupPendingText": "لا تُعلَّم قيم الأطفال «مرتفع» أو «منخفض» حتى تُراجَع أو تضع العيادة قيمها.",
   "@clinicalSetupPendingText": {
@@ -14102,6 +14343,18 @@
   "@clinicalSetupReload": {
     "description": "clinicalSetup.reload"
   },
+  "clinicalSetupReportMedical": "تقرير طبي",
+  "@clinicalSetupReportMedical": {
+    "description": "clinicalSetup.reportMedical"
+  },
+  "clinicalSetupReportReferral": "رسالة إحالة",
+  "@clinicalSetupReportReferral": {
+    "description": "clinicalSetup.reportReferral"
+  },
+  "clinicalSetupReportSickLeave": "إجازة مرضية",
+  "@clinicalSetupReportSickLeave": {
+    "description": "clinicalSetup.reportSickLeave"
+  },
   "clinicalSetupRestore": "استعد الافتراضي",
   "@clinicalSetupRestore": {
     "description": "clinicalSetup.restore"
@@ -14138,6 +14391,21 @@
         "type": "String"
       },
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewByRole": "المراجع: {name} ({role}) · {date}",
+  "@clinicalSetupReviewByRole": {
+    "description": "clinicalSetup.reviewByRole",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "role": {
         "type": "String"
       }
     }
@@ -14229,6 +14497,66 @@
   "clinicalSetupReviewerMissing": "اكتب اسم المراجِع.",
   "@clinicalSetupReviewerMissing": {
     "description": "clinicalSetup.reviewerMissing"
+  },
+  "clinicalSetupReviewerRole": "صفة المراجِع",
+  "@clinicalSetupReviewerRole": {
+    "description": "clinicalSetup.reviewerRole"
+  },
+  "clinicalSetupRoleDoctor": "طبيب",
+  "@clinicalSetupRoleDoctor": {
+    "description": "clinicalSetup.roleDoctor"
+  },
+  "clinicalSetupRoleMissing": "اختر صفة المراجِع.",
+  "@clinicalSetupRoleMissing": {
+    "description": "clinicalSetup.roleMissing"
+  },
+  "clinicalSetupRolePharmacist": "صيدلاني",
+  "@clinicalSetupRolePharmacist": {
+    "description": "clinicalSetup.rolePharmacist"
+  },
+  "clinicalSetupRouteEar": "في الأذن",
+  "@clinicalSetupRouteEar": {
+    "description": "clinicalSetup.routeEar"
+  },
+  "clinicalSetupRouteEye": "في العين",
+  "@clinicalSetupRouteEye": {
+    "description": "clinicalSetup.routeEye"
+  },
+  "clinicalSetupRouteInhaled": "استنشاقي",
+  "@clinicalSetupRouteInhaled": {
+    "description": "clinicalSetup.routeInhaled"
+  },
+  "clinicalSetupRouteInjection": "حقن",
+  "@clinicalSetupRouteInjection": {
+    "description": "clinicalSetup.routeInjection"
+  },
+  "clinicalSetupRouteMouth": "موضعي في الفم",
+  "@clinicalSetupRouteMouth": {
+    "description": "clinicalSetup.routeMouth"
+  },
+  "clinicalSetupRouteNose": "في الأنف",
+  "@clinicalSetupRouteNose": {
+    "description": "clinicalSetup.routeNose"
+  },
+  "clinicalSetupRouteOral": "فموي",
+  "@clinicalSetupRouteOral": {
+    "description": "clinicalSetup.routeOral"
+  },
+  "clinicalSetupRouteOther": "طريق آخر",
+  "@clinicalSetupRouteOther": {
+    "description": "clinicalSetup.routeOther"
+  },
+  "clinicalSetupRouteRectal": "شرجي",
+  "@clinicalSetupRouteRectal": {
+    "description": "clinicalSetup.routeRectal"
+  },
+  "clinicalSetupRouteSkin": "موضعي على الجلد",
+  "@clinicalSetupRouteSkin": {
+    "description": "clinicalSetup.routeSkin"
+  },
+  "clinicalSetupRouteVaginal": "مهبلي",
+  "@clinicalSetupRouteVaginal": {
+    "description": "clinicalSetup.routeVaginal"
   },
   "clinicalSetupSample": "مثال كما يظهر للطبيب:",
   "@clinicalSetupSample": {
@@ -17833,6 +18161,10 @@
   "@commonNavNeedsMoving": {
     "description": "common.navNeedsMoving"
   },
+  "commonNavPapers": "أوراق اليوم",
+  "@commonNavPapers": {
+    "description": "common.navPapers"
+  },
   "commonNavPatients": "المرضى",
   "@commonNavPatients": {
     "description": "common.navPatients"
@@ -20751,7 +21083,7 @@
   "@documentsIssuedDone": {
     "description": "documents.issuedDone"
   },
-  "documentsIssuedOnlyText": "لم تُطبع بعد. تطبعها الآن، أو لاحقًا من الزيارة.",
+  "documentsIssuedOnlyText": "لم تُطبع بعد. تطبعها الآن، أو لاحقًا من الزيارة، ويطبعها الاستقبال من «أوراق اليوم».",
   "@documentsIssuedOnlyText": {
     "description": "documents.issuedOnlyText"
   },
@@ -21225,6 +21557,10 @@
   "documentsSignImageText": "يُطبع توقيعك وختمك على الورقة. يبقى الخيار محفوظًا مع هذه الوصفة.",
   "@documentsSignImageText": {
     "description": "documents.signImageText"
+  },
+  "documentsSignImageUpload": "ارفعها من «طباعتي»",
+  "@documentsSignImageUpload": {
+    "description": "documents.signImageUpload"
   },
   "documentsSignature": "التوقيع",
   "@documentsSignature": {
@@ -25191,6 +25527,15 @@
   "@prescriptionsChecksCaption": {
     "description": "prescriptions.checksCaption"
   },
+  "prescriptionsChecksCaptionOffline": "على تنبيهات حُمّلت {time}، ويُعاد عند الإصدار",
+  "@prescriptionsChecksCaptionOffline": {
+    "description": "prescriptions.checksCaptionOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionsClinicDrugAdd": "أضف إلى العيادة والوصفة",
   "@prescriptionsClinicDrugAdd": {
     "description": "prescriptions.clinicDrugAdd"
@@ -25748,6 +26093,10 @@
   "@prescriptionsLeaveTitle": {
     "description": "prescriptions.leaveTitle"
   },
+  "prescriptionsListHiddenOffline": "فحص الحساسية يقارن الأسماء فقط.",
+  "@prescriptionsListHiddenOffline": {
+    "description": "prescriptions.listHiddenOffline"
+  },
   "prescriptionsListHiddenText": "تنتظر مراجعة صيدلاني. تعمل الآن أدوية العيادة والنص الحر، وفحص الحساسية يقارن الأسماء فقط.",
   "@prescriptionsListHiddenText": {
     "description": "prescriptions.listHiddenText"
@@ -25833,6 +26182,10 @@
   "prescriptionsNoteField": "تُطبع تحت السطر (اختياري)",
   "@prescriptionsNoteField": {
     "description": "prescriptions.noteField"
+  },
+  "prescriptionsOfflineKeptText": "الأسطر تُحفظ على هذا الجهاز وتُرسل وحدها عند عودة الاتصال. الإصدار والطباعة والقوالب تحتاج اتصالًا.",
+  "@prescriptionsOfflineKeptText": {
+    "description": "prescriptions.offlineKeptText"
   },
   "prescriptionsOfflineText": "أبقِ هذه الصفحة مفتوحة: تُرسل أسطرك وحدها عند عودة الاتصال. الإصدار والقوالب والبحث في القائمة تحتاج اتصالًا.",
   "@prescriptionsOfflineText": {
@@ -25933,6 +26286,19 @@
   "prescriptionsSaveItself": "تُحفظ وحدها",
   "@prescriptionsSaveItself": {
     "description": "prescriptions.saveItself"
+  },
+  "prescriptionsSaveKept": "محفوظة على الجهاز {time}",
+  "@prescriptionsSaveKept": {
+    "description": "prescriptions.saveKept",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsSaveKeptWaiting": "على الجهاز: تُعاد المحاولة",
+  "@prescriptionsSaveKeptWaiting": {
+    "description": "prescriptions.saveKeptWaiting"
   },
   "prescriptionsSaveOffline": "لم تُحفظ بعد: غير متصل",
   "@prescriptionsSaveOffline": {
@@ -26289,6 +26655,1122 @@
   "prescriptionsWillPrint": "ستُطبع هكذا",
   "@prescriptionsWillPrint": {
     "description": "prescriptions.willPrint"
+  },
+  "printingBack": "رجوع",
+  "@printingBack": {
+    "description": "printing.back"
+  },
+  "printingBadgeBack": "استُردّت الورقة",
+  "@printingBadgeBack": {
+    "description": "printing.badgeBack"
+  },
+  "printingBadgeCancelled": "ملغاة {time}",
+  "@printingBadgeCancelled": {
+    "description": "printing.badgeCancelled",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingBadgeNew": "وصلت الآن",
+  "@printingBadgeNew": {
+    "description": "printing.badgeNew"
+  },
+  "printingBadgePrinted": "طُبعت",
+  "@printingBadgePrinted": {
+    "description": "printing.badgePrinted"
+  },
+  "printingBadgeSent": "أُرسلت إلى الطابعة {time}",
+  "@printingBadgeSent": {
+    "description": "printing.badgeSent",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingBadgeTakeBack": "استردّ الورقة من المريض",
+  "@printingBadgeTakeBack": {
+    "description": "printing.badgeTakeBack"
+  },
+  "printingBadgeWaiting": "لم تُطبع",
+  "@printingBadgeWaiting": {
+    "description": "printing.badgeWaiting"
+  },
+  "printingBlackWhite": "أبيض وأسود",
+  "@printingBlackWhite": {
+    "description": "printing.blackWhite"
+  },
+  "printingBlankCopies": "عدد الأوراق",
+  "@printingBlankCopies": {
+    "description": "printing.blankCopies"
+  },
+  "printingBlankCopiesRange": "من {min} إلى {max} ورقة.",
+  "@printingBlankCopiesRange": {
+    "description": "printing.blankCopiesRange",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "printingBlankDoctor": "باسم الطبيب",
+  "@printingBlankDoctor": {
+    "description": "printing.blankDoctor"
+  },
+  "printingBlankDoctorsFailed": "لم تصل أسماء أطباء الفرع من الخادم.",
+  "@printingBlankDoctorsFailed": {
+    "description": "printing.blankDoctorsFailed"
+  },
+  "printingBlankEarly": "اطبع منها قبل أن تحتاجها: بعد انقطاع الكهرباء لا تعمل الطابعة.",
+  "@printingBlankEarly": {
+    "description": "printing.blankEarly"
+  },
+  "printingBlankFailed": "لم يصل شكل الورقة من الخادم.",
+  "@printingBlankFailed": {
+    "description": "printing.blankFailed"
+  },
+  "printingBlankLess": "أنقص ورقة",
+  "@printingBlankLess": {
+    "description": "printing.blankLess"
+  },
+  "printingBlankMore": "زد ورقة",
+  "@printingBlankMore": {
+    "description": "printing.blankMore"
+  },
+  "printingBlankNoDoctors": "لا طبيب في هذا الفرع بعد. أضف الطبيب من «الفريق»، ثم اطبع ورقته.",
+  "@printingBlankNoDoctors": {
+    "description": "printing.blankNoDoctors"
+  },
+  "printingBlankPreview": "الورقة الفارغة كما تُطبع",
+  "@printingBlankPreview": {
+    "description": "printing.blankPreview"
+  },
+  "printingBlankSentText": "تحمل اسم الطبيب وترويسة العيادة فقط.",
+  "@printingBlankSentText": {
+    "description": "printing.blankSentText"
+  },
+  "printingBlankSentTitle": "أُرسلت أوراق فارغة إلى الطابعة: {count}",
+  "@printingBlankSentTitle": {
+    "description": "printing.blankSentTitle",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "printingBlankText": "لانقطاع الكهرباء أو الشبكة. دون بيانات مريض ودون صورة توقيع، وبمقاس وصفات العيادة وترويستها.",
+  "@printingBlankText": {
+    "description": "printing.blankText"
+  },
+  "printingBlankTitle": "ورقة وصفة فارغة",
+  "@printingBlankTitle": {
+    "description": "printing.blankTitle"
+  },
+  "printingBottomMm": "اترك أسفلها",
+  "@printingBottomMm": {
+    "description": "printing.bottomMm"
+  },
+  "printingBranchEmpty": "الحقل الفارغ يأخذ نص العيادة.",
+  "@printingBranchEmpty": {
+    "description": "printing.branchEmpty"
+  },
+  "printingBranchPick": "الفرع",
+  "@printingBranchPick": {
+    "description": "printing.branchPick"
+  },
+  "printingBranchesTitle": "نص خاص بالفرع",
+  "@printingBranchesTitle": {
+    "description": "printing.branchesTitle"
+  },
+  "printingBrandingText": "ما يُطبع على الوصفات والتقارير والفواتير. يسري على ما يصدر من الآن، وما صدر قبله يبقى كما طُبع.",
+  "@printingBrandingText": {
+    "description": "printing.brandingText"
+  },
+  "printingBrandingTitle": "هوية العيادة والطباعة",
+  "@printingBrandingTitle": {
+    "description": "printing.brandingTitle"
+  },
+  "printingCleanedText": "قصصنا الفراغ وأزلنا لون الورقة.",
+  "@printingCleanedText": {
+    "description": "printing.cleanedText"
+  },
+  "printingCleanedTitle": "نظّفنا الصورة",
+  "@printingCleanedTitle": {
+    "description": "printing.cleanedTitle"
+  },
+  "printingClose": "إغلاق",
+  "@printingClose": {
+    "description": "printing.close"
+  },
+  "printingColours": "بالألوان",
+  "@printingColours": {
+    "description": "printing.colours"
+  },
+  "printingConflict": "عدّل {name} «{field}» {time}، وعدّلته أنت أيضًا",
+  "@printingConflict": {
+    "description": "printing.conflict",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingConflictNoName": "عُدّل «{field}»، وعدّلته أنت أيضًا",
+  "@printingConflictNoName": {
+    "description": "printing.conflictNoName",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "printingCrumbAccount": "حسابي",
+  "@printingCrumbAccount": {
+    "description": "printing.crumbAccount"
+  },
+  "printingCrumbSettings": "الإعدادات",
+  "@printingCrumbSettings": {
+    "description": "printing.crumbSettings"
+  },
+  "printingDeniedText": "يغيّرها من يملك «إعدادات العيادة».",
+  "@printingDeniedText": {
+    "description": "printing.deniedText"
+  },
+  "printingDeniedTitle": "هوية العيادة للمالك",
+  "@printingDeniedTitle": {
+    "description": "printing.deniedTitle"
+  },
+  "printingDirty": "لديك تغييرات لم تُحفظ",
+  "@printingDirty": {
+    "description": "printing.dirty"
+  },
+  "printingDiscard": "تجاهل",
+  "@printingDiscard": {
+    "description": "printing.discard"
+  },
+  "printingFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@printingFailedText": {
+    "description": "printing.failedText"
+  },
+  "printingFailedTitle": "تعذّر فتح الإعدادات",
+  "@printingFailedTitle": {
+    "description": "printing.failedTitle"
+  },
+  "printingFaintStampTitle": "الختم باهت، وقد لا يظهر على الورق",
+  "@printingFaintStampTitle": {
+    "description": "printing.faintStampTitle"
+  },
+  "printingFaintText": "صوّره ثانية بحبر غامق وضوء كافٍ، أو استعمله كما هو.",
+  "@printingFaintText": {
+    "description": "printing.faintText"
+  },
+  "printingFaintTitle": "التوقيع باهت، وقد لا يظهر على الورق",
+  "@printingFaintTitle": {
+    "description": "printing.faintTitle"
+  },
+  "printingFileNumber": "اطبع رقم الملف",
+  "@printingFileNumber": {
+    "description": "printing.fileNumber"
+  },
+  "printingFixFirst": "صحّح ما في «{section}» أولًا، ثم احفظ.",
+  "@printingFixFirst": {
+    "description": "printing.fixFirst",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "printingFooter": "نص أسفل الورقة",
+  "@printingFooter": {
+    "description": "printing.footer"
+  },
+  "printingFooterNone": "لا نص",
+  "@printingFooterNone": {
+    "description": "printing.footerNone"
+  },
+  "printingFooterOptional": "نص أسفل الورقة (اختياري)",
+  "@printingFooterOptional": {
+    "description": "printing.footerOptional"
+  },
+  "printingFromBranch": "من بيانات الفرع",
+  "@printingFromBranch": {
+    "description": "printing.fromBranch"
+  },
+  "printingFromBranchText": "العنوان والهاتف يُعدَّلان من صفحة الفرع، لا من هنا.",
+  "@printingFromBranchText": {
+    "description": "printing.fromBranchText"
+  },
+  "printingGroupOut": "خرجت كلها",
+  "@printingGroupOut": {
+    "description": "printing.groupOut"
+  },
+  "printingGroupPrint": "{count, plural, zero {لا أوراق} one {اطبع الورقة} two {اطبع الورقتين} few {اطبع {count} أوراق} many {اطبع {count} ورقة} other {اطبع {count} ورقة}}",
+  "@printingGroupPrint": {
+    "description": "printing.groupPrint",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "printingHeader": "الترويسة",
+  "@printingHeader": {
+    "description": "printing.header"
+  },
+  "printingHeaderPreprinted": "ورقي مطبوع مسبقًا",
+  "@printingHeaderPreprinted": {
+    "description": "printing.headerPreprinted"
+  },
+  "printingHeaderSystem": "تُطبع من النظام",
+  "@printingHeaderSystem": {
+    "description": "printing.headerSystem"
+  },
+  "printingImageHint": "PNG أو JPEG أو WebP، حتى {max} م.ب.",
+  "@printingImageHint": {
+    "description": "printing.imageHint",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "printingImagesText": "لا يراهما أحد غيرك هنا، ولا مالك العيادة. يظهران فقط على ما تصدره أنت.",
+  "@printingImagesText": {
+    "description": "printing.imagesText"
+  },
+  "printingImagesTitle": "التوقيع والختم",
+  "@printingImagesTitle": {
+    "description": "printing.imagesTitle"
+  },
+  "printingKeepMine": "أبقِ تعديلي",
+  "@printingKeepMine": {
+    "description": "printing.keepMine"
+  },
+  "printingLicenceKind": "نوع الرقم",
+  "@printingLicenceKind": {
+    "description": "printing.licenceKind"
+  },
+  "printingLicenceLicence": "ترخيص",
+  "@printingLicenceLicence": {
+    "description": "printing.licenceLicence"
+  },
+  "printingLicenceNumber": "رقم الترخيص (اختياري)",
+  "@printingLicenceNumber": {
+    "description": "printing.licenceNumber"
+  },
+  "printingLicenceSyndicate": "نقابة",
+  "@printingLicenceSyndicate": {
+    "description": "printing.licenceSyndicate"
+  },
+  "printingLicenceText": "تكتب الاختصاص والرقم بنفسك وعلى مسؤوليتك. لا تتحقق منه شفاء بعد.",
+  "@printingLicenceText": {
+    "description": "printing.licenceText"
+  },
+  "printingLoading": "جارٍ التحميل",
+  "@printingLoading": {
+    "description": "printing.loading"
+  },
+  "printingLogo": "الشعار",
+  "@printingLogo": {
+    "description": "printing.logo"
+  },
+  "printingLogoCentre": "وسط",
+  "@printingLogoCentre": {
+    "description": "printing.logoCentre"
+  },
+  "printingLogoNone": "بلا شعار",
+  "@printingLogoNone": {
+    "description": "printing.logoNone"
+  },
+  "printingLogoPlace": "مكان الشعار",
+  "@printingLogoPlace": {
+    "description": "printing.logoPlace"
+  },
+  "printingLogoRemove": "أزله",
+  "@printingLogoRemove": {
+    "description": "printing.logoRemove"
+  },
+  "printingLogoReplace": "بدّله",
+  "@printingLogoReplace": {
+    "description": "printing.logoReplace"
+  },
+  "printingLogoRight": "يمين",
+  "@printingLogoRight": {
+    "description": "printing.logoRight"
+  },
+  "printingMeasure": "ورقة قياس",
+  "@printingMeasure": {
+    "description": "printing.measure"
+  },
+  "printingMeasureBack": "ارجع إلى المثال",
+  "@printingMeasureBack": {
+    "description": "printing.measureBack"
+  },
+  "printingMeasurePrint": "اطبع ورقة القياس",
+  "@printingMeasurePrint": {
+    "description": "printing.measurePrint"
+  },
+  "printingMeasureSheet": "ورقة القياس",
+  "@printingMeasureSheet": {
+    "description": "printing.measureSheet"
+  },
+  "printingMeasureText": "اطبعها على ورقة من ورق عيادتك، واقرأ الرقم عند نهاية المطبوع أعلاها وأسفلها.",
+  "@printingMeasureText": {
+    "description": "printing.measureText"
+  },
+  "printingMine": "تعديلك:",
+  "@printingMine": {
+    "description": "printing.mine"
+  },
+  "printingMm": "مم",
+  "@printingMm": {
+    "description": "printing.mm"
+  },
+  "printingMmRange": "من {min} إلى {max} مم.",
+  "@printingMmRange": {
+    "description": "printing.mmRange",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "printingMyDeniedText": "يكتب فيها كل طبيب ما يُطبع عنه، ولا يراها غيره.",
+  "@printingMyDeniedText": {
+    "description": "printing.myDeniedText"
+  },
+  "printingMyDeniedTitle": "طباعتي للأطباء",
+  "@printingMyDeniedTitle": {
+    "description": "printing.myDeniedTitle"
+  },
+  "printingMyFailedTitle": "تعذّر فتح طباعتي",
+  "@printingMyFailedTitle": {
+    "description": "printing.myFailedTitle"
+  },
+  "printingMyOpen": "افتح طباعتي",
+  "@printingMyOpen": {
+    "description": "printing.myOpen"
+  },
+  "printingMySavedText": "تسري على ما تصدره من الآن. ما صدر يبقى كما طُبع.",
+  "@printingMySavedText": {
+    "description": "printing.mySavedText"
+  },
+  "printingMyStaleText": "حمّلنا التعديل، وما كتبته هنا باقٍ. راجعه ثم احفظ.",
+  "@printingMyStaleText": {
+    "description": "printing.myStaleText"
+  },
+  "printingMyStaleTitle": "تغيّرت طباعتك من جهاز آخر",
+  "@printingMyStaleTitle": {
+    "description": "printing.myStaleTitle"
+  },
+  "printingMyText": "ما يُطبع عنك على الوصفات والتقارير في هذه العيادة.",
+  "@printingMyText": {
+    "description": "printing.myText"
+  },
+  "printingMyTitle": "طباعتي",
+  "@printingMyTitle": {
+    "description": "printing.myTitle"
+  },
+  "printingName": "الاسم",
+  "@printingName": {
+    "description": "printing.name"
+  },
+  "printingNameFrom": "من سجلك في الفريق",
+  "@printingNameFrom": {
+    "description": "printing.nameFrom"
+  },
+  "printingNameTitle": "كيف يُكتب اسمك",
+  "@printingNameTitle": {
+    "description": "printing.nameTitle"
+  },
+  "printingNoAddress": "لا عنوان محفوظ لهذا الفرع، فلا يُطبع شيء مكانه.",
+  "@printingNoAddress": {
+    "description": "printing.noAddress"
+  },
+  "printingNoLogoText": "دون شعار تُطبع الأوراق باسم العيادة وعنوان الفرع. أضف الشعار متى شئت.",
+  "@printingNoLogoText": {
+    "description": "printing.noLogoText"
+  },
+  "printingNoLogoTitle": "تستطيع الطباعة من الآن",
+  "@printingNoLogoTitle": {
+    "description": "printing.noLogoTitle"
+  },
+  "printingNoPhone": "لا هاتف محفوظ لهذا الفرع، فلا يُطبع شيء مكانه.",
+  "@printingNoPhone": {
+    "description": "printing.noPhone"
+  },
+  "printingOfflineText": "التعديل والحفظ يحتاجان اتصالًا.",
+  "@printingOfflineText": {
+    "description": "printing.offlineText"
+  },
+  "printingOfflineTitle": "غير متصل",
+  "@printingOfflineTitle": {
+    "description": "printing.offlineTitle"
+  },
+  "printingOfflineUploadText": "التعديل والرفع يحتاجان اتصالًا.",
+  "@printingOfflineUploadText": {
+    "description": "printing.offlineUploadText"
+  },
+  "printingPaper": "مقاس الورق",
+  "@printingPaper": {
+    "description": "printing.paper"
+  },
+  "printingPaperAgain": "اطبع ثانية",
+  "@printingPaperAgain": {
+    "description": "printing.paperAgain"
+  },
+  "printingPaperBack": "استُردّت",
+  "@printingPaperBack": {
+    "description": "printing.paperBack"
+  },
+  "printingPaperCancelled": "اطبع وعليها «ملغاة»",
+  "@printingPaperCancelled": {
+    "description": "printing.paperCancelled"
+  },
+  "printingPaperCopy": "اطبع نسخة",
+  "@printingPaperCopy": {
+    "description": "printing.paperCopy"
+  },
+  "printingPaperOut": "هل خرجت؟",
+  "@printingPaperOut": {
+    "description": "printing.paperOut"
+  },
+  "printingPaperPrint": "اطبع",
+  "@printingPaperPrint": {
+    "description": "printing.paperPrint"
+  },
+  "printingPaperYes": "نعم",
+  "@printingPaperYes": {
+    "description": "printing.paperYes"
+  },
+  "printingPapersAll": "الكل {count}",
+  "@printingPapersAll": {
+    "description": "printing.papersAll",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersAllDoctors": "كل الأطباء",
+  "@printingPapersAllDoctors": {
+    "description": "printing.papersAllDoctors"
+  },
+  "printingPapersBranchText": "لكل فرع أوراقه. اختر الفرع من اسم العيادة أعلى الصفحة.",
+  "@printingPapersBranchText": {
+    "description": "printing.papersBranchText"
+  },
+  "printingPapersBranchTitle": "اختر فرعًا أولًا",
+  "@printingPapersBranchTitle": {
+    "description": "printing.papersBranchTitle"
+  },
+  "printingPapersCancelled": "ملغاة {count}",
+  "@printingPapersCancelled": {
+    "description": "printing.papersCancelled",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersDeniedText": "يفعّلها المالك من صفحتك في «الفريق»: «طباعة الوصفات والتقارير».",
+  "@printingPapersDeniedText": {
+    "description": "printing.papersDeniedText"
+  },
+  "printingPapersDeniedTitle": "طباعة الأوراق الطبية ليست مفعّلة لك",
+  "@printingPapersDeniedTitle": {
+    "description": "printing.papersDeniedTitle"
+  },
+  "printingPapersDoctor": "الطبيب",
+  "@printingPapersDoctor": {
+    "description": "printing.papersDoctor"
+  },
+  "printingPapersDoneText": "تظهر الأوراق الجديدة هنا وحدها.",
+  "@printingPapersDoneText": {
+    "description": "printing.papersDoneText"
+  },
+  "printingPapersDoneTitle": "طُبعت كل أوراق اليوم",
+  "@printingPapersDoneTitle": {
+    "description": "printing.papersDoneTitle"
+  },
+  "printingPapersFailedTitle": "تعذّر فتح أوراق اليوم",
+  "@printingPapersFailedTitle": {
+    "description": "printing.papersFailedTitle"
+  },
+  "printingPapersFile": "ملف {number}",
+  "@printingPapersFile": {
+    "description": "printing.papersFile",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersLateText": "وصلت آخر مرة {time}، ولم يصل الرد من الخادم بعدها.",
+  "@printingPapersLateText": {
+    "description": "printing.papersLateText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersLateTitle": "القائمة قديمة",
+  "@printingPapersLateTitle": {
+    "description": "printing.papersLateTitle"
+  },
+  "printingPapersList": "الأوراق حسب المريض",
+  "@printingPapersList": {
+    "description": "printing.papersList"
+  },
+  "printingPapersMeta": "{doctor} · صدرت {time}",
+  "@printingPapersMeta": {
+    "description": "printing.papersMeta",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersNoMatch": "لا أوراق بهذا الاختيار",
+  "@printingPapersNoMatch": {
+    "description": "printing.papersNoMatch"
+  },
+  "printingPapersNoMatchText": "غيّر البحث أو التصفية.",
+  "@printingPapersNoMatchText": {
+    "description": "printing.papersNoMatchText"
+  },
+  "printingPapersNone": "لا أوراق بعد",
+  "@printingPapersNone": {
+    "description": "printing.papersNone"
+  },
+  "printingPapersNoneText": "حين يُصدر طبيب وصفة أو تقريرًا تظهر هنا وحدها.",
+  "@printingPapersNoneText": {
+    "description": "printing.papersNoneText"
+  },
+  "printingPapersOfflineEmpty": "طباعة الأوراق الصادرة تحتاج اتصالًا، والورقة الفارغة تعمل إن فُتحت هذه الصفحة قبل الانقطاع.",
+  "@printingPapersOfflineEmpty": {
+    "description": "printing.papersOfflineEmpty"
+  },
+  "printingPapersOfflineText": "القائمة كما وصلت آخر مرة {time}. طباعة الأوراق الصادرة تحتاج اتصالًا، والورقة الفارغة تعمل.",
+  "@printingPapersOfflineText": {
+    "description": "printing.papersOfflineText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersPrinted": "طُبعت {count}",
+  "@printingPapersPrinted": {
+    "description": "printing.papersPrinted",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersSearch": "ابحث باسم المريض أو رقم ملفه",
+  "@printingPapersSearch": {
+    "description": "printing.papersSearch"
+  },
+  "printingPapersStates": "حالة الأوراق",
+  "@printingPapersStates": {
+    "description": "printing.papersStates"
+  },
+  "printingPapersSupportText": "الدعم لا يطبع أوراق المرضى ولا يرى قائمتها.",
+  "@printingPapersSupportText": {
+    "description": "printing.papersSupportText"
+  },
+  "printingPapersSupportTitle": "أوراق اليوم لا تُفتح في دخول الدعم",
+  "@printingPapersSupportTitle": {
+    "description": "printing.papersSupportTitle"
+  },
+  "printingPapersText": "الوصفات والتقارير الصادرة اليوم في {branch}. لا يظهر هنا ما كُتب فيها.",
+  "@printingPapersText": {
+    "description": "printing.papersText",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPapersTextNoName": "الوصفات والتقارير الصادرة اليوم في فرعك. لا يظهر هنا ما كُتب فيها.",
+  "@printingPapersTextNoName": {
+    "description": "printing.papersTextNoName"
+  },
+  "printingPapersTitle": "أوراق اليوم",
+  "@printingPapersTitle": {
+    "description": "printing.papersTitle"
+  },
+  "printingPapersWaiting": "لم تُطبع {count}",
+  "@printingPapersWaiting": {
+    "description": "printing.papersWaiting",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "printingPictureFailed": "تعذّر عرض الصورة المحفوظة. أعد تحميل الصفحة.",
+  "@printingPictureFailed": {
+    "description": "printing.pictureFailed"
+  },
+  "printingPrintedName": "اسم العيادة المطبوع",
+  "@printingPrintedName": {
+    "description": "printing.printedName"
+  },
+  "printingPrintedNameMissing": "اكتب اسم العيادة كما يُطبع.",
+  "@printingPrintedNameMissing": {
+    "description": "printing.printedNameMissing"
+  },
+  "printingRawText": "تُطبع بخلفيتها كما هي.",
+  "@printingRawText": {
+    "description": "printing.rawText"
+  },
+  "printingRawTitle": "الصورة كما رفعتها",
+  "@printingRawTitle": {
+    "description": "printing.rawTitle"
+  },
+  "printingReceiptNote": "تذكرة الدور لا تتغيّر. الإيصال الحراري يطبع الشعار بالأسود فقط.",
+  "@printingReceiptNote": {
+    "description": "printing.receiptNote"
+  },
+  "printingReceiptText": "يظهر الشعار والاسم أعلى الفاتورة {paper} والإيصال الحراري. ما عدا ذلك يبقى كما هو في إعدادات المحاسبة.",
+  "@printingReceiptText": {
+    "description": "printing.receiptText",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "printingRefusedBusy": "رفعت صورًا كثيرة. انتظر قليلًا ثم أعد المحاولة.",
+  "@printingRefusedBusy": {
+    "description": "printing.refusedBusy"
+  },
+  "printingRefusedHeic": "الملف HEIC، ولا نقبله. احفظه JPEG ثم ارفعه.",
+  "@printingRefusedHeic": {
+    "description": "printing.refusedHeic"
+  },
+  "printingRefusedLost": "انقطع الرفع قبل أن يكتمل. اختر الصورة ثانية.",
+  "@printingRefusedLost": {
+    "description": "printing.refusedLost"
+  },
+  "printingRefusedSize": "الصورة {size} م.ب، والحد {max} م.ب. صغّرها أو صوّرها ثانية.",
+  "@printingRefusedSize": {
+    "description": "printing.refusedSize",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "printingRefusedSvg": "الملف SVG، ولا نقبله. احفظه PNG ثم ارفعه.",
+  "@printingRefusedSvg": {
+    "description": "printing.refusedSvg"
+  },
+  "printingRefusedType": "الملف ليس صورة PNG أو JPEG أو WebP.",
+  "@printingRefusedType": {
+    "description": "printing.refusedType"
+  },
+  "printingRefusedUnreadable": "تعذّرت قراءة الصورة. قد تكون تالفة، اختر غيرها.",
+  "@printingRefusedUnreadable": {
+    "description": "printing.refusedUnreadable"
+  },
+  "printingRemoveFailed": "لم تُزل الصورة. لم يصل الرد من الخادم، أعد المحاولة.",
+  "@printingRemoveFailed": {
+    "description": "printing.removeFailed"
+  },
+  "printingRemoveSignature": "أزل التوقيع",
+  "@printingRemoveSignature": {
+    "description": "printing.removeSignature"
+  },
+  "printingRemoveSignatureText": "تُزال فورًا، ويعود اختيارك إلى «توقيع وختم باليد» لأن الصورة لم تعد موجودة. ما صدر وعليه توقيعك يبقى كما هو.",
+  "@printingRemoveSignatureText": {
+    "description": "printing.removeSignatureText"
+  },
+  "printingRemoveSignatureTitle": "إزالة صورة توقيعك؟",
+  "@printingRemoveSignatureTitle": {
+    "description": "printing.removeSignatureTitle"
+  },
+  "printingRemoveStamp": "أزل الختم",
+  "@printingRemoveStamp": {
+    "description": "printing.removeStamp"
+  },
+  "printingRemoveStampText": "تُزال فورًا. ما صدر وعليه ختمك يبقى كما هو.",
+  "@printingRemoveStampText": {
+    "description": "printing.removeStampText"
+  },
+  "printingRemoveStampTitle": "إزالة صورة ختمك؟",
+  "@printingRemoveStampTitle": {
+    "description": "printing.removeStampTitle"
+  },
+  "printingRemovedText": "لن يظهر على ورقة جديدة. ما صدر يبقى كما طُبع.",
+  "@printingRemovedText": {
+    "description": "printing.removedText"
+  },
+  "printingRetry": "إعادة المحاولة",
+  "@printingRetry": {
+    "description": "printing.retry"
+  },
+  "printingSample": "مثال ببيانات تجريبية",
+  "@printingSample": {
+    "description": "printing.sample"
+  },
+  "printingSampleAmount": "{amount} ل.س",
+  "@printingSampleAmount": {
+    "description": "printing.sampleAmount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "printingSampleDoctor": "اسم الطبيب",
+  "@printingSampleDoctor": {
+    "description": "printing.sampleDoctor"
+  },
+  "printingSampleLabel": "مثال الورقة",
+  "@printingSampleLabel": {
+    "description": "printing.sampleLabel"
+  },
+  "printingSamplePatient": "مريضة تجريبية",
+  "@printingSamplePatient": {
+    "description": "printing.samplePatient"
+  },
+  "printingSampleReceipt": "إيصال",
+  "@printingSampleReceipt": {
+    "description": "printing.sampleReceipt"
+  },
+  "printingSampleService": "معاينة",
+  "@printingSampleService": {
+    "description": "printing.sampleService"
+  },
+  "printingSampleThanks": "شكرًا لزيارتكم.",
+  "@printingSampleThanks": {
+    "description": "printing.sampleThanks"
+  },
+  "printingSampleTotal": "المجموع",
+  "@printingSampleTotal": {
+    "description": "printing.sampleTotal"
+  },
+  "printingSave": "احفظ",
+  "@printingSave": {
+    "description": "printing.save"
+  },
+  "printingSaveFailedText": "لم يصل الرد من الخادم. تغييراتك باقية هنا، أعد المحاولة.",
+  "@printingSaveFailedText": {
+    "description": "printing.saveFailedText"
+  },
+  "printingSaveFailedTitle": "لم تُحفظ",
+  "@printingSaveFailedTitle": {
+    "description": "printing.saveFailedTitle"
+  },
+  "printingSaveImageGone": "انتهت صلاحية الصورة التي رفعتها قبل الحفظ. ارفعها من جديد.",
+  "@printingSaveImageGone": {
+    "description": "printing.saveImageGone"
+  },
+  "printingSaveRefused": "لم يقبل الخادم هذه القيم. راجعها ثم أعد المحاولة.",
+  "@printingSaveRefused": {
+    "description": "printing.saveRefused"
+  },
+  "printingSaveRegion": "حفظ التغييرات",
+  "@printingSaveRegion": {
+    "description": "printing.saveRegion"
+  },
+  "printingSavedText": "كل ما يصدر من الآن يُطبع بهذا الشكل.",
+  "@printingSavedText": {
+    "description": "printing.savedText"
+  },
+  "printingSavedTitle": "حُفظت",
+  "@printingSavedTitle": {
+    "description": "printing.savedTitle"
+  },
+  "printingSecondLine": "السطر الثاني",
+  "@printingSecondLine": {
+    "description": "printing.secondLine"
+  },
+  "printingSections": "الأقسام",
+  "@printingSections": {
+    "description": "printing.sections"
+  },
+  "printingShowAddress": "اطبع العنوان",
+  "@printingShowAddress": {
+    "description": "printing.showAddress"
+  },
+  "printingShowPhones": "اطبع الهاتف",
+  "@printingShowPhones": {
+    "description": "printing.showPhones"
+  },
+  "printingSignCanChange": "تستطيع تغييره في كل وصفة وتقرير.",
+  "@printingSignCanChange": {
+    "description": "printing.signCanChange"
+  },
+  "printingSignHand": "توقيع وختم باليد",
+  "@printingSignHand": {
+    "description": "printing.signHand"
+  },
+  "printingSignImage": "توقيع وختم بالصورة",
+  "@printingSignImage": {
+    "description": "printing.signImage"
+  },
+  "printingSignNeedsImage": "ارفع صورة توقيعك لتختار الثاني.",
+  "@printingSignNeedsImage": {
+    "description": "printing.signNeedsImage"
+  },
+  "printingSignature": "صورة التوقيع",
+  "@printingSignature": {
+    "description": "printing.signature"
+  },
+  "printingSignatureHint": "وقّع بحبر غامق على ورقة بيضاء، وصوّرها من فوقها.",
+  "@printingSignatureHint": {
+    "description": "printing.signatureHint"
+  },
+  "printingSignatureRemovedTitle": "أُزيل توقيعك الآن",
+  "@printingSignatureRemovedTitle": {
+    "description": "printing.signatureRemovedTitle"
+  },
+  "printingSigningDefault": "عند كل إصدار، ابدأ بـ",
+  "@printingSigningDefault": {
+    "description": "printing.signingDefault"
+  },
+  "printingSpaceBottom": "أسفل الورق المطبوع · {mm} مم",
+  "@printingSpaceBottom": {
+    "description": "printing.spaceBottom",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "printingSpaceTop": "مساحة ترويسة ورق العيادة المطبوع · {mm} مم · لا يُطبع هنا شيء",
+  "@printingSpaceTop": {
+    "description": "printing.spaceTop",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "printingSpecialty": "الاختصاص المطبوع",
+  "@printingSpecialty": {
+    "description": "printing.specialty"
+  },
+  "printingSpecialtyMissing": "اكتب اختصاصك كما يُطبع.",
+  "@printingSpecialtyMissing": {
+    "description": "printing.specialtyMissing"
+  },
+  "printingStaleText": "حمّلنا التعديل، وتغييراتك باقية. راجعها ثم احفظ.",
+  "@printingStaleText": {
+    "description": "printing.staleText"
+  },
+  "printingStaleTitle": "عدّلها {name} {time} وأنت هنا",
+  "@printingStaleTitle": {
+    "description": "printing.staleTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingStaleTitleNoName": "عُدّلت الإعدادات وأنت هنا",
+  "@printingStaleTitleNoName": {
+    "description": "printing.staleTitleNoName"
+  },
+  "printingStamp": "صورة الختم (اختياري)",
+  "@printingStamp": {
+    "description": "printing.stamp"
+  },
+  "printingStampRemovedTitle": "أُزيل ختمك الآن",
+  "@printingStampRemovedTitle": {
+    "description": "printing.stampRemovedTitle"
+  },
+  "printingSupportText": "ترى الإعدادات كما هي، ولا يُحفظ أي تغيير.",
+  "@printingSupportText": {
+    "description": "printing.supportText"
+  },
+  "printingSupportTitle": "دخول الدعم · للقراءة فقط",
+  "@printingSupportTitle": {
+    "description": "printing.supportTitle"
+  },
+  "printingSyndicateNumber": "رقم النقابة (اختياري)",
+  "@printingSyndicateNumber": {
+    "description": "printing.syndicateNumber"
+  },
+  "printingTabBranches": "الفروع",
+  "@printingTabBranches": {
+    "description": "printing.tabBranches"
+  },
+  "printingTabIdentity": "الشعار والنصوص",
+  "@printingTabIdentity": {
+    "description": "printing.tabIdentity"
+  },
+  "printingTabPrescription": "ورقة الوصفة",
+  "@printingTabPrescription": {
+    "description": "printing.tabPrescription"
+  },
+  "printingTabReceipt": "الفاتورة والإيصال",
+  "@printingTabReceipt": {
+    "description": "printing.tabReceipt"
+  },
+  "printingTabReport": "أوراق التقارير",
+  "@printingTabReport": {
+    "description": "printing.tabReport"
+  },
+  "printingTakeBackFailedTitle": "لم يُسجَّل استرداد الورقة",
+  "@printingTakeBackFailedTitle": {
+    "description": "printing.takeBackFailedTitle"
+  },
+  "printingTakeBackMany": "{count, plural, zero {لا أوراق تُستردّ} one {أُلغيت ورقة بعد طباعتها} two {أُلغيت ورقتان بعد طباعتهما} few {أُلغيت {count} أوراق بعد طباعتها} many {أُلغيت {count} ورقة بعد طباعتها} other {أُلغيت {count} ورقة بعد طباعتها}}",
+  "@printingTakeBackMany": {
+    "description": "printing.takeBackMany",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "printingTakeBackManyText": "استردّها من أصحابها، ثم اضغط «استُردّت» عند كل ورقة.",
+  "@printingTakeBackManyText": {
+    "description": "printing.takeBackManyText"
+  },
+  "printingTakeBackText": "أُلغيت {time}، وطبيبها {doctor}. إن كان المريض هنا فاستردّ الورقة منه، ثم اضغط «استُردّت».",
+  "@printingTakeBackText": {
+    "description": "printing.takeBackText",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "printingTakeBackTitle": "أُلغيت بعد طباعتها: {paper}، {name}",
+  "@printingTakeBackTitle": {
+    "description": "printing.takeBackTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "printingTakeTheirs": "خذ تعديله",
+  "@printingTakeTheirs": {
+    "description": "printing.takeTheirs"
+  },
+  "printingTestFailed": "لم تُفتح نافذة الطباعة. أعد المحاولة.",
+  "@printingTestFailed": {
+    "description": "printing.testFailed"
+  },
+  "printingTestPrint": "طباعة تجريبية",
+  "@printingTestPrint": {
+    "description": "printing.testPrint"
+  },
+  "printingTested": "أُرسلت إلى الطابعة كما تراها الآن.",
+  "@printingTested": {
+    "description": "printing.tested"
+  },
+  "printingTestedUnsaved": "أُرسلت إلى الطابعة كما تراها الآن، قبل الحفظ.",
+  "@printingTestedUnsaved": {
+    "description": "printing.testedUnsaved"
+  },
+  "printingTextLarge": "كبير",
+  "@printingTextLarge": {
+    "description": "printing.textLarge"
+  },
+  "printingTextNormal": "عادي",
+  "@printingTextNormal": {
+    "description": "printing.textNormal"
+  },
+  "printingTextSize": "حجم الخط",
+  "@printingTextSize": {
+    "description": "printing.textSize"
+  },
+  "printingTheirs": "تعديله:",
+  "@printingTheirs": {
+    "description": "printing.theirs"
+  },
+  "printingTitle": "اللقب",
+  "@printingTitle": {
+    "description": "printing.title"
+  },
+  "printingTitleDr": "د.",
+  "@printingTitleDr": {
+    "description": "printing.titleDr"
+  },
+  "printingTitleProf": "أ.د.",
+  "@printingTitleProf": {
+    "description": "printing.titleProf"
+  },
+  "printingTopMm": "اترك أعلى الورقة",
+  "@printingTopMm": {
+    "description": "printing.topMm"
+  },
+  "printingUseClean": "استعمل الصورة المنظّفة",
+  "@printingUseClean": {
+    "description": "printing.useClean"
+  },
+  "printingUseRaw": "استعمل الصورة كما هي",
+  "@printingUseRaw": {
+    "description": "printing.useRaw"
+  },
+  "printingValueMm": "{mm} مم",
+  "@printingValueMm": {
+    "description": "printing.valueMm",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "printingValueNo": "لا يُطبع",
+  "@printingValueNo": {
+    "description": "printing.valueNo"
+  },
+  "printingValueNoPicture": "لا صورة",
+  "@printingValueNoPicture": {
+    "description": "printing.valueNoPicture"
+  },
+  "printingValueNone": "فارغ",
+  "@printingValueNone": {
+    "description": "printing.valueNone"
+  },
+  "printingValuePicture": "صورة",
+  "@printingValuePicture": {
+    "description": "printing.valuePicture"
+  },
+  "printingValueYes": "يُطبع",
+  "@printingValueYes": {
+    "description": "printing.valueYes"
   },
   "queueAfterCleanBody": "ثبّت الخادم التغييرات كما هي: لم يتغيّر رقم ولا ملف، ولا تعارض.",
   "@queueAfterCleanBody": {

@@ -1,10 +1,11 @@
 // Leaving a draft (slice A-08-06; spec A-08 criterion 5): what was typed is saved on the way out, also
-// when the way out is «خروج»; the doctor is asked only when it could not be. Until a draft is kept
-// on the device (A-08-08) nothing else holds it.
+// when the way out is «خروج», or stays on the device and goes from there (A-08-08), where «خروج»
+// has its own question; the doctor is asked only when neither worked.
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { holdSignOut } from '../../sign-out-guard.tsx';
+import type { KeptOnDevice } from '../device/use-open-page.ts';
 import type { DraftSaver, DraftView } from './draft-saver.ts';
 import { useRxText } from './text.ts';
 
@@ -15,25 +16,29 @@ export function LeaveQuestion({
   saver,
   view,
   online,
+  kept,
 }: {
   saver: DraftSaver;
   view: DraftView;
   online: boolean;
+  kept: KeptOnDevice;
 }) {
   const text = useRxText();
   const safe = useCallback(async () => {
-    if (!saver.unsaved) return true;
-    if (!online) return false;
-    const late = new Promise<void>((resolve) => {
-      setTimeout(resolve, LEAVE_MS);
-    });
-    await Promise.race([saver.flush(), late]);
-    return !saver.unsaved;
-  }, [saver, online]);
+    const done = () => !saver.unsaved;
+    if (done()) return true;
+    if (online) {
+      const late = new Promise<void>((resolve) => {
+        setTimeout(resolve, LEAVE_MS);
+      });
+      await Promise.race([saver.flush(), late]);
+    }
+    return done() || kept.persist();
+  }, [saver, online, kept]);
   const blocker = useBlocker({
     // The session is over, or its end was agreed to below.
     shouldBlockFn: async ({ next }) => next.pathname !== '/sign-in' && !(await safe()),
-    enableBeforeUnload: () => saver.unsaved,
+    enableBeforeUnload: () => saver.unsaved && !kept.safe(),
     withResolver: true,
   });
   const [signingOut, setSigningOut] = useState<{ answer: (leave: boolean) => void } | null>(null);

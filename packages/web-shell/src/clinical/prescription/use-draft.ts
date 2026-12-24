@@ -7,6 +7,7 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
 import { useQueueSignals } from '../../realtime/index.ts';
 import type { Alert } from '../alerts.tsx';
+import { type KeptOnDevice, useOpenPage } from '../device/use-open-page.ts';
 import { draftSender } from './data.ts';
 import { DraftSaver, type DraftView } from './draft-saver.ts';
 import type { Prescription } from './model.ts';
@@ -34,6 +35,20 @@ export function useDraft(prescription: Prescription): DraftSaver {
     };
   }, [saver]);
   return saver;
+}
+
+/** Keeps the draft on the device while it is written, and gives back what it held (A-08-08). */
+export function useKeptDraft(
+  saver: DraftSaver,
+  { id, visitId }: Pick<Prescription, 'id' | 'visitId'>,
+  patientName: string,
+): KeptOnDevice {
+  return useOpenPage(
+    useCallback(
+      (device) => device.openPrescription({ id, visitId, patientName }, saver),
+      [id, visitId, patientName, saver],
+    ),
+  );
 }
 
 export const useDraftView = (saver: DraftSaver) =>

@@ -34,6 +34,18 @@ describe('the printed page', () => {
     expect(frames()).toBe(0);
   });
 
+  it('is waited for while its frame has a document without a root', async () => {
+    const page = document.implementation.createHTMLDocument('');
+    const root = page.documentElement;
+    root.dataset['ready'] = 'true';
+    root.remove();
+    const frame = { contentWindow: { document: page } } as unknown as HTMLIFrameElement;
+    setTimeout(() => {
+      page.append(root);
+    }, 60);
+    await expect(laidOut(frame)).resolves.toBe(page);
+  });
+
   it('is not waited for once the preview it is for is gone', async () => {
     press = printer(false);
     const gone = new AbortController();

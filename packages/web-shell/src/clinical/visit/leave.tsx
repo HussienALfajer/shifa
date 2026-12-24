@@ -4,9 +4,9 @@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { useClinicalText } from '../text.ts';
 import type { NoteSaver, NoteView } from './note-saver.ts';
-import type { KeptOnDevice } from './use-note.ts';
 
 /** How long leaving waits for the last save before it asks. */
 const WAIT_MS = 3000;

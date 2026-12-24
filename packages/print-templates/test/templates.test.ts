@@ -13,6 +13,8 @@ import {
   fontCss,
   measuringSheetHtml,
   samplePage,
+  sampleReportPage,
+  withSpacesNamed,
 } from '../src/index.ts';
 import { fontAssets } from '../src/node.ts';
 import { PAGES_SCRIPT, PAGES_SCRIPT_HASH } from '../src/pages-script.ts';
@@ -150,6 +152,8 @@ describe('what is printed', () => {
     expect(text.match(/<img/g)).toHaveLength(1);
     expect(text).not.toMatch(/2026-|عدد الأدوية/);
     expect(text.match(/<div class="rule">/g)).toHaveLength(9);
+    const three = blankSheetHtml({ clinic, doctor, layout: LAYOUT, logo: null }, options, 3);
+    expect(three.match(/<section class="doc">/g)).toHaveLength(3);
   });
 
   it('the measuring sheet covers what the settings take; the sample is nobody’s', () => {
@@ -158,6 +162,24 @@ describe('what is printed', () => {
     expect(sheet).toContain('bottom:40mm');
     const sample = samplePage(page().clinic, LAYOUT, '2026-12-24');
     expect([sample.signing, sample.number]).toEqual(['hand', null]);
+    const said = bodyOf(
+      documentHtml(sampleReportPage(page().clinic, LAYOUT, '2026-12-24'), IMAGES, options),
+    );
+    for (const words of ['إجازة مرضية', '3 أيام', '24/12/2026', '26/12/2026', '27/12/2026'])
+      expect(said).toContain(words);
+  });
+
+  it('names the spaces of paper printed beforehand on a screen only', () => {
+    const plain = documentHtml(
+      samplePage(page().clinic, { ...LAYOUT, header: 'preprinted' }, '2026-12-24'),
+      IMAGES,
+      options,
+    );
+    const named = withSpacesNamed(plain, { top: 'ترويسة "</style>', bottom: 'أسفل' });
+    expect(plain).not.toContain('outline');
+    expect(named).toContain('content:"ترويسة /style>"');
+    expect(named).toContain('.empty.bottom::before{content:"أسفل"}');
+    expect(bodyOf(named)).toBe(bodyOf(plain));
   });
 
   it('refuses a report without its words', () => {

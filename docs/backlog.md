@@ -603,3 +603,8 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - «الأدوية الحالية» of the chart opens the prescription that added a medicine, but does not name its number (drawn): the answer has `documentId` only. Add the number to `CurrentMedication`.
 - The viewer offers no way to the stored PDF and does not list who printed and when: neither is drawn. Draw both if a clinic asks.
 - The chart does not say which of its open visits is the member's own: copying a prescription's drugs from the chart asks the server for each. Add `own` to `ChartVisit`.
+
+## From A-08-08 (branding, reception, offline lines)
+- «أوراق اليوم» says «طُبعت» without the time it is drawn with: `TodayDocument.printed` is a yes or no. Add the time of the first print.
+- The offline sign-out question (A-07-16) puts deletion before «اخرج وأبقِها على الجهاز» and shows a disabled main button (critic): draw it again with keeping as the main action.
+- «طباعتي» shows the name beside the title as the team wrote it, so a name that already holds «د.» reads twice in the form (it is printed once).

@@ -22,23 +22,21 @@ export interface Printable {
   images: PageImages | null;
 }
 
-export function PaperPreview({
-  paper,
-  label,
-  caption,
-  loading = false,
-  failed = false,
-  wide = false,
-}: {
-  /** Undefined while it is prepared. */
-  paper: Printable | undefined;
+interface Frame {
   label: string;
   caption: string;
   loading?: boolean;
   failed?: boolean;
   wide?: boolean;
+}
+
+export function PaperPreview({
+  paper,
+  ...frame
+}: Frame & {
+  /** Undefined while it is prepared. */
+  paper: Printable | undefined;
 }) {
-  const text = useDocumentText();
   const html = useMemo(() => {
     if (paper === undefined) return undefined;
     try {
@@ -48,6 +46,26 @@ export function PaperPreview({
       return null;
     }
   }, [paper]);
+  return <HtmlPreview {...frame} html={html} size={paper?.page.layout.paper} />;
+}
+
+/** Any page of `@shifa/print-templates`: a document, a sample, the measuring sheet. */
+export function HtmlPreview({
+  html,
+  size,
+  label,
+  caption,
+  loading = false,
+  failed = false,
+  wide = false,
+  blackWhite = false,
+}: Frame & {
+  /** Undefined while it is prepared; null when there is no paper to show. */
+  html: string | null | undefined;
+  size: 'a5' | 'a4' | undefined;
+  blackWhite?: boolean;
+}) {
+  const text = useDocumentText();
   const frame = useRef<HTMLIFrameElement>(null);
   const [laid, setLaid] = useState<{ html: string; layout: Layout | null } | null>(null);
   const [page, setPage] = useState(1);
@@ -74,7 +92,8 @@ export function PaperPreview({
     <DocumentPreview
       label={label}
       caption={caption}
-      size={paper?.page.layout.paper}
+      size={size}
+      blackWhite={blackWhite}
       wide={wide}
       loading={!broken && (loading || html === undefined)}
       error={

@@ -56,7 +56,8 @@ type Place =
   | 'branches'
   | 'scheduling'
   | 'myHours'
-  | 'billing';
+  | 'billing'
+  | 'papers';
 
 /** The owner's places: a member has no item for them. */
 const OWNER_ONLY: ReadonlySet<Place> = new Set(['team', 'branches', 'settings']);
@@ -76,7 +77,8 @@ const ITEMS: {
     | '/branches'
     | '/settings/scheduling/hours'
     | '/account/hours'
-    | '/billing';
+    | '/billing'
+    | '/papers';
   icon: IconName;
   key: CommonKey;
 }[] = [
@@ -96,6 +98,8 @@ const ITEMS: {
   { place: 'myQueue', to: '/queue/mine', icon: 'users', key: 'navMyQueue' },
   // A-06-10: «الحسابات» with `billing.view`.
   { place: 'billing', to: '/billing', icon: 'wallet-money', key: 'navBilling' },
+  // A-08-08: «أوراق اليوم» with `clinical.documents.print`.
+  { place: 'papers', to: '/papers', icon: 'printer', key: 'navPapers' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
   { place: 'branches', to: '/branches', icon: 'buildings', key: 'navBranches' },
   // A-04-08: «إعدادات المواعيد» for `schedules.manage`; a doctor's own «أوقات عملي» otherwise.
@@ -182,7 +186,10 @@ export function AppFrame({
     // Hours for `schedules.manage`; a setup-only member is taken on to «أنواع المواعيد».
     (place !== 'scheduling' || schedules.manage || schedules.setup || schedules.queueSetup) &&
     (place !== 'myHours' || schedules.ownOnly) &&
-    (place !== 'billing' || session?.permissions.includes('billing.view') === true);
+    (place !== 'billing' || session?.permissions.includes('billing.view') === true) &&
+    // A support session prints nothing.
+    (place !== 'papers' ||
+      (session?.permissions.includes('clinical.documents.print') === true && !support));
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
       {session && support && <SupportSessionBanner session={session} />}

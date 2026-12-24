@@ -107,6 +107,7 @@ export const BUNDLE_COMPONENTS = [
   'PrescriptionLine',
   'DocumentPreview',
   'ToggleChip',
+  'ImageUploadField',
 ] as const;
 
 /** The "Shifa Components" canvas: one sheet per component, every state, working in Play (ADR-0048). */

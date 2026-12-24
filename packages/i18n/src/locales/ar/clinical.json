@@ -922,6 +922,13 @@
   "keptNote": "نص الملاحظة: {sections}",
   "keptVitals": "علامات حيوية {time}",
   "keptDiagnosis": "تشخيص: {name}",
+  "keptRx": "وصفة: {drugs}",
+  "keptRxAdvice": "نصائح الوصفة",
+  "keptOpenRx": "افتح الوصفة",
+  "keptOpenRxOf": "افتح وصفة {name}",
+  "keptDraftChanged": "تغيّرت الوصفة على جهاز آخر. افتحها واختر النسخة التي تبقى.",
+  "keptDraftClosed": "أُصدرت الوصفة أو حُذفت قبل وصول هذه الأسطر. انقل ما يلزم إلى وصفة جديدة.",
+  "keptDraftIncomplete": "حُفظ الباقي. سطر النص الحر ينتظر تعليماته: افتح الوصفة وأكمله.",
   "keptTrayDecide": "ما توقّف لا يُرسل وحده: اقرأ سببه وقرّر.",
   "keptRemoveText": "{name}: لم يصل إلى الخادم، ولا يمكن استرجاعه بعد الحذف.",
   "keptOpenNow": "مفتوحة الآن في هذه الصفحة",
@@ -950,6 +957,7 @@
   "signOutRowNoteAt": "آخر تعديل {time}",
   "signOutRowVitals": "علامات لم تُرسل",
   "signOutRowDiagnosis": "تشخيص لم يُرسل",
+  "signOutRowRx": "وصفة لم تُرسل",
   "signOutRowOf": "زيارة {name}",
   "signOutRowFiles": "ملفات في الطابور",
   "signOutRowFilesOf": "ملف {name}",
@@ -967,5 +975,6 @@
   "signOutLostNote": "نص {sections} في زيارة {name}",
   "signOutLostVitals": "علامات {name}",
   "signOutLostDiagnosis": "تشخيص «{diagnosis}» في زيارة {name}",
+  "signOutLostRx": "أسطر وصفة {name}",
   "signOutLostFiles": "{count, plural, zero {لا ملفات} one {ملف لم يُرفع} two {ملفان لم يُرفعا} few {{count} ملفات لم تُرفع} many {{count} ملفًا لم يُرفع} other {{count} ملف لم يُرفع}}"
 }

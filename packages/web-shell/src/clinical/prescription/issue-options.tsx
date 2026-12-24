@@ -3,6 +3,7 @@
 // on the chart's list (none is ticked for them) and whether the diagnosis is printed.
 import type { DocumentsKey } from '@shifa/i18n';
 import { Button, Callout, Checkbox, Icon, SegmentedControl } from '@shifa/ui';
+import { Link } from '@tanstack/react-router';
 import { type ReactNode, useId } from 'react';
 import { AlertChips } from '../alerts.tsx';
 import { useDocumentText } from '../documents/text.ts';
@@ -152,6 +153,12 @@ export function IssueOptions({
         />
         <Caption>
           {text(noImage ? 'signImageNone' : signing === 'image' ? 'signImageText' : 'signHandText')}
+          {noImage && (
+            <>
+              {' '}
+              <Link to="/account/print">{text('signImageUpload')}</Link>
+            </>
+          )}
         </Caption>
       </Part>
       <Part title={text('medications', { sex })}>
