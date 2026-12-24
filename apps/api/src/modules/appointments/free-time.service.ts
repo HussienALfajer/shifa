@@ -16,27 +16,23 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import {
   addDays,
-  type BookingType,
   bookingBranch,
   bookingType,
   datesBetween,
   overbookLimitOf,
   RESOLVE_MAX_DAYS,
-  type ResolvedShift,
-  shiftsOf,
   todayIn,
-  typeListsRooms,
 } from '../scheduling/index.ts';
-import {
-  activeByOccurrence,
-  doctorBusy,
-  lastNumbers,
-  occurrenceKey,
-  overbookedIn,
-  roomBusy,
-} from './appointment-store.ts';
+import { occurrenceKey, overbookedIn } from './appointment-store.ts';
 import { assertCalendar, assertOverbook, bookingReach, overbookReach } from './booking-access.ts';
-import { expectedAt, type SlotStart, slotStarts } from './free-time.ts';
+import { expectedAt } from './free-time.ts';
+import {
+  type FreeTimeContext,
+  type FreeTimeFacts,
+  freeTimeContext,
+  freeTimeFacts,
+  openQueue,
+} from './free-time-facts.ts';
 
 export interface FreeTimeRequest {
   branchId: string;
@@ -46,32 +42,6 @@ export interface FreeTimeRequest {
   to: string;
   includeTaken?: boolean | undefined;
 }
-
-/** What one computation needs besides the dates. */
-interface Context {
-  tx: Tx;
-  doctorId: string;
-  branchId: string;
-  zone: string;
-  type: BookingType;
-  needsRoom: boolean;
-  now: Date;
-}
-
-interface Computed {
-  shifts: ResolvedShift[];
-  slots: SlotStart[];
-  /** The last number given per occurrence. */
-  counters: Map<string, number>;
-  /** Places taken per occurrence: active, not overbooked bookings (OD-161). */
-  places: Map<string, number>;
-}
-
-/** A queue occurrence still open (not ended) and not full. */
-const openQueue = (s: ResolvedShift, places: Map<string, number>, now: Date): boolean =>
-  s.mode === 'queue' &&
-  s.end.getTime() > now.getTime() &&
-  (places.get(occurrenceKey(s.date, s.startMinute)) ?? 0) < (s.capacity ?? 0);
 
 @Injectable()
 export class FreeTimeService {
@@ -107,16 +77,15 @@ export class FreeTimeService {
           { path: 'query.typeId', code: 'custom', reason: 'not_offered' },
         ]);
       }
-      const ctx: Context = {
+      const ctx = await freeTimeContext({
         tx,
         doctorId: query.doctorId,
         branchId: query.branchId,
         zone: branch.timeZone,
         type,
-        needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
         now: this.clock.now(),
-      };
-      const asked = await this.#compute(ctx, dates);
+      });
+      const asked = await freeTimeFacts(ctx, dates);
       const limit = await overbookLimitOf(tx, query.doctorId, query.branchId);
       const days: FreeTimeDay[] = [];
       for (const date of dates) days.push(await this.#day(ctx, asked, date, limit, includeTaken));
@@ -145,18 +114,17 @@ export class FreeTimeService {
   ): Promise<{ start: Date; roomId: string | null } | null> {
     const type = await bookingType(tx, at.typeId, at.doctorId, at.branchId);
     if (!type?.offered) return null;
-    const ctx: Context = {
+    const ctx = await freeTimeContext({
       tx,
       doctorId: at.doctorId,
       branchId: at.branchId,
       zone: at.zone,
       type,
-      needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
       now: this.clock.now(),
-    };
+    });
     const today = todayIn(ctx.zone, { now: () => ctx.now });
     const dates = Array.from({ length: RESOLVE_MAX_DAYS }, (_, i) => addDays(today, i));
-    const computed = await this.#compute(ctx, dates);
+    const computed = await freeTimeFacts(ctx, dates);
     if (at.queue) {
       const open = computed.shifts.find((s) => openQueue(s, computed.places, ctx.now));
       return open ? { start: open.start, roomId: null } : null;
@@ -165,35 +133,9 @@ export class FreeTimeService {
     return slot ? { start: slot.start, roomId: slot.freeRoomIds[0] ?? null } : null;
   }
 
-  /** Shifts, starts (free or taken) and queue counters of `dates`. */
-  async #compute(ctx: Context, dates: readonly string[]): Promise<Computed> {
-    const shifts = await shiftsOf(ctx.tx, ctx.doctorId, ctx.branchId, ctx.zone, dates);
-    const first = shifts[0];
-    if (!first) return { shifts, slots: [], counters: new Map(), places: new Map() };
-    const from = first.start;
-    const to = new Date(Math.max(...shifts.map((s) => s.end.getTime())));
-    const starts = slotStarts({
-      shifts,
-      durationMinutes: ctx.type.durationMinutes,
-      bufferMinutes: ctx.type.bufferMinutes,
-      roomIds: ctx.type.roomIds,
-      doctorBusy: await doctorBusy(ctx.tx, ctx.doctorId, from, to),
-      roomBusy: await roomBusy(ctx.tx, ctx.type.roomIds, from, to),
-      now: ctx.now,
-    });
-    // A type whose rooms are all elsewhere or archived has no free room here.
-    const slots = starts.map((s) => ({
-      ...s,
-      free: s.free && (!ctx.needsRoom || s.freeRoomIds.length > 0),
-    }));
-    const counters = await lastNumbers(ctx.tx, ctx.doctorId, ctx.branchId, dates);
-    const places = await activeByOccurrence(ctx.tx, ctx.doctorId, ctx.branchId, dates);
-    return { shifts, slots, counters, places };
-  }
-
   async #day(
-    ctx: Context,
-    computed: Computed,
+    ctx: FreeTimeContext,
+    computed: FreeTimeFacts,
     date: string,
     limit: number,
     includeTaken: boolean,
@@ -240,9 +182,9 @@ export class FreeTimeService {
   }
 
   /** The first date after `to`, within 31 days, with a free slot or an open queue. */
-  async #nextFreeDate(ctx: Context, to: string): Promise<string | null> {
+  async #nextFreeDate(ctx: FreeTimeContext, to: string): Promise<string | null> {
     const dates = Array.from({ length: RESOLVE_MAX_DAYS }, (_, i) => addDays(to, i + 1));
-    const later = await this.#compute(ctx, dates);
+    const later = await freeTimeFacts(ctx, dates);
     const free = [
       ...later.slots.filter((s) => s.free).map((s) => s.date),
       ...later.shifts.filter((s) => openQueue(s, later.places, ctx.now)).map((s) => s.date),
@@ -251,10 +193,10 @@ export class FreeTimeService {
   }
 
   /** The first free slot start from now, within 31 days. */
-  async #earliest(ctx: Context): Promise<string | null> {
+  async #earliest(ctx: FreeTimeContext): Promise<string | null> {
     const today = todayIn(ctx.zone, { now: () => ctx.now });
     const dates = Array.from({ length: RESOLVE_MAX_DAYS }, (_, i) => addDays(today, i));
-    const { slots } = await this.#compute(ctx, dates);
+    const { slots } = await freeTimeFacts(ctx, dates);
     return slots.find((s) => s.free)?.start.toISOString() ?? null;
   }
 }

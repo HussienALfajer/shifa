@@ -335,7 +335,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **`today-concurrency` flaked once** (review 11) in a parallel run of ~25 files and passed alone twice; the screen hooks add only reads of `queue_screen` and outbox inserts. Watch it in CI.
 
 ## From A-05-07 (tickets and the public QR read)
-- **The public read behind the reverse proxy is a release blocker** (security review M1): with `trustProxy` off every visitor shares the proxy's address, so the 120 reads a minute and 20 misses per 10 minutes become platform-wide, and so does A-09-02's limit of 30 phone proofs an hour by network, which would stop password recovery for everyone. Fix with the "Client IP and request ids behind the proxy" item before `/release`; the production note also requires the proxy's and static host's access logs to redact `/q/<token>` and `/api/public/queue/<token>`.
+- **The public read behind the reverse proxy is a release blocker** (security review M1): with `trustProxy` off every visitor shares the proxy's address, so the 120 reads a minute and 20 misses per 10 minutes become platform-wide, and so does A-09-02's limit of 30 phone proofs an hour by network, which would stop password recovery for everyone. Fix with the "Client IP and request ids behind the proxy" item before `/release`; the production note also requires the proxy's and static host's access logs to redact `/q/<token>` and `/api/public/queue/<token>`. The same holds for the limit of `GET /voice/clips/:sha256` (A-10-02 security review): behind a proxy all clinics would share its 6,000 reads. And for the public site's limits (`public-limits.ts`, A-11a-02): the server of A-11a-03 must also pass the visitor's address on, or every page it renders counts as one visitor.
 - **The QR page stops polling on 404 and 410** (security review M1, review 4): A-05-12 must not keep reading a dead link every 20 s (each answer is a miss for the address).
 - **Offline tokens need integrity** (security review L2): A-05-13 mints the 22 characters from `crypto.getRandomValues` (128 bits); a MAC under a per-device key issued at pairing would still let the server refuse a token no device of the clinic made; `not_synced` probes are capped only by the read limit.
 - **Reprint is a GET that writes an audit row** (security review L3): a cross-site top-level navigation from a signed-in receptionist could add `queue.ticket_reprinted` noise (the appointment's UUID is needed). Require `Sec-Fetch-Site: same-origin`/`none` on this route, or move reprint to a POST in a contract change.
@@ -620,6 +620,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Sounds nothing uses any more:** the sounds of versions that failed their check stay in `voice_clip_audio` (about 5 MB each). Remove those no version lists when it matters.
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
+
+## From slice A-11a-02 (verification and the public page)
+- **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
+- **The map file** of Syria is made by hand ([how](process/map-tiles.md)); until then the page shows the address in words.
+- **`maxPerShift` is stored and not applied yet:** nobody books online before A-11a-04, which counts online bookings and applies it.
 
 ## From slice A-10-03 (voice settings, results and the log)
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).

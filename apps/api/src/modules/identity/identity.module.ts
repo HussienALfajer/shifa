@@ -10,6 +10,7 @@ import { createShifaAuth } from './better-auth.ts';
 import { ChartHashKey } from './chart-hash-key.ts';
 import { ClinicalHashKey } from './clinical-hash-key.ts';
 import { DeviceKeys } from './device-key.ts';
+import { DoctorClinics } from './doctor-clinics.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { InvitationsController } from './invitations.controller.ts';
@@ -88,6 +89,8 @@ export class IdentityModule implements OnApplicationShutdown {
         SessionsService,
         SupportHandoffs,
         SupportDirectory,
+        // A-11a-02: the clinics a person is a doctor of
+        DoctorClinics,
         SessionIssuer,
         {
           provide: BETTER_AUTH,
@@ -134,6 +137,7 @@ export class IdentityModule implements OnApplicationShutdown {
         OwnerAccounts,
         MemberAccounts,
         SupportDirectory,
+        DoctorClinics,
         ScreenDevices,
         TicketLinks,
         ChartHashKey,

@@ -78,6 +78,7 @@ export async function createApp({
   realtime,
   storage,
   pdf,
+  mapTilesPath,
   whatsapp,
   testRoutes = false,
 }: {
@@ -93,6 +94,8 @@ export async function createApp({
   storage?: StorageConfig | undefined;
   /** The service that makes the PDFs of issued documents (A-08-04). */
   pdf?: PdfServiceConfig | undefined;
+  /** The map's PMTiles file (A-11a-02). */
+  mapTilesPath?: string | undefined;
   /** The WhatsApp gateway's containers and the health check (A-09-02). */
   whatsapp?: WhatsAppOptions | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
@@ -108,6 +111,7 @@ export async function createApp({
       realtime,
       storage,
       pdf,
+      mapTilesPath,
       whatsapp,
       testRoutes,
     }),

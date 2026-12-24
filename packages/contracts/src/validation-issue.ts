@@ -202,6 +202,18 @@ export const ValidationIssueReason = z
     'missing_required',
     // plan bundles (A-08-05): one with nothing in it
     'empty_bundle',
+    // a text of a public page (A-11a-02): a link, a phone number, or too long; a public address
+    // that is not one, or a word the platform keeps; online rules without a type; a verification
+    // without a paper it needs, or that changes nothing; a licence that already ended
+    'link',
+    'number',
+    'too_long',
+    'shape',
+    'reserved',
+    'no_type',
+    'paper_missing',
+    'nothing_changed',
+    'ended',
     // a branch's voice (A-10-03): two of its periods overlap, one lasts no time, more than four;
     // a phrase, a room or a screen that is not one of the ready list or the branch's
     'periods_overlap',

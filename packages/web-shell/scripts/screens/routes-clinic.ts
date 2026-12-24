@@ -214,6 +214,10 @@ export const clinicRoutes: RouteTable = {
         area: null,
         timeZone: 'Asia/Damascus',
         updatedAt: at(0),
+        pin: null,
+        landmark: null,
+        publicPhone: null,
+        placeCheck: null,
       };
       // A-02-10: the dialog's city and area (routes-a02-clinic.ts).
       const refused = branchUpdate(b, body) ?? placeBranch(world, b, body);
