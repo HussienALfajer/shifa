@@ -196,16 +196,20 @@ export class QueueCallsService {
       const count = await writeRecall(tx, actor, state.inRoom.id);
       const roomId = await roomOf(tx, o, state.inRoom.id);
       const ticketNumber = ticketOf(state.inRoom);
-      await insertCall(tx, actor, {
-        id: body.commandId,
-        queueId: o.queueId,
-        appointmentId: state.inRoom.id,
-        ticketNumber,
-        roomId,
-        kind: 'recall',
-        doneAppointmentId: null,
-        versionAfter: version,
-      });
+      const recall = { id: body.commandId, queueId: o.queueId, appointmentId: state.inRoom.id };
+      await insertCall(
+        tx,
+        actor,
+        {
+          ...recall,
+          ticketNumber,
+          roomId,
+          kind: 'recall',
+          doneAppointmentId: null,
+          versionAfter: version,
+        },
+        opened,
+      );
       await writeQueueNote(tx, actor, state.inRoom.id, {
         kind: 'recalled',
         event: 'queue.recalled',

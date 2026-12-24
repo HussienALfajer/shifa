@@ -462,7 +462,11 @@ enum ErrorCode {
   @JsonValue('own_statement')
   ownStatement('own_statement'),
   @JsonValue('already_reversed')
-  alreadyReversed('already_reversed');
+  alreadyReversed('already_reversed'),
+  @JsonValue('voice_off')
+  voiceOff('voice_off'),
+  @JsonValue('muted')
+  muted('muted');
 
   const ErrorCode(this.json);
 

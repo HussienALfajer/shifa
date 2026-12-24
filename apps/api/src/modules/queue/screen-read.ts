@@ -3,7 +3,7 @@
 // to numbers and labels. Per doctor (`showBy: doctor`, labelled with the doctor) or room (labelled
 // with the room, showing the doctor whose room it is today): the state, the number in the room,
 // the next three, the waiting count and the delay; the last five calls; the soonest start while
-// no column is live. The doctor's name only when the branch's label is `doctor_and_room`. Nothing
+// no column is live; what it needs to say the calls (A-10-03). The doctor's name only when the branch's label is `doctor_and_room`. Nothing
 // of a patient, and no appointment id, ever leaves this file (the leak test reads the answer).
 import {
   type QueueCard,
@@ -20,6 +20,8 @@ import { branchValues, QUEUE_TICKET_LABEL_KEY } from '../settings/index.ts';
 import { buildBoard } from './board.ts';
 import { loadDay } from './day.ts';
 import { type ScreenRow, screenCalls } from './screens-store.ts';
+import { resultsOf } from './voice-heard.ts';
+import { phraseOf, screenVoiceOf } from './voice-state.ts';
 
 const ALL = { reach: 'all' as const, me: null, visible: null };
 
@@ -97,12 +99,19 @@ export async function readScreen(
   }
 
   const calls = await screenCalls(tx, row, now, SCREEN_RULES.lastCalls);
+  const results = await resultsOf(
+    tx,
+    calls.map((c) => c.id),
+  );
   const lastCalls: ScreenCall[] = calls.map((c) => ({
     callId: c.id,
     ticketNumber: c.ticketNumber,
     label: c.roomName ?? c.doctorName,
     at: new Date(c.at).toISOString(),
     recall: c.kind === 'recall',
+    phraseKey: phraseOf(board.voice, c.roomId),
+    undone: c.undoneAt !== null,
+    reported: c.voice === 'late' || (results.get(c.id) ?? []).some((r) => r.screenId === row.id),
   }));
 
   // A doctor calling before the shift's start (G6) is working: no «لا دوام الآن» then.
@@ -145,6 +154,7 @@ export async function readScreen(
     columns,
     lastCalls,
     nextShift: soonest ? { startsAt: soonest.startsAt, label: soonest.label } : null,
+    voice: screenVoiceOf(board.voice, row.id),
   };
 }
 

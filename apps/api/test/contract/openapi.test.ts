@@ -27,7 +27,7 @@ import {
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
 import { COMMISSION_PATHS, REPORT_PATHS } from './openapi.paths.reports.ts';
 import { SCHEDULING_PATHS } from './openapi.paths.scheduling.ts';
-import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
+import { QUEUE_PATHS, SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { TEAM_PATHS } from './openapi.paths.team.ts';
 import { ContractProbeController } from './probe.ts';
 
@@ -371,32 +371,7 @@ describe('OpenAPI document', () => {
         '/platform/support-grants/{id}/end',
         '/platform/support-grants/{id}/handoff',
         '/public/queue/{token}',
-        '/queue/calls/{callId}/undo',
-        '/queue/entries/{appointmentId}/back-to-waiting',
-        '/queue/entries/{appointmentId}/call',
-        '/queue/entries/{appointmentId}/emergency',
-        '/queue/entries/{appointmentId}/move',
-        '/queue/entries/{appointmentId}/reopen',
-        '/queue/entries/{appointmentId}/ticket',
-        '/queue/mine',
-        '/queue/screens',
-        '/queue/screens/{id}',
-        '/queue/screens/{id}/pair',
-        '/queue/screens/{id}/revoke',
-        '/queue/screens/{id}/test',
-        '/queue/search',
-        '/queue/settings',
-        '/queue/settings/branch/{branchId}',
-        '/queue/settings/doctors/{memberId}',
-        '/queue/today',
-        '/queue/voice/clips',
-        '/queue/walk-in-options',
-        '/queue/walk-ins',
-        '/queue/{queueId}/delay',
-        '/queue/{queueId}/list',
-        '/queue/{queueId}/next',
-        '/queue/{queueId}/recall',
-        '/queue/{queueId}/room',
+        ...QUEUE_PATHS,
         '/realtime/token',
         ...SCHEDULING_PATHS,
         ...SCREEN_DEVICE_PATHS,

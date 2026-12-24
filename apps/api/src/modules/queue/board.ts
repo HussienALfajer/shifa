@@ -22,6 +22,7 @@ import { typeRefs } from '../scheduling/index.ts';
 import { fillCalls } from './call-facts.ts';
 import type { Day, DayOccurrence } from './day.ts';
 import { occurrenceRules } from './queue-store.ts';
+import type { BranchVoice } from './voice-state.ts';
 
 const NOT_ARRIVED_SHOWN = 5;
 
@@ -44,6 +45,8 @@ export interface Board {
   /** The card shown per doctor, in the doctors' order. */
   shown: QueueCard[];
   summary: QueueSummary;
+  /** Null while the branch does not call by voice (A-10-03). */
+  voice: BranchVoice | null;
 }
 
 /** Whole years between `birthDate` and `today`. */
@@ -201,6 +204,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       noShow: all.filter((e) => e.status === 'no_show').length,
       avgWaitMinutes: null,
     },
+    voice: null,
   };
   // A-05-04: the room, the delay, the last call, expected times and the average wait.
   await fillCalls(tx, day, board);

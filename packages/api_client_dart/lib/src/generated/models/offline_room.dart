@@ -8,13 +8,19 @@ part 'offline_room.g.dart';
 
 @JsonSerializable()
 class OfflineRoom {
-  const OfflineRoom({required this.id, required this.name});
+  const OfflineRoom({
+    required this.id,
+    required this.name,
+    required this.phraseKey,
+  });
 
   factory OfflineRoom.fromJson(Map<String, Object?> json) =>
       _$OfflineRoomFromJson(json);
 
   final String id;
   final String name;
+  @JsonKey(includeIfNull: true)
+  final String? phraseKey;
 
   Map<String, Object?> toJson() => _$OfflineRoomToJson(this);
 }

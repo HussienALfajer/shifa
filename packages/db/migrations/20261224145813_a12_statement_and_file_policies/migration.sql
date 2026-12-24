@@ -1,5 +1,5 @@
 -- A-12-03 (expand): row security, grants and guards of the doctors' statements, their payouts and the
--- report files (20261224134221_a12_statements_and_files). Runs as shifa_owner, which is NOBYPASSRLS;
+-- report files (20261224145810_a12_statements_and_files). Runs as shifa_owner, which is NOBYPASSRLS;
 -- the triggers run as the caller, under its row security.
 -- * doctor_statement, doctor_statement_line, doctor_payout (tenant, append-only): read and add only;
 --   receipt_append_only refuses UPDATE and DELETE for every role: an approved month is frozen.

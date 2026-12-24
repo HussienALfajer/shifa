@@ -215,4 +215,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   rate_changed: 'The rate changed since the payment was worked out',
   own_statement: 'Nobody pays or reverses their own share',
   already_reversed: 'The payment is reversed already',
+  voice_off: 'Voice calling is switched off in this branch',
+  muted: 'The sound of this branch is muted now',
 };

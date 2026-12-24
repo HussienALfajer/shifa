@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { QueueScreenCall } from './queue.ts';
+import { SoundState } from './voice-sound.ts';
 
 const Stamp = z.iso.datetime();
 /** Control, format and line-separator characters (NUL, bidi overrides): never in a name. */
@@ -78,6 +79,8 @@ export const QueueScreen = z
     status: ScreenListStatus,
     lastSeenAt: Stamp.nullable(),
     lastCall: QueueScreenCall.nullable(),
+    /** What it said of its sound (A-10-03); `status` says only that it reads. */
+    sound: SoundState,
     deviceKind: ScreenDeviceKind.nullable(),
     pairedAt: Stamp.nullable(),
     updatedAt: Stamp,
@@ -132,6 +135,12 @@ export const PairQueueScreen = z
   .strictObject({ code: z.string().regex(/^\d{6}$/) })
   .meta({ id: 'PairQueueScreen' });
 export type PairQueueScreen = z.infer<typeof PairQueueScreen>;
+
+/** `sound`: «اختبار الصوت», the chime and «الرقم واحد». It is no call and enters no log. */
+export const TestQueueScreen = z
+  .strictObject({ sound: z.literal(true).optional() })
+  .meta({ id: 'TestQueueScreen' });
+export type TestQueueScreen = z.infer<typeof TestQueueScreen>;
 
 export const QueueScreenResult = z
   .object({ screen: QueueScreen })
@@ -200,8 +209,9 @@ export const queueScreenTest = defineContract({
   operationId: 'queueScreenTest',
   method: 'POST',
   path: '/queue/screens/:id/test',
-  summary: 'Show «اختبار» on a paired screen for 3 s',
-  // 409 `screen_offline` (unpaired, or not seen for 90 s).
-  request: { params: QueueScreenParams },
+  summary: 'Show «اختبار» on a paired screen for 3 s, or test its sound',
+  // 409 `screen_offline` (unpaired, or not seen for 90 s). With `sound` (A-10-03) also `no_pack`,
+  // `voice_off`, `muted`; quiet time does not refuse it (it plays at the general volume).
+  request: { params: QueueScreenParams, body: TestQueueScreen },
   responses: { 202: null, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

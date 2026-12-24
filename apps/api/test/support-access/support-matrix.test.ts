@@ -223,6 +223,9 @@ beforeAll(async () => {
   // A-05-03: the branch's queue settings (the owner's read)
   samples.set('GET /queue/settings', `/queue/settings?branchId=${branchId}`);
   samples.set('GET /queue/voice/clips', `/queue/voice/clips?branchId=${branchId}`);
+  // A-10-03: the branch's voice document and its calls of today
+  samples.set('GET /queue/voice', `/queue/voice?branchId=${branchId}`);
+  samples.set('GET /queue/calls', `/queue/calls?branchId=${branchId}`);
   // A-05-06: a support session reads «الشاشات» (contract: "support: read")
   samples.set('GET /queue/screens', `/queue/screens?branchId=${branchId}`);
   // A-06-02: the branch's billing context (the owner's read)

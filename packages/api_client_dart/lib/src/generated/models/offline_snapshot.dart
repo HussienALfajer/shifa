@@ -12,8 +12,10 @@ import 'offline_patient.dart';
 import 'offline_room.dart';
 import 'offline_settings.dart';
 import 'offline_type.dart';
+import 'play_list.dart';
 import 'queue_card.dart';
 import 'queue_doctor.dart';
+import 'screen_voice.dart';
 
 part 'offline_snapshot.g.dart';
 
@@ -30,10 +32,12 @@ class OfflineSnapshot {
     required this.doctors,
     required this.now,
     required this.patients,
+    required this.playList,
     required this.rooms,
     required this.settings,
     required this.timeZone,
     required this.types,
+    required this.voice,
   });
 
   factory OfflineSnapshot.fromJson(Map<String, Object?> json) =>
@@ -51,10 +55,14 @@ class OfflineSnapshot {
   final List<QueueDoctor> doctors;
   final DateTime now;
   final List<OfflinePatient> patients;
+  @JsonKey(includeIfNull: true)
+  final PlayList? playList;
   final List<OfflineRoom> rooms;
   final OfflineSettings settings;
   final String timeZone;
   final List<OfflineType> types;
+  @JsonKey(includeIfNull: true)
+  final ScreenVoice? voice;
 
   Map<String, Object?> toJson() => _$OfflineSnapshotToJson(this);
 }

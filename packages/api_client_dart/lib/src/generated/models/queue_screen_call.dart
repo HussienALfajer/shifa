@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'call_result.dart';
+
 part 'queue_screen_call.g.dart';
 
 @JsonSerializable()
@@ -12,6 +14,7 @@ class QueueScreenCall {
     required this.at,
     required this.label,
     required this.number,
+    required this.result,
   });
 
   factory QueueScreenCall.fromJson(Map<String, Object?> json) =>
@@ -20,6 +23,8 @@ class QueueScreenCall {
   final DateTime at;
   final String label;
   final int number;
+  @JsonKey(includeIfNull: true)
+  final CallResult? result;
 
   Map<String, Object?> toJson() => _$QueueScreenCallToJson(this);
 }
