@@ -213,7 +213,13 @@ function DoctorRow(props: {
         <span className="flex min-w-0 flex-col items-start gap-1 text-data leading-body">
           <span className="font-semibold">{name}</span>
           <Badge tone={seen ? 'success' : 'neutral'} icon={seen ? 'check-circle' : 'minus'}>
-            {text(listing.listed ? 'doctorListed' : ready ? 'doctorReady' : 'doctorNotListed')}
+            {text(
+              !seen
+                ? 'doctorNotListed'
+                : page.state === 'published' && listing.listed
+                  ? 'doctorListed'
+                  : 'doctorReady',
+            )}
           </Badge>
           {about !== '' && (
             <span className="text-caption leading-body text-text-muted">{about}</span>

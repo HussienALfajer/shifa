@@ -279,7 +279,8 @@ test('(4) a stranger reads the page, scripts or none, on a slow phone', async ({
   await look(visitor, 'a11-site-unknown');
   // One visit counted, without a trace of who it was.
   await owner.goto(`${urls().clinic}/settings/public-page`);
-  await expect(owner.getByText('زاروا الصفحة')).toBeVisible();
+  const visits = owner.locator('dl > div', { hasText: 'زاروا الصفحة' }).locator('dd');
+  await expect(visits).toHaveText(/^[1-9]\d*$/);
 });
 
 test('(5) the address moves, the old one leads on, and the owner stops the page', async () => {

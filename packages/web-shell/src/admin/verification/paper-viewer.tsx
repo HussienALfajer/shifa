@@ -77,6 +77,10 @@ function Picture({
         src={src}
         alt={alt}
         draggable={false}
+        // Read here, never kept: no «save image» on it (criterion 48).
+        onContextMenu={(event) => {
+          event.preventDefault();
+        }}
         className="absolute max-w-none"
         style={{
           top: '50%',
@@ -185,21 +189,23 @@ function OpenPaper({ reviewId, paper }: { reviewId: string; paper: ReviewPaper }
             <Button
               size="sm"
               disabled={page === 1}
+              aria-label={text('viewerBefore')}
               onClick={() => {
                 go(page - 1);
               }}
             >
-              {text('viewerBefore')}
+              {text('viewerBeforeShort')}
             </Button>
             <span role="status">{text('viewerPage', { page, pages: paper.pages })}</span>
             <Button
               size="sm"
               disabled={page === paper.pages}
+              aria-label={text('viewerNext')}
               onClick={() => {
                 go(page + 1);
               }}
             >
-              {text('viewerNext')}
+              {text('viewerNextShort')}
             </Button>
           </div>
         )}

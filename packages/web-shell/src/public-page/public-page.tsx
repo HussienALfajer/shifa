@@ -2,6 +2,7 @@
 // A-11a criteria 7 to 10, 42 to 44, 61): what is missing before publishing, the address, the doctors
 // with their price and what is hidden, the visits, the page as a patient reads it, and stopping it.
 // For `public.page.manage`: the owner; a support session and an offline page read it.
+import { publicSiteSuffix } from '@shifa/contracts';
 import { Badge, type BadgeProps, Callout } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
@@ -9,6 +10,7 @@ import { useSignedIn } from '../account/data.ts';
 import { dayDate } from '../auth/dates.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
 import { Panel } from '../clinical/panel.tsx';
+import { nationalPhone } from '../patients/format.ts';
 import { useBranchList } from '../team/data.ts';
 import { AddressCard } from './address-card.tsx';
 import { CheckList, type CheckRow, isReady, TEXT_LINK } from './check-list.tsx';
@@ -56,6 +58,18 @@ function BeforeCard({ page, tenantId }: { page: PublicPage; tenantId: string }) 
       </Link>
     );
   };
+  /** What patients will read, so a wrong number is seen before publishing. */
+  const written = (part: 'address' | 'publicPhone') =>
+    branches
+      .flatMap((b) => {
+        const value = b[part];
+        if (value === null) return [];
+        const shown = part === 'publicPhone' ? ltr(nationalPhone(value)) : value;
+        return [
+          branches.length === 1 ? shown : text('checkOfBranch', { branch: b.name, value: shown }),
+        ];
+      })
+      .join(' · ');
   const rows = page.checks.map(({ key, ok }): CheckRow => {
     switch (key) {
       case 'doctor_ready':
@@ -64,13 +78,18 @@ function BeforeCard({ page, tenantId }: { page: PublicPage; tenantId: string }) 
           ok,
           title: text('checkDoctor'),
           detail: ok ? text('checkDoctorOk', { count: ready }) : text('checkDoctorMissing'),
+          action: (
+            <Link to="/team" className={TEXT_LINK}>
+              {text('openTeam')}
+            </Link>
+          ),
         };
       case 'branch_address':
         return {
           key,
           ok,
           title: text('checkAddress'),
-          detail: text(ok ? 'checkAddressOk' : 'checkBranchMissing'),
+          detail: ok ? written('address') || text('checkAddressOk') : text('checkBranchMissing'),
           action: toBranch('address'),
         };
       case 'public_phone':
@@ -78,7 +97,7 @@ function BeforeCard({ page, tenantId }: { page: PublicPage; tenantId: string }) 
           key,
           ok,
           title: text('checkPhone'),
-          detail: text(ok ? 'checkPhoneOk' : 'checkBranchMissing'),
+          detail: ok ? written('publicPhone') || text('checkPhoneOk') : text('checkBranchMissing'),
           action: toBranch('publicPhone'),
         };
       case 'schedule':
@@ -108,20 +127,21 @@ function BeforeCard({ page, tenantId }: { page: PublicPage; tenantId: string }) 
 function Notices({ page, published }: { page: PublicPage; published: boolean }) {
   const text = usePublicPageText();
   const { movedFrom, address } = page;
+  const whole = (name: string) => ltr(`${name}${publicSiteSuffix(page.site)}`);
   return (
     <>
-      {movedFrom !== null && address !== null && (
-        <Callout tone="info" title={text('movedTitle')}>
-          {text('movedText', {
-            address: ltr(address),
-            old: ltr(movedFrom.address),
-            date: dayDate(Date.parse(movedFrom.redirectsUntil)),
-          })}
-        </Callout>
-      )}
       {page.state === 'stopped' && (
         <Callout tone="info" title={text('stoppedTitle')}>
           {text('stoppedText')}
+        </Callout>
+      )}
+      {movedFrom !== null && address !== null && (
+        <Callout tone="info" title={text('movedTitle')}>
+          {text('movedText', {
+            address: whole(address),
+            old: whole(movedFrom.address),
+            date: dayDate(Date.parse(movedFrom.redirectsUntil)),
+          })}
         </Callout>
       )}
       {published && page.state === 'published' && (

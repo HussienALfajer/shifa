@@ -27,14 +27,22 @@ export const returnable = (review: Review, paper: ReviewPaper): boolean =>
   (paper.state === 'accepted' &&
     !review.papers.some((p) => p.kind === paper.kind && p.state === 'in_review'));
 
+/** Sent anew after the last decision gave it back: the one paper of the request not read before. */
+export const isResent = (review: Review, paper: ReviewPaper): boolean =>
+  review.kind === 'resent' &&
+  paper.state === 'in_review' &&
+  review.decided !== null &&
+  Date.parse(paper.uploadedAt) > Date.parse(review.decided.at);
+
 type Look = readonly [BadgeTone, IconName, string];
 
-function lookOf(text: VerificationText, paper: ReviewPaper, marked: boolean): Look {
+function lookOf(text: VerificationText, review: Review, paper: ReviewPaper, marked: boolean): Look {
   const day = (iso: string) => dayDate(Date.parse(iso));
   if (paper.deletedAt !== null)
     return ['neutral', 'minus', text('paperDeleted', { date: day(paper.deletedAt) })];
   if (marked) return ['warning', 'warning', text('paperBack')];
   if (paper.state === 'returned') return ['warning', 'warning', text('paperWasBack')];
+  if (isResent(review, paper)) return ['info', 'clock', text('paperResent')];
   if (paper.state === 'in_review') return ['neutral', 'clock', text('paperWaiting')];
   if (paper.deleteAfter !== null)
     return ['neutral', 'clock', text('paperDeletes', { date: day(paper.deleteAfter) })];
@@ -74,7 +82,7 @@ export function ReviewPapers({
           const note = notes?.[paper.kind];
           const may = notes !== null && returnable(review, paper);
           const marked = may && note !== undefined;
-          const [tone, icon, word] = lookOf(text, paper, marked);
+          const [tone, icon, word] = lookOf(text, review, paper, marked);
           const shown = paper.id === open;
           return (
             <li

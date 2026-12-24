@@ -25,6 +25,15 @@ export const ONE_API = `/platform/verifications/${DOCTOR}`;
 export const PLACE_API = `/platform/places/${PLACE}`;
 const NAJJAR = 'مجمع النجار الطبي';
 
+/** A checkbox by its words. */
+export function boxNamed(name: string): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')].find((box) =>
+    (box.closest('label')?.textContent ?? '').includes(name),
+  );
+  if (!found) throw new Error(`no checkbox ${name}`);
+  return found;
+}
+
 export const queueItem = (extra: Partial<QueueItem> = {}): QueueItem => ({
   id: DOCTOR,
   kind: 'first',

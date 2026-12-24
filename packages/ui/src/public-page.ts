@@ -1,7 +1,6 @@
 // The components of the public pages and of a doctor's verification (slice A-11a-03), part of the
 // public API: index.ts exports all of this file, so apps import from '@shifa/ui' as for every other
 // component. What a page rendered on the server may use is in server.ts ('@shifa/ui/server').
-export { Portrait, type PortraitProps } from './avatar/portrait.tsx';
 export {
   type BookingDay,
   BookingDays,

@@ -16,6 +16,7 @@ import {
 } from './a05d-support.ts';
 import {
   adminBench,
+  boxNamed,
   changeReview,
   LISTS,
   ONE_API,
@@ -158,6 +159,18 @@ describe('the papers', () => {
     expect(document.querySelector('main a[download]')).toBeNull();
   });
 
+  it('of a request sent anew, names the new paper and opens it first', async () => {
+    const bench = await open({
+      review: review({
+        kind: 'resent',
+        decided: { at: ago(20), byName: 'رامي الحلبي' },
+        papers: reviewPapers('in_review', { licence: { uploadedAt: ago(3) } }),
+      }),
+    });
+    expect(bench.opened).toEqual(['licence?page=1']);
+    expect(said().split('أُعيد إرسالها')).toHaveLength(2);
+  });
+
   it('opens nothing by itself once decided', async () => {
     const bench = await open({ review: verifiedReview() });
     expect(bench.opened).toEqual([]);
@@ -219,7 +232,7 @@ describe('the decisions', () => {
     await press('أعد ورقة');
     // The one being read is marked.
     await type(field(document.body, 'ملاحظة عن الهوية يقرؤها الطبيب'), 'صوّر الوجهين');
-    await click(buttonOrBox('أعد ترخيص المزاولة'));
+    await click(boxNamed('أعد ترخيص المزاولة'));
     await press('أعدها إلى الطبيب');
     expect(said()).toContain('اكتب ملاحظة لكل ورقة تعيدها.');
     expect(bodiesOf(bench.api, `${ONE_API}/return`)).toEqual([]);
@@ -264,7 +277,7 @@ describe('the decisions', () => {
     expect(bodiesOf(bench.api, `${ONE_API}/stop`)).toMatchObject([
       { expectVersion: 1, reason: 'ليس طبيبًا' },
     ]);
-    expect(said()).toContain('أوقف رامي الحلبي هذا الحساب');
+    expect(said()).toContain('بقرار من رامي الحلبي.');
     expect(said()).toContain('السبب: ليس طبيبًا');
     await press('أعد الفتح');
     await type(field(dialog(), 'السبب'), 'أرسل ما يثبت');
@@ -309,7 +322,7 @@ describe('the decisions', () => {
     await open({
       review: review({ openedBy: { name: 'سلوى الشامي', since: ago(0.07) }, sameLicence: [SAME] }),
     });
-    expect(said()).toContain('فتح سلوى الشامي هذا الطلب قبل 4 دقائق.');
+    expect(said()).toContain('الطلب مفتوح عند سلوى الشامي منذ 4 دقائق.');
     expect(said()).toContain('لحساب آخر.');
     expect(links()).toContainEqual(['افتح حساب منى الزيدان', `/verification/${TWIN}`]);
   });
@@ -336,7 +349,7 @@ describe('a decision that did not count', () => {
     await flush(150);
     expect(noDialog()).toBe(true);
     expect(said()).toContain('سبقك قرار آخر.');
-    expect(said()).toContain('قرر سلوى الشامي');
+    expect(said()).toContain('القرار من سلوى الشامي');
     expect(hasButton(document, 'وافق')).toBe(false);
   });
 
@@ -421,12 +434,3 @@ describe('a branch’s place', () => {
     expect(said()).toContain('لا دبوس');
   });
 });
-
-/** A checkbox by its words. */
-function buttonOrBox(name: string): HTMLElement {
-  const found = [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')].find((box) =>
-    (box.closest('label')?.textContent ?? '').includes(name),
-  );
-  if (!found) throw new Error(`no checkbox ${name}`);
-  return found;
-}

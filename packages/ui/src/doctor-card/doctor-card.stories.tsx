@@ -30,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A doctor on the clinic’s public page (A-11a, criterion 8). `next` is the nearest free time («أقرب موعد») or the day’s numbers («الدور اليوم»); leave it out when online booking is off. `loading` stands in its place while the time is on its way. `verified` is the words of the mark, `fee` the price as the clinic chose to show it, `action` one link drawn with `buttonClasses`. It holds no hook, so `@shifa/ui/server` offers it to a page rendered on the server.\n\n**Accessibility.** An article whose heading is the doctor’s name (`headingLevel`, 3 by default); the portrait is decorative. No keyboard interaction of its own: only the action takes the focus, and the caller names it with the doctor when the page holds several. The waiting place is a status that a screen reader hears once.',
+          'A doctor on the clinic’s public page (A-11a, criterion 8). `next` is the nearest free time («أقرب موعد») or the day’s numbers («الدور اليوم»); leave it out when online booking is off. `loading` stands in its place while the time is on its way. `verified` is the words of the mark, `fee` the price as the clinic chose to show it, `action` one link drawn with `buttonClasses`. It holds no hook, so `@shifa/ui/server` offers it to a page rendered on the server.\n\n**Accessibility.** An article whose heading is the doctor’s name (`headingLevel`, 3 by default); the portrait is decorative. It takes no keys of its own: only the action is reached with Tab, and the caller names it with the doctor when the page holds several. The waiting place is a status that a screen reader hears once.',
       },
     },
   },

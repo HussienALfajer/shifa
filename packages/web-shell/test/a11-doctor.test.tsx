@@ -148,6 +148,19 @@ describe('the verification', () => {
     expect(said()).toContain('وصلت أوراقك');
   });
 
+  it('a returned request can correct its data with the paper', async () => {
+    const bench = await open({ verification: returnedLicence() });
+    expect(document.querySelector('main input:not([type="file"])')).toBeNull();
+    await press('عدّل بياناتك');
+    await type(field(document.body, 'رقم الترخيص أو النقابة'), 'AL-20481');
+    const files = document.querySelectorAll('input[type="file"]').length;
+    await pick(files - 1, fileOf('pdf', 300));
+    await press('أرسل الورقة');
+    expect(bodiesOf(bench.api, SUBMIT)).toMatchObject([
+      { ...details(), licenceNumber: 'AL-20481', expectVersion: 2 },
+    ]);
+  });
+
   it('a licence that ends soon is renewed with its own paper and date', async () => {
     const soon = inDays(26);
     await open({
@@ -315,6 +328,18 @@ describe('what patients see', () => {
       PROFILE_PAGE,
     );
     expect(said()).toContain('صورتك ونصك من صفحته.');
+    // Hidden by every clinic: the patient's view has neither.
+    const preview = document.querySelector('[data-testid="profile-preview"]');
+    expect(preview?.textContent).toContain('لا نبذة بعد.');
+  });
+
+  it('says when it will be seen only where a clinic shows the doctor', async () => {
+    const clinics = [profileClinic({ page: null, listing: listing({ agreed: null }) })];
+    await open({ profile: profile({ clinics }) }, PROFILE_PAGE);
+    await type(field(document.body, 'نبذة يقرؤها المريض'), 'أستقبل الأطفال والكبار.');
+    await press('احفظ');
+    expect(said()).toContain('حُفظ');
+    expect(said()).not.toContain('ويظهر خلال دقيقة');
   });
 
   it('a refused photo is said, and the page’s old one stays', async () => {

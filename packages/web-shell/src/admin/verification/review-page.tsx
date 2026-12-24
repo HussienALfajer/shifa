@@ -25,7 +25,7 @@ import { PaperViewer } from './paper-viewer.tsx';
 import { Missing, QueueCrumb, ReasonDialog } from './parts.tsx';
 import { useQueueList } from './queue-page.tsx';
 import { DataCard, Notices, OtherAccount, type Said, StateBadge, waits } from './review-data.tsx';
-import { type Kind, type Notes, ReviewPapers, returnable } from './review-papers.tsx';
+import { isResent, type Kind, type Notes, ReviewPapers, returnable } from './review-papers.tsx';
 
 type Asking = 'approve' | 'stop' | 'refuse' | 'reopen' | null;
 
@@ -71,9 +71,11 @@ function Whole({ review, decision }: { review: Review; decision: Decision<Review
   const to = useDecisions(review, decision);
   const waiting = waits(review);
   const viewer = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<ReviewPaper['id'] | null>(() =>
-    waiting ? (review.papers.find((p) => p.state === 'in_review')?.id ?? null) : null,
-  );
+  const [open, setOpen] = useState<ReviewPaper['id'] | null>(() => {
+    if (!waiting) return null;
+    const unread = review.papers.filter((p) => p.state === 'in_review');
+    return (unread.find((p) => isResent(review, p)) ?? unread[0])?.id ?? null;
+  });
   const [notes, setNotes] = useState<Notes | null>(null);
   const [wrong, setWrong] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);

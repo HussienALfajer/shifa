@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The frame a map stands in (A-11a, criteria 9 and 45). Until the person asks, `ask` holds the button and `note` why nothing was loaded; then the app gives its own map as `children` and the frame adds the credit that OpenStreetMap’s licence asks for. `tall` for the opened map. This package draws no map. It holds no hook, so `@shifa/ui/server` offers it too.\n\n**Accessibility.** A group named by `label` («خريطة فرع الشهباء»). No keyboard interaction of its own: the button and the map inside bring theirs, and the address always stands in words beside the map.',
+          'The frame a map stands in (A-11a, criteria 9 and 45). Until the person asks, `ask` holds the button and `note` why nothing was loaded; then the app gives its own map as `children` and the frame adds the credit that OpenStreetMap’s licence asks for. `tall` for the opened map. This package draws no map. It holds no hook, so `@shifa/ui/server` offers it too.\n\n**Accessibility.** A screen reader hears a group named by `label` («خريطة فرع الشهباء»). It takes no keys of its own: the button and the map inside bring theirs, and the address always stands in words beside the map.',
       },
     },
   },

@@ -30,7 +30,7 @@ describe.each(['rtl', 'ltr'] as const)('PaperRow gate in %s', (dir) => {
       expect(screen.container.querySelector('button')).toBeNull();
       return;
     }
-    await screen.getByRole('button', { name: `${action[at] ?? ''}: ${TITLE}` }).click();
+    await screen.getByRole('button', { name: `${action[at]}: ${TITLE}` }).click();
     expect(onPick).toHaveBeenCalledTimes(1);
   });
 

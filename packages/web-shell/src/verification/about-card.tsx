@@ -278,7 +278,9 @@ export function AboutCard({
         <span role="status">
           {saved && !dirty && (
             <Badge tone="success" icon="check-circle">
-              {text('profileSaved')}
+              {text(
+                profile.clinics.some((c) => c.listing.listed) ? 'profileSaved' : 'profileSavedOnly',
+              )}
             </Badge>
           )}
         </span>

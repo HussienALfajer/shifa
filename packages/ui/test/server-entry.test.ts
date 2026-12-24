@@ -25,7 +25,7 @@ describe('the server entry', () => {
   it('reaches no UI SDK and takes only types from React', () => {
     const bad = [...reached(join(src, 'server.ts'))].filter(
       ([, text]) =>
-        /from '@ui-sdk\//.test(text) || /^import (?!type)[^;]*from 'react';/m.test(text),
+        text.includes("from '@ui-sdk/") || /^import (?!type)[^;]*from 'react';/m.test(text),
     );
     expect(bad.map(([file]) => file.slice(src.length))).toEqual([]);
   });

@@ -1,7 +1,7 @@
 // The fields of a doctor's online rules (slice A-11a-03; `A11Online`, approved 2026-12-24): the types,
 // what a patient brings, how a booking is confirmed, the times and the limit, then all of it in words.
 import { ONLINE_RULES, PUBLIC_RULES } from '@shifa/contracts';
-import { Callout, Checkbox, Input, NumberInput, Radio, RadioGroup } from '@shifa/ui';
+import { Callout, Checkbox, cn, Input, NumberInput, Radio, RadioGroup } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { Nothing } from '../clinical/panel.tsx';
 import type { OnlineRule } from './data.ts';
@@ -123,7 +123,7 @@ export function OnlineFields({
           </div>
         </Part>
       )}
-      <Part title={text('onlineConfirm')}>
+      <Part title={text(slots ? 'onlineConfirm' : 'onlineConfirmQueue')}>
         <RadioGroup
           label={text('onlineConfirmLabel')}
           value={draft.approval ? 'ask' : 'now'}
@@ -132,7 +132,7 @@ export function OnlineFields({
           }}
           disabled={locked}
         >
-          <Radio value="now" description={text('onlineNowText')}>
+          <Radio value="now" description={text(slots ? 'onlineNowText' : 'onlineNowQueueText')}>
             {text('onlineNow')}
           </Radio>
           <Radio
@@ -199,7 +199,7 @@ export function OnlineFields({
             />
           </>
         )}
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className={cn('flex min-w-0 flex-col gap-3', !slots && 'col-span-full')}>
           <Checkbox
             checked={draft.capped}
             onCheckedChange={(capped) => {

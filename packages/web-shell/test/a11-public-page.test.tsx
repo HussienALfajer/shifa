@@ -111,8 +111,8 @@ describe('a published page', () => {
     expect(said()).toContain('412');
     expect(document.querySelectorAll('[data-testid="page-doctor"]')).toHaveLength(3);
     expect(document.querySelector('a[href="https://najjar.shifa.example"]')).not.toBeNull();
-    await click(buttonNamed(document, 'لماذا لا يظهر د. منى زيدان؟'));
-    expect(dialog().textContent).toContain('توثيق حسابه قيد المراجعة');
+    await click(buttonNamed(document, 'سبب عدم الظهور: د. منى زيدان'));
+    expect(dialog().textContent).toContain('توثيق الحساب قيد المراجعة');
   });
 
   it('saves a price at once and keeps the old one when it is stale', async () => {

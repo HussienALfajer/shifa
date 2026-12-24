@@ -28,6 +28,15 @@ import {
   problemsOf,
   rulesChanged,
 } from './online-draft.ts';
+import {
+  bringVersion,
+  dropped,
+  edited,
+  type OnlineEdits,
+  ruleVersion,
+  saidAgain,
+  viewOf,
+} from './online-edits.ts';
 import { OnlineFields } from './online-fields.tsx';
 import { type PublicPageText, titled, usePublicPageText } from './text.ts';
 
@@ -101,18 +110,17 @@ type Said = 'saved' | 'bringFailed' | Refused;
 
 export function OnlineForm({
   rule,
-  draft,
+  edits,
   writesBring,
-  onDraft,
+  onEdits,
   onSaved,
 }: {
   rule: OnlineRule;
-  /** Undefined: nothing typed. */
-  draft: OnlineDraft | undefined;
+  edits: OnlineEdits;
   writesBring: boolean;
-  onDraft: (next: OnlineDraft | undefined) => void;
-  /** The rules are read again; `keep`: what is typed stays. */
-  onSaved: (rule: OnlineRule | null, keep: boolean) => Promise<void>;
+  onEdits: (next: (now: OnlineEdits) => OnlineEdits) => void;
+  /** The rules are read again, then what is still typed. */
+  onSaved: (rule: OnlineRule | null, next: (now: OnlineEdits) => OnlineEdits) => Promise<void>;
 }) {
   const text = usePublicPageText();
   const { shell } = useShell();
@@ -121,20 +129,22 @@ export function OnlineForm({
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [said, setSaid] = useState<Said | null>(null);
-  const now = draft ?? draftOf(rule);
+  const now = viewOf(rule, edits);
   const problems = problemsOf(now);
-  const dirty = draft !== undefined && isDirty(rule, draft);
+  const dirty = isDirty(rule, now);
   const listed = rule.listing.listed;
 
   const change = (next: Partial<OnlineDraft>) => {
     setSaid(null);
-    onDraft({ ...now, ...next });
+    onEdits((all) => edited(all, rule, next));
   };
 
-  const save = async (typed: OnlineDraft) => {
+  /** `off`: the rule as it is kept, switched off; what else was typed is dropped with it. */
+  const save = async (typed: OnlineDraft, off = false) => {
     setBusy(true);
     setSaid(null);
-    const { scheduleId, version } = rule;
+    const { scheduleId } = rule;
+    const version = off ? rule.version : ruleVersion(rule, edits);
     let saved: OnlineRule | null = null;
     if (rulesChanged(rule, typed)) {
       const fields = fieldsOf(rule, typed);
@@ -154,7 +164,7 @@ export function OnlineForm({
         if (why !== 'lost') {
           command.settled();
           setAsking(false);
-          await onSaved(null, why !== 'stale');
+          await onSaved(null, (all) => (why === 'stale' ? dropped(all, rule, 'rule') : all));
         }
         setBusy(false);
         return;
@@ -167,13 +177,19 @@ export function OnlineForm({
         shell.api.PUT('/booking/types/{typeId}/bring', {
           params: { path: { typeId: type.id } },
           // Its own text and version: saved again after a lost answer, it is the same words.
-          body: { commandId: crypto.randomUUID(), expectVersion: type.version, bring },
+          body: {
+            commandId: crypto.randomUUID(),
+            expectVersion: bringVersion(type, edits),
+            bring,
+          },
         }),
       );
       if (result.kind !== 'ok') brought = false;
     }
     command.settled();
-    await onSaved(saved, !brought);
+    await onSaved(saved, (all) =>
+      brought ? dropped(all, rule, off ? 'rule' : 'all') : saidAgain(all, rule),
+    );
     setSaid(brought ? 'saved' : 'bringFailed');
     setAsking(false);
     setBusy(false);
@@ -245,7 +261,7 @@ export function OnlineForm({
                 disabled={busy}
                 onClick={() => {
                   setSaid(null);
-                  onDraft(undefined);
+                  onEdits((all) => dropped(all, rule, 'all'));
                 }}
               >
                 {text('discard')}
@@ -261,7 +277,7 @@ export function OnlineForm({
           busy={busy}
           refused={said === 'saved' || said === 'bringFailed' ? null : said}
           // Off alone is saved: what else was typed cannot be read while it is off.
-          onGo={() => void save({ ...draftOf(rule), on: false })}
+          onGo={() => void save({ ...draftOf(rule), on: false }, true)}
           onClose={() => {
             setSaid(null);
             setAsking(false);

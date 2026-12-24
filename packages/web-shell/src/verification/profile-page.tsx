@@ -35,12 +35,17 @@ function PreviewCard({
   const page = usePublicPageText();
   const known = verification.approved ?? verification.pending?.details;
   const pages = profile.clinics.filter((c) => c.page !== null);
+  // What every clinic keeps off its page is read by no patient.
+  const hidden = (part: 'photo' | 'text') =>
+    profile.clinics.length > 0 && profile.clinics.every((c) => c.hiddenByClinic[part]);
+  const photo = hidden('photo') ? null : profile.photo;
+  const shown = hidden('text') ? '' : words.trim();
   return (
     <Panel title={text('previewTitle')} data-testid="profile-preview">
       <div className="rounded-surface border border-border-default bg-bg-app p-4">
         <div className="flex flex-col gap-2 rounded-control border border-border-default bg-bg-surface p-4">
           <div className="flex items-center gap-3">
-            <Avatar name={name} src={profile.photo ?? undefined} size="lg" />
+            <Avatar name={name} src={photo ?? undefined} size="lg" />
             <div className="flex min-w-0 flex-col gap-1">
               <strong className="text-heading-sm leading-heading font-semibold break-words">
                 {name}
@@ -56,11 +61,7 @@ function PreviewCard({
             </div>
           </div>
           <p className="m-0 text-data leading-body break-words whitespace-pre-line">
-            {words.trim() === '' ? (
-              <span className="text-text-muted">{text('previewEmpty')}</span>
-            ) : (
-              words
-            )}
+            {shown === '' ? <span className="text-text-muted">{text('previewEmpty')}</span> : shown}
           </p>
         </div>
       </div>

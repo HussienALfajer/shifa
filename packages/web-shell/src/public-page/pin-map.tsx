@@ -75,18 +75,22 @@ export function PinMap({
         label={text('placeMapOf', { branch })}
         tall
         ask={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              // Its element is there again before the map is opened in it.
-              onStep('loading');
-              setRound((n) => n + 1);
-            }}
-          >
-            {text('retry')}
-          </Button>
+          <div className="flex flex-col items-center gap-3 p-4 text-center">
+            <span role="status" className="text-data leading-body">
+              {text('placeMapFailed')}
+            </span>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                // Its element is there again before the map is opened in it.
+                onStep('loading');
+                setRound((n) => n + 1);
+              }}
+            >
+              {text('retry')}
+            </Button>
+          </div>
         }
-        note={<span role="status">{text('placeMapFailed')}</span>}
       />
     );
   }

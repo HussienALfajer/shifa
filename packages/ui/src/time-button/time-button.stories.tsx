@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One free time on a patient’s page (A-11a), 44 px high (less in compact density, which no patient page uses). `state` is `free`, `chosen` or `gone` (taken meanwhile: dashed, struck through, not to be pressed). With `href` it is a link, for a page that must work without scripts; with `onClick` a button; with neither a time to read, where booking is by phone. Lay several in a grid of `--shifa-width-20`.\n\n**Accessibility.** A native link or button, reached with Tab and pressed with Enter (a button with Space too). A chosen button says that it is pressed, a chosen link that it is the current one. `label` replaces what is read when the time alone does not say enough («10:30، حُجز للتو»). The time always reads left to right.',
+          'One free time on a patient’s page (A-11a), 44 px high (less in compact density, which no patient page uses). `state` is `free`, `chosen` or `gone` (taken meanwhile: dashed, struck through, not to be pressed). With `href` it is a link, for a page that must work without scripts; with `onClick` a button; with neither a time to read, where booking is by phone. Lay several in a grid of `--shifa-width-20`.\n\n**Accessibility.** A native link or button, reached with Tab and pressed with Enter (a button with Space too). A screen reader hears a chosen button as pressed (`aria-pressed`) and a chosen link as the current one. `label` replaces what is read when the time alone does not say enough («10:30، حُجز للتو»). The time always reads left to right.',
       },
     },
   },

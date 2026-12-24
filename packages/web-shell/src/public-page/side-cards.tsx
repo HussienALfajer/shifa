@@ -12,7 +12,7 @@ import { useShell } from '../providers.tsx';
 import { useBranchList } from '../team/data.ts';
 import { isReady, TEXT_LINK } from './check-list.tsx';
 import { Confirm } from './confirm.tsx';
-import { type PageWrite, type PublicPage, usePageFigures } from './data.ts';
+import { type PageWrite, type PublicPage, useOnlineRules, usePageFigures } from './data.ts';
 import { feeWords, joined, specialtyWord, titled, usePublicPageText } from './text.ts';
 
 export function FiguresCard({ tenantId }: { tenantId: string }) {
@@ -29,7 +29,7 @@ export function FiguresCard({ tenantId }: { tenantId: string }) {
       }
     >
       {figures ? (
-        <dl className="m-0 grid grid-cols-2 rounded-control border border-border-default sm:grid-cols-3">
+        <dl className="m-0 grid grid-cols-3 rounded-control border border-border-default">
           {(
             [
               ['figuresVisits', figures.visits],
@@ -39,7 +39,7 @@ export function FiguresCard({ tenantId }: { tenantId: string }) {
           ).map(([label, count]) => (
             <div
               key={label}
-              className="flex min-w-0 flex-col gap-1 border-border-default px-4 py-3 even:border-s last:max-sm:border-t sm:not-first:border-s"
+              className="flex min-w-0 flex-col justify-between gap-1 border-border-default px-3 py-3 not-first:border-s"
             >
               <dt className="text-caption leading-body text-text-muted">{text(label)}</dt>
               <dd className="m-0 text-heading-sm leading-heading font-semibold tabular-nums">
@@ -80,8 +80,19 @@ export function PreviewCard({
   const text = usePublicPageText();
   const billing = useBillingText();
   const branches = useBranchList(tenantId).data?.active ?? [];
-  const doctor =
-    page.doctors.find((d) => d.listing.listed || isReady(d.listing)) ?? page.doctors[0];
+  // None ready: the page would show none either.
+  const doctor = page.doctors.find((d) => d.listing.listed || isReady(d.listing));
+  const rules = useOnlineRules(
+    tenantId,
+    branches.map((b) => b.id),
+  ).data?.filter((r) => r.doctor.memberId === doctor?.memberId);
+  const online = rules?.filter((r) => r.on) ?? [];
+  const press =
+    rules !== undefined && online.length === 0
+      ? 'previewDetails'
+      : online.length > 0 && online.every((r) => !r.modes.includes('slots'))
+        ? 'previewNumber'
+        : 'previewBook';
   const symbols = { SYP: billing('symbolSYP'), TRY: billing('symbolTRY') };
   const fee = doctor?.fee.shown;
   return (
@@ -124,11 +135,12 @@ export function PreviewCard({
                   : text('feeAtClinic')
               }
               action={
-                <span className="text-data font-medium text-brand-primary">
-                  {text('previewBook')}
-                </span>
+                <span className="text-data font-medium text-brand-primary">{text(press)}</span>
               }
             />
+          )}
+          {!doctor && (
+            <p className="m-0 text-data leading-body text-text-muted">{text('previewNone')}</p>
           )}
         </div>
       </div>

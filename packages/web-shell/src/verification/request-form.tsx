@@ -172,6 +172,7 @@ export function RequestForm({
   const [draft, setDraft] = useState(start);
   const [wrong, setWrong] = useState<readonly Field[]>([]);
   const [problem, setProblem] = useState<Problem>(null);
+  const [fixing, setFixing] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (problem !== null) top.current?.scrollIntoView({ block: 'nearest' });
@@ -183,8 +184,8 @@ export function RequestForm({
   const left = lacking(mode, state, kinds);
   const sending = write.busy !== null;
   const locked = sending || !online;
-  // The one date a returned request may have to change: its licence ended meanwhile.
-  const withFields = mode !== 'returned' || wrong.length > 0 || typed;
+  // A returned request shows its papers; its data when asked for, or when some of it must change.
+  const withFields = mode !== 'returned' || fixing || wrong.length > 0 || typed;
   const waits =
     (mode === 'returned' && left.length > 0) ||
     (mode === 'edit' && (left.length > 0 || changed.length === 0));
@@ -282,6 +283,17 @@ export function RequestForm({
             {onBack !== undefined && (
               <Button variant="secondary" disabled={sending} onClick={onBack}>
                 {text('back')}
+              </Button>
+            )}
+            {!withFields && (
+              <Button
+                variant="ghost"
+                disabled={locked}
+                onClick={() => {
+                  setFixing(true);
+                }}
+              >
+                {text('fixData')}
               </Button>
             )}
             {words !== undefined && (

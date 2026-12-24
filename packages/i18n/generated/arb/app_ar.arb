@@ -28187,6 +28187,18 @@
   "@publicPageCheckNotOk": {
     "description": "publicPage.checkNotOk"
   },
+  "publicPageCheckOfBranch": "{branch}: {value}",
+  "@publicPageCheckOfBranch": {
+    "description": "publicPage.checkOfBranch",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "publicPageCheckOk": "مكتمل",
   "@publicPageCheckOk": {
     "description": "publicPage.checkOk"
@@ -28637,6 +28649,10 @@
   "@publicPageOnlineConfirmLabel": {
     "description": "publicPage.onlineConfirmLabel"
   },
+  "publicPageOnlineConfirmQueue": "كيف يثبت الدور؟",
+  "@publicPageOnlineConfirmQueue": {
+    "description": "publicPage.onlineConfirmQueue"
+  },
   "publicPageOnlineDeadline": "يلغي أو ينقل بنفسه حتى قبل",
   "@publicPageOnlineDeadline": {
     "description": "publicPage.onlineDeadline"
@@ -28713,6 +28729,10 @@
   "publicPageOnlineNow": "فورًا",
   "@publicPageOnlineNow": {
     "description": "publicPage.onlineNow"
+  },
+  "publicPageOnlineNowQueueText": "يدخل المريض دور اليوم حالًا.",
+  "@publicPageOnlineNowQueueText": {
+    "description": "publicPage.onlineNowQueueText"
   },
   "publicPageOnlineNowText": "يدخل الموعد التقويم حالًا.",
   "@publicPageOnlineNowText": {
@@ -29069,6 +29089,18 @@
   "@publicPagePreviewBook": {
     "description": "publicPage.previewBook"
   },
+  "publicPagePreviewDetails": "التفاصيل",
+  "@publicPagePreviewDetails": {
+    "description": "publicPage.previewDetails"
+  },
+  "publicPagePreviewNone": "يظهر هنا أول طبيب جاهز.",
+  "@publicPagePreviewNone": {
+    "description": "publicPage.previewNone"
+  },
+  "publicPagePreviewNumber": "خذ رقمًا",
+  "@publicPagePreviewNumber": {
+    "description": "publicPage.previewNumber"
+  },
   "publicPagePreviewText": "مثال من بيانات عيادتك. يرى المريض أقرب موعد عند كل طبيب.",
   "@publicPagePreviewText": {
     "description": "publicPage.previewText"
@@ -29203,7 +29235,7 @@
   "@publicPageStoppedTitle": {
     "description": "publicPage.stoppedTitle"
   },
-  "publicPageSumAheadNotice": "يحجز المريض حتى {days} مقدمًا، وقبل الموعد ب{hours} على الأقل.",
+  "publicPageSumAheadNotice": "يحجز المريض حتى {days} مقدمًا، وقبل الموعد {hours} على الأقل.",
   "@publicPageSumAheadNotice": {
     "description": "publicPage.sumAheadNotice",
     "placeholders": {
@@ -29246,7 +29278,7 @@
       }
     }
   },
-  "publicPageSumDeadline": "يلغي بنفسه حتى قبل الموعد ب{hours}.",
+  "publicPageSumDeadline": "يلغي بنفسه حتى قبل الموعد {hours}.",
   "@publicPageSumDeadline": {
     "description": "publicPage.sumDeadline",
     "placeholders": {
@@ -29259,7 +29291,7 @@
   "@publicPageSumDeadlineNone": {
     "description": "publicPage.sumDeadlineNone"
   },
-  "publicPageSumHours": "{count, plural, zero {{count} ساعة} one {ساعة} two {ساعتين} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}",
+  "publicPageSumHours": "{count, plural, zero {بـ{count} ساعة} one {بساعة} two {بساعتين} few {بـ{count} ساعات} many {بـ{count} ساعة} other {بـ{count} ساعة}}",
   "@publicPageSumHours": {
     "description": "publicPage.sumHours",
     "placeholders": {
@@ -29316,15 +29348,15 @@
   "@publicPageVerified": {
     "description": "publicPage.verified"
   },
-  "publicPageWhyAgreed": "وافق على الظهور",
+  "publicPageWhyAgreed": "الموافقة على الظهور",
   "@publicPageWhyAgreed": {
     "description": "publicPage.whyAgreed"
   },
-  "publicPageWhyAgreedHint": "«أظهرني للمرضى» من حسابه",
+  "publicPageWhyAgreedHint": "«أظهرني للمرضى» من حساب الطبيب",
   "@publicPageWhyAgreedHint": {
     "description": "publicPage.whyAgreedHint"
   },
-  "publicPageWhyAgreedNot": "لم يوافق على الظهور بعد",
+  "publicPageWhyAgreedNot": "لا موافقة على الظهور بعد",
   "@publicPageWhyAgreedNot": {
     "description": "publicPage.whyAgreedNot"
   },
@@ -29336,7 +29368,7 @@
   "@publicPageWhyEntitledNot": {
     "description": "publicPage.whyEntitledNot"
   },
-  "publicPageWhyOf": "لماذا لا يظهر {doctor}؟",
+  "publicPageWhyOf": "سبب عدم الظهور: {doctor}",
   "@publicPageWhyOf": {
     "description": "publicPage.whyOf",
     "placeholders": {
@@ -29365,31 +29397,31 @@
   "@publicPageWhyPageSuspended": {
     "description": "publicPage.whyPageSuspended"
   },
-  "publicPageWhyVerified": "حسابه موثّق",
+  "publicPageWhyVerified": "الحساب موثّق",
   "@publicPageWhyVerified": {
     "description": "publicPage.whyVerified"
   },
-  "publicPageWhyVerifiedInReview": "توثيق حسابه قيد المراجعة",
+  "publicPageWhyVerifiedInReview": "توثيق الحساب قيد المراجعة",
   "@publicPageWhyVerifiedInReview": {
     "description": "publicPage.whyVerifiedInReview"
   },
-  "publicPageWhyVerifiedNotSent": "لم يوثّق حسابه بعد",
+  "publicPageWhyVerifiedNotSent": "الحساب غير موثّق بعد",
   "@publicPageWhyVerifiedNotSent": {
     "description": "publicPage.whyVerifiedNotSent"
   },
-  "publicPageWhyVerifiedReturned": "أُعيدت إليه ورقة ليصححها",
+  "publicPageWhyVerifiedReturned": "أُعيدت ورقة من التوثيق للتصحيح",
   "@publicPageWhyVerifiedReturned": {
     "description": "publicPage.whyVerifiedReturned"
   },
-  "publicPageWhyVerifiedStopped": "أوقف فريق شفاء توثيقه",
+  "publicPageWhyVerifiedStopped": "أوقف فريق شفاء التوثيق",
   "@publicPageWhyVerifiedStopped": {
     "description": "publicPage.whyVerifiedStopped"
   },
-  "publicPageWhyWeek": "له دوام في فرع",
+  "publicPageWhyWeek": "دوام في فرع",
   "@publicPageWhyWeek": {
     "description": "publicPage.whyWeek"
   },
-  "publicPageWhyWeekNot": "لا أوقات عمل له بعد",
+  "publicPageWhyWeekNot": "لا أوقات عمل بعد",
   "@publicPageWhyWeekNot": {
     "description": "publicPage.whyWeekNot"
   },
@@ -39496,7 +39528,7 @@
   "@verificationApproveSpecialtyHint": {
     "description": "verification.approveSpecialtyHint"
   },
-  "verificationApproveText": "يراه المرضى حين يوافق هو وتنشر العيادة صفحتها",
+  "verificationApproveText": "يراه المرضى بعد موافقة الطبيب ونشر العيادة صفحتها",
   "@verificationApproveText": {
     "description": "verification.approveText"
   },
@@ -39595,7 +39627,7 @@
   "@verificationDecidedPlain": {
     "description": "verification.decidedPlain"
   },
-  "verificationDecidedText": "قرر {name} {when}. هذه حالة الطلب الآن.",
+  "verificationDecidedText": "القرار من {name} {when}. هذه حالة الطلب الآن.",
   "@verificationDecidedText": {
     "description": "verification.decidedText",
     "placeholders": {
@@ -39697,6 +39729,10 @@
   "verificationFactsTitle": "ما وُثّق",
   "@verificationFactsTitle": {
     "description": "verification.factsTitle"
+  },
+  "verificationFixData": "عدّل بياناتك",
+  "@verificationFixData": {
+    "description": "verification.fixData"
   },
   "verificationFormTitle": "بياناتك المهنية",
   "@verificationFormTitle": {
@@ -39927,7 +39963,7 @@
   "@verificationOpenedText": {
     "description": "verification.openedText"
   },
-  "verificationOpenedTitle": "فتح {name} هذا الطلب قبل {time}.",
+  "verificationOpenedTitle": "الطلب مفتوح عند {name} منذ {time}.",
   "@verificationOpenedTitle": {
     "description": "verification.openedTitle",
     "placeholders": {
@@ -40060,6 +40096,10 @@
   "@verificationPaperPreparing": {
     "description": "verification.paperPreparing"
   },
+  "verificationPaperResent": "أُعيد إرسالها",
+  "@verificationPaperResent": {
+    "description": "verification.paperResent"
+  },
   "verificationPaperReturnIt": "أعد هذه الورقة",
   "@verificationPaperReturnIt": {
     "description": "verification.paperReturnIt"
@@ -40131,7 +40171,7 @@
   "@verificationPaperWasBack": {
     "description": "verification.paperWasBack"
   },
-  "verificationPaperWrongType": "ليست صورة ولا {pdf}.",
+  "verificationPaperWrongType": "ليست صورة ولا {pdf}. اختر صورة أو ملف {pdf}.",
   "@verificationPaperWrongType": {
     "description": "verification.paperWrongType",
     "placeholders": {
@@ -40309,7 +40349,7 @@
       }
     }
   },
-  "verificationPlaceWho": "غيّره",
+  "verificationPlaceWho": "آخر تعديل",
   "@verificationPlaceWho": {
     "description": "verification.placeWho"
   },
@@ -40342,6 +40382,10 @@
   "@verificationProfileSaved": {
     "description": "verification.profileSaved"
   },
+  "verificationProfileSavedOnly": "حُفظ",
+  "@verificationProfileSavedOnly": {
+    "description": "verification.profileSavedOnly"
+  },
   "verificationProfileShow": "أظهرني للمرضى",
   "@verificationProfileShow": {
     "description": "verification.profileShow"
@@ -40368,11 +40412,11 @@
   "@verificationProfileWhere": {
     "description": "verification.profileWhere"
   },
-  "verificationQueueAll": "كل الطلبات",
+  "verificationQueueAll": "كل الأطباء",
   "@verificationQueueAll": {
     "description": "verification.queueAll"
   },
-  "verificationQueueEmptyAll": "لا طلبات بعد",
+  "verificationQueueEmptyAll": "لا أطباء بعد",
   "@verificationQueueEmptyAll": {
     "description": "verification.queueEmptyAll"
   },
@@ -40571,7 +40615,7 @@
   "@verificationSaidApproved": {
     "description": "verification.saidApproved"
   },
-  "verificationSaidApprovedText": "يظهر للمرضى حين يوافق وتنشر عيادته صفحتها.",
+  "verificationSaidApprovedText": "يظهر للمرضى بعد موافقة الطبيب ونشر عيادته صفحتها.",
   "@verificationSaidApprovedText": {
     "description": "verification.saidApprovedText"
   },
@@ -40830,7 +40874,7 @@
       }
     }
   },
-  "verificationStoppedByTitle": "أوقف {name} هذا الحساب {when}.",
+  "verificationStoppedByTitle": "أُوقف هذا الحساب {when} بقرار من {name}.",
   "@verificationStoppedByTitle": {
     "description": "verification.stoppedByTitle",
     "placeholders": {
@@ -40976,6 +41020,10 @@
   "@verificationViewerBefore": {
     "description": "verification.viewerBefore"
   },
+  "verificationViewerBeforeShort": "السابقة",
+  "@verificationViewerBeforeShort": {
+    "description": "verification.viewerBeforeShort"
+  },
   "verificationViewerFailed": "تعذّر فتح الورقة.",
   "@verificationViewerFailed": {
     "description": "verification.viewerFailed"
@@ -40995,6 +41043,10 @@
   "verificationViewerNext": "الصفحة التالية",
   "@verificationViewerNext": {
     "description": "verification.viewerNext"
+  },
+  "verificationViewerNextShort": "التالية",
+  "@verificationViewerNextShort": {
+    "description": "verification.viewerNextShort"
   },
   "verificationViewerNone": "اختر ورقة لتقرأها هنا.",
   "@verificationViewerNone": {

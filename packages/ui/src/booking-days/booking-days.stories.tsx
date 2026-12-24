@@ -23,7 +23,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The days a patient may book (A-11a). Each `day` brings its weekday, its number and how many times are `free`, in words from the caller; `closed` (`holiday`, `full`) keeps it from being chosen and says why. Seven stand in a row; on a phone the strip scrolls sideways. `value` with `onValueChange`, or `defaultValue`.\n\n**Accessibility.** A radio group named «الأيام» (or `label`): one Tab stop, the arrows move and choose in reading order and pass over closed days, Space chooses. Each day is read whole: its name, number and free times, or why it is closed. The chosen day also says «مختار», never by colour alone.',
+          'The days a patient may book (A-11a). Each `day` brings its weekday, its number and how many times are `free`, in words from the caller; `closed` (`holiday`, `full`) keeps it from being chosen and says why. Seven stand in a row; on a phone the strip scrolls sideways. `value` with `onValueChange`, or `defaultValue`.\n\n**Accessibility.** A radio group named «الأيام» (or `label`): one Tab stop, the arrows move and choose in reading order and pass over closed days, Space chooses. A screen reader hears each day whole: its name, number and free times, or why it is closed. The chosen day also says «مختار», never by colour alone.',
       },
     },
   },

@@ -11,6 +11,13 @@ import {
   problemsOf,
   summaryOf,
 } from '../src/public-page/online-draft.ts';
+import {
+  bringVersion,
+  edited,
+  NO_EDITS,
+  ruleVersion,
+  viewOf,
+} from '../src/public-page/online-edits.ts';
 import type { PublicPageText } from '../src/public-page/text.ts';
 import { bodiesOf, buttonNamed, closePage, dialog, noDialog, openPage } from './a05d-support.ts';
 import {
@@ -27,6 +34,13 @@ const PATH = `/booking/online-rules/${RULE.scheduleId}`;
 const said = () => document.querySelector('main')?.textContent ?? '';
 const text = createI18n().getFixedT('ar', 'publicPage') as unknown as PublicPageText;
 const toggle = () => document.querySelector('[role="switch"]') ?? document.body;
+const FOLLOW = RULE.types[1]?.id ?? FOLLOW_SERVICE;
+const pick = async (name: string) => {
+  const link = [...document.querySelectorAll('main a')].find((a) => a.textContent.includes(name));
+  if (!link) throw new Error(`no doctor ${name}`);
+  await click(link);
+  await flush(30);
+};
 
 afterEach(closePage);
 
@@ -57,12 +71,38 @@ describe('the draft', () => {
     const said = (extra: Partial<typeof RULE>, rule = RULE) =>
       summaryOf(text, rule, fieldsOf(rule, draftOf({ ...rule, ...extra })));
     expect(said({})).toBe(
-      'يثبت الموعد فورًا. يحجز المريض حتى 30 يومًا مقدمًا، وقبل الموعد بساعتين على الأقل. يلغي بنفسه حتى قبل الموعد ب4 ساعات.',
+      'يثبت الموعد فورًا. يحجز المريض حتى 30 يومًا مقدمًا، وقبل الموعد بساعتين على الأقل. يلغي بنفسه حتى قبل الموعد بـ4 ساعات.',
     );
     // An answer needs its time: three hours at least, whatever the notice.
-    expect(said({ approval: true })).toContain('ب3 ساعات على الأقل');
+    expect(said({ approval: true })).toContain('بـ3 ساعات على الأقل');
     expect(said({ noticeHours: 0, deadlineHours: 0 })).toContain('وإلى بدء الموعد');
     expect(said({ maxPerShift: 6 }, QUEUE_RULE)).toContain('6 حجوزات من الإنترنت على الأكثر');
+  });
+});
+
+describe('what is typed and not saved', () => {
+  it('keeps the version it was typed over, so a colleague’s change is not undone', () => {
+    const edits = edited(NO_EDITS, RULE, { daysAhead: 14, bring: { [FOLLOW]: 'الوصفة' } });
+    const theirs = {
+      ...RULE,
+      version: RULE.version + 1,
+      noticeHours: 6,
+      types: RULE.types.map((t) => ({ ...t, version: t.version + 1 })),
+    };
+    expect(viewOf(theirs, edits)).toMatchObject({ daysAhead: 14, noticeHours: 6 });
+    expect(ruleVersion(theirs, edits)).toBe(RULE.version);
+    const [, follow] = theirs.types;
+    if (!follow) throw new Error('no type');
+    expect(bringVersion(follow, edits)).toBe(follow.version - 1);
+    const more = edited(edits, theirs, { noticeHours: 8 });
+    expect(ruleVersion(theirs, more)).toBe(RULE.version);
+  });
+
+  it('typed back is no edit, and the next one starts from the rule as it is now', () => {
+    const back = edited(edited(NO_EDITS, RULE, { daysAhead: 14 }), RULE, { daysAhead: 30 });
+    expect(isDirty(RULE, viewOf(RULE, back))).toBe(false);
+    const now = { ...RULE, version: RULE.version + 1 };
+    expect(ruleVersion(now, edited(back, now, { daysAhead: 7 }))).toBe(now.version);
   });
 });
 
@@ -81,8 +121,7 @@ describe('the page', () => {
     expect(bodiesOf(bench.api, PATH)).toEqual([
       expect.objectContaining({ daysAhead: 14, expectVersion: 2, on: true }),
     ]);
-    const type2 = RULE.types[1]?.id ?? FOLLOW_SERVICE;
-    expect(bodiesOf(bench.api, `/booking/types/${type2}/bring`)).toEqual([
+    expect(bodiesOf(bench.api, `/booking/types/${FOLLOW}/bring`)).toEqual([
       expect.objectContaining({ bring: 'الوصفة الأخيرة' }),
     ]);
     expect(said()).toContain('حُفظت القواعد.');
@@ -117,17 +156,27 @@ describe('the page', () => {
   it('keeps what was typed for one doctor while another’s rules are read', async () => {
     await openPage(a11Bench().api, ONLINE_PAGE);
     await type(field(document.body, 'يحجز قبل الموعد حتى'), '14');
-    const pick = async (name: string) => {
-      const link = [...document.querySelectorAll('main a')].find((a) =>
-        a.textContent.includes(name),
-      );
-      if (link) await click(link);
-      await flush(30);
-    };
     await pick('منى زيدان');
     expect(said()).toContain('لا يظهر الطبيب للمرضى بعد.');
     await pick('سامر حداد');
     expect(field(document.body, 'يحجز قبل الموعد حتى').value).toBe('14');
+  });
+
+  it('a draft does not undo a text saved meanwhile with another doctor', async () => {
+    const bench = a11Bench();
+    await openPage(bench.api, ONLINE_PAGE);
+    await type(field(document.body, 'يحجز قبل الموعد حتى'), '14');
+    await pick('باسل الخطيب');
+    await type(field(document.body, 'مراجعة'), 'الوصفة الأخيرة');
+    await click(buttonNamed(document, 'احفظ'));
+    await flush(120);
+    await pick('سامر حداد');
+    expect(field(document.body, 'مراجعة').value).toBe('الوصفة الأخيرة');
+    await click(buttonNamed(document, 'احفظ'));
+    await flush(120);
+    expect(bodiesOf(bench.api, PATH)).toMatchObject([{ daysAhead: 14 }]);
+    expect(bodiesOf(bench.api, `/booking/types/${FOLLOW}/bring`)).toHaveLength(1);
+    expect(bench.rules[0]?.types.find((t) => t.id === FOLLOW)?.bring).toBe('الوصفة الأخيرة');
   });
 
   it('a stale save says so and reads what is kept', async () => {

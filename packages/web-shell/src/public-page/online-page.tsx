@@ -15,7 +15,8 @@ import type { SessionView } from '../session.ts';
 import { useBranchList } from '../team/data.ts';
 import { type OnlineRule, onlineRulesKey, useOnlineRules } from './data.ts';
 import { Denied, Failed, Loading, PublicFrame } from './frame.tsx';
-import { isDirty, type OnlineDraft } from './online-draft.ts';
+import { isDirty } from './online-draft.ts';
+import { NO_EDITS, viewOf } from './online-edits.ts';
 import { modeWord, OnlineForm } from './online-form.tsx';
 import { titled, usePublicPageText } from './text.ts';
 
@@ -49,7 +50,7 @@ function Whole({
   const narrow = useBelowDesktop();
   const [picked, setPicked] = useState<string | null>(null);
   // What was typed for one doctor stays while another's rules are read.
-  const [drafts, setDrafts] = useState<Readonly<Record<string, OnlineDraft>>>({});
+  const [edits, setEdits] = useState(NO_EDITS);
   const chosen = rules.find((r) => r.scheduleId === picked) ?? rules[0];
   if (chosen === undefined)
     return (
@@ -62,18 +63,9 @@ function Whole({
         />
       </Card>
     );
-  const typed = (rule: OnlineRule) => {
-    const draft = drafts[rule.scheduleId];
-    return draft !== undefined && isDirty(rule, draft);
-  };
+  const typed = (rule: OnlineRule) => isDirty(rule, viewOf(rule, edits));
   const name = (rule: OnlineRule) => titled(text, rule.doctor.name);
   const state = (rule: OnlineRule) => text(rule.on ? 'onlineOn' : 'onlineOff');
-  const set = (id: string, draft: OnlineDraft | undefined) => {
-    setDrafts((now) => {
-      const rest = Object.fromEntries(Object.entries(now).filter(([key]) => key !== id));
-      return draft === undefined ? rest : { ...rest, [id]: draft };
-    });
-  };
   // A doctor with one branch has nothing to choose from.
   const choose = !own || rules.length > 1;
   return (
@@ -120,14 +112,12 @@ function Whole({
         <OnlineForm
           key={chosen.scheduleId}
           rule={chosen}
-          draft={drafts[chosen.scheduleId]}
+          edits={edits}
           writesBring={!own}
-          onDraft={(draft) => {
-            set(chosen.scheduleId, draft);
-          }}
-          onSaved={async (saved, keep) => {
+          onEdits={setEdits}
+          onSaved={async (saved, next) => {
             await refresh(saved);
-            if (!keep) set(chosen.scheduleId, undefined);
+            setEdits(next);
           }}
         />
       </div>
