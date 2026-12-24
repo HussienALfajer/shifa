@@ -24,4 +24,9 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) for thes
 Not started.
 
 ## Notes for the next session
-None.
+From A-12-05, all in `packages/web-shell/src/reporting/`:
+- The home has two tabs («التقارير», «ملفاتي») in `home/`; add the statements' tab and card there, and the `unapproved` item of `attention[]`, which the page leaves out today.
+- `files/` lists every report file of the member and takes a statement's file too; `report/export-dialog.tsx` asks for one.
+- `FigureTiles`, `ReportTable` and `ReportChart` of `@shifa/ui`; `data.ts` holds the reads and their keys, `format.ts` words a `ReportCell`, `report/print.ts` prints from the browser.
+- `doctorPayouts` is already shown beside the revenue and in the expenses.
+- The fake API of the page tests: `test/a12-reporting-api.ts` and `test/a12-reporting-support.ts`.
