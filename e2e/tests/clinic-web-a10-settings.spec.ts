@@ -154,7 +154,7 @@ test('(2) a refused pack names its sounds; a good one is heard by keyboard', asy
   await expect(player).not.toHaveAttribute('data-clip', first ?? '');
   await expect(player).toBeFocused();
   await admin.keyboard.press('2');
-  await expect(player.getByText('ما الخطأ؟ (اختياري)')).toBeVisible();
+  await expect(player.getByText('سُجّل «انظر إلى الشاشة» خطأ.')).toBeVisible();
   await expect(admin.getByTestId('pack-wrong')).toContainText('صوت خاطئ واحد يمنع النشر');
   await lookAtAll(admin, 'packs-review');
 });

@@ -27,7 +27,10 @@ All by Claude (delegated).
 - **The page keeps a patch, not a copy**: what somebody else saves reaches the open page by itself. Where this page changed nothing it is taken; where both changed, «عدّلها غيرك» shows both and nothing of theirs is lost either way. A change of theirs that alters nothing on the page is saved over without a question.
 - **A room is sent only when its phrase was set or found right here**, because the server drops «تغيّر اسم الغرفة» for a room it is sent.
 - **Offline, «سجل النداءات»** is what this device did (waiting, sent, or already read as this member's calls), never another device's.
-- **«خطأ» on a clip clinics hear now** asks first, from the player as from the list: it stops the clip everywhere.
+- **«خطأ» on a clip clinics hear now** asks first, from the player as from the list: it stops the clip everywhere. Also in a newer version under review, for a sound kept from the published one.
+- **Offline the unheard filter is closed**: this device cannot tell what was heard, so it never says «كل النداءات سُمعت».
+- **Another branch chosen over unsaved changes** asks first, as leaving the page does.
+- **Links**: the log and «إعدادات الصوت» stand under the screens on «الدور اليوم», «سجل نداءاتي» on «دوري», «إعدادات الصوت» on «الشاشات».
 - **The listener's name** stays in the page's memory for the session, never in storage.
 
 Different from the drawings, for the owner to know:
@@ -35,6 +38,7 @@ Different from the drawings, for the owner to know:
 - The pack is one `.tar` of up to 20 MB as `pnpm voice:pack` writes it, not a zip.
 - «ما الخطأ؟» stays on the page and goes out as a third column of the downloaded list; the API keeps «خطأ» only.
 - The volume moves in tens. «عدّلها غيرك» says when, not who: the contract has no name for it. A published version shows its date without its publisher, and its count of screens without a total.
+- A call the second window spoke without internet is listed offline as «waiting to be sent», without what the window did; its result comes with the connection.
 - The call log is gathered under the number on a tablet too: beside the menu the table's columns were too narrow.
 
 ## Evidence
@@ -50,4 +54,5 @@ Different from the drawings, for the owner to know:
 | 29 | [voice-screens.md](../process/voice-screens.md) |
 
 ## Notes for the next session
+- A call that only sounded its chime counts as heard (`HEARD_OUTCOMES`, A-10-03), while the drawing lists it among the unheard. The API stands until a clinic says otherwise.
 - The set-up steps still need one proof on a box sold locally: the sound returning by itself after a power cut (`voice-screens.md`, step 3).

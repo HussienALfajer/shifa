@@ -103,9 +103,16 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions, 
   // On a phone and a tablet the tabs run past the screen: the open one is brought into it.
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    list.current
-      ?.querySelector('[role="tab"][aria-selected="true"]')
-      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const show = () =>
+      list.current
+        ?.querySelector('[role="tab"][aria-selected="true"]')
+        ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    show();
+    // A tablet turned on its side.
+    window.addEventListener('resize', show);
+    return () => {
+      window.removeEventListener('resize', show);
+    };
   }, [tab, voice]);
   /** The branch chosen over changes that are not saved. */
   const [asked, setAsked] = useState<string | null>(null);
