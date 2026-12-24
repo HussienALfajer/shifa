@@ -72,7 +72,7 @@ Few and large, as the owner asked for A-08 (OD-264); above the size budget of AD
 
 ## Evidence
 - Critic: one round, ten findings, all fixed: the unheard call could be missed below the fold (now an alert at the top that stays while scrolling, cards in their usual order); a recall offered where it cannot help (now worded by cause, with «افتح نافذة الاستقبال»; the warning stays until a result); the second window silent offline (ف12); board, strip, totals and log that disagreed; a false count of reviewed clips; a TV that looked healthy while cut off; the current tab off screen on a phone; small controls; notes written as product text. Not taken: the place of the TV's «غير متصل» chip, which is A-05's approved drawing
-- Local renders of all 241 states without page errors, unfilled holes or overflow. The canvas viewer itself could not be checked from the session
+- Local renders of all 242 board states without page errors, unfilled holes or overflow. The canvas viewer itself could not be checked from the session
 
 ## Notes for the next session
 The drawings live in the owner's account, not in the repository.
