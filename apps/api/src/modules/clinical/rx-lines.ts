@@ -11,7 +11,7 @@ import {
   type RxTemplateLineInput,
   type ValidationIssue,
 } from '@shifa/contracts';
-import { clinicDrug, type clinicalDocument, type prescriptionLine, type Tx } from '@shifa/db';
+import { type clinicalDocument, clinicDrug, type prescriptionLine, type Tx } from '@shifa/db';
 import { inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { RequestValidationError } from '../../platform/contract/index.ts';

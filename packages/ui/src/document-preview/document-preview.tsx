@@ -158,7 +158,9 @@ export function DocumentPreview({
       <span className="text-caption leading-heading text-text-muted">
         {caption ?? (blackWhite ? words.blackWhite : words.caption)}
       </span>
-      <div className={cn('w-full', wide ? 'max-w-(--shifa-width-140)' : 'max-w-(--shifa-width-90)')}>
+      <div
+        className={cn('w-full', wide ? 'max-w-(--shifa-width-140)' : 'max-w-(--shifa-width-90)')}
+      >
         {failed !== null ? (
           <div role="alert">
             <EmptyState icon="warning" title={failed.title} description={failed.description} />

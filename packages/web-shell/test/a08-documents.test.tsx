@@ -166,7 +166,9 @@ describe('«ألغِها»', () => {
   const sent = (api: FakeApi) => bodiesOf(api, CANCEL.slice(4));
 
   it('needs a reason, and with a replacement leads to its draft', async () => {
-    const { api } = await ask(documentView(HEAD, { medicationsAdded: ['Omeprazole 20 mg', 'شاي'] }));
+    const { api } = await ask(
+      documentView(HEAD, { medicationsAdded: ['Omeprazole 20 mg', 'شاي'] }),
+    );
     api.answers[CANCEL] = () => json(200, { document: CANCELLED, draftId: RX_ID });
     await click(buttonNamed(cancelBox(), 'ألغِ وأصدر بديلًا'));
     expect(cancelBox().textContent).toContain('اكتب سبب الإلغاء');

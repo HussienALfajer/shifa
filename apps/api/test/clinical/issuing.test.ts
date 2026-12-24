@@ -117,9 +117,7 @@ describe('issuing', () => {
     const visit = visited(await visitOf(w, doctor.cookie, visitId));
     expect([visit.state, visit.empty]).toEqual(['draft', false]);
     const drugs = ['Paracetamol 1 g', 'شراب الأعشاب'];
-    expect(visit.prescriptions).toEqual([
-      { draft: null, document: head, drugs, allowed: [] },
-    ]);
+    expect(visit.prescriptions).toEqual([{ draft: null, document: head, drugs, allowed: [] }]);
 
     const [first] = lines;
     const ack = { expectVersion: 3, reason: 'سبب' };

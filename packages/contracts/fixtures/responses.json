@@ -5421,6 +5421,7 @@
           {
             "draft": null,
             "drugs": ["دواء تجريبي"],
+            "allowed": [],
             "document": {
               "id": "01960000-0000-7000-8000-00000000d0c0",
               "kind": "prescription",
@@ -6974,6 +6975,7 @@
                 "allergies": [
                   {
                     "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                    "revision": 0,
                     "agent": "البنسلين",
                     "reaction": "طفح جلدي",
                     "severity": "severe"
@@ -7493,6 +7495,7 @@
               "allergies": [
                 {
                   "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                  "revision": 0,
                   "agent": "البنسلين",
                   "reaction": "طفح جلدي",
                   "severity": "severe"

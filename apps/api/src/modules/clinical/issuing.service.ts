@@ -42,11 +42,7 @@ import {
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { addMedications } from './prescribed-medications.ts';
-import {
-  findPrescription,
-  tickMedications,
-  touchPrescription,
-} from './prescription-store.ts';
+import { findPrescription, tickMedications, touchPrescription } from './prescription-store.ts';
 import { prescriptionView } from './prescription-view.ts';
 import {
   assertDraft,
