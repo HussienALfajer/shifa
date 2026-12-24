@@ -11507,6 +11507,7 @@ export interface components {
             listing: components["schemas"]["Listing"];
             name: string;
             onlineBookings: number;
+            page: string | null;
         };
         PublicBranch: {
             address: string | null;

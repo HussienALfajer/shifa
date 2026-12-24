@@ -13,7 +13,7 @@ import { schedulingAccess } from '../scheduling/data.ts';
 import { useSchedulingText } from '../scheduling/text.ts';
 import type { SessionView } from '../session.ts';
 import { useBranchList } from '../team/data.ts';
-import { onlineRulesKey, type OnlineRule, useOnlineRules } from './data.ts';
+import { type OnlineRule, onlineRulesKey, useOnlineRules } from './data.ts';
 import { Denied, Failed, Loading, PublicFrame } from './frame.tsx';
 import { isDirty, type OnlineDraft } from './online-draft.ts';
 import { modeWord, OnlineForm } from './online-form.tsx';
@@ -150,7 +150,8 @@ export function OnlineBookingPage() {
   const access = schedulingAccess(session);
 
   let body: ReactNode;
-  if (!allowed) body = <Denied title={text('onlineDeniedTitle')}>{text('onlineDeniedText')}</Denied>;
+  if (!allowed)
+    body = <Denied title={text('onlineDeniedTitle')}>{text('onlineDeniedText')}</Denied>;
   else if (read.data)
     body = (
       <Whole

@@ -17,8 +17,8 @@ import {
   measuringSheetHtml,
   type PageOptions,
   type Poster,
-  posterHtml,
   type PrintedPage,
+  posterHtml,
 } from '@shifa/print-templates';
 
 type BlankSheet = Schemas['BlankSheet'];

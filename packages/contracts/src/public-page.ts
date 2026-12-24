@@ -227,6 +227,8 @@ export const ProfileClinic = z
     agreed: z.boolean(),
     listing: Listing,
     hiddenByClinic: HiddenParts,
+    /** The doctor's page there, while listed. */
+    page: z.string().nullable(),
     /** 0 until A-11a-04. */
     onlineBookings: z.int().min(0),
   })

@@ -16,6 +16,9 @@ import { ClinicsPage } from './admin/clinics-page.tsx';
 import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
 import { PlacesPage } from './admin/places/places-page.tsx';
+import { PlaceReviewPage } from './admin/verification/place-review-page.tsx';
+import { VerificationQueuePage } from './admin/verification/queue-page.tsx';
+import { VerificationReviewPage } from './admin/verification/review-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
@@ -74,6 +77,8 @@ import { TeamPage } from './team/team-page.tsx';
 import { useText } from './text.ts';
 import { type ThemePreference, useThemePreference } from './theme.ts';
 import { useSignOut } from './use-sign-out.ts';
+import { DoctorProfilePage } from './verification/profile-page.tsx';
+import { VerifyPage } from './verification/verify-page.tsx';
 
 export { useText };
 
@@ -287,6 +292,8 @@ export const shellPages: ShellPages = {
   poster: PosterPage,
   onlineBooking: OnlineBookingPage,
   branchPlace: BranchPlacePage,
+  verification: VerifyPage,
+  myPublicProfile: DoctorProfilePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,
@@ -302,5 +309,8 @@ export const shellPages: ShellPages = {
   announcements: AnnouncementsPage,
   places: PlacesPage,
   clinicalLists: ClinicalListsPage,
+  verificationQueue: VerificationQueuePage,
+  verificationReview: VerificationReviewPage,
+  placeReview: PlaceReviewPage,
   notFound: NotFoundPage,
 };

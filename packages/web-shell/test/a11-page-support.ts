@@ -206,7 +206,13 @@ export function a11Bench(role: A11Role = 'owner', start: Partial<A11Bench> = {})
     rules: [onlineRule(), QUEUE_RULE, HIDDEN_RULE],
     branches: [
       placed(),
-      placed({ id: JAMILIYA, name: 'فرع الجميلية', pin: null, placeCheck: null, publicPhone: null }),
+      placed({
+        id: JAMILIYA,
+        name: 'فرع الجميلية',
+        pin: null,
+        placeCheck: null,
+        publicPhone: null,
+      }),
     ],
     taken: [],
     ...start,
@@ -249,7 +255,12 @@ export function a11Bench(role: A11Role = 'owner', start: Partial<A11Bench> = {})
   }));
   answers['/api/public-page/stop'] = save(() => ({ state: 'stopped' }));
   answers['/api/public-page/figures'] = () =>
-    json(200, { since: '2026-12-12T09:00:00.000Z', visits: 412, booked: 38, cancelledByPatient: 4 });
+    json(200, {
+      since: '2026-12-12T09:00:00.000Z',
+      visits: 412,
+      booked: 38,
+      cancelledByPatient: 4,
+    });
   answers['/api/public-page/poster'] = () =>
     json(200, {
       address: bench.page.address,
@@ -312,7 +323,10 @@ export function a11Bench(role: A11Role = 'owner', start: Partial<A11Bench> = {})
       const change = (t: OnlineRule['types'][number]) =>
         t.id === id ? { ...t, bring, version: t.version + 1 } : t;
       bench.rules = bench.rules.map((r) => ({ ...r, types: r.types.map(change) }));
-      return json(200, bench.rules[0]?.types.find((t) => t.id === id));
+      return json(
+        200,
+        bench.rules[0]?.types.find((t) => t.id === id),
+      );
     };
   }
   for (const { id } of bench.branches) {

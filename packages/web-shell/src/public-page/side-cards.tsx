@@ -23,7 +23,9 @@ export function FiguresCard({ tenantId }: { tenantId: string }) {
     <Panel
       title={text('figuresTitle')}
       caption={
-        figures?.since ? text('figuresSince', { date: dayDate(Date.parse(figures.since)) }) : undefined
+        figures?.since
+          ? text('figuresSince', { date: dayDate(Date.parse(figures.since)) })
+          : undefined
       }
     >
       {figures ? (

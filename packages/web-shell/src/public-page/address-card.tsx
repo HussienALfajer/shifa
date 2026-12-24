@@ -19,7 +19,8 @@ import type { PageWrite } from './data.ts';
 import { usePublicPageText } from './text.ts';
 import type { Address } from './use-address.ts';
 
-const SMALL = 'min-h-(--shifa-size-control-sm) pointer-coarse:min-h-(--shifa-size-control-md) text-data';
+const SMALL =
+  'min-h-(--shifa-size-control-sm) pointer-coarse:min-h-(--shifa-size-control-md) text-data';
 
 /** Copies, and says so on the button for a moment. */
 function CopyButton({ value }: { value: string }) {

@@ -18209,6 +18209,10 @@
   "@commonNavTeam": {
     "description": "common.navTeam"
   },
+  "commonNavVerification": "توثيق الأطباء",
+  "@commonNavVerification": {
+    "description": "common.navVerification"
+  },
   "commonNoClinicText": "لم يعد لك دور في أي عيادة، ولا دعوة بانتظارك. اطلب من مالك العيادة رابط دعوة، أو تواصل مع إدارة شفاء.",
   "@commonNoClinicText": {
     "description": "common.noClinicText"
@@ -28313,15 +28317,6 @@
   "@publicPageFeeLabel": {
     "description": "publicPage.feeLabel"
   },
-  "publicPageFeeOf": "السعر المعروض لـ{doctor}",
-  "@publicPageFeeOf": {
-    "description": "publicPage.feeOf",
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      }
-    }
-  },
   "publicPageFiguresBooked": "حجزوا منها",
   "@publicPageFiguresBooked": {
     "description": "publicPage.figuresBooked"
@@ -29029,14 +29024,6 @@
   "publicPagePosterFirstTitle": "انشر الصفحة أولًا",
   "@publicPagePosterFirstTitle": {
     "description": "publicPage.posterFirstTitle"
-  },
-  "publicPagePosterOther": "ملصق واتساب غيره.",
-  "@publicPagePosterOther": {
-    "description": "publicPage.posterOther"
-  },
-  "publicPagePosterOtherText": "ملصق «راسلنا بواتساب» يجعل المريض يستقبل التذكيرات. اطبع الاثنين إن أردت.",
-  "@publicPagePosterOtherText": {
-    "description": "publicPage.posterOtherText"
   },
   "publicPagePosterPreview": "الملصق كما يُطبع",
   "@publicPagePosterPreview": {
@@ -37253,9 +37240,1806 @@
   "@templatesWhyName": {
     "description": "templates.whyName"
   },
+  "verificationAboutText": "واحدة لكل عياداتك.",
+  "@verificationAboutText": {
+    "description": "verification.aboutText"
+  },
+  "verificationAboutTitle": "صورتك ونصك",
+  "@verificationAboutTitle": {
+    "description": "verification.aboutTitle"
+  },
   "verificationAccount": "حسابي",
   "@verificationAccount": {
     "description": "verification.account"
+  },
+  "verificationAccountText": "بياناتك وتوثيقك وظهورك للمرضى. توثيق واحد لكل عياداتك.",
+  "@verificationAccountText": {
+    "description": "verification.accountText"
+  },
+  "verificationAddrAskText": "الملصقات المعلّقة تعمل حتى {date}. على المالك أن يطبع ملصقًا جديدًا قبل هذا التاريخ.",
+  "@verificationAddrAskText": {
+    "description": "verification.addrAskText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrAskTitle": "تغيير عنوان الصفحة",
+  "@verificationAddrAskTitle": {
+    "description": "verification.addrAskTitle"
+  },
+  "verificationAddrAskWarn": "القديم يحوّل الزائر {months} شهرًا.",
+  "@verificationAddrAskWarn": {
+    "description": "verification.addrAskWarn",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrCaption": "لا يغيّره بعد النشر إلا إدارة شفاء.",
+  "@verificationAddrCaption": {
+    "description": "verification.addrCaption"
+  },
+  "verificationAddrChange": "غيّر العنوان",
+  "@verificationAddrChange": {
+    "description": "verification.addrChange"
+  },
+  "verificationAddrDone": "تغيّر العنوان.",
+  "@verificationAddrDone": {
+    "description": "verification.addrDone"
+  },
+  "verificationAddrEnded": "انتهى تحويل العنوان السابق في {date}.",
+  "@verificationAddrEnded": {
+    "description": "verification.addrEnded",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrFrom": "الآن",
+  "@verificationAddrFrom": {
+    "description": "verification.addrFrom"
+  },
+  "verificationAddrGoOn": "متابعة",
+  "@verificationAddrGoOn": {
+    "description": "verification.addrGoOn"
+  },
+  "verificationAddrLeads": "العنوان السابق يحوّل الزائر إلى الجديد حتى {date}.",
+  "@verificationAddrLeads": {
+    "description": "verification.addrLeads",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrNew": "الاسم الجديد بالإنكليزية",
+  "@verificationAddrNew": {
+    "description": "verification.addrNew"
+  },
+  "verificationAddrNone": "لم تنشر العيادة صفحتها بعد. يختار المالك العنوان عند أول نشر، ثم يمكنك تغييره من هنا.",
+  "@verificationAddrNone": {
+    "description": "verification.addrNone"
+  },
+  "verificationAddrNow": "العنوان الآن:",
+  "@verificationAddrNow": {
+    "description": "verification.addrNow"
+  },
+  "verificationAddrReasonError": "اكتب سبب التغيير.",
+  "@verificationAddrReasonError": {
+    "description": "verification.addrReasonError"
+  },
+  "verificationAddrReasonHint": "لا يقرؤه المالك. {max} حرف على الأكثر.",
+  "@verificationAddrReasonHint": {
+    "description": "verification.addrReasonHint",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrReserved": "هذا الاسم محجوز للمنصة. اختر اسمًا آخر.",
+  "@verificationAddrReserved": {
+    "description": "verification.addrReserved"
+  },
+  "verificationAddrRule": "من {min} إلى {max}: أحرف إنكليزية وأرقام، ويمكن وضع شرطة واحدة بين حرفين أو رقمين.",
+  "@verificationAddrRule": {
+    "description": "verification.addrRule",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationAddrSame": "هذا هو العنوان الحالي.",
+  "@verificationAddrSame": {
+    "description": "verification.addrSame"
+  },
+  "verificationAddrStaleText": "هذا هو العنوان الآن. راجعه قبل أن تغيّره.",
+  "@verificationAddrStaleText": {
+    "description": "verification.addrStaleText"
+  },
+  "verificationAddrStaleTitle": "غيّر مشرف آخر هذا العنوان للتو.",
+  "@verificationAddrStaleTitle": {
+    "description": "verification.addrStaleTitle"
+  },
+  "verificationAddrTaken": "هذا الاسم لعيادة أخرى. اختر اسمًا آخر.",
+  "@verificationAddrTaken": {
+    "description": "verification.addrTaken"
+  },
+  "verificationAddrTitle": "عنوان الصفحة العامة",
+  "@verificationAddrTitle": {
+    "description": "verification.addrTitle"
+  },
+  "verificationAddrTo": "الجديد",
+  "@verificationAddrTo": {
+    "description": "verification.addrTo"
+  },
+  "verificationAddrWillBe": "سيكون العنوان:",
+  "@verificationAddrWillBe": {
+    "description": "verification.addrWillBe"
+  },
+  "verificationAgoDays": "{count, plural, zero {اليوم} one {منذ يوم} two {منذ يومين} few {منذ {count} أيام} many {منذ {count} يومًا} other {منذ {count} يوم}}",
+  "@verificationAgoDays": {
+    "description": "verification.agoDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationApprove": "وافق",
+  "@verificationApprove": {
+    "description": "verification.approve"
+  },
+  "verificationApproveDeletes": "تُحذف صورة الهوية بعد {days} يومًا.",
+  "@verificationApproveDeletes": {
+    "description": "verification.approveDeletes",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationApproveGo": "وثّق الحساب",
+  "@verificationApproveGo": {
+    "description": "verification.approveGo"
+  },
+  "verificationApproveSpecialty": "الاختصاص الذي يراه المرضى",
+  "@verificationApproveSpecialty": {
+    "description": "verification.approveSpecialty"
+  },
+  "verificationApproveSpecialtyHint": "لا يغيّره الطبيب بعدها.",
+  "@verificationApproveSpecialtyHint": {
+    "description": "verification.approveSpecialtyHint"
+  },
+  "verificationApproveText": "يراه المرضى حين يوافق هو وتنشر العيادة صفحتها",
+  "@verificationApproveText": {
+    "description": "verification.approveText"
+  },
+  "verificationApproveTitle": "توثيق {name}",
+  "@verificationApproveTitle": {
+    "description": "verification.approveTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationApprovedData": "ما وُثّق",
+  "@verificationApprovedData": {
+    "description": "verification.approvedData"
+  },
+  "verificationBack": "رجوع",
+  "@verificationBack": {
+    "description": "verification.back"
+  },
+  "verificationBackToQueue": "ارجع إلى القائمة",
+  "@verificationBackToQueue": {
+    "description": "verification.backToQueue"
+  },
+  "verificationBadgeBack": "أُعيد إلى الطبيب",
+  "@verificationBadgeBack": {
+    "description": "verification.badgeBack"
+  },
+  "verificationBadgeChange": "موثّق، تغيير ينتظر",
+  "@verificationBadgeChange": {
+    "description": "verification.badgeChange"
+  },
+  "verificationBadgeNotSent": "ينتظر أن يرسل من جديد",
+  "@verificationBadgeNotSent": {
+    "description": "verification.badgeNotSent"
+  },
+  "verificationBadgeStopped": "موقوف",
+  "@verificationBadgeStopped": {
+    "description": "verification.badgeStopped"
+  },
+  "verificationBadgeVerified": "موثّق",
+  "@verificationBadgeVerified": {
+    "description": "verification.badgeVerified"
+  },
+  "verificationBadgeWaits": "ينتظر منذ {time}",
+  "@verificationBadgeWaits": {
+    "description": "verification.badgeWaits",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationBio": "نبذة يقرؤها المريض",
+  "@verificationBio": {
+    "description": "verification.bio"
+  },
+  "verificationBioHint": "ماذا تعالج ومن تستقبل. دون روابط ولا أرقام هاتف.",
+  "@verificationBioHint": {
+    "description": "verification.bioHint"
+  },
+  "verificationBioLink": "احذف الرابط أو البريد. رابط صفحة العيادة يكفي.",
+  "@verificationBioLink": {
+    "description": "verification.bioLink"
+  },
+  "verificationBioLong": "النص أطول من {max} حرف.",
+  "@verificationBioLong": {
+    "description": "verification.bioLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationBioNumber": "احذف رقم الهاتف. رقم العيادة ظاهر في الصفحة.",
+  "@verificationBioNumber": {
+    "description": "verification.bioNumber"
+  },
+  "verificationChangeText": "يرى المرضى البيانات الموثّقة القديمة حتى الموافقة.",
+  "@verificationChangeText": {
+    "description": "verification.changeText"
+  },
+  "verificationChangeTitle": "ما غيّرته قيد المراجعة.",
+  "@verificationChangeTitle": {
+    "description": "verification.changeTitle"
+  },
+  "verificationChangedNote": "طلب الطبيب تغيير بياناته.",
+  "@verificationChangedNote": {
+    "description": "verification.changedNote"
+  },
+  "verificationChangedNoteText": "يرى المرضى البيانات القديمة حتى توافق.",
+  "@verificationChangedNoteText": {
+    "description": "verification.changedNoteText"
+  },
+  "verificationDecidedPlain": "هذه حالة الطلب الآن.",
+  "@verificationDecidedPlain": {
+    "description": "verification.decidedPlain"
+  },
+  "verificationDecidedText": "قرر {name} {when}. هذه حالة الطلب الآن.",
+  "@verificationDecidedText": {
+    "description": "verification.decidedText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationDecidedTitle": "سبقك قرار آخر.",
+  "@verificationDecidedTitle": {
+    "description": "verification.decidedTitle"
+  },
+  "verificationDeniedProfileTitle": "الظهور للأطباء",
+  "@verificationDeniedProfileTitle": {
+    "description": "verification.deniedProfileTitle"
+  },
+  "verificationDeniedText": "يظهر لمن له دور طبيب في العيادة.",
+  "@verificationDeniedText": {
+    "description": "verification.deniedText"
+  },
+  "verificationDeniedVerifyTitle": "التوثيق للأطباء",
+  "@verificationDeniedVerifyTitle": {
+    "description": "verification.deniedVerifyTitle"
+  },
+  "verificationEndedTitle": "انتهى ترخيصك في {date}.",
+  "@verificationEndedTitle": {
+    "description": "verification.endedTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationEnds": "ينتهي الترخيص في (اختياري)",
+  "@verificationEnds": {
+    "description": "verification.ends"
+  },
+  "verificationEndsError": "انتهى هذا الترخيص. اكتب تاريخ الترخيص الساري.",
+  "@verificationEndsError": {
+    "description": "verification.endsError"
+  },
+  "verificationFactEnded": "انتهى {date}",
+  "@verificationFactEnded": {
+    "description": "verification.factEnded",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationFactEnds": "ينتهي {date}",
+  "@verificationFactEnds": {
+    "description": "verification.factEnds",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationFactEndsIn": "{count, plural, zero {ينتهي {date}، اليوم} one {ينتهي {date}، بعد يوم واحد} two {ينتهي {date}، بعد يومين} few {ينتهي {date}، بعد {count} أيام} many {ينتهي {date}، بعد {count} يومًا} other {ينتهي {date}، بعد {count} يوم}}",
+  "@verificationFactEndsIn": {
+    "description": "verification.factEndsIn",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationFactLicence": "الترخيص",
+  "@verificationFactLicence": {
+    "description": "verification.factLicence"
+  },
+  "verificationFactName": "الاسم",
+  "@verificationFactName": {
+    "description": "verification.factName"
+  },
+  "verificationFactNoEnd": "دون تاريخ انتهاء",
+  "@verificationFactNoEnd": {
+    "description": "verification.factNoEnd"
+  },
+  "verificationFactSpecialty": "الاختصاص",
+  "@verificationFactSpecialty": {
+    "description": "verification.factSpecialty"
+  },
+  "verificationFactSpecialtyText": "يتغير بعد مراجعة فريق شفاء فقط.",
+  "@verificationFactSpecialtyText": {
+    "description": "verification.factSpecialtyText"
+  },
+  "verificationFactsEdit": "غيّر بياناتي",
+  "@verificationFactsEdit": {
+    "description": "verification.factsEdit"
+  },
+  "verificationFactsTitle": "ما وُثّق",
+  "@verificationFactsTitle": {
+    "description": "verification.factsTitle"
+  },
+  "verificationFormTitle": "بياناتك المهنية",
+  "@verificationFormTitle": {
+    "description": "verification.formTitle"
+  },
+  "verificationGiveBack": "أعد ورقة",
+  "@verificationGiveBack": {
+    "description": "verification.giveBack"
+  },
+  "verificationGiveBackGo": "أعدها إلى الطبيب",
+  "@verificationGiveBackGo": {
+    "description": "verification.giveBackGo"
+  },
+  "verificationHiddenBothTitle": "أخفى {clinic} صورتك ونصك من صفحته.",
+  "@verificationHiddenBothTitle": {
+    "description": "verification.hiddenBothTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationHiddenPhotoTitle": "أخفى {clinic} صورتك من صفحته.",
+  "@verificationHiddenPhotoTitle": {
+    "description": "verification.hiddenPhotoTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationHiddenText": "تكلّم مع مالك العيادة. لا يتغير شيء في عياداتك الأخرى.",
+  "@verificationHiddenText": {
+    "description": "verification.hiddenText"
+  },
+  "verificationHiddenTextTitle": "أخفى {clinic} نصك من صفحته.",
+  "@verificationHiddenTextTitle": {
+    "description": "verification.hiddenTextTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationInDays": "{count, plural, zero {اليوم} one {بعد يوم} two {بعد يومين} few {بعد {count} أيام} many {بعد {count} يومًا} other {بعد {count} يوم}}",
+  "@verificationInDays": {
+    "description": "verification.inDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationItemNotSent": "لم يُرسل",
+  "@verificationItemNotSent": {
+    "description": "verification.itemNotSent"
+  },
+  "verificationItemOk": "صحيح",
+  "@verificationItemOk": {
+    "description": "verification.itemOk"
+  },
+  "verificationItemReturned": "أُعيد",
+  "@verificationItemReturned": {
+    "description": "verification.itemReturned"
+  },
+  "verificationItemStopped": "موقوف",
+  "@verificationItemStopped": {
+    "description": "verification.itemStopped"
+  },
+  "verificationItemVerified": "موثّق",
+  "@verificationItemVerified": {
+    "description": "verification.itemVerified"
+  },
+  "verificationKindChange": "تغيير في البيانات",
+  "@verificationKindChange": {
+    "description": "verification.kindChange"
+  },
+  "verificationKindChangeText": "يبقى موثّقًا أثناء المراجعة",
+  "@verificationKindChangeText": {
+    "description": "verification.kindChangeText"
+  },
+  "verificationKindFirst": "طلب أول",
+  "@verificationKindFirst": {
+    "description": "verification.kindFirst"
+  },
+  "verificationKindLicence": "ينتهي الترخيص {date}",
+  "@verificationKindLicence": {
+    "description": "verification.kindLicence",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationKindLicenceEnded": "انتهى الترخيص {date}",
+  "@verificationKindLicenceEnded": {
+    "description": "verification.kindLicenceEnded",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationKindPlace": "عنوان فرع",
+  "@verificationKindPlace": {
+    "description": "verification.kindPlace"
+  },
+  "verificationKindPlaceText": "يظهر للمرضى الآن",
+  "@verificationKindPlaceText": {
+    "description": "verification.kindPlaceText"
+  },
+  "verificationKindResent": "أُعيد إرساله",
+  "@verificationKindResent": {
+    "description": "verification.kindResent"
+  },
+  "verificationLeftChange": "غيّر ما تريد، ثم أضف الورقة التي تثبته. يبقى ظهورك كما هو حتى الموافقة.",
+  "@verificationLeftChange": {
+    "description": "verification.leftChange"
+  },
+  "verificationLeftPapers": "{count, plural, zero {كل الأوراق جاهزة} one {بقيت ورقة واحدة} two {بقيت ورقتان} few {بقيت {count} أوراق} many {بقيت {count} ورقة} other {بقيت {count} ورقة}}",
+  "@verificationLeftPapers": {
+    "description": "verification.leftPapers",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationLeftReturned": "أضف الصورة الجديدة أولًا",
+  "@verificationLeftReturned": {
+    "description": "verification.leftReturned"
+  },
+  "verificationLicence": "رقم الترخيص أو النقابة",
+  "@verificationLicence": {
+    "description": "verification.licence"
+  },
+  "verificationLicenceEnds": "ينتهي",
+  "@verificationLicenceEnds": {
+    "description": "verification.licenceEnds"
+  },
+  "verificationLicenceError": "اكتب رقم الترخيص أو النقابة.",
+  "@verificationLicenceError": {
+    "description": "verification.licenceError"
+  },
+  "verificationMissingTitle": "أكمل ما ينقص ثم أرسل.",
+  "@verificationMissingTitle": {
+    "description": "verification.missingTitle"
+  },
+  "verificationName": "الاسم كما في الهوية",
+  "@verificationName": {
+    "description": "verification.name"
+  },
+  "verificationNameError": "اكتب الاسم كما في الهوية.",
+  "@verificationNameError": {
+    "description": "verification.nameError"
+  },
+  "verificationNoDate": "دون تاريخ",
+  "@verificationNoDate": {
+    "description": "verification.noDate"
+  },
+  "verificationNotVerifiedText": "يمكنك كتابة نصك وصورتك الآن، فتظهر معك فور التوثيق.",
+  "@verificationNotVerifiedText": {
+    "description": "verification.notVerifiedText"
+  },
+  "verificationNotVerifiedTitle": "وثّق حسابك أولًا ليراك المرضى.",
+  "@verificationNotVerifiedTitle": {
+    "description": "verification.notVerifiedTitle"
+  },
+  "verificationNoteError": "اكتب ملاحظة لكل ورقة تعيدها.",
+  "@verificationNoteError": {
+    "description": "verification.noteError"
+  },
+  "verificationNothingText": "ما كتبته هو نفسه الموثّق الآن.",
+  "@verificationNothingText": {
+    "description": "verification.nothingText"
+  },
+  "verificationNothingTitle": "لم يتغير شيء.",
+  "@verificationNothingTitle": {
+    "description": "verification.nothingTitle"
+  },
+  "verificationOffGo": "أخفني",
+  "@verificationOffGo": {
+    "description": "verification.offGo"
+  },
+  "verificationOffStays": "{count, plural, zero {لا مواعيد محجوزة من الإنترنت.} one {موعد واحد محجوز يبقى.} two {موعدان محجوزان يبقيان.} few {{count} مواعيد محجوزة تبقى.} many {{count} موعدًا محجوزًا تبقى.} other {{count} موعد محجوز تبقى.}}",
+  "@verificationOffStays": {
+    "description": "verification.offStays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationOffText": "تختفي من صفحة العيادة والبحث خلال دقيقة، ويتوقف الحجز من الإنترنت عندك.",
+  "@verificationOffText": {
+    "description": "verification.offText"
+  },
+  "verificationOffTitle": "إخفاؤك عن المرضى",
+  "@verificationOffTitle": {
+    "description": "verification.offTitle"
+  },
+  "verificationOneMissingText": "ربما فُتح من رابط قديم. ارجع إلى القائمة.",
+  "@verificationOneMissingText": {
+    "description": "verification.oneMissingText"
+  },
+  "verificationOneMissingTitle": "لا طلب بهذا العنوان",
+  "@verificationOneMissingTitle": {
+    "description": "verification.oneMissingTitle"
+  },
+  "verificationOpenMine": "افتح صفحتي",
+  "@verificationOpenMine": {
+    "description": "verification.openMine"
+  },
+  "verificationOpenMineIn": "افتح صفحتي في {clinic}",
+  "@verificationOpenMineIn": {
+    "description": "verification.openMineIn",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationOpenVerify": "افتح التوثيق",
+  "@verificationOpenVerify": {
+    "description": "verification.openVerify"
+  },
+  "verificationOpenedText": "يُحسب أول قرار. إن سبقك أحد ستراه هنا.",
+  "@verificationOpenedText": {
+    "description": "verification.openedText"
+  },
+  "verificationOpenedTitle": "فتح {name} هذا الطلب قبل {time}.",
+  "@verificationOpenedTitle": {
+    "description": "verification.openedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperAdded": "أُضيفت {when}",
+  "@verificationPaperAdded": {
+    "description": "verification.paperAdded",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperBack": "تعاد",
+  "@verificationPaperBack": {
+    "description": "verification.paperBack"
+  },
+  "verificationPaperDegree": "شهادة الطب",
+  "@verificationPaperDegree": {
+    "description": "verification.paperDegree"
+  },
+  "verificationPaperDeleted": "حُذفت {date}",
+  "@verificationPaperDeleted": {
+    "description": "verification.paperDeleted",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperDeletes": "تُحذف {date}",
+  "@verificationPaperDeletes": {
+    "description": "verification.paperDeletes",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperHeic": "لا يفتح هذا الجهاز صور {heic}. أرسلها بصيغة {jpeg}.",
+  "@verificationPaperHeic": {
+    "description": "verification.paperHeic",
+    "placeholders": {
+      "heic": {
+        "type": "String"
+      },
+      "jpeg": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperIdentity": "الهوية",
+  "@verificationPaperIdentity": {
+    "description": "verification.paperIdentity"
+  },
+  "verificationPaperLicence": "ترخيص المزاولة",
+  "@verificationPaperLicence": {
+    "description": "verification.paperLicence"
+  },
+  "verificationPaperLimited": "أضفت أوراقًا كثيرة خلال ساعة. انتظر قليلًا ثم أعد المحاولة.",
+  "@verificationPaperLimited": {
+    "description": "verification.paperLimited"
+  },
+  "verificationPaperLost": "انقطع الرفع. اختر الورقة مرة ثانية.",
+  "@verificationPaperLost": {
+    "description": "verification.paperLost"
+  },
+  "verificationPaperNewDegree": "شهادة الاختصاص الجديد",
+  "@verificationPaperNewDegree": {
+    "description": "verification.paperNewDegree"
+  },
+  "verificationPaperNewIdentity": "الهوية بالاسم الجديد",
+  "@verificationPaperNewIdentity": {
+    "description": "verification.paperNewIdentity"
+  },
+  "verificationPaperNewLicence": "ترخيص المزاولة الجديد",
+  "@verificationPaperNewLicence": {
+    "description": "verification.paperNewLicence"
+  },
+  "verificationPaperNote": "ملاحظة يقرؤها الطبيب",
+  "@verificationPaperNote": {
+    "description": "verification.paperNote"
+  },
+  "verificationPaperNoteHint": "ماذا يغيّر بالضبط.",
+  "@verificationPaperNoteHint": {
+    "description": "verification.paperNoteHint"
+  },
+  "verificationPaperNoteOf": "ملاحظة عن {paper} يقرؤها الطبيب",
+  "@verificationPaperNoteOf": {
+    "description": "verification.paperNoteOf",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperOk": "مقبولة",
+  "@verificationPaperOk": {
+    "description": "verification.paperOk"
+  },
+  "verificationPaperPdf": "{pdf} · {size} م.ب",
+  "@verificationPaperPdf": {
+    "description": "verification.paperPdf",
+    "placeholders": {
+      "pdf": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperPicture": "صورة · {size} م.ب",
+  "@verificationPaperPicture": {
+    "description": "verification.paperPicture",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperPreparing": "نجهّز الصورة",
+  "@verificationPaperPreparing": {
+    "description": "verification.paperPreparing"
+  },
+  "verificationPaperReturnIt": "أعد هذه الورقة",
+  "@verificationPaperReturnIt": {
+    "description": "verification.paperReturnIt"
+  },
+  "verificationPaperReturnOf": "أعد {paper}",
+  "@verificationPaperReturnOf": {
+    "description": "verification.paperReturnOf",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperReturned": "كتب فريق شفاء: «{note}».",
+  "@verificationPaperReturned": {
+    "description": "verification.paperReturned",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperSending": "يُرفع: {percent}٪ من {size} م.ب",
+  "@verificationPaperSending": {
+    "description": "verification.paperSending",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperShow": "اعرض",
+  "@verificationPaperShow": {
+    "description": "verification.paperShow"
+  },
+  "verificationPaperShowOf": "اعرض {paper}",
+  "@verificationPaperShowOf": {
+    "description": "verification.paperShowOf",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperTooLarge": "حجمها {size} م.ب، والحد {max}. صوّرها من جديد بالهاتف.",
+  "@verificationPaperTooLarge": {
+    "description": "verification.paperTooLarge",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPaperUnreadable": "لا تُفتح هذه الورقة، أو صفحاتها كثيرة. اختر غيرها.",
+  "@verificationPaperUnreadable": {
+    "description": "verification.paperUnreadable"
+  },
+  "verificationPaperWaiting": "لم يُحكم عليها",
+  "@verificationPaperWaiting": {
+    "description": "verification.paperWaiting"
+  },
+  "verificationPaperWasBack": "أُعيدت",
+  "@verificationPaperWasBack": {
+    "description": "verification.paperWasBack"
+  },
+  "verificationPaperWrongType": "ليست صورة ولا {pdf}.",
+  "@verificationPaperWrongType": {
+    "description": "verification.paperWrongType",
+    "placeholders": {
+      "pdf": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPapersText": "صورة واضحة أو {pdf}، حتى {max} م.ب لكل ورقة.",
+  "@verificationPapersText": {
+    "description": "verification.papersText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "pdf": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPapersTitle": "الأوراق",
+  "@verificationPapersTitle": {
+    "description": "verification.papersTitle"
+  },
+  "verificationPhotoAdd": "أضف صورة",
+  "@verificationPhotoAdd": {
+    "description": "verification.photoAdd"
+  },
+  "verificationPhotoAdvice": "سيراها المرضى صغيرة. الأفضل صورة لوجهك وحدك في ضوء جيد.",
+  "@verificationPhotoAdvice": {
+    "description": "verification.photoAdvice"
+  },
+  "verificationPhotoBoth": "الصورة معتمة، وفيها أكثر من وجه.",
+  "@verificationPhotoBoth": {
+    "description": "verification.photoBoth"
+  },
+  "verificationPhotoChange": "بدّل الصورة",
+  "@verificationPhotoChange": {
+    "description": "verification.photoChange"
+  },
+  "verificationPhotoDark": "الصورة معتمة.",
+  "@verificationPhotoDark": {
+    "description": "verification.photoDark"
+  },
+  "verificationPhotoFaces": "في الصورة أكثر من وجه.",
+  "@verificationPhotoFaces": {
+    "description": "verification.photoFaces"
+  },
+  "verificationPhotoHint": "وجهك وحدك، بخلفية فاتحة.",
+  "@verificationPhotoHint": {
+    "description": "verification.photoHint"
+  },
+  "verificationPhotoOther": "اختر غيرها",
+  "@verificationPhotoOther": {
+    "description": "verification.photoOther"
+  },
+  "verificationPhotoRemove": "احذفها",
+  "@verificationPhotoRemove": {
+    "description": "verification.photoRemove"
+  },
+  "verificationPhotoRemoveGo": "احذف الصورة",
+  "@verificationPhotoRemoveGo": {
+    "description": "verification.photoRemoveGo"
+  },
+  "verificationPhotoRemoveText": "تظهر الحروف الأولى من اسمك مكانها في كل عياداتك.",
+  "@verificationPhotoRemoveText": {
+    "description": "verification.photoRemoveText"
+  },
+  "verificationPhotoRemoveTitle": "حذف صورتك",
+  "@verificationPhotoRemoveTitle": {
+    "description": "verification.photoRemoveTitle"
+  },
+  "verificationPhotoUse": "استعملها",
+  "@verificationPhotoUse": {
+    "description": "verification.photoUse"
+  },
+  "verificationPhotoWrong": "لا تُفتح هذه الصورة. اختر صورة {jpeg} أو {png}.",
+  "@verificationPhotoWrong": {
+    "description": "verification.photoWrong",
+    "placeholders": {
+      "jpeg": {
+        "type": "String"
+      },
+      "png": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPlaceAddress": "العنوان",
+  "@verificationPlaceAddress": {
+    "description": "verification.placeAddress"
+  },
+  "verificationPlaceBack": "أعده بملاحظة",
+  "@verificationPlaceBack": {
+    "description": "verification.placeBack"
+  },
+  "verificationPlaceBadge": "عنوان فرع",
+  "@verificationPlaceBadge": {
+    "description": "verification.placeBadge"
+  },
+  "verificationPlaceBadgeBack": "أُعيد إلى المالك",
+  "@verificationPlaceBadgeBack": {
+    "description": "verification.placeBadgeBack"
+  },
+  "verificationPlaceBadgeOk": "عنوان صحيح",
+  "@verificationPlaceBadgeOk": {
+    "description": "verification.placeBadgeOk"
+  },
+  "verificationPlaceChanged": "ما تغيّر",
+  "@verificationPlaceChanged": {
+    "description": "verification.placeChanged"
+  },
+  "verificationPlaceFirst": "العنوان كما يراه المرضى",
+  "@verificationPlaceFirst": {
+    "description": "verification.placeFirst"
+  },
+  "verificationPlaceLandmark": "علامة قريبة",
+  "@verificationPlaceLandmark": {
+    "description": "verification.placeLandmark"
+  },
+  "verificationPlaceNote": "ما الذي يصححه المالك؟",
+  "@verificationPlaceNote": {
+    "description": "verification.placeNote"
+  },
+  "verificationPlaceNoteHint": "يبقى العنوان ظاهرًا حتى يصححه.",
+  "@verificationPlaceNoteHint": {
+    "description": "verification.placeNoteHint"
+  },
+  "verificationPlaceNothing": "غير مكتوب",
+  "@verificationPlaceNothing": {
+    "description": "verification.placeNothing"
+  },
+  "verificationPlaceOk": "العنوان صحيح",
+  "@verificationPlaceOk": {
+    "description": "verification.placeOk"
+  },
+  "verificationPlacePin": "الدبوس",
+  "@verificationPlacePin": {
+    "description": "verification.placePin"
+  },
+  "verificationPlacePinMoved": "تغيّر مكانه",
+  "@verificationPlacePinMoved": {
+    "description": "verification.placePinMoved"
+  },
+  "verificationPlacePinNone": "لا دبوس",
+  "@verificationPlacePinNone": {
+    "description": "verification.placePinNone"
+  },
+  "verificationPlacePinOn": "على الخريطة",
+  "@verificationPlacePinOn": {
+    "description": "verification.placePinOn"
+  },
+  "verificationPlaceSaidBack": "يقرأ مالك العيادة ملاحظتك في صفحة الفرع.",
+  "@verificationPlaceSaidBack": {
+    "description": "verification.placeSaidBack"
+  },
+  "verificationPlaceSaidOk": "كُتب في صفحة الفرع أن العنوان صحيح.",
+  "@verificationPlaceSaidOk": {
+    "description": "verification.placeSaidOk"
+  },
+  "verificationPlaceSaidTitle": "رُد على عنوان الفرع.",
+  "@verificationPlaceSaidTitle": {
+    "description": "verification.placeSaidTitle"
+  },
+  "verificationPlaceSend": "أرسل الملاحظة",
+  "@verificationPlaceSend": {
+    "description": "verification.placeSend"
+  },
+  "verificationPlaceWasBack": "أُعيد بملاحظة: «{note}».",
+  "@verificationPlaceWasBack": {
+    "description": "verification.placeWasBack",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationPlaceWho": "غيّره",
+  "@verificationPlaceWho": {
+    "description": "verification.placeWho"
+  },
+  "verificationPreviewEmpty": "لا نبذة بعد.",
+  "@verificationPreviewEmpty": {
+    "description": "verification.previewEmpty"
+  },
+  "verificationPreviewTitle": "كما يراك المريض",
+  "@verificationPreviewTitle": {
+    "description": "verification.previewTitle"
+  },
+  "verificationProfileLeft": "ما بقي لتظهر في {clinic}",
+  "@verificationProfileLeft": {
+    "description": "verification.profileLeft",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationProfileNoClinic": "لا عيادة لك فيها دور طبيب الآن.",
+  "@verificationProfileNoClinic": {
+    "description": "verification.profileNoClinic"
+  },
+  "verificationProfileNot": "لا تظهر",
+  "@verificationProfileNot": {
+    "description": "verification.profileNot"
+  },
+  "verificationProfileSaved": "حُفظ، ويظهر خلال دقيقة",
+  "@verificationProfileSaved": {
+    "description": "verification.profileSaved"
+  },
+  "verificationProfileShow": "أظهرني للمرضى",
+  "@verificationProfileShow": {
+    "description": "verification.profileShow"
+  },
+  "verificationProfileShowIn": "أظهرني للمرضى في {clinic}",
+  "@verificationProfileShowIn": {
+    "description": "verification.profileShowIn",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationProfileSince": "تظهر منذ {date}",
+  "@verificationProfileSince": {
+    "description": "verification.profileSince",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationProfileWhere": "أين تظهر؟",
+  "@verificationProfileWhere": {
+    "description": "verification.profileWhere"
+  },
+  "verificationQueueAll": "كل الطلبات",
+  "@verificationQueueAll": {
+    "description": "verification.queueAll"
+  },
+  "verificationQueueEmptyAll": "لا طلبات بعد",
+  "@verificationQueueEmptyAll": {
+    "description": "verification.queueEmptyAll"
+  },
+  "verificationQueueEmptyLicences": "لا ترخيص ينتهي قريبًا",
+  "@verificationQueueEmptyLicences": {
+    "description": "verification.queueEmptyLicences"
+  },
+  "verificationQueueEmptyPlaces": "لا عناوين تنتظر",
+  "@verificationQueueEmptyPlaces": {
+    "description": "verification.queueEmptyPlaces"
+  },
+  "verificationQueueEmptyText": "يظهر كل طلب جديد هنا، الأقدم أولًا.",
+  "@verificationQueueEmptyText": {
+    "description": "verification.queueEmptyText"
+  },
+  "verificationQueueEmptyTitle": "لا طلبات تنتظر",
+  "@verificationQueueEmptyTitle": {
+    "description": "verification.queueEmptyTitle"
+  },
+  "verificationQueueFootLicences": "انتهاء الترخيص لا يخفي أحدًا وحده. القرار لك.",
+  "@verificationQueueFootLicences": {
+    "description": "verification.queueFootLicences"
+  },
+  "verificationQueueFootPlaces": "العنوان ظاهر للمرضى قبل المراجعة. أعده بملاحظة إن كان خاطئًا.",
+  "@verificationQueueFootPlaces": {
+    "description": "verification.queueFootPlaces"
+  },
+  "verificationQueueFootWaiting": "كل فتح لورقة يُسجَّل باسمك.",
+  "@verificationQueueFootWaiting": {
+    "description": "verification.queueFootWaiting"
+  },
+  "verificationQueueFoundNone": "لا طبيب بهذا الاسم",
+  "@verificationQueueFoundNone": {
+    "description": "verification.queueFoundNone"
+  },
+  "verificationQueueFoundNoneText": "جرّب جزءًا آخر من الاسم.",
+  "@verificationQueueFoundNoneText": {
+    "description": "verification.queueFoundNoneText"
+  },
+  "verificationQueueLicences": "تراخيص تنتهي · {count}",
+  "@verificationQueueLicences": {
+    "description": "verification.queueLicences",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationQueueLists": "القائمة",
+  "@verificationQueueLists": {
+    "description": "verification.queueLists"
+  },
+  "verificationQueueMore": "أظهر المزيد",
+  "@verificationQueueMore": {
+    "description": "verification.queueMore"
+  },
+  "verificationQueueOpen": "افتح",
+  "@verificationQueueOpen": {
+    "description": "verification.queueOpen"
+  },
+  "verificationQueueOpenOf": "افتح {name}",
+  "@verificationQueueOpenOf": {
+    "description": "verification.queueOpenOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationQueuePlaces": "عناوين الفروع · {count}",
+  "@verificationQueuePlaces": {
+    "description": "verification.queuePlaces",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationQueueReview": "راجع",
+  "@verificationQueueReview": {
+    "description": "verification.queueReview"
+  },
+  "verificationQueueReviewOf": "راجع {name}",
+  "@verificationQueueReviewOf": {
+    "description": "verification.queueReviewOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationQueueSearch": "ابحث باسم الطبيب",
+  "@verificationQueueSearch": {
+    "description": "verification.queueSearch"
+  },
+  "verificationQueueShort": "اكتب حرفين على الأقل.",
+  "@verificationQueueShort": {
+    "description": "verification.queueShort"
+  },
+  "verificationQueueText": "الأقدم أولًا. نرد خلال يومي عمل.",
+  "@verificationQueueText": {
+    "description": "verification.queueText"
+  },
+  "verificationQueueTitle": "توثيق الأطباء",
+  "@verificationQueueTitle": {
+    "description": "verification.queueTitle"
+  },
+  "verificationQueueWaiting": "تنتظر المراجعة · {count}",
+  "@verificationQueueWaiting": {
+    "description": "verification.queueWaiting",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationReason": "السبب",
+  "@verificationReason": {
+    "description": "verification.reason"
+  },
+  "verificationRefuse": "أوقف الطلب",
+  "@verificationRefuse": {
+    "description": "verification.refuse"
+  },
+  "verificationRefuseReasonHint": "يقرؤه صاحب الطلب.",
+  "@verificationRefuseReasonHint": {
+    "description": "verification.refuseReasonHint"
+  },
+  "verificationRefuseTitle": "إيقاف طلب التوثيق",
+  "@verificationRefuseTitle": {
+    "description": "verification.refuseTitle"
+  },
+  "verificationRefuseWarn": "لمن ليس طبيبًا، أو يستعمل ترخيص غيره.",
+  "@verificationRefuseWarn": {
+    "description": "verification.refuseWarn"
+  },
+  "verificationRefuseWarnText": "لا يرسل صاحب الطلب أوراقًا حتى نعيد فتحه. عمله داخل شفاء مستمر. إن كانت ورقة ناقصة فأعدها بدل ذلك.",
+  "@verificationRefuseWarnText": {
+    "description": "verification.refuseWarnText"
+  },
+  "verificationRenew": "أرسل الترخيص الجديد",
+  "@verificationRenew": {
+    "description": "verification.renew"
+  },
+  "verificationReopen": "أعد الفتح",
+  "@verificationReopen": {
+    "description": "verification.reopen"
+  },
+  "verificationReopenReasonHint": "يبقى في سجل القرار.",
+  "@verificationReopenReasonHint": {
+    "description": "verification.reopenReasonHint"
+  },
+  "verificationReopenText": "يرسل الطبيب من جديد، ثم تراجع طلبه هنا. لا يظهر للمرضى قبل الموافقة.",
+  "@verificationReopenText": {
+    "description": "verification.reopenText"
+  },
+  "verificationReopenTitle": "إعادة فتح التوثيق",
+  "@verificationReopenTitle": {
+    "description": "verification.reopenTitle"
+  },
+  "verificationReturnedAllText": "صوّرها من جديد كما كُتب عند كل ورقة، ثم أرسلها.",
+  "@verificationReturnedAllText": {
+    "description": "verification.returnedAllText"
+  },
+  "verificationReturnedText": "الباقي وصل ولا يلزم إرساله. أرسل ما أُعيد وحده.",
+  "@verificationReturnedText": {
+    "description": "verification.returnedText"
+  },
+  "verificationReturnedTitle": "{count, plural, zero {لا ورقة تحتاج صورة جديدة.} one {ورقة واحدة تحتاج صورة جديدة.} two {ورقتان تحتاجان صورتين جديدتين.} few {{count} أوراق تحتاج صورًا جديدة.} many {{count} ورقة تحتاج صورًا جديدة.} other {{count} ورقة تحتاج صورًا جديدة.}}",
+  "@verificationReturnedTitle": {
+    "description": "verification.returnedTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationReviewPapers": "الأوراق المرسلة",
+  "@verificationReviewPapers": {
+    "description": "verification.reviewPapers"
+  },
+  "verificationReviewText": "نراجعها عادة خلال يومي عمل، وتجد الرد هنا.",
+  "@verificationReviewText": {
+    "description": "verification.reviewText"
+  },
+  "verificationReviewTitle": "وصلت أوراقك {when}.",
+  "@verificationReviewTitle": {
+    "description": "verification.reviewTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSaidApproved": "وُثّق الحساب.",
+  "@verificationSaidApproved": {
+    "description": "verification.saidApproved"
+  },
+  "verificationSaidApprovedText": "يظهر للمرضى حين يوافق وتنشر عيادته صفحتها.",
+  "@verificationSaidApprovedText": {
+    "description": "verification.saidApprovedText"
+  },
+  "verificationSaidReopened": "فُتح الحساب من جديد.",
+  "@verificationSaidReopened": {
+    "description": "verification.saidReopened"
+  },
+  "verificationSaidReopenedText": "يستطيع الطبيب أن يرسل أوراقه الآن.",
+  "@verificationSaidReopenedText": {
+    "description": "verification.saidReopenedText"
+  },
+  "verificationSaidReturned": "أُعيدت الأوراق إلى الطبيب.",
+  "@verificationSaidReturned": {
+    "description": "verification.saidReturned"
+  },
+  "verificationSaidReturnedText": "يرسل ما أُعيد وحده، والباقي محفوظ.",
+  "@verificationSaidReturnedText": {
+    "description": "verification.saidReturnedText"
+  },
+  "verificationSameOpen": "افتح الحساب الآخر",
+  "@verificationSameOpen": {
+    "description": "verification.sameOpen"
+  },
+  "verificationSameOpenOf": "افتح حساب {name}",
+  "@verificationSameOpenOf": {
+    "description": "verification.sameOpenOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSameText": "باسم {name}، أُرسل في {date}. قد يكونان شخصًا واحدًا بحسابين.",
+  "@verificationSameText": {
+    "description": "verification.sameText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSameTextIn": "باسم {name} في {clinic}، أُرسل في {date}. قد يكونان شخصًا واحدًا بحسابين.",
+  "@verificationSameTextIn": {
+    "description": "verification.sameTextIn",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSameTitle": "رقم الترخيص {licence} لحساب آخر.",
+  "@verificationSameTitle": {
+    "description": "verification.sameTitle",
+    "placeholders": {
+      "licence": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSend": "أرسل للمراجعة",
+  "@verificationSend": {
+    "description": "verification.send"
+  },
+  "verificationSendChange": "أرسل التغيير للمراجعة",
+  "@verificationSendChange": {
+    "description": "verification.sendChange"
+  },
+  "verificationSendPaper": "{count, plural, zero {أرسل الأوراق} one {أرسل الورقة} two {أرسل الورقتين} few {أرسل الأوراق} many {أرسل الأوراق} other {أرسل الأوراق}}",
+  "@verificationSendPaper": {
+    "description": "verification.sendPaper",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationSentData": "البيانات المرسلة",
+  "@verificationSentData": {
+    "description": "verification.sentData"
+  },
+  "verificationSentOn": "أُرسل {date}",
+  "@verificationSentOn": {
+    "description": "verification.sentOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSoonText": "أرسل الترخيص الجديد. لن تختفي عن المرضى وحدك إن تأخرت.",
+  "@verificationSoonText": {
+    "description": "verification.soonText"
+  },
+  "verificationSoonTitle": "ينتهي ترخيصك في {date}.",
+  "@verificationSoonTitle": {
+    "description": "verification.soonTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationSpecialty": "الاختصاص",
+  "@verificationSpecialty": {
+    "description": "verification.specialty"
+  },
+  "verificationSpecialtyError": "اختر الاختصاص.",
+  "@verificationSpecialtyError": {
+    "description": "verification.specialtyError"
+  },
+  "verificationSpecialtyHint": "يثبت بعد الموافقة.",
+  "@verificationSpecialtyHint": {
+    "description": "verification.specialtyHint"
+  },
+  "verificationStaleText": "راجعه من جديد قبل أن تقرر.",
+  "@verificationStaleText": {
+    "description": "verification.staleText"
+  },
+  "verificationStaleTitle": "تغيّر هذا الطلب للتو.",
+  "@verificationStaleTitle": {
+    "description": "verification.staleTitle"
+  },
+  "verificationStart": "ابدأ التوثيق",
+  "@verificationStart": {
+    "description": "verification.start"
+  },
+  "verificationStartNeeds": "يلزمك: الهوية، والشهادة، وترخيص المزاولة. {minutes} دقائق.",
+  "@verificationStartNeeds": {
+    "description": "verification.startNeeds",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStartPrivate": "أوراقك لفريق شفاء وحده",
+  "@verificationStartPrivate": {
+    "description": "verification.startPrivate"
+  },
+  "verificationStartPrivateText": "لا تراها عيادتك. تُحذف صورة الهوية بعد القرار بـ{days} يومًا.",
+  "@verificationStartPrivateText": {
+    "description": "verification.startPrivateText",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStartSame": "لا يتغير شيء في عملك اليوم",
+  "@verificationStartSame": {
+    "description": "verification.startSame"
+  },
+  "verificationStartSameText": "كل شفاء يعمل قبل التوثيق كما يعمل بعده.",
+  "@verificationStartSameText": {
+    "description": "verification.startSameText"
+  },
+  "verificationStartSeen": "يراك المرضى ويحجزون عندك",
+  "@verificationStartSeen": {
+    "description": "verification.startSeen"
+  },
+  "verificationStartSeenText": "على صفحة عيادتك وفي تطبيق شفاء، مع علامة «موثّق».",
+  "@verificationStartSeenText": {
+    "description": "verification.startSeenText"
+  },
+  "verificationStartText": "خطوة واحدة ليراك المرضى.",
+  "@verificationStartText": {
+    "description": "verification.startText"
+  },
+  "verificationStateInReview": "قيد المراجعة",
+  "@verificationStateInReview": {
+    "description": "verification.stateInReview"
+  },
+  "verificationStateNotSent": "لم يُرسل",
+  "@verificationStateNotSent": {
+    "description": "verification.stateNotSent"
+  },
+  "verificationStateReturned": "يحتاج تصحيحًا",
+  "@verificationStateReturned": {
+    "description": "verification.stateReturned"
+  },
+  "verificationStateStopped": "أوقفته المنصة",
+  "@verificationStateStopped": {
+    "description": "verification.stateStopped"
+  },
+  "verificationStateVerified": "موثّق",
+  "@verificationStateVerified": {
+    "description": "verification.stateVerified"
+  },
+  "verificationStepReturned": "ورقة تحتاج تصحيحًا",
+  "@verificationStepReturned": {
+    "description": "verification.stepReturned"
+  },
+  "verificationStepReviewing": "يراجعها فريق شفاء",
+  "@verificationStepReviewing": {
+    "description": "verification.stepReviewing"
+  },
+  "verificationStepReviewingText": "خلال يومي عمل",
+  "@verificationStepReviewingText": {
+    "description": "verification.stepReviewingText"
+  },
+  "verificationStepSent": "أرسلت الأوراق",
+  "@verificationStepSent": {
+    "description": "verification.stepSent"
+  },
+  "verificationStepVerified": "حسابك موثّق",
+  "@verificationStepVerified": {
+    "description": "verification.stepVerified"
+  },
+  "verificationSteps": "مراحل التوثيق",
+  "@verificationSteps": {
+    "description": "verification.steps"
+  },
+  "verificationStopAbout": "{count, plural, zero {{name} · لا يعمل في عيادة الآن} one {{name} · يعمل في عيادة واحدة} two {{name} · يعمل في عيادتين} few {{name} · يعمل في {count} عيادات} many {{name} · يعمل في {count} عيادة} other {{name} · يعمل في {count} عيادة}}",
+  "@verificationStopAbout": {
+    "description": "verification.stopAbout",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStopDoctor": "أوقف ظهوره",
+  "@verificationStopDoctor": {
+    "description": "verification.stopDoctor"
+  },
+  "verificationStopReasonHint": "يقرؤه الطبيب. يرى مالك العيادة الحالة وحدها.",
+  "@verificationStopReasonHint": {
+    "description": "verification.stopReasonHint"
+  },
+  "verificationStopTitle": "إيقاف ظهور الطبيب",
+  "@verificationStopTitle": {
+    "description": "verification.stopTitle"
+  },
+  "verificationStopWarn": "يختفي عن المرضى خلال دقيقة، ويتوقف الحجز عنده.",
+  "@verificationStopWarn": {
+    "description": "verification.stopWarn"
+  },
+  "verificationStopWarnBooked": "{count, plural, zero {عمله داخل شفاء مستمر.} one {موعد واحد محجوز يبقى عند العيادة. عمله داخل شفاء مستمر.} two {موعدان محجوزان يبقيان عند العيادة. عمله داخل شفاء مستمر.} few {{count} مواعيد محجوزة تبقى عند العيادة. عمله داخل شفاء مستمر.} many {{count} موعدًا محجوزًا تبقى عند العيادة. عمله داخل شفاء مستمر.} other {{count} موعد محجوز تبقى عند العيادة. عمله داخل شفاء مستمر.}}",
+  "@verificationStopWarnBooked": {
+    "description": "verification.stopWarnBooked",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationStoppedByTitle": "أوقف {name} هذا الحساب {when}.",
+  "@verificationStoppedByTitle": {
+    "description": "verification.stoppedByTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStoppedPlainTitle": "أُوقف هذا الحساب.",
+  "@verificationStoppedPlainTitle": {
+    "description": "verification.stoppedPlainTitle"
+  },
+  "verificationStoppedReason": "السبب: {reason}",
+  "@verificationStoppedReason": {
+    "description": "verification.stoppedReason",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStoppedText": "عملك في شفاء مستمر، ومواعيدك المحجوزة باقية. راسل فريق شفاء لإعادة الفتح.",
+  "@verificationStoppedText": {
+    "description": "verification.stoppedText"
+  },
+  "verificationStoppedTitle": "أوقفت المنصة ظهورك للمرضى.",
+  "@verificationStoppedTitle": {
+    "description": "verification.stoppedTitle"
+  },
+  "verificationTabMe": "بياناتي",
+  "@verificationTabMe": {
+    "description": "verification.tabMe"
+  },
+  "verificationTabProfile": "ظهوري للمرضى",
+  "@verificationTabProfile": {
+    "description": "verification.tabProfile"
+  },
+  "verificationTabVerify": "توثيق حسابي",
+  "@verificationTabVerify": {
+    "description": "verification.tabVerify"
+  },
+  "verificationTabs": "أقسام حسابي",
+  "@verificationTabs": {
+    "description": "verification.tabs"
+  },
+  "verificationTimeBoth": "{days} و{hours}",
+  "@verificationTimeBoth": {
+    "description": "verification.timeBoth",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationTimeDays": "{count, plural, zero {{count} يوم} one {يوم} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@verificationTimeDays": {
+    "description": "verification.timeDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationTimeHours": "{count, plural, zero {{count} ساعة} one {ساعة} two {ساعتين} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}",
+  "@verificationTimeHours": {
+    "description": "verification.timeHours",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationTimeMinutes": "{count, plural, zero {أقل من دقيقة} one {دقيقة} two {دقيقتين} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
+  "@verificationTimeMinutes": {
+    "description": "verification.timeMinutes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "verificationTipLight": "ضوء نهار، دون فلاش ودون ظل.",
+  "@verificationTipLight": {
+    "description": "verification.tipLight"
+  },
+  "verificationTipRead": "الاسم والرقم والختم مقروءة عند التكبير.",
+  "@verificationTipRead": {
+    "description": "verification.tipRead"
+  },
+  "verificationTipWhole": "الورقة كلها داخل الصورة، بأطرافها الأربعة.",
+  "@verificationTipWhole": {
+    "description": "verification.tipWhole"
+  },
+  "verificationTipsTitle": "لصورة تُقبل من أول مرة",
+  "@verificationTipsTitle": {
+    "description": "verification.tipsTitle"
+  },
+  "verificationTitle": "توثيق حسابي",
+  "@verificationTitle": {
+    "description": "verification.title"
+  },
+  "verificationToday": "اليوم {time}",
+  "@verificationToday": {
+    "description": "verification.today",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationVerifiedText": "أضف صورتك ونصك، ثم اختر أن تظهر للمرضى.",
+  "@verificationVerifiedText": {
+    "description": "verification.verifiedText"
+  },
+  "verificationVerifiedTitle": "حسابك موثّق منذ {date}.",
+  "@verificationVerifiedTitle": {
+    "description": "verification.verifiedTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationViewerAlt": "{paper}، الصفحة {page}",
+  "@verificationViewerAlt": {
+    "description": "verification.viewerAlt",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationViewerBefore": "الصفحة السابقة",
+  "@verificationViewerBefore": {
+    "description": "verification.viewerBefore"
+  },
+  "verificationViewerFailed": "تعذّر فتح الورقة.",
+  "@verificationViewerFailed": {
+    "description": "verification.viewerFailed"
+  },
+  "verificationViewerGone": "حُذفت هذه الورقة.",
+  "@verificationViewerGone": {
+    "description": "verification.viewerGone"
+  },
+  "verificationViewerIn": "كبّر",
+  "@verificationViewerIn": {
+    "description": "verification.viewerIn"
+  },
+  "verificationViewerLoading": "تُفتح الورقة",
+  "@verificationViewerLoading": {
+    "description": "verification.viewerLoading"
+  },
+  "verificationViewerNext": "الصفحة التالية",
+  "@verificationViewerNext": {
+    "description": "verification.viewerNext"
+  },
+  "verificationViewerNone": "اختر ورقة لتقرأها هنا.",
+  "@verificationViewerNone": {
+    "description": "verification.viewerNone"
+  },
+  "verificationViewerNoneText": "يُسجَّل كل فتح باسمك.",
+  "@verificationViewerNoneText": {
+    "description": "verification.viewerNoneText"
+  },
+  "verificationViewerOut": "صغّر",
+  "@verificationViewerOut": {
+    "description": "verification.viewerOut"
+  },
+  "verificationViewerPage": "الصفحة {page} من {pages}",
+  "@verificationViewerPage": {
+    "description": "verification.viewerPage",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationViewerText": "تُعرض ولا تُنزَّل. سُجّل فتحها باسمك.",
+  "@verificationViewerText": {
+    "description": "verification.viewerText"
+  },
+  "verificationViewerTitle": "عرض الورقة",
+  "@verificationViewerTitle": {
+    "description": "verification.viewerTitle"
+  },
+  "verificationViewerTurn": "دوّر",
+  "@verificationViewerTurn": {
+    "description": "verification.viewerTurn"
+  },
+  "verificationWaits": "ينتظر منذ {time}",
+  "@verificationWaits": {
+    "description": "verification.waits",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationWhyAgreed": "موافقتك على الظهور",
+  "@verificationWhyAgreed": {
+    "description": "verification.whyAgreed"
+  },
+  "verificationWhyAgreedNot": "شغّل «أظهرني للمرضى» أعلاه",
+  "@verificationWhyAgreedNot": {
+    "description": "verification.whyAgreedNot"
+  },
+  "verificationWhyEntitled": "باقة العيادة تشمل الصفحة العامة",
+  "@verificationWhyEntitled": {
+    "description": "verification.whyEntitled"
+  },
+  "verificationWhyEntitledNot": "لا تشملها باقة العيادة",
+  "@verificationWhyEntitledNot": {
+    "description": "verification.whyEntitledNot"
+  },
+  "verificationWhyPage": "صفحة العيادة منشورة",
+  "@verificationWhyPage": {
+    "description": "verification.whyPage"
+  },
+  "verificationWhyPageNot": "لم ينشرها مالك العيادة بعد",
+  "@verificationWhyPageNot": {
+    "description": "verification.whyPageNot"
+  },
+  "verificationWhyPageStopped": "أوقفها مالك العيادة",
+  "@verificationWhyPageStopped": {
+    "description": "verification.whyPageStopped"
+  },
+  "verificationWhyPageSuspended": "حساب العيادة موقوف",
+  "@verificationWhyPageSuspended": {
+    "description": "verification.whyPageSuspended"
+  },
+  "verificationWhyVerified": "حسابك موثّق",
+  "@verificationWhyVerified": {
+    "description": "verification.whyVerified"
+  },
+  "verificationWhyVerifiedInReview": "أوراقك قيد المراجعة",
+  "@verificationWhyVerifiedInReview": {
+    "description": "verification.whyVerifiedInReview"
+  },
+  "verificationWhyVerifiedNotSent": "لم ترسل أوراقك بعد",
+  "@verificationWhyVerifiedNotSent": {
+    "description": "verification.whyVerifiedNotSent"
+  },
+  "verificationWhyVerifiedReturned": "ورقة تحتاج تصحيحًا",
+  "@verificationWhyVerifiedReturned": {
+    "description": "verification.whyVerifiedReturned"
+  },
+  "verificationWhyVerifiedStopped": "أوقفته المنصة",
+  "@verificationWhyVerifiedStopped": {
+    "description": "verification.whyVerifiedStopped"
+  },
+  "verificationWhyWeek": "لك دوام في فرع",
+  "@verificationWhyWeek": {
+    "description": "verification.whyWeek"
+  },
+  "verificationWhyWeekNot": "لا أوقات عمل لك فيها بعد",
+  "@verificationWhyWeekNot": {
+    "description": "verification.whyWeekNot"
+  },
+  "verificationWorksIn": "يعمل في",
+  "@verificationWorksIn": {
+    "description": "verification.worksIn"
+  },
+  "verificationWorksNowhere": "لا عيادة الآن",
+  "@verificationWorksNowhere": {
+    "description": "verification.worksNowhere"
+  },
+  "verificationYesterday": "أمس {time}",
+  "@verificationYesterday": {
+    "description": "verification.yesterday",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "waitingRoomQrAhead": "قبلك",
   "@waitingRoomQrAhead": {

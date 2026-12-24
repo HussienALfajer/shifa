@@ -48,7 +48,7 @@ type AddressRow = Pick<
 type Data = Record<string, string | number | boolean | null>;
 
 /** The clinic's addresses, its own now and the last one it left. */
-async function addressesOf(
+export async function addressesOf(
   tx: Tx,
   tenantId: string,
   now: Date,

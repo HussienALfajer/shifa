@@ -23,6 +23,7 @@ import { MyPrintCard } from '../clinical/printing/my-print-page.tsx';
 import { TemplatesCard } from '../clinical/templates/templates-card.tsx';
 import { isSupport } from '../guard.ts';
 import { useText } from '../text.ts';
+import { AccountChips } from '../verification/frame.tsx';
 import { AppFrame } from './app-frame.tsx';
 import { isOwner, useActiveClinic, useProfile, useSignedIn } from './data.ts';
 import { DevicesCard } from './devices-card.tsx';
@@ -113,6 +114,7 @@ export function AccountPage() {
   if (isSupport(useSignedIn())) return <Navigate to="/" replace />;
   return (
     <AppFrame current="account" title={text('accountTitle')} description={text('accountText')}>
+      <AccountChips current="me" />
       {note && (
         <div className="flex items-start gap-2">
           <Callout

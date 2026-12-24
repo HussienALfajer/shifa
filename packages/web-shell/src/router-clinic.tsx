@@ -74,6 +74,9 @@ export interface ClinicPages {
   poster?: ComponentType;
   onlineBooking?: ComponentType;
   branchPlace?: ComponentType;
+  /** A doctor's «توثيق حسابي» and «ظهوري للمرضى» (A-11a-03). */
+  verification?: ComponentType;
+  myPublicProfile?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -124,6 +127,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/poster', 'poster'],
   ['/settings/online-booking', 'onlineBooking'],
   ['/branches/$id/place', 'branchPlace'],
+  ['/account/verification', 'verification'],
+  ['/account/public-profile', 'myPublicProfile'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

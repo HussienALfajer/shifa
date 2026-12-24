@@ -60,7 +60,8 @@ export function problemsOf(draft: OnlineDraft): OnlineProblems {
     cap: draft.capped && !inside(draft.cap, 1, ONLINE_RULES.maxPerShiftMax),
     bring: Object.fromEntries(
       Object.entries(draft.bring).flatMap(([id, words]) => {
-        const problem = words.trim() === '' ? null : publicTextProblem(words, PUBLIC_RULES.bringMax);
+        const problem =
+          words.trim() === '' ? null : publicTextProblem(words, PUBLIC_RULES.bringMax);
         return problem === null ? [] : [[id, problem]];
       }),
     ),

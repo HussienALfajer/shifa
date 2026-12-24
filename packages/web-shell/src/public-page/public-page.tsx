@@ -171,7 +171,8 @@ function Whole({
             clinicName={clinicName}
             // A refused name is not shown as if it were the page's.
             address={
-              page.address ?? (name.state === 'free' || name.state === 'unknown' ? name.address : '')
+              page.address ??
+              (name.state === 'free' || name.state === 'unknown' ? name.address : '')
             }
           />
           {page.state === 'published' && <StopCard {...shared} />}

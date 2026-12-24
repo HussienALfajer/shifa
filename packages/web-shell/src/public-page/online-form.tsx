@@ -210,9 +210,7 @@ export function OnlineForm({
             {text('onlineNotListedText')}
           </Callout>
         )}
-        {!now.on && listed && (
-          <p className="m-0 text-data leading-body">{text('onlineOffText')}</p>
-        )}
+        {!now.on && listed && <p className="m-0 text-data leading-body">{text('onlineOffText')}</p>}
         {now.on && (
           <OnlineFields
             rule={rule}

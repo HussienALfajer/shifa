@@ -10,6 +10,7 @@ import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { useProfile, useSignedIn } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
+import { Crumbs } from '../clinical/crumbs.tsx';
 import { useText } from '../text.ts';
 import { useSignOut } from '../use-sign-out.ts';
 
@@ -20,6 +21,7 @@ const NAV_ITEM = cn(
 );
 
 const ADMIN_NAV = [
+  { to: '/verification', icon: 'check-circle', label: 'navVerification' },
   { to: '/flags', icon: 'list', label: 'navFlags' },
   { to: '/announcements', icon: 'bell', label: 'navAnnouncements' },
   { to: '/places', icon: 'buildings', label: 'navPlaces' },
@@ -27,11 +29,14 @@ const ADMIN_NAV = [
 ] as const;
 
 export function AdminFrame({
+  crumbs,
   title,
   description,
   actions,
   children,
 }: {
+  /** The path to a page inside another («توثيق الأطباء › …», A-11a-03). */
+  crumbs?: readonly ReactNode[];
   title: ReactNode;
   description?: ReactNode;
   /** Buttons at the end of the title's line. */
@@ -119,6 +124,7 @@ export function AdminFrame({
           </nav>
         )}
         <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5 md:px-8 md:py-7">
+          {crumbs !== undefined && <Crumbs items={crumbs} />}
           <div className="flex flex-wrap items-start gap-3">
             <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
               <h1 className="m-0 text-heading-md leading-heading font-semibold">{title}</h1>

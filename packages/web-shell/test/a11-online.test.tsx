@@ -13,7 +13,13 @@ import {
 } from '../src/public-page/online-draft.ts';
 import type { PublicPageText } from '../src/public-page/text.ts';
 import { bodiesOf, buttonNamed, closePage, dialog, noDialog, openPage } from './a05d-support.ts';
-import { a11Bench, FOLLOW_SERVICE, ONLINE_PAGE, onlineRule, QUEUE_RULE } from './a11-page-support.ts';
+import {
+  a11Bench,
+  FOLLOW_SERVICE,
+  ONLINE_PAGE,
+  onlineRule,
+  QUEUE_RULE,
+} from './a11-page-support.ts';
 import { click, field, flush, type } from './render.tsx';
 
 const RULE = onlineRule();

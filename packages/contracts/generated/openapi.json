@@ -22398,6 +22398,12 @@
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -22406,6 +22412,7 @@
           "agreed",
           "listing",
           "hiddenByClinic",
+          "page",
           "onlineBookings"
         ],
         "type": "object"

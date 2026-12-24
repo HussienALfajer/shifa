@@ -1,11 +1,11 @@
 // The frame of the pages about what patients see (slice A-11a-03; `A11PublicPage`, `A11Online`,
 // `A11Poster`, approved 2026-12-24): the path, the title with what stands beside it, the chips between
 // the three pages, and why nothing can be changed now.
-import { Button, Callout, Card, cn, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
-import { Link } from '@tanstack/react-router';
+import { Button, Callout, Card, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useOnline } from '../appointments/book/use-booking.ts';
+import { ChipNav } from '../chip-nav.tsx';
 import { Crumbs } from '../clinical/crumbs.tsx';
 import { useReadOnly } from '../support/support-banner.tsx';
 import type { Refused } from './data.ts';
@@ -18,29 +18,13 @@ const TABS = [
   ['poster', '/settings/poster', 'tabPoster'],
 ] as const;
 
-const CHIP = cn(
-  'inline-flex min-h-(--shifa-size-control-sm) items-center rounded-pill border border-border-strong bg-bg-surface px-4 py-1',
-  'text-data leading-heading text-text-default no-underline hover:bg-selection-subtle pointer-coarse:min-h-(--shifa-size-control-md)',
-  'focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
-  'aria-[current=page]:border-brand-primary aria-[current=page]:bg-selection-strong aria-[current=page]:font-semibold',
-);
-
 function Chips({ current }: { current: PublicTab }) {
   const text = usePublicPageText();
   return (
-    <nav aria-label={text('tabs')} className="flex flex-wrap gap-2">
-      {TABS.map(([tab, to, label]) => (
-        <Link
-          key={tab}
-          to={to}
-          className={CHIP}
-          activeOptions={{ exact: true }}
-          aria-current={tab === current ? 'page' : undefined}
-        >
-          {text(label)}
-        </Link>
-      ))}
-    </nav>
+    <ChipNav
+      label={text('tabs')}
+      pages={TABS.map(([tab, to, label]) => ({ to, label: text(label), current: tab === current }))}
+    />
   );
 }
 

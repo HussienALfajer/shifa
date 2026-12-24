@@ -317,7 +317,8 @@ export function BranchPlacePage() {
         }}
       />
     );
-  else if (read.data) body = <Denied title={text('placeGoneTitle')}>{text('placeGoneText')}</Denied>;
+  else if (read.data)
+    body = <Denied title={text('placeGoneTitle')}>{text('placeGoneText')}</Denied>;
   else if (read.isError) body = <Failed retry={() => void read.refetch()} />;
   else body = <Loading />;
   return (

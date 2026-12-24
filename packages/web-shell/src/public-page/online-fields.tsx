@@ -5,7 +5,13 @@ import { Callout, Checkbox, Input, NumberInput, Radio, RadioGroup } from '@shifa
 import type { ReactNode } from 'react';
 import { Nothing } from '../clinical/panel.tsx';
 import type { OnlineRule } from './data.ts';
-import { fieldsOf, isSound, type OnlineDraft, type OnlineProblems, summaryOf } from './online-draft.ts';
+import {
+  fieldsOf,
+  isSound,
+  type OnlineDraft,
+  type OnlineProblems,
+  summaryOf,
+} from './online-draft.ts';
 import { usePublicPageText } from './text.ts';
 
 /** How long the clinic has to answer a request (spec A-11a gap 26). */

@@ -13,8 +13,7 @@ import type { Plugin } from 'vite';
 export function precacheList(files: readonly string[]): string[] {
   return files
     .filter(
-      (f) =>
-        f !== 'sw.js' && !f.endsWith('.map') && !/^api(?:\/|$)/.test(f) && !/maplibre/.test(f),
+      (f) => f !== 'sw.js' && !f.endsWith('.map') && !/^api(?:\/|$)/.test(f) && !f.includes('maplibre'),
     )
     .map((f) => `/${f}`)
     .sort();

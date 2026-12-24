@@ -20,7 +20,14 @@ import { useShell } from '../providers.tsx';
 import { CheckList, isReady, listingRows, TEXT_LINK, whyNot } from './check-list.tsx';
 import { Confirm } from './confirm.tsx';
 import type { PageWrite, PublicPage, PublicPageDoctor } from './data.ts';
-import { feeWords, joined, type PublicPageText, specialtyWord, titled, usePublicPageText } from './text.ts';
+import {
+  feeWords,
+  joined,
+  type PublicPageText,
+  specialtyWord,
+  titled,
+  usePublicPageText,
+} from './text.ts';
 
 const AT_CLINIC = 'at_clinic';
 
@@ -158,7 +165,9 @@ function FeeSelect({
         ...page.services.map((s) => ({ value: s.id, label: feeWords(text, s, symbols) })),
         { value: AT_CLINIC, label: text('feeAtClinic') },
       ]}
-      value={(saving ? asked : null) ?? (doctor.fee.fell ? null : doctor.fee.serviceId) ?? AT_CLINIC}
+      value={
+        (saving ? asked : null) ?? (doctor.fee.fell ? null : doctor.fee.serviceId) ?? AT_CLINIC
+      }
       onValueChange={(value) => void choose(value)}
       hint={
         doctor.fee.fell
@@ -203,10 +212,7 @@ function DoctorRow(props: {
         <Avatar name={name} size="md" />
         <span className="flex min-w-0 flex-col items-start gap-1 text-data leading-body">
           <span className="font-semibold">{name}</span>
-          <Badge
-            tone={seen ? 'success' : 'neutral'}
-            icon={seen ? 'check-circle' : 'minus'}
-          >
+          <Badge tone={seen ? 'success' : 'neutral'} icon={seen ? 'check-circle' : 'minus'}>
             {text(listing.listed ? 'doctorListed' : ready ? 'doctorReady' : 'doctorNotListed')}
           </Badge>
           {about !== '' && (

@@ -149,7 +149,8 @@ export function PosterPage() {
   if (!session) return null;
   if (allowed && read.data) return <Whole data={read.data} />;
   let body: ReactNode;
-  if (!allowed) body = <Denied title={text('posterDeniedTitle')}>{text('posterDeniedText')}</Denied>;
+  if (!allowed)
+    body = <Denied title={text('posterDeniedTitle')}>{text('posterDeniedText')}</Denied>;
   else if (read.data === null)
     body = (
       <Card className="p-(--shifa-card-padding)">

@@ -14,7 +14,17 @@ import { parseMessage, placeholders, plurals, walk } from './icu.ts';
 import { BASE_LOCALE, eachMessage, fileOf, type Problem, type Sources } from './sources.ts';
 
 /** `namespace.key` entries whose Arabic value may be Latin-only (brand names and the like). */
-export const LATIN_ALLOWED: readonly string[] = [];
+export const LATIN_ALLOWED: readonly string[] = [
+  // Only join values that are Arabic themselves (A-11a-03).
+  'publicPage.feeItem',
+  'publicPage.listComma',
+  'publicSite.titleDoctor',
+  'publicSite.feeLine',
+  'publicSite.rangeJoin',
+  'publicSite.whenNear',
+  'publicSite.whenFar',
+  'publicSite.dayAndDate',
+];
 
 const ARABIC_LETTER = /[ء-يٮ-ۓۺ-ۿ]/u;
 
