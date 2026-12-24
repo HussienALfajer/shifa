@@ -26,6 +26,8 @@ class SessionView {
     required this.support,
     required this.tenantId,
     required this.userId,
+    this.exportAllowed,
+    this.suspended,
   });
 
   factory SessionView.fromJson(Map<String, Object?> json) =>
@@ -34,6 +36,8 @@ class SessionView {
   final DateTime absoluteExpiresAt;
   @JsonKey(includeIfNull: true)
   final String? branchId;
+  @JsonKey(includeIfNull: false)
+  final bool? exportAllowed;
   final DateTime idleExpiresAt;
   final int idleMinutes;
   final MfaState mfa;
@@ -44,6 +48,8 @@ class SessionView {
   final String sessionId;
   @JsonKey(includeIfNull: true)
   final SupportSessionView? support;
+  @JsonKey(includeIfNull: false)
+  final bool? suspended;
   @JsonKey(includeIfNull: true)
   final String? tenantId;
   final String userId;

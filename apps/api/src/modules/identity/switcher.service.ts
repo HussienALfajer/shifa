@@ -57,6 +57,7 @@ export class SwitcherService {
         name: c.name,
         status: c.status,
         selectable: c.selectable,
+        ...(c.exportOnly ? { exportOnly: true } : {}),
         roles: c.roles,
         tenantWide: c.tenantWide,
         lastActiveAt: c.lastActiveAt?.toISOString() ?? null,
@@ -77,9 +78,14 @@ export class SwitcherService {
     const choices = await clinicChoices(this.authDb, this.db, principal.userId);
     const choice = choices.find((c) => c.tenantId === input.tenantId);
     if (!choice) throw new NotFoundException();
-    if (choice.status === 'suspended') throw new ApiError(403, 'clinic_suspended');
-    if (!choice.selectable) throw new NotFoundException();
-    const branchId = await this.#branch(principal.userId, choice, input.branchId ?? null);
+    // Its owner enters a suspended clinic for its data export alone (A-12-04); the guard keeps the
+    // rest closed.
+    const { exportOnly } = choice;
+    if (choice.status === 'suspended' && !exportOnly) throw new ApiError(403, 'clinic_suspended');
+    if (!choice.selectable && !exportOnly) throw new NotFoundException();
+    const branchId = exportOnly
+      ? null
+      : await this.#branch(principal.userId, choice, input.branchId ?? null);
     const active = { tenantId: choice.tenantId, branchId };
     const now = this.clock.now();
     // The auth step runs inside the clinic's transaction (two pools, as invitations do): a failed
@@ -118,7 +124,8 @@ export class SwitcherService {
         );
         if (moved.length === 0) throw new SessionExpiredError();
         // A switch between clinics is no new sign-in.
-        if (before?.activeTenantId === null) await recordSignIn(tx, now, principal.userId);
+        if (before?.activeTenantId === null && !exportOnly)
+          await recordSignIn(tx, now, principal.userId);
       },
     );
     return active;

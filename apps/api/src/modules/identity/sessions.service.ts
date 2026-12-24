@@ -145,8 +145,18 @@ export class SessionsService {
       mfa,
       ...(view.active && view.overrides.length > 0 ? { overrides: view.overrides } : {}),
       ...(factors.ownsClinic ? { ownsClinic: true } : {}),
-      // The data stays; every tenant route answers 403 clinic_suspended (criterion 11).
+      // The data stays; every tenant route answers 403 clinic_suspended (criterion 11), but for its
+      // owner on those of the full export (A-12-04).
       ...(view.suspended ? { clinicSuspended: true } : {}),
+      ...(view.suspended && row.activeTenantId && view.roles.length > 0
+        ? {
+            suspendedOwner: {
+              tenantId: row.activeTenantId,
+              roles: view.roles,
+              overrides: view.overrides,
+            },
+          }
+        : {}),
     });
   }
 
@@ -191,6 +201,9 @@ export class SessionsService {
         : absoluteEnd(row)
       ).toISOString(),
       support: await this.support.view(principal),
+      ...(principal.clinicSuspended === true
+        ? { suspended: true, exportAllowed: principal.suspendedOwner !== undefined }
+        : {}),
     };
   }
 

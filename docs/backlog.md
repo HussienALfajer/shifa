@@ -8,9 +8,14 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **One API process is full at about 100 requests a second** (failure rehearsal, 2026-12-23): the API's processor, not the database. About twenty times the pilot's steady load, but 800 devices returning at once lose 29 % of their first requests to 503 and try again. Before growing past the pilot: profile the session lookup (every request runs it) and run two processes.
 - **The yearly revenue report's speed, before the pilot** (A-12-02, spec A-12 criterion 7): on the build machine a year of 45,000 visits answers in about 3 s when idle and 4 s under load, above the target of 2 s; every other report is under 1 s. Measure again on the clinic's real server before launch (`test/reports/year-speed.test.ts` prints the times); if it is still above 2 s, keep daily totals. Accepted by the coordinator for now, reversible.
 - **Reports: small follow-ups** (A-12-02 reviews): a support session's `support.request` row names the route `/reports/:key` without which report was opened (record the key); an invoice issued offline counts on its upload day, a receipt on the day it was taken, so the two can fall in different months (owner, if a clinic notices).
+- **The full export: small follow-ups** (A-12-04 reviews):
+  - Only the first link to each part writes an audit row (as approved): a second download within the 72 hours leaves none.
+  - The archive's password is checked for length and signs, not for being easy («111111111111» passes): the suggested password of A-12-06 is the first answer; refuse the common ones if owners type their own.
+  - When clinic buckets get backups, leave `exports/` out, or parts outlive their 72 hours there.
+  - Open an archive with WinRAR and 7-Zip on Windows, and its books in Microsoft Excel, before the pilot (with A-12-06's acceptance).
 - **Statements and report files: small follow-ups** (A-12-03 reviews):
   - An Excel file of 50,000 rows holds the API's thread for about 2 s (files are written one at a time). Move the writer to a worker thread if clinics export that much, and add a daily limit per member.
-  - A file is deleted after 24 hours by the clinic's own requests and an in-memory timer: after a restart, a clinic nobody opens keeps it (encrypted) until its next visit. Sweep at start-up, together with A-12-04's archive.
+  - **Done in A-12-04:** ~~A file of a clinic nobody opens is kept after a restart~~: a sweep at start-up and every 10 minutes deletes report files and exports that are due, in every clinic.
   - Paying, reversing, approving and the payout preview have no limit per member and minute; the reads have.
   - A support session does not see payouts on the statements, but sees their total in the sessions, the Z report and the fractions of «التقريب» (owner, if it matters).
   - An accountant of one branch reads and pays the statements of the whole clinic, since a statement is one for the clinic (spec criterion 16); ask the owner when a clinic has branch accountants.

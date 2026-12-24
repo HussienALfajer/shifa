@@ -37,8 +37,12 @@ export interface TenantBucket {
 
 /** Names of a clinic's buckets and objects: ids only. */
 const bucketName = (tenantId: string) => `shifa-${tenantId}`;
-const objectName = (fileId: string, part: FilePart) =>
-  part.startsWith('chunk/') ? `staging/${fileId}/${part.slice(6)}` : `files/${fileId}/${part}`;
+function objectName(fileId: string, part: FilePart): string {
+  if (part.startsWith('chunk/')) return `staging/${fileId}/${part.slice(6)}`;
+  // A piece of a part of the clinic's full export (A-12-04), apart from the clinic's own files.
+  if (part.startsWith('export/')) return `exports/${fileId}/${part.slice(7)}`;
+  return `files/${fileId}/${part}`;
+}
 
 export class FileStorage {
   readonly #keys: KeyRing;

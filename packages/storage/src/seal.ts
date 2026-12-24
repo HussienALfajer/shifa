@@ -12,7 +12,8 @@ export type FilePart =
   | 'cleaned'
   | 'previews'
   | 'name'
-  | `chunk/${number}`;
+  | `chunk/${number}`
+  | `export/${number}`;
 
 const MAGIC = Buffer.from('SHF1');
 const SALT_BYTES = 32;

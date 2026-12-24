@@ -76,6 +76,17 @@ export const NOT_IN_SUPPORT_METADATA = 'shifa:access:not-in-support';
 export const NotInSupportSession = (): MethodDecorator =>
   SetMetadata(NOT_IN_SUPPORT_METADATA, true);
 
+export const OPEN_WHEN_SUSPENDED_METADATA = 'shifa:access:open-when-suspended';
+
+/**
+ * With @RequirePermission('clinic.export') and @NotInSupportSession only (A-12-04, OD-274): the owner
+ * of a suspended clinic may still take its data away. Every other tenant route answers them 403
+ * `clinic_suspended`; the start-up check refuses this marker beside any other key, and the route
+ * matrix lists the routes that carry it.
+ */
+export const OpenWhenSuspended = (): MethodDecorator =>
+  SetMetadata(OPEN_WHEN_SUSPENDED_METADATA, true);
+
 export const ENTITLEMENT_GATE_METADATA = 'shifa:access:entitlement-gate';
 export const FLAG_GATE_METADATA = 'shifa:access:flag-gate';
 

@@ -174,7 +174,8 @@ test('(2) sent again, approved, and the doctor agrees to appear', async () => {
     .getByLabel('نبذة يقرؤها المريض')
     .fill('أعالج السكري والضغط، وأستقبل الكبار والمسنين.');
   await doctor.getByRole('button', { name: 'احفظ', exact: true }).click();
-  await expect(doctor.getByText('حُفظ، ويظهر خلال دقيقة')).toBeVisible();
+  // No clinic shows the doctor yet, so it does not say that patients will read it in a minute.
+  await expect(doctor.getByText('حُفظ', { exact: true })).toBeVisible();
   const where = doctor.getByTestId('profile-where');
   await where.getByRole('switch', { name: `أظهرني للمرضى في ${CLINIC}` }).click();
   await expect(where.getByRole('switch')).toBeChecked();

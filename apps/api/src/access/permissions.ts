@@ -121,6 +121,9 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'commissions.pay', sensitive: true },
   { key: 'commissions.own', sensitive: false },
   { key: 'commissions.own_live', sensitive: true },
+  // A-12-04 (spec A-12 Permissions; OD-273, OD-274): the clinic's whole record as a file. The
+  // owner's alone: nobody can be given it, so it is not a sensitive (switchable) key.
+  { key: 'clinic.export', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];
