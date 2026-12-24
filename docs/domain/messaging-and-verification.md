@@ -1,6 +1,6 @@
 # Messaging and Phone Verification
 
-Status: Draft · Last updated: 2026-11-20 · Owner: product owner
+Status: Draft · Last updated: 2026-12-24 · Owner: product owner
 Sources: RN-10, RN-03, RN-06, RN-16, RN-17
 
 Purpose: defines how Shifa reaches patients and staff, and how patients prove they own a phone number, under the owner's decisions:
@@ -50,7 +50,7 @@ The realistic risk is **losing a clinic's or the platform's number**, not legal 
 ## 4. Responsible-use controls (ban-risk reduction)
 
 - MSG-13 The clinic's WhatsApp is used only to message patients who opted in. A patient opts in by messaging the clinic number first, through a `wa.me` link or a QR code on the ticket, receipt or booking page. The last inbound message time is stored per patient per clinic [RN-10 §3].
-- MSG-14 A patient opts out by sending "إيقاف" or "STOP". The opt-out is honoured immediately and stored.
+- MSG-14 A patient opts out by sending "إيقاف" or "STOP". The opt-out is honoured immediately and stored. It lasts until the patient writes `اشتراك` or uses the opt-in link (ADR-0060).
 - MSG-15 Sending controls for each session:
   - a FIFO queue with one send at a time;
   - a random 20–60 s gap between messages;
