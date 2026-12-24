@@ -267,7 +267,8 @@ describe('the chart', () => {
   it('lists a document by its number, its drugs and what it replaced', async () => {
     const replaces = { id: HEAD.id, number: HEAD.number };
     await chart([documentItem({ ...REPLACEMENT.document, replaces }, ['Paracetamol 500 mg'])]);
-    expect(row().textContent).toContain('وصفة \u20662026-000124\u2069 · Paracetamol 500 mg');
+    expect(row().textContent).toContain('وصفة \u20662026-000124\u2069');
+    expect(row().textContent).toContain('\u2066Paracetamol 500 mg\u2069');
     expect(row().textContent).toContain('صادرة');
     expect(row().textContent).toContain(`بديل عن ${NAME}`);
   });

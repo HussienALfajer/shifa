@@ -8,7 +8,13 @@ import { type ReactNode, useId, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { dayIn, dayMonth, fullDate, wallClock } from '../../appointments/time.ts';
-import { type DocumentHead, listTitle, numberWords, useDocumentText } from '../documents/text.ts';
+import {
+  type DocumentHead,
+  drugsLine,
+  listTitle,
+  numberWords,
+  useDocumentText,
+} from '../documents/text.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { lineOf } from '../vitals/model.ts';
 import { OffMarks } from '../vitals/vital-field.tsx';
@@ -22,6 +28,7 @@ const whenOf = (at: string) =>
 function Row({
   icon,
   title,
+  what = '',
   facts,
   badges,
   tools,
@@ -29,6 +36,8 @@ function Row({
 }: {
   icon: IconName;
   title: ReactNode;
+  /** A line under it: the drugs of a prescription. */
+  what?: string;
   facts: string[];
   badges: ReactNode;
   tools: ReactNode;
@@ -43,6 +52,9 @@ function Row({
         <Icon name={icon} size="md" className="mt-1 text-icon-muted" />
         <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
           <p className="m-0 text-data leading-body font-semibold break-words">{title}</p>
+          {what !== '' && (
+            <p className="m-0 text-caption leading-body break-words text-text-muted">{what}</p>
+          )}
           <div className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
             <span>{facts.join(' · ')}</span>
             {badges}
@@ -208,23 +220,8 @@ function DocumentRow({
   return (
     <Row
       icon="file-text"
-      title={
-        <>
-          {listTitle(text, document)}
-          {drugs.length > 0 && (
-            <span className="font-normal">
-              {' · '}
-              {drugs.map((drug, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: names as printed, which can repeat
-                <span key={i}>
-                  {i > 0 && '، '}
-                  <bdi>{drug}</bdi>
-                </span>
-              ))}
-            </span>
-          )}
-        </>
-      }
+      title={listTitle(text, document)}
+      what={drugsLine(drugs)}
       facts={[whenOf(at), document.doctor.name]}
       badges={
         <>

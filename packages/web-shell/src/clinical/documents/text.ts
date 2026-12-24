@@ -36,6 +36,14 @@ export const listTitle = (text: DocumentText, { kind, number }: DocumentHead) =>
 export const documentTitle = (text: DocumentText, { kind, number }: DocumentHead) =>
   `${text(THE_NOUN[kind])} ${numberWords(number)}`;
 
+/** The drugs as the server names them; «شراب مهدئ 120 mg/5 ml» keeps its Latin end in its own order. */
+export const drugsLine = (names: readonly string[]) =>
+  names
+    .map((name) =>
+      name.replace(/[A-Za-z0-9][^\p{Script=Arabic}]*$/u, (latin) => numberWords(latin.trim())),
+    )
+    .join('، ');
+
 export const REASON = {
   wrong_content: 'reasonWrongContent',
   wrong_dates: 'reasonWrongDates',

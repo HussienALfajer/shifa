@@ -5,14 +5,25 @@
 // and records the allergy without leaving it: the line asks for a decision and keeps its reason;
 // (2) a drug of the clinic's own is added and dosed in presses, and its dose kept as the usual one;
 // (3) the draft saved elsewhere meanwhile waits for a choice, and the assistant reads the result;
-// (4) the visit is not signed over the draft before it is deleted. In order. Every screen looked at
-// is axe clean in light and dark, at the drawings' three widths.
-import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
+// (4) it is issued over its paper, printed as the original, and its drugs copied to a second one;
+// (5) the visit is not signed over that draft before it is deleted; (6) after signing, the issued
+// one is cancelled and replaced, and the assistant finds both in the chart (criteria 9–12, 21, 25,
+// 34–38, 49). In order. Every screen looked at is axe clean in light and dark, at the drawings'
+// three widths.
+import {
+  type BrowserContext,
+  devices,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test';
 import type { PrescriptionPage, TotpEnrolStart, Visit } from '@shifa/contracts';
 import type { A04Member } from '../scripts/seed-a04.ts';
 import { type A05World, addMember, command, seedA05World } from '../scripts/seed-a05.ts';
 import { look } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
+import { catchPrints, printed } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -69,6 +80,22 @@ const saved = () =>
   expect(doctor.getByTestId('save-state')).toHaveAttribute('data-state', 'saved', {
     timeout: 15_000,
   });
+const card = () => doctor.getByTestId('visit-prescriptions');
+const issueBox = () =>
+  doctor.getByRole('dialog').filter({ has: doctor.getByTestId('issue-dialog') });
+const viewer = (page = doctor) => page.getByTestId('document-viewer');
+/** The paper in `place` is laid out: its pages are known. */
+const laidOut = (place: Locator) =>
+  expect(place.getByTestId('paper')).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
+/** The first line goes on over the recorded allergy, unless it already did. */
+async function decide() {
+  const goOn = line(1).getByRole('button', { name: /^أقرّ وأكمل/ });
+  await expect(line(1)).toContainText(/أُقِرَّ بالتنبيه|حساسية مسجّلة/);
+  if ((await goOn.count()) === 0) return;
+  await line(1).getByRole('button', { name: 'الفائدة أكبر من الخطر' }).click();
+  await goOn.click();
+  await expect(line(1)).toContainText('أُقِرَّ بالتنبيه');
+}
 const draftId = () => new URL(doctor.url()).pathname.split('/').at(-1) ?? '';
 
 test.beforeAll(async ({ browser }) => {
@@ -242,11 +269,47 @@ test('(3) the draft saved elsewhere waits for a choice; the assistant reads it',
   await lookAtAll(assistant, 'rx-reading');
 });
 
-test('(4) the visit is signed only once the draft is gone', async () => {
+test('(4) it is issued once its paper is seen, and printed as the original', async () => {
+  await doctor.bringToFront();
+  await catchPrints(doctor);
+  await decide();
+  await doctor.getByTestId('rx-bar').getByRole('button', { name: 'معاينة وإصدار' }).click();
+  await laidOut(issueBox());
+  await expect(doctor.getByTestId('issue-points')).toContainText('تنبيه حساسية أقررتَ به');
+  await lookAtAll(doctor, 'issue');
+  await issueBox()
+    .getByRole('checkbox', { name: new RegExp(SYRUP) })
+    .check();
+  await printed(doctor, () => issueBox().getByRole('button', { name: 'إصدار وطباعة' }).click());
+  await expect(doctor.getByTestId('issued')).toContainText('هل خرجت الورقة؟');
+  await laidOut(issueBox());
+  await lookAtAll(doctor, 'issued');
+  // The printer's page is the preview's: laid out, numbered, without «نسخة».
+  const paper = await doctor.evaluate(() => window.__shifaPrints?.at(-1) ?? '');
+  expect(paper).toContain(SYRUP);
+  expect(paper).toMatch(/2026-000001|20\d\d-000001/);
+  await issueBox().getByRole('button', { name: 'نعم، أنهِ' }).click();
+  await expect(card()).toContainText('صادرة');
+  await expect(card()).toContainText(SYRUP);
+
+  // Its drugs again, for a second one.
+  await card()
+    .getByRole('button', { name: /^افتح وصفة/ })
+    .click();
+  await laidOut(viewer());
+  await expect(viewer()).toContainText('مرة واحدة');
+  await lookAtAll(doctor, 'document');
+  await viewer().getByRole('button', { name: 'انسخ أدويتها إلى وصفة جديدة' }).click();
+  await expect(drugs().locator('[data-line]')).toHaveCount(2);
+  await expect(line(1)).toContainText('منسوخ من');
+  await expect(doctor.getByTestId('rx-bar')).toContainText('دواء واحد ينتظر قرارك');
+  await saved();
+});
+
+test('(5) the visit is signed only once the draft is gone', async () => {
   await doctor.getByTestId('rx-bar').getByRole('link', { name: 'العودة إلى الزيارة' }).click();
-  const card = doctor.getByTestId('visit-prescriptions');
-  await expect(card).toContainText('وصفة · مسودة');
-  await expect(card).toContainText('دواءان');
+  await expect(card()).toContainText('وصفة · مسودة');
+  await expect(card()).toContainText('دواءان');
   await lookAtAll(doctor, 'visit-prescriptions');
 
   const sign = doctor.getByTestId('visit-bar').getByRole('button', { name: 'توقيع' });
@@ -258,6 +321,47 @@ test('(4) the visit is signed only once the draft is gone', async () => {
   await expect(question).toContainText('توقيع زيارة');
   await question.getByRole('button', { name: 'وقّع الزيارة' }).click();
   await expect(doctor.getByTestId('visit')).toHaveAttribute('data-state', 'signed');
-  await expect(card).toContainText('لا وصفة في هذه الزيارة');
-  await expect(card.getByRole('button')).toHaveCount(0);
+  await expect(card()).not.toContainText('مسودة');
+  await expect(card().getByRole('button', { name: 'وصفة جديدة' })).toHaveCount(0);
+});
+
+test('(6) after signing, it is cancelled and replaced; the chart keeps both', async () => {
+  await card()
+    .getByRole('button', { name: /^افتح وصفة/ })
+    .click();
+  await laidOut(viewer());
+  await viewer().getByRole('button', { name: 'ألغِها' }).click();
+  const question = doctor.getByRole('dialog', { name: /^إلغاء الوصفة/ });
+  await question.getByRole('button', { name: 'خطأ في الجرعة' }).click();
+  await question.getByRole('checkbox', { name: /^أنهِ الدواء الذي أضافته/ }).check();
+  await lookAtAll(doctor, 'cancel');
+  await question.getByRole('button', { name: 'ألغِ وأصدر بديلًا' }).click();
+  await expect(doctor.getByTestId('document-cancelled')).toContainText('أُلغيت الآن');
+  await laidOut(viewer());
+  await lookAtAll(doctor, 'document-cancelled');
+  await viewer().getByRole('link', { name: 'افتح مسودة البديل' }).click();
+  await expect(doctor.getByTestId('prescription')).toContainText('بديل');
+  await lookAtAll(doctor, 'rx-replacement');
+  await decide();
+  await doctor.getByTestId('rx-bar').getByRole('button', { name: 'معاينة وإصدار' }).click();
+  await laidOut(issueBox());
+  await issueBox().getByRole('button', { name: 'إصدار فقط' }).click();
+  await expect(doctor.getByTestId('issued')).toContainText('لم تُطبع بعد');
+  await issueBox().getByRole('button', { name: 'أنهِ', exact: true }).click();
+  await expect(card()).toContainText('ملغاة');
+
+  await assistant.goto(`${urls().clinic}/patients/${world.charts[0]?.id ?? ''}`);
+  const timeline = assistant.getByTestId('chart-timeline');
+  await timeline.getByRole('radio', { name: 'الوصفات' }).click();
+  await expect(timeline.getByTestId('timeline-row')).toHaveCount(2);
+  await expect(timeline).toContainText('بديل عن');
+  await expect(timeline).toContainText('بديلها');
+  await lookAtAll(assistant, 'chart-prescriptions');
+  await timeline
+    .getByRole('button', { name: /^افتح وصفة/ })
+    .last()
+    .click();
+  await laidOut(viewer(assistant));
+  await expect(viewer(assistant).getByRole('button', { name: 'ألغِها' })).toHaveCount(0);
+  await expect(viewer(assistant)).toContainText('السبب: خطأ في الجرعة');
 });

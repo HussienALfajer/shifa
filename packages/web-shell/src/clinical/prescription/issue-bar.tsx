@@ -142,7 +142,7 @@ export function IssueBar({
     // The save may have found an allergy: the line says it, and the bar too.
     const now = saver.view();
     if (!saved || whyNot(text, { view: now, page, online }) !== null) return;
-    onAsk({ id: prescription.id, visitId: visit.id, version: saver.version, view: now });
+    onAsk({ id: prescription.id, version: saver.version, view: now });
   };
   const words = () => {
     if (!writing)

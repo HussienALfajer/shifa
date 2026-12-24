@@ -15,7 +15,7 @@ import { useRef, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type Visit } from '../data.ts';
-import { listTitle, useDocumentText } from '../documents/text.ts';
+import { drugsLine, listTitle, useDocumentText } from '../documents/text.ts';
 import { DocumentViewer } from '../documents/viewer.tsx';
 import { Nothing, Panel } from '../panel.tsx';
 import { momentOn } from '../text.ts';
@@ -74,7 +74,7 @@ function DocumentRow({
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
         <strong className="text-data leading-body">{listTitle(documentText, document)}</strong>
         {drugs.length > 0 && (
-          <bdi className="text-data leading-body break-words">{drugs.join('، ')}</bdi>
+          <span className="text-data leading-body break-words">{drugsLine(drugs)}</span>
         )}
         <span className="text-caption leading-body text-text-muted">
           {text('cardIssued', { time: momentOn(document.issuedAt, visit) })}

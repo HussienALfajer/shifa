@@ -5,10 +5,10 @@
 // nothing and took no number.
 import type { Schemas } from '@shifa/api-client-ts';
 import type { DocumentsKey } from '@shifa/i18n';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalResult, clinicalResult, visitKey } from '../data.ts';
+import { type ClinicalResult, clinicalResult } from '../data.ts';
 import type { Printable } from '../documents/paper.tsx';
 import { type Printing, printedOnce, usePrintDocument } from '../documents/use-print.ts';
 import { rxKey } from './data.ts';
@@ -23,7 +23,6 @@ type Head = Schemas['DocumentHead'];
 /** What the dialog is about: the draft as it was saved when it was opened. */
 export interface Asked {
   id: string;
-  visitId: string;
   version: number;
   view: DraftView;
 }
@@ -105,7 +104,6 @@ export function useIssue(
   onStale: (prescription: Prescription) => void,
 ): Issuing {
   const { shell } = useShell();
-  const queryClient = useQueryClient();
   const printing = usePrintDocument();
   const [phase, setPhase] = useState<IssuePhase>({ kind: 'choose' });
   const [busy, setBusy] = useState<Issuing['busy']>(null);
@@ -167,11 +165,6 @@ export function useIssue(
     );
     if (result.kind === 'ok') {
       setPhase({ kind: 'issued', document: result.value });
-      // Read again when the visit is next opened, not by this page.
-      void queryClient.invalidateQueries({
-        queryKey: visitKey(tenantId, asked.visitId),
-        refetchType: 'none',
-      });
       if (andPrint) await print(result.value);
     } else refuse(result);
     setBusy(null);

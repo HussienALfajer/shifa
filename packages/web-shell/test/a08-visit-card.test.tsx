@@ -49,7 +49,7 @@ const open = async (shown: Visit) => {
 
 describe('the card', () => {
   it('begins one prescription, whatever becomes of the first answer, and opens it', async () => {
-    const { api } = await open(rxVisit());
+    const { api, visitHeld } = await open(rxVisit());
     expect(card().textContent).toContain('لا وصفة في هذه الزيارة');
     api.answers[`/api${ADD}`] = () => Promise.reject(new TypeError('Failed to fetch'));
     await click(buttonNamed(card(), 'وصفة جديدة'));
@@ -60,6 +60,20 @@ describe('the card', () => {
     const sent = bodiesOf(api, ADD) as { commandId: string }[];
     expect(sent).toHaveLength(2);
     expect(sent[0]?.commandId).toBe(sent[1]?.commandId);
+    // Back in the visit, the card has it: the visit is read again.
+    visitHeld.visit = rxVisit({ prescriptions: [draftRow(1)] });
+    await until(() => document.querySelector('[data-testid="rx-bar"]') !== null, 'its page');
+    await click(
+      must(
+        [...one('[data-testid="rx-bar"]').querySelectorAll('a')].find((a) =>
+          a.textContent.includes('العودة إلى الزيارة'),
+        ),
+      ),
+    );
+    await until(
+      () => document.querySelector('[data-testid="visit-prescriptions"] a') !== null,
+      'the draft in the card',
+    );
   });
 
   it('shows a draft to go on with, and what was issued or cancelled by its number', async () => {
@@ -68,14 +82,17 @@ describe('the card', () => {
       rxVisit({
         prescriptions: [
           draftRow(3),
-          documentRow(issued(), ['Paracetamol 500 mg', 'شاي بابونج']),
+          documentRow(issued(), ['Paracetamol 500 mg', 'شراب مهدئ 120 mg/5 ml', 'شاي']),
           documentRow(
             issued({ id: VISIT_ID, number: '2026-000124', state: 'cancelled', cancelled }),
           ),
         ],
       }),
     );
-    expect(card().textContent).toContain('Paracetamol 500 mg، شاي بابونج');
+    // Each Latin part in its own order, or «120 mg/5 ml» is read backwards.
+    expect(card().textContent).toContain(
+      '\u2066Paracetamol 500 mg\u2069، شراب مهدئ \u2066120 mg/5 ml\u2069، شاي',
+    );
     expect(hasButton(card(), 'افتح وصفة \u20662026-000124\u2069')).toBe(true);
     expect(card().textContent).toContain('3 أدوية');
     expect(card().textContent).toContain('\u20662026-000123\u2069');

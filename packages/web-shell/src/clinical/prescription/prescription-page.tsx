@@ -12,13 +12,14 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
-import { useVisit, VisitDenied, VisitMissing } from '../data.ts';
+import { useVisit, VisitDenied, VisitMissing, visitKey } from '../data.ts';
 import { DocumentViewer } from '../documents/viewer.tsx';
 import { NoDraft, usePrescription } from './data.ts';
 import { useRxText } from './text.ts';
@@ -116,6 +117,14 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
       if (timer.current !== null) clearTimeout(timer.current);
     },
     [],
+  );
+  // What was written, issued or deleted here is on the visit's own card: it is read again there.
+  const queryClient = useQueryClient();
+  useEffect(
+    () => () => {
+      void queryClient.invalidateQueries({ queryKey: visitKey(tenantId, visitId) });
+    },
+    [queryClient, tenantId, visitId],
   );
   const gone = goneOf(draft.error, visit.error);
   const back = (

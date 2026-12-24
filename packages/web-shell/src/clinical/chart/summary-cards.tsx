@@ -7,7 +7,7 @@ import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { todayIn } from '../../appointments/time.ts';
 import type { Problem } from '../diagnosis/model.ts';
 import { ProblemLine, ResolveDialog } from '../diagnosis/problems-card.tsx';
-import { useDocumentText } from '../documents/text.ts';
+import { drugsLine, useDocumentText } from '../documents/text.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
 import type { ChartSummary } from './data.ts';
@@ -122,7 +122,7 @@ export function MedicationsCard({
             >
               <span className="min-w-0 break-words">
                 <strong>
-                  <bdi>{m.name}</bdi>
+                  <bdi>{drugsLine([m.name])}</bdi>
                 </strong>
                 {m.dose !== null && (
                   <>
