@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'page_data.dart';
+import 'page_images.dart';
 import 'safety_summary.dart';
 import 'signing_offer.dart';
 
@@ -14,6 +15,7 @@ part 'prescription_preview.g.dart';
 class PrescriptionPreview {
   const PrescriptionPreview({
     required this.diagnoses,
+    required this.images,
     required this.incomplete,
     required this.page,
     required this.safety,
@@ -24,6 +26,8 @@ class PrescriptionPreview {
       _$PrescriptionPreviewFromJson(json);
 
   final List<String> diagnoses;
+  @JsonKey(includeIfNull: true)
+  final PageImages? images;
   final List<String> incomplete;
   final PageData page;
   final SafetySummary safety;

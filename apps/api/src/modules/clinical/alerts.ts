@@ -88,6 +88,7 @@ export const medicationsOf = (rows: readonly HistoryRow[]): CurrentMedication[] 
       dose: r.fields.dose ?? null,
       anticoagulant: r.fields.anticoagulant ?? false,
       source: r.source,
+      documentId: r.fields.documentId ?? null,
     }));
 
 /** «من الملف» but for its last visit. */

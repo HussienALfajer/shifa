@@ -16,6 +16,7 @@ import {
   loadRealtimeConfig,
   loadStorageConfig,
 } from './config/env.ts';
+import { loadPdfConfig } from './config/pdf.ts';
 import {
   assertEntitlementKeysKnown,
   EntitlementCatalogue,
@@ -46,6 +47,7 @@ function readConfig() {
       identity: loadIdentityConfig(process.env),
       realtime: loadRealtimeConfig(process.env),
       storage: loadStorageConfig(process.env),
+      pdf: loadPdfConfig(process.env),
     };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
@@ -131,6 +133,8 @@ async function main(): Promise<void> {
     realtime: { config: config.realtime, relay: true },
     // A-07-08: without the STORAGE_* keys the file routes answer 503.
     storage: config.storage,
+    // A-08-04: without the PDF_* keys issued documents wait for their stored copy.
+    pdf: config.pdf,
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

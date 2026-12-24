@@ -1,0 +1,38 @@
+# Local PDF service (slice A-08-04, ADR-0034, ADR-0058): one Gotenberg for the PDFs kept with issued
+# documents. Development only: the published port is bound to 127.0.0.1. Start it with
+# `pnpm pdf:up`, which writes the password this file references into ./.env (git-ignored) on first
+# run and prints the API's PDF_* keys. In a deployment the same image and flags run on the internal
+# network, with no published port and no way out. The image is pinned by version and digest; update
+# it, and the flags, together with packages/print-templates/test-harness/gotenberg.ts (a test
+# compares both).
+name: shifa-pdf
+
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8.40.0@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
+    command:
+      - gotenberg
+      # Uploaded files only: the page can load nothing by address.
+      - --chromium-allow-list=^file:///tmp/.*
+      - --chromium-deny-list=^(?!file:///tmp/).*
+      # HTML to PDF is the one route left open.
+      - --webhook-disable
+      - --api-disable-download-from
+      - --libreoffice-disable-routes
+      - --pdfengines-disable-routes
+      - --api-enable-basic-auth
+      - --api-timeout=30s
+      - --log-level=warn
+    environment:
+      GOTENBERG_API_BASIC_AUTH_USERNAME: shifa
+      GOTENBERG_API_BASIC_AUTH_PASSWORD: ${PDF_PASSWORD:?run pnpm pdf:up}
+    ports:
+      - 127.0.0.1:3310:3000
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/gotenberg
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    restart: unless-stopped

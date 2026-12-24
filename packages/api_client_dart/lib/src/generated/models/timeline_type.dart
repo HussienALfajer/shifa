@@ -11,7 +11,11 @@ enum TimelineType {
   @JsonValue('visits')
   visits('visits'),
   @JsonValue('files')
-  files('files');
+  files('files'),
+  @JsonValue('prescriptions')
+  prescriptions('prescriptions'),
+  @JsonValue('reports')
+  reports('reports');
 
   const TimelineType(this.json);
 

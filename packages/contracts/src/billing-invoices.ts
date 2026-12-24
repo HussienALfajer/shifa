@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { Plan } from './billing-plans.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
+import { ReceiptBranding } from './page-images.ts';
 
 export const INVOICE_RULES = {
   linesMax: 50,
@@ -280,6 +281,8 @@ export const PrintCopy = z.object({ printedAt: z.iso.datetime() }).meta({ id: 'P
 export const InvoicePrint = z
   .object({
     clinicName: z.string(),
+    /** The printed name and logo of «هوية العيادة والطباعة» (A-08-04). */
+    branding: ReceiptBranding,
     branchName: z.string(),
     number: z.string().nullable(),
     provisionalNumber: z.int().nullable(),

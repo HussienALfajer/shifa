@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'document_head.dart';
 import 'document_print.dart';
 import 'page_data.dart';
+import 'page_images.dart';
 
 part 'document_view.g.dart';
 
@@ -14,6 +15,7 @@ part 'document_view.g.dart';
 class DocumentView {
   const DocumentView({
     required this.document,
+    required this.images,
     required this.medicationsAdded,
     required this.page,
     required this.patientId,
@@ -25,6 +27,8 @@ class DocumentView {
       _$DocumentViewFromJson(json);
 
   final DocumentHead document;
+  @JsonKey(includeIfNull: true)
+  final PageImages? images;
   final int medicationsAdded;
   final PageData page;
   final String patientId;

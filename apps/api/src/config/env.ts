@@ -62,6 +62,9 @@ const KNOWN_KEYS = new Set([
   'STORAGE_ADMIN_URL',
   'STORAGE_ADMIN_TOKEN',
   'STORAGE_ROOT_KEYS',
+  'PDF_URL',
+  'PDF_USERNAME',
+  'PDF_PASSWORD',
 ]);
 
 /**
@@ -73,7 +76,7 @@ const NODE_ENV = 'NODE_ENV';
 /** DEPLOYMENT_ENVIRONMENT values of real deployments. */
 const DEPLOYED: ReadonlySet<string> = new Set(['staging', 'production', 'prod']);
 
-const httpUrl = (value: string, check: (url: URL) => boolean = () => true) => {
+export const httpUrl = (value: string, check: (url: URL) => boolean = () => true) => {
   try {
     const url = new URL(value);
     return (url.protocol === 'http:' || url.protocol === 'https:') && check(url);
@@ -127,7 +130,7 @@ const postgresUrl = () =>
   });
 
 /** A server secret: at least 32 printable characters, no spaces. */
-const serverSecret = () => z.string().regex(/^[\x21-\x7E]{32,512}$/);
+export const serverSecret = () => z.string().regex(/^[\x21-\x7E]{32,512}$/);
 
 const identitySchema = z
   .object({

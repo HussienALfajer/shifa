@@ -9,6 +9,7 @@ import 'money.dart';
 import 'next_installment.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
+import 'receipt_branding.dart';
 import 'receipt_print_item.dart';
 import 'receipt_print_line.dart';
 import 'receipt_print_offline.dart';
@@ -24,6 +25,7 @@ class ReceiptPrint {
   const ReceiptPrint({
     required this.at,
     required this.branchName,
+    required this.branding,
     required this.cashierName,
     required this.change,
     required this.clinicName,
@@ -54,6 +56,7 @@ class ReceiptPrint {
 
   final DateTime at;
   final String branchName;
+  final ReceiptBranding branding;
   @JsonKey(includeIfNull: true)
   final String? cashierName;
   final List<ReceiptPrintLine> change;

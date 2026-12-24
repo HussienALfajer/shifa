@@ -13,6 +13,7 @@ import 'invoice_totals.dart';
 import 'plan.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
+import 'receipt_branding.dart';
 
 part 'invoice_print.g.dart';
 
@@ -20,6 +21,7 @@ part 'invoice_print.g.dart';
 class InvoicePrint {
   const InvoicePrint({
     required this.branchName,
+    required this.branding,
     required this.clinicName,
     required this.copy,
     required this.doctor,
@@ -41,6 +43,7 @@ class InvoicePrint {
       _$InvoicePrintFromJson(json);
 
   final String branchName;
+  final ReceiptBranding branding;
   final String clinicName;
   @JsonKey(includeIfNull: true)
   final PrintCopy? copy;

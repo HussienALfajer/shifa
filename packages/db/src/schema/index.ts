@@ -102,6 +102,7 @@ export {
   visitDiagnosis,
   visitDiagnosisRevision,
 } from './clinical-diagnoses.ts';
+export { documentPdf, documentPrint, type PrintMarkName } from './clinical-document-copies.ts';
 export {
   type CancelReasonName,
   clinicalDocument,
@@ -172,6 +173,7 @@ export {
   FILE_TYPES,
   type FilePurposeName,
   type FileTypeName,
+  type StoredPurposeName,
   storedFile,
   tenantStorage,
   UPLOAD_STATES,

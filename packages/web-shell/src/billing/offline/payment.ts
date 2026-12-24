@@ -211,6 +211,8 @@ export function devicePrint(
   return {
     width: place.width,
     clinicName: place.clinicName,
+    // The device keeps the clinic's name alone; the logo comes back with the connection.
+    branding: { printedName: place.clinicName, logo: null },
     branchName: place.branchName,
     timeZone: place.timeZone,
     title:

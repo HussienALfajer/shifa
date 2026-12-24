@@ -1,7 +1,7 @@
 # A-08-04 Print engine, stored PDF, prints and the reception list
 
-Status: Planned · Tier: T0 · Branch: `feat/A-08-04-printing-and-reception-list` (a project thread uses its own)
-Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 22–27, 29, 32, 34–36, 43, 44, 50, 52, 55, 56 · Requirements: CLN-19, CLN-22, PLT-38, CLN-03, CLN-27 · Decisions: ADR-0021, ADR-0034, ADR-0054, OD-20, OD-245, OD-261, OD-264
+Status: Done (2026-12-24) · Tier: T0 · Branch: `feat/A-08-04-printing-and-reception-list` (a project thread uses its own)
+Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 22–27, 29, 32, 34–36, 43, 44, 50, 52, 55, 56 · Requirements: CLN-19, CLN-22, PLT-38, CLN-03, CLN-27 · Decisions: ADR-0058, ADR-0021, ADR-0034, ADR-0054, OD-20, OD-245, OD-261, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).
 
@@ -38,10 +38,22 @@ From A-08-01:
 Notes: The page a receptionist prints holds clinical content by nature; the list never does. The security review covers how the print page reaches the browser.
 
 ## Size
-Estimated hand-written lines: ~7,750. Above the 4,000 budget of ADR-0032 by the owner's choice (OD-264); CI warns and does not block.
+Estimated hand-written lines: ~7,750; built ~5,300. Above the 4,000 budget of ADR-0032 by the owner's choice (OD-264); CI warns and does not block.
+
+## Decided while building
+[ADR-0058](../adr/0058-issued-documents-printed-and-kept-from-one-template.md) holds the engine. Contract differences are in the [contract](../specs/clinical/A-08-screen-contract.md)'s rows.
+- **Database** (expand only): `20261224002504_a08_document_copies` (`document_pdf`, `document_print`, `clinical_document.recovered_at` and `recovered_by`, the file purpose `document`, the command kind `document_recover`) and `20261224002505_a08_document_copy_policies`. Rollback: the previous API ignores the new tables and columns; nothing to undo.
+- **Copy rule.** The first print is the original; the same member prints another original until ten minutes after it; anyone else, or later, prints «نسخة». A cancelled document prints «ملغاة» only, and its record says so.
+- **A repeated `commandId`** answers the page as it was printed then, and records nothing.
+- **Who prints.** With `clinical.documents.print`: through the chart («مرضاي فقط» and the branch apply), or a paper issued today in the active branch. A doctor prints their own documents without the key. Support never prints, downloads or lists.
+- **«اليوم»** is the branch's day, in its time zone. The list reads the printed name and file number frozen with the document, never the chart, and searches by the start of words.
+- **The stored file's opening** writes the audit row of an opening, with `part: file`. A copy that is not ready writes none.
+- **A paper cancelled after printing** stays first in the list until someone says it was taken back; the realtime signal `clinical.documents` tells the branch's screens on issue, cancel, print and recovery, with no id of a patient or document.
+- **A receipt never waits for the logo:** without it after two seconds, or while files are down, it prints the name alone.
+- **At 58 mm** a value that does not fit beside its label goes under it.
 
 ## Stopped at
-Planned (2026-12-23).
+Built (2026-12-24). No screen shows the new routes yet: A-08-06 (prescription, viewer, timeline) and A-08-08 (reception).
 
 ## Evidence
 - `verify` (full): —
@@ -50,4 +62,7 @@ Planned (2026-12-23).
 - Reviewer findings fixed: —; deferred to backlog: —
 
 ## Notes for the next session
-None yet.
+- A-08-05: a report is one more page kind in `@shifa/print-templates` (`document.ts` chooses by `kind`; goldens per case) and prints, copies and lists through the same routes. A document without a visit is reached through its branch.
+- A-08-06: print with `documentHtml(page, images, …)` in the print page of `packages/web-shell/src/print`; `GET /clinical/documents/:id` answers `images` for the viewer. The timeline draws nothing for `kind: document` yet, and its month heading would stand alone.
+- A-08-08: the measuring sheet and the layout sample are in the package (`sheets.ts`, `sample.ts`); the blank sheet's route answers what they need.
+- A clinic's logo picture is read once and kept in the API's memory by its file id, 200 clinics at most.

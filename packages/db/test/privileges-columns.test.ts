@@ -73,6 +73,8 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app clinical_document.cancelled_by UPDATE',
   'shifa_app clinical_document.from_patient_id UPDATE',
   'shifa_app clinical_document.patient_id UPDATE',
+  'shifa_app clinical_document.recovered_at UPDATE',
+  'shifa_app clinical_document.recovered_by UPDATE',
   'shifa_app clinical_document.state UPDATE',
   'shifa_app clinical_document.version UPDATE',
   // A-07-04: which version of a platform's clinical list is live, and its review
@@ -101,6 +103,11 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app doctor_print_profile.version UPDATE',
   // A-08-03: the last document number of a kind and year only grows
   'shifa_app document_counter.last UPDATE',
+  // A-08-04: the PDF kept with a document: tried again, then named once (a guard)
+  'shifa_app document_pdf.attempts UPDATE',
+  'shifa_app document_pdf.file_id UPDATE',
+  'shifa_app document_pdf.next_attempt_at UPDATE',
+  'shifa_app document_pdf.stored_at UPDATE',
   // A-06-07: an installment is retired once; a plan's version and down payment change in place
   'shifa_app installment.retired_at UPDATE',
   'shifa_app installment_plan.down_payment_minor UPDATE',

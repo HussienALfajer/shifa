@@ -13,6 +13,7 @@ import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { PrintBranding } from '../print/index.ts';
 import { creditAsOf } from './credit-store.ts';
 import { readReach, type Who } from './invoice-access.ts';
 import { ratesFooter } from './invoice-actions.service.ts';
@@ -42,6 +43,7 @@ export class BillingReceiptsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PrintBranding) private readonly branding: PrintBranding,
   ) {}
 
   read(who: Who, id: string): Promise<Receipt> {
@@ -50,7 +52,12 @@ export class BillingReceiptsService {
     );
   }
 
-  print(who: Who, id: string, width: ReceiptWidth): Promise<ReceiptPrint> {
+  async print(who: Who, id: string, width: ReceiptWidth): Promise<ReceiptPrint> {
+    const { named, ...printed } = await this.#printed(who, id, width);
+    return { ...printed, branding: await this.branding.withLogo(who.scope, named) };
+  }
+
+  #printed(who: Who, id: string, width: ReceiptWidth) {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await this.#reach(tx, who, id);
       // One print at a time per receipt: only the first is the original.
@@ -97,9 +104,11 @@ export class BillingReceiptsService {
           printedAt: this.clock.now(),
         });
       }
+      const clinicName = names?.clinic ?? '';
       return {
         width,
-        clinicName: names?.clinic ?? '',
+        clinicName,
+        named: await this.branding.names(tx, clinicName),
         branchName: names?.branch ?? '',
         timeZone: m.zone,
         title: row.kind === 'payment' ? 'receipt' : row.kind,
@@ -144,7 +153,7 @@ export class BillingReceiptsService {
         offline: null,
         copy,
         sypDisplay: m.sypDisplay,
-      };
+      } satisfies Omit<ReceiptPrint, 'branding'> & { named: object };
     });
   }
 

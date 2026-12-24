@@ -264,6 +264,32 @@ describe('the print path (gap 34)', () => {
     expect(document.querySelectorAll('iframe')).toHaveLength(0);
   });
 
+  it('the receipt and the invoice carry the logo and the printed name (A-08 criterion 32)', async () => {
+    const branding = { printedName: 'عيادة الطباعة', logo: 'data:image/png;base64,AAAA' };
+    const seen: { src: string | null; body: string }[] = [];
+    const decode = vi.fn(() => Promise.resolve());
+    const proto = HTMLImageElement.prototype;
+    const before = Object.getOwnPropertyDescriptor(proto, 'decode');
+    Object.defineProperty(proto, 'decode', { configurable: true, value: decode });
+    restore.push(() => {
+      if (before) Object.defineProperty(proto, 'decode', before);
+      else Reflect.deleteProperty(proto, 'decode');
+    });
+    const print = (win: Window) => {
+      // Drawn only once the picture can be: measured and printed without it, the paper is wrong.
+      expect(decode).toHaveBeenCalledTimes(seen.length + 1);
+      seen.push({
+        src: win.document.querySelector('img')?.getAttribute('src') ?? null,
+        body: win.document.body.textContent,
+      });
+    };
+    await printDoc(receiptDoc(text, receiptPrint({ branding })), { print });
+    await printDoc(invoiceDoc(text, invoicePrint({ branding })), { print });
+    expect(seen.map((s) => s.src)).toEqual([branding.logo, branding.logo]);
+    for (const s of seen) expect(s.body).toContain(branding.printedName);
+    expect(receiptDoc(text, receiptPrint()).logo).toBeUndefined();
+  });
+
   it('prints A5 and A4 by name', async () => {
     let css = '';
     const keep = (win: Window) => {

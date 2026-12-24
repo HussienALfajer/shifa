@@ -13,8 +13,9 @@
 //   A-06-03), `billing.invoice` (an invoice changed; A-06-04b), `billing.session` (a cash session
 //   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02), `clinical.unsigned`
 //   (a doctor's list to sign; A-07-07), `clinical.attachment` (a chart's files; A-07-09), `clinical.prescription`
-//   (a visit's draft or issued prescription; A-08-03). `screen`, `call` and `test` go to a screen's own channel and are published by
-//   A-05-06 (`GET /screen/realtime-token`).
+//   (a visit's draft or issued prescription; A-08-03), `clinical.documents` (the branch's papers of
+//   the day; A-08-04). `screen`, `call` and `test` go to a screen's own channel and are published
+//   by A-05-06 (`GET /screen/realtime-token`).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -90,6 +91,14 @@ export const ClinicalPrescriptionSignal = z
   .object({ kind: z.literal('clinical.prescription'), visitId: z.uuid(), version })
   .strict()
   .meta({ id: 'ClinicalPrescriptionSignal' });
+/**
+ * The branch's issued documents changed (A-08-04: one issued, printed, cancelled or taken back), on
+ * the branch's channel: «أوراق اليوم» refetches `POST /clinical/documents/today`.
+ */
+export const ClinicalDocumentsSignal = z
+  .object({ kind: z.literal('clinical.documents'), branchId: z.uuid() })
+  .strict()
+  .meta({ id: 'ClinicalDocumentsSignal' });
 export const TestSignal = z
   .object({ kind: z.literal('test') })
   .strict()
@@ -107,6 +116,7 @@ export const RealtimeSignal = z
     ClinicalUnsignedSignal,
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
+    ClinicalDocumentsSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -126,6 +136,7 @@ export const StaffSignal = z
     ClinicalUnsignedSignal,
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
+    ClinicalDocumentsSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;

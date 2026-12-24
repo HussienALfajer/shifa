@@ -9,6 +9,7 @@ part of 'current_medication.dart';
 CurrentMedication _$CurrentMedicationFromJson(Map<String, dynamic> json) =>
     CurrentMedication(
       anticoagulant: json['anticoagulant'] as bool,
+      documentId: json['documentId'] as String?,
       dose: json['dose'] as String?,
       historyItemId: json['historyItemId'] as String,
       name: json['name'] as String,
@@ -18,6 +19,7 @@ CurrentMedication _$CurrentMedicationFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CurrentMedicationToJson(CurrentMedication instance) =>
     <String, dynamic>{
       'anticoagulant': instance.anticoagulant,
+      'documentId': instance.documentId,
       'dose': instance.dose,
       'historyItemId': instance.historyItemId,
       'name': instance.name,

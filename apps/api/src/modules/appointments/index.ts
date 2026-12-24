@@ -17,7 +17,7 @@ export { assertCalendar, type BookingReach, bookingReach, clinicRoles } from './
 export { isIdTaken, isMergedChart, withDeadlockRetry } from './db-errors.ts';
 export { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
-export { lastEventOf, lockAppointment, namesByUser } from './lifecycle-store.ts';
+export { lastEventOf, lockAppointment, namesByMember, namesByUser } from './lifecycle-store.ts';
 export {
   type DoneVisit,
   delaysByQueue,

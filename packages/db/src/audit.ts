@@ -324,8 +324,9 @@ export const TENANT_EVENTS = [
   // its layout's version, whether the diagnosis
   // is printed, how many medications were ticked, the document it replaces), cancelled (the reason's key,
   // whether it is replaced, how many medications it ended), moved by a chart merge (both charts'
-  // ids) (the document is the target) and opened (the chart is the target). Never a drug, a dose, a
-  // reason's words or a document's number
+  // ids) (the document is the target) and opened (the chart is the target); A-08-04: printed (its
+  // mark: original, copy or cancelled) and its printed paper recovered after it was cancelled.
+  // Never a drug, a dose, a reason's words or a document's number
   'clinical.prescription_added',
   'clinical.prescription_saved',
   'clinical.prescription_discarded',
@@ -334,6 +335,8 @@ export const TENANT_EVENTS = [
   'clinical.document_cancelled',
   'clinical.document_moved',
   'clinical.document_opened',
+  'clinical.document_printed',
+  'clinical.document_recovered',
   // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',

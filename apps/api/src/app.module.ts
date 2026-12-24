@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import { AccessModule, type PermissionDefinition } from './access/index.ts';
 import { AnnouncementsModule } from './modules/announcements/index.ts';
@@ -53,6 +54,7 @@ export class AppModule {
     clinicalContent,
     realtime,
     storage,
+    pdf,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -79,6 +81,8 @@ export class AppModule {
     realtime?: RealtimeOptions | undefined;
     /** Garage and the root keys of files (A-07-08); unset: the file routes answer 503. */
     storage?: StorageConfig | undefined;
+    /** Gotenberg (A-08-04); unset: issued documents wait for their stored PDF. */
+    pdf?: PdfServiceConfig | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -127,7 +131,7 @@ export class AppModule {
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
-        PrintModule.register({ identity }),
+        PrintModule.register({ identity, pdf }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

@@ -9,6 +9,7 @@ part of 'receipt_print.dart';
 ReceiptPrint _$ReceiptPrintFromJson(Map<String, dynamic> json) => ReceiptPrint(
   at: DateTime.parse(json['at'] as String),
   branchName: json['branchName'] as String,
+  branding: ReceiptBranding.fromJson(json['branding'] as Map<String, dynamic>),
   cashierName: json['cashierName'] as String?,
   change: (json['change'] as List<dynamic>)
       .map((e) => ReceiptPrintLine.fromJson(e as Map<String, dynamic>))
@@ -67,6 +68,7 @@ Map<String, dynamic> _$ReceiptPrintToJson(ReceiptPrint instance) =>
     <String, dynamic>{
       'at': instance.at.toIso8601String(),
       'branchName': instance.branchName,
+      'branding': instance.branding,
       'cashierName': instance.cashierName,
       'change': instance.change,
       'clinicName': instance.clinicName,

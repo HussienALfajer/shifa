@@ -8,6 +8,9 @@ import { DOCTORS, PATIENT, people } from '../../test/fixtures.ts';
 import { Receipt, type ReceiptLine, type ReceiptProps } from './receipt.tsx';
 
 const [cashier, accounts] = people(2, { seed: 23 }).map((p) => p.name);
+/** An invented clinic's logo in one colour, drawn for the stories. */
+const LOGO =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQMAAADYVuV7AAAABlBMVEX///8Pdm6N8QZsAAABFklEQVR42sWUzQ3DIAyFHXHgyAiMwmjpaBklI+TIAcXVs0PJi5qotyLl5wNjDDxb5LnN+/hPqtsYUP0MBVXVZVgNuwJoB6g1/58cXgZRdQmq6zG/iuTDQ4bbgB5zZl7cnX+8a3LrZO6C+4kWUPAVJoOoIrmKmEHaEZDIjKm5ORQshBcAnVI2hwSYV4eIncMlICAELAOY7PnAyzoMYBL2DvPCEFuHsl6gdsirpAGbpK1DukAeUDHtgPgM2a+kxiplQJOydAiA4tD+B+dwzoHSFn7d9vmo7k+UDp6u5P7m7m+bREFyISGxxEh8JEsSLEmZRE7yp8SglKFkojTjBKTUpKSldKZEpxLAxYHKBhUUKjVchKg8fW1vKGzQpB7GoAUAAAAASUVORK5CYII=';
 const PATIENT_ROW: ReceiptLine = {
   kind: 'row',
   label: 'المريض',
@@ -156,6 +159,22 @@ export const Paid: Story = {};
 
 /** 58 mm. */
 export const Narrow: Story = { args: { ...BASE, width: 58 } };
+
+/** The clinic's logo above its name, in black (A-08 criterion 32). */
+export const WithLogo: Story = { args: { ...BASE, logo: LOGO } };
+
+/** 58 mm with the logo; a value that does not fit beside its label goes under it. */
+export const NarrowWithLogo: Story = {
+  args: {
+    ...BASE,
+    width: 58,
+    logo: LOGO,
+    lines: [
+      { kind: 'row', label: 'القسط القادم بعد هذه الدفعة', value: '2 كانون الثاني 2027' },
+      ...PAID,
+    ],
+  },
+};
 
 /** A reprint. */
 export const Copy: Story = { args: { ...BASE, copyAt: '11:20' } };

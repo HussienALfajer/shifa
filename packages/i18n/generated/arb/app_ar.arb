@@ -20618,6 +20618,10 @@
   "@errorsConflict": {
     "description": "errors.conflict"
   },
+  "errorsCopyPending": "النسخة المحفوظة قيد الإنشاء. حاول بعد قليل.",
+  "@errorsCopyPending": {
+    "description": "errors.copy_pending"
+  },
   "errorsCurrencyInOpenSession": "صندوق مفتوح في هذا الفرع يحمل هذه العملة.",
   "@errorsCurrencyInOpenSession": {
     "description": "errors.currency_in_open_session"
@@ -20897,6 +20901,10 @@
   "errorsNotAwaiting": "هذا الصندوق لا ينتظر الموافقة.",
   "@errorsNotAwaiting": {
     "description": "errors.not_awaiting"
+  },
+  "errorsNotCancelled": "لم يُلغَ هذا المستند بعد طباعته، فلا ورقة تُسترد.",
+  "@errorsNotCancelled": {
+    "description": "errors.not_cancelled"
   },
   "errorsNotClosed": "لم يُعدّ هذا الصندوق بعد.",
   "@errorsNotClosed": {

@@ -18,7 +18,7 @@ import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import type { ClinicalChart } from '../patients/index.ts';
-import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
+import { DEFAULT_TIME_ZONE, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
 import { alertsOf, medicationsOf } from './alerts.ts';
 import { AttachmentViews, mayAttach } from './attachment-views.ts';
@@ -32,6 +32,7 @@ import {
 } from './chart-access.ts';
 import { activeProblems, diagnosesOf, problemViews } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
+import { type DocumentRow, documentHeads } from './documents-store.ts';
 import { activeHistory, lastReview } from './history-store.ts';
 import {
   type Cursor,
@@ -44,11 +45,24 @@ import {
   readableBranches,
   trendOf,
 } from './timeline.ts';
+import {
+  chartDocuments,
+  documentBranches,
+  KINDS_SHOWN,
+  withDocumentDoctors,
+} from './timeline-documents.ts';
 import { type ClinicalWho, readableVisit } from './visit-access.ts';
 import { CHIEF_COMPLAINT, sectionsOf, type VisitRow } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
 import { rangesInForce, VITAL_RANGE_VERSIONS, type VitalRangeVersions } from './vital-ranges.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
+
+/** A row of the timeline: one of the three. */
+interface Row extends Cursor {
+  readonly visit?: VisitRow;
+  readonly file?: AttachmentRow;
+  readonly document?: DocumentRow;
+}
 
 @Injectable()
 export class ChartService {
@@ -118,24 +132,30 @@ export class ChartService {
         before: before === undefined ? undefined : cursorOf(before),
         limit: CHART_RULES.timelinePage + 1,
       };
-      const visits =
-        type === 'files'
-          ? []
-          : await chartVisitRows(tx, chart.id, branches, { doctorId, ...paging });
+      const shows = (wanted: 'visits' | 'files') => type === 'all' || type === wanted;
+      const visits = shows('visits')
+        ? await chartVisitRows(tx, chart.id, branches, { doctorId, ...paging })
+        : [];
       const ofDoctor = doctorId === undefined ? undefined : { memberId: doctorId, branches };
-      const files =
-        type === 'visits' ? [] : await chartAttachments(tx, chart.id, { ofDoctor, ...paging });
-      const { page, next } = newestOf<Cursor & { visit?: VisitRow; file?: AttachmentRow }>(
+      const files = shows('files')
+        ? await chartAttachments(tx, chart.id, { ofDoctor, ...paging })
+        : [];
+      const written = await documentBranches(tx, who, chart.id);
+      const kinds = KINDS_SHOWN[type] ?? [];
+      const documents = await chartDocuments(tx, chart.id, written, { kinds, doctorId, ...paging });
+      const { page, next } = newestOf<Row>(
         [
           visits.map((visit) => ({ at: visit.createdAt, id: visit.id, visit })),
           files.map((file) => ({ at: file.uploadedAt, id: file.id, file })),
+          documents.map((document) => ({ at: document.issuedAt, id: document.id, document })),
         ],
         CHART_RULES.timelinePage,
       );
+      const doctors = await chartDoctors(tx, chart.id, branches);
       return {
         answer: {
           items: await this.#items(tx, who, chart, page),
-          doctors: await chartDoctors(tx, chart.id, branches),
+          doctors: await withDocumentDoctors(tx, chart.id, written, doctors),
           next,
         },
         row: recordViewRow(who, chart.id, 'timeline', requestId),
@@ -148,8 +168,9 @@ export class ChartService {
     tx: Tx,
     who: ClinicalWho,
     chart: ClinicalChart,
-    page: readonly { visit?: VisitRow; file?: AttachmentRow }[],
+    page: readonly Row[],
   ): Promise<TimelineItem[]> {
+    const none = { visit: null, attachment: null, document: null };
     const visits = await chartVisits(
       tx,
       this.lists,
@@ -161,20 +182,21 @@ export class ChartService {
       chart,
       page.flatMap((p) => p.file ?? []),
     );
-    const items = new Map<string, TimelineItem>([
-      ...visits.map(
-        (visit) =>
-          [visit.visitId, { kind: 'visit', at: visit.at, visit, attachment: null }] as const,
-      ),
-      ...files.map(
-        (file) =>
-          [
-            file.id,
-            { kind: 'attachment', at: file.uploadedAt, visit: null, attachment: file },
-          ] as const,
-      ),
-    ]);
-    return page.flatMap((p) => items.get(p.visit?.id ?? p.file?.id ?? '') ?? []);
+    const documents = page.flatMap((p) => p.document ?? []);
+    const me = documents.length === 0 ? null : await memberOfUser(tx, who.scope.userId);
+    const heads = await documentHeads(tx, who, me, documents);
+    const items = new Map<string, TimelineItem>();
+    for (const visit of visits) {
+      items.set(visit.visitId, { ...none, kind: 'visit', at: visit.at, visit });
+    }
+    for (const attachment of files) {
+      const at = attachment.uploadedAt;
+      items.set(attachment.id, { ...none, kind: 'attachment', at, attachment });
+    }
+    for (const [id, document] of heads) {
+      items.set(id, { ...none, kind: 'document', at: document.issuedAt, document });
+    }
+    return page.flatMap((p) => items.get(p.id) ?? []);
   }
 
   /** A visit in its timeline row (criterion 48), audited as a view of it. */

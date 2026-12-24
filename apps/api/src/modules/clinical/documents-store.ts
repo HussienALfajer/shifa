@@ -5,7 +5,8 @@
 import type { DocumentHead, DocumentKind } from '@shifa/contracts';
 import { clinicalDocument, documentCounter, membership, type Tx } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { type ClinicalWho, mayWrite } from './visit-access.ts';
+import { pdfsOf, printedOf } from './document-copies-store.ts';
+import { type ClinicalWho, mayPrintIn, mayWrite, rolesIn } from './visit-access.ts';
 
 export type DocumentRow = typeof clinicalDocument.$inferSelect;
 
@@ -80,19 +81,35 @@ export async function cancelDocument(
   return row;
 }
 
-/** What the member may do with a document: only its own doctor cancels it (criterion 49). */
+/** What the member may do with a document they read: only its own doctor cancels it (criterion 49). */
 function allowedOnDocument(
   who: ClinicalWho,
   { state, kind, doctorMemberId, branchId }: DocumentRow,
   me: string | null,
 ): DocumentHead['allowed'] {
-  if (me === null || !mayWrite(who, branchId)) return [];
-  const own = state === 'issued' && me === doctorMemberId;
+  if (me === null) return [];
+  const own = me === doctorMemberId;
+  const writes = mayWrite(who, branchId);
   return [
-    ...(own ? (['cancel_document', 'replace_document'] as const) : []),
-    ...(kind === 'prescription' ? (['copy_lines'] as const) : []),
+    ...(own && writes && state === 'issued'
+      ? (['cancel_document', 'replace_document'] as const)
+      : []),
+    ...(writes && kind === 'prescription' ? (['copy_lines'] as const) : []),
+    ...(ownPaper(who, { doctorMemberId, branchId }, me) || mayPrintIn(who, branchId)
+      ? (['print_document'] as const)
+      : []),
   ];
 }
+
+/** A doctor prints what they issued, also with the print key switched off (never in support). */
+export const ownPaper = (
+  who: ClinicalWho,
+  { doctorMemberId, branchId }: Pick<DocumentRow, 'doctorMemberId' | 'branchId'>,
+  me: string | null,
+): boolean =>
+  who.principal.support === undefined &&
+  me === doctorMemberId &&
+  rolesIn(who.principal, branchId).includes('doctor');
 
 /** Documents as lists and cards show them, for the member `me`; nothing of their content. */
 export async function documentHeads(
@@ -120,12 +137,16 @@ export async function documentHeads(
           .select({ id, year, sequence, of: replacesDocumentId })
           .from(clinicalDocument)
           .where(and(inArray(replacesDocumentId, cancelled)));
+  const ids = rows.map((r) => r.id);
+  const stored = await pdfsOf(tx, ids);
+  const printed = await printedOf(tx, ids);
   const refOf = (row: { id: string; year: number; sequence: number } | undefined) =>
     row ? { id: row.id, number: numberOf(row) } : null;
   return new Map(
     rows.map((row) => {
       const doctor = doctors.find((d) => d.id === row.doctorMemberId);
       if (!doctor) throw new Error('a document without its doctor');
+      const prints = printed.get(row.id);
       const head: DocumentHead = {
         id: row.id,
         kind: row.kind,
@@ -143,9 +164,8 @@ export async function documentHeads(
               },
         replaces: refOf(replaced.find((d) => d.id === row.replacesDocumentId)),
         replacedBy: refOf(replacing.find((d) => d.of === row.id)),
-        // Prints and the stored copy come with A-08-04.
-        storedCopy: 'pending',
-        printed: null,
+        storedCopy: stored.has(row.id) ? 'ready' : 'pending',
+        printed: prints ? { firstAt: prints.firstAt.toISOString(), count: prints.count } : null,
         allowed: allowedOnDocument(who, row, me),
       };
       return [row.id, head];

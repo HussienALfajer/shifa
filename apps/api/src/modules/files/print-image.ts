@@ -209,6 +209,19 @@ export async function cleaned(stored: Buffer): Promise<{ bytes: Buffer; contrast
 
 const dataUrl = (bytes: Buffer) => `data:image/png;base64,${bytes.toString('base64')}`;
 
+/**
+ * A stored logo, signature or stamp as a printed page takes it (A-08-04): no larger than `px`, in at
+ * most 256 colours, inside the page's own answer.
+ */
+export async function pageImage(stored: Buffer, px: number): Promise<string> {
+  const { data } = await sharp(stored, IMAGE_OPTIONS)
+    .timeout({ seconds: DECODE_SECONDS })
+    .resize({ width: px, height: px, fit: 'inside', withoutEnlargement: true })
+    .png({ palette: true, compressionLevel: 9 })
+    .toBuffer({ resolveWithObject: true });
+  return dataUrl(data);
+}
+
 /** A stored signature or stamp cleaned, and both ways it can be printed, small, to choose from. */
 export async function signingImage(
   stored: Buffer,

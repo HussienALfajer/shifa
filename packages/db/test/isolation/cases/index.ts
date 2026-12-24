@@ -31,6 +31,7 @@ import {
   visitDiagnosisCase,
   visitDiagnosisRevisionCase,
 } from './diagnoses.ts';
+import { documentPdfCase, documentPrintCase } from './document-copies.ts';
 import { clinicDrugCase, doctorDrugFavouriteCase } from './drugs.ts';
 import { tenantAddonCase, tenantOverrideCase, tenantOverrideEventCase } from './entitlements.ts';
 import { exchangeRateCase } from './exchange-rate.ts';
@@ -216,6 +217,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   prescriptionTemplateCase,
   clinicalDocumentCase,
   documentCounterCase,
+  documentPdfCase,
+  documentPrintCase,
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,

@@ -5,8 +5,8 @@
 // * clinical_document: one paper as it was issued. `content` holds all it prints, frozen, so
 //   printing never reads the chart, the settings or the doctor's profile again; the signature and
 //   the stamp are the file ids chosen then. From its insert on a guard lets two things happen only:
-//   it is cancelled, once, and a chart merge moves it, which keeps the name and the file number
-//   printed. Never deleted.
+//   it is cancelled, once (and then reception may say once that its printed paper came back), and a
+//   chart merge moves it, which keeps the name and the file number printed. Never deleted.
 // * document_counter: the last number of each kind and year of the clinic (`2026-000123`). Taken in
 //   the transaction that issues, under the row's lock, so two at once get two numbers.
 // `content` and `cancel_note` are the patient's record: never in audit data, logs, errors, signals.
@@ -82,6 +82,9 @@ export const clinicalDocument = pgTable(
     cancelledBy: uuid('cancelled_by'),
     cancelReason: text('cancel_reason').$type<CancelReasonName>(),
     cancelNote: text('cancel_note'),
+    /** «استُرجعت الورقة»: the printed paper of a cancelled document is back in the clinic's hands. */
+    recoveredAt: at('recovered_at'),
+    recoveredBy: uuid('recovered_by'),
     version: integer('version').notNull().default(1),
   },
   (t) => [
@@ -170,6 +173,10 @@ export const clinicalDocument = pgTable(
     check(
       'clinical_document_signing_check',
       sql`${t.signing} in (${words(SIGNING_CHOICES)}) and (${t.signing} = 'image') = (${t.signatureFileId} is not null) and (${t.signing} = 'image' or ${t.stampFileId} is null) and (${t.signatureFileId} is null) = (${t.signatureClean} is null) and (${t.stampFileId} is null) = (${t.stampClean} is null)`,
+    ),
+    check(
+      'clinical_document_recovered_check',
+      sql`(${t.recoveredAt} is null) = (${t.recoveredBy} is null) and (${t.recoveredAt} is null or ${t.state} = 'cancelled')`,
     ),
     check(
       'clinical_document_cancelled_check',

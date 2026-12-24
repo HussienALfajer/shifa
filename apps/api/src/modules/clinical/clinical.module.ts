@@ -20,6 +20,8 @@ import { ClinicalSettingsService } from './clinical-settings.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
+import { DocumentPictures } from './document-paper.ts';
+import { DocumentPdfs } from './document-pdfs.ts';
 import { DocumentsController } from './documents.controller.ts';
 import { DocumentsService } from './documents.service.ts';
 import { DrugFavouritesService } from './drug-favourites.service.ts';
@@ -36,11 +38,14 @@ import { PhrasesController } from './phrases.controller.ts';
 import { PHRASE_LISTS, PhrasesService } from './phrases.service.ts';
 import { PrescriptionsController, RxTemplatesController } from './prescriptions.controller.ts';
 import { PrescriptionsService } from './prescriptions.service.ts';
+import { PrintingService } from './printing.service.ts';
+import { PrintsController } from './prints.controller.ts';
 import { ProblemsService } from './problems.service.ts';
 import { AllergyChecks } from './rx-safety.ts';
 import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
+import { TodaysPapersService } from './todays-papers.service.ts';
 import { UnsignedService } from './unsigned.service.ts';
 import { VisitChannels } from './visit-channels.ts';
 import { VisitExtrasController } from './visit-extras.controller.ts';
@@ -87,6 +92,7 @@ export class ClinicalModule {
         DrugFavouritesController,
         PrescriptionsController,
         RxTemplatesController,
+        PrintsController,
         DocumentsController,
       ],
       providers: [
@@ -112,6 +118,10 @@ export class ClinicalModule {
         RxTemplatesService,
         IssuingService,
         DocumentsService,
+        DocumentPictures,
+        DocumentPdfs,
+        PrintingService,
+        TodaysPapersService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },

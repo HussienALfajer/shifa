@@ -59,7 +59,7 @@ The rules of [A-07's contract](A-07-screen-contract.md) hold unchanged: one row 
 | Open the dialog (`ready`, `noImage`, `unchecked`) | `POST /clinical/prescriptions/:id/preview` (new) | `signing`, `diagnosis` (boolean) | `PageData` without a number, `signing` (`default`, `imageAvailable`), `diagnoses[]`, `safety`, `incomplete[]` (line ids; gap 5) | 409 `document_issued`; 400 `no_signature_image` | own | A-08-03 (+ A-08-04 page data) |
 | Issue (`issuing`, `issued`) | `POST /clinical/prescriptions/:id/issue` (new) | `commandId`, `expectVersion`, `signing`, `diagnosis`, `medicationLineIds[]` | `DocumentHead` | 409 `allergy_unacknowledged` with `lineIds[]` and allergies → back to those lines; 409 `stale`; 409 `visit_signed`; 400 `reason: incomplete_line` with `lineIds[]`, `no_signature_image`, `empty_prescription`, `unknown_line`, `history_full`; 409 `patient_archived` (medicines ticked on an archived chart); 409 `stale` also when one of the clinic's own drugs in it was changed since the draft was read; 429 `rate_limited`; an issued draft answers its document (criterion 37) | own, online | A-08-03 |
 | «إصدار وطباعة» | the issue row, then the print row | | | the print failing leaves the document issued: «صدرت ولم تُطبع» | | A-08-03, A-08-04 |
-| Print | `POST /clinical/documents/:id/prints` (new) | `commandId` | `PageData` with its `mark` (criterion 25), `printedAt` | 429 `rate_limited`; 403 without the key | `clinical.documents.print`; its doctor for their own | A-08-04 |
+| Print | `POST /clinical/documents/:id/prints` (new) | `commandId` | `page` (`PageData` with its `mark`, criterion 25: `original`, `copy` with `printedAt`, `cancelled` with `cancelledAt`), `images` (`logo`, `signature`, `stamp`: small PNG data URLs or null), `printedAt` | 429 `rate_limited`; 403 without the key; 404 outside the chart they read and today's papers of the branch; 409 `command_id_taken`; 503 when a picture cannot be read (nothing recorded) → «لم تُطبع» | `clinical.documents.print`; its doctor for their own | A-08-04 |
 | «هل خرجت الورقة؟» (gap 6) | «لم تخرج»: the print row again | | an original within 10 minutes of the first by the same member | | | A-08-04 |
 | Stored copy pending | `GET /clinical/documents/:id` | | `storedCopy` | | | A-08-04 |
 
@@ -97,10 +97,10 @@ The rules of [A-07's contract](A-07-screen-contract.md) hold unchanged: one row 
 ### Documents in the chart (`A08Documents`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| Timeline rows and filter | `GET /clinical/patients/:id/timeline` (A-07) | `type` gains `prescriptions`, `reports` | `items[]` gain `kind: document` with `DocumentHead` | | `clinical.notes.view` | A-08-04 |
+| Timeline rows and filter | `GET /clinical/patients/:id/timeline` (A-07) | `type` gains `prescriptions`, `reports` | `items[]` gain `kind: document` with `document` (`DocumentHead`, null for the others); `doctors[]` count documents too | | `clinical.notes.view` | A-08-04 |
 | Medications card link (`meds`) | the chart summary (A-07) | | a medication gains `documentId` | | `clinical.notes.view` | A-08-04 |
-| Viewer (`rx`, `leave`, `cancelled`, `departed`, `merged`, `pdfPending`) | `GET /clinical/documents/:id` (new) | | `DocumentHead`, `PageData`, `prints[]` (`at`, `byName`, `copy`), `medicationsAdded` (how many would end with it: still active, and no other issued document's too); one audit row per open | 404 `not_found` | `clinical.notes.view` | A-08-04 (+ A-08-03) |
-| Stored file | `GET /clinical/documents/:id/file` (new) | | the PDF, `no-store`, a file name of kind and number only | 409 `copy_pending` | `clinical.notes.view` and `clinical.documents.print` | A-08-04 |
+| Viewer (`rx`, `leave`, `cancelled`, `departed`, `merged`, `pdfPending`) | `GET /clinical/documents/:id` (new) | | `DocumentHead`, `PageData`, `timeZone`, `images` (null while the files cannot be read; no signature or stamp in support), `prints[]` (`at`, `byName`, `copy`), `medicationsAdded` (how many would end with it: still active, and no other issued document's too); one audit row per open | 404 `not_found` | `clinical.notes.view` | A-08-04 (+ A-08-03) |
+| Stored file | `GET /clinical/documents/:id/file` (new) | | the PDF, `no-store`, a file name of kind and number only; a cancelled document's is made then, with «ملغاة» | 409 `copy_pending`; 429 `rate_limited`; 503 while the files or the PDF service is down; 403 in support | `clinical.notes.view` and `clinical.documents.print` | A-08-04 |
 | Reprint | the print row above | | | | `clinical.documents.print` | A-08-04 |
 | Cancel (gap 10) | `POST /clinical/documents/:id/cancel` (new) | `commandId`, `reasonKey` (`wrong_content`, `wrong_dates`, `wrong_patient`, `other`), `note` (required with `other`), `endMedications`, `replace` | `{ document, draftId }` (`draftId` null without a replacement) | 409 `already_cancelled`, `patient_archived` (with `endMedications` on an archived chart); 400 `missing_note`; 403 `forbidden` (another doctor, a departed doctor's document) | its doctor | A-08-03 |
 | Cancel and replace | the cancel row with `replace: true` | | the same, `draftId` a prescription or report draft naming it; a signed visit takes this draft alone | 400 `reason: replace_not_allowed` with `wrong_patient` (gap 11) | its doctor | A-08-03, A-08-05 |
@@ -117,7 +117,7 @@ The rules of [A-07's contract](A-07-screen-contract.md) hold unchanged: one row 
 | Save (`dirty`, `saved`, `stale`) | `PUT /clinic/print-settings` (new) | `expectVersion`, the whole object | as read; a new layout version, used by documents issued from now | 409 `stale` with the fresh object as `printSettings`, `stale` (`updatedAt`, `updatedByName`) and `changedFields[]` (`branding.footer`, `layouts.report.topMm`, `branches.<id>.footer`) → both values side by side, «أبقِ تعديلي» or «خذ تعديله»; 400 `reason: top_range`, `bottom_range`, `unknown_branch`; 404 `file_not_found` (send the logo again) | as above, online | A-08-02 |
 | Live sample, black and white (improvement 15) | client, `@shifa/print-templates` with synthetic data | | | | | A-08-08 |
 | «طباعة تجريبية», the measuring sheet (improvement 14) | client; prints what the screen shows, saved or not; no record, no number | | | | | A-08-04 (sheet), A-08-08 |
-| The logo on invoices and receipts | A-06's print answers | | gain `branding` (`printedName`, `logo`) | | A-06's | A-08-04 |
+| The logo on invoices and receipts | A-06's print answers | | gain `branding` (`printedName`, `logo`: a PNG data URL, null without one or while it cannot be read; the receipt prints anyway); a receipt made offline has the name alone | | A-06's | A-08-04 |
 
 ### «طباعتي» (`A08MyPrint`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
@@ -139,12 +139,12 @@ The rules of [A-07's contract](A-07-screen-contract.md) hold unchanged: one row 
 ### «أوراق اليوم» (`A08Today`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| List, filters, search, empty (gap 17) | `POST /clinical/documents/today` (new) | `query` (name or file number), `doctorId`, `state` (`waiting`, `printed`, `cancelled`) | `items[]` (`id`, `kind`, `number`, `patient` (`displayName`, `fileNumber`), `doctorName`, `issuedAt`, `printed`, `cancelledAt`, `cancelledAfterPrint`, `recoveredAt`), counts, `doctors[]`, `timeZone`; nothing of the content | 403 `forbidden` → «دون صلاحية» | `clinical.documents.print`, the active branch, today | A-08-04 |
+| List, filters, search, empty (gap 17) | `POST /clinical/documents/today` (new) | `query` (name or file number), `doctorId`, `state` (`waiting`, `printed`, `cancelled`) | `items[]` (`id`, `kind`, `number`, `patient` (`displayName`, `fileNumber`), `doctorName`, `issuedAt`, `printed`, `cancelledAt`, `cancelledAfterPrint`, `recoveredAt`; those to take back first, then newest first; at most 1,000), `counts` (`all`, `waiting`, `printed`, `cancelled`; of the query and doctor, whatever the state), `doctors[]`, `timeZone`; nothing of the content | 403 `forbidden` (also without an active branch, and in support) → «دون صلاحية» | `clinical.documents.print`, the active branch, today | A-08-04 |
 | Print one | the print row | | `PageData`; one audit row | | `clinical.documents.print` | A-08-04 |
 | Print a patient's papers together (improvement 18) | the print row, once per document | | one browser print of all pages | a document cancelled meanwhile prints with its mark | as above | A-08-04, A-08-08 |
-| «استُردّت» (improvement 20) | `POST /clinical/documents/:id/recovered` (new) | `commandId` | the row, `recoveredAt`; one audit row | 409 `not_cancelled` | as above | A-08-04 |
+| «استُردّت» (improvement 20) | `POST /clinical/documents/:id/recovered` (new) | `commandId` | the row, `recoveredAt`; one audit row | 409 `not_cancelled` (never printed, too), `command_id_taken` | as above | A-08-04 |
 | Cancelled after printing (gap 16) | signal `{ kind: "clinical.documents", branchId }` → refetch | | `cancelledAfterPrint` → «استرد الورقة» | | as above | A-08-04 |
-| «ورقة وصفة فارغة» (`blank`) | `GET /clinical/blank-sheet?doctorId=` (new) | | `PageData` with the letterhead and doctor only; no image, no number | | `clinical.documents.print` or `clinical.notes.write` | A-08-04 |
+| «ورقة وصفة فارغة» (`blank`) | `GET /clinical/blank-sheet?doctorId=` (new) | | `clinic`, `doctor`, `layout`, `logo`; no signature, stamp or number | 404 a doctor who is not active in the branch; 403 in support | `clinical.documents.print` or `clinical.notes.write` | A-08-04 |
 
 ### Admin web «القوائم السريرية» (`A08ClinicalLists`)
 A-07's seven rows serve the three new lists (`drugs`, `rx_templates`, `report_wording`). What changes:
@@ -162,7 +162,7 @@ A-07's seven rows serve the three new lists (`drugs`, `rx_templates`, `report_wo
 2. **A-07's sign** answers a new 409, `draft_prescription`; the visit screen of A-07-11 must show it (A-08-03 adds the answer, A-08-06 the question).
 3. **A-07's «الأدوية الحالية»** holds name and dose only; it gains the catalogue or clinic drug id and the document (A-08-03).
 4. **A-03's merge** moves documents and drafts; the preview's `clinicalCounts` gains `documents` (A-08-03).
-5. **A-06's prints** take the clinic's name from settings; with A-08-04 they take `branding`. At 58 mm a long value overlaps its label in the approved drawing; it now goes to its own line, and A-08-04 checks the built receipt for it.
+5. **A-06's prints** take the clinic's name from settings; with A-08-04 they take `branding`. At 58 mm a long value overlaps its label in the approved drawing; it now goes to its own line, and A-08-04 built it so.
 
 ## Verification
 Each API slice proves its rows by contract tests (every field, every status), as in A-07. The UI slices check the built API against this file before they code, and list differences in their slice file.

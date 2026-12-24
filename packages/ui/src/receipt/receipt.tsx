@@ -2,7 +2,7 @@
 // Clinic web", page "Proposals", A06SheetReceipt): the printed receipt, part payment, refund,
 // deposit, invoice and Z report, drawn at true scale. Printable 72 mm on an 80 mm roll, 48 mm on
 // 58 mm; A5 (148 mm) for the full invoice with its plan, A4 (210 mm) for the Z report. Top to
-// bottom: clinic and branch, «نسخة · طُبعت 11:20» reverse-boxed on a reprint, «دون اتصال · سعر
+// bottom: the clinic's logo when it has one (A-08 criterion 32, sheet A08Receipts), clinic and branch, «نسخة · طُبعت 11:20» reverse-boxed on a reprint, «دون اتصال · سعر
 // آخر مزامنة 09:05» when made offline, the title with the number, then the lines the screen
 // builds from the print route (criterion 31: every tender and change line in its currency and
 // rate, rounding, what remains; the rates and their time at the foot; criterion 25 for the Z
@@ -41,6 +41,8 @@ export type ReceiptLine =
 export interface ReceiptProps {
   /** The paper: an 80 mm roll (default, from the branch's ticket width), 58 mm, A5 or A4. */
   width?: ReceiptWidth | undefined;
+  /** The clinic's logo as a picture the page holds already (a `data:` URL); none by default. */
+  logo?: string | undefined;
   clinic: string;
   /** «فرع الشهباء · حلب». */
   branch: string;
@@ -66,6 +68,8 @@ const PAPER = {
 
 /** The 10 mm tear-off block of a roll. */
 const TEAR: CSSProperties = { height: '10mm' };
+/** A thermal head prints black alone: the logo is shown as it comes out, on every paper. */
+const LOGO: CSSProperties = { filter: 'grayscale(1) contrast(1.15)' };
 
 /**
  * The print page's stylesheet: a roll as wide as the paper and as long as the receipt
@@ -90,6 +94,7 @@ export function receiptPrintCss(width: ReceiptWidth, heightMm?: number): string 
 
 export function Receipt({
   width = 80,
+  logo,
   clinic,
   branch,
   title,
@@ -119,6 +124,16 @@ export function Receipt({
       )}
     >
       <div className="flex flex-col items-center gap-1 text-center">
+        {logo !== undefined && (
+          // The name under it says whose it is.
+          <img
+            data-slot="receipt-logo"
+            src={logo}
+            alt=""
+            style={LOGO}
+            className="h-12 max-w-full object-contain"
+          />
+        )}
         <span className="text-data leading-snug font-bold">{clinic}</span>
         <span className="text-caption">{branch}</span>
       </div>
@@ -145,7 +160,7 @@ export function Receipt({
       </div>
       {lines.map((line, i) => (
         // The lines are a fixed document: their order is their identity.
-        <Line key={i} line={line} text={text} />
+        <Line key={i} line={line} text={text} narrow={width === 58} />
       ))}
       {paper.roll && (
         <div
@@ -159,20 +174,23 @@ export function Receipt({
   );
 }
 
-function Line({ line, text }: { line: ReceiptLine; text: string }) {
+/** `narrow`: a long value goes under its label, not over it. */
+function Line({ line, text, narrow }: { line: ReceiptLine; text: string; narrow: boolean }) {
   switch (line.kind) {
     case 'row':
       return (
         <div
           className={cn(
             'flex items-baseline justify-between gap-2 leading-normal',
+            narrow && 'flex-wrap gap-y-0',
             line.strong === true ? 'text-data' : text,
           )}
         >
-          <span className="shrink-0">{line.label}</span>
+          <span className={narrow ? 'max-w-full' : 'shrink-0'}>{line.label}</span>
           <b
             className={cn(
               'min-w-0 text-end tabular-nums',
+              narrow && 'ms-auto max-w-full',
               line.strong === true ? 'font-bold' : 'font-semibold',
             )}
           >

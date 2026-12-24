@@ -262,7 +262,8 @@ export function receiptDoc(text: BillingText, p: ReceiptPrint): PrintDoc {
   const provisional = p.number === null;
   return {
     width: p.width === 'a5' ? 'a5' : p.width === '58' ? 58 : 80,
-    clinic: p.clinicName,
+    logo: p.branding.logo ?? undefined,
+    clinic: p.branding.printedName,
     branch: p.branchName,
     title: provisional ? text('prtProvisional') : text(RECEIPT_TITLE[p.title]),
     number: p.number ?? (p.provisionalNumber === null ? undefined : String(p.provisionalNumber)),
@@ -310,7 +311,8 @@ export function invoiceDoc(text: BillingText, p: InvoicePrint): PrintDoc {
         ];
   return {
     width: 'a5',
-    clinic: p.clinicName,
+    logo: p.branding.logo ?? undefined,
+    clinic: p.branding.printedName,
     branch: p.branchName,
     title: text('prtInvoiceTitle'),
     number: p.number ?? (p.provisionalNumber === null ? undefined : String(p.provisionalNumber)),

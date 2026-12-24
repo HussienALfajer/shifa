@@ -366,6 +366,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.allergyUnacknowledged: 'allergy_unacknowledged',
   ErrorCode.draftPrescription: 'draft_prescription',
   ErrorCode.alreadyCancelled: 'already_cancelled',
+  ErrorCode.copyPending: 'copy_pending',
+  ErrorCode.notCancelled: 'not_cancelled',
 };
 
 const _$BillingCurrencyEnumMap = {

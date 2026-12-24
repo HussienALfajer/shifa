@@ -35,6 +35,21 @@ describe('log sanitising', () => {
     expect(logs.text()).toContain('"context":"SomeContext"');
   });
 
+  it('keeps the fields and the message of background work, its error sanitised', () => {
+    const logs = captureLogs();
+    Logger.overrideLogger(
+      new NestPinoLogger(createLogger({ level: 'info', destination: logs.stream })),
+    );
+    new Logger('Documents').warn({ err: pgLikeError(), documentId: 'd-1' }, 'no copy made');
+    new Logger('Documents').warn({ body: MARKER });
+    Logger.overrideLogger(false);
+    expect(logs.text()).toContain('"msg":"no copy made"');
+    expect(logs.text()).toContain('"documentId":"d-1"');
+    expect(logs.text()).toContain('"sqlstate":"22P02"');
+    expect(logs.text()).toContain('non-text log message');
+    expect(logs.text()).not.toContain(MARKER);
+  });
+
   it('works through a Nest Logger instance as the framework uses it', () => {
     const logs = captureLogs();
     Logger.overrideLogger(

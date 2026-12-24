@@ -3,10 +3,11 @@
 // The using module decides who may open a file and writes its audit row, then asks for `link()`: it
 // names the file and the person, lasts five minutes, and opens only in that person's session of the
 // same clinic. `take()` runs in the using module's transaction, so a file belongs to exactly one use.
+import { createHash, randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { FileLink, FilePurpose, FileType, UploadedFile } from '@shifa/contracts';
-import type { Tx } from '@shifa/db';
+import type { FileLink, FileType, UploadedFile } from '@shifa/contracts';
+import type { StoredPurposeName, Tx } from '@shifa/db';
 import {
   PermissionCheck,
   type PermissionKey,
@@ -17,6 +18,7 @@ import {
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ClinicStorage } from './clinic-storage.ts';
 import { Openings } from './openings.ts';
+import { pageImage } from './print-image.ts';
 import {
   attachmentsToday,
   type FileRow,
@@ -24,6 +26,7 @@ import {
   fileView,
   findFile,
   findFiles,
+  insertFile,
   keyOf,
   refOf,
   takeFile,
@@ -49,19 +52,38 @@ export interface OpenFile {
 /** A thumbnail is always a JPEG (inspect.ts). */
 const THUMBNAIL_TYPE: FileType = 'image/jpeg';
 
+/** What a printed page shows of a file: 300 dots an inch at its size on paper (A-08-04). */
+const PAGE_PX = { logo: 360, signature: 710, stamp: 360 } as const;
+export type PrintPurpose = keyof typeof PAGE_PX;
+/** Logos kept ready in memory: every receipt prints one. */
+const LOGOS_READY = 200;
+
+/** A PDF the API made of an issued document, to be kept with it (A-08-04). */
+export interface MadePdf {
+  readonly bytes: Buffer;
+  /** Who issued the document. */
+  readonly createdBy: string;
+}
+
 /** What opens a file of a purpose at all (any one); the using module decides about each file. */
-const READERS: Readonly<Record<FilePurpose, readonly PermissionKey[]>> = {
+const READERS: Readonly<Record<StoredPurposeName, readonly PermissionKey[]>> = {
   attachment: ['clinical.notes.view'],
   expense_photo: ['billing.cash.session', 'billing.cash.approve'],
   // Read by the routes of the print module alone (`printed`), never by a link.
   logo: [],
   signature: [],
   stamp: [],
+  // Read by the clinical module's own route alone (`kept`), never by a link.
+  document: [],
 };
+
+/** Rolls the row of a file nothing took back. */
+class NotClaimed extends Error {}
 
 @Injectable()
 export class StoredFiles {
   readonly #openings = new Openings();
+  readonly #logos = new Map<string, string>();
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -131,7 +153,7 @@ export class StoredFiles {
   async printed(
     scope: RequestScope,
     fileId: string,
-    purpose: 'logo' | 'signature' | 'stamp',
+    purpose: PrintPurpose,
     { clean }: { clean: boolean },
   ): Promise<FileBytes> {
     const row = await this.#file(scope, fileId);
@@ -139,6 +161,81 @@ export class StoredFiles {
     const parts = await this.clinics.parts(scope, row);
     const part = clean && purpose !== 'logo' ? 'cleaned' : 'original';
     return { bytes: await parts.read(part), mime: row.mime };
+  }
+
+  /** The same as a page prints it, inside the page's answer: a small PNG as a `data:` URL. */
+  async onPage(
+    scope: RequestScope,
+    fileId: string,
+    purpose: PrintPurpose,
+    how: { clean: boolean },
+  ): Promise<string> {
+    const key = `${scope.tenantId}/${fileId}`;
+    const ready = purpose === 'logo' ? this.#logos.get(key) : undefined;
+    if (ready !== undefined) return ready;
+    const { bytes } = await this.printed(scope, fileId, purpose, how);
+    const image = await pageImage(bytes, PAGE_PX[purpose]);
+    if (purpose === 'logo') {
+      const [oldest] = this.#logos.keys();
+      if (this.#logos.size >= LOGOS_READY && oldest !== undefined) this.#logos.delete(oldest);
+      this.#logos.set(key, image);
+    }
+    return image;
+  }
+
+  /**
+   * Stores a PDF the API made, encrypted as every file, and gives it to `claim` in the transaction
+   * that writes its row; false from `claim` (another process was first) leaves neither.
+   */
+  async keep(
+    scope: RequestScope,
+    { bytes, createdBy }: MadePdf,
+    claim: (tx: Tx, fileId: string) => Promise<boolean>,
+  ): Promise<boolean> {
+    await this.clinics.ensure(scope);
+    const id = randomUUID();
+    const { keyId, wrapped } = this.clinics.storage.newKey({ tenantId: scope.tenantId, fileId: id });
+    const row: FileRow = {
+      tenantId: scope.tenantId,
+      id,
+      purpose: 'document',
+      createdBy,
+      mime: 'application/pdf',
+      size: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      pages: null,
+      width: null,
+      height: null,
+      thumbnail: false,
+      nameSealed: null,
+      keyId,
+      wrappedKey: wrapped,
+      createdAt: this.clock.now(),
+      claimedAt: this.clock.now(),
+    };
+    const parts = await this.clinics.parts(scope, row);
+    await parts.write('original', bytes);
+    try {
+      await this.tenants.run(scope, async (tx) => {
+        await insertFile(tx, row);
+        if (!(await claim(tx, id))) throw new NotClaimed();
+      });
+      return true;
+    } catch (err) {
+      // On any other error the row may be there, its commit's answer lost: the object stays (without
+      // its row nobody can read it).
+      if (!(err instanceof NotClaimed)) throw err;
+      await parts.remove('original');
+      return false;
+    }
+  }
+
+  /** A PDF kept by `keep`, for a caller that has checked and audited who opens it. */
+  async kept(scope: RequestScope, fileId: string): Promise<FileBytes> {
+    const row = await this.#file(scope, fileId);
+    if (row.purpose !== 'document') throw new NotFoundException();
+    const parts = await this.clinics.parts(scope, row);
+    return { bytes: await parts.read('original'), mime: row.mime };
   }
 
   async #file(scope: RequestScope, id: string): Promise<FileRow> {

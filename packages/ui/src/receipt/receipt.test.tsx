@@ -32,6 +32,9 @@ const BASE: ReceiptProps = {
   number: '2026-000185',
   lines: LINES,
 };
+/** A 2 × 1 picture of nobody's clinic. */
+const LOGO =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGNkYPj/nwEKmGAMABwRAwGpTGmuAAAAAElFTkSuQmCC';
 const Z: ReceiptLine = {
   kind: 'table',
   caption: 'الصندوق لكل عملة',
@@ -97,6 +100,45 @@ describe.each(DIRS)('Receipt in a %s page', (dir) => {
     );
     expect(getComputedStyle(copy).backgroundColor).toBe(tokenColor('--shifa-color-scan-fg', copy));
     expect(getComputedStyle(copy).color).toBe(tokenColor('--shifa-color-scan-bg', copy));
+    await screen.unmount();
+  });
+
+  it('the logo stands above the name in black, 48 px high; none without one', async () => {
+    const screen = await renderDir(<Receipt {...BASE} logo={LOGO} />, { dir });
+    const logo = one('[data-slot="receipt-logo"]');
+    expect(logo.getBoundingClientRect().height).toBe(48);
+    expect(getComputedStyle(logo).filter).toContain('grayscale(1)');
+    // The name says whose it is, so a screen reader is told once.
+    expect(logo.getAttribute('alt')).toBe('');
+    const name = screen.getByText('مجمع النجار الطبي').element();
+    expect(name.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      logo.getBoundingClientRect().bottom,
+    );
+    await screen.unmount();
+    const plain = await renderDir(<Receipt {...BASE} />, { dir });
+    expect(document.querySelector('[data-slot="receipt-logo"]')).toBeNull();
+    await plain.unmount();
+  });
+
+  it('on 58 mm a long value goes under its label, not over it', async () => {
+    const row: ReceiptLine = {
+      kind: 'row',
+      label: 'القسط القادم بعد هذه الدفعة',
+      value: '2 كانون الثاني 2027 · 1,250,000.00 ل.س',
+    };
+    const screen = await renderDir(<Receipt {...BASE} width={58} lines={[row, ...LINES]} />, {
+      dir,
+    });
+    const root = one('[data-slot="receipt"]');
+    const label = screen.getByText(row.label).element().getBoundingClientRect();
+    const value = screen.getByText(row.value).element().getBoundingClientRect();
+    expect(value.top).toBeGreaterThanOrEqual(label.bottom - 1);
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    // A short one stays beside it.
+    const [short, amount] = ['المجموع', '2,226.25 ل.س'].map((t) =>
+      screen.getByText(t).element().getBoundingClientRect(),
+    );
+    expect(amount?.bottom).toBeCloseTo(short?.bottom ?? 0, 0);
     await screen.unmount();
   });
 

@@ -6,7 +6,7 @@
 //   chart, settings or profile.
 // * An issued document never changes. Its doctor cancels it, also after the visit is signed, with
 //   or without a replacement, and nobody once that doctor left the clinic.
-// Printing and the stored copy are A-08-04: until then `printed` is null and `storedCopy` pending.
+// Printing and the stored PDF are clinical-prints.ts (A-08-04).
 import { z } from 'zod';
 import {
   DocumentCancelReason,
@@ -23,6 +23,7 @@ import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { DoctorTitle, LicenceKind, SigningChoice } from './my-print-profile.ts';
+import { PageImages } from './page-images.ts';
 import { Sex } from './patient-card.ts';
 import { CalendarDate } from './patient-input.ts';
 import { PrintLayout, PrintLogo } from './print-settings-shapes.ts';
@@ -98,9 +99,13 @@ export const Frozen = z.object(frozen).meta({ id: 'FrozenDocument' });
 export type Frozen = z.infer<typeof Frozen>;
 
 export const DocumentMarkKind = z.enum(['copy', 'cancelled']).meta({ id: 'DocumentMarkKind' });
-/** `printedAt` of a copy; null for a cancelled one. */
+/** `printedAt` of a copy, `cancelledAt` of a cancelled one; the other is null. */
 export const DocumentMark = z
-  .object({ kind: DocumentMarkKind, printedAt: Stamp.nullable() })
+  .object({
+    kind: DocumentMarkKind,
+    printedAt: Stamp.nullable(),
+    cancelledAt: Stamp.nullable(),
+  })
   .meta({ id: 'DocumentMark' });
 
 export const PageData = z
@@ -112,6 +117,8 @@ export const PageData = z
     replacesNumber: DocumentNumber.nullable(),
     /** Null on an original and a preview. */
     mark: DocumentMark.nullable(),
+    /** The branch's, for the times a mark prints. */
+    timeZone: z.string(),
   })
   .meta({ id: 'PageData' });
 export type PageData = z.infer<typeof PageData>;
@@ -130,6 +137,8 @@ export const SigningOffer = z
 export const PrescriptionPreview = z
   .object({
     page: PageData,
+    /** Null while the files cannot be read: the page is shown without its pictures. */
+    images: PageImages.nullable(),
     signing: SigningOffer,
     /** The visit's diagnoses as they would be printed. */
     diagnoses: z.array(z.string()),
@@ -183,6 +192,7 @@ export const CancelledDocument = z
   .meta({ id: 'CancelledDocument' });
 export type CancelledDocument = z.infer<typeof CancelledDocument>;
 
+/** `copy`: printed with a mark, «نسخة» or «ملغاة». `byName` null: no longer a member. */
 export const DocumentPrint = z
   .object({ at: Stamp, byName: z.string().nullable(), copy: z.boolean() })
   .meta({ id: 'DocumentPrint' });
@@ -190,10 +200,14 @@ export const DocumentView = z
   .object({
     document: DocumentHead,
     page: PageData,
+    /**
+     * Null while the files cannot be read. A support session is sent no signature and no stamp.
+     */
+    images: PageImages.nullable(),
     /** The chart it is in now, and the visit it was written in. */
     patientId: z.uuid(),
     visitId: z.uuid().nullable(),
-    /** Newest first; empty until A-08-04. */
+    /** Newest first. */
     prints: z.array(DocumentPrint),
     /** The current medications that would end with it: active, and no other document's too. */
     medicationsAdded: z.int().min(0),

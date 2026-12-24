@@ -1,0 +1,37 @@
+{
+  "name": "@shifa/print-templates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The papers a clinic prints (ADR-0034, ADR-0058; spec A-08 criteria 23, 24, 27, 29, 44, 52): one HTML and CSS for the browser and the server's PDF, made from a document's frozen content.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts",
+    "./testing": "./test-harness/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "goldens": "UPDATE_GOLDENS=1 vitest run test/goldens.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/vazirmatn": "5.3.0"
+  },
+  "devDependencies": {
+    "@hyzyla/pdfium": "3.0.1",
+    "@shifa/contracts": "workspace:*",
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/testing": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "@types/pngjs": "6.0.5",
+    "eslint": "10.14.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0",
+    "testcontainers": "12.2.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

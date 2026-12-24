@@ -22,6 +22,7 @@ export function receiptPrint(extra: Partial<ReceiptPrint> = {}): ReceiptPrint {
   return {
     width: '80',
     clinicName: CLINIC_NAME,
+    branding: { printedName: CLINIC_NAME, logo: null },
     branchName: 'فرع الشهباء',
     timeZone: TZ,
     title: 'receipt',
@@ -88,6 +89,7 @@ export function receiptPrint(extra: Partial<ReceiptPrint> = {}): ReceiptPrint {
 export function invoicePrint(extra: Partial<InvoicePrint> = {}): InvoicePrint {
   return {
     clinicName: CLINIC_NAME,
+    branding: { printedName: CLINIC_NAME, logo: null },
     branchName: 'فرع الشهباء',
     number: '2026-000171',
     provisionalNumber: null,

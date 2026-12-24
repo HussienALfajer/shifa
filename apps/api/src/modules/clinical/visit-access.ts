@@ -49,6 +49,11 @@ export const mayAttachIn = (who: ClinicalWho, branchId: string): boolean =>
   who.principal.support === undefined &&
   who.permissions.holdsIn(who.principal, 'clinical.attachments.upload', branchId);
 
+/** Whether the member prints the documents issued in `branchId` (never in support; A-08-04). */
+export const mayPrintIn = (who: ClinicalWho, branchId: string): boolean =>
+  who.principal.support === undefined &&
+  who.permissions.holdsIn(who.principal, 'clinical.documents.print', branchId);
+
 /** A visit the member may read, its chart and the member's own membership. */
 export interface ReadableVisit {
   row: VisitRow;

@@ -70,6 +70,14 @@ function stylesLoaded(doc: Document, ms: number): Promise<unknown> {
   return Promise.race([Promise.all(each), wait(ms)]);
 }
 
+/** Resolves once every picture of `doc` can be drawn (or failed), or after `ms`. */
+function picturesReady(doc: Document, ms: number): Promise<unknown> {
+  const pictures = [...doc.querySelectorAll('img')];
+  if (pictures.length === 0) return Promise.resolve();
+  const each = pictures.map((picture) => picture.decode().catch(() => undefined));
+  return Promise.race([Promise.all(each), wait(ms)]);
+}
+
 export interface PrintOptions {
   /** Prints the page's window; `win.print()` by default (tests pass their own). */
   print?: (win: Window) => void;
@@ -138,6 +146,7 @@ export async function printPage(
         ).then(() => doc.fonts.ready);
         await Promise.race([faces.catch(() => undefined), wait(LOAD_WAIT_MS)]);
       }
+      await picturesReady(doc, LOAD_WAIT_MS);
       const drawn = doc.querySelector(`[data-slot="${slot}"]`);
       const length = Math.max(minMm, drawn ? ticketHeightMm(drawn) : 0);
       const page = doc.createElement('style');

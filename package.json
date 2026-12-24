@@ -25,6 +25,8 @@
     "realtime:down": "node scripts/realtime.mjs down",
     "storage:up": "node scripts/storage.mjs up",
     "storage:down": "node scripts/storage.mjs down",
+    "pdf:up": "node scripts/pdf.mjs up",
+    "pdf:down": "node scripts/pdf.mjs down",
     "obs:reset": "node scripts/obs.mjs reset",
     "obs:smoke": "node scripts/obs.mjs smoke",
     "backup:up": "node scripts/backup.mjs up",
