@@ -1,0 +1,29 @@
+<!-- @dsCard group="Data display" height=420 subtitle="Up, down, nothing to compare · RTL light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="rtl" lang="ar"></section>
+</div>
+<script>
+  var TILES = [
+    { label: 'التحصيل', value: '6,917.95 دولار', change: { trend: 'up', text: 'أعلى بـ 39.5 بالمئة' }, captions: ['كان 4,957.83 دولار'], opens: true },
+    { label: 'الملغى', value: '109.96 دولار', change: { trend: 'down', text: 'أقل بـ 13.4 بالمئة' }, captions: ['كان 127.03 دولار'], opens: true },
+    { label: 'الخصم', value: '34.31 دولار', change: { trend: 'none', text: 'لا مقارنة' }, captions: ['كان 0.00 دولار'] }
+  ];
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    window.Shifa.mount(panel, 'FigureTile', { tiles: TILES });
+  });
+</script>
+</body>
+</html>

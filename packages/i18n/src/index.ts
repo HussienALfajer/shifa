@@ -16,6 +16,7 @@ export type {
   PrintingKey,
   QueueKey,
   QueueSetupKey,
+  ReportingKey,
   ReportsKey,
   SchedulingKey,
   TemplatesKey,

@@ -14,12 +14,14 @@ export type IconName =
   | 'caret-down'
   | 'caret-forward'
   | 'caret-up'
+  | 'chart'
   | 'check'
   | 'check-circle'
   | 'clock'
   | 'cloud-check'
   | 'copy'
   | 'dots'
+  | 'download'
   | 'eye'
   | 'eye-slash'
   | 'file-text'
@@ -504,4 +506,3 @@ export declare const Drawer: (props: DrawerProps) => unknown;
 export declare const Toast: (props: ToastProps) => unknown;
 export declare const CommandPalette: (props: CommandPaletteProps) => unknown;
 export declare const QrCode: (props: QrCodeProps) => unknown;
-export declare const CodeList: (props: CodeListProps) => unknown;

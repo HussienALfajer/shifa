@@ -72,6 +72,10 @@ export interface ClinicPages {
   myPrint?: ComponentType;
   /** «أوراق اليوم» (A-08-08, `clinical.documents.print`). */
   papers?: ComponentType;
+  /** «التقارير», one report, and «ملفاتي» (A-12-05; any report's key, `reports.export`). */
+  reportsHome?: ComponentType;
+  reportFiles?: ComponentType;
+  reportsOne?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -120,6 +124,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/print', 'branding'],
   ['/account/print', 'myPrint'],
   ['/papers', 'papers'],
+  ['/reports', 'reportsHome'],
+  ['/reports/files', 'reportFiles'],
+  ['/reports/$key', 'reportsOne'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

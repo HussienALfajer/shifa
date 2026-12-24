@@ -27,6 +27,8 @@ export const QUIET = {
 } as const;
 
 export const billingKey = (tenantId: string) => ['clinic', tenantId, 'billing'] as const;
+/** The reports count what billing writes: a payment makes them old too. */
+export const reportsKey = (tenantId: string) => ['clinic', tenantId, 'reports'] as const;
 export const ratesNowKey = (tenantId: string, branchId: string) =>
   [...billingKey(tenantId), 'rates', 'now', branchId] as const;
 export const rateHistoryKey = (tenantId: string) => [...billingKey(tenantId), 'rates', 'history'];

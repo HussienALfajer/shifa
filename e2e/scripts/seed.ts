@@ -141,8 +141,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // lines typed without a connection survive (A-08-08, clinic-web-a08-printing.spec.ts). The
     // next two (A-08-07): a doctor's templates, bundles and clinic drugs
     // (clinic-web-a08-bundles.spec.ts), and their reports (clinic-web-a08-reports.spec.ts). The
-    // last two call by voice (A-10-04, clinic-web-a10-voice.spec.ts; A-10-05: its owner sets what is
-    // said, clinic-web-a10-settings.spec.ts).
+    // twenty-seventh's owner reads the month's money and takes it as a file, and its reception logs
+    // a call about an installment (A-12-05, clinic-web-a12-reports.spec.ts). The last two
+    // call by voice (A-10-04, clinic-web-a10-voice.spec.ts; A-10-05: its owner sets what is said,
+    // clinic-web-a10-settings.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -162,6 +164,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة': 'multi_doctor',
       'عيادة رحلات الباقات': 'multi_doctor',
       'عيادة رحلات التقارير': 'multi_doctor',
+      'عيادة رحلات أرقام العيادة': 'multi_doctor',
       'عيادة رحلات النداء الصوتي': 'multi_doctor',
       'عيادة رحلات إعدادات الصوت': 'multi_doctor',
     };
@@ -192,6 +195,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة',
       'عيادة رحلات الباقات',
       'عيادة رحلات التقارير',
+      'عيادة رحلات أرقام العيادة',
       'عيادة رحلات النداء الصوتي',
       'عيادة رحلات إعدادات الصوت',
     ]) {

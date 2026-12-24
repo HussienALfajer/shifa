@@ -5,6 +5,7 @@
 // server marks a second print «نسخة». Each print answers whether it printed: a route that did not
 // answer prints nothing and the screen says so.
 import { Receipt, receiptPrintCss } from '@shifa/ui';
+import { useSameMember } from '../../clinical/same-member.ts';
 import { type PrintOptions, printPage } from '../../print/print-page.tsx';
 import { useShell } from '../../providers.tsx';
 import { useDeviceBilling } from '../device.ts';
@@ -41,10 +42,14 @@ export function useBillingPrint() {
   const api = shell.api;
   // A receipt made on the device offline prints from the device (A-06-13: «دون اتصال»).
   const device = useDeviceBilling();
+  const sameMember = useSameMember();
   const attempt = async (run: () => Promise<PrintDoc | null>): Promise<boolean> => {
+    const here = sameMember();
     try {
       const doc = await run();
       if (doc === null) return false;
+      // Whoever sits here now is not who asked: nothing opens over their page.
+      if (!here()) return true;
       await printDoc(doc);
       return true;
     } catch {
