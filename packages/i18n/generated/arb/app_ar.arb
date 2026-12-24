@@ -21924,6 +21924,10 @@
   "@errorsEmptyInvoice": {
     "description": "errors.empty_invoice"
   },
+  "errorsEventLocked": "رسالة نقل الموعد أو إلغائه لا تُوقف، كي لا يأتي مريض إلى موعد تغيّر.",
+  "@errorsEventLocked": {
+    "description": "errors.event_locked"
+  },
   "errorsExceedsDrawer": "لا يكفي ما في الصندوق لهذا المبلغ.",
   "@errorsExceedsDrawer": {
     "description": "errors.exceeds_drawer"

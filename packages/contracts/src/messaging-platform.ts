@@ -1,7 +1,6 @@
 // Messaging as the super admin sees it (spec A-09 criteria 31, 46, 58; PLT-16, PLT-17; slice A-09-02).
 // States, times and counts: never a clinic's number, a patient's number or a text. `sentToday`,
-// `failedToday`, `waiting`, `movedToTasks` and `days` count a queue that A-09-03 builds: 0 or empty
-// until then.
+// `failedToday`, `waiting`, `movedToTasks` and `days` count the clinic's messages (A-09-03).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';

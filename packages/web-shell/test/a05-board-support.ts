@@ -149,6 +149,7 @@ export function samerCard(extra: Partial<Card> = {}): Card {
       reason: 'late_start',
       recordedByName: name('female'),
       recordedAt: at('10:05'),
+      told: null,
     },
     inRoom: IN_ROOM,
     waiting: [FIRST, SECOND],

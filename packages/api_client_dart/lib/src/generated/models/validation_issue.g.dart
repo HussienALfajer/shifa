@@ -153,4 +153,8 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.unknownRows: 'unknown_rows',
   ValidationIssueReason.unknownGroupBy: 'unknown_group_by',
   ValidationIssueReason.promiseInPast: 'promise_in_past',
+  ValidationIssueReason.placeholderMissing: 'placeholder_missing',
+  ValidationIssueReason.linkNotAllowed: 'link_not_allowed',
+  ValidationIssueReason.tooLong: 'too_long',
+  ValidationIssueReason.unknownPlaceholder: 'unknown_placeholder',
 };

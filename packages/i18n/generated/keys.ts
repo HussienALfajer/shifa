@@ -4083,6 +4083,7 @@ export type ErrorsKey =
   | 'duplicate_drug'
   | 'duplicate_phrase'
   | 'empty_invoice'
+  | 'event_locked'
   | 'exceeds_drawer'
   | 'exception_overlap'
   | 'exception_past'

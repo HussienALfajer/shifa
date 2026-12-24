@@ -118,6 +118,11 @@ export {
 } from './clinical-documents.ts';
 export { clinicDrug, type DrugSourceName, doctorDrugFavourite } from './clinical-drugs.ts';
 export {
+  FOLLOW_UP_INTERVALS,
+  type FollowUpIntervalName,
+  visitFollowUpPlan,
+} from './clinical-follow-ups.ts';
+export {
   HISTORY_ITEM_TYPES,
   HISTORY_SOURCES,
   type HistoryItemFields,
@@ -204,6 +209,27 @@ export {
   user,
   verification,
 } from './identity.ts';
+export {
+  DROP_REASONS,
+  type DropReason,
+  MESSAGE_ATTEMPT_STATES,
+  MESSAGE_CHANNELS,
+  MESSAGE_EVENT_KEYS,
+  MESSAGE_ROW_STATES,
+  MESSAGE_TASK_STATES,
+  type MessageAttemptState,
+  type MessageChannel,
+  type MessageEventKey,
+  type MessageRowState,
+  type MessageTaskState,
+  message,
+  messageAttempt,
+  messageEvent,
+  messageTask,
+  messageWordingSet,
+  TASK_REASONS,
+  type TaskReason,
+} from './messages.ts';
 export {
   messagingDaily,
   messagingStop,

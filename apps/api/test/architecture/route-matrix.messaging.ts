@@ -4,6 +4,7 @@
 // for a proof, a claim or an invitation nobody made. The answers with a gateway:
 // test/messaging/*.test.ts and test/verification/*.test.ts.
 import { randomUUID } from 'node:crypto';
+import { ORIGINAL_WORDINGS } from '@shifa/contracts';
 import type { Expected, Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
 /** `clinic.settings.manage`: the clinic's number is its owner's alone (spec A-09, Permissions). */
@@ -59,6 +60,12 @@ export const MESSAGING_ROWS: Matrix = {
   'POST /messaging/whatsapp/test': owner(409),
   'GET /messaging/whatsapp/test/:id': owner(404),
   'GET /messaging/opt-in': messageReaders(409),
+  // messages.setup.manage (A-09-03): the owner's; a support session only reads
+  'GET /messaging/events': owner(200),
+  'PUT /messaging/events/:event': owner(409),
+  'GET /messaging/events/:event/wordings': owner(200),
+  'PUT /messaging/events/:event/wordings': owner(409),
+  'POST /messaging/events/:event/wordings/restore': owner(409),
   // The super admin's: states and counts, never a clinic's number
   'GET /platform/clinics/:id/messaging': superAdmin(200),
   'PUT /platform/clinics/:id/messaging/stop': superAdmin(409),
@@ -97,6 +104,24 @@ export const MESSAGING_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'POST /messaging/whatsapp/test': () => ({ body: { commandId: randomUUID() } }),
   'GET /messaging/whatsapp/test/:id': () => ({ url: `/messaging/whatsapp/test/${randomUUID()}` }),
+  // A version nobody has: 409, nothing changed.
+  'PUT /messaging/events/:event': () => ({
+    url: '/messaging/events/booked',
+    body: { on: false, expectVersion: 7, commandId: randomUUID() },
+  }),
+  'GET /messaging/events/:event/wordings': () => ({ url: '/messaging/events/booked/wordings' }),
+  'PUT /messaging/events/:event/wordings': () => ({
+    url: '/messaging/events/delay_cleared/wordings',
+    body: {
+      commandId: randomUUID(),
+      expectVersion: 7,
+      items: [...ORIGINAL_WORDINGS.delay_cleared],
+    },
+  }),
+  'POST /messaging/events/:event/wordings/restore': () => ({
+    url: '/messaging/events/booked/wordings/restore',
+    body: { commandId: randomUUID(), expectVersion: 7 },
+  }),
   'GET /platform/clinics/:id/messaging': (ctx) => ({
     url: `/platform/clinics/${ctx.clinicId}/messaging`,
   }),

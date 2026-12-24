@@ -233,7 +233,15 @@ enum ValidationIssueReason {
   @JsonValue('unknown_group_by')
   unknownGroupBy('unknown_group_by'),
   @JsonValue('promise_in_past')
-  promiseInPast('promise_in_past');
+  promiseInPast('promise_in_past'),
+  @JsonValue('placeholder_missing')
+  placeholderMissing('placeholder_missing'),
+  @JsonValue('link_not_allowed')
+  linkNotAllowed('link_not_allowed'),
+  @JsonValue('too_long')
+  tooLong('too_long'),
+  @JsonValue('unknown_placeholder')
+  unknownPlaceholder('unknown_placeholder');
 
   const ValidationIssueReason(this.json);
 

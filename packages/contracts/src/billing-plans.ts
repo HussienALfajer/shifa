@@ -7,6 +7,7 @@
 // route (`PUT /billing/invoices/:id/plan`) is in billing-invoice-routes.ts (it answers `Invoice`).
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
+import { MessageState } from './messaging-texts.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -20,6 +21,12 @@ export const InstallmentState = z
   .meta({ id: 'InstallmentState' });
 export type InstallmentState = z.infer<typeof InstallmentState>;
 
+/** An installment's one reminder (A-09-03, OD-268): the day it goes, and how it stands since `at`. */
+export const InstallmentReminder = z
+  .object({ dueOn: CalendarDate, state: MessageState, at: z.iso.datetime().nullable() })
+  .meta({ id: 'InstallmentReminder' });
+export type InstallmentReminder = z.infer<typeof InstallmentReminder>;
+
 export const Installment = z
   .object({
     id: z.uuid(),
@@ -31,6 +38,8 @@ export const Installment = z
     overdueDays: z.int().min(0),
     /** What the payments gave it so far. */
     paid: Money,
+    /** Null when no reminder went and none will: paid, «لا تذكّر», the clinic's switch off, too late. */
+    reminder: InstallmentReminder.nullable(),
   })
   .meta({ id: 'Installment' });
 export type Installment = z.infer<typeof Installment>;
@@ -43,6 +52,11 @@ export const PlanDownPayment = z
   })
   .meta({ id: 'PlanDownPayment' });
 
+/** `on` is this plan's («لا تذكّر» turns it off), `clinicOn` the clinic's switch of the event. */
+export const PlanReminders = z
+  .object({ on: z.boolean(), clinicOn: z.boolean() })
+  .meta({ id: 'PlanReminders' });
+
 export const Plan = z
   .object({
     id: z.uuid(),
@@ -52,9 +66,16 @@ export const Plan = z
     installments: z.array(Installment),
     /** Saves of the plan (1 for a new plan). */
     version: z.int().min(1),
+    reminders: PlanReminders,
   })
   .meta({ id: 'Plan' });
 export type Plan = z.infer<typeof Plan>;
+
+/** «لا تذكّر» (A-09-03): `expectVersion` is the plan's version, which this does not raise. */
+export const PlanRemindersRequest = z
+  .strictObject({ commandId: z.uuid(), on: z.boolean(), expectVersion: z.int().min(1) })
+  .meta({ id: 'PlanRemindersRequest' });
+export type PlanRemindersRequest = z.infer<typeof PlanRemindersRequest>;
 
 /** An amount in minor units: zero or more, at most 15 digits. */
 const Minor = z.string().regex(/^(0|[1-9]\d{0,14})$/);

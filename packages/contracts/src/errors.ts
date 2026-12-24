@@ -168,6 +168,8 @@ export const ErrorCode = z
     'occurrence_not_live',
     'undo_expired',
     'recall_too_soon',
+    // patients' messages (A-09-03): moved and cancelled are never switched off
+    'event_locked',
     // the clinic's WhatsApp (A-09-02): the risk text changed since it was read; a number is linked;
     // none is; the super admin stopped sending; the gateway does not answer; the QR was not scanned
     // in time; the 24 hours after a warning are not over

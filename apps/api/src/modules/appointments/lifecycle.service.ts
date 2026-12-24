@@ -27,6 +27,7 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { appointmentTold } from '../messaging/index.ts';
 import {
   chartForDetail,
   type DetailChart,
@@ -166,6 +167,12 @@ export class LifecycleService {
         const refusal = refusalOf(row.status, action, hasPassed(row, this.clock.now()));
         if (refusal) throw new ApiError(409, refusal);
         const written = await plan(tx, row);
+        // A-09-03: what still waited of the old state goes, and the patient hears of the new one.
+        if (action !== 'confirm') {
+          const event = action === 'cancel' ? 'cancelled' : 'moved';
+          const now = this.clock.now();
+          await appointmentTold(tx, event, { row: written, before: row, now });
+        }
         changed = [row, written];
         return this.#detail(tx, actor, written, chart);
       });

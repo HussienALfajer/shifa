@@ -84,6 +84,83 @@
       }
     },
     {
+      "name": "an event that is always told",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "event_locked",
+          "requestId": null,
+          "message": "رسالة تغيير الموعد أو إلغائه لا تُطفأ."
+        }
+      }
+    },
+    {
+      "name": "which events patients hear of",
+      "schema": "MessagingEvents",
+      "body": {
+        "items": [
+          { "event": "booked", "on": true, "lockedOn": false, "wordings": 3, "waiting": 2 },
+          { "event": "moved", "on": true, "lockedOn": true, "wordings": 3, "waiting": 0 }
+        ],
+        "quiet": { "from": "20:00", "to": "08:00" },
+        "whatsapp": "linked",
+        "version": 4
+      }
+    },
+    {
+      "name": "who would hear of a delay",
+      "schema": "DelayAudience",
+      "body": {
+        "total": 2,
+        "automatic": 1,
+        "manual": 0,
+        "call": 1,
+        "people": [
+          {
+            "appointmentId": "01960000-0000-7000-8000-0000000000c1",
+            "name": "سمر تجريبية",
+            "startsAt": "2026-12-24T09:00:00.000Z",
+            "way": "automatic"
+          },
+          {
+            "appointmentId": "01960000-0000-7000-8000-0000000000c2",
+            "name": null,
+            "startsAt": "2026-12-24T09:30:00.000Z",
+            "way": "call"
+          }
+        ],
+        "text": "عيادة تجريبية: يتأخر الطبيب اليوم 30 دقيقة.",
+        "eventOn": true,
+        "whatsapp": "linked",
+        "alreadyTold": 0
+      }
+    },
+    {
+      "name": "an installment's plan with its reminder",
+      "schema": "Plan",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000d1",
+        "currency": "USD",
+        "downPayment": {
+          "amount": { "currency": "USD", "minor": "5000" },
+          "paidReceiptId": null
+        },
+        "installments": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000d2",
+            "dueDate": "2027-01-10",
+            "amount": { "currency": "USD", "minor": "5000" },
+            "state": "upcoming",
+            "overdueDays": 0,
+            "paid": { "currency": "USD", "minor": "0" },
+            "reminder": { "dueOn": "2027-01-09", "state": "waiting", "at": null }
+          }
+        ],
+        "version": 1,
+        "reminders": { "on": true, "clinicOn": true }
+      }
+    },
+    {
       "name": "the risk text's points",
       "schema": "WhatsAppRisk",
       "body": { "version": 1, "points": ["may_be_banned", "dedicated_number", "keep_online"] }
@@ -5452,6 +5529,7 @@
             "state": "booked"
           }
         },
+        "plannedFollowUp": { "interval": "1w", "date": "2026-12-30" },
         "bundles": [
           {
             "applicationId": "01960000-0000-7000-8000-0000000b0a01",
@@ -5584,6 +5662,7 @@
         "services": [],
         "servicesVersion": "4f53cda18c2baa0c0354bb5f9a3ecbe5",
         "followUp": null,
+        "plannedFollowUp": null,
         "bundles": [],
         "attachments": [
           {

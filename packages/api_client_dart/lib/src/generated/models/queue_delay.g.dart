@@ -12,6 +12,9 @@ QueueDelay _$QueueDelayFromJson(Map<String, dynamic> json) => QueueDelay(
   recordedAt: DateTime.parse(json['recordedAt'] as String),
   recordedByName: json['recordedByName'] as String?,
   started: json['started'] as bool,
+  told: json['told'] == null
+      ? null
+      : QueueDelayTold.fromJson(json['told'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$QueueDelayToJson(QueueDelay instance) =>
@@ -21,6 +24,7 @@ Map<String, dynamic> _$QueueDelayToJson(QueueDelay instance) =>
       'recordedAt': instance.recordedAt.toIso8601String(),
       'recordedByName': instance.recordedByName,
       'started': instance.started,
+      'told': instance.told,
     };
 
 const _$QueueDelayReasonEnumMap = {

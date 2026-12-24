@@ -4,6 +4,7 @@
 import { Body, Controller, Inject, Param, Put } from '@nestjs/common';
 import {
   billingInvoicePlan,
+  billingInvoicePlanReminders,
   type Invoice,
   type RequestBody,
   type RequestParams,
@@ -38,6 +39,24 @@ export class BillingPlansController {
     @ClientRequest() request: RequestMeta,
   ): Promise<Invoice> {
     return this.plans.save(
+      { scope, principal, permissions: this.permissions },
+      params.id,
+      body,
+      request.requestId,
+    );
+  }
+
+  @RequirePermission('billing.charge')
+  @Contract(billingInvoicePlanReminders)
+  @Put(':id/plan/reminders')
+  reminders(
+    @Param() params: RequestParams<typeof billingInvoicePlanReminders>,
+    @Body() body: RequestBody<typeof billingInvoicePlanReminders>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<Invoice> {
+    return this.plans.reminders(
       { scope, principal, permissions: this.permissions },
       params.id,
       body,

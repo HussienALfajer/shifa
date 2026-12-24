@@ -180,6 +180,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
+  event_locked: 'Patients are always told of a moved or cancelled appointment',
   risk_changed: 'The risk text changed since it was read',
   already_linked: 'A number is linked already',
   not_linked: 'No WhatsApp number is linked',

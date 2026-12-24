@@ -112,6 +112,20 @@ export const QueueDelayReason = z
   .enum(['late_start', 'emergency_case', 'long_procedure', 'other'])
   .meta({ id: 'QueueDelayReason' });
 
+/**
+ * How the delay's messages stand (A-09-03): `sent` left by themselves, of `total` people told;
+ * `manual` wait for a member, `call` must be called.
+ */
+export const QueueDelayTold = z
+  .object({
+    sent: z.int().min(0),
+    total: z.int().min(0),
+    manual: z.int().min(0),
+    call: z.int().min(0),
+  })
+  .meta({ id: 'QueueDelayTold' });
+export type QueueDelayTold = z.infer<typeof QueueDelayTold>;
+
 /** The doctor's delay (criterion 12; A-05-04): minutes, or `started`. */
 export const QueueDelay = z
   .object({
@@ -120,6 +134,8 @@ export const QueueDelay = z
     reason: QueueDelayReason.nullable(),
     recordedByName: z.string().nullable(),
     recordedAt: Stamp,
+    /** Null when nobody was told of this delay. */
+    told: QueueDelayTold.nullable(),
   })
   .meta({ id: 'QueueDelay' });
 export type QueueDelay = z.infer<typeof QueueDelay>;
