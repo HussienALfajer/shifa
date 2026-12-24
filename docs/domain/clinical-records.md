@@ -63,7 +63,7 @@ Added with spec A-03 (OD-135 to OD-144); IDs follow the existing ones.
 - CLN-17 Doctor favourites and named prescription templates (e.g. "post-extraction", "knee OA flare") insert multiple items in one action; specialty packs ship seed templates.
 - CLN-18 The prescription screen shows the allergy and pregnancy banner; prescribing a drug whose class matches a recorded allergy shows a warning requiring acknowledgement. Drug–drug interaction checking: Later. [RN-04 §3]
 - CLN-19 Print on A5 with clinic letterhead, logo, stamp and doctor signature images; bilingual drug lines (Arabic instructions, Latin drug names isolated for correct bidi rendering).
-- CLN-20 A signed prescription can be shared to the patient app (release rule per OD-14).
+- CLN-20 A signed prescription can be shared to the patient app by itself when issued (OD-276).
 
 ## Medical reports and certificates
 

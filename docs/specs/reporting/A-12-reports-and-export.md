@@ -1,6 +1,6 @@
 # Spec A-12: reports, doctor statements and data export
 
-Status: Approved by the owner 2026-12-24 (OD-273 to OD-275) · Date: 2026-12-24 · Risk tier: T0 (money, patient data leaving the system, tenancy/RLS, permissions, audit, migrations) · Owner: product owner
+Status: Approved by the owner 2026-12-24 (OD-273 to OD-275); drawings approved the same day, criteria 1, 14, 21, 23 and 31 amended and 43–62 added ([A-12-01](../../slices/A-12-01-design-and-screen-contract.md), [contract](A-12-screen-contract.md)) · Date: 2026-12-24 · Risk tier: T0 (money, patient data leaving the system, tenancy/RLS, permissions, audit, migrations) · Owner: product owner
 Builds on [A-06](../billing/A-06-billing-three-currencies.md) (invoices, receipts, allocations, commission rules, cash sessions), [A-04](../scheduling/A-04-appointments.md), [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-07](../clinical/A-07-visit-and-clinical-record.md), [A-08](../clinical/A-08-prescriptions-reports-printing.md) (PDF service, letterhead) and [A-01a](../platform/A-01a-clinic-owner-sign-in.md) (owners' MFA), all merged. Domain: [billing](../../domain/billing-multicurrency.md) §7–§8, [platform](../../domain/platform-and-configuration.md) §8. Decisions: ADR-0018, ADR-0021, ADR-0047, ADR-0053, ADR-0054, [ADR-0062](../../adr/0062-clinic-export-by-table-classification.md); OD-08, OD-09, OD-189, OD-273 to OD-275.
 
 ## Goal
@@ -17,7 +17,7 @@ Requirements: BIL-34, BIL-36 (all but the daily close, built in A-06), BIL-37, B
 
 ## Acceptance criteria
 All reports
-1. A report has a period («اليوم», «هذا الشهر», «الشهر الماضي», or two dates up to 366 days apart), branches and doctors. Days are the branch's days. It shows the previous period of the same length beside the figure.
+1. A report has a period («اليوم», «هذا الشهر», «الشهر الماضي», or two dates up to 366 days apart), branches and doctors. Days are the branch's days. The figure is shown beside its previous period: a whole month against the month before, the current month against the same days of the month before, any other period against as many days before it.
 2. The reporting currency is chosen on the page (default: the base currency; SYP where «عرض بالليرة السورية» is on). An amount is converted by the base equivalent stored with its transaction, then from the base at the clinic's receive rate in force at that transaction's moment. Today's rate is never used (BIL-37), so a past period reads the same tomorrow.
 3. A currency with no rate at that moment is not guessed: the amount stays in its own currency under «غير محوّل», outside the total, and the page says so.
 4. Amounts in their own currencies are always shown beside the converted total; cash is never netted across currencies.
@@ -32,7 +32,7 @@ Money reports (owner, accountant)
 11. **«الذمم»**: unpaid balances now, per patient and invoice currency, aged 0–30, 31–60, 61–90 and over 90 days from issue; a planned invoice ages each installment from its due date. The converted total uses each invoice's stored rate. Patients' credit is shown apart and never netted.
 12. **«الأقساط»**: due in the period and overdue, with the phone for calling. Reception sees 11 and 12 for its branches, as it sees balances today, without clinic totals.
 13. **«المصاريف»** by category, branch and currency, with rows and photos. Safe deposits are not expenses.
-14. **«التقريب وفرق الصرف»**: rounding per currency; and what the gap between receive and give rates earned on change, at the rates stored on each line.
+14. **«التقريب وفرق الصرف»**: rounding per currency, the fractions of doctors' payouts included (criterion 21); and what the gap between receive and give rates earned on change, at the rates stored on each line.
 15. **«إغلاقات الصناديق»**: closes in the period per cashier and currency: expected, counted, difference, approver; late offline movements marked. Each opens its Z report.
 
 Doctor statements (BIL-34; OD-08, OD-275)
@@ -41,11 +41,11 @@ Doctor statements (BIL-34; OD-08, OD-275)
 18. It lists patient, service, date, collected, deducted, percentage and share, in the base currency, with the original amount beside it. A doctor with no rule shows zero with «لا قاعدة».
 19. The owner approves from the first day of the next month. Approval freezes the rows and totals; nothing changes them, not even the owner. Months are approved in order per doctor.
 20. A refund, a late offline receipt or a lab cost entered after approval goes into the doctor's next open statement as «تسوية» naming the month it belongs to. A negative total is carried to the next month.
-21. Payout: one or more payments until settled, each in one currency at that day's give rate, from the payer's open drawer (a new movement kind) or «من خارج الصندوق» with a note. A payout is undone only by a reversing one with a reason. Never more than what remains.
+21. Payout: one or more payments until settled, each in one currency at that day's give rate, from the payer's open drawer (a new movement kind) or «من خارج الصندوق» with a note. A payout is undone only by a reversing one with a reason. Never more than what remains, except that the last payment is rounded to the currency's cash unit: the statement then closes and the fraction goes to criterion 14. Dollars are paid exactly.
 22. A doctor sees their own approved statements and payouts, never another's. Their live figures of the open month appear only if the owner switches it on for them (OD-275).
 
 Activity reports
-23. **«المواعيد والحضور»** by doctor, branch, day and source: booked, seen, cancelled (with reason), no-show and its rate = no-show ÷ (seen + no-show).
+23. **«المواعيد والحضور»** by doctor, branch, day and source: booked, seen, cancelled (with reason), no-show and its rate = no-show ÷ (seen + no-show). Patients seen without an appointment are counted apart, outside the rate.
 24. **«المرضى الجدد»**: charts registered in the period; a merged chart counts once. Seen patients split into first visit and returning.
 25. **«المتابعات»**: follow-ups booked from visits by result (attended, coming, missed, cancelled and not booked again), and those a doctor set that nobody booked. It shows patient, doctor and date, no clinical text. The unbooked rows come from the one read A-09's «متابعات لم تُحجز» also uses; whichever spec is built first builds it.
 26. A doctor sees 23 to 25 for their own patients. No report holds a diagnosis, note or drug.
@@ -57,7 +57,7 @@ Report files (BIL-38)
 30. Files are stored encrypted (ADR-0054), opened only by the member who made them through a 5-minute link, and deleted after 24 hours.
 
 Full clinic export (PLT-49; ADR-0062; OD-273, OD-274)
-31. An owner starts it from the clinic's settings with their password and a fresh TOTP code. One runs at a time per clinic, at most one a day. Every owner sees the list: who, when, contents, downloads. A support session cannot start, see or download one.
+31. An owner starts it from the clinic's settings with their password and a fresh TOTP code. One runs at a time per clinic, at most one a day. Only the owner who started it downloads it; every owner sees the list (who, when, contents, downloads) and may stop or delete it. A support session cannot start, see or download one.
 32. The archive holds one UTF-8 CSV per exported table; Excel books for reading («المرضى», «المواعيد», «الزيارات», «الفواتير», «المقبوضات») with names instead of ids; an Arabic «اقرأني»; the data dictionary (tables, columns, codes, links); and a manifest with row counts and each file's SHA-256.
 33. The owner chooses with or without the files themselves: attachments, issued documents, expense photos, logo, signatures (OD-273). Without them the archive holds their index.
 34. Clinical content (notes, vitals, diagnoses, history, prescriptions, reports, clinical files) is included only if the owner holds `clinical.notes.view`; otherwise the page says it is left out and how the owner turns the key on for themselves.
@@ -71,6 +71,28 @@ Full clinic export (PLT-49; ADR-0062; OD-273, OD-274)
 
 Audit
 42. Audited with ids and codes only: report exported (which, period, format, rows), statement approved, payout and reversal, live figures switched, full export started (contents), finished, each part downloaded, deleted. Opening «الذمم», «الأقساط» or patient rows writes no chart read, because no chart is opened.
+
+From the drawings (A-12-01, approved 2026-12-24)
+43. «التقارير» is one menu item with tabs «التقارير», «كشوف الأطباء», «ملفاتي»; a doctor has «كشفي». Each shows only to who may open it.
+44. The home shows the last month until the 5th of a month, then the current one.
+45. An earlier month not yet approved stops a later one, with a link to it.
+46. A statement with no rule is approved at zero only after ticking that the share is zero.
+47. If the total changed between reading and approving, the server refuses and the dialog shows the old and the new figure.
+48. Doctors' payouts are shown beside «المصاريف», never added to them.
+49. There is no payout without today's rate. When the drawer holds less, the page offers to pay what it holds and the rest later.
+50. A doctor's live figures are switched on their statement page, off at first; it is the same right as in the team screen.
+51. «الذمم» has no period: it is what is owed now, and the page says so.
+52. A row the reader may not open is shown without a link.
+53. The switchable new rights are further rows of the existing team screen.
+54. A payout from a drawer is its own line, «حصة طبيب», in the session and its Z report.
+55. The home lists what needs attention, by the reader's rights: overdue installments, statements to approve, drawer differences, follow-ups nobody booked.
+56. An overdue installment keeps a log of calls: promised by a date, no answer, wrong number; with who and when. The rows show the last one.
+57. «المواعيد والحضور» also groups attendance by weekday and by how early the booking was made.
+58. Before approval the statement shows open drawers of the month, lab work without a cost, and whether it agrees with the revenue report. These warn; they do not block.
+59. When a full export starts, every other owner is told in the clinic's shell, and in A-09's inbox once it exists.
+60. Before starting, the page shows the expected size and number of parts, with the files and without.
+61. The page can suggest a strong archive password, made in the browser, with a copy button.
+62. A report's last filters are kept on the device per member (ids only), with «أعد الضبط».
 
 ## Edge cases
 - A deposit on a draft or with no invoice is money received, not collected, until it is applied.
@@ -119,6 +141,8 @@ Money is `bigint` minor units and NUMERIC rates; sums run in the database on int
 | 32, 33, 37 | An archive of the synthetic clinic is opened: row counts equal the database, every link resolves, hashes match, a write during the export stays out; opened once by hand in 7-Zip and Excel |
 | 35, 36 | Architecture test: an unclassified table and an undecided secret column fail; the archive is searched for planted secrets and a second clinic's rows |
 | 38–40 | Wrong password fails; resumed part; a killed process shows «توقّف» and begins again with the password; third failure cleans up; 72 h by a fake clock |
+| 43–54 | API tests per rule: order of months, no rule, changed total (two sessions at once), fraction to the rounding report, short drawer, no rate; the Z report's line; screens against the drawings |
+| 55–62 | API tests: counts by role, a call on a paid installment refused, groupings by hand, each check, the estimate against a made archive; the suggested password never leaves the browser before the start |
 | 42 and tenancy | One audit row per event, no personal data; isolation cases; route permission matrix |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row by a contract test; UI code slices: screenshot against the approved drawing; Playwright journeys on the real backend (month report → rows → Excel; approve → pay; full export → download) |
 
