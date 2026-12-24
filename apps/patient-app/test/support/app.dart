@@ -1,0 +1,184 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:patient_app/src/api/connection.dart';
+import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/environment.dart';
+import 'package:patient_app/src/app/patient_app.dart';
+import 'package:patient_app/src/app/phone.dart';
+import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/data/pending/pending_queue.dart';
+
+import 'store.dart';
+
+/// A server that answers what the test tells it to.
+class FakeApi implements HttpClientAdapter {
+  /// By path; a path without an answer is a 404 as from an older server.
+  final answers = <String, (int, Object?)>{};
+
+  /// No connection at all.
+  bool offline = false;
+
+  /// Every request, in order.
+  final requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    if (offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
+    final (status, body) =
+        answers[options.uri.path] ??
+        (
+          404,
+          {
+            'error': {'code': 'not_found', 'message': 'x'},
+          },
+        );
+    return ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        'content-type': ['application/json'],
+        'x-request-id': ['7f3a21c0-0000-4000-8000-000000000000'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// The phone of a test.
+class FakePhone implements Phone {
+  /// A phone with [appVersion] installed.
+  new({this.appVersion = '1.0.0', this.sdk = 34});
+
+  @override
+  final String appVersion;
+
+  @override
+  final int? sdk;
+
+  /// Whether it has an app store.
+  bool hasStore = true;
+
+  /// What was opened.
+  final opened = <String>[];
+
+  @override
+  Future<bool> openAppStore() async {
+    if (hasStore) opened.add('store');
+    return hasStore;
+  }
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened.add('$url');
+    return true;
+  }
+}
+
+/// A network the test joins and leaves.
+class FakeNetwork implements NetworkChanges {
+  final _changes = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get changes => _changes.stream;
+
+  /// Joins or leaves.
+  void joined(bool value) => _changes.add(value);
+}
+
+/// The whole app on a fake phone, server and network, with a real store.
+class TestApp {
+  new({FakePhone? phone, PhoneStore? disk, this.handlers = const {}})
+    : phone = phone ?? FakePhone(),
+      disk = disk ?? PhoneStore();
+
+  final PhoneStore disk;
+  final api = FakeApi();
+  final network = FakeNetwork();
+  final FakePhone phone;
+  final Map<String, PendingHandler> handlers;
+
+  late final container = ProviderContainer(
+    overrides: [
+      environmentProvider.overrideWithValue(
+        AppEnvironment(
+          apiUrl: Uri.parse('https://api.example.invalid'),
+          siteUrl: Uri.parse('https://site.example.invalid/app'),
+        ),
+      ),
+      phoneProvider.overrideWithValue(phone),
+      storeOpenerProvider.overrideWithValue(disk.opener),
+      networkChangesProvider.overrideWithValue(network),
+      nowProvider.overrideWithValue(disk.clock.now),
+      pendingHandlersProvider.overrideWithValue(handlers),
+    ],
+  );
+
+  void _start() {
+    container.read(dioProvider).httpClientAdapter = api;
+    addTearDown(container.dispose);
+  }
+
+  /// Starts without a screen, until the gate has decided.
+  Future<void> start() async {
+    _start();
+    container.listen(appGateProvider, (_, _) {});
+    await settle();
+  }
+
+  /// Lets everything under way finish.
+  Future<void> settle() => pumpEventQueue(times: 50);
+
+  /// Starts on a phone of [size] with text at [textScale].
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+    String? at,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    tester.platformDispatcher.platformBrightnessTestValue = brightness;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    _start();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: PatientApp(initialLocation: at),
+      ),
+    );
+    await settleScreen(tester);
+  }
+
+  /// Lets the store, the server and the screens finish.
+  static Future<void> settleScreen(WidgetTester tester) async {
+    for (var i = 0; i < 15; i++) {
+      await tester.runAsync(pumpEventQueue);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+}
+
+/// The path of the app's config.
+const configPath = '/public/app-config';

@@ -24,6 +24,7 @@ export interface TenantView {
   suspended: boolean;
   idleMinutes: number;
   branchId: string | null;
+  /** In a suspended clinic: its owner's alone, none for anyone else. */
   roles: Principal['roles'];
   overrides: { key: string; granted: boolean }[];
 }
@@ -56,8 +57,7 @@ export function tenantView(
       .where(and(eq(membership.userId, userId), eq(membership.status, 'active')));
     // Membership first: someone no longer a member learns nothing of the clinic's status.
     if (!member) return NONE;
-    if (clinic.status === 'suspended') return { ...NONE, suspended: true };
-    const roles = await tx
+    const assigned = await tx
       .select({ role: roleAssignment.role, branchId: roleAssignment.branchId })
       .from(roleAssignment)
       .leftJoin(
@@ -70,12 +70,19 @@ export function tenantView(
           or(isNull(roleAssignment.branchId), isNull(branch.archivedAt)),
         ),
       );
+    const roles = assigned.map((r) => ({ role: r.role, tenantId, branchId: r.branchId }));
+    const suspended = clinic.status === 'suspended';
     // A member without a role (or only roles in archived branches) holds nothing here.
-    if (roles.length === 0) return NONE;
+    if (roles.length === 0) return { ...NONE, suspended };
     const overrides = await tx
       .select({ key: permissionOverride.key, granted: permissionOverride.granted })
       .from(permissionOverride)
       .where(eq(permissionOverride.membershipId, member.id));
+    if (suspended) {
+      // Its owner still takes the clinic's data away (A-12-04, OD-274); nobody does anything else.
+      const owns = roles.some((r) => r.role === 'owner' && r.branchId === null);
+      return { ...NONE, suspended, ...(owns ? { roles, overrides } : {}) };
+    }
     const [current] = branchId
       ? await tx
           .select({ id: branch.id })
@@ -87,7 +94,7 @@ export function tenantView(
       suspended: false,
       idleMinutes: await idleMinutesInClinic(tx, clinic.type),
       branchId: current?.id ?? null,
-      roles: roles.map((r) => ({ role: r.role, tenantId, branchId: r.branchId })),
+      roles,
       overrides,
     };
   });

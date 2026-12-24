@@ -1,10 +1,15 @@
 // Fail-closed at start: a handler without an access annotation, or with both, stops the app.
 import { Controller, Get, Post } from '@nestjs/common';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Public, RequirePermission } from '../../src/access/decorators.ts';
+import {
+  NotInSupportSession,
+  OpenWhenSuspended,
+  Public,
+  RequirePermission,
+} from '../../src/access/decorators.ts';
 import { Contract } from '../../src/platform/contract/index.ts';
 import { buildTestApp, offlineDb, type TestApp, testContract } from '../support.ts';
-import { TEST_READ } from './probe.ts';
+import { TEST_PERMISSIONS, TEST_READ } from './probe.ts';
 
 // Every handler has a contract, so only the access check can refuse these apps.
 
@@ -46,6 +51,27 @@ class BothController {
   }
 }
 
+/** A route of the clinic opened to a suspended one's owner: only the export's may be (A-12-04). */
+@Controller('__suspended')
+class OpenWhenSuspendedController {
+  @RequirePermission(TEST_READ)
+  @NotInSupportSession()
+  @OpenWhenSuspended()
+  @Contract(testContract('GET', '/__suspended/other-key'))
+  @Get('other-key')
+  otherKey(): string {
+    return 'never';
+  }
+
+  @RequirePermission('clinic.export')
+  @OpenWhenSuspended()
+  @Contract(testContract('GET', '/__suspended/for-support'))
+  @Get('for-support')
+  forSupport(): string {
+    return 'never';
+  }
+}
+
 let current: TestApp | undefined;
 
 afterEach(async () => {
@@ -64,6 +90,16 @@ describe('access check at start', () => {
   it('refuses to start when a handler has both @Public and @RequirePermission', async () => {
     const start = buildTestApp({ db: offlineDb(), controllers: [BothController] });
     await expect(start).rejects.toThrow(/BothController\.confused/);
+  });
+
+  it('refuses to start when a route opens to a suspended clinic beyond its export', async () => {
+    const start = buildTestApp({
+      db: offlineDb(),
+      controllers: [OpenWhenSuspendedController],
+      permissions: TEST_PERMISSIONS,
+    });
+    await expect(start).rejects.toThrow(/OpenWhenSuspendedController\.otherKey/);
+    await expect(start).rejects.toThrow(/OpenWhenSuspendedController\.forSupport/);
   });
 
   it('starts when every handler is annotated', async () => {

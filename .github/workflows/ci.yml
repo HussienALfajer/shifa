@@ -10,7 +10,7 @@ on:
 
 permissions: {}
 
-# Flutter pins for the caches and dart jobs (one copy, so their pub cache keys cannot drift apart).
+# Flutter pins for the caches, dart and android jobs (one copy, so their pub cache keys cannot drift apart).
 env:
   FLUTTER_VERSION: 3.50.1
   FLUTTER_SHA256: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
@@ -38,6 +38,7 @@ jobs:
       contents: read
     outputs:
       mode: ${{ steps.scope.outputs.mode }}
+      android: ${{ steps.scope.outputs.android }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +51,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           mode=full
+          android=true
           if [ "$EVENT" = pull_request ]; then
             # --no-renames lists both sides of a move, so moving a file out of docs/ is code.
             # quotePath=false keeps non-ASCII (Arabic) names unquoted; control characters stay
@@ -57,6 +59,10 @@ jobs:
             changed="$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)"
             if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/'; then
               mode=docs
+            fi
+            # The Android build of the patient app takes minutes and needs what goes into it.
+            if ! printf '%s\n' "$changed" | grep -qE '^"?(apps/patient-app/|packages/(shifa_ui|api_client_dart)/|pubspec\.|\.fvmrc|\.github/workflows/ci\.yml|scripts[/](check-ap|lib/apk))'; then
+              android=false
             fi
             # Printed between stop-commands markers with a random token, so no file name can act
             # as a workflow command (`::add-mask::`, `##[...]`) in this job.
@@ -66,8 +72,9 @@ jobs:
             printf '%s\n' "$changed"
             echo "::${token}::"
           fi
-          echo "verify mode: $mode"
+          echo "verify mode: $mode, android: $android"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
 
   # Saves the pub cache on pushes to main, before any job of the run executes repository or
   # dependency code: every job that does (checks, node, build, dart) needs this one and starts
@@ -519,12 +526,124 @@ jobs:
         if: failure()
         run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
 
+  # The patient app's release build per ABI (slice A-11b-02): its size against the budget of
+  # criterion 32, and its first screen on an emulator, where the encrypted store opens with a key of
+  # Android's keystore. Signed with the debug key and pointed at a host that does not exist: this
+  # build is never handed out. Skipped when a pull request changes nothing that goes into it.
+  android:
+    name: patient app (Android)
+    needs: [scope, caches]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.mode == 'full' && needs.scope.outputs.android == 'true' &&
+      (needs.caches.result == 'success' || (github.event_name != 'push' && needs.caches.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SHIFA_ANDROID_DEBUG_SIGNED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Flutter from Google's release storage, checksum-verified, no third-party action, on every
+      # run: the SDK is never cached, because a restored cache entry can write outside its path
+      # (OD-35). The version must match .fvmrc; the SHA-256 comes from Google's
+      # releases_linux.json for it.
+      - name: Install Flutter
+        working-directory: ${{ runner.temp }}
+        env:
+          FVMRC: ${{ github.workspace }}/.fvmrc
+        run: |
+          # System tools only (OD-35).
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+          # Only known keys: FVM honours flutterUrl/cachePath in .fvmrc, which could point
+          # every developer's `fvm install` at another repository.
+          jq -e 'keys - ["flutter","updateGitIgnore","updateVscodeSettings"] == []' "$FVMRC" > /dev/null \
+            || { echo "::error::.fvmrc has keys other than flutter/updateGitIgnore/updateVscodeSettings"; exit 1; }
+          pinned="$(jq -r .flutter "$FVMRC")"
+          if [ "$pinned" != "$FLUTTER_VERSION" ]; then
+            echo "::error::.fvmrc pins Flutter $pinned but CI installs $FLUTTER_VERSION; update ci.yml"
+            exit 1
+          fi
+          archive="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl -fsSL -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/${archive}"
+          echo "${FLUTTER_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+      - name: Set up Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          echo "SHIFA_FLUTTER_ROOT=${RUNNER_TEMP}/flutter" >> "$GITHUB_ENV"
+          "${RUNNER_TEMP}/flutter/bin/flutter" --disable-analytics
+          installed="$("${RUNNER_TEMP}/flutter/bin/flutter" --version --machine | jq -r .frameworkVersion)"
+          if [ "$installed" != "$FLUTTER_VERSION" ]; then
+            echo "::error::the Flutter SDK reports $installed, expected $FLUTTER_VERSION"
+            exit 1
+          fi
+          "${RUNNER_TEMP}/flutter/bin/flutter" --version
+      # pub checks a package's sha256 against pubspec.lock when it downloads it, not when it
+      # reuses an unpacked copy from the cache. The cache is filled by a plain
+      # `pub get --enforce-lockfile` on main (downloads verified) and saved before anything else
+      # runs. Accepted risk (OD-30, OD-35): code already running on main could pre-create an
+      # entry (for an unmerged lockfile, the next Flutter version, or after forcing an eviction),
+      # and because a restore extracts with `tar -P` such an entry could also write outside
+      # ~/.pub-cache, i.e. run code in the dart job, until its key changes.
+      - name: Restore pub cache
+        id: pub-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - name: Fetch pub packages
+        if: steps.pub-cache.outputs.cache-hit != 'true'
+        run: '"${SHIFA_FLUTTER_ROOT}/bin/flutter" pub get --enforce-lockfile'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Build the APKs
+        working-directory: apps/patient-app
+        run: >-
+          node ../../scripts/dart.mjs flutter build apk --release --split-per-abi
+          --dart-define=SHIFA_API_URL=https://api.example.invalid
+          --dart-define=SHIFA_SITE_URL=https://site.example.invalid
+      - name: Size of each APK
+        run: node scripts/check-apk-size.mjs
+      # Google's own emulator and image (sdkmanager checks their hashes), no third-party action.
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-34;default;x86_64'
+          yes | "$tools/sdkmanager" --install platform-tools emulator "$image" > /dev/null
+          # Named for both tools: avdmanager follows XDG_CONFIG_HOME, the emulator does not.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$tools/avdmanager" create avd --force --name shifa --package "$image"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd shifa -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+      - name: First screen at five cold starts
+        run: >-
+          node scripts/check-app-start.mjs
+          apps/patient-app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+      - name: Show the emulator's log
+        if: failure()
+        run: if [ -f "$RUNNER_TEMP/emulator.log" ]; then tail -n 100 "$RUNNER_TEMP/emulator.log"; fi
+
   # The required check on main keeps its name. It passes only when every part passed, or, for a
   # docs-only pull request (mode docs), when `checks` passed and the other parts were skipped.
   # A cancelled, failed or wrongly skipped part fails it.
   verify:
     name: verify (full)
-    needs: [scope, caches, checks, node, api, build, dart, ui, e2e]
+    needs: [scope, caches, checks, node, api, build, dart, ui, e2e, android]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -543,8 +662,10 @@ jobs:
           DART: ${{ needs.dart.result }}
           UI: ${{ needs.ui.result }}
           E2E: ${{ needs.e2e.result }}
+          ANDROID_WANTED: ${{ needs.scope.outputs.android }}
+          ANDROID: ${{ needs.android.result }}
         run: |
-          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE api=$API build=$BUILD dart=$DART ui=$UI e2e=$E2E"
+          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE api=$API build=$BUILD dart=$DART ui=$UI e2e=$E2E android=$ANDROID ($ANDROID_WANTED)"
           if [ "$SCOPE" != success ] || [ "$CHECKS" != success ]; then
             echo "::error::verify scope or checks did not succeed"
             exit 1
@@ -566,6 +687,16 @@ jobs:
               exit 1
             fi
           done
+          # The app's build may be skipped only when `scope` found nothing that goes into it.
+          case "$MODE $ANDROID_WANTED" in
+            'full true') want=success ;;
+            'full false' | 'docs true' | 'docs false') want=skipped ;;
+            *) echo "::error::unknown android scope"; exit 1 ;;
+          esac
+          if [ "$ANDROID" != "$want" ]; then
+            echo "::error::the patient app's build ended '$ANDROID', expected '$want'"
+            exit 1
+          fi
 
   audit:
     name: dependency audit

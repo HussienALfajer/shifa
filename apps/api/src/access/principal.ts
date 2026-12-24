@@ -45,11 +45,22 @@ export interface Principal {
    */
   clinicSuspended?: boolean | undefined;
   /**
+   * With `clinicSuspended`, for an owner of that clinic (A-12-04, OD-274): what they hold there. It
+   * counts on the routes marked `@OpenWhenSuspended()` alone; everywhere else it grants nothing.
+   */
+  suspendedOwner?: SuspendedOwner | undefined;
+  /**
    * A support session (A-02 criteria 11–14, ADR-0050): a super admin reading the active tenant as
    * its owner (synthesised tenant-wide `owner` role) under this grant until `expiresAt` (ISO).
    * Every write route answers 403 `support_read_only` and its transactions are READ ONLY.
    */
   support?: SupportGrantRef | undefined;
+}
+
+export interface SuspendedOwner {
+  tenantId: string;
+  roles: readonly RoleAssignment[];
+  overrides?: readonly PermissionOverride[] | undefined;
 }
 
 export interface SupportGrantRef {
@@ -71,6 +82,13 @@ const RoleAssignmentSchema = z.strictObject({
   branchId: z.uuid().nullable(),
 });
 
+const OverridesSchema = z.array(
+  z.strictObject({
+    key: z.string().regex(/^[a-z][a-z_]*(\.[a-z][a-z_]*)+$/),
+    granted: z.boolean(),
+  }),
+);
+
 /**
  * The AuthPort contract: an opaque UUID user and session; a branch only with a tenant; roles only
  * in the active tenant (none without one); no other field (a phone or a token cannot ride along).
@@ -86,16 +104,16 @@ export const PrincipalSchema = z
     roles: z.array(RoleAssignmentSchema),
     platformAdmin: z.boolean(),
     mfa: z.enum(MFA_STATES),
-    overrides: z
-      .array(
-        z.strictObject({
-          key: z.string().regex(/^[a-z][a-z_]*(\.[a-z][a-z_]*)+$/),
-          granted: z.boolean(),
-        }),
-      )
-      .optional(),
+    overrides: OverridesSchema.optional(),
     ownsClinic: z.boolean().optional(),
     clinicSuspended: z.boolean().optional(),
+    suspendedOwner: z
+      .strictObject({
+        tenantId: z.uuid(),
+        roles: z.array(RoleAssignmentSchema),
+        overrides: OverridesSchema.optional(),
+      })
+      .optional(),
     support: z.strictObject({ grantId: z.uuid(), expiresAt: z.iso.datetime() }).optional(),
   })
   // A support session: a super admin in a tenant, holding only the synthesised tenant-wide owner
@@ -115,6 +133,16 @@ export const PrincipalSchema = z
   .refine((p) => p.clinicSuspended !== true || p.tenantId === null, {
     path: ['clinicSuspended'],
   })
+  // Of a suspended clinic alone, never in a support session: its owner, with roles of that clinic.
+  .refine(
+    ({ suspendedOwner: owner, clinicSuspended, support }) =>
+      owner === undefined ||
+      (clinicSuspended === true &&
+        support === undefined &&
+        owner.roles.some((r) => r.role === 'owner' && r.branchId === null) &&
+        owner.roles.every((r) => r.tenantId === owner.tenantId)),
+    { path: ['suspendedOwner'] },
+  )
   .refine((p) => p.tenantId !== null || (p.overrides ?? []).length === 0, {
     path: ['overrides'],
   })
@@ -152,6 +180,17 @@ export function mfaBlock(
   if (principal.mfa === 'pending') return 'mfa_challenge_required';
   if (principal.mfa === 'none' && mustEnrolMfa(principal)) return 'mfa_enrolment_required';
   return null;
+}
+
+/**
+ * The owner of a suspended clinic as if it were not, for one route the guard found marked
+ * `@OpenWhenSuspended()`; null for everyone else.
+ */
+export function ownerWhenSuspended(principal: Principal): Principal | null {
+  const { suspendedOwner, clinicSuspended, ...person } = principal;
+  if (clinicSuspended !== true || !suspendedOwner) return null;
+  const { tenantId, roles, overrides } = suspendedOwner;
+  return { ...person, tenantId, branchId: null, roles, ...(overrides ? { overrides } : {}) };
 }
 
 export interface AccessScope {

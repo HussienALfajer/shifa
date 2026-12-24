@@ -2,7 +2,7 @@
 // user; its branch belongs to its active tenant (no branch without a tenant); its roles hold only
 // in that tenant (server-side memberships of the active clinic); nothing else rides along.
 import { describe, expect, it } from 'vitest';
-import { PrincipalSchema, parsePrincipal } from '../../src/access/principal.ts';
+import { ownerWhenSuspended, PrincipalSchema, parsePrincipal } from '../../src/access/principal.ts';
 
 const USER = '0b6f2a4e-6c1d-4d7a-9b0e-2f4c5a6b7c8d';
 const SESSION = '1c7e3b5f-7d2e-4e8b-8c1f-3a5d6b7c8e9f';
@@ -39,6 +39,49 @@ describe('PrincipalSchema (AuthPort contract)', () => {
       clinicSuspended: true,
     };
     expect(parsePrincipal(suspended)).toEqual(suspended);
+  });
+
+  describe('the owner of a suspended clinic (A-12-04)', () => {
+    const owner = { tenantId: TENANT, roles: valid.roles };
+    const none = { ...valid, tenantId: null, branchId: null, roles: [] };
+    const suspended = { ...none, clinicSuspended: true, suspendedOwner: owner };
+
+    it('is accepted beside the suspension, and counts for a marked route alone', () => {
+      expect(parsePrincipal(suspended)).toEqual(suspended);
+      const { roles, tenantId } = ownerWhenSuspended(parsePrincipal(suspended)) ?? {};
+      expect([roles, tenantId]).toEqual([valid.roles, TENANT]);
+      expect(ownerWhenSuspended(parsePrincipal({ ...none, clinicSuspended: true }))).toBeNull();
+      expect(ownerWhenSuspended(parsePrincipal(valid))).toBeNull();
+    });
+
+    it.each([
+      ['without a suspension', { ...none, suspendedOwner: owner }],
+      ['of an active clinic', { ...valid, suspendedOwner: owner }],
+      [
+        'who is a doctor there',
+        {
+          ...suspended,
+          suspendedOwner: {
+            ...owner,
+            roles: [{ role: 'doctor', tenantId: TENANT, branchId: null }],
+          },
+        },
+      ],
+      [
+        'with roles of another clinic',
+        { ...suspended, suspendedOwner: { ...owner, tenantId: OTHER } },
+      ],
+      [
+        'in a support session',
+        {
+          ...suspended,
+          platformAdmin: true,
+          support: { grantId: BRANCH, expiresAt: '2026-12-24T10:00:00.000Z' },
+        },
+      ],
+    ])('is refused %s', (_label, candidate) => {
+      expect(PrincipalSchema.safeParse(candidate).success).toBe(false);
+    });
   });
 
   it.each([

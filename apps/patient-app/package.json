@@ -1,0 +1,17 @@
+{
+  "name": "@shifa/patient-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turborepo task wrapper for the Flutter patient app (see pubspec.yaml).",
+  "scripts": {
+    "typecheck": "node ../../scripts/dart.mjs dart analyze --fatal-infos",
+    "lint": "node ../../scripts/dart.mjs dart format --output=none --set-exit-if-changed lib/main.dart lib/src test",
+    "test": "node ../../scripts/dart.mjs flutter test"
+  },
+  "dependencies": {
+    "@shifa/api-client-dart": "workspace:*",
+    "@shifa/dart-testing": "workspace:*",
+    "@shifa/dart-ui": "workspace:*",
+    "@shifa/i18n": "workspace:*"
+  }
+}

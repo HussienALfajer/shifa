@@ -33,6 +33,8 @@ export class ReportsModule {
         ReportFileJob,
         { provide: REPORT_WRITER, useClass: ExcelReportWriter },
       ],
+      // For the sweep of what is made in the background (the exports module).
+      exports: [ReportFileJob],
     };
   }
 }

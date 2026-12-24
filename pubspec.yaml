@@ -7,7 +7,16 @@ environment:
   sdk: ^3.13.0
 
 workspace:
+  - apps/patient-app
   - packages/api_client_dart
   - packages/shifa_name_key
   - packages/shifa_testing
   - packages/shifa_ui
+
+# One SQLite for the workspace: the SQLCipher build of package:sqlite3's hook (checked against the
+# SHA-256 the package ships). The patient app refuses to open its store on any other
+# (apps/patient-app/lib/src/data/store/store_opener.dart). pub reads this only from here.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher

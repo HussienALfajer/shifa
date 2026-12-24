@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:shifa_ui/src/theme/metrics.dart';
 import 'package:shifa_ui/src/theme/theme.dart';
@@ -8,7 +10,11 @@ import 'package:shifa_ui/src/widgets/pressable.dart';
 /// opens its record, named by its content.
 class ShifaCard extends StatelessWidget {
   /// A card holding [child].
-  const new({required this.child, this.onPressed, super.key});
+  const new({required this.child, this.onPressed, this.padding, super.key});
+
+  /// The inset of all four sides; 20 by default, 16 on the patient app's
+  /// cards, none around rows (A-11b sheet).
+  final double? padding;
 
   /// The content.
   final Widget child;
@@ -40,7 +46,8 @@ class ShifaCard extends StatelessWidget {
     final border = focused
         ? Border.all(color: colors.borderFocus, width: shapes.borderFocus)
         : Border.all(color: colors.cardBorder, width: shapes.borderDefault);
-    final inset = shifa.spacing.space5 - border.top.width;
+    final wanted = padding ?? shifa.spacing.space5;
+    final inset = math.max<double>(0, wanted - border.top.width);
     return AnimatedContainer(
       duration: ShifaMotion.duration(context, shifa.motion.fast),
       curve: shifa.motion.standard,
