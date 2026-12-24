@@ -39,5 +39,5 @@ Purpose: define how personal and health data is handled across development, AI-a
 
 ## 5. Defaults awaiting owner decision
 - OD-13 Retention: proposed configurable default of 10 years after the last visit for adults; for minors, until majority + 10 years. Not a Syrian legal requirement — a conservative design assumption [RN-03 §2].
-- OD-14 Release to patient: proposed default — signed prescriptions, visit summaries and medical reports appear in the patient app automatically; other items only when the doctor releases them.
+- OD-14 Release to patient: closed (OD-276, 2026-12-24): issued prescriptions, sick leaves, reports and referrals appear in the patient app by themselves; the visit summary and attachments only when the doctor shows them.
 - OD-06 Tooling configuration: whether an Anthropic plan with a HIPAA-style configuration is needed. If this policy holds (no real data in agent environments), standard Claude Code configuration is sufficient; confirm with counsel.
