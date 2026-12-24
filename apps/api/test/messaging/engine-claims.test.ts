@@ -115,14 +115,11 @@ describe('a send that ends after what it spoke of', () => {
 describe('a claimed message', () => {
   /** Runs `meanwhile` after the claim and before the clinic's work reaches the send. */
   async function held(meanwhile: () => Promise<unknown>) {
-    let release = () => {};
-    const gate = new Promise<void>((done) => {
-      release = done;
-    });
-    w.app.app.get(Background).run(w.linked.clinicId, () => gate);
+    const gate = Promise.withResolvers<undefined>();
+    w.app.app.get(Background).run(w.linked.clinicId, () => gate.promise);
     await engine().run();
     await meanwhile();
-    release();
+    gate.resolve(undefined);
     await w.settled();
   }
 

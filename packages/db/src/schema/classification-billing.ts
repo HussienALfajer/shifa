@@ -54,4 +54,9 @@ export const BILLING_TABLES: TableClassification = {
   commission_rule: { kind: 'tenant', access: 'append-only' },
   // A-12-02: the calls about unpaid installments (append-only).
   installment_call: { kind: 'tenant', access: 'append-only' },
+  // A-12-03: the doctors' approved statements, their lines and what was paid on them (append-only:
+  // corrected in the next statement, or by an opposite payment).
+  doctor_statement: { kind: 'tenant', access: 'append-only' },
+  doctor_statement_line: { kind: 'tenant', access: 'append-only' },
+  doctor_payout: { kind: 'tenant', access: 'append-only' },
 };

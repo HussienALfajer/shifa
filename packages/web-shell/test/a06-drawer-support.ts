@@ -30,6 +30,7 @@ export const BLIND: SessionCurrency[] = [
     expenses: m('SYP', '150000'),
     safeDeposits: m('SYP', '1000000'),
     floatAdjustments: m('SYP', '0'),
+    doctorPayouts: m('SYP', '0'),
     counted: null,
   },
   {
@@ -40,6 +41,7 @@ export const BLIND: SessionCurrency[] = [
     expenses: m('TRY', '0'),
     safeDeposits: m('TRY', '0'),
     floatAdjustments: m('TRY', '0'),
+    doctorPayouts: m('TRY', '0'),
     counted: null,
   },
   {
@@ -50,6 +52,7 @@ export const BLIND: SessionCurrency[] = [
     expenses: m('USD', '0'),
     safeDeposits: m('USD', '20000'),
     floatAdjustments: m('USD', '0'),
+    doctorPayouts: m('USD', '0'),
     counted: null,
   },
 ];
@@ -64,6 +67,7 @@ export const COUNTED: SessionCurrency[] = [
     expenses: m('SYP', '150000'),
     safeDeposits: m('SYP', '1000000'),
     floatAdjustments: m('SYP', '0'),
+    doctorPayouts: m('SYP', '0'),
     expected: m('SYP', '699000'),
     counted: m('SYP', '698000'),
     difference: m('SYP', '-1000'),
@@ -77,6 +81,7 @@ export const COUNTED: SessionCurrency[] = [
     expenses: m('TRY', '0'),
     safeDeposits: m('TRY', '0'),
     floatAdjustments: m('TRY', '0'),
+    doctorPayouts: m('TRY', '0'),
     expected: m('TRY', '220000'),
     counted: m('TRY', '218000'),
     difference: m('TRY', '-2000'),
@@ -90,6 +95,7 @@ export const COUNTED: SessionCurrency[] = [
     expenses: m('USD', '0'),
     safeDeposits: m('USD', '20000'),
     floatAdjustments: m('USD', '0'),
+    doctorPayouts: m('USD', '0'),
     expected: m('USD', '7000'),
     counted: m('USD', '7000'),
     difference: m('USD', '0'),

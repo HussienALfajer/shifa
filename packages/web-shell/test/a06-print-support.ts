@@ -161,6 +161,7 @@ export function zReport(extra: Partial<ZReport> = {}): ZReport {
     expenses: m(currency, expenses ?? '0'),
     safeDeposits: m(currency, safe ?? '0'),
     floatAdjustments: m(currency, '0'),
+    doctorPayouts: m(currency, '0'),
     expected: m(currency, expected ?? '0'),
     counted: m(currency, counted ?? '0'),
     difference: m(currency, difference ?? '0'),

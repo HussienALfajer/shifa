@@ -1,14 +1,7 @@
 // What the rows behind a figure share (spec A-12 criteria 5, 52; slice A-12-02): the key that names
 // them, the page's cursor, and which of them the reader may open. Keys and cursors travel in URLs:
 // ids, dates and codes only.
-import {
-  REPORT_LIMITS,
-  type ReportCell,
-  type ReportColumn,
-  type ReportLink,
-  type ReportRow,
-  type ReportRows,
-} from '@shifa/contracts';
+import type { ReportCell, ReportColumn, ReportLink, ReportRow, ReportRows } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { clinicRoles } from '../appointments/index.ts';
@@ -73,7 +66,11 @@ export interface ListPage<T> {
 }
 
 /** One page of a whole list, oldest first, with what all of it adds up to. */
-export function pageOfList<T extends Listed>(list: readonly T[], cursor: string | undefined) {
+export function pageOfList<T extends Listed>(
+  { limits }: Pick<ReportScope, 'limits'>,
+  list: readonly T[],
+  cursor: string | undefined,
+) {
   const after = afterOf(cursor);
   const us = (r: Listed) => `${String(r.at.getTime())}000`;
   const sorted = [...list].sort(
@@ -85,7 +82,7 @@ export function pageOfList<T extends Listed>(list: readonly T[], cursor: string 
         return mine > last || (mine === last && r.id > after.id);
       })
     : sorted;
-  const items = rest.slice(0, REPORT_LIMITS.rowsPage);
+  const items = rest.slice(0, limits.rows);
   const last = items.at(-1);
   const page: ListPage<T> = {
     items,

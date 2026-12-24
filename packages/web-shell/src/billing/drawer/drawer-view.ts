@@ -58,6 +58,10 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
       ],
     };
   }
+  // Shown only once there is one: most drawers never pay a doctor (A-12-03).
+  const payouts = isEven(c.doctorPayouts)
+    ? []
+    : [{ label: text('drawerDoctorPayouts'), value: formatPrice(positive(c.doctorPayouts)) }];
   if (c.expected !== undefined) {
     // The approver's view of an uncounted session (open, sent back, left open): amounts and the
     // expected balance now, nothing counted yet.
@@ -76,6 +80,7 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
         { label: text('drawerExpenses'), value: formatPrice(positive(c.expenses)) },
         { label: text('drawerToSafe'), value: formatPrice(positive(c.safeDeposits)) },
         { label: text('drawerAdjusted'), value: formatPrice(c.floatAdjustments) },
+        ...payouts,
       ],
     };
   }
@@ -91,6 +96,7 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
       { label: text('drawerExpenses'), value: formatPrice(positive(c.expenses)) },
       { label: text('drawerToSafe'), value: formatPrice(positive(c.safeDeposits)) },
       { label: text('drawerAdjusted'), value: formatPrice(c.floatAdjustments) },
+      ...payouts,
     ],
   };
 }
@@ -123,6 +129,12 @@ export function moveKind(
       return text('moveKindAdjust');
     case 'change':
       return text('moveKindChange');
+    case 'doctor_payout':
+      return text(
+        m.amount?.minor.startsWith('-') === false
+          ? 'moveKindDoctorPayoutBack'
+          : 'moveKindDoctorPayout',
+      );
   }
 }
 

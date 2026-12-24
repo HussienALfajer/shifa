@@ -207,6 +207,7 @@ export class BillingSessionDayService {
           expenses: c.expenses,
           safeDeposits: c.safeDeposits,
           floatAdjustments: c.floatAdjustments,
+          doctorPayouts: c.doctorPayouts,
           expected: c.expected ?? zero(c.currency),
           counted: c.counted ?? zero(c.currency),
           difference: c.difference ?? zero(c.currency),

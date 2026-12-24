@@ -62,6 +62,7 @@ describe('POST /billing/sessions', () => {
       expenses: { currency: 'SYP', minor: '0' },
       safeDeposits: { currency: 'SYP', minor: '0' },
       floatAdjustments: { currency: 'SYP', minor: '0' },
+      doctorPayouts: { currency: 'SYP', minor: '0' },
       counted: null,
       saleCount: 0,
       refundCount: 0,

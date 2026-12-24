@@ -67,6 +67,9 @@ export function zDoc(text: BillingText, z: ZReport): PrintDoc {
                   strong: false,
                 },
               ]),
+          ...(cur.every((c) => isZero(c.doctorPayouts))
+            ? []
+            : [row(text('drawerDoctorPayouts'), (c) => c.doctorPayouts)]),
           row(text('drawerExpected'), (c) => c.expected),
           row(text('drawerCounted'), (c) => c.counted),
           {

@@ -121,8 +121,19 @@ const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   message_task: DML,
 };
 
+/**
+ * A-12-03: approved statements and the payments on them are append-only; a report file's state
+ * changes by column (privileges-columns.test.ts), and its row is deleted after its day.
+ */
+const REPORTS_APP: Readonly<Record<string, readonly Priv[]>> = {
+  doctor_statement: ['SELECT', 'INSERT'],
+  doctor_statement_line: ['SELECT', 'INSERT'],
+  doctor_payout: ['SELECT', 'INSERT'],
+  report_file: ['SELECT', 'INSERT', 'DELETE'],
+};
+
 /** All of the above, for shifa_app's row in privileges.test.ts. */
-export const AREAS_APP = { ...CALLS_APP, ...CLINICAL_APP, ...MESSAGING_APP };
+export const AREAS_APP = { ...CALLS_APP, ...CLINICAL_APP, ...MESSAGING_APP, ...REPORTS_APP };
 
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);

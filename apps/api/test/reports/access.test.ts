@@ -9,6 +9,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/index.ts';
+import { ReportReads } from '../../src/modules/reports/report-reads.ts';
 import type { Who } from '../../src/modules/reports/report-scope.ts';
 import { ReportsService } from '../../src/modules/reports/reports.service.ts';
 import { ApiError } from '../../src/platform/errors.ts';
@@ -263,7 +264,9 @@ describe('the database’s time limit (criterion 7)', () => {
         await tx.execute(sql`set local statement_timeout = 20`);
         await tx.execute(sql`select pg_sleep(2)`);
       });
-    const service = new ReportsService({ read } as unknown as TenantDb, { now: () => new Date() });
+    const tenants = { read } as unknown as TenantDb;
+    const clock = { now: () => new Date() };
+    const service = new ReportsService(tenants, clock, new ReportReads(tenants, clock));
     const me = { scope: { tenantId: w.clinic.clinicId, userId: 'me' } } as Who;
     const answer = await service.report(me, 'revenue', {}).catch((err: unknown) => err);
     expect(answer).toBeInstanceOf(ApiError);

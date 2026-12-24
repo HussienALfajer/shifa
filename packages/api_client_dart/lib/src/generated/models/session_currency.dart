@@ -14,6 +14,7 @@ class SessionCurrency {
   const SessionCurrency({
     required this.counted,
     required this.currency,
+    required this.doctorPayouts,
     required this.expenses,
     required this.float,
     required this.floatAdjustments,
@@ -35,6 +36,7 @@ class SessionCurrency {
   final BillingCurrency currency;
   @JsonKey(includeIfNull: false)
   final Money? difference;
+  final Money doctorPayouts;
   @JsonKey(includeIfNull: false)
   final Money? expected;
   final Money expenses;

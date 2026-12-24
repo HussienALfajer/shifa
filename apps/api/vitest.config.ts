@@ -70,6 +70,8 @@ const unit = [
   'test/reports/periods.test.ts',
   'test/reports/rate-series.test.ts',
   'test/reports/turns.test.ts',
+  'test/reports/report-writer.test.ts',
+  'test/reports/statement-math.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg

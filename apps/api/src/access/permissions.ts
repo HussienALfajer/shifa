@@ -107,6 +107,15 @@ export const PRODUCTION_PERMISSIONS = [
   // own, decided in the handler). Receivables and installments open with `billing.view`.
   { key: 'reports.finance', sensitive: true },
   { key: 'reports.activity', sensitive: false },
+  // A-12-03 (spec A-12 Permissions): a report as a file, beside the report's own right; the doctors'
+  // statements, their approval (the owner's) and paying them; a doctor's own approved statements,
+  // and the open month, which nobody has until the owner shows it to them.
+  { key: 'reports.export', sensitive: true },
+  { key: 'commissions.view', sensitive: false },
+  { key: 'commissions.approve', sensitive: false },
+  { key: 'commissions.pay', sensitive: true },
+  { key: 'commissions.own', sensitive: false },
+  { key: 'commissions.own_live', sensitive: true },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

@@ -276,6 +276,7 @@ export function mySession(extra: Partial<MySession> = {}): MySession {
           expenses: { currency: 'SYP', minor: '0' },
           safeDeposits: { currency: 'SYP', minor: '0' },
           floatAdjustments: { currency: 'SYP', minor: '0' },
+          doctorPayouts: { currency: 'SYP', minor: '0' },
           counted: null,
         },
       ],

@@ -3142,6 +3142,10 @@
   "@billingDrawerDialogClose": {
     "description": "billing.drawerDialogClose"
   },
+  "billingDrawerDoctorPayouts": "حصة طبيب",
+  "@billingDrawerDoctorPayouts": {
+    "description": "billing.drawerDoctorPayouts"
+  },
   "billingDrawerErrAlreadyOpen": "لك صندوق مفتوح في هذا الفرع.",
   "@billingDrawerErrAlreadyOpen": {
     "description": "billing.drawerErrAlreadyOpen"
@@ -4872,6 +4876,14 @@
   "billingMoveKindChange": "باقٍ",
   "@billingMoveKindChange": {
     "description": "billing.moveKindChange"
+  },
+  "billingMoveKindDoctorPayout": "حصة طبيب",
+  "@billingMoveKindDoctorPayout": {
+    "description": "billing.moveKindDoctorPayout"
+  },
+  "billingMoveKindDoctorPayoutBack": "عكس دفعة حصة طبيب",
+  "@billingMoveKindDoctorPayoutBack": {
+    "description": "billing.moveKindDoctorPayoutBack"
   },
   "billingMoveKindExpense": "مصروف",
   "@billingMoveKindExpense": {
@@ -18784,6 +18796,14 @@
   "@commonPermClosed": {
     "description": "common.permClosed"
   },
+  "commonPermCommissionsOwnLive": "رؤية الطبيب حصته في الشهر المفتوح",
+  "@commonPermCommissionsOwnLive": {
+    "description": "common.permCommissionsOwnLive"
+  },
+  "commonPermCommissionsPay": "دفع حصص الأطباء",
+  "@commonPermCommissionsPay": {
+    "description": "common.permCommissionsPay"
+  },
   "commonPermDefaultOff": "مغلقة افتراضياً لدوره.",
   "@commonPermDefaultOff": {
     "description": "common.permDefaultOff"
@@ -18799,6 +18819,10 @@
   "commonPermOpened": "فتحتَها لهذا الشخص؛ دوره لا يعطيها.",
   "@commonPermOpened": {
     "description": "common.permOpened"
+  },
+  "commonPermReportsExport": "تصدير التقارير إلى ملفات",
+  "@commonPermReportsExport": {
+    "description": "common.permReportsExport"
   },
   "commonPermReportsFinance": "التقارير المالية للعيادة",
   "@commonPermReportsFinance": {
@@ -21720,6 +21744,10 @@
   "@documentsTypeReports": {
     "description": "documents.typeReports"
   },
+  "errorsAboveRemaining": "المبلغ أكثر من الباقي له.",
+  "@errorsAboveRemaining": {
+    "description": "errors.above_remaining"
+  },
   "errorsAccountShared": "هذا الحساب مستخدم في عيادة أخرى؛ استعادة كلمة المرور عبر إدارة المنصة.",
   "@errorsAccountShared": {
     "description": "errors.account_shared"
@@ -21731,6 +21759,10 @@
   "errorsAllergyUnacknowledged": "في الوصفة دواء يطابق حساسية مسجّلة. اكتب سبب الإبقاء عليه أو أزله.",
   "@errorsAllergyUnacknowledged": {
     "description": "errors.allergy_unacknowledged"
+  },
+  "errorsAlreadyApproved": "سبقت الموافقة على هذا الكشف.",
+  "@errorsAlreadyApproved": {
+    "description": "errors.already_approved"
   },
   "errorsAlreadyArchived": "مؤرشف مسبقًا. أعد تحميل القائمة.",
   "@errorsAlreadyArchived": {
@@ -21751,6 +21783,10 @@
   "errorsAlreadyLinked": "الرقم مرتبط من قبل.",
   "@errorsAlreadyLinked": {
     "description": "errors.already_linked"
+  },
+  "errorsAlreadyReversed": "عُكست هذه الدفعة من قبل.",
+  "@errorsAlreadyReversed": {
+    "description": "errors.already_reversed"
   },
   "errorsAlreadyReviewed": "سُجّلت مراجعة هذا الإصدار من قبل.",
   "@errorsAlreadyReviewed": {
@@ -21908,6 +21944,10 @@
   "@errorsDraftPrescription": {
     "description": "errors.draft_prescription"
   },
+  "errorsDrawerShort": "ما في صندوقك أقل من هذا المبلغ.",
+  "@errorsDrawerShort": {
+    "description": "errors.drawer_short"
+  },
   "errorsDuplicateAgent": "هذه الحساسية مسجّلة في ملف المريض. عدّلها في سطرها.",
   "@errorsDuplicateAgent": {
     "description": "errors.duplicate_agent"
@@ -21923,6 +21963,10 @@
   "errorsDuplicatePhrase": "هذه العبارة موجودة في القسم.",
   "@errorsDuplicatePhrase": {
     "description": "errors.duplicate_phrase"
+  },
+  "errorsEarlierMonthOpen": "وافق على الشهر الأسبق أولاً.",
+  "@errorsEarlierMonthOpen": {
+    "description": "errors.earlier_month_open"
   },
   "errorsEmptyInvoice": "أضف بندًا واحدًا على الأقل قبل إصدار الفاتورة.",
   "@errorsEmptyInvoice": {
@@ -22104,6 +22148,10 @@
   "@errorsMfaNotStarted": {
     "description": "errors.mfa_not_started"
   },
+  "errorsMonthOpen": "لم ينتهِ الشهر بعد.",
+  "@errorsMonthOpen": {
+    "description": "errors.month_open"
+  },
   "errorsMuted": "صوت الفرع مكتوم الآن.",
   "@errorsMuted": {
     "description": "errors.muted"
@@ -22144,6 +22192,10 @@
   "@errorsNoRateToday": {
     "description": "errors.no_rate_today"
   },
+  "errorsNoRule": "لا قاعدة حصة لهذا الطبيب. أكّد أن حصته صفر.",
+  "@errorsNoRule": {
+    "description": "errors.no_rule"
+  },
   "errorsNoShiftNow": "لا فترة عمل للطبيب الآن. اختر طبيبًا في فترة عمله.",
   "@errorsNoShiftNow": {
     "description": "errors.no_shift_now"
@@ -22163,6 +22215,10 @@
   "errorsNotAcceptable": "تعذّر تقديم الاستجابة بالصيغة المطلوبة.",
   "@errorsNotAcceptable": {
     "description": "errors.not_acceptable"
+  },
+  "errorsNotApproved": "لا يُدفع كشف قبل الموافقة عليه.",
+  "@errorsNotApproved": {
+    "description": "errors.not_approved"
   },
   "errorsNotArchived": "ليس مؤرشفًا. أعد تحميل القائمة.",
   "@errorsNotArchived": {
@@ -22276,6 +22332,10 @@
   "@errorsOwnSession": {
     "description": "errors.own_session"
   },
+  "errorsOwnStatement": "لا يسجّل أحد دفعة حصته بنفسه. يسجّلها المالك أو محاسب آخر.",
+  "@errorsOwnStatement": {
+    "description": "errors.own_statement"
+  },
   "errorsOwnerAccountExists": "أنشأ مالك العيادة حسابه، فلا يُعدَّل رقمه من هنا.",
   "@errorsOwnerAccountExists": {
     "description": "errors.owner_account_exists"
@@ -22336,6 +22396,10 @@
   "@errorsPayloadTooLarge": {
     "description": "errors.payload_too_large"
   },
+  "errorsPdfUnavailable": "خدمة PDF متوقفة الآن. اطبع من المتصفح.",
+  "@errorsPdfUnavailable": {
+    "description": "errors.pdf_unavailable"
+  },
   "errorsPermissionNotSensitive": "لا يمكن تبديل هذه الصلاحية لموظف بعينه.",
   "@errorsPermissionNotSensitive": {
     "description": "errors.permission_not_sensitive"
@@ -22383,6 +22447,10 @@
   "errorsProofExpired": "انتهت مهلة هذا التوثيق. ابدأ من جديد.",
   "@errorsProofExpired": {
     "description": "errors.proof_expired"
+  },
+  "errorsRateChanged": "تغيّر السعر. راجع المبلغ من جديد.",
+  "@errorsRateChanged": {
+    "description": "errors.rate_changed"
   },
   "errorsRateLimited": "بحثت كثيرًا في وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
   "@errorsRateLimited": {
@@ -22500,6 +22568,10 @@
   "@errorsStoppedByPlatform": {
     "description": "errors.stopped_by_platform"
   },
+  "errorsStorageUnavailable": "خدمة التخزين لا تجيب الآن. التقارير على الشاشة تعمل كالمعتاد.",
+  "@errorsStorageUnavailable": {
+    "description": "errors.storage_unavailable"
+  },
   "errorsSupportActive": "لديك دخول مفتوح لهذه العيادة.",
   "@errorsSupportActive": {
     "description": "errors.support_active"
@@ -22515,6 +22587,14 @@
   "errorsTooManyRequests": "طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.",
   "@errorsTooManyRequests": {
     "description": "errors.too_many_requests"
+  },
+  "errorsTooManyRows": "صفوف التقرير أكثر مما يتسع له هذا الملف. اختر فترة أقصر.",
+  "@errorsTooManyRows": {
+    "description": "errors.too_many_rows"
+  },
+  "errorsTotalChanged": "تغيّر مجموع الكشف منذ فتحته. راجع الرقم الجديد.",
+  "@errorsTotalChanged": {
+    "description": "errors.total_changed"
   },
   "errorsTypeFixed": "لا يتغيّر نوع الحقل بعد إنشائه.",
   "@errorsTypeFixed": {

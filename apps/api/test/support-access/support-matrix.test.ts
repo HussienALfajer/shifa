@@ -64,6 +64,8 @@ const NOT_IN_SUPPORT = new Set([
   'GET /messaging/whatsapp/qr',
   'GET /messaging/whatsapp/test/:id',
   'GET /messaging/opt-in',
+  // A-12-03: a report's file leaves the clinic
+  'GET /reports/files',
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
@@ -122,6 +124,12 @@ beforeAll(async () => {
   // A-12-02: a report and the rows of a figure, as the owner reads them.
   samples.set('GET /reports/:key', '/reports/revenue');
   samples.set('GET /reports/:key/rows', '/reports/revenue/rows?rowsKey=issued');
+  // A-12-03: a statement of nobody's (404, as for the owner), and a doctor's own (403, likewise)
+  samples.set(
+    'GET /commissions/statements/:memberId/:month',
+    `/commissions/statements/${ANY_ID}/2026-01`,
+  );
+  samples.set('GET /commissions/mine/:month', '/commissions/mine/2026-01');
   // A-07-08: no upload and no link of anyone's; the app has no file storage (503).
   samples.set('GET /files/uploads/:uploadId', `/files/uploads/${ANY_ID}`);
   samples.set('GET /files/content/:token', '/files/content/not-a-link');
@@ -319,7 +327,10 @@ function expected(route: string): { status: number; code?: string } | null {
 
 const urlOf = (route: string) =>
   samples.get(route) ??
-  (route.split(' ')[1] ?? '').replace(/:key/g, 'session.idle_minutes').replace(/:id/g, ANY_ID);
+  (route.split(' ')[1] ?? '')
+    .replace(/:key/g, 'session.idle_minutes')
+    .replace(/:event/g, 'booked')
+    .replace(/:id/g, ANY_ID);
 
 describe('every route in a support session (criterion 12)', () => {
   it('answers a GET as an owner, refuses platform routes and every write', async () => {

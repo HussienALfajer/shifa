@@ -16,7 +16,8 @@
 //   safe deposits and float adjustments, each signed by its effect on the drawer. A receipt moves
 //   each currency once, net of its change: a `sale`, or a `change` (negative) where it gave more
 //   than it took (A-06-06); `receipt_id` references the receipt (custom migration). A non-cash
-//   sale or refund (a transfer, SYP) stays outside the drawer's cash.
+//   sale or refund (a transfer, SYP) stays outside the drawer's cash. A doctor's share paid from
+//   the drawer is a `doctor_payout`, positive when a reversal gives it back (A-12-03).
 // A-06-08 (OD-208): a `late` movement is one the offline sync wrote on a session that was counted
 // or closed before the device synced; a trigger lets only the sync path write it, and it never
 // changes the frozen count (the day's view shows it as a difference).
@@ -56,6 +57,7 @@ export const CASH_MOVEMENT_KINDS = [
   'safe_deposit',
   'float_adjustment',
   'change',
+  'doctor_payout',
 ] as const;
 export type CashMovementKindName = (typeof CASH_MOVEMENT_KINDS)[number];
 
@@ -222,7 +224,7 @@ export const cashMovement = pgTable(
     ),
     check(
       'cash_movement_amount_check',
-      sql`(${t.kind} = 'sale' and ${t.amountMinor} > 0) or (${t.kind} = 'change' and ${t.amountMinor} < 0) or (${t.kind} in ('refund', 'expense', 'safe_deposit') and ${t.amountMinor} < 0) or (${t.kind} = 'float_adjustment' and ${t.amountMinor} <> 0)`,
+      sql`(${t.kind} = 'sale' and ${t.amountMinor} > 0) or (${t.kind} = 'change' and ${t.amountMinor} < 0) or (${t.kind} in ('refund', 'expense', 'safe_deposit') and ${t.amountMinor} < 0) or (${t.kind} in ('float_adjustment', 'doctor_payout') and ${t.amountMinor} <> 0)`,
     ),
     check(
       'cash_movement_category_check',
