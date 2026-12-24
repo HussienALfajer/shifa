@@ -67,6 +67,14 @@ export class MemberAccounts {
     return this.authDb.withAuth(async (tx) => (await userIdByPhone(tx, phoneE164)) !== null);
   }
 
+  /** The phone of the person's own account (A-09-02: an owner's trial message goes there alone). */
+  async phoneOf(userId: string): Promise<string | null> {
+    const [row] = await this.authDb.withAuth((tx) =>
+      tx.select({ phone: user.phoneNumber }).from(user).where(eq(user.id, userId)),
+    );
+    return row?.phone ?? null;
+  }
+
   /** True when the account belongs to a clinic besides `tenantId`, or is a super admin. */
   isShared(userId: string, tenantId: string): Promise<boolean> {
     return this.authDb.withUser(userId, (tx) => sharedIn(tx, userId, tenantId));

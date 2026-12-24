@@ -14,6 +14,16 @@ const everyone = (status: Expected): MatrixRow => ({
   accountant: status,
   platform_admin: status,
 });
+/** The voice's public routes whose credential is in the request (CREDENTIAL_ROUTES). */
+export const VOICE_CREDENTIAL_ROUTES: readonly string[] = [
+  // A-10-02: what the paired screen may play.
+  'GET /screen/voice/clips',
+  // A-10-03: what it did with the calls.
+  'POST /screen/voice/results',
+  // A-10-02: the clip's hash in the path.
+  'GET /voice/clips/:sha256',
+];
+
 /** @PlatformAdmin(): super admins only. */
 const superAdmin: MatrixRow = { ...everyone(403), anonymous: 401, platform_admin: 200 };
 const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };

@@ -17,6 +17,7 @@ import {
   A04_SCHEDULING_SAMPLES,
 } from './route-matrix.samples.ts';
 import { A04_SCHEDULE_SAMPLES, type DoctorSchedule } from './route-matrix.schedules.ts';
+import { VOICE_CREDENTIAL_ROUTES } from './route-matrix.voice.ts';
 
 export type Caller = 'anonymous' | Role;
 /**
@@ -25,7 +26,7 @@ export type Caller = 'anonymous' | Role;
  * 410: access passed and the request reached its own rule (A-05-08: a cursor the server never gave).
  * 503: access passed and the service is not configured here (A-05-05: no Centrifugo).
  */
-export type Expected = 200 | 202 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 500 | 503;
+export type Expected = 200 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 500 | 503;
 export type MatrixRow = Readonly<Record<Caller, Expected>>;
 export type Matrix = Readonly<Record<string, MatrixRow>>;
 
@@ -154,14 +155,14 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'POST /screen-devices/pairing-codes/poll',
   'GET /screen/state',
   'GET /screen/realtime-token',
-  // A-10-02: what the paired screen may play.
-  'GET /screen/voice/clips',
-  // A-10-03: what it did with the calls.
-  'POST /screen/voice/results',
-  // A-10-02: the clip's hash in the path.
-  'GET /voice/clips/:sha256',
+  ...VOICE_CREDENTIAL_ROUTES,
   // A-05-07: the ticket's token in the path.
   'GET /public/queue/:token',
+  // A-09-02: a proof answers the browser that started it (its cookie); the gateway signs its events.
+  'POST /auth/password-reset',
+  'GET /auth/password-reset/:id',
+  'POST /auth/password-reset/:id/complete',
+  'POST /webhooks/whatsapp/:container',
 ]);
 
 export type Sample = (ctx: SampleContext) => SampleRequest | Promise<SampleRequest>;

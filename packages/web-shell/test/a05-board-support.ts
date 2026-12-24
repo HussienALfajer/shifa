@@ -281,6 +281,7 @@ export function ticket(n: number, extra: Partial<Ticket> = {}): Ticket {
     url: 'https://clinic.test/q/AbCdEfGhIjKlMnOpQrStUv',
     provisional: false,
     copy: false,
+    optIn: null,
     ...extra,
   };
 }

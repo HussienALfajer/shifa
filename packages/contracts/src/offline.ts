@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { OptInInvite } from './messaging-shapes.ts';
 import {
   billingChangeVariants,
   OFFLINE_BILLING_DATA,
@@ -80,6 +81,8 @@ export const OfflinePatient = z
     sex: Sex,
     ageYears: z.int().min(0),
     noShowCount: z.int().min(0),
+    /** What a ticket or receipt printed offline carries (A-09-02), as on the server's papers. */
+    optIn: OptInInvite.nullable(),
   })
   .meta({ id: 'OfflinePatient' });
 export type OfflinePatient = z.infer<typeof OfflinePatient>;

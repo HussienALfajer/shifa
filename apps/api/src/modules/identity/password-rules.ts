@@ -1,6 +1,7 @@
 // Password rules (A-01a criterion 8, NIST SP 800-63B style): at least 10 characters, at most 128
 // (Better Auth's limit), not on the bundled common-password list, not containing the phone's
 // digits; no composition rules. Used when a password is set (setup links, A-01-03; account page).
+import { ApiError } from '../../platform/errors.ts';
 import commonPasswords from './common-passwords.json' with { type: 'json' };
 
 export type PasswordProblem = 'too_short' | 'too_long' | 'common' | 'contains_phone';
@@ -34,6 +35,13 @@ function nationalNumber(phoneE164: string): string {
   if (digits.startsWith('963')) return digits.slice(3);
   if (digits.startsWith('90')) return digits.slice(2);
   return digits;
+}
+
+/** 400 naming the broken rule. */
+export function passwordError(problem: PasswordProblem): ApiError {
+  // Longer than 128 is refused by the contracts first; the same code for the rest.
+  const code = problem === 'too_long' ? 'too_short' : problem;
+  return new ApiError(400, `password_${code}`);
 }
 
 /** The first rule `password` breaks for the person with `phoneE164`, or null. */

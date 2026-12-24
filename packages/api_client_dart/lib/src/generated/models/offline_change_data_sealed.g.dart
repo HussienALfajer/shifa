@@ -85,6 +85,9 @@ _$OfflineChangeDataSealedOfflinePatientFromJson(Map<String, dynamic> json) =>
       fileNumber: (json['fileNumber'] as num).toInt(),
       id: json['id'] as String,
       noShowCount: (json['noShowCount'] as num).toInt(),
+      optIn: json['optIn'] == null
+          ? null
+          : OptInInvite.fromJson(json['optIn'] as Map<String, dynamic>),
       sex: $enumDecode(_$SexEnumMap, json['sex']),
     );
 
@@ -97,6 +100,7 @@ Map<String, dynamic> _$OfflineChangeDataSealedOfflinePatientToJson(
   'fileNumber': instance.fileNumber,
   'id': instance.id,
   'noShowCount': instance.noShowCount,
+  'optIn': ?instance.optIn,
   'sex': instance.sex,
 };
 

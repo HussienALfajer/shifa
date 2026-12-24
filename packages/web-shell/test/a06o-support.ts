@@ -132,6 +132,7 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         sex: 'female',
         ageYears: 34,
         noShowCount: 0,
+        optIn: null,
       },
       {
         id: PATIENT_B_ID,
@@ -141,6 +142,7 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         sex: 'male',
         ageYears: 41,
         noShowCount: 0,
+        optIn: null,
       },
     ],
     doctors: [{ memberId: DOCTOR_ID, name: DOCTOR }],

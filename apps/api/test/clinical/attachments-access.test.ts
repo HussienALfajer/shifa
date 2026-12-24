@@ -343,8 +343,10 @@ describe('the chart’s channel', () => {
     const visit = await open(chart);
     const branch = staffChannel(tenantId(), w.clinic.branchId);
     const channel = `clinical:${tenantId()}:${chart}`;
-    expect(await channelsOf(doctor.cookie, chart)).toEqual([branch, channel]);
-    expect(await channelsOf(w.desk.cookie, chart)).toEqual([branch]);
+    // Every member also holds the channel of their own membership (A-09-02).
+    const own: unknown = expect.stringMatching(new RegExp(`^member:${tenantId()}:[0-9a-f-]{36}$`));
+    expect(await channelsOf(doctor.cookie, chart)).toEqual([branch, channel, own]);
+    expect(await channelsOf(w.desk.cookie, chart)).toEqual([branch, own]);
     const foreign = await w.world.clinic();
     expect(await channelsOf(foreign.owner.cookie, chart)).not.toContain(channel);
     const mine = await attachNow(w, doctor.cookie, chart, { visitId: visit.id });

@@ -41,6 +41,16 @@ import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './h
 import { installmentCallCase } from './installment-call.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
+import {
+  messagingDailyCase,
+  messagingStopCase,
+  verifiedPhoneCase,
+  whatsappOptInCase,
+  whatsappRiskAcceptanceCase,
+  whatsappSeenCase,
+  whatsappSessionCase,
+  whatsappTestCase,
+} from './messaging.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
 import { organizationCase } from './organization.ts';
@@ -248,4 +258,12 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   storedFileCase,
   attachmentCase,
   cashMovementPhotoCase,
+  whatsappSessionCase,
+  whatsappRiskAcceptanceCase,
+  whatsappOptInCase,
+  verifiedPhoneCase,
+  whatsappTestCase,
+  whatsappSeenCase,
+  messagingDailyCase,
+  messagingStopCase,
 ];

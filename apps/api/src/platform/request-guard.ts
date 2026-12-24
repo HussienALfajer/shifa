@@ -8,7 +8,12 @@
 //   preflight as well, and nothing else.
 // Clients without Sec-Fetch-Site (the Flutter app, scripts) pass the first rule; same-site origins
 // (other subdomains) wait for an origin allowlist with CORS (backlog, web shells A-01-06).
-import { BINARY_BODY, fileUploadChunk, platformVoicePackChunk } from '@shifa/contracts';
+import {
+  BINARY_BODY,
+  fileUploadChunk,
+  platformVoicePackChunk,
+  whatsappWebhook,
+} from '@shifa/contracts';
 import type { FastifyInstance } from 'fastify';
 import { envelopeFor } from './errors.ts';
 
@@ -18,6 +23,11 @@ const ALLOWED_FETCH_SITES = new Set(['same-origin', 'none']);
 const BINARY_ROUTES = new Set(
   [fileUploadChunk, platformVoicePackChunk].map((c) => `${c.method} ${c.path}`),
 );
+/**
+ * JSON that stays bytes until its signature is checked (A-09-02): the header is rewritten, so
+ * Fastify hands over the buffer instead of parsing what nobody signed yet.
+ */
+const SIGNED_JSON_ROUTES = new Set([whatsappWebhook].map((c) => `${c.method} ${c.path}`));
 
 export function registerRequestGuard(fastify: FastifyInstance): void {
   // Bytes as they came, within the adapter's body limit; only BINARY_ROUTES get past the hook.
@@ -37,13 +47,15 @@ export function registerRequestGuard(fastify: FastifyInstance): void {
     }
     const contentType = request.headers['content-type'];
     const mediaType = contentType?.split(';')[0]?.trim().toLowerCase();
-    const binary = BINARY_ROUTES.has(`${request.method} ${request.routeOptions.url ?? ''}`);
+    const route = `${request.method} ${request.routeOptions.url ?? ''}`;
+    const binary = BINARY_ROUTES.has(route);
     const accepted = binary ? BINARY_BODY : 'application/json';
     if (mediaType !== undefined && mediaType !== '' && mediaType !== accepted) {
       request.log.info({ status: 415 }, 'request refused');
       void reply.code(415).send(envelopeFor(415));
       return;
     }
+    if (SIGNED_JSON_ROUTES.has(route)) request.headers['content-type'] = BINARY_BODY;
     done();
   });
 }

@@ -1,0 +1,103 @@
+// Messaging (spec A-09; slice A-09-02; ADR-0036): the WhatsApp gateway's webhook and calls, the
+// clinic's number for its owner, the platform's number and stops for the super admin, and the
+// health check. Proving a phone is identity's; this module carries its messages. Without a
+// configured gateway no number can be linked or verified and nothing runs.
+import {
+  type BeforeApplicationShutdown,
+  type DynamicModule,
+  Inject,
+  Injectable,
+  Module,
+  type ModuleMetadata,
+  type OnApplicationBootstrap,
+} from '@nestjs/common';
+import type { PlatformDb } from '@shifa/db';
+import type { WhatsAppConfig } from '../../config/whatsapp.ts';
+import { PlatformNumber } from '../identity/index.ts';
+import { Background } from './background.ts';
+import { ClinicEvents } from './clinic-events.ts';
+import { ClinicMessagingAdmin } from './clinic-messaging.service.ts';
+import { ClinicNumber } from './clinic-number.service.ts';
+import { type GatewayOptions, WhatsAppGateway } from './gateway.ts';
+import { WhatsAppHealth } from './health.service.ts';
+import { PlatformEvents } from './platform-events.ts';
+import { PlatformMessagingController } from './platform-messaging.controller.ts';
+import { PlatformMessagingAdmin } from './platform-messaging.service.ts';
+import { SessionRemoval } from './removal.ts';
+import { GATEWAY, MESSAGING_PLATFORM_DB, WHATSAPP_CONFIG } from './tokens.ts';
+import { Trials } from './trials.service.ts';
+import { WhatsAppWebhookController } from './webhook.controller.ts';
+import { Webhooks } from './webhook.service.ts';
+import { WhatsAppController } from './whatsapp.controller.ts';
+
+export interface WhatsAppOptions {
+  /** Unset: linking answers 503 `gateway_down` and verification 503 `verification_down`. */
+  config?: WhatsAppConfig | undefined;
+  /** Run the health check on its timer (production); tests call it. */
+  health?: boolean;
+  /** Times of the gateway client; tests shorten them. */
+  gateway?: GatewayOptions;
+}
+
+type Import = NonNullable<ModuleMetadata['imports']>[number];
+
+const RUN_HEALTH = Symbol('RUN_HEALTH');
+
+@Injectable()
+class MessagingLifecycle implements OnApplicationBootstrap, BeforeApplicationShutdown {
+  constructor(
+    @Inject(WHATSAPP_CONFIG) private readonly config: WhatsAppConfig | null,
+    @Inject(RUN_HEALTH) private readonly runHealth: boolean,
+    @Inject(PlatformNumber) private readonly number: PlatformNumber,
+    @Inject(WhatsAppHealth) private readonly health: WhatsAppHealth,
+    @Inject(Background) private readonly background: Background,
+  ) {}
+
+  onApplicationBootstrap(): void {
+    if (this.config === null) return;
+    this.number.enable();
+    if (this.runHealth) this.health.start();
+  }
+
+  /** Before any module's shutdown, so the pools are still open for what is running. */
+  async beforeApplicationShutdown(): Promise<void> {
+    await this.health.stop();
+    await this.background.settled();
+  }
+}
+
+@Module({})
+export class MessagingModule {
+  static register(
+    {
+      platformDb,
+      identity,
+      entitlements,
+    }: { platformDb: PlatformDb; identity: Import; entitlements: Import },
+    { config, health = false, gateway }: WhatsAppOptions = {},
+  ): DynamicModule {
+    return {
+      module: MessagingModule,
+      imports: [identity, entitlements],
+      controllers: [WhatsAppController, PlatformMessagingController, WhatsAppWebhookController],
+      providers: [
+        { provide: WHATSAPP_CONFIG, useValue: config ?? null },
+        { provide: RUN_HEALTH, useValue: health },
+        { provide: MESSAGING_PLATFORM_DB, useValue: platformDb },
+        { provide: GATEWAY, useValue: config ? new WhatsAppGateway(config, gateway) : null },
+        Background,
+        SessionRemoval,
+        Trials,
+        ClinicEvents,
+        ClinicNumber,
+        PlatformEvents,
+        ClinicMessagingAdmin,
+        PlatformMessagingAdmin,
+        Webhooks,
+        WhatsAppHealth,
+        MessagingLifecycle,
+      ],
+      exports: [Background, WhatsAppHealth],
+    };
+  }
+}

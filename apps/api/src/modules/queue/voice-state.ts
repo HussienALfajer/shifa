@@ -24,7 +24,7 @@ import {
   voicePackInUse,
 } from '@shifa/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
-import { featureIn } from '../entitlements/index.ts';
+import { featureOn } from '../entitlements/index.ts';
 import { wallClockOf } from '../scheduling/index.ts';
 import { branchZone } from './day.ts';
 import { liveScreens, type ScreenRow } from './screens-store.ts';
@@ -136,7 +136,7 @@ export async function playersOf(tx: Tx, branchId: string): Promise<Player[]> {
 /** Null while the branch does not call by voice: switched off, not entitled, or no pack yet. */
 export async function loadVoice(tx: Tx, branchId: string, now: Date): Promise<BranchVoice | null> {
   const row = await voiceRow(tx, branchId);
-  if (!row?.enabled || !(await featureIn(tx, branchId, 'queue.voice', now))) return null;
+  if (!row?.enabled || !(await featureOn(tx, row.tenantId, 'queue.voice', now))) return null;
   const packVersion = await voicePackInUse(tx);
   if (packVersion === null) return null;
   const at = volumeOf(row, await branchZone(tx, branchId), now);

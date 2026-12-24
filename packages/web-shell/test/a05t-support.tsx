@@ -207,6 +207,7 @@ export const ticket = (over: Partial<Ticket> = {}): Ticket => ({
   url: `https://clinic.example.test/q/${TOKEN}`,
   provisional: false,
   copy: false,
+  optIn: null,
   ...over,
 });
 

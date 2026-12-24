@@ -76,6 +76,7 @@ export function snapshot(extra: Partial<Snapshot> = {}): Snapshot {
       sex: 'female',
       ageYears: e.patient.ageYears ?? 30,
       noShowCount: e.patient.noShowCount,
+      optIn: null,
     })),
     doctors: [SAMER, DIMA],
     rooms: [

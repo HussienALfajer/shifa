@@ -60,6 +60,10 @@ const NOT_IN_SUPPORT = new Set([
   'GET /offline/changes',
   // A-07-16: a support session writes nothing, so it keeps nothing on the device
   'GET /me/device-key',
+  // A-09-02: the QR links a phone; a trial and the opt-in card show the clinic's number
+  'GET /messaging/whatsapp/qr',
+  'GET /messaging/whatsapp/test/:id',
+  'GET /messaging/opt-in',
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
