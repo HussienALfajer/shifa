@@ -166,6 +166,10 @@ export function branch(extra: Partial<Branch> = {}): Branch {
     area: null,
     timeZone: 'Asia/Damascus',
     updatedAt: STAMP,
+    pin: null,
+    landmark: null,
+    publicPhone: null,
+    placeCheck: null,
     ...extra,
   };
 }

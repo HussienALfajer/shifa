@@ -14,6 +14,8 @@ export interface ApiConfig {
   logLevel: LogLevel;
   telemetry: TelemetryConfig;
   errors: ErrorReportingConfig;
+  /** The PMTiles extract of Syria (A-11a-02); unset: the map's tiles answer 503. */
+  mapTilesPath: string | undefined;
   /** NODE_ENV=test: the test-only routes of platform/test-support.ts are registered. */
   testRoutes: boolean;
 }
@@ -65,6 +67,7 @@ const KNOWN_KEYS = new Set([
   'PDF_URL',
   'PDF_USERNAME',
   'PDF_PASSWORD',
+  'MAP_TILES_PATH',
   'WHATSAPP_PLATFORM_URL',
   'WHATSAPP_PLATFORM_API_KEY',
   'WHATSAPP_PLATFORM_HMAC_KEY',
@@ -218,6 +221,12 @@ const schema = z.object({
     .string()
     .regex(/^[A-Za-z0-9._+@-]{1,200}$/)
     .optional(),
+  // An absolute path on the server (docs/process/map-tiles.md).
+  MAP_TILES_PATH: z
+    .string()
+    .max(500)
+    .regex(/^(?:\/|[A-Za-z]:[\\/]).*\.pmtiles$/)
+    .optional(),
 });
 
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
@@ -252,6 +261,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
       environment: parsed.data.DEPLOYMENT_ENVIRONMENT,
     },
     errors: { dsn: parsed.data.SENTRY_DSN, release: parsed.data.SENTRY_RELEASE },
+    mapTilesPath: parsed.data.MAP_TILES_PATH,
     testRoutes,
   };
 }

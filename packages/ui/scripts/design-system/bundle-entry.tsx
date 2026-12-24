@@ -33,6 +33,7 @@ import {
   Receipt,
   SegmentedControl,
   Select,
+  SoundState,
   Spinner,
   Switch,
   TenderRow,
@@ -41,6 +42,7 @@ import {
   TimeInput,
   TvColumn,
   VitalTile,
+  VolumeSlider,
   WeekStrip,
 } from '../../src/index.ts';
 import './bundle.css';
@@ -55,6 +57,7 @@ import {
   PrescriptionLine,
   ToggleChip,
 } from './compound-a08.tsx';
+import { CallConfirm, PlayButton } from './compound-a10.tsx';
 import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
@@ -145,6 +148,10 @@ const COMPONENTS = {
   DocumentPreview,
   ToggleChip,
   ImageUploadField,
+  SoundState,
+  VolumeSlider,
+  PlayButton,
+  CallConfirm,
   FigureTile,
   ReportChart,
   ReportTable,

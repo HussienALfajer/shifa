@@ -69,6 +69,99 @@
   filter: grayscale(1) contrast(1.15);
 }
 
+/* VolumeSlider (A-10-04): the browser's own range field in the sheet's look. `--volume-fill` is how
+ * much of the track lies before the thumb; it fills from the reading start. */
+@utility volume-range {
+  --volume-from: to right;
+  --volume-track: linear-gradient(
+    var(--volume-from),
+    var(--shifa-color-brand-primary) var(--volume-fill, 0%),
+    var(--shifa-color-border-default) var(--volume-fill, 0%)
+  );
+  appearance: none;
+  margin: 0;
+  height: var(--shifa-size-target-min);
+  background: none;
+  cursor: pointer;
+  &:dir(rtl) {
+    --volume-from: to left;
+  }
+  &::-webkit-slider-runnable-track {
+    height: var(--shifa-space-2);
+    border-radius: var(--shifa-shape-radius-pill);
+    background: var(--volume-track);
+  }
+  &::-moz-range-track {
+    height: var(--shifa-space-2);
+    border-radius: var(--shifa-shape-radius-pill);
+    background: var(--volume-track);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: content-box;
+    width: var(--shifa-space-5);
+    height: var(--shifa-space-5);
+    margin-top: calc(var(--shifa-space-2) * -1);
+    border-radius: var(--shifa-shape-radius-pill);
+    border: var(--shifa-border-width-thick) solid var(--shifa-color-brand-primary);
+    background: var(--shifa-color-bg-surface);
+    box-shadow: var(--shifa-shadow-raised);
+  }
+  &::-moz-range-thumb {
+    box-sizing: content-box;
+    width: var(--shifa-space-5);
+    height: var(--shifa-space-5);
+    border-radius: var(--shifa-shape-radius-pill);
+    border: var(--shifa-border-width-thick) solid var(--shifa-color-brand-primary);
+    background: var(--shifa-color-bg-surface);
+    box-shadow: var(--shifa-shadow-raised);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus);
+    outline-offset: var(--shifa-space-0-5);
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus);
+    outline-offset: var(--shifa-space-0-5);
+  }
+  &:disabled {
+    --volume-track: var(--shifa-color-border-default);
+    cursor: not-allowed;
+  }
+  &:disabled::-webkit-slider-thumb {
+    border-color: var(--shifa-color-border-strong);
+    background: var(--shifa-color-bg-surface-raised);
+  }
+  &:disabled::-moz-range-thumb {
+    border-color: var(--shifa-color-border-strong);
+    background: var(--shifa-color-bg-surface-raised);
+  }
+}
+
+/* PlayButton (A-10-04): the line along its foot fills over the clip's own length, from the reading
+ * start. */
+@utility origin-reading-start {
+  transform-origin: 0 50%;
+  &:dir(rtl) {
+    transform-origin: 100% 50%;
+  }
+}
+@theme {
+  --animate-play-progress: shifa-play-progress 1s linear forwards;
+
+  @keyframes shifa-play-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
 /* Looping animations (slice 0.4-07, OD-64). The spinner: the four jasmine petals of the logo light
  * in turn, 200 ms apart, an 800 ms cycle; each petal runs the same fade, started a quarter later.
  * The skeleton: a soft pulse of 1.2 s each way. Both stop under reduced motion (motion-reduce:). */

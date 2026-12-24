@@ -95,6 +95,18 @@ describe('loadConfig', () => {
     expect(err.message).toContain('LOG_LEVEL');
   });
 
+  it('takes the map file’s absolute path, and nothing else as one (A-11a-02)', () => {
+    const load = (MAP_TILES_PATH?: string) =>
+      loadConfig({ DATABASE_URL: URL_OK, ...(MAP_TILES_PATH ? { MAP_TILES_PATH } : {}) });
+    expect(load().mapTilesPath).toBeUndefined();
+    expect(load('/srv/maps/syria.pmtiles').mapTilesPath).toBe('/srv/maps/syria.pmtiles');
+    for (const wrong of ['maps/syria.pmtiles', 'https://maps.invalid/syria.pmtiles', '/etc/x']) {
+      const err = errorOf(() => load(wrong));
+      expect(err.message).toContain('MAP_TILES_PATH');
+      expect(err.message).not.toContain(wrong);
+    }
+  });
+
   it('rejects an unknown API_* key (a typo would otherwise be ignored)', () => {
     const err = errorOf(() => loadConfig({ DATABASE_URL: URL_OK, API_PROT: '8080' }));
     expect(err.message).toContain('API_PROT');

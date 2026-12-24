@@ -376,6 +376,7 @@ export {
   type UsageChartLabels,
   type UsageChartProps,
 } from './usage-chart/usage-chart.tsx';
+export * from './voice.ts';
 export {
   WeekStrip,
   type WeekStripKind,

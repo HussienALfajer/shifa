@@ -242,6 +242,13 @@ export class ApiError extends HttpException {
   }
 }
 
+/** 301 to `location` (a public page whose address changed; A-11a-02), without a body. */
+export class MovedPermanently extends HttpException {
+  constructor(readonly location: string) {
+    super('Moved Permanently', 301);
+  }
+}
+
 /** The answer for `exception`: its status's envelope, with field details for validation. */
 function bodyFor(exception: unknown, status: number): ErrorEnvelope {
   if (exception instanceof ApiError) {
@@ -426,6 +433,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       report(exception);
     }
     if (reply.sent) return;
+    if (exception instanceof MovedPermanently) {
+      void reply.status(status).header('location', exception.location).send();
+      return;
+    }
     if (exception instanceof ApiError && exception.setCookie) {
       void reply.header('set-cookie', exception.setCookie);
     }

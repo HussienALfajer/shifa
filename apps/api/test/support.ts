@@ -167,6 +167,7 @@ export async function buildTestApp({
   realtime,
   storage,
   pdf,
+  mapTilesPath,
   whatsapp,
   testRoutes = false,
 }: {
@@ -206,6 +207,8 @@ export async function buildTestApp({
   storage?: StorageConfig;
   /** The PDF service (A-08-04; test/clinical/pdf-service.ts); unset: stored copies wait. */
   pdf?: PdfServiceConfig;
+  /** The map's PMTiles file (A-11a-02); unset: its tiles answer 503. */
+  mapTilesPath?: string;
   /** The WhatsApp gateway (A-09-02; test/messaging/support.ts); unset: none. */
   whatsapp?: WhatsAppOptions;
 }): Promise<TestApp> {
@@ -232,6 +235,7 @@ export async function buildTestApp({
         realtime,
         storage,
         pdf,
+        mapTilesPath,
         whatsapp,
         testRoutes,
       }),

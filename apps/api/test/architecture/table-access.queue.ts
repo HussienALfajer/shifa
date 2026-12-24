@@ -44,6 +44,20 @@ export const QUEUE_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: one command id space, so a queue write refuses an id a billing write kept (A-06-08, backlog A-06-04b)',
 };
 
+/** The appointments module's reads outside its own tables (specs A-04, A-05). */
+export const APPOINTMENT_EXCEPTIONS: Readonly<Record<string, string>> = {
+  membership:
+    'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
+  queueEntry:
+    'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39)',
+  queueOccurrence:
+    'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
+  memberDevice:
+    'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
+  queueDelay:
+    'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
+};
+
 /** Tables without a clinic, the super admin's (audited by withPlatformAdmin()). */
 export const PLATFORM_OWNED: Readonly<Record<string, readonly string[]>> = {
   // A-07-04: the platform's clinical lists

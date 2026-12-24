@@ -25,6 +25,7 @@ import {
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
+import { PUBLIC_PAGE_PATHS } from './openapi.paths.public.ts';
 import { COMMISSION_PATHS, REPORT_PATHS } from './openapi.paths.reports.ts';
 import { SCHEDULING_PATHS } from './openapi.paths.scheduling.ts';
 import { QUEUE_PATHS, SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
@@ -370,16 +371,15 @@ describe('OpenAPI document', () => {
         '/platform/flags/{key}',
         '/platform/support-grants/{id}/end',
         '/platform/support-grants/{id}/handoff',
-        '/public/queue/{token}',
         ...QUEUE_PATHS,
         '/realtime/token',
         ...SCHEDULING_PATHS,
         ...SCREEN_DEVICE_PATHS,
         ...VOICE_PACK_PATHS,
-        '/voice/clips/{sha256}',
         ...TEAM_PATHS,
         ...REPORT_PATHS,
         ...MESSAGING_PATHS,
+        ...PUBLIC_PAGE_PATHS,
       ].sort(),
     );
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);
