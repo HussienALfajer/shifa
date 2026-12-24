@@ -1,6 +1,6 @@
 # Spec A-10: voice calling in the waiting room
 
-Status: Draft, waiting for the owner's approval (OD-270 to OD-272 answered 2026-12-24) · Date: 2026-12-24 · Risk tier: T0 (tenancy/RLS, migration, device-token routes, a platform publishing step) · Owner: product owner
+Status: Approved by the owner 2026-12-24 (OD-270 to OD-272) · Date: 2026-12-24 · Risk tier: T0 (tenancy/RLS, migration, device-token routes, a platform publishing step) · Owner: product owner
 Builds on [A-05](A-05-queue-and-reception-day.md) (queue, calls, screens, offline reception), [A-04](A-04-appointments.md) (rooms) and [A-02](../platform/A-02-settings-entitlements-console.md) (entitlements, settings, admin web), all merged. Domain: [voice-calling](../../domain/voice-calling.md). Decisions: ADR-0015, ADR-0020, ADR-0037, ADR-0047, ADR-0053; OD-11, OD-50, OD-51, OD-167, OD-270 to OD-272.
 
 ## Goal

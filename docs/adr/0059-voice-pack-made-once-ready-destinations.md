@@ -1,6 +1,6 @@
 # ADR-0059: One checked voice pack made ahead for all clinics, with ready destinations
 
-Status: Proposed (with spec A-10; accepted when the owner approves the spec) · Date: 2026-12-24 · Deciders: product owner (with Claude) · Amends: [ADR-0020](0020-voice-calling-voice-packs.md), [ADR-0037](0037-voice-silma-self-hosted.md) · Relates to: [ADR-0015](0015-realtime-centrifugo.md), OD-11, OD-270 to OD-272
+Status: Accepted (owner, 2026-12-24) · Date: 2026-12-24 · Deciders: product owner (with Claude) · Amends: [ADR-0020](0020-voice-calling-voice-packs.md), [ADR-0037](0037-voice-silma-self-hosted.md) · Relates to: [ADR-0015](0015-realtime-centrifugo.md), OD-11, OD-270 to OD-272
 
 ## Context
 ADR-0020 and ADR-0037 make room, doctor and name clips on demand, which needs an 18 GB speech service running beside production, about 17 s of CPU per clip, and a person checking every clip in every clinic. Spike S6 heard no wrong number in 50, but 23 of 100 names with tashkeel. The owner chose numbers and ready destinations only (OD-270), Turkish later (OD-271), and a first review of 1–300 (OD-272).
