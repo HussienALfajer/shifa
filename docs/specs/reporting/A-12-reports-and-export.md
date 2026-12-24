@@ -1,6 +1,6 @@
 # Spec A-12: reports, doctor statements and data export
 
-Status: Draft for the owner's approval (OD-273 to OD-275 open, written as recommended) · Date: 2026-12-24 · Risk tier: T0 (money, patient data leaving the system, tenancy/RLS, permissions, audit, migrations) · Owner: product owner
+Status: Draft for the owner's approval (OD-273 to OD-275 closed) · Date: 2026-12-24 · Risk tier: T0 (money, patient data leaving the system, tenancy/RLS, permissions, audit, migrations) · Owner: product owner
 Builds on [A-06](../billing/A-06-billing-three-currencies.md) (invoices, receipts, allocations, commission rules, cash sessions), [A-04](../scheduling/A-04-appointments.md), [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-07](../clinical/A-07-visit-and-clinical-record.md), [A-08](../clinical/A-08-prescriptions-reports-printing.md) (PDF service, letterhead) and [A-01a](../platform/A-01a-clinic-owner-sign-in.md) (owners' MFA), all merged. Domain: [billing](../../domain/billing-multicurrency.md) §7–§8, [platform](../../domain/platform-and-configuration.md) §8. Decisions: ADR-0018, ADR-0021, ADR-0047, ADR-0053, ADR-0054, [ADR-0062](../../adr/0062-clinic-export-by-table-classification.md); OD-08, OD-09, OD-189, OD-273 to OD-275.
 
 ## Goal
@@ -138,9 +138,7 @@ Clinic web, Arabic RTL, light and dark; desktop and 10-inch tablet, phone where 
 A double-entry ledger (BIL-39); past-date receivables; salaries and fixed monthly costs; commission by production or by service; reports built by the user; reports sent by e-mail or WhatsApp; cross-clinic figures for the super admin; importing an export back; one patient's file as an export (backlog); recurring exports.
 
 ## Open questions
-- OD-273: files inside the full export (criterion 33).
-- OD-274: export from a suspended clinic (criterion 41).
-- OD-275: what a doctor sees of their own figures (criterion 22).
+None. OD-273 to OD-275 were answered by the owner on 2026-12-24 (every recommendation).
 
 ## Sources
 [RN-07 §3, §9], [RN-09 §1–§9], [RN-16 §12]. Read 2026-12-24: npm and `npm audit` (ExcelJS 4.4.0 of 2023-10 is the last release, with a high advisory through `unzipper`; `write-excel-file` 4.1.23 is maintained and documents right-to-left sheets and streams); [ONC EHI export](https://www.healthit.gov/test-method/electronic-health-information-export), the model for a documented whole-record export (criterion 32), not a legal duty here.
