@@ -619,7 +619,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image='system-images;android-34;aosp_atd;x86_64'
+          image='system-images;android-34;default;x86_64'
           yes | "$tools/sdkmanager" --install platform-tools emulator "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd --force --name shifa --package "$image"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"

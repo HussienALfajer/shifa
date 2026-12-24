@@ -1,7 +1,8 @@
 // The patient app's words in Dart (registered as `app-l10n` in scripts/drift.config.mjs):
 // Flutter's gen-l10n turns packages/i18n/generated/arb into apps/patient-app/lib/src/l10n/generated.
 // Runs after `i18n`, in a small project under the check's temp directory, so the committed app is
-// never touched and no build has to generate code.
+// never touched. The settings are app_words.yaml, not l10n.yaml: Flutter's own build would find that
+// name and write the words again inside every build.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,14 +35,14 @@ export function appL10nCheck({ appDir = 'apps/patient-app' } = {}) {
   const output = `${appDir}/lib/src/l10n/generated`;
   return {
     name: 'app-l10n',
-    inputs: [ARB, `${appDir}/l10n.yaml`],
+    inputs: [ARB, `${appDir}/app_words.yaml`],
     outputs: [output],
     hint: "the patient app's words changed: run `node scripts/check-drift.mjs --fix` and commit them",
     async generate(outDir, { root }) {
       const work = join(outDir, '.work', 'app_l10n');
       mkdirSync(join(work, 'arb'), { recursive: true });
       cpSync(join(root, ARB), join(work, 'arb'), { recursive: true });
-      const config = readFileSync(join(root, appDir, 'l10n.yaml'), 'utf8')
+      const config = readFileSync(join(root, appDir, 'app_words.yaml'), 'utf8')
         .replace(/^arb-dir: .*$/m, 'arb-dir: arb')
         .replace(/^output-dir: .*$/m, 'output-dir: out');
       writeFileSync(join(work, 'l10n.yaml'), config);

@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        // Cannot change after the first publication: settled with the owner before it (OD-282).
+        // Cannot change after the first publication: settled with the owner before it (OD-285).
         applicationId = "app.shifa.patient"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
