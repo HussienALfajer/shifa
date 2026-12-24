@@ -1,0 +1,35 @@
+<!-- @dsCard group="Data display" height=640 subtitle="Groups and a month of days · RTL light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="rtl" lang="ar"></section>
+</div>
+<script>
+  var value = function (amount) { return { amount: amount, text: amount.toFixed(2) + ' دولار', rows: amount > 0 }; };
+  var SERIES = ['الإيراد', 'التحصيل'];
+  var GROUPS = [['الأسنان', 3077.81, 3060.67], ['التجميل', 2620.69, 2282.78], ['الجلدية', 258.1, 0]].map(function (g, i) {
+    return { key: String(i), label: g[0], values: [value(g[1]), value(g[2])] };
+  });
+  var DAYS = [];
+  for (var i = 0; i < 30; i++) {
+    var issued = 120 + ((i * 97) % 390);
+    var day = String(i + 1).padStart(2, '0');
+    DAYS.push({ key: day, label: day + '/11', values: [value(issued), value(Math.round(issued * (0.4 + ((i * 7) % 6) / 10)))] });
+  }
+  var panels = document.querySelectorAll('.panel');
+  window.Shifa.mount(panels[0], 'ReportChart', { 'aria-label': 'حسب التخصص', kind: 'bars', series: SERIES, items: GROUPS });
+  window.Shifa.mount(panels[1], 'ReportChart', { 'aria-label': 'حسب اليوم', kind: 'time', series: SERIES, items: DAYS, topLabel: '509.00 دولار', hint: 'مرّر على يوم لتقرأ أرقامه، واضغطه لترى صفوفه.' });
+</script>
+</body>
+</html>
