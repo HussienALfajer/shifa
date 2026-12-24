@@ -9,9 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  drug: json['drug'] == null
-      ? null
-      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
+  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -42,24 +42,28 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   drafts: (json['drafts'] as List<dynamic>?)
       ?.map((e) => PrescriptionDraft.fromJson(e as Map<String, dynamic>))
       .toList(),
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
+  existingName: json['existingName'] as String?,
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
-  existingName: json['existingName'] as String?,
-  fieldKeys: (json['fieldKeys'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
   fields: (json['fields'] as List<dynamic>?)
       ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
       .toList(),
   firstPostingAt: json['firstPostingAt'] == null
       ? null
       : DateTime.parse(json['firstPostingAt'] as String),
+  holds: json['holds'] == null
+      ? null
+      : Money.fromJson(json['holds'] as Map<String, dynamic>),
   invoice: json['invoice'] == null
       ? null
       : Invoice.fromJson(json['invoice'] as Map<String, dynamic>),
   invoiceId: json['invoiceId'] as String?,
+  limit: (json['limit'] as num?)?.toInt(),
   limitPct: json['limitPct'] as String?,
   limitReached: json['limitReached'] == null
       ? null
@@ -80,10 +84,14 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   missing: (json['missing'] as num?)?.toInt(),
+  month: json['month'] as String?,
   offset: (json['offset'] as num?)?.toInt(),
   paid: json['paid'] == null
       ? null
       : Money.fromJson(json['paid'] as Map<String, dynamic>),
+  payoutPreview: json['payoutPreview'] == null
+      ? null
+      : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
@@ -101,6 +109,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   reportDraft: json['reportDraft'] == null
       ? null
       : ReportDraft.fromJson(json['reportDraft'] as Map<String, dynamic>),
+  rows: (json['rows'] as num?)?.toInt(),
   savedSections: (json['savedSections'] as List<dynamic>?)
       ?.map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -117,6 +126,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : StaleChange.fromJson(json['stale'] as Map<String, dynamic>),
   state: $enumDecodeNullable(_$InvoiceStateEnumMap, json['state']),
+  statement: json['statement'] == null
+      ? null
+      : Statement.fromJson(json['statement'] as Map<String, dynamic>),
   status: $enumDecodeNullable(_$AppointmentStatusEnumMap, json['status']),
   supportEnded: json['supportEnded'] == null
       ? null
@@ -148,8 +160,10 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'fieldKeys': ?instance.fieldKeys,
   'fields': ?instance.fields,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
+  'holds': ?instance.holds,
   'invoice': ?instance.invoice,
   'invoiceId': ?instance.invoiceId,
+  'limit': ?instance.limit,
   'limitPct': ?instance.limitPct,
   'limitReached': ?instance.limitReached,
   'lineAllergies': ?instance.lineAllergies,
@@ -159,8 +173,10 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'maxPct': ?instance.maxPct,
   'message': instance.message,
   'missing': ?instance.missing,
+  'month': ?instance.month,
   'offset': ?instance.offset,
   'paid': ?instance.paid,
+  'payoutPreview': ?instance.payoutPreview,
   'place': ?instance.place,
   'prescription': ?instance.prescription,
   'previous': ?instance.previous,
@@ -168,6 +184,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'rates': ?instance.rates,
   'reason': ?instance.reason,
   'reportDraft': ?instance.reportDraft,
+  'rows': ?instance.rows,
   'savedSections': ?instance.savedSections,
   'serviceCode': ?instance.serviceCode,
   'serviceId': ?instance.serviceId,
@@ -176,6 +193,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'shiftOverlap': ?instance.shiftOverlap,
   'stale': ?instance.stale,
   'state': ?instance.state,
+  'statement': ?instance.statement,
   'status': ?instance.status,
   'supportEnded': ?instance.supportEnded,
   'until': ?instance.until?.toIso8601String(),
@@ -384,6 +402,20 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.noPack: 'no_pack',
   ErrorCode.installmentPaid: 'installment_paid',
   ErrorCode.reportTimeout: 'report_timeout',
+  ErrorCode.tooManyRows: 'too_many_rows',
+  ErrorCode.pdfUnavailable: 'pdf_unavailable',
+  ErrorCode.storageUnavailable: 'storage_unavailable',
+  ErrorCode.totalChanged: 'total_changed',
+  ErrorCode.monthOpen: 'month_open',
+  ErrorCode.earlierMonthOpen: 'earlier_month_open',
+  ErrorCode.noRule: 'no_rule',
+  ErrorCode.alreadyApproved: 'already_approved',
+  ErrorCode.notApproved: 'not_approved',
+  ErrorCode.drawerShort: 'drawer_short',
+  ErrorCode.aboveRemaining: 'above_remaining',
+  ErrorCode.rateChanged: 'rate_changed',
+  ErrorCode.ownStatement: 'own_statement',
+  ErrorCode.alreadyReversed: 'already_reversed',
 };
 
 const _$BillingCurrencyEnumMap = {

@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { FileLink, FileType, UploadedFile } from '@shifa/contracts';
-import type { StoredPurposeName, Tx } from '@shifa/db';
+import type { StoredPurposeName, StoredTypeName, Tx } from '@shifa/db';
 import {
   PermissionCheck,
   type PermissionKey,
@@ -21,6 +21,7 @@ import { Openings } from './openings.ts';
 import { pageImage, screenImage } from './print-image.ts';
 import {
   attachmentsToday,
+  dropUnclaimed,
   type FileRow,
   type FileUse,
   fileView,
@@ -34,7 +35,7 @@ import {
 
 export interface FileBytes {
   bytes: Buffer;
-  mime: FileType;
+  mime: StoredTypeName;
 }
 
 /** A file with the name it was sent with, which is personal data: into an answer's body only. */
@@ -46,7 +47,7 @@ export interface NamedFile extends UploadedFile {
 export interface OpenFile {
   stream: Readable;
   size: number;
-  mime: FileType;
+  mime: StoredTypeName;
 }
 
 /** A thumbnail is always a JPEG (inspect.ts). */
@@ -67,6 +68,11 @@ export interface MadePdf {
   readonly createdBy: string;
 }
 
+/** A report made into a file (A-12-03): never claimed, so that `discard` can remove it. */
+export interface MadeReport extends MadePdf {
+  readonly mime: StoredTypeName;
+}
+
 /** What opens a file of a purpose at all (any one); the using module decides about each file. */
 const READERS: Readonly<Record<StoredPurposeName, readonly PermissionKey[]>> = {
   attachment: ['clinical.notes.view'],
@@ -77,6 +83,8 @@ const READERS: Readonly<Record<StoredPurposeName, readonly PermissionKey[]>> = {
   stamp: [],
   // Read by the clinical module's own route alone (`kept`), never by a link.
   document: [],
+  // The reports module gives a link to its maker alone (A-12-03).
+  report: ['reports.export'],
 };
 
 /** Rolls the row of a file nothing took back. */
@@ -190,9 +198,59 @@ export class StoredFiles {
    * Stores a PDF the API made, encrypted as every file, and gives it to `claim` in the transaction
    * that writes its row; false from `claim` (another process was first) leaves neither.
    */
-  async keep(
+  keep(
     scope: RequestScope,
     { bytes, createdBy }: MadePdf,
+    claim: (tx: Tx, fileId: string) => Promise<boolean>,
+  ): Promise<boolean> {
+    const mime = 'application/pdf';
+    const claimedAt = this.clock.now();
+    return this.#keep(scope, { bytes, createdBy, mime, purpose: 'document', claimedAt }, claim);
+  }
+
+  /** The same of a report, which lasts until `discard`. */
+  keepReport(
+    scope: RequestScope,
+    made: MadeReport,
+    claim: (tx: Tx, fileId: string) => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.#keep(scope, { ...made, purpose: 'report', claimedAt: null }, claim);
+  }
+
+  /** Whether files can be stored at all: false without the STORAGE_* keys. */
+  get available(): boolean {
+    return this.clinics.available;
+  }
+
+  /**
+   * Removes a report's bytes, then its row, once `release` let go of it in the same transaction.
+   * The bytes go first: a run that Garage stops finds the row again.
+   */
+  async discard(
+    scope: RequestScope,
+    fileId: string,
+    release: (tx: Tx) => Promise<void>,
+  ): Promise<void> {
+    const row = await this.tenants.run(scope, (tx) => findFile(tx, fileId));
+    if (row?.purpose === 'report') {
+      const parts = await this.clinics.parts(scope, row);
+      await parts.remove('original');
+    }
+    await this.tenants.run(scope, async (tx) => {
+      await release(tx);
+      if (row?.purpose === 'report') await dropUnclaimed(tx, fileId);
+    });
+  }
+
+  async #keep(
+    scope: RequestScope,
+    {
+      bytes,
+      createdBy,
+      mime,
+      purpose,
+      claimedAt,
+    }: MadeReport & { purpose: 'document' | 'report'; claimedAt: Date | null },
     claim: (tx: Tx, fileId: string) => Promise<boolean>,
   ): Promise<boolean> {
     await this.clinics.ensure(scope);
@@ -204,9 +262,9 @@ export class StoredFiles {
     const row: FileRow = {
       tenantId: scope.tenantId,
       id,
-      purpose: 'document',
+      purpose,
       createdBy,
-      mime: 'application/pdf',
+      mime,
       size: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
       pages: null,
@@ -217,7 +275,7 @@ export class StoredFiles {
       keyId,
       wrappedKey: wrapped,
       createdAt: this.clock.now(),
-      claimedAt: this.clock.now(),
+      claimedAt,
     };
     const parts = await this.clinics.parts(scope, row);
     await parts.write('original', bytes);

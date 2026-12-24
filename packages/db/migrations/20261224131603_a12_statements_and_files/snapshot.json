@@ -1,0 +1,2575 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "95bf262f-6cac-4467-88df-1025a12c81f0",
+  "prevIds": [
+    "b0568c19-e610-4c8e-a08f-c6f80d06d3ce"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_payout",
+        "n|tbl|public.doctor_payout",
+        "e|tbl|public.doctor_payout",
+        "n|rel|public.doctor_payout",
+        "n|type|public.doctor_payout",
+        "n|rel|public.doctor_payout_pkey",
+        "n|rel|public.doctor_payout_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_statement",
+        "n|tbl|public.doctor_statement",
+        "e|tbl|public.doctor_statement",
+        "n|rel|public.doctor_statement",
+        "n|type|public.doctor_statement",
+        "n|rel|public.doctor_statement_pkey",
+        "n|rel|public.doctor_statement_tenant_id_member_id_month_key",
+        "n|rel|public.doctor_statement_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_statement_line",
+        "n|tbl|public.doctor_statement_line",
+        "e|tbl|public.doctor_statement_line",
+        "n|rel|public.doctor_statement_line",
+        "n|type|public.doctor_statement_line",
+        "n|rel|public.doctor_statement_line_pkey",
+        "n|rel|public.doctor_statement_line_statement_id_position_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_file"
+      ],
+      "writes": [
+        "s|tbl|public.report_file",
+        "n|tbl|public.report_file",
+        "e|tbl|public.report_file",
+        "n|rel|public.report_file",
+        "n|type|public.report_file",
+        "n|rel|public.report_file_pkey",
+        "n|rel|public.report_file_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_payout",
+        "doctor_payout_tenant_id_reverses_id_key"
+      ],
+      "writes": [
+        "s|idx|public.doctor_payout_tenant_id_reverses_id_key",
+        "n|idx|public.doctor_payout_tenant_id_reverses_id_key",
+        "e|idx|public.doctor_payout_tenant_id_reverses_id_key",
+        "n|rel|public.doctor_payout_tenant_id_reverses_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.reverses_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_payout",
+        "doctor_payout_tenant_id_statement_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.doctor_payout_tenant_id_statement_id_idx",
+        "n|idx|public.doctor_payout_tenant_id_statement_id_idx",
+        "e|idx|public.doctor_payout_tenant_id_statement_id_idx",
+        "n|rel|public.doctor_payout_tenant_id_statement_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.statement_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_payout",
+        "doctor_payout_tenant_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.doctor_payout_tenant_id_created_at_idx",
+        "n|idx|public.doctor_payout_tenant_id_created_at_idx",
+        "e|idx|public.doctor_payout_tenant_id_created_at_idx",
+        "n|rel|public.doctor_payout_tenant_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "doctor_statement_line",
+        "doctor_statement_line_tenant_id_allocation_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.doctor_statement_line_tenant_id_allocation_id_idx",
+        "n|idx|public.doctor_statement_line_tenant_id_allocation_id_idx",
+        "e|idx|public.doctor_statement_line_tenant_id_allocation_id_idx",
+        "n|rel|public.doctor_statement_line_tenant_id_allocation_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.allocation_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_file",
+        "report_file_tenant_id_created_by_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.report_file_tenant_id_created_by_created_at_idx",
+        "n|idx|public.report_file_tenant_id_created_by_created_at_idx",
+        "e|idx|public.report_file_tenant_id_created_by_created_at_idx",
+        "n|rel|public.report_file_tenant_id_created_by_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.report_file",
+        "n|sch|public",
+        "n|col|public.report_file.tenant_id",
+        "n|col|public.report_file.created_by",
+        "n|col|public.report_file.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_file",
+        "report_file_tenant_id_next_attempt_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.report_file_tenant_id_next_attempt_at_idx",
+        "n|idx|public.report_file_tenant_id_next_attempt_at_idx",
+        "e|idx|public.report_file_tenant_id_next_attempt_at_idx",
+        "n|rel|public.report_file_tenant_id_next_attempt_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.report_file",
+        "n|sch|public",
+        "n|col|public.report_file.tenant_id",
+        "n|col|public.report_file.next_attempt_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_tenant_id_tenant_id_fkey",
+        "n|fk|public.doctor_payout.doctor_payout_tenant_id_tenant_id_fkey",
+        "e|fk|public.doctor_payout.doctor_payout_tenant_id_tenant_id_fkey",
+        "n|con|public.doctor_payout.doctor_payout_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_statement_fk",
+        "n|fk|public.doctor_payout.doctor_payout_statement_fk",
+        "e|fk|public.doctor_payout.doctor_payout_statement_fk",
+        "n|con|public.doctor_payout.doctor_payout_statement_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.doctor_statement",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.statement_id",
+        "n|col|public.doctor_statement.tenant_id",
+        "n|col|public.doctor_statement.id",
+        "e|uniqueness|public.doctor_statement.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_session_fk",
+        "n|fk|public.doctor_payout.doctor_payout_session_fk",
+        "e|fk|public.doctor_payout.doctor_payout_session_fk",
+        "n|con|public.doctor_payout.doctor_payout_session_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.cash_session",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.session_id",
+        "n|col|public.cash_session.tenant_id",
+        "n|col|public.cash_session.id",
+        "e|uniqueness|public.cash_session.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_movement_fk",
+        "n|fk|public.doctor_payout.doctor_payout_movement_fk",
+        "e|fk|public.doctor_payout.doctor_payout_movement_fk",
+        "n|con|public.doctor_payout.doctor_payout_movement_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.cash_movement",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.movement_id",
+        "n|col|public.cash_movement.tenant_id",
+        "n|col|public.cash_movement.id",
+        "e|uniqueness|public.cash_movement.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_rate_fk",
+        "n|fk|public.doctor_payout.doctor_payout_rate_fk",
+        "e|fk|public.doctor_payout.doctor_payout_rate_fk",
+        "n|con|public.doctor_payout.doctor_payout_rate_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.exchange_rate",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.rate_id",
+        "n|col|public.exchange_rate.tenant_id",
+        "n|col|public.exchange_rate.id",
+        "e|uniqueness|public.exchange_rate.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_payout"
+      ],
+      "writes": [
+        "s|fk|public.doctor_payout.doctor_payout_reverses_fk",
+        "n|fk|public.doctor_payout.doctor_payout_reverses_fk",
+        "e|fk|public.doctor_payout.doctor_payout_reverses_fk",
+        "n|con|public.doctor_payout.doctor_payout_reverses_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|tbl|public.doctor_payout",
+        "n|sch|public",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.reverses_id",
+        "n|col|public.doctor_payout.tenant_id",
+        "n|col|public.doctor_payout.id",
+        "e|uniqueness|public.doctor_payout.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement.doctor_statement_tenant_id_tenant_id_fkey",
+        "n|fk|public.doctor_statement.doctor_statement_tenant_id_tenant_id_fkey",
+        "e|fk|public.doctor_statement.doctor_statement_tenant_id_tenant_id_fkey",
+        "n|con|public.doctor_statement.doctor_statement_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.doctor_statement.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement.doctor_statement_member_fk",
+        "n|fk|public.doctor_statement.doctor_statement_member_fk",
+        "e|fk|public.doctor_statement.doctor_statement_member_fk",
+        "n|con|public.doctor_statement.doctor_statement_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.doctor_statement.tenant_id",
+        "n|col|public.doctor_statement.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_tenant_id_tenant_id_fkey",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_tenant_id_tenant_id_fkey",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_tenant_id_tenant_id_fkey",
+        "n|con|public.doctor_statement_line.doctor_statement_line_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_statement_fk",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_statement_fk",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_statement_fk",
+        "n|con|public.doctor_statement_line.doctor_statement_line_statement_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.doctor_statement",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.statement_id",
+        "n|col|public.doctor_statement.tenant_id",
+        "n|col|public.doctor_statement.id",
+        "e|uniqueness|public.doctor_statement.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_allocation_fk",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_allocation_fk",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_allocation_fk",
+        "n|con|public.doctor_statement_line.doctor_statement_line_allocation_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.payment_allocation",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.allocation_id",
+        "n|col|public.payment_allocation.tenant_id",
+        "n|col|public.payment_allocation.id",
+        "e|uniqueness|public.payment_allocation.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_receipt_fk",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_receipt_fk",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_receipt_fk",
+        "n|con|public.doctor_statement_line.doctor_statement_line_receipt_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.receipt_id",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.id",
+        "e|uniqueness|public.receipt.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_invoice_line_fk",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_invoice_line_fk",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_invoice_line_fk",
+        "n|con|public.doctor_statement_line.doctor_statement_line_invoice_line_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.invoice_line_id",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.id",
+        "e|uniqueness|public.invoice_line.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|fk|public.doctor_statement_line.doctor_statement_line_rule_fk",
+        "n|fk|public.doctor_statement_line.doctor_statement_line_rule_fk",
+        "e|fk|public.doctor_statement_line.doctor_statement_line_rule_fk",
+        "n|con|public.doctor_statement_line.doctor_statement_line_rule_fk"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|tbl|public.commission_rule",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.tenant_id",
+        "n|col|public.doctor_statement_line.rule_id",
+        "n|col|public.commission_rule.tenant_id",
+        "n|col|public.commission_rule.id",
+        "e|uniqueness|public.commission_rule.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_file"
+      ],
+      "writes": [
+        "s|fk|public.report_file.report_file_tenant_id_tenant_id_fkey",
+        "n|fk|public.report_file.report_file_tenant_id_tenant_id_fkey",
+        "e|fk|public.report_file.report_file_tenant_id_tenant_id_fkey",
+        "n|con|public.report_file.report_file_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.report_file",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.report_file.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_file"
+      ],
+      "writes": [
+        "s|fk|public.report_file.report_file_file_fk",
+        "n|fk|public.report_file.report_file_file_fk",
+        "e|fk|public.report_file.report_file_file_fk",
+        "n|con|public.report_file.report_file_file_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_file",
+        "n|sch|public",
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.report_file.tenant_id",
+        "n|col|public.report_file.file_id",
+        "n|col|public.stored_file.tenant_id",
+        "n|col|public.stored_file.id",
+        "e|uniqueness|public.stored_file.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement"
+      ],
+      "writes": [
+        "s|ck|public.cash_movement.cash_movement_codes_check"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement",
+        "n|sch|public",
+        "n|col|public.cash_movement.kind",
+        "n|col|public.cash_movement.currency",
+        "e|col|public.cash_movement.kind",
+        "e|col|public.cash_movement.currency"
+      ],
+      "sqlHash": "75316aec8a72d70a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_movement"
+      ],
+      "writes": [
+        "s|ck|public.cash_movement.cash_movement_amount_check"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement",
+        "n|sch|public",
+        "n|col|public.cash_movement.kind",
+        "n|col|public.cash_movement.amount_minor",
+        "e|col|public.cash_movement.kind",
+        "e|col|public.cash_movement.amount_minor"
+      ],
+      "sqlHash": "5d9a6b2b1ff4239a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stored_file"
+      ],
+      "writes": [
+        "s|ck|public.stored_file.stored_file_check"
+      ],
+      "reads": [
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.stored_file.purpose",
+        "n|col|public.stored_file.mime",
+        "n|col|public.stored_file.size",
+        "e|col|public.stored_file.purpose",
+        "e|col|public.stored_file.mime",
+        "e|col|public.stored_file.size"
+      ],
+      "sqlHash": "660c72d7a2ab0d0b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stored_file"
+      ],
+      "writes": [
+        "s|ck|public.stored_file.stored_file_shape_check"
+      ],
+      "reads": [
+        "n|tbl|public.stored_file",
+        "n|sch|public",
+        "n|col|public.stored_file.mime",
+        "n|col|public.stored_file.width",
+        "n|col|public.stored_file.height",
+        "n|col|public.stored_file.thumbnail",
+        "n|col|public.stored_file.pages",
+        "e|col|public.stored_file.mime",
+        "e|col|public.stored_file.width",
+        "e|col|public.stored_file.height",
+        "e|col|public.stored_file.thumbnail",
+        "e|col|public.stored_file.pages"
+      ],
+      "sqlHash": "da90c715ba8912b5"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_payout",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_statement",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_statement_line",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_file",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "statement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "movement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "amount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "rate_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "rate",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "base_equivalent_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "fraction_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "reverses_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "month",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "collected_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "lab_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "share_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "adjustments_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "carried_in_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "total_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "statement_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "cause",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "month",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "allocation_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "invoice_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "day_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "own_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "own_currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "collected_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "lab_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "share_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "rule_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "lab_cost_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "format",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "filters",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "maker",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'preparing'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "rows",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "file_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "next_attempt_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_tenant_id_reverses_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "reverses_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"reverses_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_tenant_id_statement_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "statement_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_tenant_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_tenant_id_allocation_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "allocation_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_tenant_id_created_by_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_tenant_id_next_attempt_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "next_attempt_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'preparing'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_statement_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "statement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor_statement",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_session_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_session",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_movement_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "movement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_movement",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_rate_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "rate_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "exchange_rate",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_reverses_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "reverses_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor_payout",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_statement_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "statement_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor_statement",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_allocation_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "allocation_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "payment_allocation",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_receipt_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "receipt",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_invoice_line_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_line",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_rule_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "rule_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "commission_rule",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_file_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stored_file",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "command_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_tenant_id_member_id_month_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id",
+          "month"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "command_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_statement_id_position_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "statement_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "command_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_codes_check",
+        "value": "\"source\" in ('drawer', 'outside') and \"currency\" in ('SYP', 'TRY', 'USD') and \"rate\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_source_check",
+        "value": "(\"source\" = 'drawer') = (\"session_id\" is not null) and (\"source\" = 'drawer') = (\"movement_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_amount_check",
+        "value": "case when \"reverses_id\" is null then \"amount_minor\" > 0 and \"base_equivalent_minor\" >= 0 else \"amount_minor\" < 0 and \"base_equivalent_minor\" <= 0 end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_payout",
+        "name": "doctor_payout_note_check",
+        "value": "(\"note\" is not null or (\"source\" = 'drawer' and \"reverses_id\" is null)) and (\"note\" is null or char_length(\"note\") between 1 and 200)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_codes_check",
+        "value": "\"month\" ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$' and \"currency\" in ('SYP', 'TRY', 'USD')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement",
+        "name": "doctor_statement_total_check",
+        "value": "\"carried_in_minor\" <= 0 and \"total_minor\" = \"share_minor\" + \"adjustments_minor\" + \"carried_in_minor\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_codes_check",
+        "value": "\"kind\" in ('line', 'adjustment') and (\"kind\" = 'adjustment') = (\"cause\" is not null) and (\"cause\" is null or \"cause\" in ('refund', 'late_receipt', 'lab_cost')) and \"month\" ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$' and \"own_currency\" in ('SYP', 'TRY', 'USD') and \"position\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_statement_line",
+        "name": "doctor_statement_line_rule_check",
+        "value": "\"rule_id\" is not null or (\"lab_minor\" = 0 and \"share_minor\" = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_codes_check",
+        "value": "\"format\" in ('xlsx', 'pdf') and \"state\" in ('preparing', 'ready', 'failed', 'expired') and \"report_key\" ~ '^[a-z_]{1,40}$' and \"rows\" >= 0 and \"attempts\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_file",
+        "name": "report_file_state_check",
+        "value": "(\"state\" = 'ready') = (\"file_id\" is not null) and (\"state\" in ('ready', 'expired')) = (\"expires_at\" is not null) and (\"expires_at\" is null) = (\"bytes\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"cash_movement\",\"cash_movement_codes_check\"]",
+      "set": {
+        "value": "\"kind\" in ('sale', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'change', 'doctor_payout') and \"currency\" in ('SYP', 'TRY', 'USD')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"cash_movement\",\"cash_movement_amount_check\"]",
+      "set": {
+        "value": "(\"kind\" = 'sale' and \"amount_minor\" > 0) or (\"kind\" = 'change' and \"amount_minor\" < 0) or (\"kind\" in ('refund', 'expense', 'safe_deposit') and \"amount_minor\" < 0) or (\"kind\" in ('float_adjustment', 'doctor_payout') and \"amount_minor\" <> 0)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"stored_file\",\"stored_file_check\"]",
+      "set": {
+        "value": "\"purpose\" in ('attachment', 'expense_photo', 'logo', 'signature', 'stamp', 'document', 'report') and \"mime\" in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') and (\"mime\" <> 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or \"purpose\" = 'report') and \"size\" between 1 and 20971520"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"stored_file\",\"stored_file_shape_check\"]",
+      "set": {
+        "value": "(\"mime\" in ('application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) = (\"width\" is null) and (\"width\" is null) = (\"height\" is null) and (\"width\" is null) = (not \"thumbnail\") and (\"width\" is null or (\"width\" >= 1 and \"height\" >= 1)) and (\"pages\" is null or (\"pages\" >= 1 and \"mime\" = 'application/pdf'))"
+      }
+    }
+  ]
+}

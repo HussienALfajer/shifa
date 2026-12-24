@@ -7,31 +7,17 @@
 // on the day they joined. Rules are never edited: a new one from a later date replaces it. The
 // statement itself is A-12's. `billing.setup.manage` (support: read).
 import { z } from 'zod';
+import { CommissionRule, LabMode } from './billing-commission-shapes.ts';
 import { RealDate } from './billing-dates.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
 
-/** The lab cost deducted before the percentage: not at all, in full, or a share of it. */
-export const LabMode = z.enum(['off', 'full', 'percent']).meta({ id: 'LabMode' });
-export type LabMode = z.infer<typeof LabMode>;
+export * from './billing-commission-shapes.ts';
 
 /** A percentage 0–100 with up to two decimals. */
 const Pct = z.string().regex(/^\d{1,3}(\.\d{1,2})?$/);
-
-export const CommissionRule = z
-  .object({
-    pct: z.string(),
-    effectiveFrom: CalendarDate,
-    lab: LabMode,
-    /** With `lab: percent` only. */
-    labPct: z.string().nullable(),
-    byName: z.string().nullable(),
-    at: z.iso.datetime(),
-  })
-  .meta({ id: 'CommissionRule' });
-export type CommissionRule = z.infer<typeof CommissionRule>;
 
 export const CommissionDoctor = z
   .object({

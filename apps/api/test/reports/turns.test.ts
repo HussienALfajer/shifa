@@ -4,6 +4,7 @@ import { REPORT_LIMITS } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/index.ts';
 import type { Who } from '../../src/modules/reports/report-scope.ts';
+import { ReportReads } from '../../src/modules/reports/report-reads.ts';
 import { ReportsService } from '../../src/modules/reports/reports.service.ts';
 import { Turns } from '../../src/modules/reports/turns.ts';
 import { ApiError } from '../../src/platform/errors.ts';
@@ -63,9 +64,9 @@ describe('a member’s reads', () => {
   it('are so many in a minute, then 429, and again the next minute', async () => {
     let now = Date.UTC(2026, 11, 24);
     const read = () => Promise.resolve({});
-    const service = new ReportsService({ read } as unknown as TenantDb, {
-      now: () => new Date(now),
-    });
+    const tenants = { read } as unknown as TenantDb;
+    const clock = { now: () => new Date(now) };
+    const service = new ReportsService(tenants, clock, new ReportReads(tenants, clock));
     const as = (userId: string) => ({ scope: { tenantId: 't', userId } }) as Who;
     for (let n = 0; n < REPORT_LIMITS.readsPerMinute; n += 1) await service.home(as('me'), {});
     const refused = await service.report(as('me'), 'revenue', {}).catch((err: unknown) => err);

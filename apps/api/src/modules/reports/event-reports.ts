@@ -1,15 +1,14 @@
 // The seven reports made of events (slice A-12-02): which events, figures, series and columns each
 // has, and the answer built from their sums. A figure, a group and a point of the series are sums of
 // the same events, so no total here can differ from its rows.
-import {
-  REPORT_LIMITS,
-  type Report,
-  type ReportCell,
-  type ReportFigure,
-  type ReportGroup,
-  type ReportKey,
-  type ReportPoint,
-  type ReportReconciliation,
+import type {
+  Report,
+  ReportCell,
+  ReportFigure,
+  ReportGroup,
+  ReportKey,
+  ReportPoint,
+  ReportReconciliation,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
@@ -239,7 +238,7 @@ function groupsOf(
       ...(rated ? [column('noShowRate', 'percent')] : []),
     ],
     rowCount: sorted.length,
-    groups: sorted.slice(0, REPORT_LIMITS.maxGroups).map((key): ReportGroup => {
+    groups: sorted.slice(0, s.limits.groups).map((key): ReportGroup => {
       const rate = rated ? noShowRate(Number(at('seen', key)), Number(at('noShow', key))) : null;
       return {
         key,

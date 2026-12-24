@@ -24,9 +24,21 @@ export const SessionState = z
   .meta({ id: 'SessionState' });
 export type SessionState = z.infer<typeof SessionState>;
 
-/** What a movement is; its amount is signed by its effect on the drawer (`change`: a receipt's change in a currency it took less of, A-06-06). */
+/**
+ * What a movement is; its amount is signed by its effect on the drawer (`change`: a receipt's change
+ * in a currency it took less of, A-06-06; `doctor_payout`: a doctor's share paid from the drawer, or,
+ * positive, given back to it, A-12-03).
+ */
 export const SessionMovementKind = z
-  .enum(['sale', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'change'])
+  .enum([
+    'sale',
+    'refund',
+    'expense',
+    'safe_deposit',
+    'float_adjustment',
+    'change',
+    'doctor_payout',
+  ])
   .meta({ id: 'SessionMovementKind' });
 export type SessionMovementKind = z.infer<typeof SessionMovementKind>;
 
@@ -52,6 +64,8 @@ export const SessionCurrency = z
     expenses: Money,
     safeDeposits: Money,
     floatAdjustments: Money,
+    /** «حصة طبيب»: paid to doctors, net of what was reversed into the drawer (A-12-03). */
+    doctorPayouts: Money,
     expected: Money.optional(),
     /** Null until the count is saved (and again after a recount). */
     counted: Money.nullable(),
@@ -192,6 +206,7 @@ export const ZReportCurrency = z
     expenses: Money,
     safeDeposits: Money,
     floatAdjustments: Money,
+    doctorPayouts: Money,
     expected: Money,
     counted: Money,
     difference: Money,

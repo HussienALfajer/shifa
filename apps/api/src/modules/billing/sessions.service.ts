@@ -66,7 +66,7 @@ import {
 import { enabledByBranch, lockSetup, nameOfUser } from './settings-store.ts';
 
 interface MovementInput {
-  kind: Exclude<CashMovementKindName, 'sale' | 'refund'>;
+  kind: Exclude<CashMovementKindName, 'sale' | 'refund' | 'doctor_payout'>;
   currency: Currency;
   /** Signed by the effect on the drawer. */
   amountMinor: bigint;

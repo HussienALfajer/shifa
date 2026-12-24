@@ -40,6 +40,7 @@ import '../models/appointment_type.dart';
 import '../models/appointment_type_list.dart';
 import '../models/appointment_type_preview.dart';
 import '../models/approval_request.dart';
+import '../models/approve_statement_request.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/attach_context.dart';
@@ -181,6 +182,8 @@ import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
+import '../models/live_statement.dart';
+import '../models/live_statement_request.dart';
 import '../models/lock_setting_request.dart';
 import '../models/mark_voice_clip_request.dart';
 import '../models/marked_voice_clip.dart';
@@ -199,6 +202,7 @@ import '../models/my_profile.dart';
 import '../models/my_rx_template.dart';
 import '../models/my_rx_templates.dart';
 import '../models/my_session.dart';
+import '../models/my_statements.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
@@ -243,6 +247,9 @@ import '../models/payment_preview.dart';
 import '../models/payment_preview_request.dart';
 import '../models/payment_request.dart';
 import '../models/payment_result.dart';
+import '../models/payout_preview.dart';
+import '../models/payout_preview_request.dart';
+import '../models/payout_request.dart';
 import '../models/permission_defaults.dart';
 import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
@@ -307,6 +314,9 @@ import '../models/renew_recovery_codes.dart';
 import '../models/report.dart';
 import '../models/report_addressees.dart';
 import '../models/report_draft.dart';
+import '../models/report_file.dart';
+import '../models/report_file_list.dart';
+import '../models/report_file_request.dart';
 import '../models/report_group_by.dart';
 import '../models/report_id_list.dart';
 import '../models/report_key.dart';
@@ -319,6 +329,7 @@ import '../models/reports_home.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
+import '../models/reverse_payout_request.dart';
 import '../models/review_clinical_list_request.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
@@ -367,6 +378,8 @@ import '../models/signing_image_kind.dart';
 import '../models/start_upload_request.dart';
 import '../models/start_voice_pack_request.dart';
 import '../models/starter_set_request.dart';
+import '../models/statement.dart';
+import '../models/statement_list.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
@@ -1440,6 +1453,68 @@ abstract class CoreClient {
     @Body() required CorrectVitalsRequest body,
   });
 
+  /// Shows the open month to its doctor, or stops; the same switch as on the team’s page
+  @PUT('/commissions/live/{memberId}')
+  Future<LiveStatement> statementLive({
+    @Path('memberId') required String memberId,
+    @Body() required LiveStatementRequest body,
+  });
+
+  /// The doctor’s own approved months, and the open one when it is shown to them
+  @GET('/commissions/mine')
+  Future<MyStatements> myStatements();
+
+  /// One of the doctor’s own months; 404 for one not approved, or the open one not shown
+  @GET('/commissions/mine/{month}')
+  Future<Statement> myStatementRead({
+    @Path('month') required String month,
+    @Query('cursor') String? cursor,
+  });
+
+  /// Undoes a payment by an opposite one, with its reason
+  @POST('/commissions/payouts/{id}/reverse')
+  Future<Statement> payoutReverse({
+    @Path('id') required String id,
+    @Body() required ReversePayoutRequest body,
+  });
+
+  /// The doctors’ statements of a month (the last ended one when none is named)
+  @GET('/commissions/statements')
+  Future<StatementList> statementsList({@Query('month') String? month});
+
+  /// One doctor’s statement of a month; 404 before they joined and for a month to come
+  @GET('/commissions/statements/{memberId}/{month}')
+  Future<Statement> statementRead({
+    @Path('memberId') required String memberId,
+    @Path('month') required String month,
+    @Query('all') String? all,
+    @Query('cursor') String? cursor,
+  });
+
+  /// Freezes the statement of an ended month
+  @POST('/commissions/statements/{memberId}/{month}/approve')
+  Future<Statement> statementApprove({
+    @Path('memberId') required String memberId,
+    @Path('month') required String month,
+    @Body() required ApproveStatementRequest body,
+  });
+
+  /// Pays the doctor, from the payer’s own open drawer or outside it
+  @POST('/commissions/statements/{memberId}/{month}/payouts')
+  Future<Statement> payoutCreate({
+    @Path('memberId') required String memberId,
+    @Path('month') required String month,
+    @Body() required PayoutRequest body,
+  });
+
+  /// What a payment would be now, at today’s give rate
+  @POST('/commissions/statements/{memberId}/{month}/payouts/preview')
+  Future<PayoutPreview> payoutPreview({
+    @Path('memberId') required String memberId,
+    @Path('month') required String month,
+    @Body() required PayoutPreviewRequest body,
+  });
+
   /// Register this reception device (or bind one registered before) to the session
   @POST('/devices')
   Future<DeviceRef> devicesRegister({
@@ -2340,6 +2415,20 @@ abstract class CoreClient {
     @Query('currency') BillingCurrency? currency,
     @Query('month') String? month,
   });
+
+  /// The caller’s own files, newest first
+  @GET('/reports/files')
+  Future<ReportFileList> reportFilesList();
+
+  /// Asks for a report as a file; it is made in the background
+  @POST('/reports/files')
+  Future<ReportFile> reportFileCreate({
+    @Body() required ReportFileRequest body,
+  });
+
+  /// A link of five minutes to one of the caller’s own files
+  @POST('/reports/files/{id}/link')
+  Future<FileLink> reportFileLink({@Path('id') required String id});
 
   /// Records a call about an unpaid installment
   @POST('/reports/installments/{installmentId}/calls')

@@ -138,6 +138,12 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     installment: ['SELECT', 'INSERT'],
     commission_rule: ['SELECT', 'INSERT'],
     installment_call: ['SELECT', 'INSERT'], // A-12-02: append-only
+    // A-12-03: approved statements and the payments on them append-only; a report file's state by
+    // column (privileges-columns.test.ts), its row deleted after its day
+    doctor_statement: ['SELECT', 'INSERT'],
+    doctor_statement_line: ['SELECT', 'INSERT'],
+    doctor_payout: ['SELECT', 'INSERT'],
+    report_file: ['SELECT', 'INSERT', 'DELETE'],
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-10-02: the released voice pack's clips and sounds; the rest by column

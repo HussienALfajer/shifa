@@ -187,11 +187,13 @@ export {
   type FilePurposeName,
   type FileTypeName,
   type StoredPurposeName,
+  type StoredTypeName,
   storedFile,
   tenantStorage,
   UPLOAD_STATES,
   type UploadStateName,
   uploadSession,
+  XLSX_TYPE,
 } from './files.ts';
 export { FLAG_MODES, type FlagMode, featureFlag, featureFlagTenant } from './flags.ts';
 export {
@@ -290,6 +292,7 @@ export {
 export { queueSetting } from './queue-settings.ts';
 export { queueTicketToken, TICKET_TOKEN_ORIGINS } from './queue-tickets.ts';
 export { realtimeOutbox } from './realtime.ts';
+export { type ReportFileStateName, reportFile } from './report-files.ts';
 export {
   INSTALLMENT_CALL_RESULTS,
   type InstallmentCallResultName,
@@ -322,6 +325,13 @@ export {
   TENANT_SETTING_SCOPES,
   type TenantSettingScope,
 } from './settings.ts';
+export {
+  doctorPayout,
+  doctorStatement,
+  doctorStatementLine,
+  type PayoutSourceName,
+  type StatementCauseName,
+} from './statements.ts';
 export {
   SUPPORT_END_REASONS,
   SUPPORT_MINUTES,

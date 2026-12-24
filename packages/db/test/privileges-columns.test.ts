@@ -165,6 +165,13 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app report_draft.updated_at UPDATE',
   'shifa_app report_draft.updated_by UPDATE',
   'shifa_app report_draft.version UPDATE',
+  // A-12-03: a report file is made, kept a day and let go
+  'shifa_app report_file.attempts UPDATE',
+  'shifa_app report_file.bytes UPDATE',
+  'shifa_app report_file.expires_at UPDATE',
+  'shifa_app report_file.file_id UPDATE',
+  'shifa_app report_file.next_attempt_at UPDATE',
+  'shifa_app report_file.state UPDATE',
   'shifa_app session.active_branch_id SELECT',
   'shifa_app session.active_tenant_id SELECT',
   'shifa_app session.created_at SELECT',

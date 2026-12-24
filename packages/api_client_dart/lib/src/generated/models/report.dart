@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'money.dart';
 import 'report_action.dart';
 import 'report_breakdown.dart';
 import 'report_column.dart';
@@ -28,6 +29,7 @@ class Report {
     required this.columns,
     required this.comparedTo,
     required this.coverage,
+    required this.doctorPayouts,
     required this.figures,
     required this.filters,
     required this.generatedAt,
@@ -50,6 +52,8 @@ class Report {
   @JsonKey(includeIfNull: true)
   final ReportComparison? comparedTo;
   final ReportCoverage coverage;
+  @JsonKey(includeIfNull: true)
+  final Money? doctorPayouts;
   final List<ReportFigure> figures;
   final ReportFilters filters;
   final DateTime generatedAt;

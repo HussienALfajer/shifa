@@ -119,6 +119,8 @@ interface Totals {
   expenses: bigint;
   safeDeposits: bigint;
   floatAdjustments: bigint;
+  /** Paid to doctors, net of what a reversal gave back (A-12-03). */
+  doctorPayouts: bigint;
   /** Every cash movement, signed (what the drawer moved). */
   cash: bigint;
 }
@@ -131,6 +133,7 @@ const zero = (): Totals => ({
   expenses: 0n,
   safeDeposits: 0n,
   floatAdjustments: 0n,
+  doctorPayouts: 0n,
   cash: 0n,
 });
 
@@ -224,6 +227,7 @@ function add(
   else if (kind === 'refund') t.refunds -= total;
   else if (kind === 'expense') t.expenses -= total;
   else if (kind === 'safe_deposit') t.safeDeposits -= total;
+  else if (kind === 'doctor_payout') t.doctorPayouts -= total;
   else t.floatAdjustments += total;
 }
 
@@ -347,6 +351,7 @@ function currencyView(c: CurrencyRow, t: Totals, live: bigint, full: boolean): S
     expenses: money(cur, t.expenses),
     safeDeposits: money(cur, t.safeDeposits),
     floatAdjustments: money(cur, t.floatAdjustments),
+    doctorPayouts: money(cur, t.doctorPayouts),
     ...(full ? { expected: money(cur, c.expectedMinor ?? live) } : {}),
     counted: counted === null ? null : money(cur, counted),
     ...(full && counted !== null

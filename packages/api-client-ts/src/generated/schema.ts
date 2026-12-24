@@ -2558,6 +2558,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/commissions/live/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Shows the open month to its doctor, or stops; the same switch as on the team’s page */
+        put: operations["statementLive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctor’s own approved months, and the open one when it is shown to them */
+        get: operations["myStatements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/mine/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the doctor’s own months; 404 for one not approved, or the open one not shown */
+        get: operations["myStatementRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/payouts/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undoes a payment by an opposite one, with its reason */
+        post: operations["payoutReverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctors’ statements of a month (the last ended one when none is named) */
+        get: operations["statementsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/statements/{memberId}/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One doctor’s statement of a month; 404 before they joined and for a month to come */
+        get: operations["statementRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/statements/{memberId}/{month}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freezes the statement of an ended month */
+        post: operations["statementApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/statements/{memberId}/{month}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pays the doctor, from the payer’s own open drawer or outside it */
+        post: operations["payoutCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/commissions/statements/{memberId}/{month}/payouts/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a payment would be now, at today’s give rate */
+        post: operations["payoutPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices": {
         parameters: {
             query?: never;
@@ -4823,6 +4976,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller’s own files, newest first */
+        get: operations["reportFilesList"];
+        put?: never;
+        /** Asks for a report as a file; it is made in the background */
+        post: operations["reportFileCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/files/{id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A link of five minutes to one of the caller’s own files */
+        post: operations["reportFileLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/installments/{installmentId}/calls": {
         parameters: {
             query?: never;
@@ -6038,6 +6226,12 @@ export interface components {
         };
         ApprovalRequest: {
             note: string;
+        };
+        ApproveStatementRequest: {
+            acceptNoRule?: boolean;
+            /** Format: uuid */
+            commandId: string;
+            expectTotal: components["schemas"]["Money"];
         };
         ArchiveBranchPreview: {
             lastBranch: boolean;
@@ -7512,9 +7706,11 @@ export interface components {
             fields?: components["schemas"]["VitalOutsideLimits"][];
             /** Format: date-time */
             firstPostingAt?: string;
+            holds?: components["schemas"]["Money"];
             invoice?: components["schemas"]["Invoice"];
             /** Format: uuid */
             invoiceId?: string;
+            limit?: number;
             limitPct?: string;
             limitReached?: components["schemas"]["LimitReached"];
             lineAllergies?: components["schemas"]["UnacknowledgedLine"][];
@@ -7524,8 +7720,10 @@ export interface components {
             maxPct?: string;
             message: string;
             missing?: number;
+            month?: string;
             offset?: number;
             paid?: components["schemas"]["Money"];
+            payoutPreview?: components["schemas"]["PayoutPreview"];
             place?: components["schemas"]["PlaceKind"];
             prescription?: components["schemas"]["Prescription"];
             previous?: string;
@@ -7533,6 +7731,7 @@ export interface components {
             rates?: components["schemas"]["RatesNow"];
             reason?: components["schemas"]["SessionEndReason"];
             reportDraft?: components["schemas"]["ReportDraft"];
+            rows?: number;
             savedSections?: components["schemas"]["VisitSection"][];
             serviceCode?: string | null;
             /** Format: uuid */
@@ -7543,6 +7742,7 @@ export interface components {
             shiftOverlap?: components["schemas"]["ShiftOverlap"];
             stale?: components["schemas"]["StaleChange"];
             state?: components["schemas"]["InvoiceState"];
+            statement?: components["schemas"]["Statement"];
             status?: components["schemas"]["AppointmentStatus"];
             supportEnded?: components["schemas"]["SupportEnded"];
             /** Format: date-time */
@@ -7553,7 +7753,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_a_pack" | "version_taken" | "not_played" | "not_ready" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_a_pack" | "version_taken" | "not_played" | "not_ready" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -8116,6 +8316,14 @@ export interface components {
             cause: components["schemas"]["UncheckedCause"] | null;
             state: components["schemas"]["SafetyState"];
         };
+        LiveStatement: {
+            liveForDoctor: boolean;
+            /** Format: uuid */
+            memberId: string;
+        };
+        LiveStatementRequest: {
+            on: boolean;
+        };
         LockSettingRequest: {
             value: number | string | boolean;
         };
@@ -8303,6 +8511,10 @@ export interface components {
             id: string;
             roles: components["schemas"]["InvitationRole"][];
         };
+        MyLiveStatement: {
+            month: string;
+            share: components["schemas"]["Money"];
+        };
         MyPatientsImpact: {
             chartsWithoutDoctor: number;
             doctorsCovered: number;
@@ -8337,6 +8549,17 @@ export interface components {
             lastClose: components["schemas"]["SessionLastClose"] | null;
             movements: components["schemas"]["SessionMovement"][];
             session: components["schemas"]["Session"] | null;
+        };
+        MyStatementHead: {
+            month: string;
+            paid: components["schemas"]["Money"];
+            remaining: components["schemas"]["Money"];
+            share: components["schemas"]["Money"];
+            state: components["schemas"]["StatementState"];
+        };
+        MyStatements: {
+            items: components["schemas"]["MyStatementHead"][];
+            live: components["schemas"]["MyLiveStatement"] | null;
         };
         NamedDiagnosis: {
             kind: components["schemas"]["DiagnosisKind"];
@@ -9289,6 +9512,53 @@ export interface components {
             override?: components["schemas"]["RateOverrideInput"];
             reference?: string;
         };
+        Payout: {
+            amount: components["schemas"]["Money"];
+            /** Format: date-time */
+            at: string;
+            baseEquivalent: components["schemas"]["Money"];
+            byName: string | null;
+            fraction: components["schemas"]["Money"];
+            /** Format: uuid */
+            id: string;
+            note: string | null;
+            rate: string;
+            reversedBy: string | null;
+            reverses: string | null;
+            sessionId: string | null;
+            source: components["schemas"]["PayoutSource"];
+        };
+        PayoutPreview: {
+            baseEquivalent: components["schemas"]["Money"];
+            closes: boolean;
+            currency: components["schemas"]["BillingCurrency"];
+            drawerHolds: components["schemas"]["Money"] | null;
+            fraction: components["schemas"]["Money"];
+            rate: string;
+            rateId: string | null;
+            rounded: components["schemas"]["Money"];
+            source: components["schemas"]["PayoutSource"];
+            version: number;
+        };
+        PayoutPreviewRequest: {
+            /** @constant */
+            all?: true;
+            amount?: string;
+            currency: components["schemas"]["BillingCurrency"];
+            source: components["schemas"]["PayoutSource"];
+        };
+        PayoutRequest: {
+            amount: string;
+            /** Format: uuid */
+            commandId: string;
+            currency: components["schemas"]["BillingCurrency"];
+            expectVersion: number;
+            note?: string;
+            rateId: string | null;
+            source: components["schemas"]["PayoutSource"];
+        };
+        /** @enum {string} */
+        PayoutSource: "drawer" | "outside";
         PercentText: string;
         PermissionDefault: {
             key: components["schemas"]["PermissionKeyName"];
@@ -10296,6 +10566,7 @@ export interface components {
             columns: components["schemas"]["ReportColumn"][];
             comparedTo: components["schemas"]["ReportComparison"] | null;
             coverage: components["schemas"]["ReportCoverage"];
+            doctorPayouts: components["schemas"]["Money"] | null;
             figures: components["schemas"]["ReportFigure"][];
             filters: components["schemas"]["ReportFilters"];
             /** Format: date-time */
@@ -10402,6 +10673,33 @@ export interface components {
             rowsKey: string | null;
             value: components["schemas"]["ReportCell"];
         };
+        ReportFile: {
+            bytes: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            expiresAt: string | null;
+            filters: components["schemas"]["ReportFilters"];
+            format: components["schemas"]["ReportFileFormat"];
+            /** Format: uuid */
+            id: string;
+            reportKey: components["schemas"]["ReportKey"];
+            rows: number;
+            state: components["schemas"]["ReportFileState"];
+        };
+        /** @enum {string} */
+        ReportFileFormat: "xlsx" | "pdf";
+        ReportFileList: {
+            items: components["schemas"]["ReportFile"][];
+        };
+        ReportFileRequest: {
+            /** Format: uuid */
+            commandId: string;
+            filters: components["schemas"]["ReportQuery"];
+            format: components["schemas"]["ReportFileFormat"];
+            reportKey: components["schemas"]["ReportKey"];
+        };
+        /** @enum {string} */
+        ReportFileState: "preparing" | "ready" | "failed" | "expired";
         ReportFilters: {
             basis: components["schemas"]["InstallmentBasis"] | null;
             branchIds: string[];
@@ -10474,6 +10772,16 @@ export interface components {
         ReportPrefillSection: {
             linkId: string;
             text: string;
+        };
+        ReportQuery: {
+            basis?: components["schemas"]["InstallmentBasis"];
+            branchIds?: components["schemas"]["ReportIdList"];
+            currency?: components["schemas"]["BillingCurrency"];
+            from?: string;
+            groupBy?: components["schemas"]["ReportGroupBy"];
+            memberIds?: components["schemas"]["ReportIdList"];
+            period?: components["schemas"]["ReportPeriod"];
+            to?: string;
         };
         ReportReconciliation: {
             collected: components["schemas"]["Money"];
@@ -10582,6 +10890,11 @@ export interface components {
         };
         /** @enum {string} */
         ResolvedShiftSource: "week" | "extra";
+        ReversePayoutRequest: {
+            /** Format: uuid */
+            commandId: string;
+            reason: string;
+        };
         ReviewClinicalListRequest: {
             note?: string;
             reviewedOn: string;
@@ -11045,6 +11358,7 @@ export interface components {
             counted: components["schemas"]["Money"] | null;
             currency: components["schemas"]["BillingCurrency"];
             difference?: components["schemas"]["Money"];
+            doctorPayouts: components["schemas"]["Money"];
             expected?: components["schemas"]["Money"];
             expenses: components["schemas"]["Money"];
             float: components["schemas"]["Money"];
@@ -11118,7 +11432,7 @@ export interface components {
             ref: string | null;
         };
         /** @enum {string} */
-        SessionMovementKind: "sale" | "refund" | "expense" | "safe_deposit" | "float_adjustment" | "change";
+        SessionMovementKind: "sale" | "refund" | "expense" | "safe_deposit" | "float_adjustment" | "change" | "doctor_payout";
         /** @enum {string} */
         SessionRole: "owner" | "doctor" | "receptionist" | "assistant" | "accountant";
         SessionRoleAssignment: {
@@ -11281,6 +11595,123 @@ export interface components {
         StarterSet: "general" | "dental" | "orthopedics";
         StarterSetRequest: {
             set: components["schemas"]["StarterSet"];
+        };
+        Statement: {
+            active: boolean;
+            adjustments: components["schemas"]["StatementAdjustment"][];
+            allowed: components["schemas"]["StatementAction"][];
+            approval: components["schemas"]["StatementApproval"] | null;
+            blockedBy: string | null;
+            checks: components["schemas"]["StatementChecks"] | null;
+            collected: components["schemas"]["Money"];
+            ladder: components["schemas"]["StatementLadder"];
+            lineCount: number;
+            lines: components["schemas"]["StatementLine"][];
+            liveForDoctor: boolean;
+            /** Format: uuid */
+            memberId: string;
+            month: string;
+            name: string;
+            nextCursor: string | null;
+            paid: components["schemas"]["Money"] | null;
+            payouts: components["schemas"]["Payout"][] | null;
+            remaining: components["schemas"]["Money"] | null;
+            rule: components["schemas"]["CommissionRule"] | null;
+            rules: components["schemas"]["CommissionRule"][];
+            share: components["schemas"]["Money"];
+            state: components["schemas"]["StatementState"];
+            version: number;
+        };
+        /** @enum {string} */
+        StatementAction: "approve" | "pay" | "reverse" | "show_live";
+        StatementAdjustment: {
+            amount: components["schemas"]["Money"];
+            causeKey: components["schemas"]["StatementCause"];
+            /** Format: uuid */
+            invoiceId: string;
+            month: string;
+            on: string;
+            patientName: string | null;
+            service: string;
+        };
+        StatementApproval: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+        };
+        /** @enum {string} */
+        StatementCause: "refund" | "late_receipt" | "lab_cost";
+        StatementChecks: {
+            matchesReport: boolean;
+            missingLabCost: components["schemas"]["StatementMissingLab"][];
+            openSessions: components["schemas"]["StatementOpenSession"][];
+        };
+        StatementHead: {
+            active: boolean;
+            allowed: components["schemas"]["StatementAction"][];
+            blockedBy: string | null;
+            collected: components["schemas"]["Money"];
+            /** Format: uuid */
+            memberId: string;
+            month: string;
+            name: string;
+            paid: components["schemas"]["Money"] | null;
+            remaining: components["schemas"]["Money"] | null;
+            rule: components["schemas"]["CommissionRule"] | null;
+            share: components["schemas"]["Money"];
+            state: components["schemas"]["StatementState"];
+            version: number;
+        };
+        StatementLadder: {
+            adjustments: components["schemas"]["Money"];
+            afterLab: components["schemas"]["Money"];
+            carriedIn: components["schemas"]["Money"];
+            carriedOut: components["schemas"]["Money"];
+            collected: components["schemas"]["Money"];
+            labCost: components["schemas"]["Money"];
+            own: components["schemas"]["Money"];
+            pct: string | null;
+            total: components["schemas"]["Money"];
+        };
+        StatementLine: {
+            collected: components["schemas"]["Money"];
+            /** Format: uuid */
+            invoiceId: string;
+            labCost: components["schemas"]["Money"];
+            on: string;
+            own: components["schemas"]["Money"];
+            patientName: string | null;
+            pct: string | null;
+            /** Format: uuid */
+            receiptId: string;
+            service: string;
+            share: components["schemas"]["Money"];
+        };
+        StatementList: {
+            items: components["schemas"]["StatementHead"][];
+            month: string;
+            months: string[];
+            totals: components["schemas"]["StatementTotals"];
+        };
+        StatementMissingLab: {
+            /** Format: uuid */
+            invoiceId: string;
+            on: string;
+            service: string;
+        };
+        StatementOpenSession: {
+            branchDay: string;
+            memberName: string | null;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        /** @enum {string} */
+        StatementState: "open" | "ready" | "approved" | "partly_paid" | "paid" | "carried";
+        StatementTotals: {
+            awaiting: components["schemas"]["Money"];
+            paid: components["schemas"]["Money"] | null;
+            remaining: components["schemas"]["Money"] | null;
+            share: components["schemas"]["Money"];
         };
         /** @enum {string} */
         StoredCopyState: "pending" | "ready";
@@ -12119,6 +12550,7 @@ export interface components {
             counted: components["schemas"]["Money"];
             currency: components["schemas"]["BillingCurrency"];
             difference: components["schemas"]["Money"];
+            doctorPayouts: components["schemas"]["Money"];
             expected: components["schemas"]["Money"];
             expenses: components["schemas"]["Money"];
             float: components["schemas"]["Money"];
@@ -22669,6 +23101,672 @@ export interface operations {
             };
         };
     };
+    statementLive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveStatementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveStatement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    myStatements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStatements"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    myStatementRead: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    payoutReverse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReversePayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    statementsList: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    statementRead: {
+        parameters: {
+            query?: {
+                all?: string;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    statementApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveStatementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    payoutCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    payoutPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutPreview"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     devicesRegister: {
         parameters: {
             query?: never;
@@ -22747,6 +23845,7 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "image/jpeg": string;
                     "image/png": string;
                     "image/webp": string;
@@ -31976,6 +33075,216 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportFilesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFileList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportFileCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportFileRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFile"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    reportFileLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Gone */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

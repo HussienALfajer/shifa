@@ -1,7 +1,16 @@
 // The events of «المصاريف» and «التقريب وفرق الصرف» (spec A-12 criteria 13, 14; slice A-12-02), as
 // CTEs for events.ts. An expense holds no stored base value: its own currency's receive rate at its
 // moment gives it, in one step with the reporting currency's, rounded once.
-import { cashMovement, cashSession, exchangeRate, receiptLine } from '@shifa/db';
+import {
+  branch,
+  cashMovement,
+  cashSession,
+  doctorPayout,
+  doctorStatement,
+  exchangeRate,
+  membership,
+  receiptLine,
+} from '@shifa/db';
 import { type SQL, sql } from 'drizzle-orm';
 import { idsSql, rateSql, receiptsSql } from './events.ts';
 import type { ReportScope } from './report-scope.ts';
@@ -36,6 +45,8 @@ export function expenseEvents(s: ReportScope): SQL {
  * `rounding`: what a receipt's cash unit kept (+) or gave (−). `rateGain`: change given in another
  * currency was worked out at the give rate; at the receive rate of the same row it was worth less.
  * Change in the receipt's own currency came off what was owed with no conversion: no gain.
+ * `rounding` also has what the cash unit left out (+) or added (−) when a payment closed a doctor's
+ * statement (A-12-03): in its drawer's branch, or in the clinic's first when paid outside one.
  */
 export function roundingEvents(s: ReportScope): SQL {
   const rep = sql`${s.currency}`;
@@ -64,5 +75,23 @@ export function roundingEvents(s: ReportScope): SQL {
       where r.kind <> 'refund' and l.currency <> r.currency and x.receive <> l.rate`,
       sql`l.currency, null::numeric, round((l.amount_minor / l.rate - l.amount_minor / x.receive) * ${rate})`,
     )}
+    union all
+    select s.p, 'rounding', o.created_at, (o.created_at at time zone s.tz)::date, s.branch,
+      payer.id, null, null, null, 'payout', o.id, null, null, t.currency,
+      o.fraction_minor::numeric,
+      ${worthSql(s, {
+        branch: sql`s.branch`,
+        currency: sql`t.currency`,
+        own: sql`o.fraction_minor::numeric`,
+        at: sql`o.created_at`,
+      })}
+    from spans s
+    join ${doctorPayout} o on o.fraction_minor <> 0 and o.created_at >= s.lo and o.created_at < s.hi
+    join ${doctorStatement} t on t.id = o.statement_id
+    left join ${cashSession} d on d.id = o.session_id
+    left join ${membership} payer on payer.user_id = o.created_by
+    where s.branch = coalesce(d.branch_id, (select b.id from ${branch} b
+        order by b.created_at, b.id limit 1))
+      and ${s.memberIds.length === 0 ? sql`true` : sql`payer.id = any(${idsSql(s.memberIds)})`}
   )`;
 }

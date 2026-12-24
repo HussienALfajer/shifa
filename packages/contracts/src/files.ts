@@ -38,6 +38,8 @@ export const FileType = z
   .enum(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
   .meta({ id: 'FileType' });
 export type FileType = z.infer<typeof FileType>;
+/** An Excel file the API made (A-12-03): served, never uploaded. */
+export const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 export const StartUploadRequest = z
   .strictObject({
@@ -207,6 +209,7 @@ export const fileContent = defineContract({
   // 404 for every reason alike: a link over, changed, made for someone else or for one who may no
   // longer open it, or a file gone. 503 also when the member has too many files open at once.
   request: { params: FileContentParams },
-  produces: FileType.options,
+  // A report may also be an Excel file (A-12-03), which nobody uploads.
+  produces: [...FileType.options, XLSX_MIME],
   responses: { 200: null, 404: ErrorEnvelope, 503: ErrorEnvelope },
 });

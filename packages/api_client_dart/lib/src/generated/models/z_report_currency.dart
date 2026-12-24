@@ -15,6 +15,7 @@ class ZReportCurrency {
     required this.counted,
     required this.currency,
     required this.difference,
+    required this.doctorPayouts,
     required this.expected,
     required this.expenses,
     required this.float,
@@ -30,6 +31,7 @@ class ZReportCurrency {
   final Money counted;
   final BillingCurrency currency;
   final Money difference;
+  final Money doctorPayouts;
   final Money expected;
   final Money expenses;
   final Money float;
