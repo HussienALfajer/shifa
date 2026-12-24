@@ -152,7 +152,13 @@ describe('the document', () => {
     const audit = (await queueAudit(w.clinic.clinicId)).at(-1);
     expect(audit).toMatchObject({
       event: 'queue.voice_settings_changed',
-      data: { enabled: true, times: 2, volume: 60, periods: 1, rooms: 2, screens: 1 },
+      data: {
+        ...{ enabled: true, times: 2, volume: 60 },
+        periods: ['22:00-06:00 silent'],
+        // What changed alone: the other room had no phrase before.
+        ...{ rooms: 1, screens: 1 },
+        changed: [`${hall.screen.id} speaks 50`, `${one} ${key ?? ''}`],
+      },
     });
     expect(JSON.stringify(audit?.data)).not.toContain('غرفة');
   });
@@ -250,6 +256,36 @@ describe('who speaks (criterion 26)', () => {
     expect((await revokeOf(w, second.screen.id)).statusCode).toBe(204);
     expect((await voice(w)).settings.screens).toHaveLength(2);
   });
+
+  it('stays worked out for the window when the page sends back what it read', async () => {
+    const sendBack = async () => {
+      const { screens: read } = (await voice(w)).settings;
+      const same = read.map(({ screenId, speaks, correction }) => ({
+        ...{ screenId, speaks, correction },
+      }));
+      await saved(w, { screens: same });
+    };
+    await sendBack();
+    // The branch's only screen goes: its window speaks, and stops once a screen is paired.
+    expect((await revokeOf(w, hall.screen.id)).statusCode).toBe(204);
+    expect(await speaking()).toEqual([[null, true]]);
+    await sendBack();
+    hall = await pairedScreen(w, 'شاشة الصالة', show());
+    expect(await speaking()).toEqual([
+      ['شاشة الصالة', true],
+      [null, false],
+    ]);
+  });
+
+  it('knows nothing of a window that was closed', async () => {
+    const only = { screenId: null, speaks: true, correction: 0 };
+    await saved(w, { screens: [only] });
+    expect((await windowOf(w)).statusCode).toBe(202);
+    expect((await boardVoice(w)).windowSound.state).toBe('on');
+    w.clock.advanceBy(91_000);
+    expect((await boardVoice(w)).windowSound.state).toBe('unknown');
+    await saved(w, { screens: [{ ...only, speaks: false }] });
+  });
 });
 
 describe('the mute (criterion 28)', () => {
@@ -298,6 +334,10 @@ describe('the mute (criterion 28)', () => {
 describe('who may', () => {
   it('sets up, mutes and reports only in a branch of theirs, by their role', async () => {
     const accountant = await w.member('accountant');
+    // A doctor held to their own queue does not touch every doctor's calls.
+    expect(refusal(await muteOf(w, { off: true }, doctor.cookie))).toEqual([403, 'forbidden']);
+    const theirWindow = await windowOf(w, [], undefined, doctor.cookie);
+    expect(refusal(theirWindow)).toEqual([403, 'forbidden']);
     const stranger = await w.world.clinic();
     expect((await voiceOf(w, w.desk.cookie)).statusCode).toBe(403);
     expect((await saveOf(w, {}, w.desk.cookie)).statusCode).toBe(403);

@@ -209,8 +209,8 @@ export const TENANT_EVENTS = [
   'queue.screen_paired',
   'queue.screen_revoked',
   // A-10-03 (spec A-10 criteria 27, 41): the branch's voice document saved (the branch is the
-  // target; its values, and how many rooms' phrases and screens changed), its sound muted (until
-  // when) and given back; never a room's or a screen's name
+  // target; its values, how many rooms' phrases and screens changed, and the first ten by id), its sound
+  // muted (until when) and given back; never a room's or a screen's name
   'queue.voice_settings_changed',
   'queue.voice_muted',
   'queue.voice_unmuted',

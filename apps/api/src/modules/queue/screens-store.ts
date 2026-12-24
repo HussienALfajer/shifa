@@ -6,11 +6,17 @@ import { SCREEN_RULES, VOICE_SOUND_RULES } from '@shifa/contracts';
 import { membership, queueCall, queueOccurrence, queueScreen, room, type Tx } from '@shifa/db';
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import { screenSignal } from '../realtime/index.ts';
-import { dayBounds, todayIn } from '../scheduling/index.ts';
+import { addDays, dayBounds, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './day.ts';
 import type { BranchSound } from './voice-heard.ts';
 
 export type ScreenRow = typeof queueScreen.$inferSelect;
+
+/**
+ * A call made today is of a queue of these days at most: a shift past midnight, an offline command
+ * brought in within its 36 hours. The bound keeps a read of the day off the branch's history.
+ */
+export const QUEUE_DAYS_BACK = 2;
 
 /** The branch's screens not revoked, oldest first. */
 export function liveScreens(tx: Tx, branchId: string): Promise<ScreenRow[]> {
@@ -66,7 +72,8 @@ export async function screenCalls(tx: Tx, row: ScreenRow, now: Date, standing: n
 
 async function shownCalls(tx: Tx, row: ScreenRow, now: Date, fresh: Date) {
   const zone = await branchZone(tx, row.branchId);
-  const day = dayBounds(todayIn(zone, { now: () => now }), zone);
+  const today = todayIn(zone, { now: () => now });
+  const day = dayBounds(today, zone);
   const shown =
     row.showBy === 'doctor'
       ? inArray(queueOccurrence.memberId, row.memberIds)
@@ -103,6 +110,7 @@ async function shownCalls(tx: Tx, row: ScreenRow, now: Date, fresh: Date) {
       and(
         eq(queueOccurrence.branchId, row.branchId),
         or(isNull(queueCall.undoneAt), gt(queueCall.at, fresh)),
+        gte(queueOccurrence.queueDate, addDays(today, -QUEUE_DAYS_BACK)),
         gte(queueCall.at, day.start),
         shown,
       ),

@@ -9,10 +9,10 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cmd, deviceOf, one } from '../offline/commands-support.ts';
-import { snapshot } from '../offline/support.ts';
+import { changesOf, changesSince, snapshot } from '../offline/support.ts';
 import { called, callsOf, nextOf, recalled, recallOf, undoOf } from '../queue/call-support.ts';
 import { saveDoctor } from '../queue/order-support.ts';
-import { pairedScreen, screenState, screens, testOf } from '../queue/screen-support.ts';
+import { pairedScreen, screenState, screens } from '../queue/screen-support.ts';
 import {
   arrived,
   cardOf,
@@ -25,7 +25,7 @@ import {
   today,
 } from '../queue/support.ts';
 import { outboxOf, staffChannel } from '../realtime/support.ts';
-import { createRoom } from '../scheduling/support.ts';
+import { createRoom, post } from '../scheduling/support.ts';
 import {
   confirmOf,
   log,
@@ -38,7 +38,7 @@ import {
   voice,
   windowOf,
 } from './branch-support.ts';
-import { seedPack } from './support.ts';
+import { refusal, seedPack } from './support.ts';
 
 let w: DayWorld;
 let doctor: Member;
@@ -215,7 +215,9 @@ describe('a call nobody ought to say', () => {
     expect((await hallSound())?.state).toBe('quiet');
     // A test sounds even then.
     await hallSees();
-    expect((await testOf(w, hall.screen.id)).statusCode).toBe(202);
+    const test = `/queue/screens/${hall.screen.id}/test`;
+    const sounded = await post(w.world.app, test, { sound: true }, w.desk.cookie);
+    expect(sounded.statusCode).toBe(202);
     await saved(w, { periods: [], enabled: false });
     expect(await confirm()).toBeNull();
     expect((await hallSound())?.state).toBe('off');
@@ -258,6 +260,13 @@ describe('without internet (criteria 14, 20)', () => {
     expect(snap.voice).toMatchObject({ packVersion: '2026.1', speaks: false, volume: 70 });
     expect(snap.playList?.packVersion).toBe('2026.1');
     expect(snap.rooms[0]?.phraseKey).toBe(suggestedPhrase('الغرفة 1'));
+    // They come with a snapshot only: once the voice changed, the device is sent for another.
+    expect((await changesSince(w, snap.cursor)).cursor.split('.')[3]).toMatch(/^v/);
+    await saved(w, { volume: 60 });
+    const old = await changesOf(w, w.desk.cookie, snap.cursor);
+    expect(refusal(old)).toEqual([410, 'cursor_too_old']);
+    expect((await snapshot(w)).voice?.volume).toBe(60);
+    await saved(w, { volume: 70 });
   });
 
   it('does not have an old call said when it is brought in, nor holds it against anyone', async () => {

@@ -28,7 +28,7 @@ import {
   type Tx,
   voicePackInUse,
 } from '@shifa/db';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
@@ -36,11 +36,13 @@ import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { screenSignal, signal } from '../realtime/index.ts';
 import { activeRooms, dayBounds, todayIn } from '../scheduling/index.ts';
-import type { Who } from './access.ts';
+import { assertBoard, type Who } from './access.ts';
 import { branchZone } from './day.ts';
 import { pairedScreenIds } from './screens-store.ts';
 import { voiceDocument } from './voice-document.ts';
 import { loadVoice, type Player, playersOf, voiceRow } from './voice-state.ts';
+
+const AUDIT_CHANGES = 10;
 
 const issue = (path: string, reason: ValidationIssueReason): ValidationIssue => ({
   path: `body.${path}`,
@@ -58,7 +60,7 @@ export class VoiceSettingsService {
   /** The document with its sounds from one moment. */
   read(who: Who, branchId: string): Promise<QueueVoice> {
     return this.tenants.read(who.scope, async (tx) => {
-      await this.#branch(tx, who, branchId, 'queue.setup.manage');
+      await this.#branch(tx, who, branchId);
       return this.#document(tx, who, branchId, this.clock.now());
     });
   }
@@ -66,7 +68,7 @@ export class VoiceSettingsService {
   save(who: Who, body: SaveQueueVoice, requestId: string): Promise<QueueVoice> {
     const { branchId } = body;
     return this.tenants.run(who.scope, async (tx) => {
-      await this.#branch(tx, who, branchId, 'queue.setup.manage');
+      await this.#branch(tx, who, branchId);
       await this.#lock(tx, who, branchId);
       const now = this.clock.now();
       const last = (await voiceRow(tx, branchId))?.savedAt ?? null;
@@ -101,6 +103,14 @@ export class VoiceSettingsService {
         .insert(queueVoice)
         .values({ tenantId, branchId, ...set })
         .onConflictDoUpdate({ target: [queueVoice.tenantId, queueVoice.branchId], set });
+      const said = new Map(
+        (
+          await tx
+            .select({ roomId: queueVoiceRoom.roomId, phraseKey: queueVoiceRoom.phraseKey })
+            .from(queueVoiceRoom)
+            .where(inArray(queueVoiceRoom.roomId, [...rooms.keys()]))
+        ).map((r) => [r.roomId, r.phraseKey]),
+      );
       for (const { roomId, phraseKey } of body.rooms) {
         const room = { phraseKey, roomName: rooms.get(roomId) ?? '', setBy: userId, setAt: at };
         await tx
@@ -115,25 +125,42 @@ export class VoiceSettingsService {
         const was = players.get(screenId);
         // Calls made while it only showed them are not held against it.
         const since = speaks && !was?.speaks ? { speaksSince: at } : {};
+        // What was only worked out stays so when it is sent back as read: the window of a branch
+        // without a screen must stop speaking once one is paired, and speak again without it.
+        const kept = was?.chosen === false && was.speaks === speaks;
+        const set = { speaks: kept ? null : speaks, correction, ...since };
         await tx
           .insert(queueVoiceScreen)
-          .values({ tenantId, branchId, screenId, speaks, correction, ...since })
+          .values({ tenantId, branchId, screenId, ...set })
           .onConflictDoUpdate({
             target: [
               queueVoiceScreen.tenantId,
               queueVoiceScreen.branchId,
               queueVoiceScreen.screenId,
             ],
-            set: { speaks, correction, ...since },
+            set,
           });
       }
+      const phrased = body.rooms.filter((r) => (said.get(r.roomId) ?? null) !== r.phraseKey);
+      const heard = body.screens.filter((s) => {
+        const was = players.get(s.screenId);
+        return was?.speaks !== s.speaks || was.correction !== s.correction;
+      });
       await this.#changed(tx, who, branchId, at, 'queue.voice_settings_changed', requestId, {
         enabled: body.enabled,
         times: body.times,
         volume: body.volume,
-        periods: body.periods.length,
-        rooms: body.rooms.length,
-        screens: body.screens.length,
+        periods: body.periods.map((p) => `${p.from}-${p.to} ${String(p.volume ?? 'silent')}`),
+        rooms: phrased.length,
+        screens: heard.length,
+        // Which, by id: an audit row holds 1 kB, so the first of them.
+        changed: [
+          ...heard.map(
+            (s) =>
+              `${s.screenId ?? 'window'} ${s.speaks ? 'speaks' : 'shows'} ${String(s.correction)}`,
+          ),
+          ...phrased.map((r) => `${r.roomId} ${r.phraseKey ?? 'none'}`),
+        ].slice(0, AUDIT_CHANGES),
       });
       return this.#document(tx, who, branchId, now);
     });
@@ -142,7 +169,8 @@ export class VoiceSettingsService {
   mute(who: Who, body: MuteQueueVoice, requestId: string): Promise<VoiceMute> {
     const { branchId } = body;
     return this.tenants.run(who.scope, async (tx) => {
-      const zone = await this.#branch(tx, who, branchId, 'queue.manage');
+      await assertBoard(tx, who, branchId);
+      const zone = await branchZone(tx, branchId);
       await this.#lock(tx, who, branchId);
       const now = this.clock.now();
       const voice = await loadVoice(tx, branchId, now);
@@ -174,16 +202,11 @@ export class VoiceSettingsService {
     });
   }
 
-  /** The zone of a branch where the member holds `key` (404 elsewhere). */
-  async #branch(
-    tx: Tx,
-    who: Who,
-    branchId: string,
-    key: 'queue.setup.manage' | 'queue.manage',
-  ): Promise<string> {
-    const { here } = who.permissions.rolesGranting(who.principal, key, branchId);
+  /** The branch where the member sets the voice up (404 elsewhere). */
+  async #branch(tx: Tx, who: Who, branchId: string): Promise<void> {
+    const { here } = who.permissions.rolesGranting(who.principal, 'queue.setup.manage', branchId);
     if (here.length === 0) throw new NotFoundException();
-    return branchZone(tx, branchId);
+    await branchZone(tx, branchId);
   }
 
   async #lock(tx: Tx, who: Who, branchId: string): Promise<void> {
@@ -202,7 +225,7 @@ export class VoiceSettingsService {
     at: Date,
     event: AuditEventName,
     requestId: string,
-    data: Record<string, string | number | boolean>,
+    data: Record<string, string | number | boolean | readonly string[]>,
   ): Promise<void> {
     const { tenantId, userId } = who.scope;
     await tx.insert(auditEvent).values({

@@ -5,8 +5,10 @@
 // (the board, the screens, the log, the calls) asks here, so they never disagree.
 // * Who speaks when the owner has not said: the screen paired first; the reception's own window
 //   only while the branch has no paired screen.
+import { createHash } from 'node:crypto';
 import {
   correctedVolume,
+  SCREEN_RULES,
   type ScreenVoice,
   type SoundState,
   VOICE_RULES,
@@ -42,6 +44,8 @@ export const VOICE_DEFAULTS = {
 export interface Player {
   screen: ScreenRow | null;
   speaks: boolean;
+  /** Whether `speaks` was chosen (by the owner, or by a pairing), not worked out. */
+  chosen: boolean;
   correction: number;
   /** Calls before it are not held against this screen. */
   since: Date | null;
@@ -113,6 +117,7 @@ export async function playersOf(tx: Tx, branchId: string): Promise<Player[]> {
     return {
       screen,
       speaks: row?.speaks ?? byDefault,
+      chosen: typeof row?.speaks === 'boolean',
       correction: row?.correction ?? 0,
       since: times.length === 0 ? null : new Date(Math.max(...times)),
       sound: row?.sound ?? null,
@@ -187,6 +192,11 @@ export const speakersOf = (voice: BranchVoice, to: Destination): Player[] =>
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
+/** The reception's window says how its sound is every minute while it is open. */
+export const windowOpen = (player: Player, now: Date): boolean =>
+  player.soundAt !== null &&
+  now.getTime() - player.soundAt.getTime() <= SCREEN_RULES.seenSeconds * 1000;
+
 /** A player's sound as the branch sees it now: what the settings say, then what it said. */
 export function soundOf(
   voice: BranchVoice | null,
@@ -201,7 +211,10 @@ export function soundOf(
   };
   if (voice === null) return { ...base, state: 'off' };
   if (!player?.speaks) return { ...base, state: 'show_only' };
-  if (player.sound === null) return { ...base, state: 'unknown' };
+  // The window has no status beside its sound: closed, nobody knows (a screen's says «غير متصلة»).
+  if (player.sound === null || (player.screen === null && !windowOpen(player, voice.now))) {
+    return { ...base, state: 'unknown' };
+  }
   if (voice.mutedUntil) return { ...base, state: 'muted', until: iso(voice.mutedUntil) };
   if (voice.volumeNow === null) return { ...base, state: 'quiet', until: iso(voice.volumeUntil) };
   if (player.sound === 'blocked') return { ...base, state: 'blocked' };
@@ -230,3 +243,15 @@ export function screenVoiceOf(
     mutedUntil: iso(voice.mutedUntil),
   };
 }
+
+/**
+ * A mark of what a reception device keeps of the voice (the window's part and the rooms' phrases);
+ * null while voice is off. Another mark than the device's asks it for a fresh snapshot.
+ */
+export const voiceMark = (voice: BranchVoice | null): string | null =>
+  voice === null
+    ? null
+    : createHash('sha256')
+        .update(JSON.stringify([screenVoiceOf(voice, null), [...voice.phrases].sort()]))
+        .digest('hex')
+        .slice(0, 12);

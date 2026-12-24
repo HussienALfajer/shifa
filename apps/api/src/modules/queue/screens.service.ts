@@ -17,7 +17,14 @@ import {
   type TestQueueScreen,
   type UpdateQueueScreen,
 } from '@shifa/contracts';
-import { type AuditEventName, auditEvent, queueScreen, type Tx, voicePackInUse } from '@shifa/db';
+import {
+  type AuditEventName,
+  auditEvent,
+  queueScreen,
+  queueVoiceScreen,
+  type Tx,
+  voicePackInUse,
+} from '@shifa/db';
 import { and, eq, gt, isNull, ne, sql, sum } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
@@ -26,7 +33,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { ScreenDevices } from '../identity/index.ts';
 import { ScreenChannels, screenSignal, signal } from '../realtime/index.ts';
 import { activeRooms, branchDoctors } from '../scheduling/index.ts';
-import type { Who } from './access.ts';
+import { assertBoard, type Who } from './access.ts';
 import { branchZone } from './day.ts';
 import { liveScreen, liveScreens, reachable, type ScreenRow, screensOf } from './screens-store.ts';
 import { branchSound } from './voice-heard.ts';
@@ -132,6 +139,11 @@ export class ScreensService {
       await this.#changed(tx, who, saved, 'queue.screen_changed', requestId, {
         showBy: saved.showBy,
       });
+      // Calls it did not show until now are not held against its sound.
+      await tx
+        .update(queueVoiceScreen)
+        .set({ speaksSince: this.clock.now() })
+        .where(eq(queueVoiceScreen.screenId, saved.id));
       // The TV shows something else now.
       await screenSignal(tx, who.scope.tenantId, saved.tokenHash ? [saved.id] : [], {
         kind: 'screen',
@@ -230,6 +242,7 @@ export class ScreensService {
       if (!row) throw new NotFoundException();
       const { here } = who.permissions.rolesGranting(who.principal, 'queue.manage', row.branchId);
       if (here.length === 0) throw new NotFoundException();
+      if (sound) await assertBoard(tx, who, row.branchId);
       const now = this.clock.now();
       if (!reachable(row, now)) throw new ApiError(409, 'screen_offline');
       if (sound) await assertAudible(tx, row.branchId, now);

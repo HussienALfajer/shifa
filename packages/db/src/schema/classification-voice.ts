@@ -89,8 +89,8 @@ export const BRANCH_VOICE_TABLES: TableClassification = {
 /**
  * SECURITY DEFINER functions of the voice packs (A-10-02, A-10-03): owned by the NOLOGIN role
  * shifa_voice, which reads which screens are paired and what version they hold, and adds signals to
- * realtime_outbox; EXECUTE for shifa_platform alone. Pinned in test/voice-packs.test.ts and
- * test/queue-voice.test.ts. Signature → what it does.
+ * realtime_outbox; EXECUTE for shifa_platform alone. Pinned in test/voice-packs.test.ts.
+ * Signature → what it does.
  */
 export const VOICE_FUNCTIONS: Readonly<Record<string, string>> = {
   'voice_pack_screens(text)':

@@ -4,7 +4,7 @@
 //   member "my patients only" limits, reads their own calls, whoever they ask for. Numbers and
 //   places only, never a patient's name.
 // * The window's report: `queue.manage` in the branch; what it did with the calls, and its sound.
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   CALL_LOG_RULES,
   type CallLog,
@@ -18,7 +18,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { namesByUser } from '../appointments/index.ts';
-import { viewReach, type Who } from './access.ts';
+import { assertBoard, viewReach, type Who } from './access.ts';
 import { branchZone } from './day.ts';
 import { type DayCall, heardState, resultsOf, todaysCalls } from './voice-heard.ts';
 import { VOICE_REPORT_LIMITS, writeReport } from './voice-results.ts';
@@ -87,8 +87,7 @@ export class CallLogService {
     const { branchId, ...report } = body;
     const now = this.clock.now();
     await this.tenants.run(who.scope, async (tx) => {
-      const { here } = who.permissions.rolesGranting(who.principal, 'queue.manage', branchId);
-      if (here.length === 0) throw new NotFoundException();
+      await assertBoard(tx, who, branchId);
       await branchZone(tx, branchId);
       const key = `${who.scope.userId}:${branchId.toLowerCase()}`;
       const wait = this.#reports.blocked(key, now.getTime());

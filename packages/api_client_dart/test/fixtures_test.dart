@@ -234,6 +234,11 @@ final _decoders = <String, Object Function(_Json)>{
   'VoiceClipList': (json) => VoiceClipList.fromJson(json).toJson(),
   'MarkedVoiceClip': (json) => MarkedVoiceClip.fromJson(json).toJson(),
   'PlayList': (json) => PlayList.fromJson(json).toJson(),
+  // A-10-03: a branch's voice, its mute, the call log, the screen that speaks
+  'QueueVoice': (json) => QueueVoice.fromJson(json).toJson(),
+  'VoiceMute': (json) => VoiceMute.fromJson(json).toJson(),
+  'CallLog': (json) => CallLog.fromJson(json).toJson(),
+  'ScreenState': (json) => ScreenState.fromJson(json).toJson(),
   'SessionDay': (json) => SessionDay.fromJson(json).toJson(),
   'ZReport': (json) => ZReport.fromJson(json).toJson(),
   // A-06-06: a payment preview, a receipt with its lines, the receipt print.

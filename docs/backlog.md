@@ -624,3 +624,5 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From slice A-10-03 (voice settings, results and the log)
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).
+- **A screen whose sound flaps** (`on`, `blocked`, `on`…) signals the board at each change, up to 60 a minute (security review): hold these signals to one every few seconds per screen.
+- **An unknown key in `plan_feature`** makes a running earlier instance refuse every plan limit (both reviews): warn and skip it when resolving, keep the refusal at the start.

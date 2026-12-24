@@ -44,8 +44,8 @@ The rules of [A-05's contract](A-05-screen-contract.md) hold unchanged: one row 
 | «إعادة نداء» in the notice | `POST /queue/:queueId/recall` (A-05) | unchanged | a new call id, so a new `confirm` | 429 `recall_too_soon` as today | `queue.manage` or the doctor's own | A-05 |
 | Screens strip and «الشاشات»: sound, download, last result | `GET /queue/screens` and the strip's part of `GET /queue/today` | | `QueueScreen` gains `sound` (`SoundState`), `lastCall.result`; the board gains `voice` (`enabled`, `mutedUntil`, `windowSound`; at A-10-03 also `mutedByName` and `window`, what the reception's window needs to speak) | `sound: unknown` for a screen that never reported | as today | A-10-03 |
 | Alarm «شاشة بلا صوت منذ…» (improvement 4) | the same read | | `silentSince` | ends by itself with the next `voice`, `partial` or `chime` | `queue.view` | A-10-03 |
-| «اكتم الصوت», «أعد الصوت» (improvement 5) | `PUT /queue/voice/mute` (new) | `branchId`, `minutes` (15, 30, 60) or `restOfDay`, or `off` | `mutedUntil`; signal `voice`; one audit row | 409 `voice_off` | `queue.manage` | A-10-03 |
-| «اختبار الصوت» | `POST /queue/screens/:id/test` (A-05) | `sound: true` | 202; the TV shows «اختبار», plays the chime and «الرقم واحد» at the general volume (gap 8) and reports `sound` | 409 `screen_offline`, `voice_off`, `muted`, `no_pack` | `queue.manage` | A-10-03 |
+| «اكتم الصوت», «أعد الصوت» (improvement 5) | `PUT /queue/voice/mute` (new) | `branchId`, `minutes` (15, 30, 60) or `restOfDay`, or `off` | `mutedUntil`; signal `voice`; one audit row | 409 `voice_off`; 403 for a doctor held to their own queue (A-10-03) | `queue.manage` | A-10-03 |
+| «اختبار الصوت» | `POST /queue/screens/:id/test` (A-05) | `sound: true` | 202; the TV shows «اختبار», plays the chime and «الرقم واحد» at the general volume (gap 8) and reports `sound` | 409 `screen_offline`, `voice_off`, `muted`, `no_pack`; with `sound` 403 for a doctor held to their own queue (A-10-03) | `queue.manage` | A-10-03 |
 
 ### «سجل النداءات» (`A10CallLog`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
@@ -62,7 +62,7 @@ The rules of [A-05's contract](A-05-screen-contract.md) hold unchanged: one row 
 | A call is spoken; three together; recall; no phrase; missing clip | none: composed on the device | | `lastCalls[]` with `at` (server time) and the shared function `announcement()` | fallback order of criterion 16 | | A-10-04 |
 | Result and sound state | `POST /screen/voice/results` (new) | `results[]` (`callId`, `result`, `reason`, `at`), `sound` (`SoundState` without names) | 202; signal `call_result` to staff | a second result for one call is ignored; a call this screen does not show → ignored and counted; 429 | screen token | A-10-03 |
 | «اضغط لتفعيل الصوت», awake, quiet, muted | none | | client behaviour; the state goes out with the route above | | | A-10-04 |
-| The reception's window (tier 1) | `GET /offline/snapshot` (A-05) | | gains the same `voice` part and `PlayList` | the window speaks from the stored pack with no internet, also when its switch says «تعرض فقط» (gap 12) | reception's session | A-10-03 |
+| The reception's window (tier 1) | `GET /offline/snapshot` (A-05) | | gains the same `voice` part and `PlayList`; once either the voice or a phrase changes, `GET /offline/changes` answers 410 and the device takes a new one (A-10-03) | the window speaks from the stored pack with no internet, also when its switch says «تعرض فقط» (gap 12) | reception's session | A-10-03 |
 | Its results | `POST /queue/voice/results` (new) | `branchId`, `results[]` (`callId` or the offline command's id), `sound` | as the screen's | sent every 60 s while the window is open, results or none (A-10-03); after going offline, sent after `POST /offline/commands`; lost ones never block a call | `queue.manage` | A-10-03 |
 
 ### «حزم الصوت» (`A10VoicePacks`, admin web)

@@ -50,8 +50,9 @@ export const VOICE_ROWS: Matrix = {
   'GET /queue/voice': ownerOnly,
   'PUT /queue/voice': ownerOnly,
   // `queue.manage`: not the accountant; nothing speaks in the matrix's branch (409 `voice_off`).
-  'PUT /queue/voice/mute': queueManagers(409),
-  'POST /queue/voice/results': queueManagers(200),
+  // A doctor held to their own queue does neither: both touch every doctor's calls.
+  'PUT /queue/voice/mute': { ...queueManagers(409), doctor: 403 },
+  'POST /queue/voice/results': { ...queueManagers(200), doctor: 403 },
   // «سجل النداءات»: `queue.view`.
   'GET /queue/calls': { ...everyone(200), anonymous: 401, platform_admin: 403 },
   // A screen's token, never a person's session.

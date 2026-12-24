@@ -58,7 +58,7 @@ import {
   pruneChanges,
 } from './offline-store.ts';
 import { sessionDevice } from './queue-store.ts';
-import { phraseOf, screenVoiceOf } from './voice-state.ts';
+import { loadVoice, phraseOf, screenVoiceOf, voiceMark } from './voice-state.ts';
 
 /** The member's offline reach in `branchId`: 403 without `queue.offline` there. */
 async function offlineReach(tx: Tx, who: Who, branchId: string): Promise<Reach> {
@@ -143,6 +143,7 @@ export class OfflineService {
           date: day.today,
           branchId,
           seq: counter.value,
+          voice: voiceMark(built.voice),
           billing: billing !== null,
         }),
         timeZone: day.zone,
@@ -225,7 +226,9 @@ export class OfflineService {
         cursor.seq > counter.value ||
         // A device that holds billing rows for a member who lost `billing.charge` takes a new
         // snapshot (with none): its invoices, credit, drawer and session go with the old one.
-        (cursor.billing && !chargesIn(who, branchId))
+        (cursor.billing && !chargesIn(who, branchId)) ||
+        // The voice, its phrases or its pack changed: they come with a snapshot only (A-10-03).
+        cursor.voice !== voiceMark(await loadVoice(tx, branchId, now))
       ) {
         throw cursorTooOld();
       }
@@ -234,6 +237,7 @@ export class OfflineService {
         date: today,
         branchId,
         seq: read.last,
+        voice: cursor.voice,
         billing: cursor.billing,
       });
       if (read.rows.length === 0) {

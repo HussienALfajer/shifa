@@ -31,6 +31,9 @@ All by Claude (delegated).
 - **The remedy** (`cause`): no speaking screen connected, then sound blocked, then no answer.
 - **An offline call brought in late** is `late`: no screen says it, `reported` is true for all, and its results may still arrive with the offline command's id.
 - **The entitlement is asked inside the transaction** (`featureIn`) where no session stands behind the read (a paired screen).
+- **What touches every doctor's calls** (mute, the window's results, the sound test) is refused (403) to a member held to their own queue, as the spec's permissions table says (owner, receptionist, assistant), though a doctor holds `queue.manage` for their own.
+- **`speaks` worked out stays worked out**: the page sends back what it read, and a default is not stored as a choice; so the window stops when a screen is paired and speaks again without one.
+- **A changed voice sends the reception device for a fresh snapshot**: the offline cursor carries a mark of the voice and answers 410 when it differs, which the client already follows.
 - **The board's `voice`** answers `enabled: false`, not null, without the entitlement; the window says how its sound is every 60 s, results or none.
 - **The TV and the reception window as they are now** already leave out calls taken back and brought in late; everything they say and show of sound is A-10-04's.
 
@@ -38,7 +41,8 @@ Changes of the [contract](../specs/scheduling/A-10-screen-contract.md), marked "
 
 ## Database
 Migrations `20261224121151_a10_branch_voice` and `20261224121152_a10_branch_voice_policies`: tables `queue_voice`, `queue_voice_room`, `queue_voice_screen`, `queue_call_result`, column `queue_call.voice`. The entitlement `queue.voice` is on in the three plans.
-Rollback: the tables are new and `queue_call.voice` has a default, so the earlier build runs with them in place.
+Deploy: replace the running instances together with the migration. An instance that does not know the key `queue.voice` refuses every plan-limit check once it sees it in `plan_feature`.
+Rollback: delete the three `queue.voice` rows of `plan_feature` first (lift FORCE RLS for it as the migration does), or the earlier build does not start. The tables and the nullable `queue_call.voice` may stay.
 
 ## Evidence
 | Criterion | Proven by |
@@ -49,7 +53,9 @@ Rollback: the tables are new and `queue_call.voice` has a default, so the earlie
 | Isolation | cases for the four tables in `packages/db/test/isolation/cases/queue-voice.ts`; route matrix, support matrix, table access, privileges |
 | 14, 15 (the TV of today) | `packages/web-shell/test/a05t-tv.test.tsx`: a call taken back is neither flashed nor listed |
 
-VERIFY_PLACEHOLDER
+- `verify`: VERIFY_RESULT
+- Reviews (`reviewer`, `security-reviewer`): nothing blocking. Fixed, with tests: a default stored as a choice by a save; a closed window still «on»; a doctor could mute the branch or answer for the window; the offline voice went stale; the audit row said how many were sent, not what changed; a sound test in silent time had no test. Fixed without one: the day's calls were read over the branch's whole history; 50 signals from one report; a screen's new selection made it look silent.
+- Deferred to [backlog](../backlog.md): a screen whose sound flaps signals the board each time.
 
 ### Locked test changes
 None were locked (built in a project thread). `screen-state.test.ts` expected five calls after six within a minute; the read now returns all six (contract, "Existing API"). The queue's lists moved to companion files for the 400-line rule (`table-access.queue.ts`, `openapi.paths.screens.ts`).
@@ -57,6 +63,8 @@ None were locked (built in a project thread). `screen-state.test.ts` expected fi
 ## Notes for the next session
 - A-10-04: `voice`, `playList` and the rooms' `phraseKey` are in the offline snapshot; `StoreMeta.voice` keeps the first, the play list is not stored yet. `ScreenState.lastCalls` can hold 50: draw `stripCalls()`.
 - A-10-04: `POST /queue/screens/:id/test` now needs a body (`{}`, or `{ sound: true }`).
+- A TV or page still open on the earlier version flashes calls taken back, and its screen test answers 400, until it reloads.
+- A-10-04: the TV's `SIGNAL_KINDS` has no `voice` yet: add it for criterion 27's 5 s.
 - A-10-04: turn `waiting` into `unconfirmed` at `confirmBy` by server time, then read again; the signals are `voice` and `call_result`.
 - A-10-05: `voicePeriods()` and `suggestedPhrase()` of `@shifa/contracts` answer the page as they do the server.
 - A-11b: a destination's words are `VOICE_PHRASES` by `phraseKey`.

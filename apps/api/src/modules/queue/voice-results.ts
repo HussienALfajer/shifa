@@ -34,6 +34,7 @@ export async function writeReport(
     report.results.length === 0 ? [] : await todaysCalls(tx, from.branchId, now);
   const byId = new Map(calls.map((c) => [c.id, c]));
   let ignored = 0;
+  let told: string | null = null;
   for (const { callId, result, reason, at } of report.results) {
     const call = byId.get(callId.toLowerCase());
     if (!call || !shows(from.screen, call)) {
@@ -54,9 +55,11 @@ export async function writeReport(
       })
       .onConflictDoNothing()
       .returning({ id: queueCallResult.id });
-    if (written) {
-      await signal(tx, from.tenantId, from.branchId, { kind: 'call_result', callId: call.id });
-    }
+    if (written) told = call.id;
+  }
+  // One signal a report: it only tells the readers to read again.
+  if (told !== null) {
+    await signal(tx, from.tenantId, from.branchId, { kind: 'call_result', callId: told });
   }
   await writeSound(tx, from, report.sound, now);
   return ignored;

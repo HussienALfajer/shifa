@@ -8,7 +8,6 @@ import {
   type CallResult,
   HEARD_OUTCOMES,
   type QueueTodayVoice,
-  SCREEN_RULES,
   type SoundState,
   VOICE_SOUND_RULES,
 } from '@shifa/contracts';
@@ -23,9 +22,9 @@ import {
 } from '@shifa/db';
 import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { namesByUser } from '../appointments/index.ts';
-import { dayBounds, todayIn } from '../scheduling/index.ts';
+import { addDays, dayBounds, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './day.ts';
-import { reachable } from './screens-store.ts';
+import { QUEUE_DAYS_BACK, reachable } from './screens-store.ts';
 import {
   audible,
   type BranchVoice,
@@ -36,10 +35,10 @@ import {
   shows,
   soundOf,
   speakersOf,
+  windowOpen,
 } from './voice-state.ts';
 
 const CONFIRM_MS = VOICE_SOUND_RULES.confirmSeconds * 1000;
-const SEEN_MS = SCREEN_RULES.seenSeconds * 1000;
 
 export interface HeardCall extends Destination {
   id: string;
@@ -91,7 +90,8 @@ export async function resultsOf(
 /** The branch's calls of today in its zone, the undone too, newest first. */
 export async function todaysCalls(tx: Tx, branchId: string, now: Date): Promise<DayCall[]> {
   const zone = await branchZone(tx, branchId);
-  const { start } = dayBounds(todayIn(zone, { now: () => now }), zone);
+  const today = todayIn(zone, { now: () => now });
+  const { start } = dayBounds(today, zone);
   return tx
     .select({
       id: queueCall.id,
@@ -122,7 +122,13 @@ export async function todaysCalls(tx: Tx, branchId: string, now: Date): Promise<
       ),
     )
     .leftJoin(room, and(eq(room.tenantId, queueCall.tenantId), eq(room.id, queueCall.roomId)))
-    .where(and(eq(queueOccurrence.branchId, branchId), gte(queueCall.at, start)))
+    .where(
+      and(
+        eq(queueOccurrence.branchId, branchId),
+        gte(queueOccurrence.queueDate, addDays(today, -QUEUE_DAYS_BACK)),
+        gte(queueCall.at, start),
+      ),
+    )
     .orderBy(desc(queueCall.at), desc(queueCall.id));
 }
 
@@ -144,10 +150,8 @@ export function heardState(
 }
 
 /** A screen reads by itself; the window only says how its sound is. */
-function online(player: Player, now: Date): boolean {
-  if (player.screen) return reachable(player.screen, now);
-  return player.soundAt !== null && now.getTime() - player.soundAt.getTime() <= SEEN_MS;
-}
+const online = (player: Player, now: Date): boolean =>
+  player.screen ? reachable(player.screen, now) : windowOpen(player, now);
 
 /** The confirmation of the call that brought the patient into the room. */
 export function confirmOf(voice: BranchVoice, call: HeardCall, results: CallResult[]): CallConfirm {
