@@ -16,7 +16,7 @@ A person with a proven phone books, moves and cancels for themselves or their fa
 New tables: clinic tables with FORCE RLS, classification and isolation cases (chart links, request data, online origin); global ones with policies on the person (account, persons, devices, consents) or none beyond the service (holds, without personal data). Permission key: `booking.requests.decide`.
 
 Tests written first: 50 parallel bookings of one time by web and reception, one wins; reception books over a hold; replay by id; the deadline to the minute; both ends of a request by a fake clock; a move accepted, declined and unanswered; each limit; holds without cookies up to the cap; the original cancelled while a move waits; a joined chart whose phone differs stays closed; a used proof; a stranger cannot exhaust another phone; another account's appointment is 404; a patient session on staff routes and the reverse; the similar chart never in a public answer; the leak test; isolation cases for the second policies.
-Estimated hand-written lines: ~9,000 (above ADR-0032 as proposed to the owner, OD-279).
+Estimated hand-written lines: ~9,000 (above ADR-0032 by the owner's choice, OD-279).
 
 ## From A-11a-01
 Every row of the [contract](../specs/patient-app/A-11a-screen-contract.md) owned by A-11a-04, and its table of the existing API.

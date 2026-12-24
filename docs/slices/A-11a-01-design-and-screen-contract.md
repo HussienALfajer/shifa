@@ -1,6 +1,6 @@
 # A-11a-01 Design slice: every verification, public page and booking screen and the screen-to-API contract
 
-Status: In review (drawings wait for the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11a-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11a-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), section "Screens" (all of it), criteria 1–29 as seen on screen · Requirements: PLT-08, PLT-11, PLT-12, PLT-39, SCH-10 to SCH-13, SCH-17, PAT-15, PAT-16, PAT-19, PAT-22, PAT-31, PAT-32, PAT-34, MSG-04 · Decisions: ADR-0010, ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0063, OD-264, OD-278, OD-279
 
 First slice of A-11a: nothing of it is built before its drawings, contract and kept improvements are approved. No product code.
@@ -9,7 +9,7 @@ First slice of A-11a: nothing of it is built before its drawings, contract and k
 The owner tests every A-11a screen in Play, keeps or drops each gap answer and improvement knowing its cost, and a written [screen-to-API contract](../specs/patient-app/A-11a-screen-contract.md) follows, which A-11a-02 and A-11a-04 build and A-11a-03 and A-11a-05 draw from.
 
 ## Stopped at
-Drawn and shown to the owner 2026-12-24; waiting for the approval.
+Done. The owner approved every screen on 2026-12-24 with gap answers ف1–ف27, improvements 1–9, all kept, and five slices: criteria 30–65 of the spec. The contract is final; A-11a-02 to A-11a-05 have slice files. Next: A-11a-02, beside A-09.
 
 ## What is drawn
 Page "Proposals" of both canvases, last row, under «A-11a»: the boards named in the contract, 32 on "Shifa Screens · Clinic web" and 4 on "Shifa Screens · Admin web". Approved boards are copied, not changed. New components on `A11SheetComponents` with every state: BookingDays, TimeButton, BookingSummary (with the hold's countdown), BookingSteps, DoctorCard, PaperRow, MapBox.
@@ -44,7 +44,7 @@ Page "Proposals" of both canvases, last row, under «A-11a»: the boards named i
 | ف26 | A request too near to be answered | From 3 hours ahead; a number at least 30 minutes | 64 |
 | ف27 | A number that passed to someone else | The birth year on a new device | 65 |
 
-| # | Improvement | Source | Lines | Slices |
+| # | Improvement (all kept) | Source | Lines | Slices |
 |---|---|---|---|---|
 | 1 | Nearby landmark | Claude's own (addresses in Aleppo and Azaz) | ~30 | 02, 03 |
 | 2 | «ماذا تحضر معك» per type | Claude's own | ~50 | 02, 05 |
@@ -71,6 +71,7 @@ Few and large, as the owner asked for A-08 (OD-264); above ADR-0032's budget, bu
 02 and 03 need merged work only and run beside A-09. 04 needs 02 and A-09-02 to A-09-04. 05 needs 04, and 03's components. A-11b gets its own design slice and reuses 04.
 
 ## Evidence
+- Owner's approval 2026-12-24 (decision card «أعتمد الكل»): all drawings, gap answers, improvements and slices
 - Critic: one round, 25 findings, all fixed on the drawings: double bookings across boards, a queue number reviewed as a time, cancel rules of a queue, «موثّق» on a stopped doctor, missing states
 - After it, two texts that promised a message were corrected: the platform's number never starts a chat, and a patient without opt-in gets none
 - Reviewer on the contract: 26 findings; all taken. Joining a similar chart no longer opens it to the account; a request ends with its old appointment; queues are named by date and shift; approval leaves time to answer (ف26); a passed-on number asks the birth year (ف27); «ماذا تحضر معك» got its field. The last three were added to `A11Online`, `A11Book` and `A11My`

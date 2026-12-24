@@ -56,7 +56,7 @@ After booking
 28. On the day it shows A-05's public view: now, your number, ahead, expected time, delay. A-05's ticket page is unchanged.
 29. Confirmation, moves, reminders and delays go through A-09's events.
 
-From the drawings (A-11a-01, waiting for the owner's approval): gap answers
+From the drawings (A-11a-01, approved 2026-12-24): gap answers
 30. The clinic page orders its doctors by nearest free time, then by name.
 31. For a doctor in two branches the patient chooses the branch before any time is shown.
 32. A browser closed while the code is being sent goes on from the same step when it is opened again on that device.

@@ -15,7 +15,7 @@ A super admin verifies a doctor, the owner publishes the clinic, and a stranger 
 New tables: clinic tables with FORCE RLS, classification with an export class (ADR-0062) and isolation cases (page settings, online rules, agreement, visits); global tables with their own policies (verification, papers, profile, addresses, the published copy). The public role reads the published copy and calls free time; it has no other right. Permission keys: `public.page.manage`, `booking.online.manage`.
 
 Tests written first: every state and one paper sent again; one approval in two clinics; owner, support and export refused the papers; deletion by a fake clock; each condition of criterion 8 removed in turn, gone within 60 s; reserved, taken and old addresses; a text with a link or number; the fee after a price change; each rule at its edges and in the branch's zone; the leak test of every public answer; the permission matrix with the public principal; isolation cases.
-Estimated hand-written lines: ~8,500 (above ADR-0032 as proposed to the owner, OD-279).
+Estimated hand-written lines: ~8,500 (above ADR-0032 by the owner's choice, OD-279).
 
 ## From A-11a-01
 Every row of the [contract](../specs/patient-app/A-11a-screen-contract.md) owned by A-11a-02, and its table of the existing API.

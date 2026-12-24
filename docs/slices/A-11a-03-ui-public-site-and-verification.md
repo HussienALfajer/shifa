@@ -14,7 +14,7 @@ A patient with a slow phone reads the clinic's page, the owner publishes it and 
 **Part 4: the doctor and admin.** «توثيق حسابي», «ظهوري للمرضى», «توثيق الأطباء».
 
 Tests written first: the page read with scripts off; largest paint ≤ 2.5 s on throttled 3G; components with axe and RTL; each state against the approved drawing; poster goldens; journeys on the real backend: papers → return → approve → agree → publish → a stranger reads the page.
-Estimated hand-written lines: ~9,500 (above ADR-0032 as proposed to the owner, OD-279).
+Estimated hand-written lines: ~9,500 (above ADR-0032 by the owner's choice, OD-279).
 
 ## From A-11a-01
 Boards `A11Clinic`, `A11Doctor`, `A11Privacy`, `A11PublicPage`, `A11Poster`, `A11Online`, `A11Pin`, `A11Verify`, `A11Profile`, `A11SheetComponents`, `A11VerifyQueue`, `A11VerifyOne`.

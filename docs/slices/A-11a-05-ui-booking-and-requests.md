@@ -14,7 +14,7 @@ A patient books in under two minutes from a link, and reception accepts, decline
 **Part 4: the full journeys.**
 
 Tests written first: each state against the approved drawing, axe and RTL at phone sizes; a lost line at confirm; the browser closed during the code; another device sees nothing; journeys on the real backend with the fake gateway: a time, a number, for a child, with approval, a move, a cancel, a similar chart joined; a booking in under two minutes by a script's clock without the wait for WhatsApp.
-Estimated hand-written lines: ~8,500 (above ADR-0032 as proposed to the owner, OD-279).
+Estimated hand-written lines: ~8,500 (above ADR-0032 by the owner's choice, OD-279).
 
 ## From A-11a-01
 Boards `A11Book`, `A11My`, `A11Requests`, `A11Marks`, `A11SheetComponents`.
