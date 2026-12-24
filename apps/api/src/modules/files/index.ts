@@ -6,6 +6,7 @@ export {
   type UsedFile,
 } from './export-parts.ts';
 export { FilesModule } from './files.module.ts';
+export { IMAGE_OPTIONS, inspect, sniff } from './inspect.ts';
 export {
   type FileBytes,
   type NamedFile,
@@ -13,4 +14,5 @@ export {
   type PrintPurpose,
   StoredFiles,
 } from './stored-files.service.ts';
-export { UploadCleaner } from './upload-cleaner.ts';
+export { Turns } from './turns.ts';
+export { chunkPart, UploadCleaner } from './upload-cleaner.ts';

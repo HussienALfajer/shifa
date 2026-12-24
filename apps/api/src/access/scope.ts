@@ -66,7 +66,23 @@ export function ticketScope(scope: { tenantId: string }): RequestScope {
 }
 
 /**
- * The fourth exception (A-09-02): a WhatsApp event or the health check acts in one clinic without a
+ * The fourth exception (A-11a-02, ADR-0063): the public site acts in the clinic of a public address
+ * found in the directory, or a change made elsewhere rebuilds a clinic's published copy; nobody is
+ * signed in there. With `userId`, one's own appearance in another clinic one is a doctor of: call
+ * only with a clinic found among that person's active memberships on the auth path. A stranger's
+ * reads are `readOnly`: the database refuses any write in them.
+ */
+export function publicScope(scope: {
+  tenantId: string;
+  userId?: string;
+  readOnly?: true;
+}): RequestScope {
+  const { tenantId, userId = NO_PERSON, readOnly } = scope;
+  return issue({ tenantId, branchId: null, userId, ...(readOnly ? { readOnly } : {}) });
+}
+
+/**
+ * The fifth exception (A-09-02): a WhatsApp event or the health check acts in one clinic without a
  * person. Call only with the clinic named by a session whose container signed the webhook, or by the
  * list of sessions due for a check, or by a super admin's audited stop (its owners are told); the
  * clinic's session row is then read in that clinic.
@@ -76,7 +92,7 @@ export function gatewayScope(scope: { tenantId: string }): RequestScope {
 }
 
 /**
- * The fifth exception (A-12-04): what the API makes in the background for a clinic goes on after a
+ * The sixth exception (A-12-04): what the API makes in the background for a clinic goes on after a
  * restart, and is deleted when its time is over, with nobody asking. Call only with a clinic of the
  * list of those due (`clinicsWithFilesDue`); the work due is then read in that clinic. A making of a
  * full export names the owner who asked, whose rights it was asked with.
@@ -86,8 +102,8 @@ export function jobScope(scope: { tenantId: string; userId?: string }): RequestS
 }
 
 /**
- * True only for a scope the guard, linkScope(), deviceScope(), ticketScope(), gatewayScope() or
- * jobScope() issued (and nobody changed: it is frozen).
+ * True only for a scope the guard, linkScope(), deviceScope(), ticketScope(), publicScope(),
+ * gatewayScope() or jobScope() issued (and nobody changed: it is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);

@@ -1,5 +1,7 @@
 // What each code in the archive means (spec A-12 criterion 36), by `table.column`. The codes are those
 // of the database's own checks: a test compares both, so a code without a meaning fails it.
+import { DAY_CODE_WORDS } from './words-codes-days.ts';
+
 type Words = Readonly<Record<string, string>>;
 
 const CURRENCY: Words = { SYP: 'ليرة سورية', TRY: 'ليرة تركية', USD: 'دولار أمريكي' };
@@ -15,10 +17,6 @@ const VITAL: Words = {
   bmi: 'مؤشر كتلة الجسم',
 };
 const AGE: Words = { infant: 'رضيع', child: 'طفل', adult: 'بالغ' };
-const WALK_IN: Words = {
-  every_n: 'واحد بلا موعد بعد كل عدد من المواعيد',
-  arrival: 'بحسب الوصول',
-};
 const DISCOUNT: Words = { amount: 'مبلغ', percent: 'نسبة' };
 const FOLLOW_UP: Words = {
   '1w': 'بعد أسبوع',
@@ -48,6 +46,7 @@ const MOVEMENT: Words = {
 };
 
 export const CODE_WORDS: Readonly<Record<string, Words>> = {
+  ...DAY_CODE_WORDS,
   'appointment.status': {
     booked: 'محجوز',
     confirmed: 'مؤكد',
@@ -271,24 +270,6 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   'print_layout.header': { system: 'ترويسة يطبعها النظام', preprinted: 'ورق مطبوع مسبقاً' },
   'print_layout.logo': { right: 'يمين', centre: 'وسط', none: 'بلا شعار' },
   'print_layout.text_size': { normal: 'عادي', large: 'كبير' },
-  'queue_call.kind': { call: 'نداء', recall: 'نداء ثانٍ' },
-  'queue_call.voice': { due: 'يُنطق', none: 'بلا صوت', late: 'فات وقته' },
-  'queue_delay.kind': { minutes: 'تأخير بالدقائق', started: 'بدأ الدور', cleared: 'انتهى التأخير' },
-  'queue_delay.reason': {
-    late_start: 'بداية متأخرة',
-    emergency_case: 'حالة إسعافية',
-    long_procedure: 'إجراء طويل',
-    other: 'غير ذلك',
-  },
-  'queue_entry.no_show_by': { manual: 'موظف', system: 'النظام في آخر اليوم' },
-  'queue_entry.emergency_reason': {
-    pain: 'ألم شديد',
-    trauma: 'إصابة',
-    bleeding: 'نزف',
-    other: 'غير ذلك',
-  },
-  'queue_occurrence.walk_in_rule': WALK_IN,
-  'queue_setting.walk_in_rule': WALK_IN,
   'receipt.reason_code': {
     not_provided: 'خدمة لم تُقدَّم',
     wrong_charge: 'خطأ في الحساب',

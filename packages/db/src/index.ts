@@ -63,6 +63,7 @@ export {
   type PlatformDb,
   type PlatformTx,
 } from './platform.ts';
+export { type FoundPublicClinic, lookupPublicClinic, newerCopyOnly } from './public-directory.ts';
 export {
   claimSignals,
   type OutboxRow,

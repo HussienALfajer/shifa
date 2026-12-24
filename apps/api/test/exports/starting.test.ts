@@ -1,6 +1,6 @@
 // Who starts a full export and when, and who takes it away (spec A-12 criteria 31, 37, 39, 41, 42, 59,
-// 60; slice A-12-04): the owner's password and a fresh code, one a day, never in a support session;
-// the parts to the starter alone, whole or from where the download was cut; the other owners told;
+// 60; slice A-12-04): the owner's password and a fresh code, one a day (a support session reaches none
+// of it: test/support-access/support-matrix.test.ts); the parts to the starter alone, whole or from where the download was cut; the other owners told;
 // a suspended clinic's owner.
 import { randomUUID } from 'node:crypto';
 import { FileLink } from '@shifa/contracts';
@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { IdentityProof } from '../../src/modules/identity/index.ts';
 import { principalFor } from '../access/probe.ts';
 import { totpAt } from '../identity/totp.ts';
-import { supportTabOn } from '../patients/reads-support.ts';
 import { registered } from '../patients/support.ts';
 import { enrolTotp } from '../platform/support.ts';
 import {
@@ -72,16 +71,6 @@ const events = async (c: Clinic) =>
     .map((r) => [r.event, r.data]);
 const suspend = (c: Clinic, status: 'suspended' | 'active') =>
   patch(w.app, `/platform/clinics/${c.clinicId}`, { status }, w.admin.cookie);
-
-// First: a grant is checked against the database's own time, which the clock leaves behind.
-it('a support session reaches none of it', async () => {
-  const { tab } = await supportTabOn(w, await w.clinic());
-  for (const url of ['/clinic/exports', '/clinic/exports/notices']) {
-    const res = await get(w.app, url, tab);
-    expect([res.statusCode, errorCode(res)], url).toEqual([403, 'forbidden']);
-  }
-  expect((await post(w.app, '/clinic/exports', {}, tab)).statusCode).toBe(403);
-});
 
 describe('starting one', () => {
   it('asks for the password and a code never used, and counts what is wrong', async () => {

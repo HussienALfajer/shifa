@@ -36,6 +36,13 @@ export class FixedWindows {
     this.#windows.set(key, { start: now, count: 1 });
   }
 
+  /** Counts one, or answers the seconds to wait when `key` is used up (then not counted). */
+  take(key: string, now: number): number | null {
+    const wait = this.blocked(key, now);
+    if (wait === null) this.add(key, now);
+    return wait;
+  }
+
   #live(key: string, now: number): Window | undefined {
     const w = this.#windows.get(key);
     if (w && now - w.start >= this.windowMs) {

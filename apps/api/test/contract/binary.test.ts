@@ -47,7 +47,7 @@ interface Described {
 }
 
 describe('contracts of bytes', () => {
-  it('only an upload’s chunk takes bytes; files, images and voice clips answer them', async () => {
+  it('only an upload’s chunk and a photo take bytes; files, images, clips and tiles answer them', async () => {
     const { app } = await buildTestApp({ db: offlineDb() });
     try {
       const lines = Object.entries(buildOpenApiDocument(app).paths).flatMap(([path, item]) =>
@@ -74,9 +74,15 @@ describe('contracts of bytes', () => {
         'get /files/content/{token} answers 200 image/png',
         'get /files/content/{token} answers 200 image/webp',
         'get /me/print-profile/images/{kind} answers 200 image/png',
+        // A-11a-02: a page of a paper drawn for the super admin; a listed doctor's photo, the map
+        'get /platform/verifications/{id}/papers/{paperId} answers 200 image/jpeg',
         'get /platform/voice-packs/{id}/clips/{key}/audio answers 200 audio/ogg',
+        'get /public/clinics/{address}/doctors/{slug}/photo/{photoId} answers 200 image/jpeg',
+        'get /public/map/tiles/{z}/{x}/{y} answers 200 application/vnd.mapbox-vector-tile',
         'get /voice/clips/{sha256} answers 200 audio/ogg',
         'put /files/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
+        'put /me/public-profile/photo takes application/octet-stream',
+        'put /me/verification/papers/{paperId}/chunks/{offset} takes application/octet-stream',
         'put /platform/voice-packs/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
       ]);
     } finally {

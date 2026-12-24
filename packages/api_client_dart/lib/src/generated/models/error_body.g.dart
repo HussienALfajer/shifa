@@ -32,6 +32,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       .toList(),
   currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
   dailyLimit: (json['dailyLimit'] as num?)?.toInt(),
+  decided: json['decided'] == null
+      ? null
+      : AlreadyDecided.fromJson(json['decided'] as Map<String, dynamic>),
   details: (json['details'] as List<dynamic>?)
       ?.map((e) => ValidationIssue.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -89,15 +92,16 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : DateTime.parse(json['nextAllowedAt'] as String),
   offset: (json['offset'] as num?)?.toInt(),
+  pageChecks: (json['pageChecks'] as List<dynamic>?)
+      ?.map((e) => PublicPageCheck.fromJson(e as Map<String, dynamic>))
+      .toList(),
   paid: json['paid'] == null
       ? null
       : Money.fromJson(json['paid'] as Map<String, dynamic>),
-  payoutPreview: json['payoutPreview'] == null
-      ? null
-      : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
   voice: json['voice'] == null
       ? null
       : VoiceSettings.fromJson(json['voice'] as Map<String, dynamic>),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   prescription: json['prescription'] == null
       ? null
       : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
@@ -140,7 +144,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  payoutPreview: json['payoutPreview'] == null
+      ? null
+      : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -157,6 +163,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'conflicts': ?instance.conflicts,
   'currency': ?instance.currency,
   'dailyLimit': ?instance.dailyLimit,
+  'decided': ?instance.decided,
   'details': ?instance.details,
   'difference': ?instance.difference,
   'documentId': ?instance.documentId,
@@ -182,6 +189,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'month': ?instance.month,
   'nextAllowedAt': ?instance.nextAllowedAt?.toIso8601String(),
   'offset': ?instance.offset,
+  'pageChecks': ?instance.pageChecks,
   'paid': ?instance.paid,
   'payoutPreview': ?instance.payoutPreview,
   'place': ?instance.place,
@@ -415,10 +423,17 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notCancelled: 'not_cancelled',
   ErrorCode.bundleChanged: 'bundle_changed',
   ErrorCode.changedSince: 'changed_since',
+  ErrorCode.notReady: 'not_ready',
+  ErrorCode.addressTaken: 'address_taken',
+  ErrorCode.addressFixed: 'address_fixed',
+  ErrorCode.notPublished: 'not_published',
+  ErrorCode.onlineOff: 'online_off',
+  ErrorCode.stopped: 'stopped',
+  ErrorCode.inReview: 'in_review',
+  ErrorCode.alreadyDecided: 'already_decided',
   ErrorCode.notAPack: 'not_a_pack',
   ErrorCode.versionTaken: 'version_taken',
   ErrorCode.notPlayed: 'not_played',
-  ErrorCode.notReady: 'not_ready',
   ErrorCode.notRestorable: 'not_restorable',
   ErrorCode.noPack: 'no_pack',
   ErrorCode.installmentPaid: 'installment_paid',
@@ -464,6 +479,8 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.deposit: 'deposit',
 };
 
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
+
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
   SessionEndReason.absolute: 'absolute',
@@ -488,5 +505,3 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

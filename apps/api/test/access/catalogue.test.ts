@@ -88,6 +88,9 @@ describe('the A-01 catalogue and grants', () => {
       ['files.use', false],
       // A-08-02: printing issued prescriptions and reports (OD-261), switchable per member
       ['clinical.documents.print', true],
+      // A-11a-02: the public page (owner); the online rules (a doctor their own)
+      ['public.page.manage', false],
+      ['booking.online.manage', false],
       // A-09-02: messages and a patient's phone at reception (spec A-09 Permissions)
       ['messages.view', false],
       ['messages.send', false],
@@ -122,6 +125,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.setup.manage',
       'billing.view',
       'billing.void',
+      'booking.online.manage',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.export',
@@ -143,6 +147,7 @@ describe('the A-01 catalogue and grants', () => {
       'patients.phone.verify',
       'patients.read_log.view',
       'patients.view',
+      'public.page.manage',
       'queue.call',
       'queue.manage',
       'queue.offline',
@@ -182,6 +187,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.charge',
       'clinical.documents.print',
       'files.use',
+      'booking.online.manage',
       // A-09-02: all but the accountant see how messages stand
       'messages.view',
       // A-12-02: the visit reports of their own patients.
@@ -212,6 +218,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.cash.session',
       'clinical.attachments.upload',
       'files.use',
+      'booking.online.manage',
       // A-09-02: reception sends messages by hand and verifies a patient's phone
       'messages.view',
       'messages.send',

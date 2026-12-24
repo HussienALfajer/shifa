@@ -6,7 +6,7 @@
 // `POST /auth/support/end`; public routes act as nobody and are left out. Then a write forced past
 // the guard (a GET that writes) fails on the READ ONLY transaction.
 import { Controller, Get, Inject } from '@nestjs/common';
-import { appointment, branch, patient } from '@shifa/db';
+import { appointment, branch, patient, schedule } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -221,6 +221,22 @@ beforeAll(async () => {
     updatedBy: ANY_ID,
   });
   samples.set('GET /appointments/:id', `/appointments/${appointmentId}`);
+  // A-11a-02: the online rules of the branch, and of the doctor's schedule there (the owner's reads).
+  const [week] = await db
+    .insert(schedule)
+    .values({
+      tenantId: owned?.tenantId ?? ANY_ID,
+      memberId: doctorId,
+      branchId,
+      createdBy: ANY_ID,
+      updatedBy: ANY_ID,
+    })
+    .returning({ id: schedule.id });
+  samples.set('GET /booking/online-rules', `/booking/online-rules?branchId=${branchId}`);
+  samples.set(
+    'GET /booking/online-rules/:scheduleId/online-count',
+    `/booking/online-rules/${week?.id ?? ANY_ID}/online-count`,
+  );
   // A-05-02: today's queues of the branch and its search (reads; the automatic no-show is not run
   // in a support session); a list of no occurrence today answers 404, as for the owner.
   samples.set('GET /queue/today', `/queue/today?branchId=${branchId}`);

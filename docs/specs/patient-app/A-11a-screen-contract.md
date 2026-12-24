@@ -13,7 +13,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 - **Sent is not promised.** A patient hears of a decision in «مواعيدي» always, and by message only through A-09's ladder. No answer or text says that someone was told before a message left.
 - **Support** sees states: names in requests, phones and papers are null; papers answer 403 `support_read_only`.
 - **Realtime.** Signal `booking.requests` on the branch's queue channel (kind and ids only); A-04's and A-05's signals carry online bookings as any other. Patient pages poll: the proof every 3 s, the day's view as A-05's ticket page.
-- **Entitlement off** (`public.booking`): the page answers `state: stopped`, member routes answer `not_included`, and existing bookings stay.
+- **Entitlement off** (`public.booking`): the page answers `state: stopped`, the acts of the member routes answer 403 `feature_unavailable` (the code every entitlement uses), and existing bookings stay.
 - **Online only:** everything here. A lost connection keeps what was typed on the device and retries with the same id.
 - **Permission keys** (new): `public.page.manage`, `booking.online.manage`, `booking.requests.decide`, in `permissions[]` and as rows of the team screen's existing list; no new drawing.
 
@@ -25,7 +25,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 - **`Hold`**: `id`, `until`, `extendable` (gap 4: up to 15 minutes in all), `kind` (`slot`, `queue`), `startsAt` or `number` with `expectedAt`. Bound to the device by an httpOnly cookie; the row holds no personal data.
 - **`Person`** (`relation` is the holder's word for the person; the chart's own link keeps A-03's `PATIENT_RELATIONS`, mapped with the sex): `id`, `name` (given, father's, family), `sex`, `birthDate` or `ageYears`, `relation` (`self`, `child`, `parent`, `spouse`, `sibling`, `other`).
 - **`MyAppointment`**: `id`, `person` (`name`, `relation`), `clinic`, `branch`, `doctor` (public fields), `type`, `startsAt` or `queue`, `fee` (as shown at booking; gap 7), `state` (`confirmed`, `waiting_approval`, `declined`, `unanswered`, `cancelled`, `moved_by_clinic`, `past`), `move` (null, or `state` `waiting`/`declined`, `startsAt`, `decideBy`, `reason`), `decideBy`, `reason`, `changeUntil`, `movesLeft`, `bring` (improvement 2), `allowed[]` (`move`, `cancel`, `rebook`, `call`).
-- **`VerificationState`**: `state` (`not_sent`, `in_review`, `returned`, `verified`, `stopped`), `submittedAt`, `verifiedAt`, `approved` (name, specialty, licence, end date), `pending` (null, or a change in review), `papers[]` (`kind` `identity`/`degree`/`licence`, `state` `missing`/`in_review`/`accepted`/`returned`, `note`, `uploadedAt`), `reason` (stopped only), `licenceEndsIn` (days, from 30), `version`, `allowed[]`.
+- **`VerificationState`**: `state` (`not_sent`, `in_review`, `returned`, `verified`, `stopped`), `submittedAt`, `verifiedAt`, `approved` (name, specialty, licence, end date), `pending` (null, or what waits: `state` `in_review`/`returned`, `sentAt`, `details`; also before the first approval), `papers[]` (`kind` `identity`/`degree`/`licence`, `state` `missing`/`ready` (uploaded, not sent)/`in_review`/`accepted`/`returned`, `note`, `uploadedAt`), `reason` (stopped only), `licenceEndsIn` (days, from 30), `version`, `allowed[]`.
 - **`Listing`** (why a doctor is or is not public; criterion 8, gap 17): `listed`, `since`, `checks[]` (`verified`, `agreed`, `has_week`, `clinic_published`, `entitled`; each `ok` with `detail`).
 - **`Proof`**: as in [A-09's contract](../messaging/A-09-screen-contract.md), purpose `patient_sign_in`.
 
@@ -45,7 +45,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Doctor page (`slots`, `queue`, `none`, `full`) | `GET /public/clinics/:address/doctors/:slug` (new) | | `doctor`, `branch`, `next`, `days[]` (the nearest days with times), `others[]` | 404 when not listed | public | A-11a-02 |
 | Two branches (`two`; gap 2) | the read above | `branch` (query) | without `branch` for a doctor in two: `branches[]` only, each with its nearest time; the times come once one is chosen | | public | A-11a-02 |
 | Stopped by the platform (`halted`) | the read above | | `online: halted` → «الحجز عبر الإنترنت متوقف»; no reason, no «موثّق» | the page leaves the listing within 60 s; this answer serves links kept | public | A-11a-02 |
-| Map (`map`) | tiles from our own server (ADR-0010; the extract of Syria and its route are part 2 of A-11a-02) | | loaded on a press only; «الاتجاهات» opens the phone's map app with `pin` | no tiles → the address stands | public | A-11a-02 |
+| Map (`map`) | `GET /public/map/tiles/:z/:x/:y` (new) from our own server ([the file](../../process/map-tiles.md)) | | loaded on a press only; «الاتجاهات» opens the phone's map app with `pin` | no tiles → the address stands | public | A-11a-02 |
 | Visits (improvement 7) | `POST /public/clinics/:address/visits` (new) | | a daily count per clinic: no cookie, no address stored, bots left out | never shown | public | A-11a-02 |
 | Privacy text (`A11Privacy`: `text`, `fresh`) | `GET /public/privacy` (new) | | `version`, `date`, `sections[]`, `changes[]` since the version before (gap 23) | | public | A-11a-02 |
 
@@ -106,7 +106,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Why a doctor is not shown (`why`; gap 17) | the open read | | `listing.checks` | | `public.page.manage` | A-11a-02 |
 | Preview | the open read | | drawn with the same components as the public page | | | A-11a-03 |
 | Visits (improvement 7) | `GET /public-page/figures` (new) | | `since`, `visits`, `booked`, `cancelledByPatient` | | `public.page.manage` | A-11a-02 (`booked`, `cancelledByPatient` A-11a-04) |
-| Poster (`a4`, `a5`, `doc`) | the open read | | printed by the browser from `@shifa/print-templates`: address, QR, phone, the clinic or one doctor | 409 `not_published` → «انشر الصفحة أولًا» | `public.page.manage` | A-11a-02 (template A-11a-03) |
+| Poster (`a4`, `a5`, `doc`) | `GET /public-page/poster` (new) | | `GET /public-page/poster`: `address`, `name`, `phone`, `doctors[]`; printed by the browser from `@shifa/print-templates` with the QR, the clinic or one doctor | 409 `not_published` → «انشر الصفحة أولًا» | `public.page.manage` | A-11a-02 (template A-11a-03) |
 
 ### «الحجز عبر الإنترنت» (`A11Online`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
@@ -146,7 +146,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 ### «توثيق حسابي» (`A11Verify`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| Open (every state) | `GET /me/verification` (new) | | `VerificationState`; `stopped` with the reason and the platform's contact (gap 22) | 403 without the doctor role → `noPerm` | own, doctor role; support reads states | A-11a-02 |
+| Open (every state) | `GET /me/verification` (new) | | `VerificationState`; `stopped` with the reason and the platform's contact (gap 22) | 403 without the doctor role → `noPerm` | own, doctor role; a support session has no person of its own here and reads who is listed in `GET /public-page` | A-11a-02 |
 | Upload a paper (`upload`, `badFile`) | `POST /me/verification/papers` (new), chunks and commit as A-07's files | `kind`, `size`, `type` | `papers[]`; encrypted with the platform key, never a clinic's file; replaced until sent | 400 `file_too_large` (10 MB), `unsupported_type` (image or PDF by its content) | own | A-11a-02 |
 | Send (`form`, `missing`, `review`) | `POST /me/verification/submit` (new) | `commandId`, `name`, `specialty`, `licenceNumber`, `licenceEndsOn`, `expectVersion` | `VerificationState` `in_review` | 400 `validation_failed` with what is missing; 409 `stopped`; 409 `stale` | own | A-11a-02 |
 | One paper again (`returned`), new licence (`soon`, `renew`), a change (`edit`, `change`) | the same send | only what changed | `pending`; the page keeps the approved values until the decision | as above | own | A-11a-02 |
@@ -158,7 +158,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Open (`live`, `off`, `why`, `notV`, `hidden`) | `GET /me/public-profile` (new) | | `text`, `photo`, `clinics[]` (`clinicId`, `name`, `agreed`, `listing`, `hiddenByClinic`), `version`; one photo and text for every clinic, agreement per clinic (gap 18) | | own, doctor role | A-11a-02 |
 | Show me, hide me (`offAsk`) | `PUT /me/public-profile/clinics/:clinicId` (new) | `commandId`, `agreed`, `expectVersion` | the read; `onlineBookings` in the question; gone within 60 s, bookings stay | 409 `stale` | own | A-11a-02 (count A-11a-04) |
 | Text (`edit`, `badText`, `saved`) | `PUT /me/public-profile/text` (new) | `commandId`, `text` (≤ 500), `expectVersion` | the read | 400 `validation_failed` `reason: link`, `number`, `too_long`; the page says it while typing with the server's function | own | A-11a-02 |
-| Photo (`photo`; improvement 8) | `PUT`, `DELETE /me/public-profile/photo` (new) | the image, square crop | the read; its place, size and camera data are removed | 400 `unsupported_type`, `file_too_large`; the dark or many faces hint is the browser's and never blocks; the picture is not sent anywhere for it | own | A-11a-02 |
+| Photo (`photo`; improvement 8) | `PUT`, `DELETE /me/public-profile/photo` (new) | the image, square crop | the read; its place, size and camera data are removed | 400 `unsupported_type`, `file_too_large` (1 MB; 413 above 1 MiB); the dark or many faces hint is the browser's and never blocks; the picture is not sent anywhere for it | own | A-11a-02 |
 
 ## Contract: admin web
 
@@ -171,8 +171,8 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Return (`back`, `returned`) | `POST /platform/verifications/:id/return` (new) | `commandId`, `papers[]` (`kind`, `note`), `expectVersion` | the request | 409 `already_decided` with who and when; 409 `stale` | super admin with TOTP | A-11a-02 |
 | Approve (`approve`, `verified`) | `POST /platform/verifications/:id/approve` (new) | `commandId`, `specialty`, `expectVersion` | the request; the identity paper gets its deletion date (30 days) | as above | super admin with TOTP | A-11a-02 |
 | Stop a request or a doctor, open again (`refuseAsk`, `refused`, `stopAsk`, `stopped`; gap 22) | `POST /platform/verifications/:id/stop`, `POST …/reopen` (new) | `commandId`, `reason`, `expectVersion` | the request, `onlineBookings`; the doctor reads the reason, a clinic's owner the state only (criterion 2); a stop is a decision, so the identity paper goes after 30 days and the degree and licence after 12 months, unless opened again; public within 60 s | as above | super admin with TOTP | A-11a-02 (count A-11a-04) |
-| Branch place (`place`, `placeBack`, `placeOk`; gap 21) | `POST /platform/places/:id/check` (new) | `commandId`, `ok`, `note`, `expectVersion` | before and after, who changed it | 409 `already_decided` | super admin with TOTP | A-11a-02 |
-| A clinic's address changed by us | `PUT /platform/clinics/:id/public-address` (new) | `commandId`, `address`, `reason`, `expectVersion` | the clinic; the old one redirects 12 months (gap 15) | 409 `address_taken` | super admin with TOTP | A-11a-02; its field on the clinic's page is drawn in A-11a-03 and shown before merge |
+| Branch place (`place`, `placeBack`, `placeOk`; gap 21) | `GET /platform/places/:id`, `POST /platform/places/:id/check` (new) | `commandId`, `ok`, `note`, `expectVersion` | before and after, who changed it | 409 `already_decided` | super admin with TOTP | A-11a-02 |
+| A clinic's address changed by us | `GET`, `PUT /platform/clinics/:id/public-address` (new) | `commandId`, `address`, `reason`, `expectVersion` | the clinic; the old one redirects 12 months (gap 15) | 409 `address_taken` | super admin with TOTP | A-11a-02; its field on the clinic's page is drawn in A-11a-03 and shown before merge |
 
 ## Existing API met by these screens
 | Found | Why it matters | Decision |

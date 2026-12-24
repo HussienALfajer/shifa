@@ -24,6 +24,7 @@ import {
 const CATALOGUE = 'a word of a fixed list, not a secret';
 const REQUEST = exported({ omit: { command_id: COMMAND } });
 const NAMED = exported({ omit: { name_key: FOLDED } });
+const SAVED = exported({ omit: { last_command_id: COMMAND } });
 const ON_DEVICE = exported({ omit: { device_id: DEVICE } });
 const placeOf = (table: 'city' | 'area') =>
   exported({
@@ -76,7 +77,7 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   patient_duplicate_flag: REQUEST,
   // Appointments and hours
   room: NAMED,
-  appointment_type: NAMED,
+  appointment_type: exported({ omit: { name_key: FOLDED, bring_command_id: COMMAND } }),
   appointment_type_doctor: exported(),
   appointment_type_room: exported(),
   schedule: exported(),
@@ -86,6 +87,19 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   appointment: exported({ omit: { create_hash: COMMAND } }),
   appointment_event: ON_DEVICE,
   appointment_queue_counter: COUNTER,
+  // The public page and booking online
+  public_page: SAVED,
+  doctor_listing: exported(),
+  online_rule: SAVED,
+  public_visit_daily: exported(),
+  branch_place_check: exported({
+    omit: {
+      last_command_id: COMMAND,
+      decided_by: 'a person of the platform, outside this clinic; the name is beside it',
+    },
+  }),
+  public_address: notExported('the platform’s list of web addresses, which end with the page'),
+  published_clinic: notExported('made from the other tables, for the public page'),
   // The day's queues
   queue_occurrence: exported(),
   queue_entry: ON_DEVICE,
@@ -242,6 +256,10 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   voice_pack_release: PLATFORM,
   // People and sign-in
   user: PERSON,
+  doctor_verification: PERSON,
+  doctor_profile: PERSON,
+  verification_paper: PERSON,
+  doctor_photo: PERSON,
   platform_admin: PLATFORM,
   session: SECRETS,
   account: SECRETS,

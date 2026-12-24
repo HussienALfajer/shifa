@@ -26,6 +26,7 @@ import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
 import { PrintModule } from './modules/print/index.ts';
+import { PublicPageModule } from './modules/public-page/index.ts';
 import { QueueModule } from './modules/queue/index.ts';
 import { RealtimeModule, type RealtimeOptions } from './modules/realtime/index.ts';
 import { ReportsModule } from './modules/reports/index.ts';
@@ -34,6 +35,7 @@ import { type SettingDefinition, SettingsModule } from './modules/settings/index
 import { SupportModule } from './modules/support/index.ts';
 import { TeamModule } from './modules/team/index.ts';
 import { UsageModule } from './modules/usage/index.ts';
+import { VerificationModule } from './modules/verification/index.ts';
 import { VoiceModule } from './modules/voice/index.ts';
 import type { Clock } from './platform/clock.ts';
 import { ContractModule } from './platform/contract/index.ts';
@@ -59,6 +61,7 @@ export class AppModule {
     realtime,
     storage,
     pdf,
+    mapTilesPath,
     whatsapp,
     testRoutes = false,
   }: {
@@ -88,6 +91,8 @@ export class AppModule {
     storage?: StorageConfig | undefined;
     /** Gotenberg (A-08-04); unset: issued documents wait for their stored PDF. */
     pdf?: PdfServiceConfig | undefined;
+    /** The map's PMTiles file (A-11a-02); unset: its tiles answer 503. */
+    mapTilesPath?: string | undefined;
     /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
     whatsapp?: WhatsAppOptions | undefined;
     testRoutes?: boolean;
@@ -142,6 +147,8 @@ export class AppModule {
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
         PrintModule.register({ identity, pdf }),
+        VerificationModule.register({ platformDb, identity, storage }),
+        PublicPageModule.register({ platformDb, identity, entitlements, mapTilesPath }),
         reports,
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),

@@ -69,6 +69,8 @@ export type ErrorFigures = Pick<
   | 'lineAllergies'
   | 'drafts'
   | 'reportDraft'
+  | 'pageChecks'
+  | 'decided'
   | 'missing'
   | 'limit'
   | 'rows'

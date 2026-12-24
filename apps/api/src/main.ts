@@ -137,6 +137,8 @@ async function main(): Promise<void> {
     storage: config.storage,
     // A-08-04: without the PDF_* keys issued documents wait for their stored copy.
     pdf: config.pdf,
+    // A-11a-02: without MAP_TILES_PATH the map's tiles answer 503.
+    mapTilesPath: config.mapTilesPath,
     // A-09-02: without the WHATSAPP_* keys no number can be linked and no phone verified.
     whatsapp: { config: config.whatsapp, health: true },
     testRoutes: config.testRoutes,

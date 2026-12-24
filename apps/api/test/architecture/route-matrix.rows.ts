@@ -10,6 +10,7 @@ import { FILE_ROWS } from './route-matrix.files.ts';
 import { MESSAGING_ROWS } from './route-matrix.messaging.ts';
 import { MONEY_REPORT_ROWS } from './route-matrix.money-reports.ts';
 import { PRESCRIPTION_ROWS } from './route-matrix.prescriptions.ts';
+import { PUBLIC_ROWS } from './route-matrix.public.ts';
 import { REPORT_ROWS } from './route-matrix.reports.ts';
 import { VOICE_ROWS } from './route-matrix.voice.ts';
 
@@ -68,6 +69,8 @@ export const CLINIC_ROWS: Matrix = {
   // A-09-02: WhatsApp, phone verification and claims (route-matrix.messaging.ts)
   ...MESSAGING_ROWS,
   ...VOICE_ROWS,
+  // A-11a-02: verification, the public page, the online rules and the public site
+  ...PUBLIC_ROWS,
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
   'GET /patients/count': clinicMember,
