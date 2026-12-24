@@ -18796,6 +18796,10 @@
   "@commonPermClinicalNotesView": {
     "description": "common.permClinicalNotesView"
   },
+  "commonPermClinicalRelease": "اختيار ما يراه المريض في التطبيق",
+  "@commonPermClinicalRelease": {
+    "description": "common.permClinicalRelease"
+  },
   "commonPermClosed": "أغلقتَها لهذا الشخص؛ دوره يعطيها.",
   "@commonPermClosed": {
     "description": "common.permClosed"
@@ -22016,6 +22020,10 @@
   "@errorsFieldNotEditable": {
     "description": "errors.field_not_editable"
   },
+  "errorsFileHidden": "هذا الملف مخفي في ملف المريض، فلا يُعرض عليه. أظهره في الملف أولاً.",
+  "@errorsFileHidden": {
+    "description": "errors.file_hidden"
+  },
   "errorsFileNotFound": "تعذّر إرفاق الملف. ارفعه من جديد.",
   "@errorsFileNotFound": {
     "description": "errors.file_not_found"
@@ -22303,6 +22311,10 @@
   "errorsNotSelfReported": "هذا البند مؤكّد من العيادة.",
   "@errorsNotSelfReported": {
     "description": "errors.not_self_reported"
+  },
+  "errorsNotSigned": "لم تُوقَّع هذه الزيارة بعد. وقّعها أولاً ثم جهّز الملخص للمريض.",
+  "@errorsNotSigned": {
+    "description": "errors.not_signed"
   },
   "errorsNotSynced": "لم تتم المزامنة بعد. أعد المحاولة بعد قليل.",
   "@errorsNotSynced": {

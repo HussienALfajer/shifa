@@ -408,6 +408,12 @@ export const TENANT_EVENTS = [
   'clinical.report_moved',
   'clinical.bundle_applied',
   'clinical.bundle_undone',
+  // A-11b-03 (spec A-11b criteria 21 to 24): what the patient sees of a paper, a file or a visit's
+  // summary changed (the release is the target; its subject and that one's id, its state, by itself
+  // or by the doctor, its version, and why when a cancelling or a hiding took it back); the owner's
+  // settings of the patient app saved (which fields; the clinic is the target). Never a summary's words
+  'clinical.release_changed',
+  'clinic.patient_app_changed',
   // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',

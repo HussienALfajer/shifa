@@ -77,6 +77,8 @@ export const preview = (
   diagnoses: ['التهاب البلعوم الحاد'],
   safety: prescription().safety,
   incomplete: [],
+  appDefault: true,
+  account: 'none',
   ...extra,
 });
 

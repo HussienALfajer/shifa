@@ -1494,6 +1494,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinical/attachments/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Show an attachment to the patient, or hide it; by a doctor treating them */
+        put: operations["clinicalAttachmentRelease"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/attachments/{id}/restore": {
         parameters: {
             query?: never;
@@ -1779,6 +1796,23 @@ export interface paths {
         put?: never;
         /** The paper of a document cancelled after printing was taken back */
         post: operations["clinicalDocumentRecovered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/documents/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Show one’s own document to the patient, or hide it */
+        put: operations["clinicalDocumentRelease"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2552,6 +2586,74 @@ export interface paths {
         get: operations["clinicalPreviousSection"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/visits/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the patient sees of a visit (writes one `clinical.visit_viewed` audit row) */
+        get: operations["clinicalVisitRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/visits/{id}/release/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The summary prepared from one’s own signed visit: its diagnoses, plan and follow-up; nothing is kept */
+        post: operations["clinicalSummaryDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/visits/{id}/release/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send the visit’s summary to the patient, or replace the one sent */
+        put: operations["clinicalSummarySend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/visits/{id}/release/summary/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the sent summary back */
+        post: operations["clinicalSummaryWithdraw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6807,6 +6909,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/patient-app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the clinic’s patients see by themselves in the app */
+        get: operations["patientAppSettingsGet"];
+        /** Save the patient app’s settings over the version they were read at */
+        put: operations["patientAppSettingsSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/team/members": {
         parameters: {
             query?: never;
@@ -9089,7 +9209,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -9617,6 +9737,7 @@ export interface components {
             diagnosis: boolean;
             expectVersion: number;
             medicationLineIds: string[];
+            showInApp?: boolean;
             signing: components["schemas"]["SigningChoice"];
         };
         IssueReportRequest: {
@@ -9624,7 +9745,25 @@ export interface components {
             commandId: string;
             expectVersion: number;
             seen?: components["schemas"]["SeenAllergies"];
+            showInApp?: boolean;
             signing: components["schemas"]["SigningChoice"];
+        };
+        IssuedDocument: {
+            allowed: components["schemas"]["ClinicalAction"][];
+            cancelled: components["schemas"]["DocumentCancelled"] | null;
+            doctor: components["schemas"]["VisitDoctor"];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt: string;
+            kind: components["schemas"]["DocumentKind"];
+            number: components["schemas"]["DocumentNumber"];
+            printed: components["schemas"]["DocumentPrinted"] | null;
+            release: components["schemas"]["Release"];
+            replacedBy: components["schemas"]["DocumentRef"] | null;
+            replaces: components["schemas"]["DocumentRef"] | null;
+            state: components["schemas"]["DocumentState"];
+            storedCopy: components["schemas"]["StoredCopyState"];
         };
         LabCostRequest: {
             amount: components["schemas"]["AmountMinor"] | null;
@@ -10648,6 +10787,27 @@ export interface components {
             readLog: boolean;
             restore: boolean;
         };
+        /** @enum {string} */
+        PatientAppAccount: "none" | "linked";
+        PatientAppBranch: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        PatientAppKinds: {
+            medicalReport: boolean;
+            prescription: boolean;
+            referral: boolean;
+            sickLeave: boolean;
+        };
+        PatientAppSettings: {
+            appSince: string | null;
+            branches: components["schemas"]["PatientAppBranch"][];
+            kinds: components["schemas"]["PatientAppKinds"];
+            nearDefault: number;
+            selfCheckIn: boolean;
+            version: number;
+        };
         PatientAppointmentRow: {
             appointment: components["schemas"]["AppointmentCard"] | null;
             branchName: string | null;
@@ -11372,6 +11532,8 @@ export interface components {
             prescription: components["schemas"]["Prescription"];
         };
         PrescriptionPreview: {
+            account: components["schemas"]["PatientAppAccount"];
+            appDefault: boolean;
             diagnoses: string[];
             images: components["schemas"]["PageImages"] | null;
             incomplete: string[];
@@ -12416,6 +12578,44 @@ export interface components {
             deviceId?: string;
             label: string;
         };
+        Release: {
+            allowed: components["schemas"]["ReleaseAction"][];
+            at: string | null;
+            byName: string | null;
+            earlierOpenedAt: string | null;
+            how: components["schemas"]["ReleaseHow"] | null;
+            openedAt: string | null;
+            state: components["schemas"]["ReleaseState"];
+            version: number;
+        };
+        /** @enum {string} */
+        ReleaseAction: "show" | "hide" | "edit";
+        /** @enum {string} */
+        ReleaseHow: "by_itself" | "by_doctor";
+        /** @enum {string} */
+        ReleaseState: "hidden" | "waiting_account" | "shown" | "withdrawn";
+        ReleasedAttachment: {
+            afterSigning: boolean;
+            allowed: components["schemas"]["ClinicalAction"][];
+            fileName: string | null;
+            fromFileNumber: number | null;
+            height: number | null;
+            hidden: components["schemas"]["AttachmentHidden"] | null;
+            /** Format: uuid */
+            id: string;
+            mime: components["schemas"]["FileType"];
+            pages: number | null;
+            paperDate: string;
+            release: components["schemas"]["Release"];
+            size: number;
+            type: components["schemas"]["AttachmentType"];
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: components["schemas"]["AttachmentUploader"];
+            version: number;
+            visitId: string | null;
+            width: number | null;
+        };
         RenewRecoveryCodes: {
             code: components["schemas"]["TotpCode"];
         };
@@ -12610,7 +12810,9 @@ export interface components {
         /** @enum {string} */
         ReportLinkKind: "invoice" | "receipt" | "appointment" | "session" | "patient" | "expense";
         ReportPage: {
+            account: components["schemas"]["PatientAppAccount"];
             alerts: components["schemas"]["AlertChip"][];
+            appDefault: boolean;
             images: components["schemas"]["PageImages"] | null;
             page: components["schemas"]["PageData"];
             patient: components["schemas"]["PatientHead"];
@@ -12961,6 +13163,14 @@ export interface components {
             on: boolean;
             typeIds: string[];
         };
+        SavePatientAppRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            kinds: components["schemas"]["PatientAppKinds"];
+            nearDefault: number;
+            selfCheckIn: boolean;
+        };
         SavePrescriptionRequest: {
             advice: string | null;
             /** Format: uuid */
@@ -13207,6 +13417,20 @@ export interface components {
         SeenSafety: {
             allergies: components["schemas"]["SeenAllergy"][];
             state: components["schemas"]["SafetyState"];
+        };
+        SendSummaryRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            followUp: string;
+            found: string;
+            todo: string;
+        };
+        SentSummary: {
+            followUp: string;
+            found: string;
+            release: components["schemas"]["Release"];
+            todo: string;
         };
         Service: {
             active: boolean;
@@ -13467,6 +13691,12 @@ export interface components {
         SetPasswordRequest: {
             password: string;
             token: components["schemas"]["SetupLinkToken"];
+        };
+        SetReleaseRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            shown: boolean;
         };
         SetScheduleRequest: {
             /** Format: uuid */
@@ -14388,6 +14618,14 @@ export interface components {
             draft: components["schemas"]["PrescriptionDraft"] | null;
             drugs: string[];
         };
+        VisitRelease: {
+            account: components["schemas"]["PatientAppAccount"];
+            addendumAfter: string | null;
+            attachments: components["schemas"]["ReleasedAttachment"][];
+            documents: components["schemas"]["IssuedDocument"][];
+            older: components["schemas"]["IssuedDocument"][];
+            summary: components["schemas"]["SentSummary"] | null;
+        };
         VisitSection: {
             copiedFrom: components["schemas"]["SectionCopiedFrom"] | null;
             linkId: string;
@@ -14432,6 +14670,11 @@ export interface components {
         };
         /** @enum {string} */
         VisitState: "draft" | "signed";
+        VisitSummaryDraft: {
+            followUp: string;
+            found: string;
+            todo: string;
+        };
         VisitTemplate: {
             url: string;
             version: number;
@@ -14772,6 +15015,11 @@ export interface components {
             branchId: string;
             results: components["schemas"]["CallReport"][];
             sound: components["schemas"]["SoundReport"];
+        };
+        WithdrawSummaryRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
         };
         ZReport: {
             approval: components["schemas"]["ZReportApproval"] | null;
@@ -20640,6 +20888,77 @@ export interface operations {
             };
         };
     };
+    clinicalAttachmentRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetReleaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Release"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalAttachmentRestore: {
         parameters: {
             query?: never;
@@ -21880,6 +22199,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayDocument"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalDocumentRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetReleaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Release"];
                 };
             };
             /** @description Bad request */
@@ -23331,7 +23721,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentHead"];
+                    "application/json": components["schemas"]["IssuedDocument"];
                 };
             };
             /** @description Bad request */
@@ -23897,7 +24287,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentHead"];
+                    "application/json": components["schemas"]["IssuedDocument"];
                 };
             };
             /** @description Bad request */
@@ -25242,6 +25632,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreviousSection"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalVisitRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRelease"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSummaryDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitSummaryDraft"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSummarySend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendSummaryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Release"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalSummaryWithdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawSummaryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Release"];
                 };
             };
             /** @description Bad request */
@@ -42565,6 +43222,104 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppSettingsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientAppSettings"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppSettingsSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePatientAppRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientAppSettings"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

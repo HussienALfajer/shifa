@@ -7,7 +7,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { missingParts } from '@shifa/clinical-templates/instruction';
 import {
   DOCUMENT_PRINT_RULES,
-  type DocumentHead,
+  type IssuedDocument,
   type IssuePrescriptionRequest,
   PRESCRIPTION_RULES,
   type Prescription,
@@ -31,7 +31,7 @@ import { writeDocument } from './document-issue.ts';
 import { type Page, prescriptionPage } from './document-page.ts';
 import { branchZone, DocumentPictures, picturesNow } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
-import { documentHead, findDocument, numberOfDocument } from './documents-store.ts';
+import { findDocument, numberOfDocument } from './documents-store.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { addMedications } from './prescribed-medications.ts';
@@ -50,6 +50,7 @@ import {
   signalRx,
   staleDraft,
 } from './prescription-writes.ts';
+import { assertMayTick, IssueRelease, releasedDocument } from './release-views.ts';
 import { AllergyChecks, meets } from './rx-safety.ts';
 import { assertOwn, type ClinicalWho, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
@@ -98,6 +99,7 @@ export class IssuingService {
     @Inject(StoredFiles) readonly files: StoredFiles,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+    @Inject(IssueRelease) private readonly release: IssueRelease,
   ) {
     const max = PRESCRIPTION_RULES.issuesPerMinute;
     this.#limit = new MemberLimit({ max, windowMs: 60_000 }, clock);
@@ -136,6 +138,7 @@ export class IssuingService {
         diagnoses: page.diagnoses,
         safety,
         incomplete: incompleteIn(lines),
+        ...(await this.release.offer(tx, 'prescription', this.clock.now())),
       };
       const answer = { preview, wanted: picturesNow(page.frozen, page.signer) };
       return { answer, row: visitViewRow(who, visit.row, requestId) };
@@ -149,7 +152,7 @@ export class IssuingService {
     id: string,
     body: IssuePrescriptionRequest,
     requestId: string,
-  ): Promise<DocumentHead> {
+  ): Promise<IssuedDocument> {
     const head = await this.#issue(who, id, body, requestId);
     this.pdfs.nudge(who.scope);
     return head;
@@ -160,11 +163,13 @@ export class IssuingService {
     id: string,
     body: IssuePrescriptionRequest,
     requestId: string,
-  ): Promise<DocumentHead> {
+  ): Promise<IssuedDocument> {
     const { tenantId, userId } = who.scope;
     if (!this.#limit.take(who.scope)) throw new ApiError(429, 'rate_limited');
-    const { commandId, expectVersion, signing, diagnosis, medicationLineIds } = body;
-    const hash = this.hashes.of([expectVersion, signing, diagnosis, medicationLineIds]);
+    const { commandId, expectVersion, signing, diagnosis, medicationLineIds, showInApp } = body;
+    const sent = [expectVersion, signing, diagnosis, medicationLineIds];
+    // Without the tick a command keeps the hash it had before there was one.
+    const hash = this.hashes.of(showInApp === undefined ? sent : [...sent, showInApp]);
     return settled(this.tenants, who, requestId, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await heldPrescription(tx, who, id);
@@ -182,9 +187,10 @@ export class IssuingService {
         if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued prescription without its document');
-        return { answer: await documentHead(tx, who, visit.me, issued), visit };
+        return { answer: await releasedDocument(tx, who, visit.me, issued), visit };
       }
       assertDraft(held);
+      assertMayTick(who, visit.row.branchId, showInApp);
       // An allergy being recorded now is either seen here or waits for this issue.
       await lockHistory(tx, visit.chart.id);
       const draft = await prescriptionView(tx, this, who, visit, row);
@@ -199,6 +205,7 @@ export class IssuingService {
       const page = await prescriptionPage(tx, this, who, visit, row, draft.lines, body);
       await tickMedications(tx, id, medicationLineIds);
       const documentId = await this.#write(tx, actor, held, page, medicationLineIds.length);
+      await this.release.issued(tx, actor, { documentId, kind: 'prescription' }, showInApp);
       const ticked = draft.lines.filter((l) => medicationLineIds.includes(l.id));
       if (ticked.length > 0) {
         if (visit.chart.state === 'archived') throw new ApiError(409, 'patient_archived');
@@ -216,7 +223,7 @@ export class IssuingService {
       });
       const document = await findDocument(tx, documentId);
       if (!document) throw new Error('a document issued and not found');
-      return { answer: await documentHead(tx, who, visit.me, document), visit };
+      return { answer: await releasedDocument(tx, who, visit.me, document), visit };
     });
   }
 

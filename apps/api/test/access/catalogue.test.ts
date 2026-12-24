@@ -88,6 +88,8 @@ describe('the A-01 catalogue and grants', () => {
       ['files.use', false],
       // A-08-02: printing issued prescriptions and reports (OD-261), switchable per member
       ['clinical.documents.print', true],
+      // A-11b-03: choosing what the patient sees in the app (spec A-11b Permissions)
+      ['clinical.release', true],
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],
@@ -184,6 +186,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.view',
       'billing.charge',
       'clinical.documents.print',
+      'clinical.release',
       'files.use',
       'booking.online.manage',
       // A-09-02: all but the accountant see how messages stand

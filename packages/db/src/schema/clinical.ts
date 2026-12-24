@@ -62,6 +62,10 @@ export const CLINICAL_COMMAND_KINDS = [
   'bundle_add',
   'bundle_copy',
   'bundle_apply',
+  'release_document',
+  'release_attachment',
+  'release_summary',
+  'release_withdraw',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 

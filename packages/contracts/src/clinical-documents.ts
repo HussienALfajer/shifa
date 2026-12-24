@@ -19,6 +19,7 @@ import {
   SafetySummary,
 } from './clinical-prescription-shapes.ts';
 import { PrescriptionParams } from './clinical-prescriptions.ts';
+import { IssuedDocument, releaseOffer } from './clinical-release-shapes.ts';
 import { FrozenField, ReportContent } from './clinical-report-shapes.ts';
 import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
@@ -146,6 +147,7 @@ export const PrescriptionPreview = z
     safety: SafetySummary,
     /** Lines without a dose, a frequency or a duration. */
     incomplete: z.array(z.uuid()),
+    ...releaseOffer,
   })
   .meta({ id: 'PrescriptionPreview' });
 export type PrescriptionPreview = z.infer<typeof PrescriptionPreview>;
@@ -161,6 +163,8 @@ export const IssuePrescriptionRequest = z
       .array(z.uuid())
       .max(PRESCRIPTION_RULES.linesMax)
       .refine((ids) => new Set(ids).size === ids.length),
+    /** «يظهر في تطبيق المريض» (A-11b-03), for `clinical.release`; absent: as `appDefault`. */
+    showInApp: z.boolean().optional(),
   })
   .meta({ id: 'IssuePrescriptionRequest' });
 export type IssuePrescriptionRequest = z.infer<typeof IssuePrescriptionRequest>;
@@ -244,9 +248,10 @@ export const clinicalPrescriptionIssue = defineContract({
   // is now), `stale` with `prescription` (also when one of the clinic's own drugs in it was changed
   // since), `patient_archived` (medicines ticked), `visit_signed`; 400 `validation_failed`
   // (`incomplete_line` with `lineIds`; `empty_prescription`, `no_signature_image`, `unknown_line`,
-  // `history_full`: the chart takes no more current medications); 429 `rate_limited`.
+  // `history_full`: the chart takes no more current medications); 403 `forbidden` (`showInApp`
+  // without `clinical.release`); 429 `rate_limited`.
   request: { params: PrescriptionParams, body: IssuePrescriptionRequest },
-  responses: { 200: DocumentHead, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
+  responses: { 200: IssuedDocument, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 export const clinicalDocumentGet = defineContract({

@@ -94,6 +94,10 @@ export const PRODUCTION_PERMISSIONS = [
   // issued (the routes from A-08-04). Sensitive: the doctor and the assistant by default, reception
   // when switched on; not the owner's by their role, who gives it to themselves the same way.
   { key: 'clinical.documents.print', sensitive: true },
+  // A-11b-03 (spec A-11b Permissions; OD-276, PLT-46): what the patient sees in the app of one's own
+  // documents and visits, and of a treated patient's files. Sensitive: the doctor by default.
+  // Switched on for another member it opens nothing: whose paper it is is checked in the handlers.
+  { key: 'clinical.release', sensitive: true },
   // A-11a-02 (spec A-11a Permissions; PLT-46): the clinic's public page (owner; a support session
   // reads), and what is offered online (owner and receptionist for the doctors of their branches,
   // a doctor their own only, decided in the handlers).

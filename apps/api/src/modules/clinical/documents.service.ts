@@ -15,22 +15,17 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import { clinicalChart, holdChart, MemberLimit } from '../patients/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { signal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
 import { owePdf, printsOf } from './document-copies-store.ts';
 import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
-import {
-  cancelDocument,
-  type DocumentRow,
-  documentHead,
-  findDocument,
-  lockDocument,
-} from './documents-store.ts';
+import { cancelDocument, type DocumentRow, documentHead, findDocument } from './documents-store.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
+import { ownDocument } from './own-document.ts';
 import { endingWith, endMedications } from './prescribed-medications.ts';
 import {
   insertPrescription,
@@ -41,10 +36,11 @@ import {
 } from './prescription-store.ts';
 import { auditRx, type RxActor, signalRx } from './prescription-writes.ts';
 import { readsInChart } from './print-access.ts';
+import { takeBack } from './release-store.ts';
 import { beginReplacement, replacementReport } from './reports-store.ts';
 import { saidOf } from './rx-lines.ts';
-import { type ClinicalWho, mayRead, mayWrite, readable, rolesIn } from './visit-access.ts';
-import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
+import type { ClinicalWho } from './visit-access.ts';
+import { heldCommand, keepCommand } from './visit-store.ts';
 
 @Injectable()
 export class DocumentsService {
@@ -113,7 +109,7 @@ export class DocumentsService {
     const hash = this.hashes.of([id, reasonKey, note, body.endMedications, replace]);
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
-      const { row, me, archived } = await this.#own(tx, who, id);
+      const { row, me, archived } = await ownDocument(tx, who, id);
       if (command) {
         const same =
           command.kind === 'document_cancel' &&
@@ -134,6 +130,10 @@ export class DocumentsService {
         throw new ApiError(409, 'patient_archived');
       }
       const cancelled = await cancelDocument(tx, actor, id, { reasonKey, note });
+      // Another patient's paper leaves the app at once; any other stays there, marked (A-11b-03).
+      if (reasonKey === 'wrong_patient') {
+        await takeBack(tx, actor, { documentId: id }, 'wrong_patient');
+      }
       let ended = 0;
       if (ending) {
         await lockHistory(tx, row.patientId);
@@ -163,41 +163,6 @@ export class DocumentsService {
       await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
       return { document: await documentHead(tx, who, me, cancelled), draftId };
     });
-  }
-
-  /**
-   * The member's own document held for its cancelling: 404 unread, 403 another doctor's. A
-   * prescription is held by its visit; a report, which may have none, by its chart and its row.
-   */
-  async #own(
-    tx: Tx,
-    who: ClinicalWho,
-    id: string,
-  ): Promise<{ row: DocumentRow; me: string; archived: boolean }> {
-    const found = await findDocument(tx, id);
-    if (!found) throw new NotFoundException();
-    if (found.kind === 'prescription') {
-      if (found.visitId === null) throw new Error('a prescription without its visit');
-      await readable(tx, who, await lockVisit(tx, found.visitId));
-    } else {
-      await holdChart(tx, found.patientId);
-      await lockDocument(tx, id);
-    }
-    // Again under the lock: another tab may have cancelled it.
-    const row = await findDocument(tx, id);
-    if (!row) throw new NotFoundException();
-    const chart = await clinicalChart(
-      tx,
-      who.scope,
-      rolesIn(who.principal, row.branchId),
-      row.patientId,
-    );
-    if (chart === null || !mayRead(who, row.branchId)) throw new NotFoundException();
-    const me = await memberOfUser(tx, who.scope.userId);
-    if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
-      throw new ApiError(403, 'forbidden');
-    }
-    return { row, me, archived: chart.state === 'archived' };
   }
 
   /**

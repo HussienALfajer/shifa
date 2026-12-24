@@ -62,6 +62,7 @@ export class AppModule {
     pdf,
     mapTilesPath,
     whatsapp,
+    patientAppSince,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -94,6 +95,8 @@ export class AppModule {
     mapTilesPath?: string | undefined;
     /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
     whatsapp?: WhatsAppOptions | undefined;
+    /** The day the patient app goes live, `YYYY-MM-DD` (A-11b-03); unset until A-11b-04. */
+    patientAppSince?: string | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -143,7 +146,7 @@ export class AppModule {
         VoiceModule.register({ platformDb, identity }),
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
         FilesModule.register({ identity, storage }),
-        ClinicalModule.register({ identity, content: clinicalContent }),
+        ClinicalModule.register({ identity, content: clinicalContent, patientAppSince }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
         PublicPageModule.register({ platformDb, identity, entitlements, mapTilesPath }),

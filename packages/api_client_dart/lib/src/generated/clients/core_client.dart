@@ -146,7 +146,6 @@ import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/doctor_phrase.dart';
 import '../models/doctor_public_profile.dart';
-import '../models/document_head.dart';
 import '../models/document_view.dart';
 import '../models/drug_search_request.dart';
 import '../models/drug_search_result.dart';
@@ -192,6 +191,7 @@ import '../models/invoice_void_result.dart';
 import '../models/issue_invoice_request.dart';
 import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
+import '../models/issued_document.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
 import '../models/link_platform_number.dart';
@@ -245,6 +245,7 @@ import '../models/password_reset_complete.dart';
 import '../models/password_reset_request.dart';
 import '../models/password_reset_status.dart';
 import '../models/patient_alerts.dart';
+import '../models/patient_app_settings.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
 import '../models/patient_balance.dart';
@@ -352,6 +353,7 @@ import '../models/refund_preview_request.dart';
 import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
+import '../models/release.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/reopen_verification_request.dart';
 import '../models/report.dart';
@@ -384,6 +386,7 @@ import '../models/safe_deposit_request.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
 import '../models/save_online_rule_request.dart';
+import '../models/save_patient_app_request.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
@@ -404,6 +407,7 @@ import '../models/screen_state.dart';
 import '../models/screen_voice_report.dart';
 import '../models/search_clinical_list_request.dart';
 import '../models/search_verifications_request.dart';
+import '../models/send_summary_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
@@ -419,6 +423,7 @@ import '../models/set_doctor_fee_request.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
+import '../models/set_release_request.dart';
 import '../models/set_schedule_request.dart';
 import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
@@ -491,8 +496,10 @@ import '../models/verification_state.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
 import '../models/visit_plan.dart';
+import '../models/visit_release.dart';
 import '../models/visit_service.dart';
 import '../models/visit_service_choices.dart';
+import '../models/visit_summary_draft.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/voice_clip_filter.dart';
@@ -509,6 +516,7 @@ import '../models/whats_app_test.dart';
 import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
 import '../models/window_voice_report.dart';
+import '../models/withdraw_summary_request.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
 
@@ -1084,6 +1092,13 @@ abstract class CoreClient {
   @POST('/clinical/attachments/{id}/link')
   Future<FileLink> clinicalAttachmentLink({@Path('id') required String id});
 
+  /// Show an attachment to the patient, or hide it; by a doctor treating them
+  @PUT('/clinical/attachments/{id}/release')
+  Future<Release> clinicalAttachmentRelease({
+    @Path('id') required String id,
+    @Body() required SetReleaseRequest body,
+  });
+
   /// Show a hidden attachment again
   @POST('/clinical/attachments/{id}/restore')
   Future<AttachmentSummary> clinicalAttachmentRestore({
@@ -1199,6 +1214,13 @@ abstract class CoreClient {
   Future<TodayDocument> clinicalDocumentRecovered({
     @Path('id') required String id,
     @Body() required RecoverDocumentRequest body,
+  });
+
+  /// Show one’s own document to the patient, or hide it
+  @PUT('/clinical/documents/{id}/release')
+  Future<Release> clinicalDocumentRelease({
+    @Path('id') required String id,
+    @Body() required SetReleaseRequest body,
   });
 
   /// Drugs by Arabic or Latin, generic or trade name
@@ -1336,7 +1358,7 @@ abstract class CoreClient {
 
   /// Issue one’s own draft: a number, frozen content; issued already, it answers its document
   @POST('/clinical/prescriptions/{id}/issue')
-  Future<DocumentHead> clinicalPrescriptionIssue({
+  Future<IssuedDocument> clinicalPrescriptionIssue({
     @Path('id') required String id,
     @Body() required IssuePrescriptionRequest body,
   });
@@ -1389,7 +1411,7 @@ abstract class CoreClient {
 
   /// Issue one’s own report: a number, frozen content; issued already, it answers its document
   @POST('/clinical/reports/{id}/issue')
-  Future<DocumentHead> clinicalReportIssue({
+  Future<IssuedDocument> clinicalReportIssue({
     @Path('id') required String id,
     @Body() required IssueReportRequest body,
   });
@@ -1522,6 +1544,30 @@ abstract class CoreClient {
   Future<PreviousSection> clinicalPreviousSection({
     @Path('id') required String id,
     @Path('linkId') required String linkId,
+  });
+
+  /// What the patient sees of a visit (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/visits/{id}/release')
+  Future<VisitRelease> clinicalVisitRelease({@Path('id') required String id});
+
+  /// The summary prepared from one’s own signed visit: its diagnoses, plan and follow-up; nothing is kept
+  @POST('/clinical/visits/{id}/release/draft')
+  Future<VisitSummaryDraft> clinicalSummaryDraft({
+    @Path('id') required String id,
+  });
+
+  /// Send the visit’s summary to the patient, or replace the one sent
+  @PUT('/clinical/visits/{id}/release/summary')
+  Future<Release> clinicalSummarySend({
+    @Path('id') required String id,
+    @Body() required SendSummaryRequest body,
+  });
+
+  /// Take the sent summary back
+  @POST('/clinical/visits/{id}/release/summary/withdraw')
+  Future<Release> clinicalSummaryWithdraw({
+    @Path('id') required String id,
+    @Body() required WithdrawSummaryRequest body,
   });
 
   /// Add a service to one’s own draft visit: a line of its draft invoice, opened if none
@@ -3225,6 +3271,16 @@ abstract class CoreClient {
   /// What the paired screen did with the calls, and its sound
   @POST('/screen/voice/results')
   Future<void> screenVoiceResults({@Body() required ScreenVoiceReport body});
+
+  /// What the clinic’s patients see by themselves in the app
+  @GET('/settings/patient-app')
+  Future<PatientAppSettings> patientAppSettingsGet();
+
+  /// Save the patient app’s settings over the version they were read at
+  @PUT('/settings/patient-app')
+  Future<PatientAppSettings> patientAppSettingsSave({
+    @Body() required SavePatientAppRequest body,
+  });
 
   /// The clinic’s members with roles, scope and status
   @GET('/team/members')

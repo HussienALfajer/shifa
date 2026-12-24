@@ -88,6 +88,8 @@ const CLINICAL_READS = new Set([
   // A-08-03: a draft, and an issued document as printed
   'GET /clinical/prescriptions/:id',
   'GET /clinical/documents/:id',
+  // A-11b-03: what the patient sees of a visit
+  'GET /clinical/visits/:id/release',
 ]);
 /** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
 const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';

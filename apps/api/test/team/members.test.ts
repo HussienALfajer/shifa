@@ -64,6 +64,8 @@ const toggle = (key: string, held: boolean) => ({
 // in the catalogue. All but the phone and the open month are the owner's.
 const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
   toggle('clinical.documents.print', print),
+  // A-11b-03: what the patient sees in the app; the doctor's alone by role, and no member here is one.
+  toggle('clinical.release', false),
   toggle('messages.setup.manage', owner),
   toggle('patients.phone.verify', verify),
   toggle('reports.finance', owner),

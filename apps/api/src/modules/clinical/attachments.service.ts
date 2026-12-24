@@ -56,6 +56,7 @@ import {
   lockAttachment,
 } from './attachments-store.ts';
 import { auditedRead, fileOpenedRow, recordHiddenRow, recordViewRow } from './chart-access.ts';
+import { takeBack } from './release-store.ts';
 import type { ClinicalWho } from './visit-access.ts';
 import {
   auditVisit,
@@ -275,6 +276,8 @@ export class AttachmentsService {
         hiddenReason: reason,
         hiddenNote: note ?? null,
       });
+      // What leaves the chart leaves the patient too; a restore shows it to the clinic alone.
+      await takeBack(tx, actor, { attachmentId: id }, 'file_hidden');
       await auditVisit(tx, actor, 'clinical.attachment_hidden', id, {
         patientId: chart.id,
         version: hidden.version,
