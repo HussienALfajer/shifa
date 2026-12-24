@@ -9,6 +9,7 @@ import {
   RELAY_FUNCTIONS,
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
+import { EXPORT_FUNCTIONS } from '../src/schema/classification-files.ts';
 import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
 import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
@@ -464,6 +465,7 @@ describe('application role privileges', () => {
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
         ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
+        ...Object.keys(EXPORT_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
         ...Object.keys(VOICE_FUNCTIONS),
       ].sort(),
     );

@@ -56,6 +56,8 @@ export type IdentityEvent =
   // A-09-02: set after proving the phone, without the old one.
   | { event: 'auth.password_changed'; data: { by: 'phone' } }
   | { event: 'auth.password_change_failed' }
+  // A-12-04: asked to prove again who they are, and did not.
+  | { event: 'auth.proof_failed'; data: { factor: 'password' | 'code' } }
   | { event: 'auth.recovery_codes_renewed' }
   // A-01-11: TOTP moved to a new phone (OD-98; actor and target: the person).
   | { event: 'auth.mfa_reenrolled' }

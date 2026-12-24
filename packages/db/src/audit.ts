@@ -114,6 +114,8 @@ export const AUTH_EVENTS = [
   // A-01-09: change of password, its failures, renewal of recovery codes
   'auth.password_changed',
   'auth.password_change_failed',
+  // A-12-04: the password or the code asked for again (the full export) was wrong
+  'auth.proof_failed',
   'auth.recovery_codes_renewed',
   // A-01-11: TOTP moved to a new phone (OD-98)
   'auth.mfa_reenrolled',
@@ -403,6 +405,13 @@ export const TENANT_EVENTS = [
   'commission.payout_reversed',
   'reports.file_asked',
   'reports.file_opened',
+  // A-12-04 (spec A-12 criterion 42): a full export asked for (the export is the target; whether files
+  // and clinical content are in it, whether it began again), finished (its parts), a part of it
+  // downloaded (its number, once), and deleted (why: by an owner, its time over, the role lost)
+  'clinic.export_started',
+  'clinic.export_finished',
+  'clinic.export_downloaded',
+  'clinic.export_deleted',
   // A-09-02 (spec A-09 criteria 13, 14, 19, 48): the clinic's WhatsApp being linked (the accepted
   // risk version, whether another number replaces the linked one), linked, stopped before a scan,
   // unlinked, paused by a warning (its kind), resumed by an owner and tried; never a number

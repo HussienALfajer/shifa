@@ -245,7 +245,11 @@ enum ValidationIssueReason {
   @JsonValue('unknown_group_by')
   unknownGroupBy('unknown_group_by'),
   @JsonValue('promise_in_past')
-  promiseInPast('promise_in_past');
+  promiseInPast('promise_in_past'),
+  @JsonValue('archive_password_short')
+  archivePasswordShort('archive_password_short'),
+  @JsonValue('archive_password_letters')
+  archivePasswordLetters('archive_password_letters');
 
   const ValidationIssueReason(this.json);
 

@@ -4,8 +4,8 @@
 // did not check: a copied, edited or hand-made object is no scope. The exceptions, each documented:
 // linkScope(), a route bound to a verified link (invitation acceptance) takes the link's tenant,
 // because the person is not yet a member there; deviceScope() (A-05-06), a waiting-room TV takes
-// the clinic of a device token whose signature was checked; ticketScope() (A-05-07) and
-// gatewayScope() (A-09-02) below. test/architecture/tenant-access lists the only files that may
+// the clinic of a device token whose signature was checked; ticketScope() (A-05-07),
+// gatewayScope() (A-09-02) and jobScope() (A-12-04) below. test/architecture/tenant-access lists the only files that may
 // call them.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
@@ -76,8 +76,18 @@ export function gatewayScope(scope: { tenantId: string }): RequestScope {
 }
 
 /**
- * True only for a scope the guard, linkScope(), deviceScope(), ticketScope() or
- * gatewayScope() issued (and nobody changed: it is frozen).
+ * The fifth exception (A-12-04): what the API makes in the background for a clinic goes on after a
+ * restart, and is deleted when its time is over, with nobody asking. Call only with a clinic of the
+ * list of those due (`clinicsWithFilesDue`); the work due is then read in that clinic. A making of a
+ * full export names the owner who asked, whose rights it was asked with.
+ */
+export function jobScope(scope: { tenantId: string; userId?: string }): RequestScope {
+  return issue({ tenantId: scope.tenantId, branchId: null, userId: scope.userId ?? NO_PERSON });
+}
+
+/**
+ * True only for a scope the guard, linkScope(), deviceScope(), ticketScope(), gatewayScope() or
+ * jobScope() issued (and nobody changed: it is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);

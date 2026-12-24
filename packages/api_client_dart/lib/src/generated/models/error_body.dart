@@ -79,11 +79,12 @@ class ErrorBody {
     this.call,
     this.missing,
     this.month,
+    this.nextAllowedAt,
     this.offset,
     this.paid,
     this.payoutPreview,
-    this.place,
     this.voice,
+    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
@@ -103,7 +104,7 @@ class ErrorBody {
     this.supportEnded,
     this.until,
     this.visitIds,
-    this.prescription,
+    this.place,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -179,6 +180,8 @@ class ErrorBody {
   final int? missing;
   @JsonKey(includeIfNull: false)
   final StatementMonth? month;
+  @JsonKey(includeIfNull: false)
+  final DateTime? nextAllowedAt;
   @JsonKey(includeIfNull: false)
   final int? offset;
   @JsonKey(includeIfNull: false)

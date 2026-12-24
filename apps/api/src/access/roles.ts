@@ -62,6 +62,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'commissions.view',
     'commissions.approve',
     'commissions.pay',
+    'clinic.export',
   ],
   doctor: [
     'clinical.notes.view',

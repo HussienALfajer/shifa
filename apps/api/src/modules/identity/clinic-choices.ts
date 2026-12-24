@@ -23,6 +23,8 @@ export interface ClinicChoice {
   name: string;
   status: TenantStatus;
   selectable: boolean;
+  /** Suspended, and the person owns it: they may enter for its data export (A-12-04, OD-274). */
+  exportOnly: boolean;
   roles: SessionRole[];
   /** A live tenant-wide role: "all branches" is the person's to choose. */
   tenantWide: boolean;
@@ -92,6 +94,7 @@ export async function clinicChoices(
       name: clinic.name,
       status: clinic.status,
       selectable: !suspended,
+      exportOnly: suspended && roles.some((r) => r.role === 'owner' && r.branchId === null),
       roles: [...new Set(roles.map((r) => r.role))].sort(
         (a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b),
       ),
@@ -109,14 +112,20 @@ export async function clinicChoices(
   );
 }
 
-/** Where a new session starts: the only selectable clinic and its only held branch, else none. */
+/**
+ * Where a new session starts: the only selectable clinic and its only held branch, else none. An
+ * owner whose only clinic is suspended starts in it, for its data export (A-12-04).
+ */
 export async function activeAtSignIn(
   authDb: AuthDb,
   db: ShifaDb,
   userId: string,
 ): Promise<{ tenantId: string | null; branchId: string | null }> {
-  const selectable = (await clinicChoices(authDb, db, userId)).filter((c) => c.selectable);
-  const [only, ...others] = selectable;
+  const choices = await clinicChoices(authDb, db, userId);
+  const [first] = choices;
+  if (choices.length === 1 && first?.exportOnly)
+    return { tenantId: first.tenantId, branchId: null };
+  const [only, ...others] = choices.filter((c) => c.selectable);
   if (!only || others.length > 0) return { tenantId: null, branchId: null };
   // Roles in several branches and none tenant-wide: the chooser's branch step (A-01-09).
   if (needsBranch(only)) return { tenantId: null, branchId: null };

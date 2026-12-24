@@ -103,6 +103,7 @@ describe('the A-01 catalogue and grants', () => {
       ['commissions.pay', true],
       ['commissions.own', false],
       ['commissions.own_live', true],
+      ['clinic.export', false],
     ]);
   });
 
@@ -123,6 +124,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.void',
       'branches.manage',
       'clinic.capabilities.view',
+      'clinic.export',
       'clinic.settings.manage',
       'clinical.setup.manage',
       'commissions.approve',

@@ -118,6 +118,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ...PLATFORM_OWNED,
   // A-12: the reports (table-access.reports.ts)
   reports: REPORTS_OWNED,
+  // A-12-04: the clinic's full exports and their parts
+  exports: ['clinicExport', 'clinicExportPart', 'auditEvent'],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -205,6 +207,12 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   print: PRINT_EXCEPTIONS,
   clinical: CLINICAL_EXCEPTIONS,
   reports: REPORTS_EXCEPTIONS,
+  // The archive itself reads every table that @shifa/db's export decisions name, by their names
+  exports: {
+    storedFile: 'read: how many files an export would hold and what they weigh (A-12 criterion 60)',
+    membership: 'read: who started or deleted an export; whether they still belong to the clinic',
+    roleAssignment: 'read: an export ends when its starter is no longer an owner (A-12-04)',
+  },
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',

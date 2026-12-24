@@ -17,6 +17,8 @@ const SIDE_ROLES: ReadonlySet<string> = new Set([
   'shifa_ticket',
   'shifa_gateway',
   'shifa_voice',
+  // A-12-04: made_files_due() and clinic_exports_ahead()
+  'shifa_export',
 ]);
 const CLASSIFICATION_FILE = 'packages/db/src/schema/classification.ts';
 

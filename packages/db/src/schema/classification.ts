@@ -11,6 +11,7 @@
 // - system: infrastructure the application never queries for tenant data; give the reason.
 // - roleAccess: the reason for each policy that applies to shifa_auth or shifa_platform only
 //   (ADR-0043), by policy name. Policies for PUBLIC or shifa_app need none.
+// - export: what a clinic's full export takes of it (ADR-0062), decided in ./export-decisions.ts.
 //
 // Drizzle's migration history lives in the `drizzle` schema, outside this list. Test-only probe
 // tables are never listed here: tests pass their own classification to the checks.
@@ -21,6 +22,8 @@ import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
 import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
+import type { ExportDecision } from './export-decision.ts';
+import { EXPORT_DECISIONS } from './export-decisions.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -36,6 +39,10 @@ export type TableClass =
   | { readonly kind: 'system'; readonly reason: string; readonly roleAccess?: RoleAccess };
 
 export type TableClassification = Readonly<Record<string, TableClass>>;
+/** The same with what the clinic's full export takes of each table (./export-decisions.ts). */
+export type DecidedClassification = Readonly<
+  Record<string, TableClass & { readonly export: ExportDecision }>
+>;
 
 const IDENTITY =
   'a person is one account across clinics (ADR-0006); no clinic data. Personal data: shifa_app reads only the signed-in person (app.user_id)';
@@ -102,7 +109,7 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
     'finds a ticket token by its SHA-256 across clinics: the clinic, appointment, expiry and origin of the one matching row',
 };
 
-export const TABLE_CLASSIFICATION: TableClassification = {
+const TABLES = {
   ...VOICE_TABLES,
   ...BRANCH_VOICE_TABLES,
   ...ENTITLEMENT_TABLES,
@@ -454,4 +461,17 @@ export const TABLE_CLASSIFICATION: TableClassification = {
         'restrictive: shifa_auth and shifa_platform write platform rows only, even with a tenant set',
     },
   },
-};
+} satisfies TableClassification;
+
+export type TableName = keyof typeof TABLES;
+
+/**
+ * Every table with its export decision (ADR-0062). `EXPORT_DECISIONS` has a line for each table or
+ * the types do not check: a new table is decided in the change that adds it.
+ */
+export const TABLE_CLASSIFICATION: DecidedClassification = Object.fromEntries(
+  Object.entries<TableClass>(TABLES).map(([name, table]) => [
+    name,
+    { ...table, export: EXPORT_DECISIONS[name as TableName] },
+  ]),
+);

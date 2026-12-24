@@ -1,4 +1,10 @@
 // Public surface of the files module: other code imports from here, never from its files.
+export {
+  EXPORT_PIECE,
+  type ExportPartKey,
+  ExportStorage,
+  type UsedFile,
+} from './export-parts.ts';
 export { FilesModule } from './files.module.ts';
 export {
   type FileBytes,

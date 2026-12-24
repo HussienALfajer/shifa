@@ -11,6 +11,7 @@ import { CapabilitiesModule } from './modules/capabilities/index.ts';
 import { ClinicalModule } from './modules/clinical/index.ts';
 import { type ClinicalContent, ClinicalListsModule } from './modules/clinical-lists/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
+import { ExportsModule } from './modules/exports/index.ts';
 import { FilesModule } from './modules/files/index.ts';
 import { type FlagDefinition, FlagsModule } from './modules/flags/index.ts';
 import { HealthModule } from './modules/health/index.ts';
@@ -107,6 +108,7 @@ export class AppModule {
       identity,
       ...(flagKeys ? { flags: flagKeys } : {}),
     });
+    const reports = ReportsModule.register({ identity });
     return {
       module: AppModule,
       imports: [
@@ -140,7 +142,8 @@ export class AppModule {
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
         PrintModule.register({ identity, pdf }),
-        ReportsModule.register({ identity }),
+        reports,
+        ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

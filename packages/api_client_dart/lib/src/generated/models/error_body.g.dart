@@ -85,6 +85,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   missing: (json['missing'] as num?)?.toInt(),
   month: json['month'] as StatementMonth?,
+  nextAllowedAt: json['nextAllowedAt'] == null
+      ? null
+      : DateTime.parse(json['nextAllowedAt'] as String),
   offset: (json['offset'] as num?)?.toInt(),
   paid: json['paid'] == null
       ? null
@@ -92,10 +95,12 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   payoutPreview: json['payoutPreview'] == null
       ? null
       : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   voice: json['voice'] == null
       ? null
       : VoiceSettings.fromJson(json['voice'] as Map<String, dynamic>),
+  prescription: json['prescription'] == null
+      ? null
+      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
   previous: json['previous'] as String?,
   printSettings: json['printSettings'] == null
       ? null
@@ -135,9 +140,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  prescription: json['prescription'] == null
-      ? null
-      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -177,6 +180,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'message': instance.message,
   'missing': ?instance.missing,
   'month': ?instance.month,
+  'nextAllowedAt': ?instance.nextAllowedAt?.toIso8601String(),
   'offset': ?instance.offset,
   'paid': ?instance.paid,
   'payoutPreview': ?instance.payoutPreview,
@@ -435,6 +439,13 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.alreadyReversed: 'already_reversed',
   ErrorCode.voiceOff: 'voice_off',
   ErrorCode.muted: 'muted',
+  ErrorCode.mfaRequired: 'mfa_required',
+  ErrorCode.exportRunning: 'export_running',
+  ErrorCode.exportToday: 'export_today',
+  ErrorCode.exportNotReady: 'export_not_ready',
+  ErrorCode.notStopped: 'not_stopped',
+  ErrorCode.notStarter: 'not_starter',
+  ErrorCode.deleted: 'deleted',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -452,8 +463,6 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.payment: 'payment',
   CurrencyLockReason.deposit: 'deposit',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
 
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
@@ -479,3 +488,5 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
+
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

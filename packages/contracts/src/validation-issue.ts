@@ -217,6 +217,10 @@ export const ValidationIssueReason = z
     'unknown_rows',
     'unknown_group_by',
     'promise_in_past',
+    // the password of a full export's archive (A-12-04): under 12 characters; a sign that is not of
+    // the keyboard's Latin letters, numbers and marks, which 7-Zip on Windows reads as another
+    'archive_password_short',
+    'archive_password_letters',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

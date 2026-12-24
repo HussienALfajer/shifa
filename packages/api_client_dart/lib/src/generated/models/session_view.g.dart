@@ -26,12 +26,15 @@ SessionView _$SessionViewFromJson(Map<String, dynamic> json) => SessionView(
       : SupportSessionView.fromJson(json['support'] as Map<String, dynamic>),
   tenantId: json['tenantId'] as String?,
   userId: json['userId'] as String,
+  exportAllowed: json['exportAllowed'] as bool?,
+  suspended: json['suspended'] as bool?,
 );
 
 Map<String, dynamic> _$SessionViewToJson(SessionView instance) =>
     <String, dynamic>{
       'absoluteExpiresAt': instance.absoluteExpiresAt.toIso8601String(),
       'branchId': instance.branchId,
+      'exportAllowed': ?instance.exportAllowed,
       'idleExpiresAt': instance.idleExpiresAt.toIso8601String(),
       'idleMinutes': instance.idleMinutes,
       'mfa': instance.mfa,
@@ -41,6 +44,7 @@ Map<String, dynamic> _$SessionViewToJson(SessionView instance) =>
       'roles': instance.roles,
       'sessionId': instance.sessionId,
       'support': instance.support,
+      'suspended': ?instance.suspended,
       'tenantId': instance.tenantId,
       'userId': instance.userId,
     };

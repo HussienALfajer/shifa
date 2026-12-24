@@ -3,7 +3,7 @@
 // tenant table (money is always tenant data).
 import type { TableClassification } from './classification.ts';
 
-export const BILLING_TABLES: TableClassification = {
+export const BILLING_TABLES = {
   // A-06-02: billing setup — one row per clinic (version, first posting; never deleted), a branch's
   // currency switches (updated in place), expense categories (archived, never deleted) and the
   // base-currency changes with their reason (append-only).
@@ -53,4 +53,4 @@ export const BILLING_TABLES: TableClassification = {
   doctor_statement: { kind: 'tenant', access: 'append-only' },
   doctor_statement_line: { kind: 'tenant', access: 'append-only' },
   doctor_payout: { kind: 'tenant', access: 'append-only' },
-};
+} satisfies TableClassification;

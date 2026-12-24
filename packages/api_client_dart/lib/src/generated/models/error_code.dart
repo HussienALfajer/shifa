@@ -466,7 +466,21 @@ enum ErrorCode {
   @JsonValue('voice_off')
   voiceOff('voice_off'),
   @JsonValue('muted')
-  muted('muted');
+  muted('muted'),
+  @JsonValue('mfa_required')
+  mfaRequired('mfa_required'),
+  @JsonValue('export_running')
+  exportRunning('export_running'),
+  @JsonValue('export_today')
+  exportToday('export_today'),
+  @JsonValue('export_not_ready')
+  exportNotReady('export_not_ready'),
+  @JsonValue('not_stopped')
+  notStopped('not_stopped'),
+  @JsonValue('not_starter')
+  notStarter('not_starter'),
+  @JsonValue('deleted')
+  deleted('deleted');
 
   const ErrorCode(this.json);
 
