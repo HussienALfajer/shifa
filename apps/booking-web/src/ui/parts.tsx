@@ -67,11 +67,7 @@ export const callHref = (phone: string): string => `tel:${phone}`;
 export function CallButton({ phone, wide }: { phone: string | null; wide?: boolean }) {
   if (phone === null) return null;
   return (
-    <LinkButton
-      href={callHref(phone)}
-      icon="phone"
-      {...(wide === undefined ? {} : { wide })}
-    >
+    <LinkButton href={callHref(phone)} icon="phone" {...(wide === undefined ? {} : { wide })}>
       {text(wide === undefined ? 'call' : 'callClinic')}
     </LinkButton>
   );

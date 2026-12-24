@@ -24,7 +24,12 @@ function docker(args, options = {}) {
   return `${run.stdout}${run.stderr}`.trim();
 }
 
-const FLAGS = ['--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--memory=512m'];
+const FLAGS = [
+  '--read-only',
+  '--cap-drop=ALL',
+  '--security-opt=no-new-privileges',
+  '--memory=512m',
+];
 
 async function ready(origin) {
   for (let i = 0; i < 100; i++) {

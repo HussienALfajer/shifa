@@ -24,7 +24,8 @@ function reached(file: string, seen = new Map<string, string>()): Map<string, st
 describe('the server entry', () => {
   it('reaches no UI SDK and takes only types from React', () => {
     const bad = [...reached(join(src, 'server.ts'))].filter(
-      ([, text]) => /from '@ui-sdk\//.test(text) || /^import (?!type)[^;]*from 'react';/m.test(text),
+      ([, text]) =>
+        /from '@ui-sdk\//.test(text) || /^import (?!type)[^;]*from 'react';/m.test(text),
     );
     expect(bad.map(([file]) => file.slice(src.length))).toEqual([]);
   });

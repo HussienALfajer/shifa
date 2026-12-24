@@ -23,8 +23,7 @@ const origin = (name: string, value: string): string => {
 /** Both keys have a default on a developer's computer only: a server names its own. */
 export function readEnv(env: Readonly<Record<string, string | undefined>>): SiteEnv {
   const deployed = ['staging', 'production'].includes(env['DEPLOYMENT_ENVIRONMENT'] ?? '');
-  const read = (name: string, local: string) =>
-    origin(name, env[name] ?? (deployed ? '' : local));
+  const read = (name: string, local: string) => origin(name, env[name] ?? (deployed ? '' : local));
   return {
     site: read('BOOKING_WEB_URL', 'http://localhost:5175'),
     api: read('SHIFA_API_URL', 'http://127.0.0.1:3000'),

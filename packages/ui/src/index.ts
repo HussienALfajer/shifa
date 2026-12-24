@@ -225,6 +225,7 @@ export {
   useDirection,
 } from './providers/direction-provider.tsx';
 export { type Theme, ThemeProvider, useTheme } from './providers/theme-provider.tsx';
+export * from './public-page.ts';
 export { QrCode, type QrCodeProps } from './qr-code/qr-code.tsx';
 export {
   type QueueBookedEntry,
@@ -238,7 +239,6 @@ export {
   type QueueVitals,
   type QueueWaitingEntry,
 } from './queue-card/queue-card.tsx';
-export * from './public-page.ts';
 export {
   Radio,
   RadioGroup,

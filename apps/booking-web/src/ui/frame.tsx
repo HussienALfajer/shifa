@@ -35,7 +35,8 @@ export function Frame({ name, visits, slim = false, children }: FrameProps) {
           >
             <Icon name="wifi-slash" />
             <span>
-              <strong className="font-semibold">{text('offlineTitle')}</strong> {text('offlineBody')}
+              <strong className="font-semibold">{text('offlineTitle')}</strong>{' '}
+              {text('offlineBody')}
             </span>
           </p>
         </PageLife>

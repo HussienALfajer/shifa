@@ -130,11 +130,7 @@ const CLINICS: Record<string, PublicClinic> = {
 };
 const MOVED: Record<string, string> = { old: 'yasmin' };
 
-function doctorPage(
-  address: string,
-  slug: string,
-  branch: string | null,
-): PublicDoctorPage | null {
+function doctorPage(address: string, slug: string, branch: string | null): PublicDoctorPage | null {
   const home = CLINICS[address];
   const found = home?.doctors?.find((d) => d.slug === slug);
   if (!home || !found) return null;

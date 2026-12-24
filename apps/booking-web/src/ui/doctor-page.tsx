@@ -166,7 +166,9 @@ function Branches({
 }
 
 /** A link kept from before the platform stopped the doctor: no reason, no «موثّق». */
-function HaltedPage({ page: { clinicName, address, doctor, phone, others } }: Pick<DoctorPageProps, 'page'>) {
+function HaltedPage({
+  page: { clinicName, address, doctor, phone, others },
+}: Pick<DoctorPageProps, 'page'>) {
   return (
     <Frame name={clinicName} visits={address}>
       <h1 className={H1}>{doctorName(doctor)}</h1>
