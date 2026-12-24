@@ -18,6 +18,7 @@
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
+import { VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -102,7 +103,18 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
     'finds a ticket token by its SHA-256 across clinics: the clinic, appointment, expiry and origin of the one matching row',
 };
 
+/**
+ * SECURITY DEFINER function of the voice packs (A-10-02): owned by the NOLOGIN role shifa_voice,
+ * which reads which screens are paired and adds signals to realtime_outbox; EXECUTE for
+ * shifa_platform alone. Pinned in test/voice-packs.test.ts. Signature → what it does.
+ */
+export const VOICE_FUNCTIONS: Readonly<Record<string, string>> = {
+  'voice_pack_signal(integer)':
+    'tells every paired screen seen in the last day, across clinics, that what it may play changed; returns how many (integer only)',
+};
+
 export const TABLE_CLASSIFICATION: TableClassification = {
+  ...VOICE_TABLES,
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
   addon: { kind: 'global', reason: PLAN_TABLE },
@@ -287,10 +299,18 @@ export const TABLE_CLASSIFICATION: TableClassification = {
     roleAccess: {
       realtime_outbox_relay:
         'shifa_realtime (NOLOGIN) owns the relay’s functions (RELAY_FUNCTIONS) and claims, deletes and re-times due signals across clinics through them only (A-05 criteria 19, 20; ADR-0015)',
+      realtime_outbox_voice_signal:
+        'shifa_voice (NOLOGIN) owns voice_pack_signal() (VOICE_FUNCTIONS) and adds `voice` signals to screens’ channels through it only (A-10 criteria 9, 11, 35)',
     },
   },
   // A-05-06: a branch's waiting-room screens (revoked, never deleted)
-  queue_screen: { kind: 'tenant' },
+  queue_screen: {
+    kind: 'tenant',
+    roleAccess: {
+      queue_screen_voice_signal:
+        'shifa_voice (NOLOGIN) reads ids and times by column through voice_pack_signal() only, to tell every clinic’s screens that a voice pack was published (A-10 criterion 9)',
+    },
+  },
   // A-05-07: tickets' QR tokens, hashes only (deleted two days after the branch day ends).
   // shifa_app reads, adds and deletes its own clinic's rows, never updates one.
   queue_ticket_token: {

@@ -31,6 +31,7 @@ import { type SettingDefinition, SettingsModule } from './modules/settings/index
 import { SupportModule } from './modules/support/index.ts';
 import { TeamModule } from './modules/team/index.ts';
 import { UsageModule } from './modules/usage/index.ts';
+import { VoiceModule } from './modules/voice/index.ts';
 import type { Clock } from './platform/clock.ts';
 import { ContractModule } from './platform/contract/index.ts';
 import { DatabaseModule } from './platform/database.module.ts';
@@ -128,6 +129,7 @@ export class AppModule {
         RealtimeModule.register({ flags }, realtime),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
+        VoiceModule.register({ platformDb, identity }),
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),

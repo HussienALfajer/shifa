@@ -7,6 +7,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import {
   type DeviceRef,
   devicesRegister,
+  type PlayList,
   type QueueArriveResult,
   type QueueList,
   type QueueMoveResult,
@@ -17,6 +18,7 @@ import {
   queueNoShow,
   queueSearch,
   queueToday,
+  queueVoiceClips,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
@@ -73,6 +75,21 @@ export class QueueController {
     @ClientRequest() request: RequestMeta,
   ): Promise<QueueSearchResult> {
     return this.reads.search(this.#who(scope, principal), body, request.requestId);
+  }
+
+  /** What «استمع» and the reception's window may play (A-10-02). */
+  @RequirePermission('queue.view')
+  @Contract(queueVoiceClips)
+  @Get('voice/clips')
+  async voiceClips(
+    @Query() query: RequestQuery<typeof queueVoiceClips>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlayList> {
+    const { list, etag } = await this.reads.voiceClips(this.#who(scope, principal), query.branchId);
+    request.setEtag(etag);
+    return list;
   }
 
   @RequirePermission('queue.view')

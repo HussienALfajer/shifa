@@ -7,6 +7,7 @@ import type { Matrix, MatrixRow } from './route-matrix.expected.ts';
 import { FILE_ROWS } from './route-matrix.files.ts';
 import { PRESCRIPTION_ROWS } from './route-matrix.prescriptions.ts';
 import { REPORT_ROWS } from './route-matrix.reports.ts';
+import { VOICE_ROWS } from './route-matrix.voice.ts';
 
 /** An owner key (`patients.archive`, `patients.fields.manage`, `scheduling.setup.manage`, …). */
 const ownerOnly: MatrixRow = {
@@ -54,6 +55,7 @@ export const CLINIC_ROWS: Matrix = {
   ...REPORT_ROWS,
   // A-07-08: files and their upload (route-matrix.files.ts)
   ...FILE_ROWS,
+  ...VOICE_ROWS,
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
   'GET /patients/count': clinicMember,

@@ -20,6 +20,11 @@ export interface RequestMeta {
   cookie(name: string): string | undefined;
   /** Adds one Set-Cookie line to the reply. */
   setCookie(line: string): void;
+  /**
+   * Names what a GET answers with. The same name in `If-None-Match` turns the 200 into a 304 without
+   * its body (answers.ts, A-10-02).
+   */
+  setEtag(value: string): void;
   /** An info line on the request's logger (ids and enum words only; never values from input). */
   logInfo(fields: Record<string, string | number | boolean | null>, message: string): void;
 }
@@ -60,6 +65,9 @@ export function requestMetaFactory(_data: unknown, context: ExecutionContext): R
     cookie: (name) => parseCookies(cookieHeader).get(name),
     setCookie: (line) => {
       void reply.header('set-cookie', line);
+    },
+    setEtag: (value) => {
+      void reply.header('etag', `"${value}"`);
     },
     logInfo: (fields, message) => {
       request.log.info(fields, message);

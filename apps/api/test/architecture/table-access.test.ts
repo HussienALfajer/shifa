@@ -17,7 +17,7 @@ import {
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
-import { QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { QUEUE_EXCEPTIONS, VOICE_OWNED } from './table-access.queue.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -117,16 +117,16 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
-  // A-06: billing (table-access.billing.ts)
+  // A-06 billing, A-07 visits and the clinical record: table-access.{billing,clinical}.ts
   billing: BILLING_OWNED,
-  // A-07: visits and the clinical record (table-access.clinical.ts)
   clinical: CLINICAL_OWNED,
   // A-07-08: the clinic's bucket, uploads on their way, stored files
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
   // A-08-02: the letterhead, the layouts by version, each doctor's print profile
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
-  // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
+  // A-07-04: the platform's clinical lists (audited by withPlatformAdmin())
   'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
+  ...VOICE_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */

@@ -312,6 +312,15 @@ export const ErrorCode = z
     // changed since
     'bundle_changed',
     'changed_since',
+    // voice packs (A-10-02): an archive that is none; its version already here; «صحيح» without
+    // hearing the clip to its end; publishing before the review is whole (with `missing`); a return
+    // to a version never published; no version published yet
+    'not_a_pack',
+    'version_taken',
+    'not_played',
+    'not_ready',
+    'not_restorable',
+    'no_pack',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -448,6 +457,8 @@ export const ErrorBody = z
     drafts: z.array(PrescriptionDraft).optional(),
     /** The report as the server holds it: only with `stale` on a report (A-08-05). */
     reportDraft: ReportDraft.optional(),
+    /** Clips still to be approved: only with `not_ready` on a voice pack (A-10-02). */
+    missing: z.int().min(0).optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

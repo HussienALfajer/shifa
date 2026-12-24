@@ -15,6 +15,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  type PlayList,
   type QueueScreenList,
   type QueueScreenResult,
   queueScreenCreate,
@@ -34,6 +35,7 @@ import {
   screenPairingPoll,
   screenRealtimeToken,
   screenState,
+  screenVoiceClips,
 } from '@shifa/contracts';
 import {
   CurrentPrincipal,
@@ -176,5 +178,14 @@ export class ScreenDeviceController {
   @Get('screen/realtime-token')
   realtimeToken(@ClientRequest() request: RequestMeta): Promise<ScreenRealtimeToken> {
     return this.screen.realtimeToken(request.screenToken);
+  }
+
+  @Public()
+  @Contract(screenVoiceClips)
+  @Get('screen/voice/clips')
+  async voiceClips(@ClientRequest() request: RequestMeta): Promise<PlayList> {
+    const { list, etag } = await this.screen.voiceClips(request.screenToken);
+    request.setEtag(etag);
+    return list;
   }
 }

@@ -230,6 +230,10 @@ final _decoders = <String, Object Function(_Json)>{
   // A-06-05: the own cash session (blind before the count), a branch day,
   // the Z report.
   'MySession': (json) => MySession.fromJson(json).toJson(),
+  'VoicePackList': (json) => VoicePackList.fromJson(json).toJson(),
+  'VoiceClipList': (json) => VoiceClipList.fromJson(json).toJson(),
+  'MarkedVoiceClip': (json) => MarkedVoiceClip.fromJson(json).toJson(),
+  'PlayList': (json) => PlayList.fromJson(json).toJson(),
   'SessionDay': (json) => SessionDay.fromJson(json).toJson(),
   'ZReport': (json) => ZReport.fromJson(json).toJson(),
   // A-06-06: a payment preview, a receipt with its lines, the receipt print.

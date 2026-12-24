@@ -11,6 +11,7 @@
 -- shifa_platform: the super-admin path (withPlatformAdmin(), audited); ADR-0043, ADR-0005.
 -- shifa_realtime: NOLOGIN owner of the realtime relay's functions (A-05-05), below.
 -- shifa_ticket:   NOLOGIN owner of the public ticket lookup (A-05-07), below.
+-- shifa_voice:    NOLOGIN owner of the voice pack's signal to the screens (A-10-02), below.
 -- The three application roles have the same safety attributes; what each reaches is set by
 -- table privileges and policies in the migrations.
 
@@ -34,6 +35,9 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_ticket') THEN
     CREATE ROLE shifa_ticket NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_voice') THEN
+    CREATE ROLE shifa_voice NOLOGIN;
+  END IF;
 END
 $$;
 
@@ -48,6 +52,12 @@ GRANT shifa_realtime TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 -- shifa_realtime, shifa_owner may SET ROLE to it without inheriting its rights.
 ALTER ROLE shifa_ticket NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
 GRANT shifa_ticket TO shifa_owner WITH INHERIT FALSE, SET TRUE;
+
+-- shifa_voice (A-10-02): never logs in; it owns voice_pack_signal(), which tells every paired
+-- screen that what it may play changed, and reads queue_screen by column and adds to
+-- realtime_outbox alone. As shifa_ticket, shifa_owner may SET ROLE to it without inheriting.
+ALTER ROLE shifa_voice NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+GRANT shifa_voice TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Re-assert the safety attributes on every run, in case someone changed them by hand.
 ALTER ROLE shifa_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;
