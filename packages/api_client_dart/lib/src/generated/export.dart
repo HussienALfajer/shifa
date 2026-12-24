@@ -764,6 +764,7 @@ export 'models/public_poster.dart';
 export 'models/public_queue.dart';
 export 'models/public_queue_state.dart';
 export 'models/public_queue_status.dart';
+export 'models/public_site_origin.dart';
 export 'models/public_title.dart';
 export 'models/public_type.dart';
 export 'models/public_type_list.dart';

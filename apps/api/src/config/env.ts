@@ -1,5 +1,6 @@
 // Process configuration, read once at startup from the environment and validated with Zod.
 // Errors name the key only: values (database passwords above all) never reach a message.
+import { PublicSiteOrigin } from '@shifa/contracts';
 import { KeyRing, type StorageConfig } from '@shifa/storage';
 import { z } from 'zod';
 
@@ -16,6 +17,8 @@ export interface ApiConfig {
   errors: ErrorReportingConfig;
   /** The PMTiles extract of Syria (A-11a-02); unset: the map's tiles answer 503. */
   mapTilesPath: string | undefined;
+  /** Origin the clinics' public addresses go in front of (A-11a-03); unset: local development. */
+  bookingWebUrl: string | undefined;
   /** NODE_ENV=test: the test-only routes of platform/test-support.ts are registered. */
   testRoutes: boolean;
 }
@@ -68,6 +71,7 @@ const KNOWN_KEYS = new Set([
   'PDF_USERNAME',
   'PDF_PASSWORD',
   'MAP_TILES_PATH',
+  'BOOKING_WEB_URL',
   'WHATSAPP_PLATFORM_URL',
   'WHATSAPP_PLATFORM_API_KEY',
   'WHATSAPP_PLATFORM_HMAC_KEY',
@@ -227,6 +231,7 @@ const schema = z.object({
     .max(500)
     .regex(/^(?:\/|[A-Za-z]:[\\/]).*\.pmtiles$/)
     .optional(),
+  BOOKING_WEB_URL: PublicSiteOrigin.optional(),
 });
 
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
@@ -250,6 +255,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
       'NODE_ENV=test is refused with DEPLOYMENT_ENVIRONMENT staging/production',
     );
   }
+  // Deployed, a printed poster must lead to the real site over https.
+  const bookingWebUrl = parsed.data.BOOKING_WEB_URL;
+  if (DEPLOYED.has(parsed.data.DEPLOYMENT_ENVIRONMENT) && !bookingWebUrl?.startsWith('https://')) {
+    throw new ConfigError('missing or invalid configuration: BOOKING_WEB_URL');
+  }
   return {
     port: parsed.data.API_PORT,
     host: parsed.data.API_HOST,
@@ -262,6 +272,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     },
     errors: { dsn: parsed.data.SENTRY_DSN, release: parsed.data.SENTRY_RELEASE },
     mapTilesPath: parsed.data.MAP_TILES_PATH,
+    bookingWebUrl,
     testRoutes,
   };
 }

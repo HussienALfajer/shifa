@@ -139,6 +139,7 @@ async function main(): Promise<void> {
     pdf: config.pdf,
     // A-11a-02: without MAP_TILES_PATH the map's tiles answer 503.
     mapTilesPath: config.mapTilesPath,
+    bookingWebUrl: config.bookingWebUrl,
     // A-09-02: without the WHATSAPP_* keys no number can be linked and no phone verified.
     whatsapp: { config: config.whatsapp, health: true },
     testRoutes: config.testRoutes,

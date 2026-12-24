@@ -8281,6 +8281,7 @@ export interface components {
         ClinicPublicAddress: {
             address: string | null;
             redirectsUntil: string | null;
+            site: components["schemas"]["PublicSiteOrigin"];
             version: number;
         };
         ClinicSettingList: {
@@ -11604,6 +11605,7 @@ export interface components {
             movedFrom: components["schemas"]["MovedFrom"] | null;
             onlineBookings: number;
             services: components["schemas"]["FeeService"][];
+            site: components["schemas"]["PublicSiteOrigin"];
             state: components["schemas"]["PublicPageState"];
             version: number;
         };
@@ -11644,6 +11646,7 @@ export interface components {
             clinicName: string;
             doctors: components["schemas"]["PosterDoctor"][];
             phone: string | null;
+            site: components["schemas"]["PublicSiteOrigin"];
         };
         PublicQueue: {
             date: components["schemas"]["PublicDay"];
@@ -11671,6 +11674,7 @@ export interface components {
             state: components["schemas"]["PublicQueueState"];
             ticketNumber: number;
         };
+        PublicSiteOrigin: string;
         /** @enum {string} */
         PublicTitle: "د.";
         PublicType: {

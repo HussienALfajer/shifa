@@ -1,0 +1,21 @@
+/* The Tailwind entry for a page rendered on the server (slice A-11a-03; import it as
+ * `@shifa/ui/server.css`): the same theme and variants as tailwind.css, but only the classes of the
+ * components that `@shifa/ui/server` offers, so a patient on a slow line does not download the
+ * styles of the whole library. The app adds its own `@source`. */
+@import "tailwindcss" source(none);
+@import "@shifa/tokens/css/tokens.css";
+@import "@shifa/tokens/css/tailwind-theme.css";
+@import "@shifa/tokens/fonts/fonts.css";
+@import "./variants.css";
+
+@source "../avatar/look.ts";
+@source "../avatar/portrait.tsx";
+@source "../badge/badge.tsx";
+@source "../button/look.ts";
+@source "../callout/callout.tsx";
+@source "../doctor-card/doctor-card.tsx";
+@source "../empty-state/empty-state.tsx";
+@source "../icons/icon.tsx";
+@source "../map-box/map-box.tsx";
+@source "../skeleton/skeleton.tsx";
+@source "../time-button/time-button.tsx";

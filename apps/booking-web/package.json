@@ -1,0 +1,40 @@
+{
+  "name": "@shifa/booking-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The clinics' public pages, one address per clinic, rendered on the server (slice A-11a-03, ADR-0010).",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 5175",
+    "build": "node scripts/build.mjs",
+    "start": "next start --port 5175",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@shifa/contracts": "workspace:*",
+    "@shifa/i18n": "workspace:*",
+    "@shifa/map": "workspace:*",
+    "@shifa/money": "workspace:*",
+    "@shifa/tokens": "workspace:*",
+    "@shifa/ui": "workspace:*",
+    "maplibre-gl": "6.23.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/testing": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.14.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

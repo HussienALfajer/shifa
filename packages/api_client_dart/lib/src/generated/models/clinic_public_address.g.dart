@@ -12,6 +12,7 @@ ClinicPublicAddress _$ClinicPublicAddressFromJson(Map<String, dynamic> json) =>
       redirectsUntil: json['redirectsUntil'] == null
           ? null
           : DateTime.parse(json['redirectsUntil'] as String),
+      site: json['site'] as PublicSiteOrigin,
       version: (json['version'] as num).toInt(),
     );
 
@@ -20,5 +21,6 @@ Map<String, dynamic> _$ClinicPublicAddressToJson(
 ) => <String, dynamic>{
   'address': instance.address,
   'redirectsUntil': instance.redirectsUntil?.toIso8601String(),
+  'site': instance.site,
   'version': instance.version,
 };

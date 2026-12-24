@@ -238,6 +238,7 @@ export {
   type QueueVitals,
   type QueueWaitingEntry,
 } from './queue-card/queue-card.tsx';
+export * from './public-page.ts';
 export {
   Radio,
   RadioGroup,

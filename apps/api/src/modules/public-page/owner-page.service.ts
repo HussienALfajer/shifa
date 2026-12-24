@@ -39,6 +39,7 @@ import { feeAcross } from './fees.ts';
 import { listingOf, pageChecks } from './listing.ts';
 import { type Command, pageForChange, saveListing, savePage } from './page-store.ts';
 import { PublicSiteLimiter } from './public-limits.ts';
+import { BOOKING_WEB_URL } from './site-origin.ts';
 
 type AddressRow = Pick<
   typeof publicAddress.$inferSelect,
@@ -98,6 +99,7 @@ export class OwnerPageService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKING_WEB_URL) private readonly site: string,
   ) {}
 
   async read(scope: RequestScope): Promise<PublicPage> {
@@ -112,6 +114,7 @@ export class OwnerPageService {
     return {
       state: facts.page?.state ?? 'never',
       address: current,
+      site: this.site,
       movedFrom:
         left?.changedAt && left.redirectsUntil
           ? {
@@ -280,6 +283,7 @@ export class OwnerPageService {
       if (copy.state !== 'published' || !current) throw new ApiError(409, 'not_published');
       return {
         address: current,
+        site: this.site,
         clinicName: facts.name,
         phone: clinicPhone(facts),
         doctors: copy.doctors

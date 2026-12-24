@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'poster_doctor.dart';
+import 'public_site_origin.dart';
 
 part 'public_poster.g.dart';
 
@@ -15,6 +16,7 @@ class PublicPoster {
     required this.clinicName,
     required this.doctors,
     required this.phone,
+    required this.site,
   });
 
   factory PublicPoster.fromJson(Map<String, Object?> json) =>
@@ -25,6 +27,7 @@ class PublicPoster {
   final List<PosterDoctor> doctors;
   @JsonKey(includeIfNull: true)
   final String? phone;
+  final PublicSiteOrigin site;
 
   Map<String, Object?> toJson() => _$PublicPosterToJson(this);
 }

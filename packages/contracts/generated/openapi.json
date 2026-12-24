@@ -6460,6 +6460,9 @@
               }
             ]
           },
+          "site": {
+            "$ref": "#/components/schemas/PublicSiteOrigin"
+          },
           "version": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -6468,6 +6471,7 @@
         },
         "required": [
           "address",
+          "site",
           "redirectsUntil",
           "version"
         ],
@@ -22903,6 +22907,9 @@
             },
             "type": "array"
           },
+          "site": {
+            "$ref": "#/components/schemas/PublicSiteOrigin"
+          },
           "state": {
             "$ref": "#/components/schemas/PublicPageState"
           },
@@ -22915,6 +22922,7 @@
         "required": [
           "state",
           "address",
+          "site",
           "movedFrom",
           "checks",
           "doctors",
@@ -23095,10 +23103,14 @@
               "string",
               "null"
             ]
+          },
+          "site": {
+            "$ref": "#/components/schemas/PublicSiteOrigin"
           }
         },
         "required": [
           "address",
+          "site",
           "clinicName",
           "phone",
           "doctors"
@@ -23282,6 +23294,10 @@
           "provisionalOrigin"
         ],
         "type": "object"
+      },
+      "PublicSiteOrigin": {
+        "pattern": "^https?:\\/\\/[^/?#]+$",
+        "type": "string"
       },
       "PublicTitle": {
         "enum": [

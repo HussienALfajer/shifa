@@ -58,6 +58,7 @@ import {
   ToggleChip,
 } from './compound-a08.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
+import { BookingDays, DoctorCard, MapBox, PaperRow, TimeButton } from './compound-a11.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -151,6 +152,11 @@ const COMPONENTS = {
   VolumeSlider,
   PlayButton,
   CallConfirm,
+  DoctorCard,
+  BookingDays,
+  TimeButton,
+  PaperRow,
+  MapBox,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

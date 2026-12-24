@@ -28074,6 +28074,583 @@
   "@printingValueYes": {
     "description": "printing.valueYes"
   },
+  "publicPageSettings": "الإعدادات",
+  "@publicPageSettings": {
+    "description": "publicPage.settings"
+  },
+  "publicSiteAddressAndHours": "العنوان والدوام",
+  "@publicSiteAddressAndHours": {
+    "description": "publicSite.addressAndHours"
+  },
+  "publicSiteAllBranches": "كل الفروع",
+  "@publicSiteAllBranches": {
+    "description": "publicSite.allBranches"
+  },
+  "publicSiteAllDoctors": "كل أطباء العيادة",
+  "@publicSiteAllDoctors": {
+    "description": "publicSite.allDoctors"
+  },
+  "publicSiteBook": "احجز",
+  "@publicSiteBook": {
+    "description": "publicSite.book"
+  },
+  "publicSiteBookAppointment": "احجز موعدًا",
+  "@publicSiteBookAppointment": {
+    "description": "publicSite.bookAppointment"
+  },
+  "publicSiteBookByPhone": "للحجز اتصل بالعيادة على {phone}. الحجز مجاني، ولا يحتاج تطبيقًا.",
+  "@publicSiteBookByPhone": {
+    "description": "publicSite.bookByPhone",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteBookWith": "احجز عند {doctor}",
+  "@publicSiteBookWith": {
+    "description": "publicSite.bookWith",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteBranchFilter": "الفرع",
+  "@publicSiteBranchFilter": {
+    "description": "publicSite.branchFilter"
+  },
+  "publicSiteBranchNearest": "أقرب موعد: {when}",
+  "@publicSiteBranchNearest": {
+    "description": "publicSite.branchNearest",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteCall": "اتصل",
+  "@publicSiteCall": {
+    "description": "publicSite.call"
+  },
+  "publicSiteCallClinic": "اتصل بالعيادة",
+  "@publicSiteCallClinic": {
+    "description": "publicSite.callClinic"
+  },
+  "publicSiteClosedDay": "مغلق",
+  "@publicSiteClosedDay": {
+    "description": "publicSite.closedDay"
+  },
+  "publicSiteDayAndDate": "{day} {date}",
+  "@publicSiteDayAndDate": {
+    "description": "publicSite.dayAndDate",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDayPair": "{first} و{second}",
+  "@publicSiteDayPair": {
+    "description": "publicSite.dayPair",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDayRange": "{from} إلى {to}",
+  "@publicSiteDayRange": {
+    "description": "publicSite.dayRange",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDescriptionClinic": "أطباء {clinic}: أقرب موعد عند كل طبيب، والعنوان ودوام العيادة ورقم الهاتف.",
+  "@publicSiteDescriptionClinic": {
+    "description": "publicSite.descriptionClinic",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDescriptionDoctor": "{doctor}، {specialty} في {clinic}: أقرب المواعيد والعنوان والدوام.",
+  "@publicSiteDescriptionDoctor": {
+    "description": "publicSite.descriptionDoctor",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      },
+      "specialty": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDetails": "التفاصيل",
+  "@publicSiteDetails": {
+    "description": "publicSite.details"
+  },
+  "publicSiteDetailsOf": "تفاصيل {doctor}",
+  "@publicSiteDetailsOf": {
+    "description": "publicSite.detailsOf",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDirections": "الاتجاهات",
+  "@publicSiteDirections": {
+    "description": "publicSite.directions"
+  },
+  "publicSiteDirectionsTo": "الاتجاهات إلى {branch}",
+  "@publicSiteDirectionsTo": {
+    "description": "publicSite.directionsTo",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteDoctors": "الأطباء",
+  "@publicSiteDoctors": {
+    "description": "publicSite.doctors"
+  },
+  "publicSiteErrorBody": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل، أو اتصل بالعيادة.",
+  "@publicSiteErrorBody": {
+    "description": "publicSite.errorBody"
+  },
+  "publicSiteErrorTitle": "تعذّر فتح الصفحة",
+  "@publicSiteErrorTitle": {
+    "description": "publicSite.errorTitle"
+  },
+  "publicSiteFeeAtClinic": "السعر في العيادة",
+  "@publicSiteFeeAtClinic": {
+    "description": "publicSite.feeAtClinic"
+  },
+  "publicSiteFeeAtClinicNote": "اسأل الاستقبال عن أجر المعاينة.",
+  "@publicSiteFeeAtClinicNote": {
+    "description": "publicSite.feeAtClinicNote"
+  },
+  "publicSiteFeeLine": "{name} {amount}",
+  "@publicSiteFeeLine": {
+    "description": "publicSite.feeLine",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteFeeNote": "السعر النهائي في العيادة بعد الفحص.",
+  "@publicSiteFeeNote": {
+    "description": "publicSite.feeNote"
+  },
+  "publicSiteFullNoNext": "للضرورة اتصل بالعيادة.",
+  "@publicSiteFullNoNext": {
+    "description": "publicSite.fullNoNext"
+  },
+  "publicSiteFullOpens": "يفتح الدور القادم {when}. للضرورة اتصل بالعيادة.",
+  "@publicSiteFullOpens": {
+    "description": "publicSite.fullOpens",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteFullTitle": "اكتملت أرقام اليوم.",
+  "@publicSiteFullTitle": {
+    "description": "publicSite.fullTitle"
+  },
+  "publicSiteGoneBody": "تأكد من كتابة العنوان، أو امسح رمز العيادة مرة أخرى.",
+  "@publicSiteGoneBody": {
+    "description": "publicSite.goneBody"
+  },
+  "publicSiteGoneTitle": "لا صفحة بهذا العنوان",
+  "@publicSiteGoneTitle": {
+    "description": "publicSite.goneTitle"
+  },
+  "publicSiteHaltedBody": "المواعيد المحجوزة باقية عند العيادة. للسؤال اتصل على {phone}.",
+  "@publicSiteHaltedBody": {
+    "description": "publicSite.haltedBody",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteHaltedBodyNoPhone": "المواعيد المحجوزة باقية عند العيادة.",
+  "@publicSiteHaltedBodyNoPhone": {
+    "description": "publicSite.haltedBodyNoPhone"
+  },
+  "publicSiteHaltedTitle": "الحجز عبر الإنترنت متوقف.",
+  "@publicSiteHaltedTitle": {
+    "description": "publicSite.haltedTitle"
+  },
+  "publicSiteMapFailed": "تعذّر تحميل الخريطة. العنوان مكتوب في هذه الصفحة.",
+  "@publicSiteMapFailed": {
+    "description": "publicSite.mapFailed"
+  },
+  "publicSiteMapLoading": "جارٍ تحميل الخريطة",
+  "@publicSiteMapLoading": {
+    "description": "publicSite.mapLoading"
+  },
+  "publicSiteMapNote": "تُحمَّل الخريطة عند الطلب فقط، توفيرًا للإنترنت.",
+  "@publicSiteMapNote": {
+    "description": "publicSite.mapNote"
+  },
+  "publicSiteMapOf": "خريطة {place}",
+  "@publicSiteMapOf": {
+    "description": "publicSite.mapOf",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteNearest": "أقرب موعد",
+  "@publicSiteNearest": {
+    "description": "publicSite.nearest"
+  },
+  "publicSiteNearestLoading": "جارٍ تحميل أقرب موعد",
+  "@publicSiteNearestLoading": {
+    "description": "publicSite.nearestLoading"
+  },
+  "publicSiteNearestTimes": "أقرب المواعيد",
+  "@publicSiteNearestTimes": {
+    "description": "publicSite.nearestTimes"
+  },
+  "publicSiteNoDoctors": "لا أطباء معروضين الآن.",
+  "@publicSiteNoDoctors": {
+    "description": "publicSite.noDoctors"
+  },
+  "publicSiteNoDoctorsBody": "اتصل بالعيادة لتسأل عن الأطباء والمواعيد.",
+  "@publicSiteNoDoctorsBody": {
+    "description": "publicSite.noDoctorsBody"
+  },
+  "publicSiteNoneBody": "قد يُلغى موعد فيظهر وقته هنا. لموعد أبعد أو حالة مستعجلة اتصل بالعيادة.",
+  "@publicSiteNoneBody": {
+    "description": "publicSite.noneBody"
+  },
+  "publicSiteNoneSoon": "لا وقت متاح قريبًا",
+  "@publicSiteNoneSoon": {
+    "description": "publicSite.noneSoon"
+  },
+  "publicSiteNoneTitle": "لا وقت متاح حتى {date}.",
+  "@publicSiteNoneTitle": {
+    "description": "publicSite.noneTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteNoneUntil": "لا وقت متاح حتى {date}",
+  "@publicSiteNoneUntil": {
+    "description": "publicSite.noneUntil",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteOffBody": "لا تستقبل العيادة حجوزات من الإنترنت الآن. اتصل على {phone} في أوقات الدوام.",
+  "@publicSiteOffBody": {
+    "description": "publicSite.offBody",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteOffTitle": "الحجز هنا بالهاتف.",
+  "@publicSiteOffTitle": {
+    "description": "publicSite.offTitle"
+  },
+  "publicSiteOfflineBody": "هذه آخر نسخة وصلت. الأوقات تحتاج اتصالًا.",
+  "@publicSiteOfflineBody": {
+    "description": "publicSite.offlineBody"
+  },
+  "publicSiteOfflineTitle": "لا اتصال بالإنترنت:",
+  "@publicSiteOfflineTitle": {
+    "description": "publicSite.offlineTitle"
+  },
+  "publicSiteOpenUntil": "مفتوح الآن حتى {time}",
+  "@publicSiteOpenUntil": {
+    "description": "publicSite.openUntil",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteOtherDoctors": "أطباء العيادة الآخرون",
+  "@publicSiteOtherDoctors": {
+    "description": "publicSite.otherDoctors"
+  },
+  "publicSitePhoneBooking": "الحجز بالهاتف",
+  "@publicSitePhoneBooking": {
+    "description": "publicSite.phoneBooking"
+  },
+  "publicSitePhoneBookingBody": "لا يستقبل {doctor} حجوزات من الإنترنت. اتصل بالعيادة في أوقات الدوام.",
+  "@publicSitePhoneBookingBody": {
+    "description": "publicSite.phoneBookingBody",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSitePlatformName": "شفاء",
+  "@publicSitePlatformName": {
+    "description": "publicSite.platformName"
+  },
+  "publicSitePoweredBy": "تعمل هذه الصفحة على شفاء",
+  "@publicSitePoweredBy": {
+    "description": "publicSite.poweredBy"
+  },
+  "publicSitePrivacy": "الخصوصية",
+  "@publicSitePrivacy": {
+    "description": "publicSite.privacy"
+  },
+  "publicSitePrivacyChanged": "الجديد في هذه النسخة",
+  "@publicSitePrivacyChanged": {
+    "description": "publicSite.privacyChanged"
+  },
+  "publicSitePrivacyVersion": "النسخة {version} · تسري من {date}",
+  "@publicSitePrivacyVersion": {
+    "description": "publicSite.privacyVersion",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteQueueExpected": "الوقت المتوقع",
+  "@publicSiteQueueExpected": {
+    "description": "publicSite.queueExpected"
+  },
+  "publicSiteQueueFull": "اكتملت أرقام اليوم",
+  "@publicSiteQueueFull": {
+    "description": "publicSite.queueFull"
+  },
+  "publicSiteQueueLine": "الآن {now} · التالي في الحجز {next}",
+  "@publicSiteQueueLine": {
+    "description": "publicSite.queueLine",
+    "placeholders": {
+      "next": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteQueueLineFirst": "التالي في الحجز {next}",
+  "@publicSiteQueueLineFirst": {
+    "description": "publicSite.queueLineFirst",
+    "placeholders": {
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteQueueNote": "الأرقام بالترتيب، والوقت تقدير يتغير مع سير العمل.",
+  "@publicSiteQueueNote": {
+    "description": "publicSite.queueNote"
+  },
+  "publicSiteQueueNow": "الآن",
+  "@publicSiteQueueNow": {
+    "description": "publicSite.queueNow"
+  },
+  "publicSiteQueueOpenUntil": "مفتوح حتى {time}",
+  "@publicSiteQueueOpenUntil": {
+    "description": "publicSite.queueOpenUntil",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteQueueToday": "الدور اليوم",
+  "@publicSiteQueueToday": {
+    "description": "publicSite.queueToday"
+  },
+  "publicSiteQueueYours": "دورك إن حجزت",
+  "@publicSiteQueueYours": {
+    "description": "publicSite.queueYours"
+  },
+  "publicSiteRangeJoin": "، ",
+  "@publicSiteRangeJoin": {
+    "description": "publicSite.rangeJoin"
+  },
+  "publicSiteRetry": "أعد المحاولة",
+  "@publicSiteRetry": {
+    "description": "publicSite.retry"
+  },
+  "publicSiteShare": "شارك",
+  "@publicSiteShare": {
+    "description": "publicSite.share"
+  },
+  "publicSiteShareCopied": "نُسخ الرابط",
+  "@publicSiteShareCopied": {
+    "description": "publicSite.shareCopied"
+  },
+  "publicSiteShowMap": "أظهر الخريطة",
+  "@publicSiteShowMap": {
+    "description": "publicSite.showMap"
+  },
+  "publicSiteSpecialtyDental": "أسنان",
+  "@publicSiteSpecialtyDental": {
+    "description": "publicSite.specialtyDental"
+  },
+  "publicSiteSpecialtyGeneral": "طب عام",
+  "@publicSiteSpecialtyGeneral": {
+    "description": "publicSite.specialtyGeneral"
+  },
+  "publicSiteSpecialtyOrthopedics": "عظمية",
+  "@publicSiteSpecialtyOrthopedics": {
+    "description": "publicSite.specialtyOrthopedics"
+  },
+  "publicSiteStoppedBody": "المواعيد المحجوزة باقية. للحجز أو السؤال اتصل بالعيادة على {phone}.",
+  "@publicSiteStoppedBody": {
+    "description": "publicSite.stoppedBody",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteStoppedBodyNoPhone": "المواعيد المحجوزة باقية.",
+  "@publicSiteStoppedBodyNoPhone": {
+    "description": "publicSite.stoppedBodyNoPhone"
+  },
+  "publicSiteStoppedTitle": "صفحة العيادة متوقفة الآن.",
+  "@publicSiteStoppedTitle": {
+    "description": "publicSite.stoppedTitle"
+  },
+  "publicSiteSymbolSYP": "ل.س",
+  "@publicSiteSymbolSYP": {
+    "description": "publicSite.symbolSYP"
+  },
+  "publicSiteSymbolTRY": "ل.ت",
+  "@publicSiteSymbolTRY": {
+    "description": "publicSite.symbolTRY"
+  },
+  "publicSiteTakeNumber": "خذ رقمًا",
+  "@publicSiteTakeNumber": {
+    "description": "publicSite.takeNumber"
+  },
+  "publicSiteTakeNumberWith": "خذ رقمًا عند {doctor}",
+  "@publicSiteTakeNumberWith": {
+    "description": "publicSite.takeNumberWith",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteTitleClinic": "{clinic} · الأطباء والدوام والحجز",
+  "@publicSiteTitleClinic": {
+    "description": "publicSite.titleClinic",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteTitleDoctor": "{doctor}، {specialty} · {clinic}",
+  "@publicSiteTitleDoctor": {
+    "description": "publicSite.titleDoctor",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      },
+      "specialty": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteToday": "اليوم",
+  "@publicSiteToday": {
+    "description": "publicSite.today"
+  },
+  "publicSiteTomorrow": "غدًا {day}",
+  "@publicSiteTomorrow": {
+    "description": "publicSite.tomorrow",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteUnreadBody": "أعد المحاولة بعد قليل، أو اتصل بالعيادة.",
+  "@publicSiteUnreadBody": {
+    "description": "publicSite.unreadBody"
+  },
+  "publicSiteUnreadTitle": "تعذّرت قراءة الأوقات الآن.",
+  "@publicSiteUnreadTitle": {
+    "description": "publicSite.unreadTitle"
+  },
+  "publicSiteVerified": "موثّق",
+  "@publicSiteVerified": {
+    "description": "publicSite.verified"
+  },
+  "publicSiteWhenFar": "{day} {date}، {time}",
+  "@publicSiteWhenFar": {
+    "description": "publicSite.whenFar",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteWhenNear": "{day} {time}",
+  "@publicSiteWhenNear": {
+    "description": "publicSite.whenNear",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "publicSiteWhichBranch": "في أي فرع؟",
+  "@publicSiteWhichBranch": {
+    "description": "publicSite.whichBranch"
+  },
   "queueAfterCleanBody": "ثبّت الخادم التغييرات كما هي: لم يتغيّر رقم ولا ملف، ولا تعارض.",
   "@queueAfterCleanBody": {
     "description": "queue.afterCleanBody"
@@ -35355,6 +35932,10 @@
   "templatesWhyName": "اكتب اسمًا قبل الحفظ.",
   "@templatesWhyName": {
     "description": "templates.whyName"
+  },
+  "verificationAccount": "حسابي",
+  "@verificationAccount": {
+    "description": "verification.account"
   },
   "waitingRoomQrAhead": "قبلك",
   "@waitingRoomQrAhead": {

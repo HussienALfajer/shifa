@@ -1,7 +1,14 @@
 // What a public page may say (spec A-11a criterion 9; slice A-11a-02): no link and no phone however
 // it is written, while a doctor's ordinary words, years and sentences pass.
 import { describe, expect, it } from 'vitest';
-import { addressProblem, PublicDay, publicText, publicTextProblem } from '../src/index.ts';
+import {
+  addressProblem,
+  PublicDay,
+  publicPageUrl,
+  publicSiteSuffix,
+  publicText,
+  publicTextProblem,
+} from '../src/index.ts';
 
 describe('publicTextProblem', () => {
   it.each([
@@ -44,6 +51,16 @@ describe('publicTextProblem', () => {
 describe('addressProblem', () => {
   it.each(['grafana', 'admin-web', 'sso', 'shifa-aleppo'])('keeps «%s» for us', (address) => {
     expect(addressProblem(address)).toBe('reserved');
+  });
+});
+
+describe('publicPageUrl', () => {
+  it('puts the address in front of the site, on its own port too', () => {
+    expect(publicPageUrl('https://shifa.example', 'najjar')).toBe('https://najjar.shifa.example');
+    expect(publicPageUrl('http://localhost:5175', 'najjar', 'dr-2')).toBe(
+      'http://najjar.localhost:5175/dr-2',
+    );
+    expect(publicSiteSuffix('https://shifa.example')).toBe('.shifa.example');
   });
 });
 

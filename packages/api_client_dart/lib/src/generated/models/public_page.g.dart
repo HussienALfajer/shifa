@@ -21,6 +21,7 @@ PublicPage _$PublicPageFromJson(Map<String, dynamic> json) => PublicPage(
   services: (json['services'] as List<dynamic>)
       .map((e) => FeeService.fromJson(e as Map<String, dynamic>))
       .toList(),
+  site: json['site'] as PublicSiteOrigin,
   state: $enumDecode(_$PublicPageStateEnumMap, json['state']),
   version: (json['version'] as num).toInt(),
 );
@@ -33,6 +34,7 @@ Map<String, dynamic> _$PublicPageToJson(PublicPage instance) =>
       'movedFrom': instance.movedFrom,
       'onlineBookings': instance.onlineBookings,
       'services': instance.services,
+      'site': instance.site,
       'state': instance.state,
       'version': instance.version,
     };
