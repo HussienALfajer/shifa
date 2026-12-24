@@ -18,7 +18,8 @@ import {
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
-import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { MESSAGING_EXCEPTIONS, MESSAGING_OWNED } from './table-access.messaging.ts';
+import { PLATFORM_OWNED, QUEUE_EXCEPTIONS, QUEUE_OWNED } from './table-access.queue.ts';
 import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
@@ -36,6 +37,12 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'authThrottle',
     // A-05-06: waiting-room TVs' pairing codes, before any clinic is known (the auth path)
     'screenPairing',
+    // A-09-02: phones proven by WhatsApp or at reception, the platform's number and its messages'
+    // receipts (all on the auth path)
+    'phoneProof',
+    'phoneClaim',
+    'platformInbound',
+    'platformWhatsapp',
     'auditEvent',
   ],
   platform: ['tenant', 'auditEvent'],
@@ -75,6 +82,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientFieldValue',
     // A-05-09: probable duplicates of a chart registered offline, flagged for the owner
     'patientDuplicateFlag',
+    // A-09-02: phones whose holder reception saw
+    'verifiedPhone',
     'auditEvent',
   ],
   // A-04-02: rooms and appointment types with their doctor and room links (audited per change)
@@ -93,30 +102,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-04-04: appointments, their history and the queue counters (audited per booking)
   appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
-  // A-05-02: the day's occurrences, queue entries, kept commands and reception devices (audited
-  // per move); an appointment's status and history go through the appointments module
-  // A-05-03: each doctor × branch's walk-in rule and default room
-  queue: [
-    'queueOccurrence',
-    'queueEntry',
-    'queueCommand',
-    'memberDevice',
-    'queueSetting',
-    // A-05-04: calls and recalls, the occurrence's delays, a doctor's room for a day
-    'queueCall',
-    'queueDelay',
-    'queueDoctorRoom',
-    // A-05-06: a branch's waiting-room screens
-    'queueScreen',
-    // A-05-07: tickets' QR token hashes
-    'queueTicketToken',
-    // A-05-08: the change feed (rows written by triggers; read and pruned by the offline pull)
-    'offlineCounter',
-    'offlineChange',
-    // A-05-09: the uploaded offline commands' stored results
-    'offlineCommand',
-    'auditEvent',
-  ],
+  // A-05: the queue (table-access.queue.ts)
+  queue: QUEUE_OWNED,
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
   // A-06: billing (table-access.billing.ts)
@@ -127,6 +114,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
   // A-08-02: the letterhead, the layouts by version, each doctor's print profile
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
+  messaging: MESSAGING_OWNED,
   ...PLATFORM_OWNED,
   // A-12: the reports (table-access.reports.ts)
   reports: REPORTS_OWNED,
@@ -146,6 +134,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     supportAccessGrant:
       'a support session reads its grant per request; a hand-off finds it by its token hash (A-02-05)',
   },
+  messaging: MESSAGING_EXCEPTIONS,
   support: {
     tenant: 'read: a grant is opened on an existing clinic, suspended too (A-02 criterion 14)',
     membership: 'read: the ending owner’s name, shown on the support tab’s ended page',

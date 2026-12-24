@@ -168,6 +168,25 @@ export const ErrorCode = z
     'occurrence_not_live',
     'undo_expired',
     'recall_too_soon',
+    // the clinic's WhatsApp (A-09-02): the risk text changed since it was read; a number is linked;
+    // none is; the super admin stopped sending; the gateway does not answer; the QR was not scanned
+    // in time; the 24 hours after a warning are not over
+    'risk_changed',
+    'already_linked',
+    'not_linked',
+    'stopped_by_platform',
+    'gateway_down',
+    'scan_expired',
+    'still_paused',
+    // proving a phone (A-09-02): the platform's number is not linked; a proof past its use; a claim
+    // code nobody holds or already confirmed (`code_expired` past its time); an invitation answered
+    // by an unverified phone, or past its time
+    'verification_down',
+    'proof_expired',
+    'code_unknown',
+    'claim_used',
+    'phone_unverified',
+    'invitation_expired',
     // realtime (A-05-05): the server runs without Centrifugo; clients poll
     'realtime_unavailable',
     // waiting-room screens (A-05-06): a wrong, expired or locked pairing code; a revoked screen's
@@ -353,7 +372,10 @@ export const ErrorBody = z
     message: z.string(),
     /** Present only when `code` is `validation_failed`. */
     details: z.array(ValidationIssue).optional(),
-    /** End of a lock (ISO 8601, UTC): only with `phone_locked`, `ip_blocked`, `mfa_locked`. */
+    /**
+     * End of a lock (ISO 8601, UTC): only with `phone_locked`, `ip_blocked`, `mfa_locked`, and with
+     * `rate_limited` on proving a phone (A-09-02).
+     */
     until: z.iso.datetime().optional(),
     /** Why the session ended: only with `session_expired` (A-01a criterion 9). */
     reason: SessionEndReason.optional(),

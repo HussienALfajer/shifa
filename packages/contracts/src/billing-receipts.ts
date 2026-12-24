@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { Equivalents, InvoicePatient, PrintCopy, RatesFooterItem } from './billing-invoices.ts';
 import { NextInstallment } from './billing-plans.ts';
+import { OptInInvite } from './messaging-shapes.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { ReceiptBranding } from './page-images.ts';
 
@@ -229,6 +230,8 @@ export const ReceiptPrint = z
     offline: z.object({ ratesAt: z.iso.datetime() }).meta({ id: 'ReceiptPrintOffline' }).nullable(),
     copy: PrintCopy.nullable(),
     sypDisplay: z.boolean(),
+    /** As on a ticket (A-09-02): the patient's phone never wrote to the clinic's WhatsApp. */
+    optIn: OptInInvite.nullable(),
   })
   .meta({ id: 'ReceiptPrint' });
 export type ReceiptPrint = z.infer<typeof ReceiptPrint>;

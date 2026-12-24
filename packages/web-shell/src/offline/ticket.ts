@@ -74,6 +74,8 @@ export function provisionalTicket(
     url: `${place.origin}/q/${token}`,
     provisional: true,
     copy: false,
+    // Until the papers draw the invitation (A-09-06): the stored patient carries it.
+    optIn: null,
   };
 }
 

@@ -1,19 +1,20 @@
 // Spec A-05 criteria 19, 20 (slice A-05-05; screen contract row "Staff token"), with Centrifugo in
 // Testcontainers: `GET /realtime/token` gives a 5-minute HS256 connection token whose `sub` is the
-// member and whose `channels` claim names one channel, the session's current branch's; a member
+// member and whose `channels` claim names the session's current branch's channel and the member's
+// own (A-09-02, also without a branch); a member
 // of another branch gets that branch's channel, never this one; a role moved away from the
-// session's branch answers 403, a session without an active branch (archived) 404; Centrifugo
+// session's branch answers 403, an archived branch gives no channel of its own; Centrifugo
 // subscribes the client to that channel itself and refuses a token of another secret, an expired
 // one, and a subscription the client asks for; an expiring token is refreshed through getToken.
 import { RealtimeToken } from '@shifa/contracts';
-import { branch, roleAssignment } from '@shifa/db';
+import { branch, roleAssignment, session } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type DayWorld, dayWorld, get } from '../queue/support.ts';
 import { activeMember, addBranch } from '../team/support.ts';
 import { connectionToken, startCentrifugo, type TestCentrifugo, testClient } from './centrifugo.ts';
-import { staffChannel } from './support.ts';
+import { ownChannel, staffChannel } from './support.ts';
 
 let centrifugo: TestCentrifugo;
 let w: DayWorld;
@@ -61,16 +62,19 @@ afterAll(async () => {
 });
 
 describe('GET /realtime/token', () => {
-  it('names one channel, the current branch, for 5 minutes, signed for the member', async () => {
+  it('names the current branch’s channel and the member’s own, for 5 minutes', async () => {
     const before = Math.floor(Date.now() / 1000);
     const body = await tokenOf(w.desk.cookie);
-    const channel = staffChannel(w.clinic.clinicId, w.clinic.branchId);
-    expect(body.channels).toEqual([channel]);
+    const channels = [
+      staffChannel(w.clinic.clinicId, w.clinic.branchId),
+      ownChannel(w.clinic.clinicId, w.desk.membershipId),
+    ];
+    expect(body.channels).toEqual(channels);
     expect(body.url).toBe('/connection/websocket');
     const { header, payload } = claimsOf(body.token);
     expect(header).toMatchObject({ alg: 'HS256', typ: 'JWT' });
     expect(payload.sub).toBe(w.desk.membershipId);
-    expect(payload.channels).toEqual([channel]);
+    expect(payload.channels).toEqual(channels);
     expect(payload.exp - before).toBeGreaterThanOrEqual(299);
     expect(payload.exp - before).toBeLessThanOrEqual(301);
     expect(new Date(body.expiresAt).getTime()).toBe(payload.exp * 1000);
@@ -84,7 +88,22 @@ describe('GET /realtime/token', () => {
     ]);
     w.cookies.add(elsewhere.cookie);
     const body = await tokenOf(elsewhere.cookie);
-    expect(body.channels).toEqual([staffChannel(w.clinic.clinicId, other)]);
+    expect(body.channels).toEqual([
+      staffChannel(w.clinic.clinicId, other),
+      ownChannel(w.clinic.clinicId, elsewhere.membershipId),
+    ]);
+  });
+
+  it('gives a member without a branch their own channel alone (A-09-02)', async () => {
+    const member = await activeMember(w.world, w.clinic, [{ role: 'accountant', branchId: null }]);
+    w.cookies.add(member.cookie);
+    await superuserDb(workerDatabaseName())
+      .update(session)
+      .set({ activeBranchId: null })
+      .where(eq(session.userId, member.userId));
+    expect((await tokenOf(member.cookie)).channels).toEqual([
+      ownChannel(w.clinic.clinicId, member.membershipId),
+    ]);
   });
 
   it('answers 403 when the member’s role left the session’s branch', async () => {
@@ -100,7 +119,7 @@ describe('GET /realtime/token', () => {
     expect((await get(w.world.app, '/realtime/token', moved.cookie)).statusCode).toBe(403);
   });
 
-  it('answers 404 once the session’s branch is archived', async () => {
+  it('leaves the member’s own channel alone once the session’s branch is archived', async () => {
     const third = await addBranch(w.clinic.clinicId, 'فرع الحمدانية');
     const member = await activeMember(w.world, w.clinic, [{ role: 'accountant', branchId: null }]);
     w.cookies.add(member.cookie);
@@ -113,13 +132,15 @@ describe('GET /realtime/token', () => {
     expect(switched.statusCode).toBe(200);
     expect((await tokenOf(member.cookie)).channels).toEqual([
       staffChannel(w.clinic.clinicId, third),
+      ownChannel(w.clinic.clinicId, member.membershipId),
     ]);
     await superuserDb(workerDatabaseName())
       .update(branch)
       .set({ archivedAt: new Date() })
       .where(eq(branch.id, third));
-    const res = await get(w.world.app, '/realtime/token', member.cookie);
-    expect(res.statusCode).toBe(404);
+    expect((await tokenOf(member.cookie)).channels).toEqual([
+      ownChannel(w.clinic.clinicId, member.membershipId),
+    ]);
   });
 
   it('answers 401 without a session', async () => {
@@ -133,7 +154,7 @@ describe('Centrifugo and the token', () => {
     const client = await testClient(centrifugo.wsUrl, token);
     try {
       await new Promise((r) => setTimeout(r, 200));
-      expect(client.subscribed.map((s) => s.channel)).toEqual(channels);
+      expect(client.subscribed.map((s) => s.channel).sort()).toEqual([...channels].sort());
     } finally {
       client.close();
     }

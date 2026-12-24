@@ -61,7 +61,9 @@ const allContracts = (Object.values(contracts) as unknown[]).filter(isContract);
 
 describe('account schemas (A-01-09)', () => {
   it('MyProfile: id, name and phone', () => {
-    expect(MyProfile.parse({ userId: UUID, name: 'شخص', phoneE164: '+963980039822' })).toBeTruthy();
+    const profile = { userId: UUID, name: 'شخص', phoneE164: '+963980039822' };
+    expect(MyProfile.parse({ ...profile, phoneVerifiedAt: null })).toBeTruthy();
+    expect(MyProfile.parse({ ...profile, phoneVerifiedAt: NOW })).toBeTruthy();
     expect(() => MyProfile.parse({ userId: UUID, name: 'شخص' })).toThrow();
   });
 

@@ -66,3 +66,7 @@ cc87a4a71ddf3ab3df8482d8267c47d6e0e72e8e:docs/slices/A-04-02-zone-rooms-types.md
 # A-05-12: synthetic public QR token in a test fixture (22 URL-safe characters, the contract's
 # format); no real ticket carries it.
 e5cf5626895ea32e6c426d6505abcb2734e151c1:packages/web-shell/test/a05t-support.tsx:generic-api-key:19
+
+# A-09-02: synthetic WhatsApp message-id tail in the fixture replay test (the hex digits in order),
+# replaced by a repeated letter afterwards. No credential.
+8b56caaf8bddb21218aaf832e0ab69fec435ba72:apps/api/test/messaging/fixture-replay.test.ts:generic-api-key:71

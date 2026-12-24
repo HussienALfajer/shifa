@@ -1,0 +1,135 @@
+# The WhatsApp gateway (slice A-09-02, ADR-0036, docs/process/whatsapp-gateway.md): WAHA Core with the
+# GOWS engine, one container for the platform's own number and one for the clinics', each with a
+# PostgreSQL of its own that keeps its sessions. Neither container can reach the other, the other's
+# database or Shifa's. Both reach the internet, as WhatsApp needs.
+#
+# Development: the ports are bound to 127.0.0.1 and the API runs on the host. Start it with
+# `pnpm whatsapp:up`, which writes the secrets this file references into ./.env (git-ignored) on
+# first run and names the API's WHATSAPP_* keys. In a deployment the same images and flags
+# run with no published port and no `extra_hosts`, the API joins both `api-*` networks, and the host
+# limits what the containers reach (production notes of the guide). Images are pinned by version
+# and digest.
+#
+# Linking a number here links a real WhatsApp account: use a number kept for tests alone. No test of
+# the repository starts a session.
+name: shifa-whatsapp
+
+x-postgres: &postgres
+  image: postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+  user: postgres
+  read_only: true
+  tmpfs: [/tmp, "/var/run/postgresql:uid=999,gid=999"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 200
+  mem_limit: 512m
+  healthcheck:
+    # Over TCP: the server of the first start's set-up answers on its socket alone.
+    test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+    interval: 3s
+    timeout: 3s
+    retries: 40
+  restart: unless-stopped
+
+x-waha: &waha
+  image: devlikeapro/waha:gows-2026.10.1@sha256:1f7faeb0227ad5edb5711f7058bfce807ea65e5f92234af0778e4db140f6eb46
+  user: node
+  read_only: true
+  tmpfs: [/tmp, "/app/.media:uid=1000,gid=1000", "/app/.sessions:uid=1000,gid=1000"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 300
+  mem_limit: 2g
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  healthcheck:
+    test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:3000/ping"]
+    interval: 5s
+    timeout: 5s
+    retries: 40
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-waha-env: &waha-env
+  NODE_OPTIONS: --max-old-space-size=1024
+  WHATSAPP_DEFAULT_ENGINE: GOWS
+  # The QR is answered to the API alone, never printed; the pages that show it are off.
+  WAHA_PRINT_QR: "False"
+  WAHA_DASHBOARD_ENABLED: "False"
+  WHATSAPP_SWAGGER_ENABLED: "False"
+  # At `warn` the engine names the senders of messages it cannot read (their @lid): errors only.
+  WAHA_LOG_LEVEL: error
+  WAHA_LOG_FORMAT: JSON
+  # Nothing a patient sends is downloaded (spec A-09 criterion 18).
+  WHATSAPP_DOWNLOAD_MEDIA: "False"
+  WHATSAPP_HOOK_EVENTS: message,message.ack,message.edited,message.revoked,message.reaction,session.status
+  WHATSAPP_HOOK_RETRIES_POLICY: exponential
+  WHATSAPP_HOOK_RETRIES_DELAY_SECONDS: "2"
+  WHATSAPP_HOOK_RETRIES_ATTEMPTS: "8"
+  # Both pages are off; without these the image would print passwords it makes up.
+  WAHA_DASHBOARD_USERNAME: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}
+  WAHA_DASHBOARD_PASSWORD: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}
+  WHATSAPP_SWAGGER_USERNAME: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}
+  WHATSAPP_SWAGGER_PASSWORD: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}
+
+services:
+  db-platform:
+    <<: *postgres
+    environment:
+      POSTGRES_PASSWORD: ${WAHA_PLATFORM_ADMIN_PASSWORD:?run pnpm whatsapp:up}
+      WAHA_DB_PASSWORD: ${WAHA_PLATFORM_DB_PASSWORD:?run pnpm whatsapp:up}
+    volumes:
+      - db-platform:/var/lib/postgresql
+      - ./postgres/role.sh:/docker-entrypoint-initdb.d/role.sh:ro
+    networks: [db-platform]
+
+  db-clinics:
+    <<: *postgres
+    environment:
+      POSTGRES_PASSWORD: ${WAHA_CLINICS_ADMIN_PASSWORD:?run pnpm whatsapp:up}
+      WAHA_DB_PASSWORD: ${WAHA_CLINICS_DB_PASSWORD:?run pnpm whatsapp:up}
+    volumes:
+      - db-clinics:/var/lib/postgresql
+      - ./postgres/role.sh:/docker-entrypoint-initdb.d/role.sh:ro
+    networks: [db-clinics]
+
+  waha-platform:
+    <<: *waha
+    environment:
+      <<: *waha-env
+      WAHA_NAMESPACE: platform
+      WAHA_SESSION_NAMESPACE: platform
+      WHATSAPP_HOOK_URL: http://${WHATSAPP_WEBHOOK_HOST:?run pnpm whatsapp:up}/webhooks/whatsapp/platform
+      WAHA_API_KEY: ${WHATSAPP_PLATFORM_API_KEY:?run pnpm whatsapp:up}
+      WHATSAPP_HOOK_HMAC_KEY: ${WHATSAPP_PLATFORM_HMAC_KEY:?run pnpm whatsapp:up}
+      WHATSAPP_SESSIONS_POSTGRESQL_URL: postgres://waha:${WAHA_PLATFORM_DB_PASSWORD}@db-platform:5432/postgres?sslmode=disable
+    ports: ["127.0.0.1:3321:3000"]
+    networks: [db-platform, api-platform]
+    depends_on: { db-platform: { condition: service_healthy } }
+
+  waha-clinics:
+    <<: *waha
+    environment:
+      <<: *waha-env
+      WAHA_NAMESPACE: clinics
+      WAHA_SESSION_NAMESPACE: clinics
+      WHATSAPP_HOOK_URL: http://${WHATSAPP_WEBHOOK_HOST:?run pnpm whatsapp:up}/webhooks/whatsapp/clinics
+      WAHA_API_KEY: ${WHATSAPP_CLINICS_API_KEY:?run pnpm whatsapp:up}
+      WHATSAPP_HOOK_HMAC_KEY: ${WHATSAPP_CLINICS_HMAC_KEY:?run pnpm whatsapp:up}
+      WHATSAPP_SESSIONS_POSTGRESQL_URL: postgres://waha:${WAHA_CLINICS_DB_PASSWORD}@db-clinics:5432/postgres?sslmode=disable
+    ports: ["127.0.0.1:3322:3000"]
+    networks: [db-clinics, api-clinics]
+    depends_on: { db-clinics: { condition: service_healthy } }
+
+networks:
+  # A container and its own database, with no way out.
+  db-platform: { internal: true }
+  db-clinics: { internal: true }
+  # A container's way to WhatsApp and to the API's webhook route.
+  api-platform: {}
+  api-clinics: {}
+
+volumes:
+  db-platform:
+  db-clinics:

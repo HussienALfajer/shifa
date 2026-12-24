@@ -9,6 +9,8 @@ import { PatientLinksService } from './links.service.ts';
 import { PatientMergeService } from './merge.service.ts';
 import { PatientsController } from './patients.controller.ts';
 import { PatientsService } from './patients.service.ts';
+import { PatientPhoneClaimsController } from './phone-claims.controller.ts';
+import { PatientPhoneClaimsService } from './phone-claims.service.ts';
 import { PatientReadsService } from './reads.service.ts';
 import { PatientSearchService } from './search.service.ts';
 
@@ -28,8 +30,9 @@ export class PatientsModule {
       module: PatientsModule,
       imports: [identity, entitlements],
       // The fields controller first: `/patients/fields` before `/patients/:id`.
-      controllers: [PatientFieldsController, PatientsController],
+      controllers: [PatientFieldsController, PatientPhoneClaimsController, PatientsController],
       providers: [
+        PatientPhoneClaimsService,
         PatientsService,
         PatientReadsService,
         PatientSearchService,

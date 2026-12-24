@@ -3,7 +3,7 @@
 // known). Only ids, the event, the request id and one allowlisted detail: never a phone, a token,
 // an address or a password.
 import { Inject, Injectable } from '@nestjs/common';
-import { type AuthDb, auditEvent, type Tx } from '@shifa/db';
+import { type AuthDb, auditEvent, type ProofPurpose, type Tx } from '@shifa/db';
 import { AUTH_DB } from './tokens.ts';
 
 export type FailureReason = 'invalid_credentials' | 'phone_locked' | 'ip_blocked';
@@ -23,6 +23,15 @@ export type SessionEndReason =
   | 'password_changed'
   /** A support session's grant ended or expired (A-02-05), or a new hand-off replaced it. */
   | 'support_ended';
+
+/** Why a message with a code proved nothing (A-09-02). */
+export type ProofFailure =
+  | 'expired'
+  | 'hidden_number'
+  | 'wrong_sender'
+  | 'already_used'
+  /** Sent after the words of another purpose: perhaps someone was talked into it (ADR-0061). */
+  | 'wrong_phrase';
 
 /** The allowlisted `data` of each event; nothing else can be written. */
 export type IdentityEvent =
@@ -44,6 +53,8 @@ export type IdentityEvent =
   | { event: 'auth.recovery_code_used' }
   // A-01-09: own password and recovery codes (actor and target: the person).
   | { event: 'auth.password_changed' }
+  // A-09-02: set after proving the phone, without the old one.
+  | { event: 'auth.password_changed'; data: { by: 'phone' } }
   | { event: 'auth.password_change_failed' }
   | { event: 'auth.recovery_codes_renewed' }
   // A-01-11: TOTP moved to a new phone (OD-98; actor and target: the person).
@@ -51,7 +62,14 @@ export type IdentityEvent =
   // A-02-05 (target: the grant; actor: its super admin): a hand-off opened a support session; a
   // support session found its grant expired and closed it (`support.expired`, once).
   | { event: 'support.session_started' }
-  | { event: 'support.expired'; data: { endedBy: 'expiry' } };
+  | { event: 'support.expired'; data: { endedBy: 'expiry' } }
+  // A-09-02 (target: the proof; actor: the person when known): a phone's proof; never its number.
+  | { event: 'auth.phone_proof_started'; data: { purpose: ProofPurpose } }
+  | { event: 'auth.phone_verified'; data: { purpose: ProofPurpose } }
+  | {
+      event: 'auth.phone_proof_failed';
+      data: { purpose: ProofPurpose; reason: ProofFailure };
+    };
 
 export interface AuditIds {
   actorId: string | null;

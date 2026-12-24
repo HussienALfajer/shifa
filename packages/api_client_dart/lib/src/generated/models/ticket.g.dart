@@ -15,6 +15,9 @@ Ticket _$TicketFromJson(Map<String, dynamic> json) => Ticket(
       ? null
       : DateTime.parse(json['expectedAt'] as String),
   label: json['label'] as String,
+  optIn: json['optIn'] == null
+      ? null
+      : OptInInvite.fromJson(json['optIn'] as Map<String, dynamic>),
   printedAt: DateTime.parse(json['printedAt'] as String),
   provisional: json['provisional'] as bool,
   ticketNumber: (json['ticketNumber'] as num).toInt(),
@@ -29,6 +32,7 @@ Map<String, dynamic> _$TicketToJson(Ticket instance) => <String, dynamic>{
   'copy': instance.copy,
   'expectedAt': instance.expectedAt?.toIso8601String(),
   'label': instance.label,
+  'optIn': instance.optIn,
   'printedAt': instance.printedAt.toIso8601String(),
   'provisional': instance.provisional,
   'ticketNumber': instance.ticketNumber,

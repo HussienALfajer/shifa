@@ -76,16 +76,21 @@ describe('the realtime token’s visits', () => {
     const branch = staffChannel(w.clinic.clinicId, w.clinic.branchId);
     const channel = `clinical:${w.clinic.clinicId}:${visitId}`;
     const views = (await clinicalAudit(w.clinic.clinicId, 'clinical.visit_viewed')).length;
+    // Every member also holds the channel of their own membership (A-09-02).
+    const own: unknown = expect.stringMatching(
+      new RegExp(`^member:${w.clinic.clinicId}:[0-9a-f-]{36}$`),
+    );
     expect(await channelsOf(doctor.cookie, `${visitId},${visitId},${randomUUID()}`)).toEqual([
       branch,
       channel,
+      own,
     ]);
-    // Reception does not read notes: the branch only.
-    expect(await channelsOf(w.desk.cookie, visitId)).toEqual([branch]);
+    // Reception does not read notes: no visit.
+    expect(await channelsOf(w.desk.cookie, visitId)).toEqual([branch, own]);
     await setMyPatientsOnly(w.world, w.clinic, true);
-    expect(await channelsOf(other.cookie, visitId)).toEqual([branch]);
+    expect(await channelsOf(other.cookie, visitId)).toEqual([branch, own]);
     await setMyPatientsOnly(w.world, w.clinic, false);
-    expect(await channelsOf(other.cookie, visitId)).toEqual([branch, channel]);
+    expect(await channelsOf(other.cookie, visitId)).toEqual([branch, channel, own]);
     // A channel carries ids and versions: no read of the chart.
     expect(await clinicalAudit(w.clinic.clinicId, 'clinical.visit_viewed')).toHaveLength(views);
   });

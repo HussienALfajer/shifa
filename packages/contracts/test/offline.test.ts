@@ -10,6 +10,7 @@ const patient = {
   sex: 'female',
   ageYears: 34,
   noShowCount: 2,
+  optIn: null,
 };
 
 describe('OfflineChange', () => {

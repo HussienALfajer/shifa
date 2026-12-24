@@ -52,6 +52,10 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'billing.setup.manage',
     'clinical.setup.manage',
     'files.use',
+    'messages.view',
+    'messages.send',
+    'messages.setup.manage',
+    'patients.phone.verify',
     'reports.finance',
     'reports.activity',
   ],
@@ -74,6 +78,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'billing.charge',
     'clinical.documents.print',
     'files.use',
+    'messages.view',
     'reports.activity',
   ],
   receptionist: [
@@ -92,6 +97,9 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'billing.cash.session',
     'clinical.attachments.upload',
     'files.use',
+    'messages.view',
+    'messages.send',
+    'patients.phone.verify',
   ],
   assistant: [
     'clinical.notes.view',
@@ -108,6 +116,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'queue.offline',
     'clinical.documents.print',
     'files.use',
+    'messages.view',
   ],
   accountant: [
     'clinic.capabilities.view',
