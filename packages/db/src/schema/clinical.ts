@@ -51,6 +51,11 @@ export const CLINICAL_COMMAND_KINDS = [
   'addendum_add',
   'attachment_add',
   'clinic_drug_add',
+  'prescription_add',
+  'prescription_save',
+  'prescription_issue',
+  'document_cancel',
+  'rx_template_add',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 

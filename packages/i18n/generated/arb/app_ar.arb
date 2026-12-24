@@ -20506,6 +20506,10 @@
   "@errorsAllergiesRecorded": {
     "description": "errors.allergies_recorded"
   },
+  "errorsAllergyUnacknowledged": "في الوصفة دواء يطابق حساسية مسجّلة. اكتب سبب الإبقاء عليه أو أزله.",
+  "@errorsAllergyUnacknowledged": {
+    "description": "errors.allergy_unacknowledged"
+  },
   "errorsAlreadyArchived": "مؤرشف مسبقًا. أعد تحميل القائمة.",
   "@errorsAlreadyArchived": {
     "description": "errors.already_archived"
@@ -20513,6 +20517,10 @@
   "errorsAlreadyCalled": "نُودي المريض التالي من جهاز آخر قبل لحظة.",
   "@errorsAlreadyCalled": {
     "description": "errors.already_called"
+  },
+  "errorsAlreadyCancelled": "هذا المستند ملغى من قبل.",
+  "@errorsAlreadyCancelled": {
+    "description": "errors.already_cancelled"
   },
   "errorsAlreadyCounted": "عُدّ هذا الصندوق، ولا يتغير العد.",
   "@errorsAlreadyCounted": {
@@ -20645,6 +20653,14 @@
   "errorsDoctorNotMember": "اختر الأطباء المعالجين من أطباء العيادة النشطين.",
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
+  },
+  "errorsDocumentIssued": "صدرت هذه الوصفة ولا تتغير. ألغِها ثم اكتب بديلاً عنها.",
+  "@errorsDocumentIssued": {
+    "description": "errors.document_issued"
+  },
+  "errorsDraftPrescription": "في الزيارة وصفة لم تصدر. أصدرها أو احذف مسودتها ثم وقّع.",
+  "@errorsDraftPrescription": {
+    "description": "errors.draft_prescription"
   },
   "errorsDuplicateAgent": "هذه الحساسية مسجّلة في ملف المريض. عدّلها في سطرها.",
   "@errorsDuplicateAgent": {

@@ -590,3 +590,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-08-02 (drug lists, letterhead, print profile)
 - A logo, signature or stamp that was replaced or removed stays stored (encrypted, no route opens it), since documents already issued may print it; remove those no document names once A-08-04 freezes them.
 - «الفروق» between two drug-list versions does not show a change in the group table itself, only a drug that moved group.
+
+## From A-08-03 (prescriptions)
+- The named pharmacist who reviews the drug list also reviews its groups: a drug of any group now asks for a reason when the chart has an allergy to another medicine of that group, also in wide groups such as «مضادات جرثومية أخرى»; and steroids by mouth, on the skin and inhaled are three groups that do not name each other.

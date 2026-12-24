@@ -47,7 +47,25 @@ enum ClinicalAction {
   @JsonValue('edit_attachment')
   editAttachment('edit_attachment'),
   @JsonValue('view_hidden')
-  viewHidden('view_hidden');
+  viewHidden('view_hidden'),
+  @JsonValue('write_prescription')
+  writePrescription('write_prescription'),
+  @JsonValue('edit_prescription')
+  editPrescription('edit_prescription'),
+  @JsonValue('issue_prescription')
+  issuePrescription('issue_prescription'),
+  @JsonValue('discard_prescription')
+  discardPrescription('discard_prescription'),
+  @JsonValue('save_template')
+  saveTemplate('save_template'),
+  @JsonValue('print_document')
+  printDocument('print_document'),
+  @JsonValue('cancel_document')
+  cancelDocument('cancel_document'),
+  @JsonValue('replace_document')
+  replaceDocument('replace_document'),
+  @JsonValue('copy_lines')
+  copyLines('copy_lines');
 
   const ClinicalAction(this.json);
 

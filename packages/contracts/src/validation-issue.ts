@@ -180,6 +180,21 @@ export const ValidationIssueReason = z
     'bottom_range',
     'unknown_branch',
     'no_signature_image',
+    // prescriptions (A-08-03): more than 15 lines; an advice over its length; a number typed for
+    // what is not counted; a drug clinics were never given; an acknowledgement without its reason,
+    // or of a line that meets no allergy; before issuing, no line at all, a line without dose,
+    // frequency or duration, or a medication line that is not there; a replacement of a paper
+    // written for the wrong patient
+    'too_many_lines',
+    'advice_too_long',
+    'not_countable',
+    'unknown_drug',
+    'reason_required',
+    'nothing_to_acknowledge',
+    'empty_prescription',
+    'incomplete_line',
+    'unknown_line',
+    'replace_not_allowed',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

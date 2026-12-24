@@ -1,0 +1,25 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+import 'document_head.dart';
+import 'prescription_draft.dart';
+
+part 'visit_prescription.g.dart';
+
+@JsonSerializable()
+class VisitPrescription {
+  const VisitPrescription({required this.document, required this.draft});
+
+  factory VisitPrescription.fromJson(Map<String, Object?> json) =>
+      _$VisitPrescriptionFromJson(json);
+
+  @JsonKey(includeIfNull: true)
+  final DocumentHead? document;
+  @JsonKey(includeIfNull: true)
+  final PrescriptionDraft? draft;
+
+  Map<String, Object?> toJson() => _$VisitPrescriptionToJson(this);
+}

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { AttachmentSummary } from './clinical-attachment-shapes.ts';
 import { Diagnosis } from './clinical-diagnosis-shapes.ts';
 import { AlertChip, VisitChartSummary } from './clinical-history-shapes.ts';
+import { VisitPrescription } from './clinical-prescription-shapes.ts';
 import {
   Addendum,
   ClinicalAction,
@@ -69,6 +70,8 @@ export const Visit = z
     services: z.array(VisitService),
     /** Changes with what `services` hold, not with their prices; sent back when signing (A-07-07). */
     servicesVersion: z.string(),
+    /** «وصفة»: drafts and what was issued, oldest first (A-08-03). */
+    prescriptions: z.array(VisitPrescription),
     /** Null until one is booked from the visit (A-07-06). */
     followUp: VisitFollowUp.nullable(),
     /** Not hidden, newest first (A-07-09). */

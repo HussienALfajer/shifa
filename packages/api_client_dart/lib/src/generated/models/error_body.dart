@@ -16,6 +16,8 @@ import 'invoice_state.dart';
 import 'limit_reached.dart';
 import 'money.dart';
 import 'place_kind.dart';
+import 'prescription.dart';
+import 'prescription_draft.dart';
 import 'print_settings.dart';
 import 'queue_call.dart';
 import 'queue_card.dart';
@@ -25,6 +27,7 @@ import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
 import 'support_ended.dart';
+import 'unacknowledged_line.dart';
 import 'validation_issue.dart';
 import 'visit_conflict.dart';
 import 'visit_section.dart';
@@ -37,7 +40,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.existingName,
+    this.drug,
     this.candidates,
     this.cap,
     this.card,
@@ -50,8 +53,10 @@ class ErrorBody {
     this.dailyLimit,
     this.details,
     this.difference,
-    this.drug,
+    this.documentId,
+    this.drafts,
     this.accessReason,
+    this.existingName,
     this.fieldKeys,
     this.fields,
     this.firstPostingAt,
@@ -59,13 +64,16 @@ class ErrorBody {
     this.invoiceId,
     this.limitPct,
     this.limitReached,
+    this.lineAllergies,
+    this.lineIds,
     this.lockReason,
     this.maxBytes,
     this.maxPct,
     this.call,
     this.offset,
-    this.paid,
     this.visitIds,
+    this.place,
+    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
@@ -81,7 +89,7 @@ class ErrorBody {
     this.status,
     this.supportEnded,
     this.until,
-    this.place,
+    this.paid,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -117,6 +125,10 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final Money? difference;
   @JsonKey(includeIfNull: false)
+  final String? documentId;
+  @JsonKey(includeIfNull: false)
+  final List<PrescriptionDraft>? drafts;
+  @JsonKey(includeIfNull: false)
   final ExistingDrug? drug;
   @JsonKey(includeIfNull: false)
   final String? existingName;
@@ -135,6 +147,10 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final LimitReached? limitReached;
   @JsonKey(includeIfNull: false)
+  final List<UnacknowledgedLine>? lineAllergies;
+  @JsonKey(includeIfNull: false)
+  final List<String>? lineIds;
+  @JsonKey(includeIfNull: false)
   final CurrencyLockReason? lockReason;
   @JsonKey(includeIfNull: false)
   final int? maxBytes;
@@ -147,6 +163,8 @@ class ErrorBody {
   final Money? paid;
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
+  @JsonKey(includeIfNull: false)
+  final Prescription? prescription;
   @JsonKey(includeIfNull: false)
   final String? previous;
   @JsonKey(includeIfNull: false)

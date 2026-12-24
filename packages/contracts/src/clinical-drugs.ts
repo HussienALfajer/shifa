@@ -9,6 +9,7 @@
 //   (`clinical.notes.write`); a doctor changes only what they added. None is deleted.
 import { z } from 'zod';
 import { ClinicDrugState, Dose, Drug, DrugForm, DrugSource } from './clinical-drug-shapes.ts';
+import { FoundSafety } from './clinical-prescription-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 
@@ -61,7 +62,7 @@ export type FavouriteDrugs = z.infer<typeof FavouriteDrugs>;
 export const DrugStart = z
   .object({
     favourites: z.array(FavouriteDrug),
-    /** Those of the doctor's latest prescriptions, newest first (empty until A-08-03). */
+    /** Those of the doctor's latest prescriptions, newest first. */
     recent: z.array(Drug),
     listState: PlatformListState,
   })
@@ -69,11 +70,22 @@ export const DrugStart = z
 export type DrugStart = z.infer<typeof DrugStart>;
 
 export const DrugSearchRequest = z
-  .strictObject({ query: Query.refine((q) => q.length >= DRUG_RULES.queryMin) })
+  .strictObject({
+    query: Query.refine((q) => q.length >= DRUG_RULES.queryMin),
+    /** One's own draft: each drug found then says what the allergy check says of it. */
+    prescriptionId: z.uuid().optional(),
+  })
   .meta({ id: 'DrugSearchRequest' });
 export type DrugSearchRequest = z.infer<typeof DrugSearchRequest>;
 
-export const DrugFound = z.object({ drug: Drug, favourite: z.boolean() }).meta({ id: 'DrugFound' });
+export const DrugFound = z
+  .object({
+    drug: Drug,
+    favourite: z.boolean(),
+    /** Null when no prescription was named (A-08-03). */
+    safety: FoundSafety.nullable(),
+  })
+  .meta({ id: 'DrugFound' });
 export type DrugFound = z.infer<typeof DrugFound>;
 
 export const DrugSearchResult = z
@@ -136,7 +148,7 @@ export const ClinicDrug = z
     drug: Drug,
     /** Null when not a member any more. */
     addedByName: z.string().nullable(),
-    /** Issued prescriptions that hold it (0 until A-08-03). */
+    /** Issued prescriptions that hold it. */
     useCount: z.int().min(0),
     version: z.int().min(1),
     /** `archive_drug` also restores. */
@@ -214,9 +226,10 @@ export const clinicalDrugsSearch = defineContract({
   method: 'POST',
   path: '/clinical/drugs/search',
   summary: 'Drugs by Arabic or Latin, generic or trade name',
-  // 403 `forbidden` without `clinical.notes.write` or `clinical.setup.manage`; 429 `rate_limited`.
+  // 403 `forbidden` without `clinical.notes.write` or `clinical.setup.manage`; 404 for a
+  // `prescriptionId` that is not a draft the member writes; 429 `rate_limited`.
   request: { body: DrugSearchRequest },
-  responses: { 200: DrugSearchResult, 429: ErrorEnvelope },
+  responses: { 200: DrugSearchResult, 404: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 export const meFavouriteDrugs = defineContract({

@@ -24,6 +24,9 @@ describe('the start-up check of chart foreign keys', () => {
       'attachment_patient_fk',
       // A-07-04: the problem list moves to the kept chart
       'chart_problem_patient_fk',
+      // A-08-03: issued documents move; the chart one was issued on stays named
+      'clinical_document_from_patient_fk',
+      'clinical_document_patient_fk',
       // A-07-05: the history moves; the chart an item came from, and reviews, stay as written
       'history_item_from_patient_fk',
       'history_item_patient_fk',

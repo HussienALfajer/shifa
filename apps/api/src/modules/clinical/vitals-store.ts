@@ -13,9 +13,9 @@ import {
   VITALS,
   type VitalBand,
 } from '@shifa/clinical-templates';
-import type { VitalMarks, VitalsSet, VitalValues } from '@shifa/contracts';
+import type { LastWeight, VitalMarks, VitalsSet, VitalValues } from '@shifa/contracts';
 import { membership, type Tx, visit, vitalSet, vitalSetRevision } from '@shifa/db';
-import { desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { ClinicalActor } from './visit-store.ts';
 import { type RangesInForce, rangeOf } from './vital-ranges.ts';
 
@@ -85,6 +85,20 @@ export async function setsOfChart(
     .orderBy(...NEWEST_FIRST)
     .limit(limit);
   return rows.map((r) => r.set);
+}
+
+/** The chart's last weight in kilograms, whichever set has one (A-08 criterion 13). */
+export async function lastWeightOf(tx: Tx, patientId: string): Promise<LastWeight | null> {
+  const [row] = await tx
+    .select({ value: vitalSet.weight, takenAt: vitalSet.takenAt })
+    .from(vitalSet)
+    .innerJoin(visit, eq(visit.id, vitalSet.visitId))
+    .where(and(eq(visit.patientId, patientId), isNotNull(vitalSet.weight)))
+    .orderBy(...NEWEST_FIRST)
+    .limit(1);
+  const value = row?.value ?? null;
+  if (!row || value === null) return null;
+  return { value: canonicalVital('weight', value), takenAt: row.takenAt.toISOString() };
 }
 
 /** Which of these visits have vitals (the queue card's `hasVitals`). */

@@ -20,6 +20,8 @@ import { ClinicalSettingsService } from './clinical-settings.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
+import { DocumentsController } from './documents.controller.ts';
+import { DocumentsService } from './documents.service.ts';
 import { DrugFavouritesService } from './drug-favourites.service.ts';
 import { DRUG_LISTS } from './drug-list.ts';
 import { DrugFavouritesController, DrugsController } from './drugs.controller.ts';
@@ -28,10 +30,15 @@ import { FollowUps } from './follow-ups.ts';
 import { HistoryController } from './history.controller.ts';
 import { HistoryService } from './history.service.ts';
 import { ALLERGEN_LISTS } from './history-input.ts';
+import { IssuingService } from './issuing.service.ts';
 import { NoteService } from './note.service.ts';
 import { PhrasesController } from './phrases.controller.ts';
 import { PHRASE_LISTS, PhrasesService } from './phrases.service.ts';
+import { PrescriptionsController, RxTemplatesController } from './prescriptions.controller.ts';
+import { PrescriptionsService } from './prescriptions.service.ts';
 import { ProblemsService } from './problems.service.ts';
+import { AllergyChecks } from './rx-safety.ts';
+import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { UnsignedService } from './unsigned.service.ts';
@@ -78,6 +85,9 @@ export class ClinicalModule {
         AttachmentsController,
         DrugsController,
         DrugFavouritesController,
+        PrescriptionsController,
+        RxTemplatesController,
+        DocumentsController,
       ],
       providers: [
         VisitsService,
@@ -97,6 +107,11 @@ export class ClinicalModule {
         DrugsService,
         DrugFavouritesService,
         ClinicDrugsService,
+        AllergyChecks,
+        PrescriptionsService,
+        RxTemplatesService,
+        IssuingService,
+        DocumentsService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },

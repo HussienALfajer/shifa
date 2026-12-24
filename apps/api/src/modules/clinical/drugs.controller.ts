@@ -76,9 +76,11 @@ export class DrugsController {
     @Body() body: RequestBody<typeof clinicalDrugsSearch>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<DrugSearchResult> {
-    assertUsesDrugs({ scope, principal, permissions: this.permissions });
-    return this.drugs.search(scope, body.query);
+    const who = { scope, principal, permissions: this.permissions };
+    assertUsesDrugs(who);
+    return this.drugs.search(who, body, request.requestId);
   }
 
   @RequirePermission('clinical.notes.write')

@@ -48,6 +48,14 @@ export const CLINICAL_TABLES: TableClassification = {
   branch_branding: { kind: 'tenant' },
   print_layout: { kind: 'tenant' },
   doctor_print_profile: { kind: 'tenant' },
+  // A-08-03: a visit's prescriptions and their lines (closed by a guard once issued), a doctor's
+  // templates, the issued documents (a guard lets them be cancelled and moved only) and the
+  // counter of their numbers
+  prescription: { kind: 'tenant' },
+  prescription_line: { kind: 'tenant' },
+  prescription_template: { kind: 'tenant' },
+  clinical_document: { kind: 'tenant' },
+  document_counter: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

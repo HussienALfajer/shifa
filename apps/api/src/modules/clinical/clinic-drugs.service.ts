@@ -30,6 +30,7 @@ import {
   type DrugLists,
   searchDrugs,
 } from './drug-list.ts';
+import { clinicDrugUses } from './prescription-store.ts';
 import type { ClinicalWho } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
 
@@ -314,11 +315,14 @@ export class ClinicDrugsService {
       tx,
       rows.map((r) => r.addedBy),
     );
+    const uses = await clinicDrugUses(
+      tx,
+      rows.map((r) => r.id),
+    );
     return rows.map((row) => ({
       drug: clinicView(row),
       addedByName: names.get(row.addedBy) ?? null,
-      // Counted over issued prescriptions, which come with A-08-03.
-      useCount: 0,
+      useCount: uses.get(row.id) ?? 0,
       version: row.version,
       allowed:
         who.scope.readOnly !== true && mayChange(who, row) ? ['edit_drug', 'archive_drug'] : [],

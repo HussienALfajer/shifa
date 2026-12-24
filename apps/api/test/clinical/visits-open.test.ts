@@ -218,6 +218,7 @@ describe('opening by request', () => {
         'add_service',
         'remove_service',
         'sign',
+        'write_prescription',
         'delete_empty',
         'add_vitals',
         'book_follow_up',

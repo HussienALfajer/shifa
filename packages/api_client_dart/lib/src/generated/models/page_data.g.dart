@@ -1,0 +1,63 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'page_data.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
+  clinic: FrozenClinic.fromJson(json['clinic'] as Map<String, dynamic>),
+  content: PrescriptionContent.fromJson(
+    json['content'] as Map<String, dynamic>,
+  ),
+  customFields: (json['customFields'] as List<dynamic>)
+      .map((e) => FrozenField.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  diagnosis: json['diagnosis'] as String?,
+  doctor: FrozenDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
+  issuedOn: json['issuedOn'] as String,
+  kind: $enumDecode(_$DocumentKindEnumMap, json['kind']),
+  layout: PrintLayout.fromJson(json['layout'] as Map<String, dynamic>),
+  layoutVersion: (json['layoutVersion'] as num).toInt(),
+  mark: json['mark'] == null
+      ? null
+      : DocumentMark.fromJson(json['mark'] as Map<String, dynamic>),
+  number: json['number'] as DocumentNumber?,
+  patient: FrozenPatient.fromJson(json['patient'] as Map<String, dynamic>),
+  replacesNumber: json['replacesNumber'] as DocumentNumber?,
+  signing: $enumDecode(_$SigningChoiceEnumMap, json['signing']),
+  stamped: json['stamped'] as bool,
+  template: DocumentTemplate.fromJson(json['template'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
+  'clinic': instance.clinic,
+  'content': instance.content,
+  'customFields': instance.customFields,
+  'diagnosis': instance.diagnosis,
+  'doctor': instance.doctor,
+  'issuedOn': instance.issuedOn,
+  'kind': instance.kind,
+  'layout': instance.layout,
+  'layoutVersion': instance.layoutVersion,
+  'mark': instance.mark,
+  'number': instance.number,
+  'patient': instance.patient,
+  'replacesNumber': instance.replacesNumber,
+  'signing': instance.signing,
+  'stamped': instance.stamped,
+  'template': instance.template,
+};
+
+const _$DocumentKindEnumMap = {
+  DocumentKind.prescription: 'prescription',
+  DocumentKind.sickLeave: 'sick_leave',
+  DocumentKind.medicalReport: 'medical_report',
+  DocumentKind.referral: 'referral',
+};
+
+const _$SigningChoiceEnumMap = {
+  SigningChoice.hand: 'hand',
+  SigningChoice.image: 'image',
+};

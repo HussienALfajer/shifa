@@ -81,6 +81,8 @@ const telemetry = [
   'test/telemetry/patients-search-leak.test.ts',
   // A-07-02: a visit's note, with query spans recorded.
   'test/telemetry/clinical-leak.test.ts',
+  // A-08-03: a prescription's drugs, texts and reasons, with query spans recorded.
+  'test/telemetry/prescription-leak.test.ts',
   // A-07-08: a file's name, text, link and the storage keys.
   'test/telemetry/files-leak.test.ts',
   // A-05-07: a ticket's token, with the http and pg instrumentations recording.

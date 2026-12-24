@@ -42,6 +42,16 @@ export const ClinicalAction = z
     'restore_attachment',
     'edit_attachment',
     'view_hidden',
+    // prescriptions and documents (A-08-03): the first on a visit, the rest on a draft or a document
+    'write_prescription',
+    'edit_prescription',
+    'issue_prescription',
+    'discard_prescription',
+    'save_template',
+    'print_document',
+    'cancel_document',
+    'replace_document',
+    'copy_lines',
   ])
   .meta({ id: 'ClinicalAction' });
 export type ClinicalAction = z.infer<typeof ClinicalAction>;

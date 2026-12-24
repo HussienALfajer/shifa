@@ -172,4 +172,8 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   duplicate_drug: 'The clinic already has this drug in this strength and form',
   file_unreadable: 'The picture could not be read',
   needs_drug_list: 'The drug list must be live before the prescription templates',
+  document_issued: 'The prescription was issued and no longer changes',
+  allergy_unacknowledged: 'A line meets a recorded allergy and has no reason yet',
+  draft_prescription: 'The visit still has a prescription that was not issued',
+  already_cancelled: 'The document is cancelled already',
 };

@@ -1,0 +1,253 @@
+// Whether a drug meets one of the patient's recorded allergies (spec A-08 criteria 13–15, 41; slice
+// A-08-03): by name, generic or trade, in Arabic or Latin; by our own drug group; and by the groups
+// that may share. Pure, so the server and an offline screen answer alike. It never says a drug is
+// safe: `clear` is «compared, nothing found», and what was not compared says why. Interactions and
+// dose limits are not looked at anywhere here.
+import type { AllergenItem } from './allergens.ts';
+import type { DrugGroup } from './drugs/groups.ts';
+
+/** What of a drug is compared. */
+export interface CheckedDrug {
+  /** Generic and trade names, or a free line's. */
+  readonly names: readonly string[];
+  /** Null: not known, so only its names are compared. */
+  readonly group: string | null;
+  /** Typed as free text: nothing says what it holds. */
+  readonly free: boolean;
+}
+
+export interface AllergyTables {
+  /** Every published agent: what a name is called in the other language. */
+  readonly agents: readonly AllergenItem[];
+  /** Of the drug list in force. */
+  readonly drugs: readonly {
+    readonly nameAr: string;
+    readonly nameLatin: string;
+    readonly tradeNames: readonly string[];
+    readonly group: string;
+  }[];
+  readonly groups: readonly DrugGroup[];
+  /** The drug list or the agents' is hidden from clinics: only names are compared. */
+  readonly namesOnly: boolean;
+  /** Folds Arabic spelling and Latin case (ADR-0034's `foldArabic`). */
+  readonly fold: (text: string) => string;
+}
+
+export type AllergyCheckState = 'clear' | 'match' | 'related' | 'unchecked';
+export type UncheckedCause =
+  | 'free_text'
+  | 'no_group'
+  | 'allergy_not_recorded'
+  | 'list_hidden'
+  | 'unknown_agent';
+
+export interface AllergyFinding<A> {
+  readonly state: AllergyCheckState;
+  /** Only with `unchecked`. */
+  readonly cause: UncheckedCause | null;
+  /** The allergies met, for `match` and `related`. */
+  readonly met: readonly A[];
+}
+
+type Phrase = readonly string[];
+
+const WORD = /[\p{L}\p{M}]+|\p{N}+/gu;
+/** «ال», and «و», «ب» or «ل» before it: «والسلفا» is «سلفا». */
+const PREFIX = /^(?:وال|بال|لل|ال)(?=.{3})/u;
+const ARABIC = /^\p{Script=Arabic}+$/u;
+const LONG_VOWELS = /[اوي]/gu;
+
+/**
+ * A word as it is compared: folded, without its article and, for a long Arabic word, without its
+ * long vowels, which is how the same foreign name is spelled in several ways («بنسلين», «بنسيلين»).
+ */
+function keyOf(word: string): string {
+  const bare = ARABIC.test(word) ? word.replace(PREFIX, '') : word;
+  if (!ARABIC.test(bare) || bare.length < 5) return bare;
+  const bones = bare.replace(LONG_VOWELS, '');
+  return bones.length >= 4 ? bones : bare;
+}
+
+const phraseOf = (fold: AllergyTables['fold'], text: string): Phrase =>
+  (fold(text).toLowerCase().match(WORD) ?? []).map(keyOf);
+
+/** Whether `part` stands in `whole`, word for word; a phrase of a letter or two says nothing. */
+function holds(whole: Phrase, part: Phrase): boolean {
+  if (part.join('').length < 3 || part.length > whole.length) return false;
+  return whole.some((_, at) => part.every((word, i) => whole[at + i] === word));
+}
+
+const split = (name: string, at: RegExp): string[] =>
+  name
+    .split(at)
+    .map((p) => p.trim())
+    .filter((p) => p !== '');
+/** «السلفوناميدات (السلفا)» is two names. */
+const aliasesOf = (name: string) => split(name, /[()]/u);
+/** And «A + B» two substances. */
+const partsOf = (name: string) => split(name, /[()+]/u);
+
+interface Agent {
+  readonly id: string;
+  readonly phrases: readonly Phrase[];
+}
+interface Listed {
+  readonly names: readonly Phrase[];
+  readonly trades: readonly Phrase[];
+  readonly parts: readonly Phrase[];
+  readonly group: string;
+}
+
+/** What a recorded agent was understood to be. */
+interface Understood {
+  readonly own: Phrase;
+  /** Every name of it. */
+  readonly names: readonly Phrase[];
+  readonly agentIds: ReadonlySet<string>;
+  /** Its own drug group or groups. */
+  readonly groups: ReadonlySet<string>;
+  /** Those it names themselves: «الأمينوغليكوزيدات». */
+  readonly named: ReadonlySet<string>;
+  readonly known: boolean;
+}
+
+export interface AllergyChecker {
+  /** False: an agent no list knows; only its own words were compared. */
+  readonly knows: (agent: string) => boolean;
+  /** `recorded`: the chart says something about allergies, an allergy or «لا حساسية معروفة». */
+  readonly check: <A extends { readonly agent: string }>(
+    drug: CheckedDrug,
+    allergies: readonly A[],
+    recorded: boolean,
+  ) => AllergyFinding<A>;
+}
+
+/** A checker for one chart: what it understood of the allergies typed there goes with it. */
+export const allergyChecker = (tables: AllergyTables): AllergyChecker => allergyCheckers(tables)();
+
+/** The tables prepared once, and a checker of its own for each chart. */
+export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
+  const { fold, namesOnly } = tables;
+  const phrases = (names: readonly string[]) => names.map((n) => phraseOf(fold, n));
+  const agents: readonly Agent[] = tables.agents.map(({ id, nameAr, nameEn }) => ({
+    id,
+    phrases: phrases([nameAr, nameEn].flatMap(aliasesOf)),
+  }));
+  const listed: readonly Listed[] = tables.drugs.map((d) => ({
+    names: phrases([d.nameAr, d.nameLatin].flatMap(aliasesOf)),
+    trades: phrases(d.tradeNames),
+    parts: phrases([...partsOf(d.nameAr), ...partsOf(d.nameLatin)]),
+    group: d.group,
+  }));
+  const groups = new Map(tables.groups.map((g) => [g.key, g]));
+  const groupNames = tables.groups.map((g) => ({
+    key: g.key,
+    phrases: phrases([g.nameAr, g.nameEn]),
+  }));
+
+  /** The listed drugs a text names in full, and all it is then called. */
+  function drugsNamed(own: Phrase) {
+    const found = listed.filter((d) => [...d.names, ...d.trades].some((n) => holds(own, n)));
+    return {
+      groups: new Set(found.map((d) => d.group)),
+      // A trade name stands for what it holds.
+      parts: found.filter((d) => d.trades.some((n) => holds(own, n))).flatMap((d) => d.parts),
+    };
+  }
+
+  function understand(text: string): Understood {
+    const own = phraseOf(fold, text);
+    const found = agents.filter((a) => a.phrases.some((p) => holds(own, p)));
+    const named = namesOnly ? { groups: new Set<string>(), parts: [] } : drugsNamed(own);
+    const typed = namesOnly
+      ? []
+      : groupNames.filter((g) => g.phrases.some((p) => holds(own, p))).map((g) => g.key);
+    const agentIds = new Set(found.map((a) => a.id));
+    const inGroups = new Set([...named.groups, ...typed]);
+    return {
+      own,
+      names: [own, ...found.flatMap((a) => a.phrases), ...named.parts],
+      agentIds,
+      groups: inGroups,
+      named: new Set(typed),
+      known:
+        agentIds.size > 0 ||
+        inGroups.size > 0 ||
+        // Part of a listed drug's name, such as one substance of two.
+        (!namesOnly && listed.some((d) => [...d.names, ...d.trades].some((n) => holds(n, own)))),
+    };
+  }
+
+  /** The agents that are medicines of each group: naproxen is of ibuprofen's. */
+  const membersOf = new Map<string, Set<string>>();
+  if (!namesOnly) {
+    for (const agent of agents) {
+      const of = new Set(agent.phrases.flatMap((p) => [...drugsNamed(p).groups]));
+      for (const key of of) membersOf.set(key, (membersOf.get(key) ?? new Set()).add(agent.id));
+    }
+  }
+
+  function byGroup(key: string, agent: Understood): 'match' | 'related' | null {
+    const group = groups.get(key);
+    if (!group) return null;
+    if (group.agents.some((id) => agent.agentIds.has(id))) return 'match';
+    // The group by its name, or a medicine of one that is itself an agent; of a looser group, another
+    // medicine may share: it is never called clear.
+    if (agent.named.has(key)) return 'match';
+    if (agent.groups.has(key)) return group.agents.length > 0 ? 'match' : 'related';
+    const of = new Set(agent.agentIds);
+    for (const g of agent.groups) {
+      for (const id of [...(groups.get(g)?.agents ?? []), ...(membersOf.get(g) ?? [])]) of.add(id);
+    }
+    return group.related.some((id) => of.has(id)) ? 'related' : null;
+  }
+
+  function meets(names: readonly Phrase[], keys: readonly string[], agent: Understood) {
+    const named = names.some((n) => holds(agent.own, n) || agent.names.some((a) => holds(n, a)));
+    if (named) return 'match';
+    const found = keys.map((key) => byGroup(key, agent));
+    return found.includes('match') ? 'match' : found.includes('related') ? 'related' : null;
+  }
+
+  return () => {
+    const memo = new Map<string, Understood>();
+    const understood = (agent: string): Understood => {
+      const held = memo.get(agent) ?? understand(agent);
+      memo.set(agent, held);
+      return held;
+    };
+    return {
+      knows: (agent) => understood(agent).known,
+      check(drug, allergies, recorded) {
+        const names = phrases(drug.names.flatMap(aliasesOf));
+        // Without a group of its own, one its name says is used to warn, never to call it clear.
+        const guessed = namesOnly ? [] : names.flatMap((n) => [...drugsNamed(n).groups]);
+        const keys = namesOnly ? [] : drug.group === null ? guessed : [drug.group];
+        const found = allergies.map((allergy) => ({
+          allergy,
+          state: meets(names, keys, understood(allergy.agent)),
+        }));
+        for (const state of ['match', 'related'] as const) {
+          const met = found.filter((f) => f.state === state);
+          if (met.length > 0) {
+            // The other kind is told as well: a patient may have both.
+            const all = found.filter((f) => f.state !== null);
+            return { state, cause: null, met: all.map((f) => f.allergy) };
+          }
+        }
+        const cause: UncheckedCause | null = drug.free
+          ? 'free_text'
+          : !recorded
+            ? 'allergy_not_recorded'
+            : namesOnly
+              ? 'list_hidden'
+              : drug.group === null || !groups.has(drug.group)
+                ? 'no_group'
+                : allergies.some((a) => !understood(a.agent).known)
+                  ? 'unknown_agent'
+                  : null;
+        return { state: cause === null ? 'clear' : 'unchecked', cause, met: [] };
+      },
+    };
+  };
+}

@@ -6,7 +6,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./allergy-check": "./src/allergy-check.ts",
     "./drug-groups": "./src/drugs/groups.ts",
+    "./instruction": "./src/instruction.ts",
     "./note": "./src/note.ts",
     "./vital-ranges": "./src/vital-ranges.ts",
     "./vitals": "./src/vitals.ts"

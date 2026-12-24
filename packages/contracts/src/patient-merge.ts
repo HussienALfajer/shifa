@@ -89,6 +89,8 @@ export const MergeClinicalCounts = z
     history: z.int().min(0),
     /** Its attachments, hidden ones too (A-07-09). */
     attachments: z.int().min(0),
+    /** Its issued documents, cancelled ones too (A-08-03). */
+    documents: z.int().min(0),
   })
   .meta({ id: 'MergeClinicalCounts' });
 export type MergeClinicalCounts = z.infer<typeof MergeClinicalCounts>;

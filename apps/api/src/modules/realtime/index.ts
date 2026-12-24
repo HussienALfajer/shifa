@@ -7,6 +7,7 @@ export { type RelayOptions, RelayService, type RelayStats } from './relay.servic
 export { ScreenChannels } from './screen-channels.ts';
 export {
   attachmentSignal,
+  prescriptionSignal,
   queueChannel,
   screenChannel,
   screenSignal,

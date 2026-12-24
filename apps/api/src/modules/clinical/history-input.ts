@@ -33,7 +33,14 @@ export function fieldsAfter(current: HistoryItemFields, sent: Said): HistoryItem
     const value = sent[field] === undefined ? held[field] : sent[field];
     return value === undefined || value === null ? [] : [[field, value] as const];
   });
-  return Object.fromEntries(next);
+  // The drug and the document an item came from stay with it while it names the same medicine.
+  const { drugId, clinicDrugId, documentId } = current;
+  const link =
+    next.find(([field]) => field === 'name')?.[1] === current.name
+      ? { drugId, clinicDrugId, documentId }
+      : {};
+  const linked = Object.entries(link).filter(([, value]) => value !== undefined);
+  return Object.fromEntries([...next, ...linked]);
 }
 
 export const sameFields = (a: HistoryItemFields, b: HistoryItemFields): boolean =>

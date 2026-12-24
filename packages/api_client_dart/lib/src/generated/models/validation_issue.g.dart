@@ -135,4 +135,13 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.bottomRange: 'bottom_range',
   ValidationIssueReason.unknownBranch: 'unknown_branch',
   ValidationIssueReason.noSignatureImage: 'no_signature_image',
+  ValidationIssueReason.tooManyLines: 'too_many_lines',
+  ValidationIssueReason.adviceTooLong: 'advice_too_long',
+  ValidationIssueReason.notCountable: 'not_countable',
+  ValidationIssueReason.unknownDrug: 'unknown_drug',
+  ValidationIssueReason.nothingToAcknowledge: 'nothing_to_acknowledge',
+  ValidationIssueReason.emptyPrescription: 'empty_prescription',
+  ValidationIssueReason.incompleteLine: 'incomplete_line',
+  ValidationIssueReason.unknownLine: 'unknown_line',
+  ValidationIssueReason.replaceNotAllowed: 'replace_not_allowed',
 };

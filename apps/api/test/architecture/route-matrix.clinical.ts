@@ -7,7 +7,7 @@ import { printProfileBody, printSettingsBody } from '../print/bodies.ts';
 import type { Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
 /** `clinical.notes.write`: a doctor (an owner only with a doctor role). */
-const noteWriters: MatrixRow = {
+export const noteWriters: MatrixRow = {
   anonymous: 401,
   owner: 403,
   doctor: 404,
@@ -21,7 +21,7 @@ const noteWriters: MatrixRow = {
  * `clinical.notes.view` by role default: the doctor and the assistant (a support session too);
  * `clinical.intake.write` the same two (no support session).
  */
-const noteReaders: MatrixRow = { ...noteWriters, assistant: 404 };
+export const noteReaders: MatrixRow = { ...noteWriters, assistant: 404 };
 
 /** `clinical.attachments.upload`: the doctor, the assistant and reception. */
 const attachers: MatrixRow = { ...noteReaders, receptionist: 404 };
@@ -38,7 +38,7 @@ const superAdminMissing: MatrixRow = { ...superAdmin, platform_admin: 404 };
 
 const VERSIONS = '/platform/clinical-lists/diagnoses/versions';
 /** A route under a chart that is not the clinic's. */
-const chart = (part: string) => `/clinical/patients/${randomUUID()}/${part}`;
+export const chart = (part: string) => `/clinical/patients/${randomUUID()}/${part}`;
 /** An attachment that is not the clinic's. */
 const attachment = (rest = '') => `/clinical/attachments/${randomUUID()}${rest}`;
 const REASON = { reason: 'سبب تجريبي لاختبار المصفوفة' };

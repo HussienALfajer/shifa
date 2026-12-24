@@ -102,6 +102,13 @@ export {
   visitDiagnosis,
   visitDiagnosisRevision,
 } from './clinical-diagnoses.ts';
+export {
+  type CancelReasonName,
+  clinicalDocument,
+  type DocumentKindName,
+  type DocumentStateName,
+  documentCounter,
+} from './clinical-documents.ts';
 export { clinicDrug, type DrugSourceName, doctorDrugFavourite } from './clinical-drugs.ts';
 export {
   HISTORY_ITEM_TYPES,
@@ -121,6 +128,12 @@ export {
   clinicalListReview,
 } from './clinical-lists.ts';
 export { doctorHiddenPhrase, doctorPhrase } from './clinical-phrases.ts';
+export {
+  type PrescriptionStateName,
+  prescription,
+  prescriptionLine,
+  prescriptionTemplate,
+} from './clinical-prescriptions.ts';
 export {
   type AddendumReasonName,
   type ObservedName,

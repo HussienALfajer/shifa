@@ -10,6 +10,7 @@ part 'merge_clinical_counts.g.dart';
 class MergeClinicalCounts {
   const MergeClinicalCounts({
     required this.attachments,
+    required this.documents,
     required this.history,
     required this.problems,
     required this.visits,
@@ -19,6 +20,7 @@ class MergeClinicalCounts {
       _$MergeClinicalCountsFromJson(json);
 
   final int attachments;
+  final int documents;
   final int history;
   final int problems;
   final int visits;

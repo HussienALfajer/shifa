@@ -66,6 +66,13 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   branch_branding: ['SELECT', 'INSERT'],
   print_layout: ['SELECT', 'INSERT'],
   doctor_print_profile: ['SELECT', 'INSERT'],
+  // A-08-03: a prescription's draft and a doctor's templates are deleted by their doctor; an issued
+  // document and the counter of numbers never (guards too)
+  prescription: ['SELECT', 'INSERT', 'DELETE'],
+  prescription_line: ['SELECT', 'INSERT', 'DELETE'],
+  prescription_template: ['SELECT', 'INSERT', 'DELETE'],
+  clinical_document: ['SELECT', 'INSERT'],
+  document_counter: ['SELECT', 'INSERT'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

@@ -79,6 +79,9 @@ const CLINICAL_READS = new Set([
   // A-07-09: the gallery and its small pictures; opening a file is a POST, refused as a write
   'GET /clinical/patients/:id/attachments',
   'GET /clinical/attachments/:id/thumbnail',
+  // A-08-03: a draft, and an issued document as printed
+  'GET /clinical/prescriptions/:id',
+  'GET /clinical/documents/:id',
 ]);
 /** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
 const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';

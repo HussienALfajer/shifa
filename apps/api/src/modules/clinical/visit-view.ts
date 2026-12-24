@@ -5,7 +5,7 @@
 import { renderNote } from '@shifa/clinical-templates';
 import type { Visit, VisitAppointment } from '@shifa/contracts';
 import { auditEvent, membership, type Tx } from '@shifa/db';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { ReadAudit } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { entriesByAppointment, findAppointment, namesByUser } from '../appointments/index.ts';
@@ -20,6 +20,7 @@ import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
+import { visitPrescriptions } from './prescription-view.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
 import { chartVisits } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
@@ -83,6 +84,7 @@ export async function visitView(
   const addenda = row.state === 'signed' ? await addendaOf(tx, row.id) : [];
   const attached = await chartAttachments(tx, chart.id, { visitId: row.id });
   const attachments = await views.of(tx, who, chart, attached);
+  const prescriptions = await visitPrescriptions(tx, who, visit);
   const signer = await namesByUser(tx, [row.signedBy]);
   // Nothing written or recorded yet (gap 14). Reception's own lines on an appointment's invoice are
   // not the visit's; without an appointment the invoice is the visit's own (`visitsWithServices`).
@@ -91,6 +93,7 @@ export async function visitView(
     vitals.length === 0 &&
     diagnoses.length === 0 &&
     attachments.length === 0 &&
+    prescriptions.length === 0 &&
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
     followUp === null;
   return {
@@ -121,6 +124,7 @@ export async function visitView(
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
     services,
     servicesVersion: servicesVersion(services),
+    prescriptions,
     followUp,
     attachments,
     signed: row.signedAt && {
@@ -159,6 +163,29 @@ export function visitViewRow(
 }
 
 /** Writes the read row in the read's own transaction (every scope but a support session's). */
+/** Whether this member's reading of the visit was written in the last ten minutes. */
+export async function viewedLately(
+  tx: Tx,
+  { scope }: ClinicalWho,
+  visit: Pick<VisitRow, 'id' | 'patientId'>,
+): Promise<boolean> {
+  const { id, targetId, actorId, event, at, data } = auditEvent;
+  const [row] = await tx
+    .select({ id })
+    .from(auditEvent)
+    .where(
+      and(
+        eq(targetId, visit.patientId),
+        eq(actorId, scope.userId),
+        eq(event, 'clinical.visit_viewed'),
+        sql`${at} > now() - interval '10 minutes'`,
+        sql`${data}->>'visitId' = ${visit.id}`,
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 export async function writeView(tx: Tx, who: ClinicalWho, row: ReadAudit): Promise<void> {
   await tx.insert(auditEvent).values({
     tenantId: who.scope.tenantId,

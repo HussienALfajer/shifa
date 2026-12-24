@@ -62,6 +62,20 @@ export async function visitSignal(
   written = true;
 }
 
+/** Tells a visit's open screens that one of its prescriptions changed (A-08-03). */
+export async function prescriptionSignal(
+  tx: Tx,
+  tenantId: string,
+  visitId: string,
+  version: number,
+): Promise<void> {
+  const payload = SignalSchema.parse({ kind: 'clinical.prescription', visitId, version });
+  await tx
+    .insert(realtimeOutbox)
+    .values({ tenantId, channel: visitChannel(tenantId, visitId), payload });
+  written = true;
+}
+
 /**
  * Tells the open screens of a chart and of `visitIds` that the chart's attachments changed, in the
  * caller's transaction (A-07-09). A chart's channel is named as a visit's: both are ids.
