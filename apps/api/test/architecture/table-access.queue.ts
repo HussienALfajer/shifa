@@ -10,3 +10,18 @@ export const QUEUE_EXCEPTIONS: Readonly<Record<string, string>> = {
   billingCommand:
     'read: one command id space, so a queue write refuses an id a billing write kept (A-06-08, backlog A-06-04b)',
 };
+
+/** Tables without a clinic, the super admin's (audited by withPlatformAdmin()). */
+export const PLATFORM_OWNED: Readonly<Record<string, readonly string[]>> = {
+  // A-07-04: the platform's clinical lists
+  'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
+  // A-10-02: the voice packs
+  voice: [
+    'voicePackUpload',
+    'voicePack',
+    'voiceClipAudio',
+    'voicePackClip',
+    'voiceClipMark',
+    'voicePackRelease',
+  ],
+};

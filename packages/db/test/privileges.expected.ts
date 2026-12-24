@@ -220,5 +220,13 @@ export const AUTH_AND_PLATFORM: Readonly<
     platform_whatsapp: ['SELECT', 'INSERT', 'UPDATE'],
     messaging_stop: ['SELECT', 'INSERT', 'UPDATE'],
     messaging_daily: ['SELECT'],
+    // A-10-02: voice packs (voice pack actions, policies): an upload is deleted once over; a pack's
+    // check and an upload's content by column (privileges-columns.test.ts); the rest append-only
+    voice_pack_upload: ['SELECT', 'INSERT', 'DELETE'],
+    voice_pack: ['SELECT', 'INSERT'],
+    voice_clip_audio: ['SELECT', 'INSERT'],
+    voice_pack_clip: ['SELECT', 'INSERT'],
+    voice_clip_mark: ['SELECT', 'INSERT'],
+    voice_pack_release: ['SELECT', 'INSERT'],
   },
 };

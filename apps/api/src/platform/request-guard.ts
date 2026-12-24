@@ -4,18 +4,25 @@
 // sign them out, or spray sign-ins from many browsers. For every unsafe method, before routing:
 // - a browser's `Sec-Fetch-Site` must say `same-origin` (or `none`: typed by the user) → else 403;
 // - a body may only be JSON (forms and text/plain need no CORS preflight) → else 415. The one
-//   exception (A-07-08): the routes of BINARY_ROUTES take `application/octet-stream`, which needs a
+//   exception (A-07-08, A-10-02): the routes of BINARY_ROUTES take `application/octet-stream`, which needs a
 //   preflight as well, and nothing else.
 // Clients without Sec-Fetch-Site (the Flutter app, scripts) pass the first rule; same-site origins
 // (other subdomains) wait for an origin allowlist with CORS (backlog, web shells A-01-06).
-import { BINARY_BODY, fileUploadChunk, whatsappWebhook } from '@shifa/contracts';
+import {
+  BINARY_BODY,
+  fileUploadChunk,
+  platformVoicePackChunk,
+  whatsappWebhook,
+} from '@shifa/contracts';
 import type { FastifyInstance } from 'fastify';
 import { envelopeFor } from './errors.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const ALLOWED_FETCH_SITES = new Set(['same-origin', 'none']);
 /** The contracts whose request is `binary`, by method and route template. */
-const BINARY_ROUTES = new Set([fileUploadChunk].map((c) => `${c.method} ${c.path}`));
+const BINARY_ROUTES = new Set(
+  [fileUploadChunk, platformVoicePackChunk].map((c) => `${c.method} ${c.path}`),
+);
 /**
  * JSON that stays bytes until its signature is checked (A-09-02): the header is rewritten, so
  * Fastify hands over the buffer instead of parsing what nobody signed yet.

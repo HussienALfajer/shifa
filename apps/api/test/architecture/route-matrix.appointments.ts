@@ -97,7 +97,7 @@ export async function bookingDoctorOf(tenantId: string): Promise<BookingDoctor> 
 }
 
 let shared: Promise<BookingDoctor> | undefined;
-const readDoctor = (ctx: Parameters<Sample>[0]): Promise<BookingDoctor> => {
+export const readDoctor = (ctx: Parameters<Sample>[0]): Promise<BookingDoctor> => {
   shared ??= ctx.bookingDoctor();
   return shared;
 };

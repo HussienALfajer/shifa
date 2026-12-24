@@ -15,7 +15,7 @@
 //   (a doctor's list to sign; A-07-07), `clinical.attachment` (a chart's files; A-07-09), `clinical.prescription`
 //   (a visit's draft or issued prescription; A-08-03), `clinical.documents` (the branch's papers of
 //   the day; A-08-04). `screen`, `call` and `test` go to a screen's own channel and are published
-//   by A-05-06 (`GET /screen/realtime-token`).
+//   by A-05-06 (`GET /screen/realtime-token`); `voice` as well (A-10-02).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -132,6 +132,15 @@ export const TestSignal = z
   .strict()
   .meta({ id: 'TestSignal' });
 
+/**
+ * What the screens may say changed (A-10-02: a voice pack published, returned to, or one of its
+ * clips stopped): read `GET /screen/voice/clips` again. `version` only grows.
+ */
+export const VoiceSignal = z
+  .object({ kind: z.literal('voice'), version })
+  .strict()
+  .meta({ id: 'VoiceSignal' });
+
 /** Every payload the relay may publish (A-05-05 `queue`, `screens`; A-05-06 the rest). */
 export const RealtimeSignal = z
   .discriminatedUnion('kind', [
@@ -152,6 +161,7 @@ export const RealtimeSignal = z
     ScreenSignal,
     CallSignal,
     TestSignal,
+    VoiceSignal,
   ])
   .meta({ id: 'RealtimeSignal' });
 export type RealtimeSignal = z.infer<typeof RealtimeSignal>;
@@ -179,7 +189,7 @@ export type StaffSignal = z.infer<typeof StaffSignal>;
 
 /** Signals of a screen's channel `screen:<tenant>:<screen>` (A-05-06). */
 export const ScreenChannelSignal = z
-  .discriminatedUnion('kind', [ScreenSignal, CallSignal, TestSignal])
+  .discriminatedUnion('kind', [ScreenSignal, CallSignal, TestSignal, VoiceSignal])
   .meta({ id: 'ScreenChannelSignal' });
 export type ScreenChannelSignal = z.infer<typeof ScreenChannelSignal>;
 

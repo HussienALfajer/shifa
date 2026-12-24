@@ -7,9 +7,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   clinicOptInCount,
   dueWhatsAppSessions,
+  inTenantContext,
   type PlatformEvent,
   type PlatformTx,
   type Tx,
+  tenantOverride,
   whatsappOptIn,
   whatsappSession,
 } from '../src/index.ts';
@@ -19,10 +21,12 @@ import {
   insertMembership,
   insertUser,
   ownerDb,
+  superuserDb,
   syntheticPhones,
   testAuthDb,
   testDb,
   testPlatformDb,
+  workerDatabaseName,
 } from '../test-harness/index.ts';
 
 const A = fixtureId('messaging clinic A');
@@ -136,6 +140,26 @@ describe('the super admin', () => {
         ),
       ),
     ).toBe('42501');
+  });
+
+  it('sees whether a clinic’s plan has messaging, in the messaging actions and inside it', async () => {
+    await superuserDb(workerDatabaseName()).insert(tenantOverride).values({
+      tenantId: A,
+      key: 'messaging.whatsapp',
+      value: false,
+      reason: 'سبب تجريبي للاختبار',
+      setBy: ADMIN,
+    });
+    const values = (event: PlatformEvent, tenantId: string) =>
+      asAdmin(event, (tx) =>
+        inTenantContext(tx, tenantId, (sp) =>
+          sp.select({ value: tenantOverride.value }).from(tenantOverride),
+        ),
+      );
+    expect(await values('platform.messaging_viewed', A)).toEqual([{ value: false }]);
+    expect(await values('clinic.messaging_viewed', A)).toEqual([{ value: false }]);
+    expect(await values('platform.messaging_viewed', B)).toEqual([]);
+    expect(await values('clinic.listed', A)).toEqual([]);
   });
 
   it('counts opt-ins of the linked number, inside a messaging action', async () => {

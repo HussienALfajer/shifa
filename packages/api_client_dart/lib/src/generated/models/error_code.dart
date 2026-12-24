@@ -418,7 +418,19 @@ enum ErrorCode {
   @JsonValue('bundle_changed')
   bundleChanged('bundle_changed'),
   @JsonValue('changed_since')
-  changedSince('changed_since');
+  changedSince('changed_since'),
+  @JsonValue('not_a_pack')
+  notAPack('not_a_pack'),
+  @JsonValue('version_taken')
+  versionTaken('version_taken'),
+  @JsonValue('not_played')
+  notPlayed('not_played'),
+  @JsonValue('not_ready')
+  notReady('not_ready'),
+  @JsonValue('not_restorable')
+  notRestorable('not_restorable'),
+  @JsonValue('no_pack')
+  noPack('no_pack');
 
   const ErrorCode(this.json);
 

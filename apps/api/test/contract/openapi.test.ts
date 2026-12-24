@@ -26,6 +26,7 @@ import {
 } from './openapi.paths.clinical.ts';
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
 import { SCHEDULING_PATHS } from './openapi.paths.scheduling.ts';
+import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -385,6 +386,7 @@ describe('OpenAPI document', () => {
         '/queue/settings/branch/{branchId}',
         '/queue/settings/doctors/{memberId}',
         '/queue/today',
+        '/queue/voice/clips',
         '/queue/walk-in-options',
         '/queue/walk-ins',
         '/queue/{queueId}/delay',
@@ -394,10 +396,9 @@ describe('OpenAPI document', () => {
         '/queue/{queueId}/room',
         '/realtime/token',
         ...SCHEDULING_PATHS,
-        '/screen-devices/pairing-codes',
-        '/screen-devices/pairing-codes/poll',
-        '/screen/realtime-token',
-        '/screen/state',
+        ...SCREEN_DEVICE_PATHS,
+        ...VOICE_PACK_PATHS,
+        '/voice/clips/{sha256}',
         '/team/members',
         '/team/members/{id}',
         '/team/members/{id}/deactivate',

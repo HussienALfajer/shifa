@@ -254,6 +254,7 @@ describe('every clinic at once', () => {
     expect(states.get(gone.clinicId)).toBe('unlinked_by_phone');
     expect(states.has(clinic.clinicId)).toBe(false);
     expect(states.has(without.clinicId)).toBe(false);
+    expect((await clinicView(without)).state).toBe('not_included');
     expect(clinics.linked).toBeGreaterThanOrEqual(2);
     expect(clinics).toMatchObject({ sentToday: 0, failedToday: 0 });
   });

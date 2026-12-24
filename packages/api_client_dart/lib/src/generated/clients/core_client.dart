@@ -183,6 +183,8 @@ import '../models/last_prescription.dart';
 import '../models/link_platform_number.dart';
 import '../models/link_whats_app.dart';
 import '../models/lock_setting_request.dart';
+import '../models/mark_voice_clip_request.dart';
+import '../models/marked_voice_clip.dart';
 import '../models/member_added.dart';
 import '../models/member_detail.dart';
 import '../models/member_link_issued.dart';
@@ -260,6 +262,7 @@ import '../models/plan_request.dart';
 import '../models/platform_messaging.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
+import '../models/play_list.dart';
 import '../models/prescription.dart';
 import '../models/prescription_page.dart';
 import '../models/prescription_preview.dart';
@@ -367,6 +370,7 @@ import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
 import '../models/signing_image_kind.dart';
 import '../models/start_upload_request.dart';
+import '../models/start_voice_pack_request.dart';
 import '../models/starter_set_request.dart';
 import '../models/stop_all_messaging.dart';
 import '../models/stop_clinic_messaging.dart';
@@ -421,6 +425,11 @@ import '../models/visit_service.dart';
 import '../models/visit_service_choices.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
+import '../models/voice_clip_filter.dart';
+import '../models/voice_clip_list.dart';
+import '../models/voice_pack_change_request.dart';
+import '../models/voice_pack_head.dart';
+import '../models/voice_pack_list.dart';
 import '../models/void_invoice_request.dart';
 import '../models/whats_app_qr.dart';
 import '../models/whats_app_risk.dart';
@@ -2216,6 +2225,68 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// The versions of the voice pack, newest first, with checks and progress
+  @GET('/platform/voice-packs')
+  Future<VoicePackList> platformVoicePacks();
+
+  /// Start sending a pack’s archive; one not finished by the same person ends
+  @POST('/platform/voice-packs/uploads')
+  Future<Upload> platformVoicePackUpload({
+    @Body() required StartVoicePackRequest body,
+  });
+
+  /// Send the chunk that starts at `offset`
+  @PUT('/platform/voice-packs/uploads/{uploadId}/chunks/{offset}')
+  Future<UploadOffset> platformVoicePackChunk({
+    @Path('uploadId') required String uploadId,
+    @Path('offset') required int offset,
+    @Body() required File body,
+  });
+
+  /// Make the pack of the archive sent; its sounds are checked in the background
+  @POST('/platform/voice-packs/uploads/{uploadId}/commit')
+  Future<VoicePackHead> platformVoicePackCommit({
+    @Path('uploadId') required String uploadId,
+  });
+
+  /// A pack’s clips in listening order, by their mark
+  @GET('/platform/voice-packs/{id}/clips')
+  Future<VoiceClipList> platformVoicePackClips({
+    @Path('id') required String id,
+    @Query('mark') VoiceClipFilter? mark = VoiceClipFilter.all,
+    @Query('cursor') String? cursor,
+  });
+
+  /// The sound of a clip under review
+  @GET('/platform/voice-packs/{id}/clips/{key}/audio')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> platformVoicePackClipAudio({
+    @Path('id') required String id,
+    @Path('key') required String key,
+  });
+
+  /// Record what the listener heard; «خطأ» on a published clip stops it everywhere
+  @PUT('/platform/voice-packs/{id}/clips/{key}/mark')
+  Future<MarkedVoiceClip> platformVoicePackClipMark({
+    @Path('id') required String id,
+    @Path('key') required String key,
+    @Body() required MarkVoiceClipRequest body,
+  });
+
+  /// Give a reviewed version to every clinic
+  @POST('/platform/voice-packs/{id}/publish')
+  Future<VoicePackHead> platformVoicePackPublish({
+    @Path('id') required String id,
+    @Body() required VoicePackChangeRequest body,
+  });
+
+  /// Return every clinic to a version published before
+  @POST('/platform/voice-packs/{id}/restore')
+  Future<VoicePackHead> platformVoicePackRestore({
+    @Path('id') required String id,
+    @Body() required VoicePackChangeRequest body,
+  });
+
   /// A ticket’s place in the queue, for the QR page: numbers only, no personal data
   @GET('/public/queue/{token}')
   Future<PublicQueueStatus> publicQueueStatus({
@@ -2338,6 +2409,12 @@ abstract class CoreClient {
   /// Today’s queue of each doctor in a branch, with the day summary
   @GET('/queue/today')
   Future<QueueToday> queueToday({@Query('branchId') required String branchId});
+
+  /// The same list for «استمع» and the reception’s window
+  @GET('/queue/voice/clips')
+  Future<PlayList> queueVoiceClips({
+    @Query('branchId') required String branchId,
+  });
 
   /// The branch’s doctors with a shift today, and where a walk-in would go now
   @GET('/queue/walk-in-options')
@@ -2647,6 +2724,10 @@ abstract class CoreClient {
   @GET('/screen/state')
   Future<ScreenState> screenState({@Query('live') String? live});
 
+  /// What the paired screen may play: the published version’s usable clips
+  @GET('/screen/voice/clips')
+  Future<PlayList> screenVoiceClips();
+
   /// The clinic’s members with roles, scope and status
   @GET('/team/members')
   Future<MemberList> teamMembers();
@@ -2692,6 +2773,11 @@ abstract class CoreClient {
   /// The sensitive keys with the roles that grant each by default
   @GET('/team/permissions')
   Future<PermissionDefaults> teamPermissions();
+
+  /// The sound of a usable clip, kept by the device for good
+  @GET('/voice/clips/{sha256}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> voiceClipAudio({@Path('sha256') required String sha256});
 
   /// Events of a WhatsApp gateway container (signed; private network only)
   @POST('/webhooks/whatsapp/{container}')

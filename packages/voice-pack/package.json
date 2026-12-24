@@ -1,0 +1,29 @@
+{
+  "name": "@shifa/voice-pack",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The waiting room's voice pack (ADR-0059; spec A-10 criteria 7, 8): its archive read safely, each clip's sound checked, and the generator run on the owner's machine, never in CI or production.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/tones.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "generate": "node src/generate/cli.ts"
+  },
+  "dependencies": {
+    "@shifa/contracts": "workspace:*",
+    "opus-decoder": "0.7.12"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

@@ -47,7 +47,7 @@ interface Described {
 }
 
 describe('contracts of bytes', () => {
-  it('only an upload’s chunk takes bytes; a file’s content and thumbnail answer them', async () => {
+  it('only an upload’s chunk takes bytes; files, images and voice clips answer them', async () => {
     const { app } = await buildTestApp({ db: offlineDb() });
     try {
       const lines = Object.entries(buildOpenApiDocument(app).paths).flatMap(([path, item]) =>
@@ -69,7 +69,10 @@ describe('contracts of bytes', () => {
         'get /files/content/{token} answers 200 image/png',
         'get /files/content/{token} answers 200 image/webp',
         'get /me/print-profile/images/{kind} answers 200 image/png',
+        'get /platform/voice-packs/{id}/clips/{key}/audio answers 200 audio/ogg',
+        'get /voice/clips/{sha256} answers 200 audio/ogg',
         'put /files/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
+        'put /platform/voice-packs/uploads/{uploadId}/chunks/{offset} takes application/octet-stream',
       ]);
     } finally {
       await app.close();

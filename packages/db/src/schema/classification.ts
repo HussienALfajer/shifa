@@ -19,6 +19,7 @@ import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
+import { VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -52,6 +53,7 @@ const PLAN_TABLE =
   'what a plan or add-on gives (A-02 criterion 1, ADR-0007); keys and values only, no clinic data; written by migrations alone';
 const ENTITLEMENT_READ =
   'restrictive: shifa_platform reads a clinic’s add-ons, overrides and their history only inside that clinic in an entitlement action (view, history, set, remove, type preview and change; A-02 criteria 1–3, 20)';
+const PLAN_READ = `${ENTITLEMENT_READ}, or in a messaging action, to know whether its plan has messaging (A-09 criteria 31, 58)`;
 
 const PLACE_TABLE =
   'a platform list of cities and their areas with Arabic names (A-02 criterion 15, PLT-15); place names only, no clinic data; never deleted';
@@ -106,19 +108,20 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
 };
 
 export const TABLE_CLASSIFICATION: TableClassification = {
+  ...VOICE_TABLES,
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
   addon: { kind: 'global', reason: PLAN_TABLE },
   tenant_addon: {
     kind: 'tenant',
     access: 'read-only',
-    roleAccess: { tenant_addon_platform_read_only_in_actions: ENTITLEMENT_READ },
+    roleAccess: { tenant_addon_platform_read_only_in_actions: PLAN_READ },
   },
   tenant_override: {
     kind: 'tenant',
     access: 'read-only',
     roleAccess: {
-      tenant_override_platform_read_only_in_actions: ENTITLEMENT_READ,
+      tenant_override_platform_read_only_in_actions: PLAN_READ,
       tenant_override_platform_set_only:
         'restrictive: shifa_platform inserts an override only in an entitlement.override_set action (A-02 criterion 3)',
       tenant_override_platform_change_only:
@@ -290,10 +293,11 @@ export const TABLE_CLASSIFICATION: TableClassification = {
     roleAccess: {
       realtime_outbox_relay:
         'shifa_realtime (NOLOGIN) owns the relay’s functions (RELAY_FUNCTIONS) and claims, deletes and re-times due signals across clinics through them only (A-05 criteria 19, 20; ADR-0015)',
+      ...VOICE_SIGNAL_ACCESS.realtime_outbox,
     },
   },
   // A-05-06: a branch's waiting-room screens (revoked, never deleted)
-  queue_screen: { kind: 'tenant' },
+  queue_screen: { kind: 'tenant', roleAccess: VOICE_SIGNAL_ACCESS.queue_screen },
   // A-05-07: tickets' QR tokens, hashes only (deleted two days after the branch day ends).
   // shifa_app reads, adds and deletes its own clinic's rows, never updates one.
   queue_ticket_token: {

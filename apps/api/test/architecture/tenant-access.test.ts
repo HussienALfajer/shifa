@@ -31,6 +31,12 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the public QR read (A-05-07) finds a ticket across clinics only through the queue_ticket_lookup SECURITY DEFINER function (lookupTicket), before any clinic is known',
     'messaging/health.service.ts':
       'the health check (A-09-02) learns which clinics are due only through the whatsapp_sessions_due SECURITY DEFINER function (ids, never tenant rows)',
+    'queue/reads.service.ts':
+      'the play list of the voice pack (A-10-02), platform data without a clinic, after the board’s permission was checked',
+    'queue/screen-device.service.ts':
+      'the same play list for a screen, after its token was checked (A-10-02)',
+    'voice/clip-sound.service.ts':
+      'a published clip’s sound for the public route: platform data without a clinic (A-10-02)',
   },
   withTenant: {
     'identity/support-sessions.ts':

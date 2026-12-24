@@ -35,7 +35,9 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **«linking»** is seen only when WhatsApp asks for a passkey after the scan; the usual scan goes straight to «linked».
 
 ## Migrations
-MIGPLACEHOLDER
+- `20261224121209_a09_messaging_and_verification` (expand, generated): the messaging and verification tables and `user.phone_verified_at`.
+- `20261224121210_a09_messaging_policies` (expand, custom): row security, grants, the health check's list, the plans' `messaging.whatsapp`; it also lets the super admin's messaging actions read a clinic's add-ons and overrides.
+- Rollback: as in the second file's header; the tables go with a later contract migration.
 
 ## Locked test changes
 The tests were locked after `8b56caa`. Changed since, without weakening an expectation:

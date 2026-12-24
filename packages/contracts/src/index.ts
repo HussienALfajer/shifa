@@ -94,4 +94,7 @@ export * from './support.ts';
 export * from './switcher.ts';
 export * from './team.ts';
 export * from './usage.ts';
+export * from './voice-announcement.ts';
+export * from './voice-packs.ts';
+export * from './voice-phrases.ts';
 export * from './whatsapp-webhook.ts';

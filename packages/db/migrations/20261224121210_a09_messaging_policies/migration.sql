@@ -1,5 +1,5 @@
 -- A-09-02 (expand): row security, grants and functions of the messaging tables
--- (20261224115806_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
+-- (20261224121209_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
 -- shifa_owner, which is NOBYPASSRLS.
 -- * whatsapp_session, whatsapp_opt_in, verified_phone, whatsapp_test, messaging_daily (tenant):
 --   shifa_app reads, adds and changes its own clinic's rows, never deletes one.
@@ -7,7 +7,8 @@
 -- * messaging_stop (tenant): shifa_app reads it; only shifa_platform writes it, in the two stop
 --   actions.
 -- * shifa_platform reads each clinic's session state and daily counters by column, never a number,
---   only in the messaging actions, and one integer: clinic_opt_in_count() (ADR-0051).
+--   only in the messaging actions, and one integer: clinic_opt_in_count() (ADR-0051). In the same
+--   actions it reads the clinic's add-ons and overrides, to know whether its plan has messaging.
 -- * platform_whatsapp (one row): shifa_platform links, unlinks and stops; shifa_auth writes what the
 --   gateway says of the session; shifa_app reads whether all sending is stopped and why.
 -- * phone_proof, phone_claim, platform_inbound (system): behind shifa_auth; shifa_platform counts the
@@ -21,7 +22,7 @@
 -- * plan_feature: messaging.whatsapp on in every plan (criterion 32).
 -- Every policy for one role alone has its reason in src/schema/classification-messaging.ts.
 -- Rollback: drop the functions, trigger and policies, recreate the two membership policies as in
--- 20261124001611, delete the plan_feature rows, revoke the grants; the tables go with a contract
+-- 20261124001611 and the two entitlement reads as in 20261126235100, delete the plan_feature rows, revoke the grants; the tables go with a contract
 -- migration.
 CREATE POLICY plan_feature_owner_seed ON "plan_feature" FOR INSERT TO shifa_owner WITH CHECK (true);
 --> statement-breakpoint
@@ -113,6 +114,21 @@ CREATE POLICY messaging_stop_platform_only_in_actions ON "messaging_stop" AS RES
   USING (current_setting('app.admin_reason', true) IN ('clinic.messaging_viewed',
          'clinic.messaging_stopped', 'clinic.messaging_allowed', 'platform.messaging_viewed'))
   WITH CHECK (stopped = (current_setting('app.admin_reason', true) = 'clinic.messaging_stopped'));
+--> statement-breakpoint
+
+-- Whether a clinic's plan has messaging: the same reads of add-ons and overrides as the entitlement
+-- actions (20261126235100), inside the clinic's tenant context.
+ALTER POLICY tenant_addon_platform_read_only_in_actions ON "tenant_addon"
+  USING (current_setting('app.admin_reason', true) IN ('entitlement.viewed',
+         'entitlement.history_viewed', 'entitlement.override_set', 'entitlement.override_removed',
+         'clinic.type_previewed', 'clinic.type_changed', 'clinic.messaging_viewed',
+         'clinic.messaging_stopped', 'clinic.messaging_allowed', 'platform.messaging_viewed'));
+--> statement-breakpoint
+ALTER POLICY tenant_override_platform_read_only_in_actions ON "tenant_override"
+  USING (current_setting('app.admin_reason', true) IN ('entitlement.viewed',
+         'entitlement.history_viewed', 'entitlement.override_set', 'entitlement.override_removed',
+         'clinic.type_previewed', 'clinic.type_changed', 'clinic.messaging_viewed',
+         'clinic.messaging_stopped', 'clinic.messaging_allowed', 'platform.messaging_viewed'));
 --> statement-breakpoint
 
 -- The platform's number: one row, written first when linked or stopped, never removed.

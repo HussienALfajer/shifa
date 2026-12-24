@@ -193,4 +193,10 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   claim_used: 'This claim was confirmed already',
   phone_unverified: 'The phone of this account is not verified',
   invitation_expired: 'This invitation has expired',
+  not_a_pack: 'The archive is not a voice pack',
+  version_taken: 'A voice pack of this version is already here',
+  not_played: 'The clip was not played to its end',
+  not_ready: 'The voice pack is not fully reviewed',
+  not_restorable: 'This voice pack version cannot be returned to',
+  no_pack: 'No voice pack is published yet',
 };

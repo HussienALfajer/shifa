@@ -3,10 +3,10 @@
 // 20 s) and 20 misses (an unknown or expired token) per 10 minutes; past either, 429 with the
 // seconds left in the window. Fixed windows counted in memory per API process: a read must stay
 // cheap, and a database counter would put a write on every patient's 20-second refresh. Keys are
-// an HMAC of the network under a key made at start (no address is kept), and the map is bounded:
-// when full, ended windows go first, then the oldest. The reverse proxy's limit stands in front
-// (production note).
+// an HMAC of the network under a key made at start (no address is kept), and the map is bounded
+// (fixed-windows.ts). The reverse proxy's limit stands in front (production note).
 import { createHmac, randomBytes } from 'node:crypto';
+import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { networkOf } from '../identity/index.ts';
 
 export const PUBLIC_QUEUE_LIMITS = {
@@ -14,63 +14,7 @@ export const PUBLIC_QUEUE_LIMITS = {
   readWindowMs: 60_000,
   misses: 20,
   missWindowMs: 10 * 60_000,
-  /** Addresses tracked per kind at most. */
-  maxKeys: 50_000,
 } as const;
-
-interface Window {
-  start: number;
-  count: number;
-}
-
-class FixedWindows {
-  readonly #windows = new Map<string, Window>();
-
-  constructor(
-    private readonly limit: number,
-    private readonly windowMs: number,
-  ) {}
-
-  /** Seconds until the window of `key` ends when it is used up at `now`, else null. */
-  blocked(key: string, now: number): number | null {
-    const w = this.#live(key, now);
-    if (!w || w.count < this.limit) return null;
-    return Math.max(1, Math.ceil((w.start + this.windowMs - now) / 1000));
-  }
-
-  /** Counts one for `key` at `now`. */
-  add(key: string, now: number): void {
-    const w = this.#live(key, now);
-    if (w) {
-      w.count += 1;
-      return;
-    }
-    if (this.#windows.size >= PUBLIC_QUEUE_LIMITS.maxKeys) this.#evict(now);
-    this.#windows.set(key, { start: now, count: 1 });
-  }
-
-  #live(key: string, now: number): Window | undefined {
-    const w = this.#windows.get(key);
-    if (w && now - w.start >= this.windowMs) {
-      this.#windows.delete(key);
-      return undefined;
-    }
-    return w;
-  }
-
-  /**
-   * A window is inserted when it starts (an ended one is deleted first), so the Map's order is
-   * the start order: ended windows lead, and the scan stops at the first live one once there is
-   * room again (security review L1: no full scan per new address).
-   */
-  #evict(now: number): void {
-    for (const [key, w] of this.#windows) {
-      const ended = now - w.start >= this.windowMs;
-      if (!ended && this.#windows.size < PUBLIC_QUEUE_LIMITS.maxKeys) break;
-      this.#windows.delete(key);
-    }
-  }
-}
 
 export class PublicQueueLimiter {
   readonly #key = randomBytes(32);

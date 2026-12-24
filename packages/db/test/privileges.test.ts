@@ -10,6 +10,7 @@ import {
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
 import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
+import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
 import { AREAS_APP, AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
 
@@ -141,6 +142,9 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-07: visits and the clinical record; A-09-02: messaging (privileges.expected.ts)
     ...AREAS_APP,
+    // A-10-02: the released voice pack's clips and sounds; the rest by column
+    voice_pack_clip: ['SELECT'],
+    voice_clip_audio: ['SELECT'],
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -466,6 +470,7 @@ describe('application role privileges', () => {
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
         ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
+        ...Object.keys(VOICE_FUNCTIONS),
       ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {

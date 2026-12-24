@@ -605,3 +605,8 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 
 ## From spec A-12 (reports and export)
 - **One patient's file as an export:** data handling §4 supports a patient's request for their data; A-12 exports the whole clinic only. Draw «تصدير ملف المريض» (a PDF and the files) when a clinic asks, or with A-11, where patients see their released items.
+
+## From slice A-10-02 (the voice pack)
+- **Sounds nothing uses any more:** the sounds of versions that failed their check stay in `voice_clip_audio` (about 5 MB each). Remove those no version lists when it matters.
+- **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
+- **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
