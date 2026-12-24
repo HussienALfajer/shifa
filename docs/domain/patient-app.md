@@ -1,9 +1,9 @@
 # Patient App and Public Booking Pages
 
-Status: Draft · Last updated: 2026-11-08 · Owner: product owner
+Status: Draft · Last updated: 2026-12-24 · Owner: product owner
 Sources: RN-11, RN-06, RN-10, RN-17, RN-19, RN-03
 
-Purpose: defines what patients use: the Flutter patient app (Android-first, ADR-0012) and the public booking web pages (Next.js on platform subdomains, ADR-0010). The app's job in Release 1 is to save patients the waiting: book or take a number, follow the queue live, and see what clinics release from the record. A family can be managed from one phone. Built in **Phase A**. Specialty items (dental charts, implant passport, ortho images) appear later as clinics release them.
+Purpose: defines what patients use: the Flutter patient app (Android-first, ADR-0012) and the public booking web pages (Next.js on platform subdomains, ADR-0010). The app's job in Release 1 is to save patients the waiting: book or take a number, follow the queue live, and see what clinics release from the record. A family can be managed from one phone. Built in **Phase A** (specs [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md) and [A-11b](../specs/patient-app/A-11b-patient-app.md)). Specialty items (dental charts, implant passport, ortho images) appear later as clinics release them.
 
 Related: [messaging and verification](messaging-and-verification.md) · [scheduling and queue](scheduling-queue.md) · [voice calling](voice-calling.md) · [billing](billing-multicurrency.md) · [platform](platform-and-configuration.md) · [open decisions](../open-decisions.md)
 
@@ -25,7 +25,7 @@ Related: [messaging and verification](messaging-and-verification.md) · [schedul
 
 - PAT-09 Patients log in with a phone number and reverse WhatsApp verification. Reception verification by QR is the fallback (see [messaging](messaging-and-verification.md)).
 - PAT-10 One account holds several family profiles (children, parents), with a profile switcher on every booking screen.
-- PAT-11 After the phone is verified, the app offers to link existing clinic charts that match the phone. The patient confirms each link, and nothing merges automatically.
+- PAT-11 After the phone is verified, the app offers to link existing clinic charts that match the phone. The patient confirms each link, and nothing merges automatically. Another adult's medical file opens only after that adult agrees (OD-277).
 - PAT-12 A consent and privacy screen explains what clinics share with the patient and what the patient shares with clinics. The patient's consent is stored with a version.
 - PAT-13 Account deletion is a self-service request. Clinic-owned records stay with the clinic, as the law requires.
 
@@ -55,7 +55,7 @@ Related: [messaging and verification](messaging-and-verification.md) · [schedul
 
 ## 5. My medical file
 
-- PAT-25 Patients see the items each clinic releases for each family member: visit summaries, prescriptions, reports and sick leaves, and attachments. The defaults for what is released are set in OD-14.
+- PAT-25 Patients see the items each clinic releases for each family member: visit summaries, prescriptions, reports and sick leaves, and attachments. Issued papers appear by themselves, summaries and attachments when the doctor shows them (OD-276).
 - PAT-26 Patients can record self-reported basics: allergies, chronic conditions, current medicines and blood group. These are shown to the clinic as "self-reported" when the patient books, if the patient consents.
 - PAT-27 A prescription can be shown full screen (for the pharmacy) and shared as a PDF.
 - PAT-28 Medication reminders, lab results and telemedicine (Later).

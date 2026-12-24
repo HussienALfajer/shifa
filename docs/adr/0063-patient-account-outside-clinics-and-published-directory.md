@@ -1,6 +1,6 @@
 # ADR-0063: The patient's account lives outside the clinics, and the public listing is a published copy
 
-Status: Proposed · Date: 2026-12-24 · Deciders: product owner (with Claude) · Relates to: [ADR-0004](0004-postgresql-pooled-tenancy-rls.md), [ADR-0006](0006-one-organisation-model.md), [ADR-0010](0010-web-apps-stack.md), [ADR-0016](0016-identity-better-auth-reverse-whatsapp.md), [ADR-0043](0043-database-roles-auth-and-platform.md), [ADR-0062](0062-clinic-export-by-table-classification.md)
+Status: Accepted (owner, 2026-12-24, with spec A-11) · Date: 2026-12-24 · Deciders: product owner (with Claude) · Relates to: [ADR-0004](0004-postgresql-pooled-tenancy-rls.md), [ADR-0006](0006-one-organisation-model.md), [ADR-0010](0010-web-apps-stack.md), [ADR-0016](0016-identity-better-auth-reverse-whatsapp.md), [ADR-0043](0043-database-roles-auth-and-platform.md), [ADR-0062](0062-clinic-export-by-table-classification.md)
 
 ## Context
 Until now every request came from a member of one clinic or from the platform. A-11 adds two others: an anonymous visitor who searches across clinics, and a patient whose appointments and papers sit in several clinics. Row-level security knows one clinic per transaction, and invariant 1 says that no request reads another clinic's rows.

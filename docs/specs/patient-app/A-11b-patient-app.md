@@ -1,6 +1,6 @@
 # Spec A-11b: the patient app
 
-Status: Draft, waiting for the owner's approval · Date: 2026-12-24 · Risk tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migrations, permissions) · Owner: product owner
+Status: Approved by the owner 2026-12-24 · Date: 2026-12-24 · Risk tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migrations, permissions) · Owner: product owner
 Second half of A-11 (OD-278), after [A-11a](A-11a-doctor-verification-and-online-booking.md), whose booking engine it uses. Builds also on [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-07](../clinical/A-07-visit-and-clinical-record.md), [A-08](../clinical/A-08-prescriptions-reports-printing.md), [A-09](../messaging/A-09-messaging-and-verification.md) and [A-10](../scheduling/A-10-voice-calling.md). Domain: [patient-app](../../domain/patient-app.md). Decisions: ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0038, ADR-0047, ADR-0054, [ADR-0063](../../adr/0063-patient-account-outside-clinics-and-published-directory.md); OD-14, OD-20, OD-52, OD-265, OD-276, OD-277, OD-278.
 
 ## Goal
@@ -129,7 +129,7 @@ iOS (its users book on the web); medical content on the web; ratings; payment; m
 - Real phones in Aleppo and Azaz for push and the battery guide (OD-52); the lawyer's reading of the privacy text and of age 18.
 
 ## Open questions
-None.
+None. OD-276 and OD-277 were answered by the owner on 2026-12-24 (both recommendations).
 
 ## Sources
 [RN-07 §5], [RN-10 §5, §6], [RN-19 §B1–§B13], [RN-04 §6, §7]; spikes [S1](../../spikes/s1-offline-sync.md), [S7](../../spikes/s7-push.md). From search results of 2026-12-24, the pages not opened: Google Play [account types](https://support.google.com/googleplay/android-developer/answer/10788890) and [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111); [Android developer verification](https://www.androidauthority.com/android-sideloading-rules-developer-verification-global-3737188/), global from January 2027.

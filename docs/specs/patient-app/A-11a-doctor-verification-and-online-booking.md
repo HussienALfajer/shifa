@@ -1,6 +1,6 @@
 # Spec A-11a: doctor verification, public pages and online booking
 
-Status: Draft, waiting for the owner's approval · Date: 2026-12-24 · Risk tier: T0 (public writes, tenancy/RLS, patient data, identity papers, migrations, permissions) · Owner: product owner
+Status: Approved by the owner 2026-12-24 · Date: 2026-12-24 · Risk tier: T0 (public writes, tenancy/RLS, patient data, identity papers, migrations, permissions) · Owner: product owner
 First half of A-11 (OD-278); the second is [A-11b, the patient app](A-11b-patient-app.md). Builds on [A-02](../platform/A-02-settings-entitlements-console.md), [A-03](../patients/A-03-patients.md), [A-04](../scheduling/A-04-appointments.md), [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-06](../billing/A-06-billing-three-currencies.md) and [A-09](../messaging/A-09-messaging-and-verification.md). Domain: [patient-app](../../domain/patient-app.md), [scheduling-queue](../../domain/scheduling-queue.md) §2, [platform](../../domain/platform-and-configuration.md) §2, §6. Decisions: ADR-0010, ADR-0016, ADR-0036, ADR-0047, ADR-0053, ADR-0054, [ADR-0063](../../adr/0063-patient-account-outside-clinics-and-published-directory.md); OD-15, OD-149, OD-278.
 
 ## Goal
