@@ -152,6 +152,31 @@
           "leading": { "$type": "number", "$value": "{font.line-height.tight}" }
         }
       },
+      "turn": {
+        "number": {
+          "$description": "The patient's own turn number on the live screen of the patient app (A-11b), read from across a room.",
+          "family": { "$type": "fontFamily", "$value": "{font.family.sans}" },
+          "size": { "$type": "dimension", "$value": "{font.size.900}" },
+          "weight": { "$type": "fontWeight", "$value": "{font.weight.bold}" },
+          "leading": { "$type": "number", "$value": "{font.line-height.none}" }
+        }
+      },
+      "call": {
+        "number": {
+          "$description": "The turn number while the patient is called (patient app, A-11b): the largest text of the product.",
+          "family": { "$type": "fontFamily", "$value": "{font.family.sans}" },
+          "size": { "$type": "dimension", "$value": "{font.size.1000}" },
+          "weight": { "$type": "fontWeight", "$value": "{font.weight.bold}" },
+          "leading": { "$type": "number", "$value": "{font.line-height.none}" }
+        },
+        "title": {
+          "$description": "The words beside the called number: «حان دورك» (patient app, A-11b).",
+          "family": { "$type": "fontFamily", "$value": "{font.family.sans}" },
+          "size": { "$type": "dimension", "$value": "{font.size.700}" },
+          "weight": { "$type": "fontWeight", "$value": "{font.weight.semibold}" },
+          "leading": { "$type": "number", "$value": "{font.line-height.call}" }
+        }
+      },
       "label": {
         "md": {
           "$description": "Buttons, field labels and tabs.",

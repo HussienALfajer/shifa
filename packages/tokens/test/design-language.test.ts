@@ -75,7 +75,16 @@ describe('the Warm values (design doc, "Design language")', () => {
   });
 
   it('has named type styles: titles, labels and paragraphs', () => {
-    for (const style of ['title.display', 'title.lg', 'title.md', 'title.sm']) {
+    for (const style of [
+      'title.display',
+      'title.lg',
+      'title.md',
+      'title.sm',
+      // A-11b-02: the patient app's three large styles.
+      'turn.number',
+      'call.number',
+      'call.title',
+    ]) {
       for (const part of ['family', 'size', 'weight', 'leading'])
         has(`text.style.${style}.${part}`);
     }

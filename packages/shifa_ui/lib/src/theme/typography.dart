@@ -6,6 +6,9 @@ import 'package:shifa_ui/src/generated/tokens.g.dart';
 /// this package finds them from any app.
 const _fontPackage = 'shifa_ui';
 
+/// Digits of one width, so a number that changes does not move.
+const _tabular = [FontFeature.tabularFigures()];
+
 FontWeight _weight(int value) => FontWeight.values[value ~/ 100 - 1];
 
 TextStyle _style(
@@ -35,6 +38,9 @@ class ShifaTypography {
     required this.titleLg,
     required this.titleMd,
     required this.titleSm,
+    required this.turnNumber,
+    required this.callNumber,
+    required this.callTitle,
     required this.labelMd,
     required this.labelSm,
     required this.paragraphLg,
@@ -70,6 +76,24 @@ class ShifaTypography {
       ShifaTokens.textStyleTitleSmWeight,
       ShifaTokens.textStyleTitleSmLeading,
     ),
+    turnNumber: _style(
+      ShifaTokens.textStyleTurnNumberFamily,
+      ShifaTokens.textStyleTurnNumberSize,
+      ShifaTokens.textStyleTurnNumberWeight,
+      ShifaTokens.textStyleTurnNumberLeading,
+    ).copyWith(fontFeatures: _tabular),
+    callNumber: _style(
+      ShifaTokens.textStyleCallNumberFamily,
+      ShifaTokens.textStyleCallNumberSize,
+      ShifaTokens.textStyleCallNumberWeight,
+      ShifaTokens.textStyleCallNumberLeading,
+    ).copyWith(fontFeatures: _tabular),
+    callTitle: _style(
+      ShifaTokens.textStyleCallTitleFamily,
+      ShifaTokens.textStyleCallTitleSize,
+      ShifaTokens.textStyleCallTitleWeight,
+      ShifaTokens.textStyleCallTitleLeading,
+    ),
     labelMd: _style(
       ShifaTokens.textStyleLabelMdFamily,
       ShifaDensityComfortable.textStyleLabelMdSize,
@@ -99,7 +123,7 @@ class ShifaTypography {
       ShifaDensityComfortable.textStyleParagraphDataSize,
       ShifaTokens.textStyleParagraphDataWeight,
       ShifaTokens.textStyleParagraphDataLeading,
-    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ).copyWith(fontFeatures: _tabular),
     paragraphCaption: _style(
       ShifaTokens.textStyleParagraphCaptionFamily,
       ShifaTokens.textStyleParagraphCaptionSize,
@@ -125,6 +149,15 @@ class ShifaTypography {
 
   /// 20/600: app bar and sheet titles.
   final TextStyle titleSm;
+
+  /// 88/700 with tabular digits: my number on the live screen.
+  final TextStyle turnNumber;
+
+  /// 120/700 with tabular digits: my number while I am called.
+  final TextStyle callNumber;
+
+  /// 31/600 at 1.35: «حان دورك».
+  final TextStyle callTitle;
 
   /// 16/500: buttons.
   final TextStyle labelMd;
@@ -152,6 +185,9 @@ class ShifaTypography {
     titleLg,
     titleMd,
     titleSm,
+    turnNumber,
+    callNumber,
+    callTitle,
     labelMd,
     labelSm,
     paragraphLg,
@@ -168,18 +204,24 @@ class ShifaTypography {
     final c = [
       for (var i = 0; i < a.length; i++) TextStyle.lerp(a[i], b[i], t)!,
     ];
+    var i = 0;
+    TextStyle next() => c[i++];
+    // In the order of [_values].
     return ShifaTypography(
-      titleDisplay: c[0],
-      titleLg: c[1],
-      titleMd: c[2],
-      titleSm: c[3],
-      labelMd: c[4],
-      labelSm: c[5],
-      paragraphLg: c[6],
-      paragraphMd: c[7],
-      paragraphData: c[8],
-      paragraphCaption: c[9],
-      paragraphReading: c[10],
+      titleDisplay: next(),
+      titleLg: next(),
+      titleMd: next(),
+      titleSm: next(),
+      turnNumber: next(),
+      callNumber: next(),
+      callTitle: next(),
+      labelMd: next(),
+      labelSm: next(),
+      paragraphLg: next(),
+      paragraphMd: next(),
+      paragraphData: next(),
+      paragraphCaption: next(),
+      paragraphReading: next(),
     );
   }
 
