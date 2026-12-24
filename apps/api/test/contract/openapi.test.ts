@@ -24,7 +24,9 @@ import {
   FILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
+import { REPORT_PATHS } from './openapi.paths.reports.ts';
 import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
+import { TEAM_PATHS } from './openapi.paths.team.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -387,6 +389,7 @@ describe('OpenAPI document', () => {
       '/queue/{queueId}/recall',
       '/queue/{queueId}/room',
       '/realtime/token',
+      ...REPORT_PATHS,
       '/scheduling/appointment-types',
       '/scheduling/appointment-types/starter',
       '/scheduling/appointment-types/{id}',
@@ -416,14 +419,7 @@ describe('OpenAPI document', () => {
       '/scheduling/schedules/{id}/preview',
       '/scheduling/shifts',
       ...SCREEN_DEVICE_PATHS,
-      '/team/members',
-      '/team/members/{id}',
-      '/team/members/{id}/deactivate',
-      '/team/members/{id}/phone',
-      '/team/members/{id}/reactivate',
-      '/team/members/{id}/reset-mfa',
-      '/team/members/{id}/setup-link',
-      '/team/permissions',
+      ...TEAM_PATHS,
       '/voice/clips/{sha256}',
     ]);
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);
