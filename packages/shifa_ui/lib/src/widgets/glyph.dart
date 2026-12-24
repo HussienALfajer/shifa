@@ -64,6 +64,114 @@ abstract final class ShifaGlyphs {
 
   /// A ring with a tick: done.
   static const success = ShifaGlyphData('success', paintSuccess);
+
+  /// A house: «الرئيسية».
+  static const home = ShifaGlyphData('home', paintHome);
+
+  /// A magnifier: «بحث».
+  static const search = ShifaGlyphData('search', paintSearch);
+
+  /// A written page: a report, «ملفي».
+  static const document = ShifaGlyphData('document', paintDocument);
+
+  /// One person: «حسابي».
+  static const person = ShifaGlyphData('person', paintPerson);
+
+  /// Several people: the family.
+  static const people = ShifaGlyphData('people', paintPeople);
+
+  /// A pill: a prescription.
+  static const medicines = ShifaGlyphData('medicines', paintMedicines);
+
+  /// A clock face: a time, a wait.
+  static const clock = ShifaGlyphData('clock', paintClock);
+
+  /// A ring with an i: information.
+  static const info = ShifaGlyphData('info', paintInfo);
+
+  /// A triangle with a mark: a warning.
+  static const warning = ShifaGlyphData('warning', paintWarning);
+
+  /// A ring with a cross: cancelled, wrong.
+  static const cancelled = ShifaGlyphData('cancelled', paintCancelled);
+
+  /// A cloud with a cross: no connection.
+  static const offline = ShifaGlyphData('offline', paintOffline);
+
+  /// A telephone receiver: call.
+  static const phone = ShifaGlyphData('phone', paintPhone);
+
+  /// A gear: settings.
+  static const settings = ShifaGlyphData('settings', paintSettings);
+
+  /// A calendar page with a plus: book.
+  static const calendarAdd = ShifaGlyphData('calendarAdd', paintCalendarAdd);
+
+  /// Buildings: the clinic.
+  static const buildings = ShifaGlyphData('buildings', paintBuildings);
+
+  /// Share.
+  static const share = ShifaGlyphData('share', paintShare);
+
+  /// A bin: delete.
+  static const trash = ShifaGlyphData('trash', paintTrash);
+
+  /// A plus.
+  static const add = ShifaGlyphData('add', paintAdd);
+
+  /// A minus.
+  static const minus = ShifaGlyphData('minus', paintMinus);
+
+  /// A padlock: a locked file.
+  static const lock = ShifaGlyphData('lock', paintLock);
+
+  /// A fingerprint: open with a finger.
+  static const fingerprint = ShifaGlyphData('fingerprint', paintFingerprint);
+
+  /// A heart: a favourite doctor.
+  static const heart = ShifaGlyphData('heart', paintHeart);
+
+  /// A map pin: a place.
+  static const mapPin = ShifaGlyphData('mapPin', paintMapPin);
+
+  /// A QR code.
+  static const qr = ShifaGlyphData('qr', paintQr);
+
+  /// A viewfinder: scan a code.
+  static const scan = ShifaGlyphData('scan', paintScan);
+
+  /// A phone: a device of the account.
+  static const device = ShifaGlyphData('device', paintDevice);
+
+  /// A battery: background limits.
+  static const battery = ShifaGlyphData('battery', paintBattery);
+
+  /// A shield with a tick: privacy.
+  static const shield = ShifaGlyphData('shield', paintShield);
+
+  /// A road between two points: travel time.
+  static const route = ShifaGlyphData('route', paintRoute);
+
+  /// A ringing bell: alert me.
+  static const bellRing = ShifaGlyphData('bellRing', paintBellRing);
+
+  /// A square clock: waiting for something.
+  static const hourglass = ShifaGlyphData('hourglass', paintHourglass);
+
+  /// A heart with a pulse: how I feel.
+  static const smile = ShifaGlyphData('smile', paintSmile);
+
+  /// A picture.
+  static const picture = ShifaGlyphData('picture', paintPicture);
+
+  /// An arrow down to a line: download.
+  static const download = ShifaGlyphData('download', paintDownload);
+
+  /// A turning arrow: again.
+  static const rotate = ShifaGlyphData('rotate', paintRotate);
+
+  /// A banknote: a price.
+  static const banknote = ShifaGlyphData('banknote', paintBanknote);
 }
 
 /// One glyph, sized and coloured by the ambient [IconTheme] unless [size] or

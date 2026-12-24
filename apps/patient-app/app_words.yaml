@@ -1,0 +1,8 @@
+# Used by the `app-l10n` drift check (scripts/lib/drift-app-l10n.mjs), never by a build.
+arb-dir: ../../packages/i18n/generated/arb
+template-arb-file: app_ar.arb
+output-dir: lib/src/l10n/generated
+output-localization-file: app_words.dart
+output-class: AppWords
+nullable-getter: false
+use-named-parameters: true

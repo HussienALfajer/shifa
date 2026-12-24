@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:alchemist/alchemist.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ final bothThemes = [
 /// right to left. [whilePerforming] holds an interaction (a press) while the
 /// image is taken; [keyboardFocus] shows focus as a keyboard user sees it.
 /// Animations are off, so the frame shows each state's final look.
+/// [textScales] draws every state again at each text size.
 ///
 /// Like alchemist's `goldenTest`, it registers a test while `main` runs.
 ///
@@ -38,6 +40,7 @@ void shifaGoldenTest(
   Interaction? whilePerforming,
   bool keyboardFocus = false,
   List<(String, ShifaThemeData)>? themes,
+  List<double> textScales = const [1],
 }) {
   final config = AlchemistConfig.current();
   final goldensOn =
@@ -55,6 +58,7 @@ void shifaGoldenTest(
     whilePerforming: whilePerforming,
     keyboardFocus: keyboardFocus,
     themes: themes,
+    textScales: textScales,
   );
 }
 
@@ -72,6 +76,7 @@ void _register(
   required Interaction? whilePerforming,
   required bool keyboardFocus,
   required List<(String, ShifaThemeData)>? themes,
+  required List<double> textScales,
 }) => unawaited(
   goldenTest(
     description,
@@ -93,11 +98,14 @@ void _register(
         columns: shown.length,
         children: [
           for (final MapEntry(key: name, value: widget) in states.entries)
-            for (final (themeName, theme) in shown)
-              GoldenTestScenario(
-                name: '$name · $themeName',
-                child: _onPhone(theme, width, height, widget),
-              ),
+            for (final scale in textScales)
+              for (final (themeName, theme) in shown)
+                GoldenTestScenario(
+                  name: scale == 1
+                      ? '$name · $themeName'
+                      : '$name · $themeName · ×$scale',
+                  child: _onPhone(theme, width, height, scale, widget),
+                ),
         ],
       );
     },
@@ -107,14 +115,43 @@ void _register(
 /// Holds a finger on every widget [finder] finds while the image is taken.
 Interaction pressAll(Finder finder) => press(finder);
 
+/// Answers alchemist's table for its child: the table asks for heights in
+/// advance to choose the column's width, which a LayoutBuilder (the figures
+/// of a turn, the grid of times) cannot tell. The width is fixed anyway.
+class _NoIntrinsics extends SingleChildRenderObjectWidget {
+  const new({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderNoIntrinsics();
+}
+
+class _RenderNoIntrinsics extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
+}
+
 Widget _onPhone(
   ShifaThemeData theme,
   double width,
   double? height,
+  double textScale,
   Widget child,
 ) => Builder(
   builder: (context) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    data: MediaQuery.of(context).copyWith(
+      disableAnimations: true,
+      textScaler: textScale == 1 ? null : TextScaler.linear(textScale),
+    ),
     child: Localizations(
       locale: const Locale('ar'),
       delegates: const [GlobalWidgetsLocalizations.delegate],
@@ -126,7 +163,11 @@ Widget _onPhone(
             color: theme.colors.bgApp,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: SizedBox(width: width, height: height, child: child),
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: _NoIntrinsics(child: child),
+              ),
             ),
           ),
         ),

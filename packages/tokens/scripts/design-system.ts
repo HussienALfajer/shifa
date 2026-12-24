@@ -124,6 +124,8 @@ const ROLES: Record<string, string> = {
 
 const GROUP_NAMES: Record<string, string> = {
   title: 'Titles',
+  turn: 'Turn (patient app)',
+  call: 'Call (patient app)',
   label: 'Labels',
   paragraph: 'Paragraphs',
 };
