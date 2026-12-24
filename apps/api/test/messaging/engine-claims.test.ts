@@ -202,7 +202,8 @@ describe('who is written to', () => {
 
   it('nobody who said «إيقاف», even when it is too late to write', async () => {
     const p = await person(w);
-    const card = await slotFor(w, p.id, 1, '08:10');
+    // At 08:00 sharp no message of the morning after the quiet hours is in time.
+    const card = await slotFor(w, p.id, 1, '08:00');
     await writes(w, p.phone, 'إيقاف');
     await until(w, 0, '22:00');
     await change(w, card, { cancel: true });
