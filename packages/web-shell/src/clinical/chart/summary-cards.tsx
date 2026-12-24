@@ -7,6 +7,7 @@ import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { todayIn } from '../../appointments/time.ts';
 import type { Problem } from '../diagnosis/model.ts';
 import { ProblemLine, ResolveDialog } from '../diagnosis/problems-card.tsx';
+import { drugsLine, useDocumentText } from '../documents/text.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
 import type { ChartSummary } from './data.ts';
@@ -77,14 +78,20 @@ export function ChartProblemsCard({
 export function MedicationsCard({
   medications,
   edits,
+  online,
+  onDocument,
   onEdit,
 }: {
   medications: ChartSummary['medications'];
   edits: boolean;
+  online: boolean;
+  /** The prescription that added one, to its viewer (A-08-06). */
+  onDocument: (id: string) => void;
   /** To «التاريخ المرضي», where they are kept. */
   onEdit: () => void;
 }) {
   const text = useClinicalText();
+  const documentText = useDocumentText();
   return (
     <Panel
       data-testid="chart-medications"
@@ -115,7 +122,7 @@ export function MedicationsCard({
             >
               <span className="min-w-0 break-words">
                 <strong>
-                  <bdi>{m.name}</bdi>
+                  <bdi>{drugsLine([m.name])}</bdi>
                 </strong>
                 {m.dose !== null && (
                   <>
@@ -129,6 +136,21 @@ export function MedicationsCard({
                 <Badge tone="outline" icon="user">
                   {text('historySelfReported')}
                 </Badge>
+              )}
+              {m.documentId !== null && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  startIcon="eye"
+                  className="ms-auto"
+                  disabled={!online}
+                  onClick={() => {
+                    if (m.documentId !== null) onDocument(m.documentId);
+                  }}
+                >
+                  {documentText('openPrescription')}
+                  <span className="sr-only"> {m.name}</span>
+                </Button>
               )}
             </li>
           ))}

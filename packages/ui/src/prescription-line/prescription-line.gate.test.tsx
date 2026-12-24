@@ -4,7 +4,9 @@
 // be changed or kept; a read-only line offers nothing; axe is clean in both themes.
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
 import { expectAxeClean, renderDir } from '../../test/support/index.ts';
+import { DirectionProvider } from '../index.ts';
 import { ToggleChip } from '../toggle-chip/toggle-chip.tsx';
 import {
   PrescriptionLine,
@@ -98,6 +100,21 @@ describe.each(DIRS)('PrescriptionLine gate in %s', (dir) => {
     expect(onAcknowledge).toHaveBeenLastCalledWith(REASONS[0]);
     await userEvent.click(remove);
     expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('a reason typed for one warning does not answer the next', async () => {
+    const asked = (index: number, alert: PrescriptionLineProps['alert']) => (
+      <DirectionProvider dir={dir}>
+        {line({ index, alert, reasons: REASONS, onAcknowledge: vi.fn() })}
+      </DirectionProvider>
+    );
+    const screen = await render(asked(1, ALERT));
+    await userEvent.fill(screen.getByRole('textbox'), 'طفح قديم');
+    // The same warning drawn again keeps what is being typed.
+    await screen.rerender(asked(2, ALERT));
+    await expect.element(screen.getByRole('textbox')).toHaveValue('طفح قديم');
+    await screen.rerender(asked(2, { ...ALERT, text: 'سُجّلت صدمة تحسسية.' }));
+    await expect.element(screen.getByRole('textbox')).toHaveValue('');
   });
 
   it('a decision made says its reason, and can be changed or kept', async () => {

@@ -17,6 +17,7 @@ class TimelineItem {
     required this.at,
     required this.attachment,
     required this.document,
+    required this.drugs,
     required this.kind,
     required this.visit,
   });
@@ -29,6 +30,7 @@ class TimelineItem {
   final AttachmentSummary? attachment;
   @JsonKey(includeIfNull: true)
   final DocumentHead? document;
+  final List<String> drugs;
   final TimelineItemKind kind;
   @JsonKey(includeIfNull: true)
   final ChartVisit? visit;

@@ -177,14 +177,18 @@ describe('an open visit is read again', () => {
     const prescription = (visitId: string) =>
       emit('publication', {
         channel: CHANNEL,
-        data: { kind: 'clinical.prescription', visitId, version: 1 },
+        data: { kind: 'clinical.prescription', visitId, prescriptionId: TENANT, version: 1 },
       });
     await prescription(TENANT);
     expect(reads).toBe(0);
+    // A draft being written is saved every few seconds, and each read here is audited: they are
+    // gathered for five.
     await prescription(VISIT_ID);
     await wait(400);
+    expect(reads).toBe(0);
+    await wait(5000);
     expect(reads).toBe(1);
-  });
+  }, 10_000);
 
   it('signed: only at a version that is not on the screen', async () => {
     await mount(signedVisit());

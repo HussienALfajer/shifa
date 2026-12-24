@@ -15,6 +15,8 @@ import { useRef, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type Visit } from '../data.ts';
+import { drugsLine, listTitle, useDocumentText } from '../documents/text.ts';
+import { DocumentViewer } from '../documents/viewer.tsx';
 import { Nothing, Panel } from '../panel.tsx';
 import { momentOn } from '../text.ts';
 import type { Signing } from '../visit/use-signing.ts';
@@ -27,9 +29,18 @@ const PAGE = '/visits/$id/prescriptions/$prescriptionId';
 const ROW =
   'flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border-default py-3 first:border-t-0';
 
-function DraftRow({ visit, draft }: { visit: Visit; draft: Draft }) {
+function DraftRow({
+  visit,
+  draft,
+  allowed,
+}: {
+  visit: Visit;
+  draft: Draft;
+  /** By the draft, not the visit: a replacement is written in a signed one too. */
+  allowed: Schemas['VisitPrescription']['allowed'];
+}) {
   const text = useRxText();
-  const mine = visit.allowed.includes('write_prescription');
+  const mine = allowed.includes('edit_prescription');
   return (
     <li className={ROW}>
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
@@ -51,16 +62,29 @@ function DraftRow({ visit, draft }: { visit: Visit; draft: Draft }) {
   );
 }
 
-/** Opening and printing it come with the document viewer. */
-function DocumentRow({ visit, document }: { visit: Visit; document: Document }) {
+function DocumentRow({
+  visit,
+  document,
+  drugs,
+  online,
+  onOpen,
+}: {
+  visit: Visit;
+  document: Document;
+  drugs: readonly string[];
+  online: boolean;
+  onOpen: (id: string) => void;
+}) {
   const text = useRxText();
+  const documentText = useDocumentText();
   const { cancelled } = document;
   return (
     <li className={ROW}>
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
-        <strong className="text-data leading-body">
-          {text('cardNumber', { number: `\u2066${document.number}\u2069` })}
-        </strong>
+        <strong className="text-data leading-body">{listTitle(documentText, document)}</strong>
+        {drugs.length > 0 && (
+          <span className="text-data leading-body break-words">{drugsLine(drugs)}</span>
+        )}
         <span className="text-caption leading-body text-text-muted">
           {text('cardIssued', { time: momentOn(document.issuedAt, visit) })}
           {cancelled !== null &&
@@ -72,12 +96,35 @@ function DocumentRow({ visit, document }: { visit: Visit; document: Document }) 
       ) : (
         <Badge tone="danger">{text('stateCancelled')}</Badge>
       )}
+      <Button
+        variant="secondary"
+        startIcon="eye"
+        aria-label={documentText('openOf', { title: listTitle(documentText, document) })}
+        disabled={!online}
+        onClick={() => {
+          onOpen(document.id);
+        }}
+      >
+        {documentText('open')}
+      </Button>
     </li>
   );
 }
 
-export function PrescriptionsCard({ visit, online }: { visit: Visit; online: boolean }) {
+export function PrescriptionsCard({
+  tenantId,
+  visit,
+  online,
+  onChanged,
+}: {
+  tenantId: string;
+  visit: Visit;
+  online: boolean;
+  /** One was cancelled: the visit is read again. */
+  onChanged: () => void;
+}) {
   const text = useRxText();
+  const [opened, setOpened] = useState<string | null>(null);
   const navigate = useNavigate();
   const { shell } = useShell();
   const [busy, setBusy] = useState(false);
@@ -124,14 +171,32 @@ export function PrescriptionsCard({ visit, online }: { visit: Visit; online: boo
         <Nothing>{text('cardNone')}</Nothing>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
-          {prescriptions.map(({ draft, document }) =>
+          {prescriptions.map(({ draft, document, drugs, allowed }) =>
             draft !== null ? (
-              <DraftRow key={draft.id} visit={visit} draft={draft} />
+              <DraftRow key={draft.id} visit={visit} draft={draft} allowed={allowed} />
             ) : document !== null ? (
-              <DocumentRow key={document.id} visit={visit} document={document} />
+              <DocumentRow
+                key={document.id}
+                visit={visit}
+                document={document}
+                drugs={drugs}
+                online={online}
+                onOpen={setOpened}
+              />
             ) : null,
           )}
         </ul>
+      )}
+      {opened !== null && (
+        <DocumentViewer
+          tenantId={tenantId}
+          id={opened}
+          openVisits={mayAdd ? [visit.id] : []}
+          onChanged={onChanged}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
       )}
     </Panel>
   );

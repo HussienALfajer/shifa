@@ -94,7 +94,12 @@ describe('a draft', () => {
 
     const during = visited(await visitOf(w, doctor.cookie, visitId));
     expect(during.prescriptions).toEqual([
-      { draft: { id: first.id, lineCount: 0, updatedAt: first.updatedAt }, document: null },
+      {
+        draft: { id: first.id, lineCount: 0, updatedAt: first.updatedAt },
+        document: null,
+        drugs: [],
+        allowed: first.allowed,
+      },
     ]);
     // Something is in it: it is no empty draft to sweep away.
     expect(during.empty).toBe(false);
@@ -110,8 +115,8 @@ describe('a draft', () => {
       'clinical.prescription_discarded',
     ]);
     expect(await rxSignals(w.clinic.clinicId, visitId)).toEqual([
-      { kind: 'clinical.prescription', visitId, version: 1 },
-      { kind: 'clinical.prescription', visitId, version: 2 },
+      { kind: 'clinical.prescription', visitId, prescriptionId: first.id, version: 1 },
+      { kind: 'clinical.prescription', visitId, prescriptionId: first.id, version: 2 },
     ]);
   });
 
@@ -256,7 +261,8 @@ describe('the allergy check', () => {
     const held = await allergic(patientId, 'البنسلين', { severity: 'severe', reaction: 'طفح' });
     const lines = [line(AMOXICILLIN), line(CEFIXIME), line(PARACETAMOL)];
     const draft = await draftOf(w, doctor.cookie, visitId, lines);
-    const met = { historyItemId: held.id, agent: 'البنسلين', reaction: 'طفح', severity: 'severe' };
+    const said = { agent: 'البنسلين', reaction: 'طفح', severity: 'severe' };
+    const met = { historyItemId: held.id, ...said, revision: 0 };
     expect(draft.lines.map((l) => l.safety)).toEqual([
       { state: 'match', cause: null, allergies: [met], acknowledgement: null },
       { state: 'related', cause: null, allergies: [met], acknowledgement: null },

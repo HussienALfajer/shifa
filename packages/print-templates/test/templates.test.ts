@@ -99,6 +99,15 @@ describe('a typed text stays text', () => {
 });
 
 describe('what is printed', () => {
+  it('a doctor’s title once, also when the team wrote it in the name', () => {
+    const { doctor } = page();
+    const named = (title: 'dr' | 'prof_dr', name: string) =>
+      bodyOf(html({ doctor: { ...doctor, title, name } }));
+    expect(named('dr', 'د. سامر')).toContain('>د. سامر<');
+    expect(named('dr', 'سامر')).toContain('>د. سامر<');
+    expect(named('prof_dr', 'د. سامر')).toContain('>أ.د. سامر<');
+  });
+
   it('a hand space, or the pictures chosen, never both', () => {
     const hand = bodyOf(html());
     expect(hand).toContain('area hand');

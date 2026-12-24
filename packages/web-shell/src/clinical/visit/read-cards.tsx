@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import type { Visit } from '../data.ts';
+import { drugsLine } from '../documents/text.ts';
 import { Panel } from '../panel.tsx';
 import { dateOn, REASON_WORD, SEVERITY_WORD, sectionTitle, useClinicalText } from '../text.ts';
 
@@ -197,8 +198,9 @@ export function FromFileCard({ visit, canOpen }: { visit: Visit; canOpen: boolea
             : medications.map((m) => (
                 <Fact
                   key={m.historyItemId}
-                  main={m.dose === null ? m.name : `${m.name} · ${m.dose}`}
-                  sub={[m.anticoagulant ? text('anticoagulant') : null, said(m.source)]}
+                  main={drugsLine([m.name])}
+                  // On its own line: «120 mg/5 ml · 5 مل» in one would read as another dose.
+                  sub={[m.dose, m.anticoagulant ? text('anticoagulant') : null, said(m.source)]}
                 />
               ))}
         </FileRow>

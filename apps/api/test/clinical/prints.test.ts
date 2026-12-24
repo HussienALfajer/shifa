@@ -392,7 +392,9 @@ describe('documents in the chart (criterion 34)', () => {
     const all = await page();
     expect(all.map((i) => i.kind).sort()).toEqual(['document', 'visit']);
     const own = all.find((i) => i.kind === 'document');
-    expect(own).toMatchObject({ visit: null, attachment: null, document: { id } });
+    const drugs = ['Paracetamol 1 g'];
+    expect(own).toMatchObject({ visit: null, attachment: null, document: { id }, drugs });
+    expect(all.find((i) => i.kind === 'visit')?.drugs).toEqual([]);
     expect(own?.document?.allowed).toContain('cancel_document');
     expect((await page('?type=prescriptions')).map((i) => i.document?.id)).toEqual([id]);
     expect(await page('?type=reports')).toEqual([]);

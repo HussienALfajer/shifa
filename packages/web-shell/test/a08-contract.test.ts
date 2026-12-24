@@ -3,18 +3,23 @@
 // has its word on the screen and a unit to be dosed in.
 import { DRUG_GROUPS_2026_1 } from '@shifa/clinical-templates/drug-groups';
 import {
+  CancelledDocument,
+  DocumentView,
   DoseUnit,
   DrugForm,
   DrugStart,
   LastPrescription,
   MyRxTemplate,
   PrescriptionPage,
+  PrescriptionPreview,
+  PrintedDocument,
   SavePrescriptionRequest,
   Visit,
 } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import { drugLine, freeLine, savedPart, unitsOf } from '../src/clinical/prescription/model.ts';
 import { FORM_WORD, UNIT_WORD } from '../src/clinical/prescription/text.ts';
+import { CANCELLED, documentRow, documentView, preview, printed } from './a08-documents-support.ts';
 import {
   AMOXICILLIN,
   draftRow,
@@ -54,7 +59,15 @@ describe('the answers parse with the contracts', () => {
   });
 
   it('a visit with a draft and an issued prescription', () => {
-    parses(Visit, rxVisit({ prescriptions: [draftRow(), { draft: null, document: issued() }] }));
+    parses(Visit, rxVisit({ prescriptions: [draftRow(), documentRow(issued())] }));
+  });
+
+  it('the preview, an issued document, one cancelled with its replacement, and a print', () => {
+    parses(PrescriptionPreview, preview());
+    parses(DocumentView, documentView());
+    parses(DocumentView, documentView(CANCELLED));
+    parses(CancelledDocument, { document: CANCELLED, draftId: RX_ID });
+    parses(PrintedDocument, printed());
   });
 });
 

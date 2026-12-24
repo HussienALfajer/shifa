@@ -991,6 +991,9 @@ importers:
       '@shifa/money':
         specifier: workspace:*
         version: link:../money
+      '@shifa/print-templates':
+        specifier: workspace:*
+        version: link:../print-templates
       '@shifa/ui':
         specifier: workspace:*
         version: link:../ui

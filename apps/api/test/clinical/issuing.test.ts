@@ -45,6 +45,7 @@ import {
   previewed,
   previewRaw,
   refused,
+  saved,
   saveRaw,
   visitFor,
 } from './prescriptions-support.ts';
@@ -109,13 +110,14 @@ describe('issuing', () => {
     expect(head.allowed).toEqual(own);
     // The same command, and another tab's: the same document.
     expect(issued(await issue(draft.id, 2, { commandId }))).toEqual(head);
-    expect(issued(await issue(draft.id, 1))).toEqual(head);
+    expect(issued(await issue(draft.id, 2))).toEqual(head);
     expect(refused(await issue(draft.id, 1, { commandId })).code).toBe('command_id_taken');
     expect(await documentRows(tenantId())).toHaveLength(1);
 
     const visit = visited(await visitOf(w, doctor.cookie, visitId));
     expect([visit.state, visit.empty]).toEqual(['draft', false]);
-    expect(visit.prescriptions).toEqual([{ draft: null, document: head }]);
+    const drugs = ['Paracetamol 1 g', 'شراب الأعشاب'];
+    expect(visit.prescriptions).toEqual([{ draft: null, document: head, drugs, allowed: [] }]);
 
     const [first] = lines;
     const ack = { expectVersion: 3, reason: 'سبب' };
@@ -195,7 +197,8 @@ describe('issuing', () => {
     const stopped = refused(await issue(id, 2));
     expect([stopped.status, stopped.code]).toEqual([409, 'allergy_unacknowledged']);
     expect(stopped.lineIds).toEqual([lines[0]?.id, lines[1]?.id]);
-    const allergies = [{ historyItemId, agent: 'البنسلين', reaction: null, severity: null }];
+    const unsaid = { reaction: null, severity: null };
+    const allergies = [{ historyItemId, agent: 'البنسلين', ...unsaid, revision: 0 }];
     expect(stopped.lineAllergies).toEqual([
       { lineId: lines[0]?.id, state: 'match', allergies },
       { lineId: lines[1]?.id, state: 'related', allergies },
@@ -247,6 +250,47 @@ describe('issuing', () => {
     expect([stale.status, stale.code, stale.prescription?.version]).toEqual([409, 'stale', 3]);
     expect(stale.prescription?.lines[0]?.drug?.nameLatin).toBe('Othercillin');
     expect(issued(await issue(id, 3)).state).toBe('issued');
+  });
+
+  it('a save or a reason given over a clinic drug changed since shows it first, too', async () => {
+    const { visitId, patientId } = await visitFor(w, doctor);
+    const allergy = { type: 'allergy', flagged: false, agent: 'البنسلين' };
+    item(await addItemOf(w, doctor.cookie, patientId, allergy));
+    const own = drugged(await addOf(w, doctor.cookie, drugBody('Shifamox')));
+    const [ownLine, penicillin] = [
+      line('', { drug: { source: 'clinic', id: own.drug.id } }),
+      line(AMOXICILLIN),
+    ];
+    const lines = [ownLine, penicillin];
+    const { id } = await draftOf(w, doctor.cookie, visitId, lines);
+    const strengthen = async (expectVersion: number, strength: string) => {
+      w.clock.advanceBy(1000);
+      const next = { expectVersion, name: 'Shifamox', strength };
+      drugged(await changeOf(w, doctor.cookie, own.drug.id, next));
+    };
+    await strengthen(1, '750 mg');
+    const save = refused(await saveRaw(w, doctor.cookie, id, 2, lines));
+    expect([save.code, save.prescription?.version]).toEqual(['stale', 3]);
+    expect(save.prescription?.lines[0]?.drug?.strength).toBe('750 mg');
+    await strengthen(2, '1000 mg');
+    const body = { expectVersion: 3, reason: 'سبب تجريبي' };
+    const told = refused(await acknowledgeRaw(w, doctor.cookie, id, penicillin.id, body));
+    expect([told.code, told.prescription?.version]).toEqual(['stale', 4]);
+    expect(told.prescription?.lines[0]?.drug?.strength).toBe('1000 mg');
+    expect(told.prescription?.lines[1]?.safety.acknowledgement).toBeNull();
+    // Read, both go on.
+    saved(await saveRaw(w, doctor.cookie, id, 4, lines));
+  });
+
+  it('asked for over another version than was issued elsewhere: not that one’s number', async () => {
+    const { visitId } = await visitFor(w, doctor);
+    const lines = [line(PARACETAMOL)];
+    const { id } = await draftOf(w, doctor.cookie, visitId, lines);
+    saved(await saveRaw(w, doctor.cookie, id, 2, [...lines, line(CEFIXIME)]));
+    const { id: documentId } = issued(await issue(id, 3));
+    const late = refused(await issue(id, 2));
+    expect([late.status, late.code, late.documentId]).toEqual([409, 'document_issued', documentId]);
+    expect(issued(await issue(id, 3)).id).toBe(documentId);
   });
 
   it('numbers are the clinic’s own, one after another, when doctors issue at once', async () => {

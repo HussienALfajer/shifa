@@ -8,6 +8,13 @@ import { type ReactNode, useId, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { dayIn, dayMonth, fullDate, wallClock } from '../../appointments/time.ts';
+import {
+  type DocumentHead,
+  drugsLine,
+  listTitle,
+  numberWords,
+  useDocumentText,
+} from '../documents/text.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { lineOf } from '../vitals/model.ts';
 import { OffMarks } from '../vitals/vital-field.tsx';
@@ -21,6 +28,7 @@ const whenOf = (at: string) =>
 function Row({
   icon,
   title,
+  what = '',
   facts,
   badges,
   tools,
@@ -28,6 +36,8 @@ function Row({
 }: {
   icon: IconName;
   title: ReactNode;
+  /** A line under it: the drugs of a prescription. */
+  what?: string;
   facts: string[];
   badges: ReactNode;
   tools: ReactNode;
@@ -42,6 +52,9 @@ function Row({
         <Icon name={icon} size="md" className="mt-1 text-icon-muted" />
         <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
           <p className="m-0 text-data leading-body font-semibold break-words">{title}</p>
+          {what !== '' && (
+            <p className="m-0 text-caption leading-body break-words text-text-muted">{what}</p>
+          )}
           <div className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
             <span>{facts.join(' · ')}</span>
             {badges}
@@ -188,23 +201,97 @@ function VisitRow({
   );
 }
 
+/** A prescription or a report (A-08-06): its number, its drugs, and which it replaced. */
+function DocumentRow({
+  at,
+  document,
+  drugs,
+  online,
+  onOpen,
+}: {
+  at: string;
+  document: DocumentHead;
+  drugs: readonly string[];
+  online: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const text = useDocumentText();
+  const { replaces, replacedBy } = document;
+  return (
+    <Row
+      icon="file-text"
+      title={listTitle(text, document)}
+      what={drugsLine(drugs)}
+      facts={[whenOf(at), document.doctor.name]}
+      badges={
+        <>
+          {document.state === 'cancelled' ? (
+            <Badge tone="danger">{text('stateCancelled')}</Badge>
+          ) : (
+            <Badge tone="success">{text('stateIssued')}</Badge>
+          )}
+          {replaces !== null && (
+            <Badge tone="outline">
+              {text('replacementOf', { number: numberWords(replaces.number) })}
+            </Badge>
+          )}
+          {replacedBy !== null && (
+            <Badge tone="outline">
+              {text('replacedBy', { number: numberWords(replacedBy.number) })}
+            </Badge>
+          )}
+        </>
+      }
+      tools={
+        <Button
+          variant="ghost"
+          size="sm"
+          startIcon="eye"
+          aria-label={text('openOf', { title: listTitle(text, document) })}
+          disabled={!online}
+          onClick={() => {
+            onOpen(document.id);
+          }}
+        >
+          {text('open')}
+        </Button>
+      }
+    />
+  );
+}
+
 export function TimelineRow({
   tenantId,
   patientId,
   name,
   item,
+  online,
   onChanged,
+  onDocument,
 }: {
   tenantId: string;
   patientId: string;
   /** The patient's. */
   name: string;
   item: TimelineItem;
+  online: boolean;
   onChanged: () => void;
+  /** A document, to its viewer. */
+  onDocument: (id: string) => void;
 }) {
   const text = useClinicalText();
-  const { visit, attachment } = item;
+  const { visit, document, attachment } = item;
   if (visit !== null) return <VisitRow tenantId={tenantId} patientId={patientId} visit={visit} />;
+  if (document !== null)
+    return (
+      <DocumentRow
+        at={item.at}
+        document={document}
+        drugs={item.drugs}
+        online={online}
+        onOpen={onDocument}
+      />
+    );
   if (attachment === null) return null;
   return (
     <Row

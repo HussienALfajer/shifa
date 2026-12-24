@@ -217,7 +217,7 @@ export async function takeLines(
     const { visitId, version } = draft;
     const data = { visitId, version };
     await auditRx(tx, actor, 'clinical.prescription_discarded', prescriptionId, data);
-    await signalRx(tx, actor.tenantId, { visitId, version: version + 1 });
+    await signalRx(tx, actor.tenantId, { id: prescriptionId, visitId, version: version + 1 });
     return;
   }
   await writeLines(tx, actor.tenantId, prescriptionId, left);

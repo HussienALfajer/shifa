@@ -14,6 +14,7 @@ class SafetyAllergy {
     required this.agent,
     required this.historyItemId,
     required this.reaction,
+    required this.revision,
     required this.severity,
   });
 
@@ -24,6 +25,7 @@ class SafetyAllergy {
   final String historyItemId;
   @JsonKey(includeIfNull: true)
   final String? reaction;
+  final int revision;
   @JsonKey(includeIfNull: true)
   final AllergySeverity? severity;
 

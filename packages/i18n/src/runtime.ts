@@ -13,6 +13,8 @@ import clinical from './locales/ar/clinical.json' with { type: 'json' };
 // A-07-15: «الإعدادات السريرية» and admin web's «القوائم السريرية».
 import clinicalSetup from './locales/ar/clinicalSetup.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
+// A-08-06: issuing, printing and reading an issued document.
+import documents from './locales/ar/documents.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
 import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
@@ -41,6 +43,7 @@ const RESOURCES = {
     clinical,
     clinicalSetup,
     common,
+    documents,
     errors,
     myQueue,
     patients,
@@ -99,6 +102,7 @@ export function createI18n(): i18n {
       'clinical',
       'clinicalSetup',
       'common',
+      'documents',
       'errors',
       'myQueue',
       'patients',

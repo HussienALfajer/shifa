@@ -11,7 +11,9 @@ DocumentView _$DocumentViewFromJson(Map<String, dynamic> json) => DocumentView(
   images: json['images'] == null
       ? null
       : PageImages.fromJson(json['images'] as Map<String, dynamic>),
-  medicationsAdded: (json['medicationsAdded'] as num).toInt(),
+  medicationsAdded: (json['medicationsAdded'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList(),
   page: PageData.fromJson(json['page'] as Map<String, dynamic>),
   patientId: json['patientId'] as String,
   prints: (json['prints'] as List<dynamic>)

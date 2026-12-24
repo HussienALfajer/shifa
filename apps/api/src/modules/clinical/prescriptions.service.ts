@@ -4,6 +4,7 @@
 // allergy is kept with the doctor's reason, which answers the allergies it met then and no other.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
+  AcknowledgeAllergyRequest,
   AcknowledgedLine,
   LastPrescription,
   Prescription,
@@ -41,13 +42,14 @@ import {
   auditRx,
   documentIssued,
   heldPrescription,
+  movedByDrugs,
   type RxActor,
   settled,
   signalRx,
   staleDraft,
 } from './prescription-writes.ts';
 import { assertLines, contentOf, drugBook, saidOf } from './rx-lines.ts';
-import { AllergyChecks } from './rx-safety.ts';
+import { AllergyChecks, sawAll } from './rx-safety.ts';
 import { assertOwn, type ClinicalWho, mayRead, readable, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
 import { visitViewRow, writeView } from './visit-view.ts';
@@ -152,6 +154,9 @@ export class PrescriptionsService {
       if (held.row.version !== expectVersion) return { answer: staleDraft(await current()), visit };
       assertLines(await drugBook(tx, this.drugs, lines), lines);
       const actor = this.#actor(who, requestId);
+      const moved = await movedByDrugs(tx, actor, held);
+      if (moved)
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, moved)), visit };
       await writeLines(tx, tenantId, id, lines);
       const row = await touchPrescription(tx, actor, id, { advice });
       if (usedTemplateId !== undefined && visit.me !== null) {
@@ -185,7 +190,7 @@ export class PrescriptionsService {
       await deletePrescription(tx, id);
       const { visitId, version } = row;
       await auditRx(tx, actor, 'clinical.prescription_discarded', id, { visitId, version });
-      await signalRx(tx, actor.tenantId, { visitId, version: version + 1 });
+      await signalRx(tx, actor.tenantId, { id, visitId, version: version + 1 });
       return { answer: undefined, visit };
     });
   }
@@ -193,7 +198,7 @@ export class PrescriptionsService {
   acknowledge(
     who: ClinicalWho,
     { id, lineId }: { id: string; lineId: string },
-    { expectVersion, reason }: { expectVersion: number; reason: string },
+    { expectVersion, reason, seen }: AcknowledgeAllergyRequest,
     requestId: string,
   ): Promise<AcknowledgedLine> {
     return settled(this.tenants, who, requestId, async (tx) => {
@@ -210,11 +215,15 @@ export class PrescriptionsService {
           { path: 'params.lineId', code: 'custom', reason: 'nothing_to_acknowledge' },
         ]);
       }
+      // A reason answers what was read, and an allergy changes without moving the draft's version.
+      if (!sawAll(met.safety, seen)) return { answer: staleDraft(before), visit };
       const actor = this.#actor(who, requestId);
+      const moved = await movedByDrugs(tx, actor, held);
+      if (moved)
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, moved)), visit };
       const itemIds = allergies.map((a) => a.historyItemId);
-      const history = await activeHistory(tx, visit.chart.id);
-      const items = history.filter((r) => itemIds.includes(r.id));
-      await acknowledgeLine(tx, actor, { prescriptionId: id, id: lineId }, reason, state, items);
+      const at = { prescriptionId: id, id: lineId };
+      await acknowledgeLine(tx, actor, at, reason, state, allergies);
       const row = await touchPrescription(tx, actor, id);
       await auditRx(tx, actor, 'clinical.allergy_acknowledged', id, {
         visitId: row.visitId,

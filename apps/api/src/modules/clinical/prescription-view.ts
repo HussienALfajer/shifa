@@ -14,7 +14,7 @@ import { documentHeads, numberOfDocument } from './documents-store.ts';
 import type { DrugLists } from './drug-list.ts';
 import { activeHistory } from './history-store.ts';
 import { linesOf, type PrescriptionRow, prescriptionsOf } from './prescription-store.ts';
-import { contentOf, drugBook, duplicatesIn, type LineRow, saidOf } from './rx-lines.ts';
+import { contentOf, drugBook, drugsIn, duplicatesIn, type LineRow, saidOf } from './rx-lines.ts';
 import { type AllergyChecks, answered, type ChartCheck, summaryOf } from './rx-safety.ts';
 import { type ClinicalWho, mayWrite, type ReadableVisit } from './visit-access.ts';
 
@@ -57,7 +57,7 @@ export async function lineViews(
       {
         id: row.id,
         ...content,
-        safety: answered(check.of(content), row, check),
+        safety: answered(check.of(content), row),
         duplicate: twice[i] ?? false,
         position: row.position,
       },
@@ -126,8 +126,13 @@ export async function visitPrescriptions(
       ? []
       : await tx.select().from(clinicalDocument).where(inArray(clinicalDocument.id, ids));
   const heads = await documentHeads(tx, who, visit.me, documents);
-  return rows.map((r) => ({
-    draft: drafts.get(r.id) ?? null,
-    document: heads.get(r.documentId ?? '') ?? null,
-  }));
+  return rows.map((r) => {
+    const issued = documents.find((d) => d.id === r.documentId);
+    return {
+      draft: drafts.get(r.id) ?? null,
+      document: heads.get(r.documentId ?? '') ?? null,
+      drugs: issued ? drugsIn(issued) : [],
+      allowed: allowedOn(who, visit, r),
+    };
+  });
 }

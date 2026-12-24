@@ -89,6 +89,8 @@ export const SafetyAllergy = z
     agent: z.string(),
     reaction: z.string().nullable(),
     severity: AllergySeverity.nullable(),
+    /** Moves with each change of the item, so a reason says which wording it answers. */
+    revision: z.int().min(0),
   })
   .meta({ id: 'SafetyAllergy' });
 export type SafetyAllergy = z.infer<typeof SafetyAllergy>;
@@ -224,7 +226,14 @@ export type PrescriptionDraft = z.infer<typeof PrescriptionDraft>;
 
 /** The visit's card «وصفة»: a draft, or what was issued. One of the two. */
 export const VisitPrescription = z
-  .object({ draft: PrescriptionDraft.nullable(), document: DocumentHead.nullable() })
+  .object({
+    draft: PrescriptionDraft.nullable(),
+    document: DocumentHead.nullable(),
+    /** What the issued one names, as printed («Paracetamol 500 mg»); empty for a draft. */
+    drugs: z.array(z.string()),
+    /** With the draft: one that replaces is still written in a signed visit. The document has its own. */
+    allowed: z.array(ClinicalAction),
+  })
   .meta({ id: 'VisitPrescription' });
 export type VisitPrescription = z.infer<typeof VisitPrescription>;
 

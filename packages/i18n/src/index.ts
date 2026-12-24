@@ -6,6 +6,7 @@ export type {
   ClinicalKey,
   ClinicalSetupKey,
   CommonKey,
+  DocumentsKey,
   ErrorsKey,
   MessageKeys,
   MyQueueKey,

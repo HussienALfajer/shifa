@@ -12,6 +12,7 @@ import {
 import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { monthWord, useAppointmentText } from '../../appointments/text.ts';
 import { dayIn, monthOf } from '../../appointments/time.ts';
+import { useDocumentText } from '../documents/text.ts';
 import { Panel } from '../panel.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import {
@@ -25,6 +26,7 @@ import { AttachButton } from './files-slots.tsx';
 import { TimelineRow } from './timeline-row.tsx';
 
 const ALL = 'all';
+const TYPES = ['all', 'visits', 'prescriptions', 'reports', 'files'] as const;
 
 /** Consecutive rows of one month: `2026-12` and its items. */
 function byMonth(items: readonly TimelineItem[]): { month: string; items: TimelineItem[] }[] {
@@ -48,13 +50,17 @@ function Rows({
   patientId,
   name,
   items,
+  online,
   onChanged,
+  onDocument,
 }: {
   tenantId: string;
   patientId: string;
   name: string;
   items: readonly TimelineItem[];
+  online: boolean;
   onChanged: () => void;
+  onDocument: (id: string) => void;
 }) {
   const monthName = useMonthName();
   return (
@@ -67,12 +73,14 @@ function Rows({
           <ul className="m-0 flex list-none flex-col p-0">
             {rows.map((item) => (
               <TimelineRow
-                key={item.visit?.visitId ?? item.attachment?.id ?? item.at}
+                key={item.visit?.visitId ?? item.document?.id ?? item.attachment?.id ?? item.at}
                 tenantId={tenantId}
                 patientId={patientId}
                 name={name}
                 item={item}
+                online={online}
                 onChanged={onChanged}
+                onDocument={onDocument}
               />
             ))}
           </ul>
@@ -91,6 +99,8 @@ export function TimelineCard({
   onFilter,
   lastVisit,
   attaches,
+  online,
+  onDocument,
 }: {
   tenantId: string;
   patientId: string;
@@ -100,14 +110,20 @@ export function TimelineCard({
   onFilter: (filter: TimelineFilter) => void;
   lastVisit: ChartSummary['lastVisits'][number] | undefined;
   attaches: boolean;
+  online: boolean;
+  onDocument: (id: string) => void;
 }) {
   const text = useClinicalText();
+  const documentText = useDocumentText();
   const pages = read.data?.pages ?? [];
   const items = read.isPlaceholderData ? [] : pages.flatMap((p) => p.items);
   const doctors = pages[0]?.doctors ?? [];
   const waiting = read.isPending || read.isPlaceholderData;
   const failed = read.data === undefined && read.isError;
   const filtered = filter.type !== NO_FILTER.type || filter.doctorId !== null;
+  // No document at all, by any doctor: nothing to look for differently.
+  const noDocuments =
+    (filter.type === 'prescriptions' || filter.type === 'reports') && filter.doctorId === null;
   const nothing = !waiting && !failed && items.length === 0;
   const again = () => void read.refetch();
   return (
@@ -131,10 +147,12 @@ export function TimelineCard({
             items={[
               { value: 'all', label: text('chartTypeAll') },
               { value: 'visits', label: text('chartTypeVisits') },
+              { value: 'prescriptions', label: documentText('typePrescriptions') },
+              { value: 'reports', label: documentText('typeReports') },
               { value: 'files', label: text('chartTypeFiles') },
             ]}
-            onValueChange={(type) => {
-              onFilter({ ...filter, type: type === 'visits' || type === 'files' ? type : 'all' });
+            onValueChange={(value) => {
+              onFilter({ ...filter, type: TYPES.find((type) => type === value) ?? 'all' });
             }}
           />
           {(doctors.length > 1 || filter.doctorId !== null) && (
@@ -172,9 +190,9 @@ export function TimelineCard({
       {nothing &&
         (filtered ? (
           <EmptyState
-            icon="magnifying-glass"
-            title={text('chartNoMatchTitle')}
-            description={text('chartNoMatchText')}
+            icon={noDocuments ? 'file-text' : 'magnifying-glass'}
+            title={noDocuments ? documentText('noneTitle') : text('chartNoMatchTitle')}
+            description={noDocuments ? documentText('noneText') : text('chartNoMatchText')}
             actions={
               <Button
                 variant="secondary"
@@ -199,7 +217,9 @@ export function TimelineCard({
           patientId={patientId}
           name={name}
           items={items}
+          online={online}
           onChanged={again}
+          onDocument={onDocument}
         />
       )}
       {!waiting && read.hasNextPage && (

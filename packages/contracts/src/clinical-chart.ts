@@ -104,6 +104,8 @@ export const TimelineItem = z
     attachment: AttachmentSummary.nullable(),
     /** With kind `document` (A-08-04), null otherwise. */
     document: DocumentHead.nullable(),
+    /** What an issued prescription names, as printed; empty for every other row. */
+    drugs: z.array(z.string()),
   })
   .meta({ id: 'TimelineItem' });
 export type TimelineItem = z.infer<typeof TimelineItem>;

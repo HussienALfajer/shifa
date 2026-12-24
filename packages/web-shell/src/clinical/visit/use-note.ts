@@ -16,6 +16,8 @@ import { noteSender } from './send-note.ts';
 
 /** How long the signs of a lost connection are gathered into one read. */
 const MISSED_MS = 300;
+/** A draft saves itself every few seconds while it is written: its visit is read once it rests. */
+const DRAFT_MS = 5000;
 
 export function useNote(visit: Visit): NoteSaver {
   const { shell } = useShell();
@@ -113,14 +115,24 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
   }, [saver, reread, queryClient, tenantId, id]);
   // Both channels of the visit say that they missed something, and so does the browser: one read.
   const missed = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // So do a file written here and its own signal (A-07-14).
+  // So do a file written here and its own signal (A-07-14). A quick one is never made to wait by a
+  // slow one after it, as a cancelled document's own signal.
+  const waits = useRef(0);
+  const gather = useCallback(
+    (asked: number) => {
+      const ms = missed.current === null ? asked : Math.min(asked, waits.current);
+      if (missed.current !== null) clearTimeout(missed.current);
+      waits.current = ms;
+      missed.current = setTimeout(() => {
+        missed.current = null;
+        void reread();
+      }, ms);
+    },
+    [reread],
+  );
   const filesChanged = useCallback(() => {
-    if (missed.current !== null) clearTimeout(missed.current);
-    missed.current = setTimeout(() => {
-      missed.current = null;
-      void reread();
-    }, MISSED_MS);
-  }, [reread]);
+    gather(MISSED_MS);
+  }, [gather]);
   const rereadOnce = useCallback(() => {
     saver.forgetOwn();
     filesChanged();
@@ -136,11 +148,9 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     if (signal.kind === 'clinical.visit' && signal.visitId === id) {
       heard.current.push(signal.version);
       settle();
-    } else if (
-      (signal.kind === 'clinical.attachment' && signal.patientId === visit.patient.id) ||
-      (signal.kind === 'clinical.prescription' && signal.visitId === id)
-    )
+    } else if (signal.kind === 'clinical.attachment' && signal.patientId === visit.patient.id)
       filesChanged();
+    else if (signal.kind === 'clinical.prescription' && signal.visitId === id) gather(DRAFT_MS);
   }, rereadOnce);
   // What changed while this device was away was never heard.
   const away = useRef(false);

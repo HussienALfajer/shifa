@@ -5288,7 +5288,9 @@
               "lineCount": 2,
               "updatedAt": "2026-12-22T09:00:00.000Z"
             },
-            "document": null
+            "document": null,
+            "drugs": [],
+            "allowed": ["edit_prescription", "issue_prescription", "discard_prescription"]
           }
         ],
         "signed": null,
@@ -5427,6 +5429,8 @@
         "prescriptions": [
           {
             "draft": null,
+            "drugs": ["دواء تجريبي"],
+            "allowed": [],
             "document": {
               "id": "01960000-0000-7000-8000-00000000d0c0",
               "kind": "prescription",
@@ -6317,11 +6321,13 @@
               "fromFileNumber": null
             },
             "attachment": null,
-            "document": null
+            "document": null,
+            "drugs": []
           },
           {
             "kind": "document",
             "at": "2026-11-20T07:01:00.000Z",
+            "drugs": ["Paracetamol 500 mg"],
             "visit": null,
             "attachment": null,
             "document": {
@@ -6348,6 +6354,7 @@
             "at": "2026-11-19T07:06:00.000Z",
             "visit": null,
             "document": null,
+            "drugs": [],
             "attachment": {
               "id": "01960000-0000-7000-8000-0000000000a2",
               "type": "film_photo",
@@ -6977,6 +6984,7 @@
                 "allergies": [
                   {
                     "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                    "revision": 0,
                     "agent": "البنسلين",
                     "reaction": "طفح جلدي",
                     "severity": "severe"
@@ -7339,7 +7347,7 @@
         "patientId": "01960000-0000-7000-8000-0000000000c1",
         "visitId": "01960000-0000-7000-8000-0000000000e1",
         "prints": [{ "at": "2026-12-22T09:10:00.000Z", "byName": null, "copy": false }],
-        "medicationsAdded": 1
+        "medicationsAdded": ["Omeprazole 20 mg"]
       }
     },
     {
@@ -7498,6 +7506,7 @@
               "allergies": [
                 {
                   "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                  "revision": 0,
                   "agent": "البنسلين",
                   "reaction": "طفح جلدي",
                   "severity": "severe"

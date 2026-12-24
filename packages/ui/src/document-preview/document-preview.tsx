@@ -31,6 +31,8 @@ export interface DocumentPreviewProps {
   loading?: boolean | undefined;
   /** It could not be prepared; words in place of the usual ones. */
   error?: boolean | { title: string; description: string } | undefined;
+  /** Up to 560 px instead of 360: the paper is what the page is for, as in the document viewer. */
+  wide?: boolean | undefined;
   /** The paper, in millimetres. */
   children?: ReactNode;
   className?: string | undefined;
@@ -139,6 +141,7 @@ export function DocumentPreview({
   blackWhite = false,
   loading = false,
   error = false,
+  wide = false,
   children,
   className,
 }: DocumentPreviewProps) {
@@ -155,7 +158,9 @@ export function DocumentPreview({
       <span className="text-caption leading-heading text-text-muted">
         {caption ?? (blackWhite ? words.blackWhite : words.caption)}
       </span>
-      <div className="w-full max-w-(--shifa-width-90)">
+      <div
+        className={cn('w-full', wide ? 'max-w-(--shifa-width-140)' : 'max-w-(--shifa-width-90)')}
+      >
         {failed !== null ? (
           <div role="alert">
             <EmptyState icon="warning" title={failed.title} description={failed.description} />

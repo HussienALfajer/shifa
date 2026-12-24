@@ -211,8 +211,8 @@ export const DocumentView = z
     visitId: z.uuid().nullable(),
     /** Newest first. */
     prints: z.array(DocumentPrint),
-    /** The current medications that would end with it: active, and no other document's too. */
-    medicationsAdded: z.int().min(0),
+    /** The names of the current medications that would end with it: active, and no other document's. */
+    medicationsAdded: z.array(z.string()),
   })
   .meta({ id: 'DocumentView' });
 export type DocumentView = z.infer<typeof DocumentView>;

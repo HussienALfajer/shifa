@@ -2,7 +2,7 @@
 // and written in the transaction TenantDb opened. A prescription's chart, doctor and branch are its
 // visit's, and every write holds the visit's lock, so two devices write one at a time. Lines and
 // reasons leave these rows only into the answer of a member who may read the visit.
-import type { Drug, RxLineInput } from '@shifa/contracts';
+import type { Drug, RxLineInput, SafetyAllergy } from '@shifa/contracts';
 import { PRESCRIPTION_RULES } from '@shifa/contracts';
 import {
   clinicalDocument,
@@ -150,7 +150,7 @@ export async function acknowledgeLine(
   { prescriptionId, id }: Pick<LineRow, 'prescriptionId' | 'id'>,
   reason: string,
   state: 'match' | 'related',
-  items: readonly { id: string; revisions: number }[],
+  allergies: readonly SafetyAllergy[],
 ): Promise<void> {
   await tx
     .update(prescriptionLine)
@@ -158,8 +158,8 @@ export async function acknowledgeLine(
       ackReason: reason,
       ackAt: at,
       ackBy: userId,
-      ackItemIds: items.map((i) => i.id),
-      ackItemRevisions: items.map((i) => i.revisions),
+      ackItemIds: allergies.map((a) => a.historyItemId),
+      ackItemRevisions: allergies.map((a) => a.revision),
       ackState: state,
     })
     .where(lineAt(prescriptionId, id));

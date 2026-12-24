@@ -296,7 +296,7 @@ describe('issuing', () => {
     expect(refused(await save(id, next.version, {})).code).toBe('document_issued');
 
     const view = await documentOf(w, other.cookie, head.id);
-    expect(view).toMatchObject({ patientId, visitId, medicationsAdded: 0 });
+    expect(view).toMatchObject({ patientId, visitId, medicationsAdded: [] });
     expect(view.page).toMatchObject({
       kind: 'sick_leave',
       number: head.number,

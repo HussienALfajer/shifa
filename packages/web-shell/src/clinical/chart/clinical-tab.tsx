@@ -1,7 +1,9 @@
 // «السجل السريري» of «ملف المريض» (slice A-07-13; `A07Chart`; spec A-07 criteria 16, 46–48): the
 // timeline beside the active problems, the current medications and the vitals over time.
 import { Button, Callout, Card, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import { useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { DocumentViewer } from '../documents/viewer.tsx';
 import { Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
 import type { TimelineItem } from './data.ts';
@@ -36,18 +38,21 @@ export function ClinicalTab({
   tenantId,
   patientId,
   name,
+  fileNumber,
   record,
   onHistory,
 }: {
   tenantId: string;
   patientId: string;
   name: string;
+  fileNumber: number;
   record: ChartRecord;
   onHistory: () => void;
 }) {
   const text = useClinicalText();
   const online = useOnline();
   const { summary, timeline, filter, setFilter } = record;
+  const [document, setDocument] = useState<string | null>(null);
   if (summary.isPending) return <Loading />;
   const data = summary.data;
   if (data === undefined)
@@ -75,6 +80,21 @@ export function ClinicalTab({
   const sources = sourcesOf(timeline.data?.pages.flatMap((p) => p.items) ?? []);
   return (
     <div className="flex flex-col gap-5">
+      {document !== null && (
+        <DocumentViewer
+          tenantId={tenantId}
+          id={document}
+          fileNumber={fileNumber}
+          openVisits={data.lastVisits.flatMap((v) => (v.state === 'draft' ? [v.visitId] : []))}
+          onChanged={() => {
+            void summary.refetch();
+            void timeline.refetch();
+          }}
+          onClose={() => {
+            setDocument(null);
+          }}
+        />
+      )}
       {summary.isError && (
         <Callout
           tone="warning"
@@ -110,6 +130,8 @@ export function ClinicalTab({
             onFilter={setFilter}
             lastVisit={data.lastVisits[0]}
             attaches={data.allowed.includes('attach')}
+            online={online}
+            onDocument={setDocument}
           />
         </div>
         <div className="contents min-w-0 flex-col gap-5 xl:order-2 xl:flex">
@@ -125,6 +147,8 @@ export function ClinicalTab({
             <MedicationsCard
               medications={data.medications}
               edits={data.allowed.includes('edit_history')}
+              online={online}
+              onDocument={setDocument}
               onEdit={onHistory}
             />
           </div>
