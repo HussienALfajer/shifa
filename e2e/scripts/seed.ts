@@ -127,7 +127,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // restores them (A-07-14, clinic-web-a07-files.spec.ts). The twenty-second's doctor writes a
     // visit without a connection, loses the page and signs out with words not sent (A-07-16,
     // clinic-web-a07-offline.spec.ts). The twenty-third's doctor writes a prescription that meets an
-    // allergy (A-08-06, clinic-web-a08-prescription.spec.ts).
+    // allergy (A-08-06, clinic-web-a08-prescription.spec.ts). The clinic of printing: its owner sets
+    // the letterhead, its doctor a signature, its reception prints what the doctor issued, and
+    // lines typed without a connection survive (A-08-08, clinic-web-a08-printing.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -144,6 +146,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات السجل السريري': 'multi_doctor',
       'عيادة رحلات المرفقات': 'multi_doctor',
       'عيادة رحلات الوصفات': 'multi_doctor',
+      'عيادة رحلات الطباعة': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -169,6 +172,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات المرفقات',
       'عيادة رحلات الانقطاع السريري',
       'عيادة رحلات الوصفات',
+      'عيادة رحلات الطباعة',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
