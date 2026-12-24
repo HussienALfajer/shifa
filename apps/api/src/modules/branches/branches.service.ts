@@ -6,7 +6,8 @@
 // clinic's branch limit (A-02 criterion 4, 409 `limit_reached`). A-02-06: a branch's optional city
 // and area, checked by the places module (`branch.place_changed`, ids only). A-04-02: its IANA
 // zone (`branch.time_zone_changed`, the zone keys), who saved it last, and the edit's optional
-// `expectedUpdatedAt` (409 `stale`).
+// `expectedUpdatedAt` (409 `stale`). A-11a-02: its place, landmark and phone for patients
+// (public-place.ts).
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type ArchiveBranchPreview,
@@ -35,6 +36,7 @@ import { ClinicLimits } from '../entitlements/index.ts';
 import { MemberAccounts } from '../identity/index.ts';
 import { branchPlaces, nextBranchPlace } from '../places/index.ts';
 import { recordGauges } from '../usage/index.ts';
+import { placeChanged, publicColumns, publicFields } from './public-place.ts';
 
 type BranchRow = typeof branch.$inferSelect;
 
@@ -54,7 +56,9 @@ export class BranchesService {
       const rows = await tx.select().from(branch).orderBy(asc(branch.createdAt), asc(branch.id));
       const counts = await memberCounts(tx);
       const placeOf = await branchPlaces(tx, rows);
-      const view = (row: BranchRow) => toBranch(row, counts.get(row.id) ?? 0, placeOf(row));
+      const publicOf = await publicFields(tx, rows);
+      const view = (row: BranchRow) =>
+        toBranch(row, counts.get(row.id) ?? 0, { ...placeOf(row), ...publicOf(row) });
       return {
         active: rows.filter((r) => r.archivedAt === null).map(view),
         archived: rows.filter((r) => r.archivedAt !== null).map(view),
@@ -97,6 +101,7 @@ export class BranchesService {
     requestId: string,
   ): Promise<Branch> {
     const phone = phoneOf(input.phone);
+    const shown = publicColumns(input, phoneOf(input.publicPhone, 'body.publicPhone'));
     return this.tenants.run(scope, async (tx) => {
       const current = await find(tx, id, { lock: true });
       if (current.archivedAt) throw archivedError();
@@ -114,7 +119,9 @@ export class BranchesService {
       // A-04-02: the zone, audited apart (keys only).
       const zoned = input.timeZone !== undefined && input.timeZone !== current.timeZone;
       // Nothing given: nothing changes and nothing is audited.
-      const details = [input.name, input.address, input.phone].some((v) => v !== undefined);
+      const { name, address, pin, landmark, publicPhone } = input;
+      const given = [name, address, input.phone, pin, landmark, publicPhone];
+      const details = given.some((v) => v !== undefined);
       if (!details && !moved && !zoned) return branchView(tx, current);
       const [row] = await tx
         .update(branch)
@@ -122,6 +129,7 @@ export class BranchesService {
           ...(input.name === undefined ? {} : { name: input.name.trim() }),
           ...(input.address === undefined ? {} : { address: input.address?.trim() ?? null }),
           ...(phone === undefined ? {} : { phone }),
+          ...shown,
           ...(moved ? { cityId: place.cityId, areaId: place.areaId } : {}),
           ...(zoned ? { timeZone: input.timeZone } : {}),
           updatedBy: scope.userId,
@@ -135,8 +143,12 @@ export class BranchesService {
           name: input.name !== undefined,
           address: input.address !== undefined,
           phone: input.phone !== undefined,
+          ...(pin === undefined ? {} : { pin: true }),
+          ...(landmark === undefined ? {} : { landmark: true }),
+          ...(publicPhone === undefined ? {} : { publicPhone: true }),
         });
       }
+      await placeChanged(tx, scope, current, row, this.clock.now());
       if (moved) await auditPlace(tx, scope, row, requestId);
       if (zoned) {
         await audit(tx, scope, 'branch.time_zone_changed', row.id, requestId, {
@@ -222,11 +234,11 @@ export class BranchesService {
   }
 }
 
-/** `undefined`: not given; `null`: cleared; else E.164 (400 on body.phone when invalid). */
-function phoneOf(input: string | null | undefined): string | null | undefined {
+/** `undefined`: not given; `null`: cleared; else E.164 (400 on `path` when invalid). */
+function phoneOf(input: string | null | undefined, path = 'body.phone'): string | null | undefined {
   if (input === undefined || input === null) return input;
   const phone = normalisePhone(input);
-  if (!phone.ok) throw new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
+  if (!phone.ok) throw new RequestValidationError([{ path, code: 'invalid_format' }]);
   return phone.e164;
 }
 
@@ -290,7 +302,7 @@ async function memberCounts(tx: Tx): Promise<Map<string, number>> {
 function toBranch(
   row: BranchRow,
   memberCount: number,
-  place: Pick<Branch, 'city' | 'area'>,
+  place: Pick<Branch, 'city' | 'area' | 'pin' | 'landmark' | 'publicPhone' | 'placeCheck'>,
 ): Branch {
   return {
     id: row.id,
@@ -324,7 +336,9 @@ async function staleChange(tx: Tx, row: BranchRow): Promise<StaleChange> {
 /** One branch with its member count and place, read in `tx`. */
 async function branchView(tx: Tx, row: BranchRow): Promise<Branch> {
   const placeOf = await branchPlaces(tx, [row]);
-  return toBranch(row, (await memberCounts(tx)).get(row.id) ?? 0, placeOf(row));
+  const publicOf = await publicFields(tx, [row]);
+  const members = (await memberCounts(tx)).get(row.id) ?? 0;
+  return toBranch(row, members, { ...placeOf(row), ...publicOf(row) });
 }
 
 /** `branch.place_changed`: the city and area the branch now holds (ids only, null when none). */

@@ -7,7 +7,12 @@ import { defineConfig } from 'tsdown';
 
 export default defineConfig({
   // instrument.js is loaded with `node --import` before main.js (telemetry/instrument.ts).
-  entry: { main: 'src/main.ts', instrument: 'src/telemetry/instrument.ts' },
+  // pdf-worker.js runs in a worker thread (modules/verification/paper-image.ts).
+  entry: {
+    main: 'src/main.ts',
+    instrument: 'src/telemetry/instrument.ts',
+    'pdf-worker': 'src/modules/verification/pdf-worker.ts',
+  },
   format: 'esm',
   platform: 'node',
   target: 'node24',

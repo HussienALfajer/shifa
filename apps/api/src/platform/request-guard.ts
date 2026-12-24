@@ -8,14 +8,23 @@
 //   preflight as well, and nothing else.
 // Clients without Sec-Fetch-Site (the Flutter app, scripts) pass the first rule; same-site origins
 // (other subdomains) wait for an origin allowlist with CORS (backlog, web shells A-01-06).
-import { BINARY_BODY, fileUploadChunk } from '@shifa/contracts';
+import {
+  BINARY_BODY,
+  fileUploadChunk,
+  myPublicProfilePhoto,
+  myVerificationPaperChunk,
+} from '@shifa/contracts';
 import type { FastifyInstance } from 'fastify';
 import { envelopeFor } from './errors.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const ALLOWED_FETCH_SITES = new Set(['same-origin', 'none']);
 /** The contracts whose request is `binary`, by method and route template. */
-const BINARY_ROUTES = new Set([fileUploadChunk].map((c) => `${c.method} ${c.path}`));
+const BINARY_ROUTES = new Set(
+  [fileUploadChunk, myVerificationPaperChunk, myPublicProfilePhoto].map(
+    (c) => `${c.method} ${c.path}`,
+  ),
+);
 
 export function registerRequestGuard(fastify: FastifyInstance): void {
   // Bytes as they came, within the adapter's body limit; only BINARY_ROUTES get past the hook.

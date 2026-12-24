@@ -135,6 +135,8 @@ async function main(): Promise<void> {
     storage: config.storage,
     // A-08-04: without the PDF_* keys issued documents wait for their stored copy.
     pdf: config.pdf,
+    // A-11a-02: without MAP_TILES_PATH the map's tiles answer 503.
+    mapTilesPath: config.mapTilesPath,
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

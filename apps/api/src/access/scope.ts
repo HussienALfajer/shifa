@@ -65,8 +65,18 @@ export function ticketScope(scope: { tenantId: string }): RequestScope {
 }
 
 /**
- * True only for a scope the guard, linkScope(), deviceScope() or ticketScope() issued (and nobody changed: it
- * is frozen).
+ * The fourth exception (A-11a-02, ADR-0063): the public site acts in the clinic of a public address
+ * found in the directory, or a change made elsewhere rebuilds a clinic's published copy; nobody is
+ * signed in there. With `userId`, one's own appearance in another clinic one is a doctor of: call
+ * only with a clinic found among that person's active memberships on the auth path.
+ */
+export function publicScope(scope: { tenantId: string; userId?: string }): RequestScope {
+  return issue({ tenantId: scope.tenantId, branchId: null, userId: scope.userId ?? NO_PERSON });
+}
+
+/**
+ * True only for a scope the guard, linkScope(), deviceScope(), ticketScope() or publicScope()
+ * issued (and nobody changed: it is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);

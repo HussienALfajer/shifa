@@ -50,4 +50,4 @@ export async function lookupPublicClinic(
 }
 
 /** Writes the clinic's own copy; one built from an older read never takes a newer one's place. */
-export const newerCopyOnly = sql`excluded.built_at > ${publishedClinic.builtAt}`;
+export const newerCopyOnly = sql`excluded.built_at >= ${publishedClinic.builtAt}`;

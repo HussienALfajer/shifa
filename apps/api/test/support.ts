@@ -166,6 +166,7 @@ export async function buildTestApp({
   realtime,
   storage,
   pdf,
+  mapTilesPath,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -204,6 +205,8 @@ export async function buildTestApp({
   storage?: StorageConfig;
   /** The PDF service (A-08-04; test/clinical/pdf-service.ts); unset: stored copies wait. */
   pdf?: PdfServiceConfig;
+  /** The map's PMTiles file (A-11a-02); unset: its tiles answer 503. */
+  mapTilesPath?: string;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -228,6 +231,7 @@ export async function buildTestApp({
         realtime,
         storage,
         pdf,
+        mapTilesPath,
         testRoutes,
       }),
     ],

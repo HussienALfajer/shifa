@@ -89,6 +89,7 @@ export async function createApp({
   realtime,
   storage,
   pdf,
+  mapTilesPath,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -103,6 +104,8 @@ export async function createApp({
   storage?: StorageConfig | undefined;
   /** The service that makes the PDFs of issued documents (A-08-04). */
   pdf?: PdfServiceConfig | undefined;
+  /** The map's PMTiles file (A-11a-02). */
+  mapTilesPath?: string | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
@@ -116,6 +119,7 @@ export async function createApp({
       realtime,
       storage,
       pdf,
+      mapTilesPath,
       testRoutes,
     }),
     createAdapter(logger),

@@ -189,6 +189,15 @@ describe('a verification', () => {
     await drop('verification.papers_deleted');
     const [row] = await inA(DOCTOR, (tx) => tx.select().from(verificationPaper));
     expect(row).toMatchObject({ wrappedKey: null, deletedAt: NOW });
+    // Without its bytes it may be asked for again or replaced, and be nothing else.
+    const move = (state: 'accepted' | 'returned' | 'replaced') =>
+      asAdmin('verification.returned', (tx) => tx.update(verificationPaper).set({ state }));
+    expect(await refused(() => move('accepted'))).toBe('42501');
+    await move('returned');
+    const mine = (state: 'in_review' | 'replaced') =>
+      inA(DOCTOR, (tx) => tx.update(verificationPaper).set({ state }));
+    expect(await refused(() => mine('in_review'))).toBe('42501');
+    await mine('replaced');
   });
 });
 

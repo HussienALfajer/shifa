@@ -133,10 +133,11 @@ CREATE POLICY verification_paper_self_add ON "verification_paper" FOR INSERT TO 
               AND note IS NULL AND deleted_at IS NULL AND delete_after IS NOT NULL);
 --> statement-breakpoint
 CREATE POLICY verification_paper_self_change ON "verification_paper" FOR UPDATE TO shifa_app
-  USING (user_id = current_user_id() AND deleted_at IS NULL
+  USING (user_id = current_user_id()
          AND state IN ('uploading', 'ready', 'in_review', 'returned'))
   WITH CHECK (user_id = current_user_id()
-              AND state IN ('uploading', 'ready', 'in_review', 'replaced'));
+              AND state IN ('uploading', 'ready', 'in_review', 'replaced')
+              AND (deleted_at IS NULL OR state = 'replaced'));
 --> statement-breakpoint
 GRANT SELECT ON "verification_paper" TO shifa_platform;
 --> statement-breakpoint
@@ -147,13 +148,18 @@ CREATE POLICY verification_paper_platform_read ON "verification_paper" FOR SELEC
   TO shifa_platform
   USING (current_setting('app.admin_reason', true) LIKE 'verification.%');
 --> statement-breakpoint
+-- Bytes go in papers_deleted alone. A decision may still replace a paper whose bytes are gone, or
+-- ask for it again.
 CREATE POLICY verification_paper_platform_decide ON "verification_paper" FOR UPDATE
   TO shifa_platform
-  USING (deleted_at IS NULL AND current_setting('app.admin_reason', true) IN
+  USING (current_setting('app.admin_reason', true) IN
          ('verification.returned', 'verification.approved', 'verification.stopped',
-          'verification.reopened', 'verification.papers_deleted'))
-  WITH CHECK ((deleted_at IS NOT NULL)
-              = (current_setting('app.admin_reason', true) = 'verification.papers_deleted'));
+          'verification.reopened')
+         OR (deleted_at IS NULL
+             AND current_setting('app.admin_reason', true) = 'verification.papers_deleted'))
+  WITH CHECK (CASE WHEN current_setting('app.admin_reason', true) = 'verification.papers_deleted'
+                   THEN deleted_at IS NOT NULL
+                   ELSE deleted_at IS NULL OR state IN ('replaced', 'returned') END);
 --> statement-breakpoint
 GRANT SELECT, INSERT, DELETE ON "doctor_photo" TO shifa_app;
 --> statement-breakpoint
@@ -230,7 +236,7 @@ GRANT UPDATE (state, note, checked_place, decided_at, decided_by, decided_by_nam
 CREATE POLICY branch_place_check_platform_read ON "branch_place_check" FOR SELECT
   TO shifa_platform
   USING (current_setting('app.admin_reason', true) IN
-         ('verification.listed', 'place.viewed', 'place.checked', 'place.returned'));
+         ('verification.listed', 'verification.searched', 'place.viewed', 'place.checked', 'place.returned'));
 --> statement-breakpoint
 CREATE POLICY branch_place_check_platform_decide ON "branch_place_check" FOR UPDATE
   TO shifa_platform

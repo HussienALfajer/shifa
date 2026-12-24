@@ -2,6 +2,7 @@
 export { BetterAuthAdapter } from './better-auth.adapter.ts';
 export { ChartHashKey, chartHashKey } from './chart-hash-key.ts';
 export { ClinicalHashKey } from './clinical-hash-key.ts';
+export { type DoctorClinic, DoctorClinics } from './doctor-clinics.ts';
 export { IdentityModule, type IdentityModuleOptions } from './identity.module.ts';
 export { DEFAULT_CLINIC_WEB_URL } from './links.ts';
 export { MemberAccounts, type NewMemberLink } from './member-accounts.service.ts';
