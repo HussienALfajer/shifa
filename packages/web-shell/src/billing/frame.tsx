@@ -49,7 +49,7 @@ export interface BillingPlace {
  * A support session has no branch and is no member (GET /me/clinics omits the clinic): its
  * branches are the clinic's active ones (GET /branches, a read the session may make).
  */
-function useSupportBranches(
+export function useSupportBranches(
   session: SessionView | undefined,
   noClinic: boolean,
 ): readonly { id: string; name: string }[] | undefined {

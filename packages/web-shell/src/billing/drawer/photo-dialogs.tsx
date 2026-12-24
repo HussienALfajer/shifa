@@ -38,7 +38,13 @@ async function openPhoto(
   }
 }
 
-export function PhotoViewer({ move, onClose }: { move: SessionMovement; onClose: () => void }) {
+export function PhotoViewer({
+  move,
+  onClose,
+}: {
+  move: Pick<SessionMovement, 'id'>;
+  onClose: () => void;
+}) {
   const text = useBillingText();
   const { shell } = useShell();
   const { loaded, again } = useOpened(move.id, (signal) => openPhoto(shell.api, move.id, signal));

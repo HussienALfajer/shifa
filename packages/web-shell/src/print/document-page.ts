@@ -17,6 +17,8 @@ import {
   measuringSheetHtml,
   type PageOptions,
   type PrintedPage,
+  type ReportPaper,
+  reportHtml,
 } from '@shifa/print-templates';
 
 type BlankSheet = Schemas['BlankSheet'];
@@ -46,6 +48,8 @@ export const papersHtml = (papers: readonly [PrintedPage, ...PrintedPage[]]): st
 /** «ورقة وصفة فارغة», as many as asked for. */
 export const blankHtml = (sheet: BlankSheet, copies = 1): string =>
   blankSheetHtml(sheet, options(), copies);
+/** A report of the clinic as the server's PDF lays it out, without the logo (A-12-05). */
+export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper, null, options());
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 
