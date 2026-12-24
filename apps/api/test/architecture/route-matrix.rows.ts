@@ -5,6 +5,7 @@ import { BILLING_ROWS } from './route-matrix.billing.ts';
 import { CLINICAL_ROWS } from './route-matrix.clinical.ts';
 import type { Matrix, MatrixRow } from './route-matrix.expected.ts';
 import { FILE_ROWS } from './route-matrix.files.ts';
+import { MESSAGING_ROWS } from './route-matrix.messaging.ts';
 import { PRESCRIPTION_ROWS } from './route-matrix.prescriptions.ts';
 import { REPORT_ROWS } from './route-matrix.reports.ts';
 
@@ -54,6 +55,8 @@ export const CLINIC_ROWS: Matrix = {
   ...REPORT_ROWS,
   // A-07-08: files and their upload (route-matrix.files.ts)
   ...FILE_ROWS,
+  // A-09-02: WhatsApp, phone verification and claims (route-matrix.messaging.ts)
+  ...MESSAGING_ROWS,
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
   'GET /patients/count': clinicMember,

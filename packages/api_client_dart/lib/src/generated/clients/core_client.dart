@@ -88,6 +88,8 @@ import '../models/clinic_drug_search_request.dart';
 import '../models/clinic_drugs.dart';
 import '../models/clinic_entitlements.dart';
 import '../models/clinic_list.dart';
+import '../models/clinic_messaging.dart';
+import '../models/clinic_messaging_stopped.dart';
 import '../models/clinic_places.dart';
 import '../models/clinic_setting_list.dart';
 import '../models/clinic_settings.dart';
@@ -178,6 +180,8 @@ import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
+import '../models/link_platform_number.dart';
+import '../models/link_whats_app.dart';
 import '../models/lock_setting_request.dart';
 import '../models/member_added.dart';
 import '../models/member_detail.dart';
@@ -208,10 +212,14 @@ import '../models/open_session_request.dart';
 import '../models/open_support_grant_request.dart';
 import '../models/open_visit_request.dart';
 import '../models/opened_support_grant.dart';
+import '../models/opt_in_poster.dart';
 import '../models/order_phrases_request.dart';
 import '../models/override_history.dart';
 import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
+import '../models/password_reset_complete.dart';
+import '../models/password_reset_request.dart';
+import '../models/password_reset_status.dart';
 import '../models/patient_alerts.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
@@ -239,11 +247,17 @@ import '../models/payment_preview_request.dart';
 import '../models/payment_request.dart';
 import '../models/payment_result.dart';
 import '../models/permission_defaults.dart';
+import '../models/phone_claim.dart';
+import '../models/phone_claim_confirm.dart';
+import '../models/phone_claim_find.dart';
+import '../models/phone_claim_verified.dart';
+import '../models/phone_proof.dart';
 import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
 import '../models/plan_request.dart';
+import '../models/platform_messaging.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
 import '../models/prescription.dart';
@@ -306,6 +320,7 @@ import '../models/report_wordings.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
+import '../models/resume_whats_app.dart';
 import '../models/review_clinical_list_request.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
@@ -353,11 +368,14 @@ import '../models/sign_visit_request.dart';
 import '../models/signing_image_kind.dart';
 import '../models/start_upload_request.dart';
 import '../models/starter_set_request.dart';
+import '../models/stop_all_messaging.dart';
+import '../models/stop_clinic_messaging.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
 import '../models/switch_request.dart';
+import '../models/test_whats_app.dart';
 import '../models/ticket.dart';
 import '../models/time_zone_preview.dart';
 import '../models/time_zone_preview_request.dart';
@@ -404,6 +422,12 @@ import '../models/visit_service_choices.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/void_invoice_request.dart';
+import '../models/whats_app_qr.dart';
+import '../models/whats_app_risk.dart';
+import '../models/whats_app_state.dart';
+import '../models/whats_app_test.dart';
+import '../models/whats_app_unlinked.dart';
+import '../models/whats_app_version.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
 
@@ -500,6 +524,25 @@ abstract class CoreClient {
   @POST('/auth/password')
   Future<SessionView> authChangePassword({
     @Body() required ChangePasswordRequest body,
+  });
+
+  /// Forgotten password: a code to send from the phone; one answer for every number
+  @POST('/auth/password-reset')
+  Future<PhoneProof> passwordResetStart({
+    @Body() required PasswordResetRequest body,
+  });
+
+  /// How a forgotten-password proof stands, for the device that started it
+  @GET('/auth/password-reset/{id}')
+  Future<PasswordResetStatus> passwordResetRead({
+    @Path('id') required String id,
+  });
+
+  /// Set a new password after the proof; every session ends and none starts
+  @POST('/auth/password-reset/{id}/complete')
+  Future<void> passwordResetComplete({
+    @Path('id') required String id,
+    @Body() required PasswordResetComplete body,
   });
 
   /// The current session
@@ -1538,6 +1581,22 @@ abstract class CoreClient {
     @Body() required FavouriteDrugRequest body,
   });
 
+  /// Join a clinic that invited the signed-in person’s verified phone
+  @POST('/me/invitations/{id}/accept')
+  Future<MyClinics> myInvitationAccept({@Path('id') required String id});
+
+  /// Decline a clinic’s invitation of the signed-in person’s verified phone
+  @POST('/me/invitations/{id}/decline')
+  Future<MyClinics> myInvitationDecline({@Path('id') required String id});
+
+  /// Prove the signed-in person’s own phone
+  @POST('/me/phone/verification')
+  Future<PhoneProof> myPhoneVerify();
+
+  /// How the proof of the signed-in person’s phone stands
+  @GET('/me/phone/verification/{id}')
+  Future<PhoneProof> myPhoneVerification({@Path('id') required String id});
+
   /// One’s own phrases and the platform’s, by section of a note template
   @GET('/me/phrases')
   Future<PhraseBook> mePhrases({@Query('template') required String template});
@@ -1640,6 +1699,50 @@ abstract class CoreClient {
   @POST('/me/switch')
   Future<ActiveClinic> meSwitch({@Body() required SwitchRequest body});
 
+  /// What a patient writes to turn the clinic’s messages on: poster, card and QR
+  @GET('/messaging/opt-in')
+  Future<OptInPoster> messagingOptIn();
+
+  /// Unlink the clinic’s number
+  @DELETE('/messaging/whatsapp')
+  Future<WhatsAppUnlinked> whatsappUnlink({
+    @Body() required WhatsAppVersion body,
+  });
+
+  /// The clinic’s WhatsApp: its state, last contact and opt-ins (owner)
+  @GET('/messaging/whatsapp')
+  Future<WhatsAppState> whatsappState();
+
+  /// Stop a link that was not finished
+  @DELETE('/messaging/whatsapp/link')
+  Future<WhatsAppState> whatsappStopLinking({
+    @Body() required WhatsAppVersion body,
+  });
+
+  /// Accept the risk and start linking the clinic’s number, or another in its place
+  @POST('/messaging/whatsapp/link')
+  Future<WhatsAppState> whatsappLink({@Body() required LinkWhatsApp body});
+
+  /// The QR to scan with the clinic’s phone (owner, never support; never stored)
+  @GET('/messaging/whatsapp/qr')
+  Future<WhatsAppQr> whatsappQr();
+
+  /// Resume sending after WhatsApp’s warning, once 24 hours passed
+  @POST('/messaging/whatsapp/resume')
+  Future<WhatsAppState> whatsappResume({@Body() required ResumeWhatsApp body});
+
+  /// The risk text an owner accepts before linking a number
+  @GET('/messaging/whatsapp/risk')
+  Future<WhatsAppRisk> whatsappRisk();
+
+  /// Try a real message on the owner’s own phone
+  @POST('/messaging/whatsapp/test')
+  Future<WhatsAppTest> whatsappTestStart({@Body() required TestWhatsApp body});
+
+  /// How the owner’s trial message stands
+  @GET('/messaging/whatsapp/test/{id}')
+  Future<WhatsAppTest> whatsappTestRead({@Path('id') required String id});
+
   /// The branch’s changes of today since a cursor, in commit order
   @GET('/offline/changes')
   Future<OfflineChanges> offlineChanges({
@@ -1727,6 +1830,17 @@ abstract class CoreClient {
   /// What “my patients only” covers: numbers of doctors and charts
   @GET('/patients/my-patients/impact')
   Future<MyPatientsImpact> patientsMyPatientsImpact();
+
+  /// The phone behind a claim code and its charts in this clinic (audited)
+  @POST('/patients/phone-claims/find')
+  Future<PhoneClaim> phoneClaimFind({@Body() required PhoneClaimFind body});
+
+  /// Confirm that the person holding the claimed phone is present
+  @POST('/patients/phone-claims/{id}/confirm')
+  Future<PhoneClaimVerified> phoneClaimConfirm({
+    @Path('id') required String id,
+    @Body() required PhoneClaimConfirm body,
+  });
 
   /// The charts this member opened last (at most 8; writes no read row)
   @GET('/patients/recent')
@@ -1956,6 +2070,17 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// A clinic’s messaging health: states and counts, no number
+  @GET('/platform/clinics/{id}/messaging')
+  Future<ClinicMessaging> clinicMessaging({@Path('id') required String id});
+
+  /// Stop a clinic’s automatic messages, or allow them again
+  @PUT('/platform/clinics/{id}/messaging/stop')
+  Future<ClinicMessagingStopped> clinicMessagingStop({
+    @Path('id') required String id,
+    @Body() required StopClinicMessaging body,
+  });
+
   /// Remove a clinic’s override of one key
   @DELETE('/platform/clinics/{id}/overrides/{key}')
   Future<EntitlementItem> platformRemoveOverride({
@@ -2053,6 +2178,30 @@ abstract class CoreClient {
   Future<FlagView> platformSetFlag({
     @Path('key') required String key,
     @Body() required SetFlagRequest body,
+  });
+
+  /// The platform’s number, the clinics that need attention and the stop of all sending
+  @GET('/platform/messaging')
+  Future<PlatformMessaging> platformMessaging();
+
+  /// Unlink the platform’s number, or stop a link that was not finished
+  @DELETE('/platform/messaging/link')
+  Future<PlatformMessaging> platformNumberUnlink();
+
+  /// Start linking the platform’s number
+  @POST('/platform/messaging/link')
+  Future<PlatformMessaging> platformNumberLink({
+    @Body() required LinkPlatformNumber body,
+  });
+
+  /// The QR to scan with the platform’s phone (never stored)
+  @GET('/platform/messaging/qr')
+  Future<WhatsAppQr> platformNumberQr();
+
+  /// Stop every clinic’s automatic messages, or allow them again; verification goes on
+  @PUT('/platform/messaging/stop-all')
+  Future<PlatformMessaging> platformMessagingStopAll({
+    @Body() required StopAllMessaging body,
   });
 
   /// End this super admin’s open grant
@@ -2239,7 +2388,7 @@ abstract class CoreClient {
     @Body() required QueueRoomRequest body,
   });
 
-  /// A short-lived Centrifugo connection token for the current branch’s queue channel
+  /// A short-lived Centrifugo connection token for the member’s and the branch’s channels
   @GET('/realtime/token')
   Future<RealtimeToken> realtimeToken({
     @Query('chartIds') String? chartIds,
@@ -2543,4 +2692,11 @@ abstract class CoreClient {
   /// The sensitive keys with the roles that grant each by default
   @GET('/team/permissions')
   Future<PermissionDefaults> teamPermissions();
+
+  /// Events of a WhatsApp gateway container (signed; private network only)
+  @POST('/webhooks/whatsapp/{container}')
+  Future<void> whatsappWebhook({
+    @Path('container') required String container,
+    @Body() required File body,
+  });
 }

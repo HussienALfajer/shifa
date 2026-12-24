@@ -34,6 +34,12 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'authThrottle',
     // A-05-06: waiting-room TVs' pairing codes, before any clinic is known (the auth path)
     'screenPairing',
+    // A-09-02: phones proven by WhatsApp or at reception, the platform's number and its messages'
+    // receipts (all on the auth path)
+    'phoneProof',
+    'phoneClaim',
+    'platformInbound',
+    'platformWhatsapp',
     'auditEvent',
   ],
   platform: ['tenant', 'auditEvent'],
@@ -127,6 +133,20 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
   'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
+  // A-09-02: a clinic's WhatsApp session, who accepted the risk, the opt-ins, the owner's trials,
+  // the receipts of handled events and the day's integers; the super admin's stops and the
+  // platform's number (audited by withPlatformAdmin())
+  messaging: [
+    'whatsappSession',
+    'whatsappRiskAcceptance',
+    'whatsappOptIn',
+    'whatsappTest',
+    'whatsappSeen',
+    'messagingDaily',
+    'messagingStop',
+    'platformWhatsapp',
+    'auditEvent',
+  ],
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -142,6 +162,16 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     setupLink: 'opening and using a link on the auth path, by its token hash alone',
     supportAccessGrant:
       'a support session reads its grant per request; a hand-off finds it by its token hash (A-02-05)',
+  },
+  messaging: {
+    tenant:
+      'read: a message names the clinic; a suspended clinic sends none; the super admin’s list names clinics that need attention (A-09 criteria 31, 48, 58)',
+    patient: 'read: how many active charts the opt-ins are counted against (A-09 criterion 14)',
+    membership:
+      'read: who linked the number is named; the owners’ own channels are told of a change (A-09 criterion 14)',
+    roleAssignment: 'read: only the clinic’s owners are told (A-09 criterion 14)',
+    phoneProof: 'read: today’s proven and unfinished codes, as integers (A-09 criterion 31)',
+    platformInbound: 'read: today’s hidden senders, as an integer (A-09 criterion 27)',
   },
   support: {
     tenant: 'read: a grant is opened on an existing clinic, suspended too (A-02 criterion 14)',

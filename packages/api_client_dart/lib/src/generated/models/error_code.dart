@@ -223,6 +223,32 @@ enum ErrorCode {
   undoExpired('undo_expired'),
   @JsonValue('recall_too_soon')
   recallTooSoon('recall_too_soon'),
+  @JsonValue('risk_changed')
+  riskChanged('risk_changed'),
+  @JsonValue('already_linked')
+  alreadyLinked('already_linked'),
+  @JsonValue('not_linked')
+  notLinked('not_linked'),
+  @JsonValue('stopped_by_platform')
+  stoppedByPlatform('stopped_by_platform'),
+  @JsonValue('gateway_down')
+  gatewayDown('gateway_down'),
+  @JsonValue('scan_expired')
+  scanExpired('scan_expired'),
+  @JsonValue('still_paused')
+  stillPaused('still_paused'),
+  @JsonValue('verification_down')
+  verificationDown('verification_down'),
+  @JsonValue('proof_expired')
+  proofExpired('proof_expired'),
+  @JsonValue('code_unknown')
+  codeUnknown('code_unknown'),
+  @JsonValue('claim_used')
+  claimUsed('claim_used'),
+  @JsonValue('phone_unverified')
+  phoneUnverified('phone_unverified'),
+  @JsonValue('invitation_expired')
+  invitationExpired('invitation_expired'),
   @JsonValue('realtime_unavailable')
   realtimeUnavailable('realtime_unavailable'),
   @JsonValue('code_invalid')

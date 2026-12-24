@@ -156,6 +156,11 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'GET /screen/realtime-token',
   // A-05-07: the ticket's token in the path.
   'GET /public/queue/:token',
+  // A-09-02: a proof answers the browser that started it (its cookie); the gateway signs its events.
+  'POST /auth/password-reset',
+  'GET /auth/password-reset/:id',
+  'POST /auth/password-reset/:id/complete',
+  'POST /webhooks/whatsapp/:container',
 ]);
 
 export type Sample = (ctx: SampleContext) => SampleRequest | Promise<SampleRequest>;

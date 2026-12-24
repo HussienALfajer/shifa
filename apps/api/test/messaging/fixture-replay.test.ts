@@ -1,0 +1,271 @@
+// ADR-0036, spec A-09 criterion 19: what the API reads from a webhook, against the 115 bodies the
+// real gateway sent on the S5 manual day (scrubbed; spikes/s5-whatsapp/fixtures). Each is read by
+// readEvent(), and the fake's event of the same facts must read the same and carry the same fields,
+// so the other tests' fake tells the truth. Then the pure rules: refusals, warnings, the two words.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  chatKind,
+  type GatewayEvent,
+  messageKeyOf,
+  numberOf,
+  readEvent,
+  refusalCode,
+  scannedNow,
+  warningOf,
+} from '../../src/modules/messaging/gateway-events.ts';
+import { isOptIn, isOptOut } from '../../src/modules/messaging/keywords.ts';
+import {
+  ackPayload,
+  cappingBlock,
+  type EventName,
+  envelope,
+  inboundPayload,
+  type Me,
+  meOf,
+  type Payload,
+  type SessionStatus,
+  statusPayload,
+} from './fake-waha/events.ts';
+
+const DIR = join(
+  import.meta.dirname,
+  ...['..', '..', '..', '..', 'spikes', 's5-whatsapp', 'fixtures'],
+);
+
+interface Body {
+  event: EventName;
+  session: string;
+  timestamp: number;
+  me: Payload | null;
+  payload: Payload;
+}
+
+const fixtures = readdirSync(DIR)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => {
+    const { signature, body } = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as {
+      signature: { valid: boolean; algorithm: string };
+      body: Body;
+    };
+    return { file, signature, body };
+  });
+
+const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
+const read = (body: unknown): GatewayEvent | null => readEvent(Buffer.from(JSON.stringify(body)));
+
+/** The fake's payload with the facts of a real one. */
+function twinPayload(real: Body): Payload {
+  const p = real.payload;
+  if (real.event === 'session.status') {
+    const data = p['data'] as Payload | null;
+    return statusPayload(real.session, text(p['status']) as SessionStatus, [], {
+      capping: data !== null && 'messageCapping' in data,
+      loggedOut: data !== null && 'reason' in data,
+    });
+  }
+  if (real.event === 'message.ack') {
+    const incoming = p['fromMe'] === false;
+    const from = text(p['from']) ?? '';
+    const key = 'ABCDEF0123456789ABCD';
+    return incoming
+      ? ackPayload(`false_${from}_${key}`, Number(p['ack']))
+      : ackPayload(`true_963980012345@c.us_${key}`, Number(p['ack']), { lidChat: from });
+  }
+  const src = (real.event === 'message.revoked' ? p['after'] : p) as Payload;
+  const kinds = {
+    'message.reaction': 'reaction',
+    'message.revoked': 'revoked',
+    message: 'message',
+    'message.edited': 'edited',
+  } as const;
+  return inboundPayload(
+    {
+      from: text(src['from']) ?? '',
+      kind: kinds[real.event],
+      fromMe: src['fromMe'] === true,
+      participant: text(src['participant']),
+      hasMedia: src['hasMedia'] === true,
+      timestamp: Number(src['timestamp']),
+      ...(typeof src['body'] === 'string' ? { body: src['body'] } : {}),
+    },
+    Math.floor(real.timestamp / 1000),
+  ).payload;
+}
+
+function twin(real: Body) {
+  const me: Me | null = real.me === null ? null : meOf('963980000001', '1@lid', 0);
+  return envelope(real.event, real.session, me, twinPayload(real), real.timestamp);
+}
+
+/** What an event says, without what names one delivery or one account. */
+function facts(event: GatewayEvent | null) {
+  if (event === null) return null;
+  const { hash: _hash, me, ...rest } = event;
+  const out: Record<string, unknown> = { ...rest, linked: numberOf(me) !== null };
+  for (const own of ['messageId', 'key', 'before']) {
+    if (own in out) out[own] = out[own] === null ? null : 'present';
+  }
+  return out;
+}
+
+const typeOf = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
+
+/** Fields of `real` missing, extra or of another type in `fake`, two levels deep. */
+function shapeDiff(real: Payload, fake: Payload, path = ''): string[] {
+  const out: string[] = [];
+  for (const key of new Set([...Object.keys(real), ...Object.keys(fake)])) {
+    const at = `${path}${key}`;
+    if (!(key in fake)) out.push(`${at}: missing in the fake`);
+    else if (!(key in real)) out.push(`${at}: only in the fake`);
+    // The scrubber wrote null for dropped values: no type to compare.
+    else if (real[key] !== null && fake[key] !== null) {
+      if (typeOf(real[key]) !== typeOf(fake[key])) out.push(`${at}: another type`);
+      else if (typeOf(real[key]) === 'object' && at.split('.').length <= 2) {
+        out.push(...shapeDiff(real[key] as Payload, fake[key] as Payload, `${at}.`));
+      }
+    }
+  }
+  return out;
+}
+
+describe('the real gateway’s events', () => {
+  it('has the fixtures of every kind the API acts on, each signed as the API expects', () => {
+    const kinds = new Set(fixtures.map((f) => f.body.event));
+    for (const kind of ['message', 'message.ack', 'message.reaction', 'session.status'] as const) {
+      expect(kinds.has(kind), kind).toBe(true);
+    }
+    expect(fixtures.length).toBeGreaterThan(100);
+    expect(fixtures.every((f) => f.signature.valid && f.signature.algorithm === 'sha512')).toBe(
+      true,
+    );
+  });
+
+  it('are all read, and the fake’s twin of each reads the same', () => {
+    for (const { file, body } of fixtures) {
+      const real = facts(read(body));
+      expect(real, file).not.toBeNull();
+      expect(facts(read(twin(body))), file).toEqual(real);
+    }
+  });
+
+  it('carry the fields the fake sends', () => {
+    const problems = new Set<string>();
+    for (const { body } of fixtures) {
+      const diff = shapeDiff(body as unknown as Payload, twin(body) as unknown as Payload);
+      for (const d of diff) problems.add(`${body.event} ${d}`);
+    }
+    expect([...problems].sort()).toEqual([]);
+  });
+
+  it('drop groups, and name a person’s chat by its lid', () => {
+    const inbound = fixtures.filter((f) => f.body.event === 'message');
+    const kinds = inbound.map(({ body }) => {
+      const event = read(body);
+      return [chatKind(body.payload['from']), event?.kind];
+    });
+    expect(kinds.filter(([chat, kind]) => chat === 'group' && kind !== 'ignored')).toEqual([]);
+    expect(kinds.some(([chat, kind]) => chat === 'lid' && kind === 'inbound')).toBe(true);
+  });
+
+  it('went from the QR straight to WORKING; only a passkey asks for a step between', () => {
+    const real = fixtures
+      .map((f) => read(f.body))
+      .filter((e) => e?.kind === 'status' && e.before.at(-1) === 'SCAN_QR_CODE');
+    expect(real.length).toBeGreaterThan(0);
+    expect(real.every((e) => e?.kind === 'status' && e.status === 'WORKING')).toBe(true);
+    expect(scannedNow('PASSKEY_REQUIRED', ['SCAN_QR_CODE'])).toBe(true);
+    expect(scannedNow('STARTING', ['SCAN_QR_CODE'])).toBe(true);
+    // A QR just made is no scan, nor is a restart.
+    expect(scannedNow('STARTING', [])).toBe(false);
+    expect(scannedNow('STARTING', ['WORKING'])).toBe(false);
+  });
+});
+
+describe('what a body may not do', () => {
+  const at = Date.now();
+  const body = (event: EventName, payload: Payload) => envelope(event, 's', null, payload, at);
+
+  it('is no event: not JSON, no time, no session', () => {
+    expect(readEvent(Buffer.from('not json'))).toBeNull();
+    expect(readEvent(Buffer.from('null'))).toBeNull();
+    expect(read({ event: 'message', session: 's', payload: {} })).toBeNull();
+    expect(read({ event: 'message', timestamp: at, payload: {} })).toBeNull();
+    expect(read({ event: 'message', session: 's', timestamp: 1e300, payload: {} })).toBeNull();
+  });
+
+  it('gives a message no time after its event’s, so nothing outlives an opt-out', () => {
+    const later = Math.floor(at / 1000) + 86_400;
+    const { payload } = inboundPayload({ from: '1@lid', body: 'x', timestamp: later }, 0);
+    const event = read(body('message', payload));
+    expect(event?.kind === 'inbound' && event.sentAt.getTime()).toBe(at);
+  });
+
+  it('reads no word from an edit, a reaction or a deletion', () => {
+    for (const kind of ['edited', 'reaction', 'revoked'] as const) {
+      const made = inboundPayload({ from: '1@lid', body: 'إيقاف', kind }, Math.floor(at / 1000));
+      expect(read(body(made.event, made.payload)), kind).toMatchObject({
+        kind: 'inbound',
+        text: null,
+        messageId: null,
+      });
+    }
+  });
+
+  it('takes no tick for a message of someone else’s', () => {
+    expect(read(body('message.ack', ackPayload('false_1@lid_ABCDEF', 3)))?.kind).toBe('ignored');
+  });
+
+  it('keeps one hash for one message or tick, whatever delivers it', () => {
+    const { payload } = inboundPayload({ from: '1@lid', body: 'x' }, Math.floor(at / 1000));
+    expect(read(body('message', payload))?.hash).toBe(read(body('message', payload))?.hash);
+    const other = inboundPayload({ from: '1@lid', body: 'x' }, Math.floor(at / 1000)).payload;
+    expect(read(body('message', other))?.hash).not.toBe(read(body('message', payload))?.hash);
+  });
+});
+
+describe('refusals and warnings', () => {
+  it('reads 463 and 475 only in the gateway’s own phrase', () => {
+    expect(refusalCode('server returned error 463')).toBe('restricted');
+    expect(refusalCode('{"message":"server returned error 475"}')).toBe('capped');
+    expect(refusalCode('server returned error 4631')).toBeNull();
+    expect(refusalCode('message 463 of 475')).toBeNull();
+  });
+
+  it('takes any capping but NONE, and the active reach-out lock, for a warning', () => {
+    const me = meOf('963980000001', '1@lid', 0);
+    expect(warningOf(me)).toBeNull();
+    expect(warningOf({ ...me, messageCapping: cappingBlock('FIRST_WARNING', 0) })).toBe(
+      'capping_first_warning',
+    );
+    expect(warningOf({ ...me, messageCapping: { cappingStatus: 'Nouveau état!' } })).toBe(
+      'capping_nouveau__tat_',
+    );
+    expect(warningOf(null, { reachoutTimelock: { isActive: true } })).toBe('reachout_timelock');
+    expect(warningOf(null, { reachoutTimelock: { isActive: false } })).toBeNull();
+  });
+
+  it('finds a send again in its tick by the key alone', () => {
+    const sent = 'true_963980012345@c.us_ABCDEF0123';
+    expect(messageKeyOf(sent)).toBe('ABCDEF0123');
+    const tick = ackPayload(sent, 2, { lidChat: '77@lid' });
+    expect(messageKeyOf(String(tick['id']))).toBe('ABCDEF0123');
+  });
+});
+
+describe('the two words (criterion 16)', () => {
+  it('stops at «إيقاف», «ايقاف» and STOP, alone, however they are written', () => {
+    for (const word of ['إيقاف', 'ايقاف', ' إيقاف ', 'إِيقَاف', 'إيقـاف', 'stop', 'STOP', 'Stop\n']) {
+      expect(isOptOut(word), word).toBe(true);
+    }
+    for (const word of ['إيقاف الموعد', 'لا توقف', 'stopped', '', 'أريد إيقاف الرسائل']) {
+      expect(isOptOut(word), word).toBe(false);
+    }
+  });
+
+  it('starts at «اشتراك», alone', () => {
+    for (const word of ['اشتراك', 'إشتراك', ' اشتراك ']) expect(isOptIn(word), word).toBe(true);
+    for (const word of ['اشتراكي', 'أريد اشتراك', 'إيقاف']) expect(isOptIn(word), word).toBe(false);
+  });
+});

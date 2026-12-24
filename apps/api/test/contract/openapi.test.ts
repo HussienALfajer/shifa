@@ -24,6 +24,7 @@ import {
   FILE_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
+import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -131,9 +132,12 @@ describe('OpenAPI document', () => {
         ...Object.values(op.responses).flatMap((r) => Object.entries(r.content ?? {})),
         ...Object.entries(op.requestBody?.content ?? {}),
       ];
-      for (const [type, body] of bodies) {
-        // Bytes have no component; which routes have them: binary.test.ts (A-07-08).
-        if (type === 'application/json') {
+      for (const [type, body] of bodies) {        // Bytes have no component; which routes have them: binary.test.ts (A-07-08). The gateway's
+        // webhook takes its JSON as bytes, checked by signature before it is read (A-09-02).
+        const signed =
+          route === 'POST /webhooks/whatsapp/{container}' &&
+          (body.schema as { format?: string }).format === 'binary';
+        if (type === 'application/json' && !signed) {
           expect(Object.keys(body.schema as object), route).toEqual(['$ref']);
         } else expect(body.schema, route).toEqual({ type: 'string', format: 'binary' });
       }
@@ -202,14 +206,16 @@ describe('OpenAPI document', () => {
       expect(op, route).toBeDefined();
       const row = EXPECTED_MATRIX[route];
       const isPublic = row?.anonymous === 200 || CREDENTIAL_ROUTES.has(route);
-      // Signed-in routes: 401 for anonymous, 200 for every role.
+      // Signed-in routes: 401 for anonymous, one answer for every role (200, or the route's own
+      // where the sample must change nothing, A-09-02), never 403.
       // A-02-05: ending support from the support tab is @SignedIn, and refuses every session
       // that is not a support session (the matrix shows 403 for each role).
       const isSignedIn =
         route === 'POST /auth/support/end' ||
         (!isPublic &&
           row !== undefined &&
-          Object.entries(row).every(([c, s]) => c === 'anonymous' || s === 200));
+          row.owner !== 403 &&
+          Object.entries(row).every(([c, s]) => c === 'anonymous' || s === row.owner));
       // Super-admin routes: 401 for anonymous, and only platform_admin passes (200, or 404 and 409
       // where the sample must change nothing).
       const isPlatformAdmin =
@@ -424,7 +430,8 @@ describe('OpenAPI document', () => {
       '/team/members/{id}/reset-mfa',
       '/team/members/{id}/setup-link',
       '/team/permissions',
-    ]);
+      ...MESSAGING_PATHS,
+    ].sort());
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);
   });
 });

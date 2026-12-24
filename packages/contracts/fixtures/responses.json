@@ -84,6 +84,92 @@
       }
     },
     {
+      "name": "the risk text's points",
+      "schema": "WhatsAppRisk",
+      "body": { "version": 1, "points": ["may_be_banned", "dedicated_number", "keep_online"] }
+    },
+    {
+      "name": "a QR to scan",
+      "schema": "WhatsAppQr",
+      "body": { "value": "synthetic-qr", "renewsAt": "2026-12-24T09:00:20.000Z" }
+    },
+    {
+      "name": "no QR once scanned",
+      "schema": "WhatsAppQr",
+      "body": { "value": null, "renewsAt": null }
+    },
+    {
+      "name": "the clinic's number unlinked",
+      "schema": "WhatsAppUnlinked",
+      "body": {
+        "whatsapp": {
+          "state": "not_linked",
+          "phoneMasked": null,
+          "linkedAt": null,
+          "linkedBy": null,
+          "lastSeenAt": null,
+          "unseenDays": null,
+          "sentToday": 0,
+          "roomThisHour": 0,
+          "waiting": 0,
+          "pausedUntil": null,
+          "cause": null,
+          "optIns": { "count": 0, "ofActivePatients": 120, "lastWeek": 0 },
+          "version": 8,
+          "allowed": ["link"]
+        },
+        "movedToTasks": 0
+      }
+    },
+    {
+      "name": "the owner's trial, waiting for their message",
+      "schema": "WhatsAppTest",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000a04",
+        "state": "waiting_opt_in",
+        "phone": "+963980055001",
+        "keyword": "اشتراك",
+        "phoneMasked": "+963 ••• ••• 004",
+        "text": "رسالة تجربة من عيادة تجريبية"
+      }
+    },
+    {
+      "name": "the card that turns messages on",
+      "schema": "OptInPoster",
+      "body": {
+        "link": "https://wa.me/963980055001?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83",
+        "phone": "+963980055001",
+        "keyword": "اشتراك",
+        "clinicName": "عيادة تجريبية"
+      }
+    },
+    {
+      "name": "a phone verified at reception",
+      "schema": "PhoneClaimVerified",
+      "body": { "verifiedAt": "2026-12-24T09:05:00.000Z" }
+    },
+    {
+      "name": "a clinic's messages stopped by the super admin",
+      "schema": "ClinicMessagingStopped",
+      "body": {
+        "messaging": {
+          "state": "stopped_by_platform",
+          "since": "2026-12-24T09:00:00.000Z",
+          "lastSeenAt": "2026-12-24T08:55:00.000Z",
+          "pausedUntil": null,
+          "warnings30d": 1,
+          "hiddenNumbers": 2,
+          "optIns": 41,
+          "days": [],
+          "stopped": true,
+          "stopReason": "شكوى من مرضى",
+          "stoppedAt": "2026-12-24T09:00:00.000Z",
+          "version": 1
+        },
+        "movedToTasks": 0
+      }
+    },
+    {
       "name": "my cash session, blind before the count",
       "schema": "MySession",
       "body": {
@@ -8334,6 +8420,77 @@
           "message": "The bundle was changed since it was read"
         }
       }
+    },
+    {
+      "name": "error risk_changed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "risk_changed", "message": "The risk text changed" } }
+    },
+    {
+      "name": "error already_linked",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "already_linked", "message": "A number is linked" } }
+    },
+    {
+      "name": "error not_linked",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_linked", "message": "No number is linked" } }
+    },
+    {
+      "name": "error stopped_by_platform",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "stopped_by_platform", "message": "Sending is stopped" } }
+    },
+    {
+      "name": "error gateway_down",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "gateway_down", "message": "The gateway does not answer" } }
+    },
+    {
+      "name": "error scan_expired",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "scan_expired", "message": "The QR was not scanned in time" } }
+    },
+    {
+      "name": "error still_paused",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "still_paused",
+          "message": "Sending is still paused",
+          "until": "2026-12-25T07:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "error verification_down",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "verification_down", "message": "Verification is down" } }
+    },
+    {
+      "name": "error proof_expired",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "proof_expired", "message": "The proof is over" } }
+    },
+    {
+      "name": "error code_unknown",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "code_unknown", "message": "Unknown code" } }
+    },
+    {
+      "name": "error claim_used",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "claim_used", "message": "The claim was confirmed" } }
+    },
+    {
+      "name": "error phone_unverified",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "phone_unverified", "message": "The phone is not verified" } }
+    },
+    {
+      "name": "error invitation_expired",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "invitation_expired", "message": "The invitation is over" } }
     },
     {
       "name": "error changed_since",

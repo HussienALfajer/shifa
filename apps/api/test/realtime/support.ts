@@ -5,6 +5,9 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { asc, eq } from 'drizzle-orm';
 
 export const staffChannel = (tenantId: string, branchId: string) => `queue:${tenantId}:${branchId}`;
+/** A-09-02: a member's own channel. */
+export const ownChannel = (tenantId: string, membershipId: string) =>
+  `member:${tenantId}:${membershipId}`;
 
 export interface OutboxSignal {
   id: string;

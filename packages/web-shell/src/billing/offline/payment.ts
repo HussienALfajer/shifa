@@ -250,5 +250,7 @@ export function devicePrint(
     offline: footer[0] ? { ratesAt: footer[0].at } : { ratesAt: receipt.at },
     copy: null,
     sypDisplay: place.sypDisplay,
+    // Until the papers draw the invitation (A-09-06): the stored patient carries it.
+    optIn: null,
   };
 }

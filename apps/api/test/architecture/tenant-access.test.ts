@@ -29,6 +29,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the relay (A-05-05) works across clinics only through the realtime_outbox_* SECURITY DEFINER functions (ids and integers, never tenant rows)',
     'queue/public-queue.service.ts':
       'the public QR read (A-05-07) finds a ticket across clinics only through the queue_ticket_lookup SECURITY DEFINER function (lookupTicket), before any clinic is known',
+    'messaging/health.service.ts':
+      'the health check (A-09-02) learns which clinics are due only through the whatsapp_sessions_due SECURITY DEFINER function (ids, never tenant rows)',
   },
   withTenant: {
     'identity/support-sessions.ts':
@@ -55,6 +57,14 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   ticketScope: {
     'queue/public-queue.service.ts':
       'the public QR read has no session: its clinic comes from a ticket token found by its hash (A-05-07)',
+  },
+  gatewayScope: {
+    'messaging/clinic-events.ts':
+      'a webhook has no session: its clinic comes from the session name of a container whose signature was checked first (ADR-0036)',
+    'messaging/trials.service.ts': 'the trial’s message goes out after its request or event ended',
+    'messaging/health.service.ts': 'the health check of the clinics whatsapp_sessions_due names',
+    'messaging/clinic-messaging.service.ts':
+      'after a super admin’s audited stop, the clinic’s owners are told to read their page again',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',
