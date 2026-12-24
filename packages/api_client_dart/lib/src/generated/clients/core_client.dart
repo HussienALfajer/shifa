@@ -139,6 +139,8 @@ import '../models/create_queue_screen.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
 import '../models/create_service_request.dart';
+import '../models/delay_audience.dart';
+import '../models/delay_audience_request.dart';
 import '../models/delete_empty_visits_request.dart';
 import '../models/deleted_visits.dart';
 import '../models/device_key.dart';
@@ -211,6 +213,9 @@ import '../models/member_detail.dart';
 import '../models/member_link_issued.dart';
 import '../models/member_list.dart';
 import '../models/member_phone_request.dart';
+import '../models/message_event.dart';
+import '../models/message_wordings.dart';
+import '../models/messaging_events.dart';
 import '../models/mfa_enrolled.dart';
 import '../models/mfa_passed.dart';
 import '../models/mfa_status.dart';
@@ -289,6 +294,9 @@ import '../models/place_name_request.dart';
 import '../models/place_review.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
+import '../models/plan_follow_up_request.dart';
+import '../models/plan_follow_up_result.dart';
+import '../models/plan_reminders_request.dart';
 import '../models/plan_request.dart';
 import '../models/platform_messaging.dart';
 import '../models/platform_rx_templates.dart';
@@ -322,6 +330,7 @@ import '../models/queue_call_entry_request.dart';
 import '../models/queue_call_result.dart';
 import '../models/queue_card_result.dart';
 import '../models/queue_command_request.dart';
+import '../models/queue_delay_clear_request.dart';
 import '../models/queue_delay_request.dart';
 import '../models/queue_delay_result.dart';
 import '../models/queue_doctor_setting_result.dart';
@@ -377,6 +386,7 @@ import '../models/reports_home.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
+import '../models/restore_message_wordings.dart';
 import '../models/resume_whats_app.dart';
 import '../models/return_verification_request.dart';
 import '../models/reverse_payout_request.dart';
@@ -386,6 +396,7 @@ import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
 import '../models/safe_deposit_request.dart';
+import '../models/save_message_wordings.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
 import '../models/save_online_rule_request.dart';
@@ -448,6 +459,7 @@ import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
+import '../models/switch_messaging_event.dart';
 import '../models/switch_request.dart';
 import '../models/test_queue_screen.dart';
 import '../models/test_whats_app.dart';
@@ -744,6 +756,13 @@ abstract class CoreClient {
   Future<Invoice> billingInvoicePlan({
     @Path('id') required String id,
     @Body() required PlanRequest body,
+  });
+
+  /// Remind the patient of the plan’s installments, or not
+  @PUT('/billing/invoices/{id}/plan/reminders')
+  Future<Invoice> billingInvoicePlanReminders({
+    @Path('id') required String id,
+    @Body() required PlanRemindersRequest body,
   });
 
   /// The invoice’s A5 print data
@@ -1555,6 +1574,13 @@ abstract class CoreClient {
     @Body() required ChangeDiagnosisRequest body,
   });
 
+  /// Keep when the patient should come again, whether it is booked or not
+  @PUT('/clinical/visits/{id}/follow-up')
+  Future<PlanFollowUpResult> clinicalFollowUpPlan({
+    @Path('id') required String id,
+    @Body() required PlanFollowUpRequest body,
+  });
+
   /// Save the changed sections of a draft note, each over the version it was typed on
   @PUT('/clinical/visits/{id}/note')
   Future<SaveNoteResult> clinicalNoteSave({
@@ -1980,6 +2006,37 @@ abstract class CoreClient {
   @POST('/me/verification/submit')
   Future<VerificationState> myVerificationSubmit({
     @Body() required SubmitVerificationRequest body,
+  });
+
+  /// The events patients hear of, and which are on
+  @GET('/messaging/events')
+  Future<MessagingEvents> messagingEvents();
+
+  /// Switch an event on or off; off drops what waits
+  @PUT('/messaging/events/{event}')
+  Future<MessagingEvents> messagingEventSwitch({
+    @Path('event') required MessageEvent event,
+    @Body() required SwitchMessagingEvent body,
+  });
+
+  /// An event’s wordings, their placeholders and a sample
+  @GET('/messaging/events/{event}/wordings')
+  Future<MessageWordings> messagingWordings({
+    @Path('event') required MessageEvent event,
+  });
+
+  /// Save an event’s wordings
+  @PUT('/messaging/events/{event}/wordings')
+  Future<MessageWordings> messagingWordingsSave({
+    @Path('event') required MessageEvent event,
+    @Body() required SaveMessageWordings body,
+  });
+
+  /// Bring Shifa’s own wordings of an event back
+  @POST('/messaging/events/{event}/wordings/restore')
+  Future<MessageWordings> messagingWordingsRestore({
+    @Path('event') required MessageEvent event,
+    @Body() required RestoreMessageWordings body,
   });
 
   /// What a patient writes to turn the clinic’s messages on: poster, card and QR
@@ -2917,7 +2974,7 @@ abstract class CoreClient {
   @DELETE('/queue/{queueId}/delay')
   Future<QueueDelayResult> queueDelayClear({
     @Path('queueId') required String queueId,
-    @Body() required QueueCommandRequest body,
+    @Body() required QueueDelayClearRequest body,
   });
 
   /// Record the doctor’s delay for the occurrence, or that they started
@@ -2925,6 +2982,13 @@ abstract class CoreClient {
   Future<QueueDelayResult> queueDelaySet({
     @Path('queueId') required String queueId,
     @Body() required QueueDelayRequest body,
+  });
+
+  /// Who would be told of a delay of so many minutes, and how (nothing is written)
+  @POST('/queue/{queueId}/delay/audience')
+  Future<DelayAudience> queueDelayAudience({
+    @Path('queueId') required String queueId,
+    @Body() required DelayAudienceRequest body,
   });
 
   /// A doctor’s list of today’s occurrence, for print

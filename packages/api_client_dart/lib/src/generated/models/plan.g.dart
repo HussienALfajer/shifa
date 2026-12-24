@@ -15,6 +15,7 @@ Plan _$PlanFromJson(Map<String, dynamic> json) => Plan(
   installments: (json['installments'] as List<dynamic>)
       .map((e) => Installment.fromJson(e as Map<String, dynamic>))
       .toList(),
+  reminders: PlanReminders.fromJson(json['reminders'] as Map<String, dynamic>),
   version: (json['version'] as num).toInt(),
 );
 
@@ -23,6 +24,7 @@ Map<String, dynamic> _$PlanToJson(Plan instance) => <String, dynamic>{
   'downPayment': instance.downPayment,
   'id': instance.id,
   'installments': instance.installments,
+  'reminders': instance.reminders,
   'version': instance.version,
 };
 

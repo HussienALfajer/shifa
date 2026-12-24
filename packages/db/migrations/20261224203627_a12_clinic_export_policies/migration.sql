@@ -1,5 +1,5 @@
 -- A-12-04 (expand): row security, grants and functions of the clinic's full exports
--- (20261224153454_a12_clinic_exports; spec A-12 criteria 31–42, ADR-0062). Runs as shifa_owner, which
+-- (20261224203625_a12_clinic_exports; spec A-12 criteria 31–42, ADR-0062). Runs as shifa_owner, which
 -- is NOBYPASSRLS.
 -- * clinic_export (tenant): the API adds a line and moves its state, never who asked, when or for
 --   what; no role deletes one.

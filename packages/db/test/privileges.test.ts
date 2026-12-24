@@ -198,7 +198,8 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: reado
     'shifa_app',
     'installment_plan',
     'UPDATE',
-    ['version', 'down_payment_minor', 'updated_by', 'updated_at'],
+    // A-09-03: «لا تذكّر»
+    ['version', 'down_payment_minor', 'reminders_on', 'updated_by', 'updated_at'],
   ],
   // A-02-06: the idle column and its grant are gone; the clinic writes nothing on its tenant row
   ['shifa_app', 'tenant', 'UPDATE', []],

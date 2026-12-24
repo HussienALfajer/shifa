@@ -170,4 +170,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.promiseInPast: 'promise_in_past',
   ValidationIssueReason.archivePasswordShort: 'archive_password_short',
   ValidationIssueReason.archivePasswordLetters: 'archive_password_letters',
+  ValidationIssueReason.placeholderMissing: 'placeholder_missing',
+  ValidationIssueReason.linkNotAllowed: 'link_not_allowed',
+  ValidationIssueReason.unknownPlaceholder: 'unknown_placeholder',
 };

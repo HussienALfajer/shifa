@@ -48,7 +48,8 @@ describe('the board’s answers parse with the contracts', () => {
       true,
     );
     expect(QueueCardResult.safeParse({ card }).success).toBe(true);
-    expect(QueueDelayResult.safeParse({ card, affectedCount: 6 }).success).toBe(true);
+    const delayed = { card, affectedCount: 6, told: null };
+    expect(QueueDelayResult.safeParse(delayed).success).toBe(true);
   });
 
   it('the search and the print list', () => {

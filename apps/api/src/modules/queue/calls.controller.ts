@@ -16,6 +16,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  type DelayAudience,
   type QueueCallResult,
   type QueueCardResult,
   type QueueDelayResult,
@@ -25,6 +26,7 @@ import {
   queueBackToWaiting,
   queueCallEntry,
   queueCallUndo,
+  queueDelayAudience,
   queueDelayClear,
   queueDelaySet,
   queueMine,
@@ -201,6 +203,19 @@ export class QueueCallsController {
       body,
       request.requestId,
     );
+  }
+
+  @RequirePermission('queue.manage')
+  @Contract(queueDelayAudience)
+  @HttpCode(200)
+  @Post(':queueId/delay/audience')
+  delayAudience(
+    @Param() params: RequestParams<typeof queueDelayAudience>,
+    @Body() body: RequestBody<typeof queueDelayAudience>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<DelayAudience> {
+    return this.day.audience(this.#who(scope, principal), params.queueId, body.minutes);
   }
 
   @RequirePermission('queue.manage')

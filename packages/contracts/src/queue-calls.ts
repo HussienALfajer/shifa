@@ -17,6 +17,7 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { DelayAudience, DelayTold } from './messaging-events.ts';
 import { QueueCommandRequest, QueueIdParams, QueueMoveResult } from './queue.ts';
 import {
   QueueCall,
@@ -76,16 +77,35 @@ export const QueueDelayRequest = QueueCommandRequest.extend({
     .optional(),
   started: z.literal(true).optional(),
   reason: QueueDelayReason.optional(),
+  /** Tell who is booked and has not arrived (A-09-03; `messages.send`); of minutes only. */
+  notify: z.boolean().optional(),
 })
   .refine((v) => (v.minutes === undefined) !== (v.started === undefined), {
     path: ['minutes'],
   })
+  .refine((v) => v.notify !== true || v.minutes !== undefined, { path: ['notify'] })
   .meta({ id: 'QueueDelayRequest' });
 export type QueueDelayRequest = z.infer<typeof QueueDelayRequest>;
 
-/** The card with every `expectedAt` moved, and how many waiting patients it moved. */
+/** `notify` tells those whom the delay's message reached, and nobody else (A-09-03). */
+export const QueueDelayClearRequest = QueueCommandRequest.extend({
+  notify: z.boolean().optional(),
+}).meta({ id: 'QueueDelayClearRequest' });
+export type QueueDelayClearRequest = z.infer<typeof QueueDelayClearRequest>;
+
+export const DelayAudienceRequest = z
+  .strictObject({
+    minutes: z.int().min(QUEUE_CALL_RULES.delayMinMinutes).max(QUEUE_CALL_RULES.delayMaxMinutes),
+  })
+  .meta({ id: 'DelayAudienceRequest' });
+export type DelayAudienceRequest = z.infer<typeof DelayAudienceRequest>;
+
+/**
+ * The card with every `expectedAt` moved, and how many waiting patients it moved. `told`: what
+ * `notify` began; null without it, or while the clinic's delay messages are off.
+ */
 export const QueueDelayResult = z
-  .object({ card: QueueCard, affectedCount: z.int().min(0) })
+  .object({ card: QueueCard, affectedCount: z.int().min(0), told: DelayTold.nullable() })
   .meta({ id: 'QueueDelayResult' });
 export type QueueDelayResult = z.infer<typeof QueueDelayResult>;
 
@@ -204,8 +224,17 @@ export const queueDelayClear = defineContract({
   method: 'DELETE',
   path: '/queue/:queueId/delay',
   summary: 'Clear the doctor’s delay for the occurrence',
-  request: { params: QueueIdParams, body: QueueCommandRequest },
+  request: { params: QueueIdParams, body: QueueDelayClearRequest },
   responses: { 200: QueueDelayResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const queueDelayAudience = defineContract({
+  operationId: 'queueDelayAudience',
+  method: 'POST',
+  path: '/queue/:queueId/delay/audience',
+  summary: 'Who would be told of a delay of so many minutes, and how (nothing is written)',
+  request: { params: QueueIdParams, body: DelayAudienceRequest },
+  responses: { 200: DelayAudience, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const queueRoomSet = defineContract({

@@ -43,6 +43,14 @@ import { installmentCallCase } from './installment-call.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
 import {
+  messageAttemptCase,
+  messageCase,
+  messageEventCase,
+  messageTaskCase,
+  messageWordingSetCase,
+  visitFollowUpPlanCase,
+} from './messages.ts';
+import {
   messagingDailyCase,
   messagingStopCase,
   verifiedPhoneCase,
@@ -291,4 +299,10 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   whatsappSeenCase,
   messagingDailyCase,
   messagingStopCase,
+  messageEventCase,
+  messageWordingSetCase,
+  messageCase,
+  messageAttemptCase,
+  messageTaskCase,
+  visitFollowUpPlanCase,
 ];

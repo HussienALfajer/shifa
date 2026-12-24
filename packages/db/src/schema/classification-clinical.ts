@@ -30,6 +30,8 @@ export const CLINICAL_TABLES = {
   // A-07-06: the follow-ups booked from a visit (append-only), and «عباراتي», the clinical record's
   // person-level tables: a doctor's own phrases and the platform phrases they hid.
   visit_follow_up: { kind: 'tenant', access: 'append-only' },
+  // A-09-03: the follow-up a doctor picked, booked or not (append-only).
+  visit_follow_up_plan: { kind: 'tenant', access: 'append-only' },
   // A-07-07: what a visit was signed with (its services, and its vitals and diagnoses as records),
   // its addenda (all append-only) and the notice of one to the visit's doctor, marked seen.
   visit_service: { kind: 'tenant', access: 'append-only' },

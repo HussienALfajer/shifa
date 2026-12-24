@@ -19,6 +19,7 @@ import {
   VisitDoctor,
   VisitFollowUp,
   VisitNoteSection,
+  VisitPlannedFollowUp,
   VisitSection,
   VisitService,
   VisitSigned,
@@ -75,6 +76,8 @@ export const Visit = z
     prescriptions: z.array(VisitPrescription),
     /** Null until one is booked from the visit (A-07-06). */
     followUp: VisitFollowUp.nullable(),
+    /** The interval picked in the visit or proposed by a bundle, whether booked or not (A-09-03). */
+    plannedFollowUp: VisitPlannedFollowUp.nullable(),
     /** Plan bundles applied and not undone, oldest first (A-08-05); undone only while a draft. */
     bundles: z.array(AppliedBundle),
     /** Not hidden, newest first (A-07-09). */

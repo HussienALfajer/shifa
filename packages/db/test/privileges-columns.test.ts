@@ -113,6 +113,7 @@ const EXPECTED_COLUMN_GRANTS = [
   // A-06-07: an installment is retired once; a plan's version and down payment change in place
   'shifa_app installment.retired_at UPDATE',
   'shifa_app installment_plan.down_payment_minor UPDATE',
+  'shifa_app installment_plan.reminders_on UPDATE',
   'shifa_app installment_plan.updated_at UPDATE',
   'shifa_app installment_plan.updated_by UPDATE',
   'shifa_app installment_plan.version UPDATE',

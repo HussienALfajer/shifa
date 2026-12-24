@@ -9,6 +9,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { featureOn } from '../entitlements/index.ts';
 import { Background } from './background.ts';
 import { applyWarning, pauseSending } from './breaker.ts';
+import { messageTick } from './engine/outcome.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { chatKind, type GatewayEvent, numberOf, phoneOfChat, warningOf } from './gateway-events.ts';
 import { isOptIn, isOptOut } from './keywords.ts';
@@ -152,8 +153,10 @@ export class ClinicEvents {
       if (of.phone === null) await countToday(tx, row.tenantId, 'hidden', now);
       else await this.#inbound(tx, row, event, { ...of, phone: of.phone, numberE164, ours });
     } else if (event.kind === 'ack') {
-      const tick = await trialTick(tx, event, now);
-      if (tick === 'early') throw new Again();
+      const known = await messageTick(tx, event, now);
+      const tick = known === 'moved' || known === 'known' ? known : await trialTick(tx, event, now);
+      // One of the two is being sent right now, and this tick may be of it.
+      if (tick === 'early' || (known === 'early' && tick === 'unknown')) throw new Again();
       if (ours && event.ack >= 2) await this.#seen(tx, row, event.at);
       if (ours && event.refusal !== null) {
         await pauseSending(tx, row, { cause: event.refusal, at: event.at, now, requestId });

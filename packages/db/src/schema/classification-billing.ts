@@ -44,7 +44,13 @@ export const BILLING_TABLES = {
   // deleted) and their rows (retired once, never deleted), commission rules (append-only).
   patient_credit_entry: { kind: 'tenant', access: 'append-only' },
   installment_plan: { kind: 'tenant' },
-  installment: { kind: 'tenant' },
+  installment: {
+    kind: 'tenant',
+    roleAccess: {
+      installment_due_read:
+        'shifa_gateway (NOLOGIN) owns installments_due_clinics() (GATEWAY_FUNCTIONS) and reads the due dates through it only, to know which clinics have a reminder to send (spec A-09 criterion 8)',
+    },
+  },
   commission_rule: { kind: 'tenant', access: 'append-only' },
   // A-12-02: the calls about unpaid installments (append-only).
   installment_call: { kind: 'tenant', access: 'append-only' },

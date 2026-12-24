@@ -233,6 +233,12 @@ export const ValidationIssueReason = z
     // the keyboard's Latin letters, numbers and marks, which 7-Zip on Windows reads as another
     'archive_password_short',
     'archive_password_letters',
+    // wordings of patients' messages (A-09-03): a required placeholder left out; a link; over 500
+    // characters; braces around a word that is no placeholder of the event
+    'placeholder_missing',
+    'link_not_allowed',
+    'too_long',
+    'unknown_placeholder',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
