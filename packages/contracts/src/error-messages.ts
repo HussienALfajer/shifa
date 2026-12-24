@@ -180,6 +180,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
+  event_locked: 'Patients are always told of a moved or cancelled appointment',
   not_ready: 'It cannot be published yet; something it needs is missing',
   address_taken: 'Another clinic has this address',
   address_fixed: 'The clinic’s address is chosen once',

@@ -21,7 +21,7 @@ flowchart TB
   subgraph Platform
     API["api — NestJS modular monolith"]
     RT["Centrifugo realtime"]
-    JOB["workers — pg-boss jobs + outbox relay"]
+    JOB["workers — message engine, other jobs, outbox relay"]
     SYNC["offline sync service (OD-05)"]
     IMG["imaging gateway → Orthanc per tenant"]
     WA["WAHA WhatsApp gateway"]
@@ -116,7 +116,7 @@ One deployable NestJS application with strict module boundaries, enforced by lin
 | Layer | Choice | ADR |
 |---|---|---|
 | Language | TypeScript (backend, web); Dart (patient app) | 0002, 0012 |
-| Backend | NestJS 12, pg-boss | 0003 |
+| Backend | NestJS 12; jobs in PostgreSQL (patients' messages in their own table) | 0003, 0064 |
 | Database / ORM | PostgreSQL 18, Drizzle | 0004, 0005 |
 | Web apps | React 19, Vite, TanStack Router/Query/Table, React Hook Form + Zod; Next.js 16 for public pages; MapLibre + OSM; i18next | 0010 |
 | Design system | UI SDK (Base UI fallback) + DTCG tokens (Style Dictionary) + Tailwind v4; Storybook | 0011, 0039 |

@@ -321,6 +321,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.occurrenceNotLive: 'occurrence_not_live',
   ErrorCode.undoExpired: 'undo_expired',
   ErrorCode.recallTooSoon: 'recall_too_soon',
+  ErrorCode.eventLocked: 'event_locked',
   ErrorCode.riskChanged: 'risk_changed',
   ErrorCode.alreadyLinked: 'already_linked',
   ErrorCode.notLinked: 'not_linked',

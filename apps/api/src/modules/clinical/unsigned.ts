@@ -2,7 +2,7 @@
 // 42; OD-234; gaps 8, 13, 14; slice A-07-07), read in the caller's transaction. A doctor's lists hold
 // only visits they may open: in branches where they read and write notes, of charts they may see.
 // What makes a draft empty is asked of its rows, never kept: nothing written, no vitals, no
-// diagnosis, no prescription, no report, no follow-up booked, no file attached (a hidden one is none)
+// diagnosis, no prescription, no report, no follow-up booked or meant, no file attached (a hidden one is none)
 // and no service its doctor added.
 import type { AddendumNotice, UnsignedVisit } from '@shifa/contracts';
 import {
@@ -25,6 +25,7 @@ import { visitsWithServices } from '../billing/index.ts';
 import { bookedCharts, chartVisibility } from '../patients/index.ts';
 import { memberOfUser, typeRefs } from '../scheduling/index.ts';
 import { clinicValues, UNSIGNED_AFTER_HOURS_KEY } from '../settings/index.ts';
+import { plannedFollowUps } from './follow-up-plans.ts';
 import { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';
 import { CHIEF_COMPLAINT, standing, type VisitRow } from './visit-store.ts';
 
@@ -56,6 +57,7 @@ async function draftsWhere(tx: Tx, where: SQL | undefined): Promise<Draft[]> {
       empty: sql<boolean>`not (exists (${sections}) or ${diagnosed}
         or exists (select 1 from ${vitalSet} where ${vitalSet.visitId} = ${visit.id})
         or exists (select 1 from ${visitFollowUp} where ${visitFollowUp.visitId} = ${visit.id})
+        or exists (select 1 from ${plannedFollowUps()} planned where planned.visit_id = ${visit.id} and planned.due_on is not null)
         or exists (select 1 from ${prescription} where ${prescription.visitId} = ${visit.id})
         or exists (select 1 from ${reportDraft} where ${reportDraft.visitId} = ${visit.id})
         or exists (select 1 from ${attachment} where ${attachment.visitId} = ${visit.id} and ${attachment.hiddenAt} is null))`,

@@ -1,6 +1,6 @@
 # WhatsApp gateway (WAHA GOWS)
 
-Status: current · Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md) criteria 13 to 19, 24 to 34, 57, 58 · Decisions: [ADR-0036](../adr/0036-whatsapp-gateway-pacing-and-reverse-verification.md), [ADR-0060](../adr/0060-whatsapp-opt-out-stays-and-hidden-numbers.md) · Slice: [A-09-02](../slices/A-09-02-whatsapp-gateway-and-verification.md)
+Status: current · Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md) criteria 13 to 19, 24 to 34, 57, 58 · Decisions: [ADR-0036](../adr/0036-whatsapp-gateway-pacing-and-reverse-verification.md), [ADR-0060](../adr/0060-whatsapp-opt-out-stays-and-hidden-numbers.md) · Slices: [A-09-02](../slices/A-09-02-whatsapp-gateway-and-verification.md), [A-09-03](../slices/A-09-03-message-engine.md)
 
 Two WAHA containers: one holds the platform's number, which verifies phones; the other holds each clinic's own number. Each has its own PostgreSQL for its linked sessions. The API calls them with a key of their own, and they call the API's webhook with signed events. It is an unofficial gateway: WhatsApp can restrict or ban a number.
 
@@ -19,6 +19,11 @@ Two WAHA containers: one holds the platform's number, which verifies phones; the
 - **Dedicated:** a linked number shows the gateway everything it receives. Use a number that is in no group and serves nothing else. The API drops group, channel and status messages without keeping them.
 - **The clinic's number** is linked by its owner; the platform's by a super admin on the platform's messaging page. Link the platform's number first: without it no phone can be verified.
 - A WhatsApp warning or refusal (463, 475) pauses the clinic's sending for 24 hours, then until its owner resumes. Linking again does not end a pause.
+
+## What leaves, and when
+- The API's own worker looks every 5 seconds ([ADR-0064](../adr/0064-message-table-as-the-queue.md)); without the `WHATSAPP_*` keys it still runs, and what is due becomes a task for reception.
+- One message at a time per clinic, 20 to 60 seconds between two, at most 30 an hour and 6 to one phone, none from 21:00 to 08:00 on the branch's clock. With the gateway away for 30 minutes, what waits becomes tasks.
+- **Phone notifications** go before WhatsApp once the patient app exists (A-11): the three `FCM_*` keys of a Firebase service account in `apps/api/.env`, all or none. Without them no notification is sent.
 
 ## When something is wrong
 1. **Health** is checked every 5 minutes per session. The clinic's page and the platform's attention list say `gateway_down`, `unlinked_by_phone` or `paused`.

@@ -227,6 +227,12 @@ export const VisitFollowUp = z
   .meta({ id: 'VisitFollowUp' });
 export type VisitFollowUp = z.infer<typeof VisitFollowUp>;
 
+/** The follow-up the doctor meant, booked or not (A-09-03): picked last here or by a bundle. */
+export const VisitPlannedFollowUp = z
+  .object({ interval: FollowUpInterval, date: CalendarDate })
+  .meta({ id: 'VisitPlannedFollowUp' });
+export type VisitPlannedFollowUp = z.infer<typeof VisitPlannedFollowUp>;
+
 /** The visit on a queue card; `hasVitals`: at least one set taken (A-07-03). */
 export const QueueEntryVisit = z
   .object({ id: z.uuid(), state: VisitState, hasVitals: z.boolean() })

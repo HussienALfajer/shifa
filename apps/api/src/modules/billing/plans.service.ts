@@ -7,7 +7,7 @@
 // `paid_installment_locked`): those rows stay, the others are retired and new rows written. The
 // invoice's version moves on (its signal), the plan's own version too; audited (counts only).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { Invoice, PlanRequest } from '@shifa/contracts';
+import type { Invoice, PlanRemindersRequest, PlanRequest } from '@shifa/contracts';
 import { auditEvent, installment, installmentPlan, type Tx } from '@shifa/db';
 import { eq, inArray } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
@@ -101,6 +101,35 @@ export class BillingPlansService {
         data: { planId, installments: body.installments.length, edit: plan !== null },
       });
       return invoiceView(tx, saved, m);
+    });
+  }
+
+  /** «لا تذكّر» (A-09-03): neither the plan's version nor the invoice's rises. */
+  reminders(who: Who, id: string, body: PlanRemindersRequest, requestId: string): Promise<Invoice> {
+    const { scope } = who;
+    return this.tenants.run(scope, async (tx) => {
+      const found = await findInvoice(tx, id);
+      if (!found) throw new NotFoundException();
+      await writeReach(tx, who, found);
+      const row = await lockInvoice(tx, id);
+      const plan = row ? await findPlan(tx, id) : null;
+      if (!row || !plan) throw new NotFoundException();
+      if (plan.remindersOn !== body.on) {
+        if (plan.version !== body.expectVersion) throw new ApiError(409, 'stale');
+        await tx
+          .update(installmentPlan)
+          .set({ remindersOn: body.on })
+          .where(eq(installmentPlan.id, plan.id));
+        await tx.insert(auditEvent).values({
+          tenantId: scope.tenantId,
+          actorId: scope.userId,
+          targetId: row.id,
+          event: 'billing.plan_reminders_changed',
+          requestId,
+          data: { planId: plan.id, on: body.on },
+        });
+      }
+      return invoiceView(tx, row, await moneyOf(tx, scope.tenantId, row.branchId, this.clock));
     });
   }
 

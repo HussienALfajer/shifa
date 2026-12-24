@@ -47,11 +47,15 @@ const KEYS = {
 
 export interface MessagingWorldOptions extends TeamWorldOptions {
   gateway?: WhatsAppOptions['gateway'];
+  /** The push service and the app's accounts (A-09-03). */
+  push?: WhatsAppOptions['push'];
+  pushOptions?: WhatsAppOptions['pushOptions'];
+  patientApp?: WhatsAppOptions['patientApp'];
 }
 
 export async function messagingWorld(
   seed: number,
-  { gateway, ...options }: MessagingWorldOptions = {},
+  { gateway, push, pushOptions, patientApp, ...options }: MessagingWorldOptions = {},
 ): Promise<MessagingWorld> {
   const clock = testClock();
   const running: { app?: TestApp } = {};
@@ -83,6 +87,9 @@ export async function messagingWorld(
     whatsapp: {
       config,
       gateway: { timeoutMs: 1500, typingMsPerChar: 0, typingMsMax: 0, qrPollMs: 1, ...gateway },
+      ...(push ? { push } : {}),
+      ...(pushOptions ? { pushOptions } : {}),
+      ...(patientApp ? { patientApp } : {}),
     },
   });
   running.app = team.app;

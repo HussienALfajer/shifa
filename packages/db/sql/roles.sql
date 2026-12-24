@@ -57,8 +57,9 @@ GRANT shifa_realtime TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 ALTER ROLE shifa_ticket NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
 GRANT shifa_ticket TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 
--- shifa_gateway (A-09-02): never logs in; it owns whatsapp_sessions_due(), the health check's list
--- of clinics whose WhatsApp session is due, and reads four columns of whatsapp_session alone. As
+-- shifa_gateway (A-09-02, A-09-03): never logs in; it owns whatsapp_sessions_due(), messages_due(),
+-- installments_due_clinics() and messages_waiting_count(), which give clinics' ids or one number,
+-- and reads a few columns of whatsapp_session, tenant, message and installment alone. As
 -- shifa_ticket, shifa_owner may SET ROLE to it without inheriting its rights.
 ALTER ROLE shifa_gateway NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
 GRANT shifa_gateway TO shifa_owner WITH INHERIT FALSE, SET TRUE;

@@ -68,6 +68,8 @@ const unit = [
   'test/config-whatsapp.test.ts',
   'test/messaging/fixture-replay.test.ts',
   'test/messaging/gateway.test.ts',
+  'test/messaging/timing.test.ts',
+  'test/config-push.test.ts',
   'test/verification/proof-code.test.ts',
   'test/reports/periods.test.ts',
   'test/reports/rate-series.test.ts',

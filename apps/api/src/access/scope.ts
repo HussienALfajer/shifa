@@ -84,7 +84,8 @@ export function publicScope(scope: {
 /**
  * The fifth exception (A-09-02): a WhatsApp event or the health check acts in one clinic without a
  * person. Call only with the clinic named by a session whose container signed the webhook, or by the
- * list of sessions due for a check, or by a super admin's audited stop (its owners are told); the
+ * list of sessions due for a check, or by the lists of clinics with messages or installments due
+ * (the message worker, A-09-03), or by a super admin's audited stop (its owners are told); the
  * clinic's session row is then read in that clinic.
  */
 export function gatewayScope(scope: { tenantId: string }): RequestScope {

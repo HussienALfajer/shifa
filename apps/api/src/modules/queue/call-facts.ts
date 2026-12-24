@@ -21,6 +21,7 @@ import {
   pacesByMember,
   visitMinutes,
 } from '../appointments/index.ts';
+import { delaysTold } from '../messaging/index.ts';
 import { roomRefs, typeRefs } from '../scheduling/index.ts';
 import type { Board } from './board.ts';
 import { callState } from './call-state.ts';
@@ -65,6 +66,7 @@ export function pickRoom(
 export function delayOf(
   row: DelayRow | undefined,
   names: ReadonlyMap<string, string>,
+  told: QueueDelay['told'] = null,
 ): QueueDelay | null {
   if (!row || row.kind === 'cleared') return null;
   return {
@@ -73,6 +75,7 @@ export function delayOf(
     reason: row.reason,
     recordedByName: names.get(row.recordedBy) ?? null,
     recordedAt: new Date(row.at).toISOString(),
+    told,
   };
 }
 
@@ -153,6 +156,10 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
     tx,
     [...delays.values()].map((d) => d.recordedBy),
   );
+  const told = await delaysTold(
+    tx,
+    [...delays.values()].filter((d) => d.kind === 'minutes').map((d) => d.id),
+  );
   const rooms = await branchRooms(tx, day.branchId, day.today);
   const rows = new Map(day.rows.map((r) => [r.id, r]));
   const expected = await expectedByAppointment(tx, queueIds, day.now);
@@ -197,7 +204,8 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
             : null,
         }
       : null;
-    card.delay = delayOf(delays.get(o.queueId), recorders);
+    const delay = delays.get(o.queueId);
+    card.delay = delayOf(delay, recorders, told.get(delay?.id ?? '') ?? null);
     const room = picked.get(o.queueId);
     card.room = room ? { ...room, name: names.get(room.id)?.name ?? '' } : null;
   }

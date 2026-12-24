@@ -75,6 +75,8 @@ export const whatsappSession = pgTable(
     /** The last warning seen: a standing one does not pause again after the owner resumed. */
     warning: text('warning'),
     checkedAt: at('checked_at'),
+    /** The gap after the last message (ADR-0036): the next one waits until then. */
+    nextSendAt: at('next_send_at'),
     /** Given up here while the gateway may still hold the session: the health check removes it. */
     removalOwed: boolean('removal_owed').notNull().default(false),
     version: integer('version').notNull().default(1),

@@ -3970,7 +3970,7 @@
           "replaces": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PlannedFollowUp"
+                "$ref": "#/components/schemas/VisitPlannedFollowUp"
               },
               {
                 "type": "null"
@@ -8694,6 +8694,179 @@
         ],
         "type": "object"
       },
+      "DelayAudience": {
+        "properties": {
+          "alreadyTold": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "automatic": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "call": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "eventOn": {
+            "type": "boolean"
+          },
+          "manual": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/DelayPerson"
+            },
+            "type": "array"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/WhatsAppStateName"
+          }
+        },
+        "required": [
+          "total",
+          "automatic",
+          "manual",
+          "call",
+          "people",
+          "text",
+          "eventOn",
+          "whatsapp",
+          "alreadyTold"
+        ],
+        "type": "object"
+      },
+      "DelayAudienceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "maximum": 180,
+            "minimum": 5,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "type": "object"
+      },
+      "DelayCall": {
+        "properties": {
+          "appointmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "name",
+          "phone",
+          "startsAt"
+        ],
+        "type": "object"
+      },
+      "DelayPerson": {
+        "properties": {
+          "appointmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/DelayWay"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "name",
+          "startsAt",
+          "way"
+        ],
+        "type": "object"
+      },
+      "DelayTold": {
+        "properties": {
+          "automatic": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "call": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "callList": {
+            "items": {
+              "$ref": "#/components/schemas/DelayCall"
+            },
+            "type": "array"
+          },
+          "manual": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "automatic",
+          "manual",
+          "call",
+          "callList"
+        ],
+        "type": "object"
+      },
+      "DelayWay": {
+        "enum": [
+          "automatic",
+          "manual",
+          "call"
+        ],
+        "type": "string"
+      },
       "DeleteEmptyVisitsRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10707,6 +10880,7 @@
           "occurrence_not_live",
           "undo_expired",
           "recall_too_soon",
+          "event_locked",
           "risk_changed",
           "already_linked",
           "not_linked",
@@ -12402,6 +12576,16 @@
           "paid": {
             "$ref": "#/components/schemas/Money"
           },
+          "reminder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstallmentReminder"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/InstallmentState"
           }
@@ -12412,7 +12596,8 @@
           "amount",
           "state",
           "overdueDays",
-          "paid"
+          "paid",
+          "reminder"
         ],
         "type": "object"
       },
@@ -12503,6 +12688,35 @@
         "required": [
           "installmentId",
           "lastCall"
+        ],
+        "type": "object"
+      },
+      "InstallmentReminder": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueOn": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MessageState"
+          }
+        },
+        "required": [
+          "dueOn",
+          "state",
+          "at"
         ],
         "type": "object"
       },
@@ -14436,6 +14650,128 @@
         ],
         "type": "object"
       },
+      "MessageEvent": {
+        "enum": [
+          "booked",
+          "moved",
+          "cancelled",
+          "reminder",
+          "reminder_soon",
+          "delay",
+          "delay_cleared",
+          "follow_up",
+          "installment"
+        ],
+        "type": "string"
+      },
+      "MessagePlaceholder": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/MessagePlaceholderKey"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "required"
+        ],
+        "type": "object"
+      },
+      "MessagePlaceholderKey": {
+        "enum": [
+          "name",
+          "day",
+          "time",
+          "new_time",
+          "doctor",
+          "clinic",
+          "branch",
+          "branch_phone"
+        ],
+        "type": "string"
+      },
+      "MessageSampleValue": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/MessagePlaceholderKey"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object"
+      },
+      "MessageState": {
+        "enum": [
+          "waiting",
+          "sent",
+          "delivered",
+          "read",
+          "failed",
+          "maybe",
+          "dropped",
+          "manual",
+          "called"
+        ],
+        "type": "string"
+      },
+      "MessageWordings": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/MessageEvent"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxLength": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "original": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "placeholders": {
+            "items": {
+              "$ref": "#/components/schemas/MessagePlaceholder"
+            },
+            "type": "array"
+          },
+          "sample": {
+            "items": {
+              "$ref": "#/components/schemas/MessageSampleValue"
+            },
+            "type": "array"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event",
+          "items",
+          "placeholders",
+          "original",
+          "sample",
+          "maxLength",
+          "version"
+        ],
+        "type": "object"
+      },
       "MessagingAttention": {
         "properties": {
           "clinicId": {
@@ -14520,6 +14856,80 @@
           "date",
           "sent",
           "failed"
+        ],
+        "type": "object"
+      },
+      "MessagingEventItem": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/MessageEvent"
+          },
+          "lockedOn": {
+            "type": "boolean"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "wordings": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event",
+          "on",
+          "lockedOn",
+          "wordings",
+          "waiting"
+        ],
+        "type": "object"
+      },
+      "MessagingEvents": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MessagingEventItem"
+            },
+            "type": "array"
+          },
+          "quiet": {
+            "$ref": "#/components/schemas/MessagingQuietHours"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/WhatsAppStateName"
+          }
+        },
+        "required": [
+          "items",
+          "quiet",
+          "whatsapp",
+          "version"
+        ],
+        "type": "object"
+      },
+      "MessagingQuietHours": {
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
         ],
         "type": "object"
       },
@@ -21105,6 +21515,9 @@
             },
             "type": "array"
           },
+          "reminders": {
+            "$ref": "#/components/schemas/PlanReminders"
+          },
           "version": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -21116,7 +21529,8 @@
           "currency",
           "downPayment",
           "installments",
-          "version"
+          "version",
+          "reminders"
         ],
         "type": "object"
       },
@@ -21229,6 +21643,53 @@
         ],
         "type": "object"
       },
+      "PlanFollowUpRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "date": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FollowUpInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "interval"
+        ],
+        "type": "object"
+      },
+      "PlanFollowUpResult": {
+        "properties": {
+          "plannedFollowUp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitPlannedFollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plannedFollowUp"
+        ],
+        "type": "object"
+      },
       "PlanInstallmentInput": {
         "additionalProperties": false,
         "properties": {
@@ -21244,6 +21705,45 @@
         "required": [
           "dueDate",
           "amount"
+        ],
+        "type": "object"
+      },
+      "PlanReminders": {
+        "properties": {
+          "clinicOn": {
+            "type": "boolean"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on",
+          "clinicOn"
+        ],
+        "type": "object"
+      },
+      "PlanRemindersRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "commandId",
+          "on",
+          "expectVersion"
         ],
         "type": "object"
       },
@@ -23784,6 +24284,16 @@
           },
           "started": {
             "type": "boolean"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueueDelayTold"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -23791,7 +24301,36 @@
           "started",
           "reason",
           "recordedByName",
-          "recordedAt"
+          "recordedAt",
+          "told"
+        ],
+        "type": "object"
+      },
+      "QueueDelayClearRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "commandId",
+          "deviceTime"
         ],
         "type": "object"
       },
@@ -23827,6 +24366,9 @@
             "minimum": 5,
             "type": "integer"
           },
+          "notify": {
+            "type": "boolean"
+          },
           "reason": {
             "$ref": "#/components/schemas/QueueDelayReason"
           },
@@ -23850,11 +24392,53 @@
           },
           "card": {
             "$ref": "#/components/schemas/QueueCard"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DelayTold"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "card",
-          "affectedCount"
+          "affectedCount",
+          "told"
+        ],
+        "type": "object"
+      },
+      "QueueDelayTold": {
+        "properties": {
+          "call": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "manual": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sent": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sent",
+          "total",
+          "manual",
+          "call"
         ],
         "type": "object"
       },
@@ -28646,6 +29230,26 @@
         ],
         "type": "string"
       },
+      "RestoreMessageWordings": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "ResumeWhatsApp": {
         "additionalProperties": false,
         "properties": {
@@ -29585,6 +30189,37 @@
           "showAddress",
           "showPhones",
           "logo"
+        ],
+        "type": "object"
+      },
+      "SaveMessageWordings": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "items",
+          "expectVersion"
         ],
         "type": "object"
       },
@@ -33919,6 +34554,30 @@
         ],
         "type": "object"
       },
+      "SwitchMessagingEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "commandId",
+          "on",
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "SwitchRequest": {
         "properties": {
           "branchId": {
@@ -36150,7 +36809,10 @@
           "period_reversed",
           "unknown_rows",
           "unknown_group_by",
-          "promise_in_past"
+          "promise_in_past",
+          "placeholder_missing",
+          "link_not_allowed",
+          "unknown_placeholder"
         ],
         "type": "string"
       },
@@ -36683,6 +37345,16 @@
           "patient": {
             "$ref": "#/components/schemas/PatientHead"
           },
+          "plannedFollowUp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitPlannedFollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "prescriptions": {
             "items": {
               "$ref": "#/components/schemas/VisitPrescription"
@@ -36775,6 +37447,7 @@
           "servicesVersion",
           "prescriptions",
           "followUp",
+          "plannedFollowUp",
           "bundles",
           "attachments",
           "signed",
@@ -37026,7 +37699,7 @@
           "followUp": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PlannedFollowUp"
+                "$ref": "#/components/schemas/VisitPlannedFollowUp"
               },
               {
                 "type": "null"
@@ -37065,6 +37738,22 @@
           "diagnoses",
           "prescription",
           "followUp"
+        ],
+        "type": "object"
+      },
+      "VisitPlannedFollowUp": {
+        "properties": {
+          "date": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/FollowUpInterval"
+          }
+        },
+        "required": [
+          "interval",
+          "date"
         ],
         "type": "object"
       },
@@ -41834,6 +42523,97 @@
           }
         },
         "summary": "Write the invoice’s installment plan (paid installments kept)",
+        "x-permission": "billing.charge"
+      }
+    },
+    "/billing/invoices/{id}/plan/reminders": {
+      "put": {
+        "operationId": "billingInvoicePlanReminders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRemindersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Remind the patient of the plan’s installments, or not",
         "x-permission": "billing.charge"
       }
     },
@@ -51717,6 +52497,97 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/clinical/visits/{id}/follow-up": {
+      "put": {
+        "operationId": "clinicalFollowUpPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanFollowUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanFollowUpResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Keep when the patient should come again, whether it is booked or not",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/clinical/visits/{id}/note": {
       "put": {
         "operationId": "clinicalNoteSave",
@@ -57363,6 +58234,339 @@
         },
         "summary": "Send the request, one returned paper again, a new licence or a change",
         "x-permission": "clinical.notes.write"
+      }
+    },
+    "/messaging/events": {
+      "get": {
+        "operationId": "messagingEvents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingEvents"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The events patients hear of, and which are on",
+        "x-permission": "messages.setup.manage"
+      }
+    },
+    "/messaging/events/{event}": {
+      "put": {
+        "operationId": "messagingEventSwitch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageEvent"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchMessagingEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingEvents"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Switch an event on or off; off drops what waits",
+        "x-permission": "messages.setup.manage"
+      }
+    },
+    "/messaging/events/{event}/wordings": {
+      "get": {
+        "operationId": "messagingWordings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageEvent"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageWordings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "An event’s wordings, their placeholders and a sample",
+        "x-permission": "messages.setup.manage"
+      },
+      "put": {
+        "operationId": "messagingWordingsSave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageEvent"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMessageWordings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageWordings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save an event’s wordings",
+        "x-permission": "messages.setup.manage"
+      }
+    },
+    "/messaging/events/{event}/wordings/restore": {
+      "post": {
+        "operationId": "messagingWordingsRestore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageEvent"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreMessageWordings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageWordings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Bring Shifa’s own wordings of an event back",
+        "x-permission": "messages.setup.manage"
       }
     },
     "/messaging/opt-in": {
@@ -69115,7 +70319,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/QueueCommandRequest"
+                "$ref": "#/components/schemas/QueueDelayClearRequest"
               }
             }
           },
@@ -69273,6 +70477,97 @@
           }
         },
         "summary": "Record the doctor’s delay for the occurrence, or that they started",
+        "x-permission": "queue.manage"
+      }
+    },
+    "/queue/{queueId}/delay/audience": {
+      "post": {
+        "operationId": "queueDelayAudience",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queueId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelayAudienceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelayAudience"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Who would be told of a delay of so many minutes, and how (nothing is written)",
         "x-permission": "queue.manage"
       }
     },

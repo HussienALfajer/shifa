@@ -33,6 +33,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the same play list in the device’s snapshot (A-10-03), after the snapshot’s permission was checked',
     'messaging/health.service.ts':
       'the health check (A-09-02) learns which clinics are due only through the whatsapp_sessions_due SECURITY DEFINER function (ids, never tenant rows)',
+    'messaging/engine/engine.service.ts':
+      'the message worker (A-09-03) learns which clinics have something due only through the messages_due SECURITY DEFINER function (ids, never tenant rows)',
     'queue/reads.service.ts':
       'the play list of the voice pack (A-10-02), platform data without a clinic, after the board’s permission was checked',
     'queue/screen-device.service.ts':
@@ -81,6 +83,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'a webhook has no session: its clinic comes from the session name of a container whose signature was checked first (ADR-0036)',
     'messaging/trials.service.ts': 'the trial’s message goes out after its request or event ended',
     'messaging/health.service.ts': 'the health check of the clinics whatsapp_sessions_due names',
+    'messaging/engine/engine.service.ts':
+      'the message worker (A-09-03) has no session: it works in the clinics messages_due names, one transaction each',
     'messaging/removal.ts':
       'forgets the session of a clinic a checked webhook, the health check or its own owner’s unlink names',
     'messaging/clinic-messaging.service.ts':

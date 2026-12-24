@@ -7,12 +7,14 @@
 // settings live in the settings cascade, reached through the settings module's public surface.
 // Tenant work through TenantDb (the guard's scope); the clock from identity.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
+import { INSTALLMENTS_PORT } from '../messaging/index.ts';
 import { BillingController } from './billing.controller.ts';
 import { BillingCommissionController } from './commission.controller.ts';
 import { BillingCommissionService } from './commission.service.ts';
 import { BillingContextService } from './context.service.ts';
 import { BillingExpensePhotoController } from './expense-photo.controller.ts';
 import { BillingExpensePhotoService } from './expense-photo.service.ts';
+import { installmentReminders } from './installment-reminders.ts';
 import { BillingInvoiceActionsService } from './invoice-actions.service.ts';
 import { BillingInvoicesController } from './invoices.controller.ts';
 import { BillingInvoicesService } from './invoices.service.ts';
@@ -42,6 +44,9 @@ export class BillingModule {
   static register({ identity }: { identity: Import }): DynamicModule {
     return {
       module: BillingModule,
+      // INSTALLMENTS_PORT is the messaging module's: it cannot import this one.
+      global: true,
+      exports: [INSTALLMENTS_PORT],
       imports: [identity],
       controllers: [
         BillingController,
@@ -72,6 +77,7 @@ export class BillingModule {
         BillingContextService,
         BillingRatesService,
         BillingServicesService,
+        { provide: INSTALLMENTS_PORT, useValue: installmentReminders },
       ],
     };
   }
