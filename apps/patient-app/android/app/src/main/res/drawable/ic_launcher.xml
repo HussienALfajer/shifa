@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/brand/logo/shifa-app-icon.svg: Android 7, before adaptive icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path android:pathData="M229.1 0 H794.9 A229.1 229.1 0 0 1 1024 229.1 V794.9 A229.1 229.1 0 0 1 794.9 1024 H229.1 A229.1 229.1 0 0 1 0 794.9 V229.1 A229.1 229.1 0 0 1 229.1 0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="1024"
+                android:endY="1024"
+                android:startColor="#1F6F5C"
+                android:endColor="#134A3D"/>
+        </aapt:attr>
+    </path>
+    <group android:translateX="225.28" android:translateY="225.28" android:scaleX="6.8261" android:scaleY="6.8261">
+        <group android:translateX="-7.997" android:translateY="-7.997">
+            <path android:fillColor="#FBF8F1" android:pathData="M57.071 42.929 A27.6 27.6 0 0 1 91.012 8.988 A27.6 27.6 0 0 1 57.071 42.929 Z"/>
+            <path android:fillColor="#E2F0EA" android:pathData="M57.071 57.071 A27.6 27.6 0 0 1 91.012 91.012 A27.6 27.6 0 0 1 57.071 57.071 Z"/>
+            <path android:fillColor="#FBF8F1" android:pathData="M42.929 57.071 A27.6 27.6 0 0 1 8.988 91.012 A27.6 27.6 0 0 1 42.929 57.071 Z"/>
+            <path android:fillColor="#E2F0EA" android:pathData="M42.929 42.929 A27.6 27.6 0 0 1 8.988 8.988 A27.6 27.6 0 0 1 42.929 42.929 Z"/>
+            <path android:fillColor="#C8A24A" android:pathData="M43.5 50 a6.5 6.5 0 1 1 13 0 a6.5 6.5 0 1 1 -13 0 Z"/>
+        </group>
+    </group>
+</vector>

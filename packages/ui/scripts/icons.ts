@@ -139,7 +139,8 @@ export function dartPath(d: string): string {
 
 /** The draw calls of one Solar body, each with its paint (round or miter joins). */
 function dartDraws(name: string): string[] {
-  const body = solarBody(name);
+  // The one mask Solar uses is the path itself: a 3-wide stroke kept to its inner half (qr-code).
+  const body = solarBody(name).replaceAll(/<mask [^>]*>.*?<\/mask>/g, '');
   for (const tag of body.matchAll(/<(\w+)/g)) {
     if (!['g', 'path', 'circle'].includes(tag[1] ?? '')) {
       throw new Error(
@@ -151,6 +152,13 @@ function dartDraws(name: string): string[] {
   const draws: string[] = [];
   for (const m of body.matchAll(/<(path|circle) ([^>]*)\/>/g)) {
     const a = { ...group, ...attrsOf(m[2] ?? '') };
+    if (a['mask'] !== undefined && a['stroke-width'] === '3' && a['fill'] === 'none') {
+      const path = `Path()${dartPath(a['d'] ?? '')}`;
+      draws.push(
+        `..save()..clipPath(${path})..drawPath(${path}, Paint.from(miter)..strokeWidth = 3)..restore()`,
+      );
+      continue;
+    }
     if (a['stroke-width'] !== '1.5' || a['stroke-linecap'] !== 'round' || a['fill'] !== 'none') {
       throw new Error(`icons: ${name} is not a 1.5 round stroke with no fill`);
     }

@@ -85,7 +85,9 @@ describe('loadSources names', () => {
 
 describe('generated placeholder types', () => {
   it('a select argument is a String', () => {
-    const text = generate(one('{role, select, doctor {طبيب} other {موظف}}'))['arb/app_ar.arb'];
+    const text = generate(one('{role, select, doctor {طبيب} other {موظف}}'), ['common'])[
+      'arb/app_ar.arb'
+    ];
     const doc = JSON.parse(text ?? '{}') as Record<string, unknown>;
     expect(doc['@commonM']).toMatchObject({ placeholders: { role: { type: 'String' } } });
   });
