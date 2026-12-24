@@ -22777,6 +22777,19 @@
   "@myQueueFinish": {
     "description": "myQueue.finish"
   },
+  "myQueueHeard": "سُمع النداء {time}",
+  "@myQueueHeard": {
+    "description": "myQueue.heard",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myQueueHeardAgain": "أُعيد النداء وسُمع",
+  "@myQueueHeardAgain": {
+    "description": "myQueue.heardAgain"
+  },
   "myQueueInRoom": "في الغرفة",
   "@myQueueInRoom": {
     "description": "myQueue.inRoom"
@@ -22990,6 +23003,22 @@
   "myQueueToAppointments": "المواعيد",
   "@myQueueToAppointments": {
     "description": "myQueue.toAppointments"
+  },
+  "myQueueUnheardAgain": "أُعيد النداء ولم يُسمع بعد.",
+  "@myQueueUnheardAgain": {
+    "description": "myQueue.unheardAgain"
+  },
+  "myQueueUnheardBlocked": "الشاشة بلا صوت. نادِ المريض بنفسك؛ الاستقبال يرى التنبيه.",
+  "@myQueueUnheardBlocked": {
+    "description": "myQueue.unheardBlocked"
+  },
+  "myQueueUnheardNoAnswer": "لم ترد أي شاشة. نادِ المريض بنفسك؛ الاستقبال يرى التنبيه.",
+  "@myQueueUnheardNoAnswer": {
+    "description": "myQueue.unheardNoAnswer"
+  },
+  "myQueueUnheardOffline": "الشاشات الناطقة غير متصلة. نادِ المريض بنفسك؛ الاستقبال يرى التنبيه.",
+  "@myQueueUnheardOffline": {
+    "description": "myQueue.unheardOffline"
   },
   "patientsAck": "تحققت: المريض ليس أيًّا من هذه الملفات",
   "@patientsAck": {
@@ -28245,6 +28274,61 @@
   "@queueBoardTitle": {
     "description": "queue.boardTitle"
   },
+  "queueCallHeard": "آخر نداء {number}، سُمع {time}",
+  "@queueCallHeard": {
+    "description": "queue.callHeard",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCallMissed": "آخر نداء {number}، وصل متأخرًا فلم يُنطق",
+  "@queueCallMissed": {
+    "description": "queue.callMissed",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCallNone": "لا نداء اليوم بعد",
+  "@queueCallNone": {
+    "description": "queue.callNone"
+  },
+  "queueCallShown": "آخر نداء {number}، ظهر {time}",
+  "@queueCallShown": {
+    "description": "queue.callShown",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCallSilent": "آخر نداء {number}، ظهر دون صوت",
+  "@queueCallSilent": {
+    "description": "queue.callSilent",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCallUnheard": "آخر نداء {number}، لا تأكيد",
+  "@queueCallUnheard": {
+    "description": "queue.callUnheard",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "queueCalled": "نُودي الرقم {number} إلى {label}",
   "@queueCalled": {
     "description": "queue.called",
@@ -28801,11 +28885,11 @@
   "@queueLocalOpen": {
     "description": "queue.localOpen"
   },
-  "queueLocalOpenButton": "فتح الشاشة",
+  "queueLocalOpenButton": "فتح النافذة",
   "@queueLocalOpenButton": {
     "description": "queue.localOpenButton"
   },
-  "queueLocalScreen": "شاشة هذا الجهاز",
+  "queueLocalScreen": "نافذة الاستقبال",
   "@queueLocalScreen": {
     "description": "queue.localScreen"
   },
@@ -28858,6 +28942,70 @@
   "queueMoveUp": "تقديم مكانًا",
   "@queueMoveUp": {
     "description": "queue.moveUp"
+  },
+  "queueMute": "اكتم الصوت",
+  "@queueMute": {
+    "description": "queue.mute"
+  },
+  "queueMuteBody": "الأرقام تبقى على الشاشات، والصوت يعود وحده بعد المدة. مثلًا وقت الأذان أو لطفل نائم.",
+  "@queueMuteBody": {
+    "description": "queue.muteBody"
+  },
+  "queueMuteDay": "حتى نهاية اليوم",
+  "@queueMuteDay": {
+    "description": "queue.muteDay"
+  },
+  "queueMuteFor": "المدة",
+  "@queueMuteFor": {
+    "description": "queue.muteFor"
+  },
+  "queueMuteHour": "ساعة",
+  "@queueMuteHour": {
+    "description": "queue.muteHour"
+  },
+  "queueMuteMinutes": "{minutes} د",
+  "@queueMuteMinutes": {
+    "description": "queue.muteMinutes",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "queueMuteScope": "يسري على كل شاشات {branch}، ويظهر لزملائك من كتمه.",
+  "@queueMuteScope": {
+    "description": "queue.muteScope",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "queueMuteTitle": "اكتم صوت النداء",
+  "@queueMuteTitle": {
+    "description": "queue.muteTitle"
+  },
+  "queueMutedBody": "الأرقام تظهر على الشاشات، والصوت يعود وحده.",
+  "@queueMutedBody": {
+    "description": "queue.mutedBody"
+  },
+  "queueMutedBy": "كتمه {name}.",
+  "@queueMutedBy": {
+    "description": "queue.mutedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueMutedTitle": "النداء الصوتي مكتوم {until}",
+  "@queueMutedTitle": {
+    "description": "queue.mutedTitle",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
   },
   "queueNeedsBooking": "الحجز وتغيير المواعيد",
   "@queueNeedsBooking": {
@@ -29077,6 +29225,10 @@
   "@queueQueuedOffline": {
     "description": "queue.queuedOffline"
   },
+  "queueQuietNote": "وقت هادئ: لا يظهر «لم يؤكَّد».",
+  "@queueQuietNote": {
+    "description": "queue.quietNote"
+  },
   "queueRaced": "نُودي الرقم {number} من جهاز آخر ({device}) قبل لحظة",
   "@queueRaced": {
     "description": "queue.raced",
@@ -29113,6 +29265,15 @@
   "queueReasonTrauma": "إصابة",
   "@queueReasonTrauma": {
     "description": "queue.reasonTrauma"
+  },
+  "queueRecallNumber": "إعادة نداء {number}",
+  "@queueRecallNumber": {
+    "description": "queue.recallNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   },
   "queueRecallTooSoon": "نُودي قبل لحظة؛ أعد النداء بعد ثوانٍ",
   "@queueRecallTooSoon": {
@@ -29276,6 +29437,19 @@
       }
     }
   },
+  "queueScreenMutedBy": "كتمها {name}",
+  "@queueScreenMutedBy": {
+    "description": "queue.screenMutedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueScreenNoNetwork": "لا يصلها نداء دون إنترنت",
+  "@queueScreenNoNetwork": {
+    "description": "queue.screenNoNetwork"
+  },
   "queueScreenOffline": "غير متصلة",
   "@queueScreenOffline": {
     "description": "queue.screenOffline"
@@ -29302,11 +29476,45 @@
   "@queueScreenOnline": {
     "description": "queue.screenOnline"
   },
+  "queueScreenPartial": "الأرقام التي وصلت تُنطق، والباقي بالجرس",
+  "@queueScreenPartial": {
+    "description": "queue.screenPartial"
+  },
   "queueScreenPolling": "تحديث كل {seconds} ث",
   "@queueScreenPolling": {
     "description": "queue.screenPolling",
     "placeholders": {
       "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "queueScreenPress": "اضغط على الشاشة مرة لتفعيله",
+  "@queueScreenPress": {
+    "description": "queue.screenPress"
+  },
+  "queueScreenQuiet": "وقت هادئ من الإعدادات",
+  "@queueScreenQuiet": {
+    "description": "queue.screenQuiet"
+  },
+  "queueScreenReplaced": "نافذة الاستقبال تتكلّم بدلًا منها",
+  "@queueScreenReplaced": {
+    "description": "queue.screenReplaced"
+  },
+  "queueScreenSeen": "آخر ظهور {time}",
+  "@queueScreenSeen": {
+    "description": "queue.screenSeen",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueScreenSilent": "بلا صوت منذ {time}",
+  "@queueScreenSilent": {
+    "description": "queue.screenSilent",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
@@ -29337,7 +29545,7 @@
   "@queueScreensOffline": {
     "description": "queue.screensOffline"
   },
-  "queueScreensTitle": "شاشات الانتظار",
+  "queueScreensTitle": "الشاشات",
   "@queueScreensTitle": {
     "description": "queue.screensTitle"
   },
@@ -29434,6 +29642,74 @@
         "type": "String"
       }
     }
+  },
+  "queueSoundMuted": "مكتومة {until}",
+  "@queueSoundMuted": {
+    "description": "queue.soundMuted",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSoundNone": "لا صوت",
+  "@queueSoundNone": {
+    "description": "queue.soundNone"
+  },
+  "queueSoundTest": "اختبار الصوت",
+  "@queueSoundTest": {
+    "description": "queue.soundTest"
+  },
+  "queueSoundTestFor": "اختبار الصوت على {name}",
+  "@queueSoundTestFor": {
+    "description": "queue.soundTestFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSoundTestLost": "لم يصل الاختبار إلى {name}",
+  "@queueSoundTestLost": {
+    "description": "queue.soundTestLost",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSoundTestLostBody": "الشاشة غير متصلة. تأكد أن التلفاز يعمل وعليه إنترنت.",
+  "@queueSoundTestLostBody": {
+    "description": "queue.soundTestLostBody"
+  },
+  "queueSoundTestMuted": "الصوت مكتوم الآن. أعد الصوت ثم اختبر.",
+  "@queueSoundTestMuted": {
+    "description": "queue.soundTestMuted"
+  },
+  "queueSoundTestNoPack": "الأصوات غير جاهزة بعد",
+  "@queueSoundTestNoPack": {
+    "description": "queue.soundTestNoPack"
+  },
+  "queueSoundTestSent": "{name} تختبر صوتها",
+  "@queueSoundTestSent": {
+    "description": "queue.soundTestSent",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSoundTestSentBody": "إن لم تسمعه، ارفع صوت التلفاز نفسه.",
+  "@queueSoundTestSentBody": {
+    "description": "queue.soundTestSentBody"
+  },
+  "queueSoundTesting": "تختبر الآن…",
+  "@queueSoundTesting": {
+    "description": "queue.soundTesting"
+  },
+  "queueSoundTestingSays": "تقول: جرس، ثم «الرقم واحد». تظهر كلمة «اختبار» على الشاشة.",
+  "@queueSoundTestingSays": {
+    "description": "queue.soundTestingSays"
   },
   "queueStale": "تغيّر الدور قبل لحظة؛ هذا هو الترتيب الآن",
   "@queueStale": {
@@ -29607,6 +29883,147 @@
   "queueUndone": "تراجعت عن النداء",
   "@queueUndone": {
     "description": "queue.undone"
+  },
+  "queueUnheardAgain": "أُعيد النداء {time} ولم يُسمع بعد.",
+  "@queueUnheardAgain": {
+    "description": "queue.unheardAgain",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardAlso": "ولم يؤكَّد أيضًا: {calls}.",
+  "@queueUnheardAlso": {
+    "description": "queue.unheardAlso",
+    "placeholders": {
+      "calls": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardAlsoCall": "{number} إلى {label}",
+  "@queueUnheardAlsoCall": {
+    "description": "queue.unheardAlsoCall",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardBlocked": "«{screen}» بلا صوت منذ {time}. اضغط «اضغط لتفعيل الصوت» عليها مرة، ثم أعد النداء.",
+  "@queueUnheardBlocked": {
+    "description": "queue.unheardBlocked",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardBlockedAny": "الصوت غير مفعّل على الشاشة. اضغط «اضغط لتفعيل الصوت» عليها مرة، ثم أعد النداء.",
+  "@queueUnheardBlockedAny": {
+    "description": "queue.unheardBlockedAny"
+  },
+  "queueUnheardCardBlocked": "اضغط على «{screen}» مرة، ثم أعد النداء.",
+  "@queueUnheardCardBlocked": {
+    "description": "queue.unheardCardBlocked",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardCardBlockedAny": "اضغط على الشاشة مرة لتفعيل صوتها، ثم أعد النداء.",
+  "@queueUnheardCardBlockedAny": {
+    "description": "queue.unheardCardBlockedAny"
+  },
+  "queueUnheardCardNoAnswer": "لم ترد أي شاشة. أعد النداء، أو نادِ المريض بنفسك.",
+  "@queueUnheardCardNoAnswer": {
+    "description": "queue.unheardCardNoAnswer"
+  },
+  "queueUnheardCardOffline": "«{screen}» غير متصلة. نادِ المريض بنفسك.",
+  "@queueUnheardCardOffline": {
+    "description": "queue.unheardCardOffline",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardCardOfflineAny": "الشاشات الناطقة غير متصلة. نادِ المريض بنفسك.",
+  "@queueUnheardCardOfflineAny": {
+    "description": "queue.unheardCardOfflineAny"
+  },
+  "queueUnheardNoAnswer": "لم تؤكّد أي شاشة أنها نطقته. أعد النداء، أو نادِ المريض بنفسك.",
+  "@queueUnheardNoAnswer": {
+    "description": "queue.unheardNoAnswer"
+  },
+  "queueUnheardOffline": "«{screen}» غير متصلة منذ {time}.",
+  "@queueUnheardOffline": {
+    "description": "queue.unheardOffline",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnheardOfflineAny": "الشاشات الناطقة غير متصلة.",
+  "@queueUnheardOfflineAny": {
+    "description": "queue.unheardOfflineAny"
+  },
+  "queueUnheardOpenWindow": "نادِ المريض بنفسك، أو افتح نافذة الاستقبال لتتكلّم من هذا الجهاز.",
+  "@queueUnheardOpenWindow": {
+    "description": "queue.unheardOpenWindow"
+  },
+  "queueUnheardSelf": "نادِ المريض بنفسك.",
+  "@queueUnheardSelf": {
+    "description": "queue.unheardSelf"
+  },
+  "queueUnheardTitle": "الرقم {number} إلى {label}: لم يؤكَّد سماع النداء",
+  "@queueUnheardTitle": {
+    "description": "queue.unheardTitle",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "queueUnmute": "أعد الصوت الآن",
+  "@queueUnmute": {
+    "description": "queue.unmute"
+  },
+  "queueUntilDayEnd": "حتى نهاية اليوم",
+  "@queueUntilDayEnd": {
+    "description": "queue.untilDayEnd"
+  },
+  "queueUntilTime": "حتى {time}",
+  "@queueUntilTime": {
+    "description": "queue.untilTime",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueVoiceOffNote": "النداء الصوتي متوقف؛ يشغّله المالك من «الصوت».",
+  "@queueVoiceOffNote": {
+    "description": "queue.voiceOffNote"
+  },
+  "queueVoiceOffNow": "النداء الصوتي متوقف في هذا الفرع",
+  "@queueVoiceOffNow": {
+    "description": "queue.voiceOffNow"
   },
   "queueWaitingEmpty": "لا أحد في الانتظار الآن.",
   "@queueWaitingEmpty": {
@@ -29951,6 +30368,26 @@
   "@queueWalkInTypesNone": {
     "description": "queue.walkInTypesNone"
   },
+  "queueWindowElsewhere": "على جهاز آخر",
+  "@queueWindowElsewhere": {
+    "description": "queue.windowElsewhere"
+  },
+  "queueWindowHere": "من هذا الجهاز",
+  "@queueWindowHere": {
+    "description": "queue.windowHere"
+  },
+  "queueWindowOffline": "تعمل دون اتصال",
+  "@queueWindowOffline": {
+    "description": "queue.windowOffline"
+  },
+  "queueWindowOfflineBody": "مفتوحة على هذا الجهاز، وتتكلّم وحدها ما دام الإنترنت مقطوعًا",
+  "@queueWindowOfflineBody": {
+    "description": "queue.windowOfflineBody"
+  },
+  "queueWindowOpenButton": "افتح نافذة الاستقبال",
+  "@queueWindowOpenButton": {
+    "description": "queue.windowOpenButton"
+  },
   "queueWorksArrival": "«حضر»، و«لم يحضر» والتراجع عنه",
   "@queueWorksArrival": {
     "description": "queue.worksArrival"
@@ -30028,6 +30465,31 @@
   "queueSetupChoose": "ما تعرضه…",
   "@queueSetupChoose": {
     "description": "queueSetup.choose"
+  },
+  "queueSetupClips": "الأصوات على الجهاز",
+  "@queueSetupClips": {
+    "description": "queueSetup.clips"
+  },
+  "queueSetupClipsNone": "لم تنزل بعد",
+  "@queueSetupClipsNone": {
+    "description": "queueSetup.clipsNone"
+  },
+  "queueSetupClipsOld": "نسخة سابقة · تنزل الجديدة ثم تُستعمل عند أول هدوء",
+  "@queueSetupClipsOld": {
+    "description": "queueSetup.clipsOld"
+  },
+  "queueSetupClipsPart": "نزل {percent}% منها",
+  "@queueSetupClipsPart": {
+    "description": "queueSetup.clipsPart",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupClipsWhole": "كاملة · تعمل إن انقطع الإنترنت لحظات",
+  "@queueSetupClipsWhole": {
+    "description": "queueSetup.clipsWhole"
   },
   "queueSetupCodeBody": "اكتب الرمز الظاهر على شاشة التلفاز. صالح عشر دقائق من ظهوره، ولخمس محاولات.",
   "@queueSetupCodeBody": {
@@ -30153,6 +30615,26 @@
   "@queueSetupExampleWalkIn": {
     "description": "queueSetup.exampleWalkIn"
   },
+  "queueSetupFateHeard": "سُمع",
+  "@queueSetupFateHeard": {
+    "description": "queueSetup.fateHeard"
+  },
+  "queueSetupFateMissed": "وصل متأخرًا فلم يُنطق",
+  "@queueSetupFateMissed": {
+    "description": "queueSetup.fateMissed"
+  },
+  "queueSetupFateShown": "ظهر على الشاشة",
+  "@queueSetupFateShown": {
+    "description": "queueSetup.fateShown"
+  },
+  "queueSetupFateSilent": "ظهر دون صوت",
+  "@queueSetupFateSilent": {
+    "description": "queueSetup.fateSilent"
+  },
+  "queueSetupFateUnheard": "لا تأكيد",
+  "@queueSetupFateUnheard": {
+    "description": "queueSetup.fateUnheard"
+  },
   "queueSetupItemsHint": "حتى {page} أعمدة على الشاشة؛ أكثر من ذلك تتناوب كل عشر ثوانٍ. {max} على الأكثر.",
   "@queueSetupItemsHint": {
     "description": "queueSetup.itemsHint",
@@ -30216,7 +30698,7 @@
   "@queueSetupLastCall": {
     "description": "queueSetup.lastCall"
   },
-  "queueSetupLastCallValue": "الرقم {number} ← {label} · الساعة {time}",
+  "queueSetupLastCallValue": "{number} إلى {label}، {time}",
   "@queueSetupLastCallValue": {
     "description": "queueSetup.lastCallValue",
     "placeholders": {
@@ -30290,6 +30772,10 @@
   "queueSetupNoAnswer": "لم يصل الطلب؛ تحقّق من الاتصال وأعد المحاولة",
   "@queueSetupNoAnswer": {
     "description": "queueSetup.noAnswer"
+  },
+  "queueSetupNoCallToday": "لا نداء اليوم بعد",
+  "@queueSetupNoCallToday": {
+    "description": "queueSetup.noCallToday"
   },
   "queueSetupNoDoctorMatch": "لا طبيب بهذا الاسم",
   "@queueSetupNoDoctorMatch": {
@@ -30468,7 +30954,7 @@
   "@queueSetupScreensFailed": {
     "description": "queueSetup.screensFailed"
   },
-  "queueSetupScreensLine": "شاشات الانتظار في {branch} · أرقام وتسميات غرف فقط، بلا أسماء",
+  "queueSetupScreensLine": "شاشات الانتظار في {branch} · أرقام وتسميات غرف فقط، بلا أسماء، كتابةً وصوتًا",
   "@queueSetupScreensLine": {
     "description": "queueSetup.screensLine",
     "placeholders": {
@@ -30530,6 +31016,66 @@
         "type": "String"
       }
     }
+  },
+  "queueSetupSoundHelpBlocked": "اضغط على الشاشة مرة واحدة لتفعيله.",
+  "@queueSetupSoundHelpBlocked": {
+    "description": "queueSetup.soundHelpBlocked"
+  },
+  "queueSetupSoundHelpDownloading": "الأرقام التي وصلت تُنطق، والباقي بالجرس.",
+  "@queueSetupSoundHelpDownloading": {
+    "description": "queueSetup.soundHelpDownloading"
+  },
+  "queueSetupSoundHelpKnown": "آخر ما عُرف {time}: {state}.",
+  "@queueSetupSoundHelpKnown": {
+    "description": "queueSetup.soundHelpKnown",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSetupSoundHelpMuted": "يعود الصوت وحده بعد المدة.",
+  "@queueSetupSoundHelpMuted": {
+    "description": "queueSetup.soundHelpMuted"
+  },
+  "queueSetupSoundHelpOff": "يشغّله المالك من «الصوت».",
+  "@queueSetupSoundHelpOff": {
+    "description": "queueSetup.soundHelpOff"
+  },
+  "queueSetupSoundHelpQuiet": "وقت هادئ من «الصوت».",
+  "@queueSetupSoundHelpQuiet": {
+    "description": "queueSetup.soundHelpQuiet"
+  },
+  "queueSetupSoundHelpShowOnly": "غيّره من «الصوت».",
+  "@queueSetupSoundHelpShowOnly": {
+    "description": "queueSetup.soundHelpShowOnly"
+  },
+  "queueSetupSoundTest": "اختبار الصوت",
+  "@queueSetupSoundTest": {
+    "description": "queueSetup.soundTest"
+  },
+  "queueSetupSoundTestNote": "جرس، ثم «الرقم واحد». تظهر كلمة «اختبار» على الشاشة، ولا يُسجَّل نداءً.",
+  "@queueSetupSoundTestNote": {
+    "description": "queueSetup.soundTestNote"
+  },
+  "queueSetupSoundTestQuiet": "يُسمع بالصوت العام مع أن الوقت هادئ، لأنك أمام الشاشة.",
+  "@queueSetupSoundTestQuiet": {
+    "description": "queueSetup.soundTestQuiet"
+  },
+  "queueSetupSoundWasBlocked": "الصوت غير مفعّل",
+  "@queueSetupSoundWasBlocked": {
+    "description": "queueSetup.soundWasBlocked"
+  },
+  "queueSetupSoundWasDownloading": "ينزّل الأصوات",
+  "@queueSetupSoundWasDownloading": {
+    "description": "queueSetup.soundWasDownloading"
+  },
+  "queueSetupSoundWasOn": "الصوت يعمل",
+  "@queueSetupSoundWasOn": {
+    "description": "queueSetup.soundWasOn"
   },
   "queueSetupStale": "غيّر أحدٌ الإعدادات قبل لحظة؛ هذه هي الآن",
   "@queueSetupStale": {
@@ -30606,7 +31152,7 @@
   "@queueSetupTestTicket": {
     "description": "queueSetup.testTicket"
   },
-  "queueSetupTier1Note": "شاشة على جهاز الاستقبال نفسه (كابل HDMI) لا تحتاج ربطًا: «شاشة الانتظار» في «الدور اليوم» تفتحها نافذةً ثانية، وتعمل دون اتصال. الربط هنا لجهاز مستقل (علبة Android TV أو تلفاز بمتصفح Fully Kiosk).",
+  "queueSetupTier1Note": "شاشة على جهاز الاستقبال نفسه (كابل HDMI) لا تحتاج ربطًا: «نافذة الاستقبال» في «الدور اليوم» تفتحها نافذةً ثانية، وتعمل وتتكلّم دون اتصال. الربط هنا لجهاز مستقل (علبة Android TV أو تلفاز بمتصفح Fully Kiosk).",
   "@queueSetupTier1Note": {
     "description": "queueSetup.tier1Note"
   },
@@ -35473,6 +36019,10 @@
       }
     }
   },
+  "voiceLinks": "النداءات والصوت",
+  "@voiceLinks": {
+    "description": "voice.links"
+  },
   "voiceListenClosed": "يُفتح الاستماع فور نشر حزمة الصوت.",
   "@voiceListenClosed": {
     "description": "voice.listenClosed"
@@ -36051,6 +36601,10 @@
   "voiceScreensTitle": "الشاشات التي تتكلّم",
   "@voiceScreensTitle": {
     "description": "voice.screensTitle"
+  },
+  "voiceSettingsLink": "إعدادات الصوت",
+  "@voiceSettingsLink": {
+    "description": "voice.settingsLink"
   },
   "voiceShared": "العبارة نفسها لـ{rooms}",
   "@voiceShared": {
@@ -37267,6 +37821,49 @@
   "@waitingRoomTvRevokedTitle": {
     "description": "waitingRoom.tvRevokedTitle"
   },
+  "waitingRoomTvSoundBlocked": "الصوت غير مفعّل",
+  "@waitingRoomTvSoundBlocked": {
+    "description": "waitingRoom.tvSoundBlocked"
+  },
+  "waitingRoomTvSoundDownloading": "تنزل الأصوات {percent}%",
+  "@waitingRoomTvSoundDownloading": {
+    "description": "waitingRoom.tvSoundDownloading",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvSoundMuted": "مكتومة حتى {time}",
+  "@waitingRoomTvSoundMuted": {
+    "description": "waitingRoom.tvSoundMuted",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvSoundNoCalls": "لا يصل نداء",
+  "@waitingRoomTvSoundNoCalls": {
+    "description": "waitingRoom.tvSoundNoCalls"
+  },
+  "waitingRoomTvSoundOn": "الصوت يعمل",
+  "@waitingRoomTvSoundOn": {
+    "description": "waitingRoom.tvSoundOn"
+  },
+  "waitingRoomTvSoundQuiet": "صامتة حتى {time}",
+  "@waitingRoomTvSoundQuiet": {
+    "description": "waitingRoom.tvSoundQuiet",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingRoomTvSoundQuietAll": "صامتة الآن",
+  "@waitingRoomTvSoundQuietAll": {
+    "description": "waitingRoom.tvSoundQuietAll"
+  },
   "waitingRoomTvStarts": "تبدأ {time}",
   "@waitingRoomTvStarts": {
     "description": "waitingRoom.tvStarts",
@@ -37275,6 +37872,14 @@
         "type": "String"
       }
     }
+  },
+  "waitingRoomTvTap": "اضغط لتفعيل الصوت",
+  "@waitingRoomTvTap": {
+    "description": "waitingRoom.tvTap"
+  },
+  "waitingRoomTvTapHint": "المس الشاشة، أو اضغط OK على جهاز التحكم. مرة واحدة تكفي.",
+  "@waitingRoomTvTapHint": {
+    "description": "waitingRoom.tvTapHint"
   },
   "waitingRoomTvTest": "اختبار",
   "@waitingRoomTvTest": {

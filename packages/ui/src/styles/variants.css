@@ -256,6 +256,46 @@
   box-shadow: inset 0 0 0 calc(var(--tv-unit) * --value(number)) var(--shifa-color-brand-accent);
 }
 
+/* The five bars that move while a call is heard (A-10-04, CallFlash; drawing A10Tv). */
+@utility tv-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--tv-unit) * 2);
+  height: calc(var(--tv-unit) * 18);
+
+  & > * {
+    width: calc(var(--tv-unit) * 2.5);
+    height: 40%;
+    border-radius: var(--shifa-shape-radius-pill);
+    background: currentColor;
+    animation: shifa-sound-wave 900ms ease-in-out infinite alternate;
+  }
+  & > :nth-child(2) {
+    height: 90%;
+    animation-delay: -300ms;
+  }
+  & > :nth-child(3) {
+    height: 60%;
+    animation-delay: -600ms;
+  }
+  & > :nth-child(4) {
+    height: 100%;
+    animation-delay: -150ms;
+  }
+  & > :nth-child(5) {
+    height: 45%;
+    animation-delay: -450ms;
+  }
+}
+@keyframes shifa-sound-wave {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 /* The call on the waiting-room display (A-05-01, CallFlash): the frame breathes twice when a
  * number is called, so eyes across the hall find it; never under reduced motion. */
 @theme {

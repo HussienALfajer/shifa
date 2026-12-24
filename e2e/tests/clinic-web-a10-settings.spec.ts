@@ -1,5 +1,5 @@
 // Slice A-10-05: the voice of the waiting room against the built API and a real database (spec A-10
-// criteria 8–11, 24–30, 35–39, 43 as seen on screen), with a pack of tones. The twenty-seventh
+// criteria 8–11, 24–30, 35–39, 43 as seen on screen), with a pack of tones. The twenty-eighth
 // seeded clinic holds the A-05 world. (1) the owner prepares the rooms before any pack is
 // published; (2) the eighth super admin uploads a pack the machine refuses, then a good one, and
 // hears it by keyboard; (3) publishes it once all it needs is approved; (4) the owner switches the
@@ -67,8 +67,8 @@ test.beforeAll(async ({ browser }) => {
     return context.newPage();
   };
   [owner, doctor, admin] = [await open(), await open(), await open()];
-  const clinic = seeded().clinics[26]?.owner;
-  if (!clinic) throw new Error('the twenty-seventh seeded clinic is missing');
+  const clinic = seeded().clinics[27]?.owner;
+  if (!clinic) throw new Error('the twenty-eighth seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
@@ -255,7 +255,8 @@ test('(5) a call stands in the log with what became of it; the doctor sees their
   await doctor.getByRole('button', { name: /^التالي: / }).click();
   await expect(doctor.getByText(/^نُودي الرقم /)).toBeVisible();
 
-  await owner.goto(`${urls().clinic}/queue/calls`);
+  await owner.goto(`${urls().clinic}/queue`);
+  await owner.getByRole('link', { name: 'سجل النداءات' }).click();
   await expect(owner.getByRole('heading', { name: 'سجل النداءات', level: 1 })).toBeVisible();
   await expect(owner.getByTestId('call-row')).toHaveCount(1);
   await expect(owner.getByTestId('call-row')).toContainText(world.doctor.name);
@@ -263,7 +264,7 @@ test('(5) a call stands in the log with what became of it; the doctor sees their
   await owner.getByRole('checkbox', { name: 'ما لم يُسمع فقط' }).click();
   await expect(owner.getByTestId('call-row').or(owner.getByText('كل النداءات سُمعت'))).toBeVisible();
 
-  await doctor.goto(`${urls().clinic}/queue/calls`);
+  await doctor.getByRole('link', { name: 'سجل نداءاتي' }).click();
   await expect(doctor.getByRole('heading', { name: 'سجل نداءاتي', level: 1 })).toBeVisible();
   await expect(doctor.getByTestId('call-row')).toHaveCount(1);
   await lookAtAll(doctor, 'calls-mine');

@@ -1,4 +1,5 @@
 // The data QueueCard shows (A-05-01, sheet A05SheetQueueCard).
+import type { ReactNode } from 'react';
 import type { BadgeTone } from '../badge/badge.tsx';
 
 export type QueueMark =
@@ -96,6 +97,8 @@ export interface QueueCardProps {
   inRoom?: QueueInRoom | undefined;
   /** Said when nobody is in the room («الغرفة فارغة.»). */
   roomEmpty?: string | undefined;
+  /** Under who is in the room: a CallConfirm when nobody confirmed that the call was heard. */
+  callNotice?: ReactNode;
   /** In the server's order; the first is called next. */
   waiting: readonly QueueWaitingEntry[];
   /** Below a cut list («و5 آخرون»). */

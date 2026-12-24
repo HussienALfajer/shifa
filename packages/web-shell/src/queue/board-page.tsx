@@ -4,12 +4,12 @@
 // the A-05-05 client (a signal refetches; polling every 15 s while the socket is down), and the
 // keys F1–F4 for each card's «التالي» (I7). The accountant and a support session read it without
 // actions (G11). Every press goes through `useBoard`; dialogs through `BoardDialog`.
+import type { SessionView } from '@shifa/contracts';
 import { Button, EmptyState } from '@shifa/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
-import type { BookPatient } from '../appointments/book/book-appointment.tsx';
 import { useWorkingBranch } from '../appointments/branch.ts';
 import { useRooms } from '../appointments/data.ts';
 import { RatesStrip } from '../billing/rates-strip.tsx';
@@ -17,7 +17,6 @@ import { useCardVitals } from '../clinical/vitals/queue-vitals.tsx';
 import { isSupport } from '../guard.ts';
 import { OfflineBanner } from '../offline/banner.tsx';
 import type { DeviceState } from '../offline/device.ts';
-import type { LocalDay } from '../offline/local-day.ts';
 import { searchLocal } from '../offline/search.ts';
 import { placeHere } from '../offline/ticket.ts';
 import { useOffline } from '../offline/use-offline.tsx';
@@ -27,28 +26,32 @@ import {
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../realtime/index.ts';
-import { LocalScreenHost, type ScreenPlace, screenFromToday } from '../waiting/local-screen.tsx';
+import {
+  LocalScreenHost,
+  openLocalScreen,
+  type ScreenPlace,
+  useLocalScreenOpen,
+} from '../waiting/local-screen.tsx';
 import { BoardCard, type CardActions } from './board-card.tsx';
 import { Loading, nameIn, Summary, useClock, useScreensSignal } from './board-parts.tsx';
-import {
-  type QueueCard,
-  type QueueSearchItem,
-  type TodayRead,
-  todayKey,
-  useQueueToday,
-} from './data.ts';
+import { type QueueSearchItem, type TodayRead, todayKey, useQueueToday } from './data.ts';
 import { Desk } from './desk.tsx';
 import { type Ask, BoardDialog } from './dialogs.tsx';
+import { confirmMoments, soundMoments, useMoments } from './heard.ts';
+import { MuteDialog, useMute } from './mute.tsx';
 import { type Printing, PrintSheet } from './print-sheet.tsx';
+import { useHasVoice } from './screen-sound.tsx';
 import { ScreensStrip } from './screens-strip.tsx';
 import { QueueSearch } from './search.tsx';
 import { useQueueText } from './text.ts';
 import { useBoardAnswers } from './use-answers.ts';
 import { type Board, useBoard } from './use-board.ts';
-import { isEnded } from './view.ts';
+import { useCalls } from './use-calls.ts';
+import { VoiceAlerts } from './voice-alert.tsx';
+import { presetOf } from './walk-in/preset.ts';
 import { WalkInDrawer } from './walk-in/walk-in-drawer.tsx';
+import { useWindowScreen } from './window-voice.ts';
 
-const KEYS = ['F1', 'F2', 'F3', 'F4'] as const;
 /** `?walkIn=any`: opened from the board, no doctor chosen yet. */
 const ANY_DOCTOR = 'any';
 
@@ -72,6 +75,7 @@ export function QueueBoardPage() {
                 tenantId={session.tenantId ?? ''}
                 branchId={branchId}
                 manage={session.permissions.includes('queue.manage') && !isSupport(session)}
+                wide={runsBoard(session, branchId)}
                 call={session.permissions.includes('queue.call') && !isSupport(session)}
                 register={session.permissions.includes('patients.manage') && !isSupport(session)}
                 device={device}
@@ -87,10 +91,17 @@ export function QueueBoardPage() {
   );
 }
 
+/** A role here beside the doctor's: a doctor alone is held to their own queue (A-05-02). */
+const runsBoard = (session: SessionView, branchId: string) =>
+  session.roles.some(
+    (r) => r.role !== 'doctor' && (r.branchId === null || r.branchId === branchId),
+  );
+
 function BoardBody({
   tenantId,
   branchId,
   manage,
+  wide,
   call,
   register,
   device,
@@ -99,6 +110,8 @@ function BoardBody({
   tenantId: string;
   branchId: string;
   manage: boolean;
+  /** With `manage`, over every doctor's queue: the branch's sound is theirs too (A-10-04). */
+  wide: boolean;
   call: boolean;
   /** «تسجيل سريع» inside «مراجع بدون موعد» (`patients.manage`). */
   register: boolean;
@@ -167,61 +180,42 @@ function BoardBody({
     ? { pending: local.pending, tickets: local.provisionalTickets, files: local.provisionalFiles }
     : undefined;
   // The tier-1 window on this PC draws the day the board holds (numbers and labels only).
-  const { clinicName, branchName } = place;
-  const screen = useMemo(
-    () => (read ? screenFromToday(read.day, { clinicName, branchName }, read.receivedAt) : null),
-    [read, clinicName, branchName],
-  );
+  const localWindow = useWindowScreen({
+    tenantId,
+    branchId,
+    place,
+    read,
+    online: today.data,
+    offline,
+    manage: manage && wide,
+  });
 
-  const next = useCallback(
-    (card: QueueCard) => {
-      void board
-        .write(
-          card.queueId,
-          (env) => board.writes.next(card.queueId, card.version, env),
-          board.twins?.next(card) ?? null,
-          (view) => {
-            board.toast.show({
-              title: view.number
-                ? text('calledOffline', { number: view.number })
-                : text('nobodyWaitingOffline'),
-            });
-          },
-        )
-        .then((answer) => {
-          if (!answer) return;
-          if (answer.call) board.announce(card.queueId, answer.call);
-          else if (answer.done?.ticketNumber) {
-            board.toast.show({ title: text('finished', { number: answer.done.ticketNumber }) });
-          }
-        });
-    },
-    [board, text],
+  const { next, recall } = useCalls(board, readOnly || ask !== null ? null : (day ?? null));
+  // The screens and their sound are the server's to say: offline, as it said last. A call of a day
+  // drawn from the device is not judged: its results are not here (A-10-04).
+  const said = today.data?.day;
+  const sounding = day && {
+    ...day,
+    screens: said?.screens ?? [],
+    voice: said?.voice ?? day.voice,
+  };
+  const judged = local ? null : today.data;
+  useMoments(
+    judged ? { now: judged.day.now, receivedAt: judged.receivedAt } : null,
+    judged ? [...confirmMoments(judged.day.cards), ...soundMoments(judged.day)] : [],
+    () => void today.refetch(),
   );
-
-  // F1–F4: «التالي» of each card in order, never while a dialog is open or with read only.
-  useEffect(() => {
-    if (readOnly || !day) return;
-    const onKey = (event: KeyboardEvent) => {
-      // A held key repeats: only the first press calls (each repeat would call the next patient).
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-      const index = KEYS.indexOf(event.key as (typeof KEYS)[number]);
-      if (index < 0 || ask !== null) return;
-      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
-      const card = day.cards[index];
-      if (!card || isEnded(card) || (card.inRoom === null && card.waiting.length === 0)) return;
-      if (board.busy.has(card.queueId)) return;
-      event.preventDefault();
-      next(card);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [readOnly, day, ask, board.busy, next]);
+  const mute = useMute(board, branchId);
+  const windowOpen = useLocalScreenOpen(branchId);
+  const hasVoice = useHasVoice(
+    tenantId,
+    branchId,
+    sounding?.voice.enabled ?? false,
+    offline.online && today.isSuccess,
+  );
 
   if (today.isPending && !local) return <Loading />;
-  if (!day) {
+  if (!day || !sounding) {
     return (
       <EmptyState
         icon="warning"
@@ -240,6 +234,7 @@ function BoardBody({
   const clock = { timeZone: day.timeZone, now };
   const actions: CardActions = {
     next,
+    recall,
     arrive: (card, id) => {
       answers.arrive(card.queueId, id, nameIn(card, id));
     },
@@ -290,6 +285,21 @@ function BoardBody({
           isBusy={(item) => board.busy.has(cardOfItem(item)?.queueId ?? '')}
         />
       )}
+      {!readOnly && !local && (
+        <VoiceAlerts
+          day={sounding}
+          now={now}
+          text={text}
+          windowOpen={windowOpen}
+          isBusy={(queueId) => board.busy.has(queueId)}
+          onRecall={recall}
+          onOpenWindow={() => {
+            openLocalScreen(branchId);
+          }}
+          onUnmute={manage && wide ? () => void mute.send({ off: true }) : undefined}
+          unmuting={mute.busy}
+        />
+      )}
       {day.cards.length === 0 ? (
         <EmptyState
           art="jasmine"
@@ -311,24 +321,30 @@ function BoardBody({
               rooms={roomOptions}
               actions={actions}
               marks={marks}
+              sound={local ? null : sounding}
             />
           ))}
         </div>
       )}
-      {!readOnly && <LocalScreenHost branchId={branchId} screen={screen} />}
-      {offline.online ? (
-        <ScreensStrip
-          screens={day.screens}
-          timeZone={day.timeZone}
+      {!readOnly && (
+        <LocalScreenHost
           branchId={branchId}
-          board={board}
-          readOnly={!manage}
+          screen={localWindow.screen}
+          voice={localWindow.voice}
         />
-      ) : (
-        <p data-testid="screens-offline" className="m-0 text-data text-text-muted">
-          {text('screensTitle')} · {text('screensOffline')}
-        </p>
       )}
+      <ScreensStrip
+        day={sounding}
+        now={now}
+        branchId={branchId}
+        board={board}
+        readOnly={!manage}
+        hasVoice={hasVoice}
+        mute={manage && wide ? mute : undefined}
+        windowOpen={windowOpen}
+        online={offline.online}
+      />
+      {mute.asking && <MuteDialog mute={mute} branchName={place.branchName} />}
       <BoardDialog
         ask={ask}
         answers={answers}
@@ -355,33 +371,6 @@ function BoardBody({
       )}
     </div>
   );
-}
-
-/** A chart of today as the walk-in's patient (the device's store, else the day's cards). */
-function presetOf(id: string, local: LocalDay | null, day: TodayRead['day']): BookPatient | null {
-  const kept = local?.patients.get(id);
-  if (kept) {
-    return {
-      id,
-      displayName: kept.displayName,
-      fileNumber: kept.fileNumber,
-      noShowCount: kept.noShowCount,
-    };
-  }
-  for (const card of day.cards) {
-    for (const e of [card.inRoom, ...card.waiting, ...card.notArrived, ...card.exits]) {
-      if (e?.patient.id === id) {
-        const p = e.patient;
-        return {
-          id,
-          displayName: p.displayName,
-          fileNumber: p.fileNumber,
-          noShowCount: p.noShowCount,
-        };
-      }
-    }
-  }
-  return null;
 }
 
 export type { Board };

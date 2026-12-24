@@ -287,9 +287,10 @@ export function ticket(n: number, extra: Partial<Ticket> = {}): Ticket {
   };
 }
 
-export type A05Role = 'reception' | 'doctor' | 'accountant' | 'support';
+export type A05Role = 'owner' | 'reception' | 'doctor' | 'accountant' | 'support';
 
 const QUEUE_KEYS: Record<A05Role, string[]> = {
+  owner: ['queue.view', 'queue.manage', 'queue.call', 'queue.setup.manage', 'patients.view'],
   reception: ['queue.view', 'queue.manage', 'queue.call', 'appointments.view', 'patients.view'],
   doctor: ['queue.view', 'queue.manage', 'queue.call', 'appointments.view'],
   accountant: ['queue.view', 'appointments.view'],

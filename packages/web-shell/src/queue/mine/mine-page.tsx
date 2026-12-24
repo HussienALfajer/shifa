@@ -22,18 +22,23 @@ import { useUnsignedSignal } from '../../clinical/unsigned/data.ts';
 import { MineTabs } from '../../clinical/unsigned/tabs.tsx';
 import {
   RealtimeProvider,
+  useQueueSignals,
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../../realtime/index.ts';
+import { useVoiceText } from '../../voice/text.ts';
+import { useWakeLock } from '../../wake-lock.ts';
+import type { QueueCard } from '../data.ts';
 import { type Ask, BoardDialog } from '../dialogs.tsx';
+import { confirmMoments, useMoments } from '../heard.ts';
 import { useQueueText } from '../text.ts';
 import { useBoardAnswers } from '../use-answers.ts';
 import { useBoard } from '../use-board.ts';
 import { useCallNext } from './call-next.tsx';
 import { type MineRead, mineKey, mineStore, useQueueMine } from './mine-data.ts';
+import { CallHeard } from './mine-heard.tsx';
 import { ActionBar, NextList, NowPanel } from './mine-parts.tsx';
 import { useMyQueueText } from './text.ts';
-import { useWakeLock } from './wake-lock.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TICK_MS = 30_000;
@@ -94,6 +99,7 @@ function Loading() {
 function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: string | null }) {
   const text = useMyQueueText();
   const words = useQueueText();
+  const voiceText = useVoiceText();
   const queryClient = useQueryClient();
   const writes = opensVisits(useSignedIn());
   const key = useMemo(() => mineKey(tenantId, branchId), [tenantId, branchId]);
@@ -111,6 +117,22 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
   const now = useClock(read.data);
   const [ask, setAsk] = useState<Ask | null>(null);
   const callNext = useCallNext({ board, queryKey: key });
+  // What a screen did with the call comes on its own signal; the end of the wait comes from the
+  // clock alone (A-10-04).
+  useQueueSignals((signal) => {
+    if (signal.kind === 'call_result') void queryClient.invalidateQueries({ queryKey: key });
+  });
+  useMoments(
+    read.data ? { now: read.data.mine.now, receivedAt: read.data.receivedAt } : null,
+    card ? confirmMoments([card]) : [],
+    () => void read.refetch(),
+  );
+  const recall = async ({ queueId }: QueueCard) => {
+    const answer = await board.run(queueId, () => board.writes.recall(queueId));
+    if (answer) {
+      board.toast.show({ title: words('recalledToast', { number: answer.call.ticketNumber }) });
+    }
+  };
   const zone = read.data?.mine.timeZone ?? 'UTC';
   const answers = useBoardAnswers(
     board,
@@ -135,6 +157,15 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
           <h1 className="m-0 text-heading-md leading-heading font-semibold">{text('title')}</h1>
           <p className="m-0 text-data leading-body text-text-muted">{sub}</p>
         </div>
+        {card && (
+          <Link
+            to="/queue/calls"
+            search={{ from: 'mine', doctor: card.doctor.memberId }}
+            className={'self-center text-data font-medium text-brand-primary'}
+          >
+            {voiceText('logMineTitle')}
+          </Link>
+        )}
         {delay}
       </div>
     </>
@@ -280,6 +311,17 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
             timeZone={zone}
             now={now}
             visit={card.inRoom && <OpenVisitButton entry={card.inRoom} branchId={branchId} />}
+            heard={
+              online && (
+                <CallHeard
+                  card={card}
+                  now={now}
+                  timeZone={zone}
+                  busy={busy}
+                  onRecall={() => void recall(card)}
+                />
+              )
+            }
           />
           <ActionBar
             card={card}
@@ -288,16 +330,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
             onNext={() => {
               callNext.press(read.data, card);
             }}
-            onRecall={() => {
-              void board
-                .run(card.queueId, () => board.writes.recall(card.queueId))
-                .then((answer) => {
-                  if (answer)
-                    board.toast.show({
-                      title: words('recalledToast', { number: answer.call.ticketNumber }),
-                    });
-                });
-            }}
+            onRecall={() => void recall(card)}
             onBack={() => {
               if (card.inRoom) {
                 setAsk({
