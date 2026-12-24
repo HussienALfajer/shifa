@@ -10,18 +10,27 @@ import { Navigate, useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
+import { useCapabilities } from '../capabilities.ts';
 import type { SessionView } from '../session.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
+import { VOICE_FEATURE } from '../voice/feature.ts';
 import { type SchedulingAccess, schedulingAccess } from './data.ts';
 import { useSchedulingText } from './text.ts';
 
-export type SchedulingTab = 'hours' | 'exceptions' | 'types' | 'rooms' | 'queue' | 'screens';
+export type SchedulingTab =
+  | 'hours'
+  | 'exceptions'
+  | 'types'
+  | 'rooms'
+  | 'queue'
+  | 'screens'
+  | 'voice';
 
 /** Types and rooms (part 2): `scheduling.setup.manage`, the clinic's setup, not per branch. */
 const SETUP_TABS: readonly SchedulingTab[] = ['types', 'rooms'];
 const isSetup = (tab: SchedulingTab) => SETUP_TABS.includes(tab);
-/** «إعدادات الدور» and «الشاشات» (A-05-15): `queue.setup.manage`, per branch. */
-const QUEUE_TABS: readonly SchedulingTab[] = ['queue', 'screens'];
+/** «إعدادات الدور», «الشاشات» (A-05-15) and «الصوت» (A-10-05): `queue.setup.manage`, per branch. */
+const QUEUE_TABS: readonly SchedulingTab[] = ['queue', 'screens', 'voice'];
 const isQueue = (tab: SchedulingTab) => QUEUE_TABS.includes(tab);
 
 export interface SchedulingPlace {
@@ -42,6 +51,7 @@ const PATHS = {
     rooms: '/settings/scheduling/rooms',
     queue: '/settings/queue',
     screens: '/settings/screens',
+    voice: '/settings/voice',
   },
   own: { hours: '/account/hours', exceptions: '/account/leave' },
 } as const;
@@ -85,6 +95,8 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
   const session = useSignedIn();
   const clinic = useActiveClinic(session);
   const tenantId = session?.tenantId ?? null;
+  // «الصوت» is there for a plan that calls by voice (spec A-10 criterion 28).
+  const voice = useCapabilities(tenantId).data?.entitlements[VOICE_FEATURE] === true;
   const [picked, setPicked] = useState(() => (tenantId ? chosen.get(tenantId) : undefined));
   if (!session || tenantId === null) return null;
   const access = schedulingAccess(session);
@@ -130,6 +142,9 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
           ? [
               { value: 'queue' as const, label: text('queueTitle') },
               { value: 'screens' as const, label: text('screensTitle') },
+              ...(voice || tab === 'voice'
+                ? [{ value: 'voice' as const, label: text('voiceTitle') }]
+                : []),
             ]
           : []),
       ];

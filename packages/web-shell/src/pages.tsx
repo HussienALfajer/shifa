@@ -16,6 +16,7 @@ import { ClinicsPage } from './admin/clinics-page.tsx';
 import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
 import { PlacesPage } from './admin/places/places-page.tsx';
+import { VoicePacksPage } from './admin/voice-packs/packs-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
@@ -70,6 +71,8 @@ import { TeamPage } from './team/team-page.tsx';
 import { useText } from './text.ts';
 import { type ThemePreference, useThemePreference } from './theme.ts';
 import { useSignOut } from './use-sign-out.ts';
+import { CallLogPage } from './voice/log/log-page.tsx';
+import { VoicePage } from './voice/settings/voice-page.tsx';
 
 export { useText };
 
@@ -258,6 +261,8 @@ export const shellPages: ShellPages = {
   queueSettings: QueueSettingsPage,
   queueScreens: QueueScreensPage,
   queueScreenAdd: QueueScreenAddPage,
+  voiceSettings: VoicePage,
+  callLog: CallLogPage,
   queueOffline: QueueOfflinePage,
   billingHome: BillingHomePage,
   billingRates: BillingRatesPage,
@@ -294,5 +299,6 @@ export const shellPages: ShellPages = {
   announcements: AnnouncementsPage,
   places: PlacesPage,
   clinicalLists: ClinicalListsPage,
+  voicePacks: VoicePacksPage,
   notFound: NotFoundPage,
 };

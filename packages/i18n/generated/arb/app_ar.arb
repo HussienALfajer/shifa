@@ -18209,6 +18209,10 @@
   "@commonNavTeam": {
     "description": "common.navTeam"
   },
+  "commonNavVoicePacks": "حزم الصوت",
+  "@commonNavVoicePacks": {
+    "description": "common.navVoicePacks"
+  },
   "commonNoClinicText": "لم يعد لك دور في أي عيادة، ولا دعوة بانتظارك. اطلب من مالك العيادة رابط دعوة، أو تواصل مع إدارة شفاء.",
   "@commonNoClinicText": {
     "description": "common.noClinicText"
@@ -33590,6 +33594,10 @@
   "@schedulingVersionUsual": {
     "description": "scheduling.versionUsual"
   },
+  "schedulingVoiceTitle": "الصوت",
+  "@schedulingVoiceTitle": {
+    "description": "scheduling.voiceTitle"
+  },
   "schedulingWeekDays": "أيام الأسبوع",
   "@schedulingWeekDays": {
     "description": "scheduling.weekDays"
@@ -35355,6 +35363,1633 @@
   "templatesWhyName": "اكتب اسمًا قبل الحفظ.",
   "@templatesWhyName": {
     "description": "templates.whyName"
+  },
+  "voiceBarLabel": "صوت اليوم من منتصف الليل إلى منتصف الليل",
+  "@voiceBarLabel": {
+    "description": "voice.barLabel"
+  },
+  "voiceBarPart": "من {from} إلى {to} بقوة {volume}%",
+  "@voiceBarPart": {
+    "description": "voice.barPart",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceBarSilent": "من {from} إلى {to} صامت",
+  "@voiceBarSilent": {
+    "description": "voice.barSilent",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceBeforeTitle": "قبل أول يوم",
+  "@voiceBeforeTitle": {
+    "description": "voice.beforeTitle"
+  },
+  "voiceCallText": "جرس، ثم الرقم، ثم الوجهة. لا يُنطق اسم مريض ولا طبيب ولا اختصاص.",
+  "@voiceCallText": {
+    "description": "voice.callText"
+  },
+  "voiceCallTitle": "النداء الصوتي",
+  "@voiceCallTitle": {
+    "description": "voice.callTitle"
+  },
+  "voiceCorrection": "تصحيح الصوت",
+  "@voiceCorrection": {
+    "description": "voice.correction"
+  },
+  "voiceDeniedText": "يغيّرها من يملك «إعداد الدور». تستطيع اختبار الصوت من «الشاشات» في «الدور اليوم».",
+  "@voiceDeniedText": {
+    "description": "voice.deniedText"
+  },
+  "voiceDeniedTitle": "إعدادات الصوت للمالك",
+  "@voiceDeniedTitle": {
+    "description": "voice.deniedTitle"
+  },
+  "voiceFailedSaveText": "لم يصل الرد من الخادم. تغييراتك باقية هنا؛ اضغط «احفظ» مرة أخرى.",
+  "@voiceFailedSaveText": {
+    "description": "voice.failedSaveText"
+  },
+  "voiceFailedSaveTitle": "لم يُحفظ",
+  "@voiceFailedSaveTitle": {
+    "description": "voice.failedSaveTitle"
+  },
+  "voiceFailedText": "لم يصل الرد من الخادم. الشاشات تعمل بآخر إعداد وصلها. أعد المحاولة بعد قليل.",
+  "@voiceFailedText": {
+    "description": "voice.failedText"
+  },
+  "voiceFailedTitle": "تعذّر فتح إعدادات الصوت",
+  "@voiceFailedTitle": {
+    "description": "voice.failedTitle"
+  },
+  "voiceFixOverlap": "صحّح الفترتين المتداخلتين قبل الحفظ",
+  "@voiceFixOverlap": {
+    "description": "voice.fixOverlap"
+  },
+  "voiceFixPeriods": "أكمل أوقات الفترات قبل الحفظ",
+  "@voiceFixPeriods": {
+    "description": "voice.fixPeriods"
+  },
+  "voiceFrom": "من",
+  "@voiceFrom": {
+    "description": "voice.from"
+  },
+  "voiceGeneral": "الصوت العام",
+  "@voiceGeneral": {
+    "description": "voice.general"
+  },
+  "voiceHeardNow": "تُسمع الآن {volume}%",
+  "@voiceHeardNow": {
+    "description": "voice.heardNow",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceListenClosed": "يُفتح الاستماع فور نشر حزمة الصوت.",
+  "@voiceListenClosed": {
+    "description": "voice.listenClosed"
+  },
+  "voiceListenFailed": "تعذّر تشغيل الصوت. أعد المحاولة.",
+  "@voiceListenFailed": {
+    "description": "voice.listenFailed"
+  },
+  "voiceListenFull": "استمع إلى نداء كامل",
+  "@voiceListenFull": {
+    "description": "voice.listenFull"
+  },
+  "voiceListenHere": "يُسمع من هذا الجهاز بالصوت الذي اخترته.",
+  "@voiceListenHere": {
+    "description": "voice.listenHere"
+  },
+  "voiceLoading": "جارٍ التحميل",
+  "@voiceLoading": {
+    "description": "voice.loading"
+  },
+  "voiceLogAllDoctors": "كل الأطباء",
+  "@voiceLogAllDoctors": {
+    "description": "voice.logAllDoctors"
+  },
+  "voiceLogAllHeardText": "لا نداء دون صوت أو دون تأكيد في هذه التصفية.",
+  "@voiceLogAllHeardText": {
+    "description": "voice.logAllHeardText"
+  },
+  "voiceLogAllHeardTitle": "كل النداءات سُمعت",
+  "@voiceLogAllHeardTitle": {
+    "description": "voice.logAllHeardTitle"
+  },
+  "voiceLogAt": "الوقت",
+  "@voiceLogAt": {
+    "description": "voice.logAt"
+  },
+  "voiceLogBoard": "الدور اليوم",
+  "@voiceLogBoard": {
+    "description": "voice.logBoard"
+  },
+  "voiceLogBy": "من نادى",
+  "@voiceLogBy": {
+    "description": "voice.logBy"
+  },
+  "voiceLogCalls": "نداءات اليوم",
+  "@voiceLogCalls": {
+    "description": "voice.logCalls"
+  },
+  "voiceLogDeniedText": "يفتحه من يملك «عرض الدور». اطلبه من مالك العيادة.",
+  "@voiceLogDeniedText": {
+    "description": "voice.logDeniedText"
+  },
+  "voiceLogDeniedTitle": "سجل النداءات لمن يرى الدور",
+  "@voiceLogDeniedTitle": {
+    "description": "voice.logDeniedTitle"
+  },
+  "voiceLogDoctor": "الطبيب",
+  "@voiceLogDoctor": {
+    "description": "voice.logDoctor"
+  },
+  "voiceLogFailedText": "لم يصل الرد من الخادم. النداء نفسه يعمل كالمعتاد. أعد المحاولة بعد قليل.",
+  "@voiceLogFailedText": {
+    "description": "voice.logFailedText"
+  },
+  "voiceLogFailedTitle": "تعذّر تحميل السجل",
+  "@voiceLogFailedTitle": {
+    "description": "voice.logFailedTitle"
+  },
+  "voiceLogHeard": "سُمعت",
+  "@voiceLogHeard": {
+    "description": "voice.logHeard"
+  },
+  "voiceLogLoading": "جارٍ تحميل السجل",
+  "@voiceLogLoading": {
+    "description": "voice.logLoading"
+  },
+  "voiceLogMineTitle": "سجل نداءاتي",
+  "@voiceLogMineTitle": {
+    "description": "voice.logMineTitle"
+  },
+  "voiceLogMore": "المزيد",
+  "@voiceLogMore": {
+    "description": "voice.logMore"
+  },
+  "voiceLogMyQueue": "دوري",
+  "@voiceLogMyQueue": {
+    "description": "voice.logMyQueue"
+  },
+  "voiceLogNoMatchText": "اختر طبيبًا آخر أو «كل الأطباء».",
+  "@voiceLogNoMatchText": {
+    "description": "voice.logNoMatchText"
+  },
+  "voiceLogNoMatchTitle": "لا نداءات لهذا الطبيب اليوم",
+  "@voiceLogNoMatchTitle": {
+    "description": "voice.logNoMatchTitle"
+  },
+  "voiceLogNoNames": "بلا أسماء مرضى. لمعرفة صاحب الرقم افتح بطاقة الطبيب في «الدور اليوم».",
+  "@voiceLogNoNames": {
+    "description": "voice.logNoNames"
+  },
+  "voiceLogNoneText": "يظهر هنا كل «التالي» و«إعادة نداء»، ومعه ما حدث على كل شاشة.",
+  "@voiceLogNoneText": {
+    "description": "voice.logNoneText"
+  },
+  "voiceLogNoneTitle": "لا نداءات اليوم بعد",
+  "@voiceLogNoneTitle": {
+    "description": "voice.logNoneTitle"
+  },
+  "voiceLogNoteBlocked": "المتصفح منع الصوت حتى تُضغط الشاشة",
+  "@voiceLogNoteBlocked": {
+    "description": "voice.logNoteBlocked"
+  },
+  "voiceLogNoteLate": "وصل إلى الشاشة بعد {seconds, plural, zero {أقل من ثانية} one {ثانية واحدة} two {ثانيتين} few {{seconds} ثوانٍ} many {{seconds} ثانية} other {{seconds} ثانية}} من النداء",
+  "@voiceLogNoteLate": {
+    "description": "voice.logNoteLate",
+    "placeholders": {
+      "seconds": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceLogNoteNumberMissing": "لم ينزل صوت هذا الرقم بعد",
+  "@voiceLogNoteNumberMissing": {
+    "description": "voice.logNoteNumberMissing"
+  },
+  "voiceLogNotePlaceMissing": "لم ينزل صوت الوجهة بعد",
+  "@voiceLogNotePlaceMissing": {
+    "description": "voice.logNotePlaceMissing"
+  },
+  "voiceLogNoteStopped": "أوقف شفاء هذا المقطع لخطأ فيه",
+  "@voiceLogNoteStopped": {
+    "description": "voice.logNoteStopped"
+  },
+  "voiceLogNoteUnconfirmed": "لم ترد الشاشة خلال {seconds, plural, zero {أقل من ثانية} one {ثانية واحدة} two {ثانيتين} few {{seconds} ثوانٍ} many {{seconds} ثانية} other {{seconds} ثانية}}",
+  "@voiceLogNoteUnconfirmed": {
+    "description": "voice.logNoteUnconfirmed",
+    "placeholders": {
+      "seconds": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceLogNoteUnsent": "يُرسل عند عودة الاتصال",
+  "@voiceLogNoteUnsent": {
+    "description": "voice.logNoteUnsent"
+  },
+  "voiceLogNumber": "الرقم",
+  "@voiceLogNumber": {
+    "description": "voice.logNumber"
+  },
+  "voiceLogOfflineText": "انقطع الاتصال. نداءات الأجهزة الأخرى ونتائج شاشاتها تظهر بعد عودته.",
+  "@voiceLogOfflineText": {
+    "description": "voice.logOfflineText"
+  },
+  "voiceLogOfflineTitle": "نداءات هذا الجهاز فقط",
+  "@voiceLogOfflineTitle": {
+    "description": "voice.logOfflineTitle"
+  },
+  "voiceLogOnlyUnheard": "ما لم يُسمع فقط",
+  "@voiceLogOnlyUnheard": {
+    "description": "voice.logOnlyUnheard"
+  },
+  "voiceLogOrder": "الأحدث أولًا · نداءات اليوم فقط",
+  "@voiceLogOrder": {
+    "description": "voice.logOrder"
+  },
+  "voiceLogRecall": "إعادة نداء",
+  "@voiceLogRecall": {
+    "description": "voice.logRecall"
+  },
+  "voiceLogRecalls": "منها إعادة نداء",
+  "@voiceLogRecalls": {
+    "description": "voice.logRecalls"
+  },
+  "voiceLogResults": "النتيجة على كل شاشة",
+  "@voiceLogResults": {
+    "description": "voice.logResults"
+  },
+  "voiceLogShown": "يظهر {shown} من {total}",
+  "@voiceLogShown": {
+    "description": "voice.logShown",
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceLogSub": "{date} · {branch} · الآن {time}",
+  "@voiceLogSub": {
+    "description": "voice.logSub",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceLogTable": "النداءات",
+  "@voiceLogTable": {
+    "description": "voice.logTable"
+  },
+  "voiceLogTitle": "سجل النداءات",
+  "@voiceLogTitle": {
+    "description": "voice.logTitle"
+  },
+  "voiceLogTo": "إلى",
+  "@voiceLogTo": {
+    "description": "voice.logTo"
+  },
+  "voiceLogTotals": "مجموع اليوم",
+  "@voiceLogTotals": {
+    "description": "voice.logTotals"
+  },
+  "voiceLogUndone": "تراجع",
+  "@voiceLogUndone": {
+    "description": "voice.logUndone"
+  },
+  "voiceLogUnheard": "لم تُسمع أو لم تُؤكَّد",
+  "@voiceLogUnheard": {
+    "description": "voice.logUnheard"
+  },
+  "voiceLogVoiceOffText": "السجل يعرض ما ظهر على الشاشات. يشغّل المالك الصوت من «الإعدادات»، «الصوت».",
+  "@voiceLogVoiceOffText": {
+    "description": "voice.logVoiceOffText"
+  },
+  "voiceLogVoiceOffTitle": "النداء الصوتي متوقف في هذا الفرع",
+  "@voiceLogVoiceOffTitle": {
+    "description": "voice.logVoiceOffTitle"
+  },
+  "voiceLogWaiting": "بانتظار رد الشاشة",
+  "@voiceLogWaiting": {
+    "description": "voice.logWaiting"
+  },
+  "voiceMadeByComputer": "الصوت مولَّد بالحاسوب، راجعه مستمع عربي رقمًا رقمًا قبل أن يصل إليك.",
+  "@voiceMadeByComputer": {
+    "description": "voice.madeByComputer"
+  },
+  "voiceManySpeakText": "إن كانت في صالة واحدة سُمع الصوت صدى. أبقِ واحدة تتكلّم في كل صالة، وغيرها يعرض فقط.",
+  "@voiceManySpeakText": {
+    "description": "voice.manySpeakText"
+  },
+  "voiceManySpeakTitle": "{count, plural, zero {لا شاشة تتكلّم في هذا الفرع} one {شاشة واحدة تتكلّم في هذا الفرع} two {شاشتان تتكلّمان في هذا الفرع} few {{count} شاشات تتكلّم في هذا الفرع} many {{count} شاشة تتكلّم في هذا الفرع} other {{count} شاشة تتكلّم في هذا الفرع}}",
+  "@voiceManySpeakTitle": {
+    "description": "voice.manySpeakTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceNoPackText": "لم تُنشر حزمة الصوت بعد. جهّز الغرف من الآن؛ التشغيل والاستماع يُفتحان فور نشرها.",
+  "@voiceNoPackText": {
+    "description": "voice.noPackText"
+  },
+  "voiceNoPackTitle": "الأصوات قيد المراجعة عند شفاء",
+  "@voiceNoPackTitle": {
+    "description": "voice.noPackTitle"
+  },
+  "voiceNoPhraseText": "نداؤها يقول «الرقم …، انظر إلى الشاشة»، والوجهة تظهر مكتوبة.",
+  "@voiceNoPhraseText": {
+    "description": "voice.noPhraseText"
+  },
+  "voiceNoPhraseTitle": "{count, plural, zero {لا غرفة بلا عبارة صوتية} one {غرفة واحدة بلا عبارة صوتية} two {غرفتان بلا عبارة صوتية} few {{count} غرف بلا عبارة صوتية} many {{count} غرفة بلا عبارة صوتية} other {{count} غرفة بلا عبارة صوتية}}",
+  "@voiceNoPhraseTitle": {
+    "description": "voice.noPhraseTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceNoneSpeaksText": "النداء الصوتي مشغّل، ولن يسمعه أحد. اختر شاشة من «الشاشات التي تتكلّم» أو اربط واحدة.",
+  "@voiceNoneSpeaksText": {
+    "description": "voice.noneSpeaksText"
+  },
+  "voiceNoneSpeaksTitle": "لا شاشة تتكلّم",
+  "@voiceNoneSpeaksTitle": {
+    "description": "voice.noneSpeaksTitle"
+  },
+  "voiceNowAt": "الآن {time}:",
+  "@voiceNowAt": {
+    "description": "voice.nowAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNowGeneral": "{volume}% (الصوت العام)",
+  "@voiceNowGeneral": {
+    "description": "voice.nowGeneral",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNowMuted": "مكتوم من الاستقبال حتى {time}",
+  "@voiceNowMuted": {
+    "description": "voice.nowMuted",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNowPeriod": "{volume}% (فترة خاصة)",
+  "@voiceNowPeriod": {
+    "description": "voice.nowPeriod",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNowSilent": "صامت حتى {time}",
+  "@voiceNowSilent": {
+    "description": "voice.nowSilent",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNowSilentAlways": "صامت طوال اليوم",
+  "@voiceNowSilentAlways": {
+    "description": "voice.nowSilentAlways"
+  },
+  "voiceOff": "متوقف",
+  "@voiceOff": {
+    "description": "voice.off"
+  },
+  "voiceOfflineText": "التعديل والحفظ يحتاجان اتصالًا. نافذة الاستقبال، إن كانت مفتوحة، تتكلّم وحدها.",
+  "@voiceOfflineText": {
+    "description": "voice.offlineText"
+  },
+  "voiceOfflineTitle": "غير متصل",
+  "@voiceOfflineTitle": {
+    "description": "voice.offlineTitle"
+  },
+  "voiceOn": "يعمل",
+  "@voiceOn": {
+    "description": "voice.on"
+  },
+  "voiceOnce": "مرة",
+  "@voiceOnce": {
+    "description": "voice.once"
+  },
+  "voicePercent": "بقوة {volume}%",
+  "@voicePercent": {
+    "description": "voice.percent",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePeriod": "الفترة {place}",
+  "@voicePeriod": {
+    "description": "voice.period",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePeriodAdd": "أضف فترة",
+  "@voicePeriodAdd": {
+    "description": "voice.periodAdd"
+  },
+  "voicePeriodEmpty": "تبدأ وتنتهي في الوقت نفسه. غيّر أحد الوقتين.",
+  "@voicePeriodEmpty": {
+    "description": "voice.periodEmpty"
+  },
+  "voicePeriodIncomplete": "اكتب وقت البداية ووقت النهاية.",
+  "@voicePeriodIncomplete": {
+    "description": "voice.periodIncomplete"
+  },
+  "voicePeriodOverlaps": "تتداخل مع فترة أخرى. لكل ساعة صوت واحد: قدّم إحداهما أو أخّرها.",
+  "@voicePeriodOverlaps": {
+    "description": "voice.periodOverlaps"
+  },
+  "voicePeriodRemove": "احذف الفترة {place}",
+  "@voicePeriodRemove": {
+    "description": "voice.periodRemove",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePeriodTooMany": "فترة زائدة على الحد. احذف واحدة.",
+  "@voicePeriodTooMany": {
+    "description": "voice.periodTooMany"
+  },
+  "voicePeriodVolume": "صوت الفترة {place}",
+  "@voicePeriodVolume": {
+    "description": "voice.periodVolume",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePeriodsNone": "لا فترات خاصة: الصوت العام طوال اليوم.",
+  "@voicePeriodsNone": {
+    "description": "voice.periodsNone"
+  },
+  "voicePeriodsText": "كل يوم، حتى {max, plural, zero {لا فترات} one {فترة واحدة} two {فترتين} few {{max} فترات} many {{max} فترة} other {{max} فترة}}. ما عداها يأخذ الصوت العام. في الفترة الصامتة يظهر الرقم ملء الشاشة دون صوت.",
+  "@voicePeriodsText": {
+    "description": "voice.periodsText",
+    "placeholders": {
+      "max": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePeriodsTitle": "أوقات بصوت مختلف",
+  "@voicePeriodsTitle": {
+    "description": "voice.periodsTitle"
+  },
+  "voicePhrase": "العبارة",
+  "@voicePhrase": {
+    "description": "voice.phrase"
+  },
+  "voicePhraseChoose": "اختر العبارة",
+  "@voicePhraseChoose": {
+    "description": "voice.phraseChoose"
+  },
+  "voicePhraseClear": "امسح عبارة {room}",
+  "@voicePhraseClear": {
+    "description": "voice.phraseClear",
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePhraseNone": "لا عبارة بهذا الاسم",
+  "@voicePhraseNone": {
+    "description": "voice.phraseNone"
+  },
+  "voiceRefusedSaveText": "تغيّرت غرفة أو شاشة أو حزمة الصوت قبل الحفظ. الصفحة تعرض ما هو موجود الآن؛ راجعها ثم اضغط «احفظ».",
+  "@voiceRefusedSaveText": {
+    "description": "voice.refusedSaveText"
+  },
+  "voiceRenamed": "تغيّر اسم الغرفة",
+  "@voiceRenamed": {
+    "description": "voice.renamed"
+  },
+  "voiceRenamedFrom": "كانت «{name}»",
+  "@voiceRenamedFrom": {
+    "description": "voice.renamedFrom",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRenamedRight": "العبارة صحيحة",
+  "@voiceRenamedRight": {
+    "description": "voice.renamedRight"
+  },
+  "voiceRetry": "إعادة المحاولة",
+  "@voiceRetry": {
+    "description": "voice.retry"
+  },
+  "voiceRoomLook": "يُقال: «الرقم …، انظر إلى الشاشة»",
+  "@voiceRoomLook": {
+    "description": "voice.roomLook"
+  },
+  "voiceRoomNoDoctor": "لا طبيب ثابت لها",
+  "@voiceRoomNoDoctor": {
+    "description": "voice.roomNoDoctor"
+  },
+  "voiceRoomNoPhrase": "بلا عبارة صوتية",
+  "@voiceRoomNoPhrase": {
+    "description": "voice.roomNoPhrase"
+  },
+  "voiceRoomsNone": "لا غرف في هذا الفرع بعد. أضفها من «الغرف والكراسي»، ثم اختر ما يُقال لها.",
+  "@voiceRoomsNone": {
+    "description": "voice.roomsNone"
+  },
+  "voiceRoomsText": "من قائمة جاهزة من {count, plural, zero {لا عبارات} one {عبارة واحدة} two {عبارتين} few {{count} عبارات} many {{count} عبارة} other {{count} عبارة}}: عيادات وغرف وكراسٍ مرقّمة، وأماكن مثل «المختبر». العبارة التي لا تجدها تُكتب على الشاشة ولا تُنطق.",
+  "@voiceRoomsText": {
+    "description": "voice.roomsText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceRoomsTitle": "ما يُقال لكل غرفة",
+  "@voiceRoomsTitle": {
+    "description": "voice.roomsTitle"
+  },
+  "voiceSample": "الرقم {number}، {place}",
+  "@voiceSample": {
+    "description": "voice.sample",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSampleLook": "الرقم {number}، انظر إلى الشاشة",
+  "@voiceSampleLook": {
+    "description": "voice.sampleLook",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSampleTwice": "{said} (مرتين)",
+  "@voiceSampleTwice": {
+    "description": "voice.sampleTwice",
+    "placeholders": {
+      "said": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSavedText": "وصل التغيير إلى الشاشات المتصلة خلال ثوانٍ، دون إعادة تشغيلها. غير المتصلة تأخذه عند عودتها.",
+  "@voiceSavedText": {
+    "description": "voice.savedText"
+  },
+  "voiceSavedTitle": "حُفظ",
+  "@voiceSavedTitle": {
+    "description": "voice.savedTitle"
+  },
+  "voiceScreensLink": "الشاشات والربط",
+  "@voiceScreensLink": {
+    "description": "voice.screensLink"
+  },
+  "voiceScreensNone": "لا شاشة في هذا الفرع بعد",
+  "@voiceScreensNone": {
+    "description": "voice.screensNone"
+  },
+  "voiceScreensNoneText": "اربط شاشة من «الشاشات»، أو افتح «شاشة الانتظار» نافذةً ثانية على جهاز الاستقبال.",
+  "@voiceScreensNoneText": {
+    "description": "voice.screensNoneText"
+  },
+  "voiceScreensText": "التصحيح يعوّض شاشة أضعف أو أقوى من غيرها. الرقم الأخير هو ما تسمعه الصالة الآن.",
+  "@voiceScreensText": {
+    "description": "voice.screensText"
+  },
+  "voiceScreensTitle": "الشاشات التي تتكلّم",
+  "@voiceScreensTitle": {
+    "description": "voice.screensTitle"
+  },
+  "voiceShared": "العبارة نفسها لـ{rooms}",
+  "@voiceShared": {
+    "description": "voice.shared",
+    "placeholders": {
+      "rooms": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceShowsOnly": "تعرض فقط",
+  "@voiceShowsOnly": {
+    "description": "voice.showsOnly"
+  },
+  "voiceSilent": "صامت",
+  "@voiceSilent": {
+    "description": "voice.silent"
+  },
+  "voiceSilentNow": "صامتة الآن",
+  "@voiceSilentNow": {
+    "description": "voice.silentNow"
+  },
+  "voiceSpeaks": "تتكلّم",
+  "@voiceSpeaks": {
+    "description": "voice.speaks"
+  },
+  "voiceStaleKeep": "أبقِ تعديلي",
+  "@voiceStaleKeep": {
+    "description": "voice.staleKeep"
+  },
+  "voiceStaleMine": "عندك {value}",
+  "@voiceStaleMine": {
+    "description": "voice.staleMine",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStaleNote": "في الحالتين يبقى ما غيّره ولم تلمسه أنت.",
+  "@voiceStaleNote": {
+    "description": "voice.staleNote"
+  },
+  "voiceStalePeriodsNone": "لا فترات",
+  "@voiceStalePeriodsNone": {
+    "description": "voice.stalePeriodsNone"
+  },
+  "voiceStaleScreen": "تتكلّم، والتصحيح {correction}%",
+  "@voiceStaleScreen": {
+    "description": "voice.staleScreen",
+    "placeholders": {
+      "correction": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStaleTake": "خذ تعديله كله",
+  "@voiceStaleTake": {
+    "description": "voice.staleTake"
+  },
+  "voiceStaleTheirs": "عنده {value}",
+  "@voiceStaleTheirs": {
+    "description": "voice.staleTheirs",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStaleTitle": "غيّر شخص آخر إعدادات الصوت {time}، وعدّلتها أنت أيضًا",
+  "@voiceStaleTitle": {
+    "description": "voice.staleTitle",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStaleUntouched": "عندك دون تغيير",
+  "@voiceStaleUntouched": {
+    "description": "voice.staleUntouched"
+  },
+  "voiceStepChrome": "على متصفح Chrome اضغط «اضغط لتفعيل الصوت» على الشاشة مرة بعد كل تشغيل، أو فعّل خيار التشغيل التلقائي للصوت كما في الدليل.",
+  "@voiceStepChrome": {
+    "description": "voice.stepChrome"
+  },
+  "voiceStepKiosk": "على Fully Kiosk فعّل «البدء مع تشغيل الجهاز»، ليعود الصوت وحده بعد انقطاع الكهرباء.",
+  "@voiceStepKiosk": {
+    "description": "voice.stepKiosk"
+  },
+  "voiceStepListen": "قف آخر الصالة واضغط «اختبار الصوت» من «الشاشات».",
+  "@voiceStepListen": {
+    "description": "voice.stepListen"
+  },
+  "voiceStepTv": "ارفع صوت التلفاز نفسه إلى أكثر من نصفه. شفاء لا يستطيع رفعه عنك.",
+  "@voiceStepTv": {
+    "description": "voice.stepTv"
+  },
+  "voiceSubtitle": "نداء الأرقام في شاشات الانتظار · {branch}",
+  "@voiceSubtitle": {
+    "description": "voice.subtitle",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSuggested": "مقترح: «{phrase}»",
+  "@voiceSuggested": {
+    "description": "voice.suggested",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSuggestedAll": "{count, plural, zero {لا مقترحات} one {استخدم المقترح ({count})} two {استخدم المقترحين ({count})} few {استخدم المقترحات ({count})} many {استخدم المقترحات ({count})} other {استخدم المقترحات ({count})}}",
+  "@voiceSuggestedAll": {
+    "description": "voice.suggestedAll",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voiceSuggestedUse": "استخدم المقترح",
+  "@voiceSuggestedUse": {
+    "description": "voice.suggestedUse"
+  },
+  "voiceTimes": "كل نداء يُقال",
+  "@voiceTimes": {
+    "description": "voice.times"
+  },
+  "voiceTitle": "الصوت",
+  "@voiceTitle": {
+    "description": "voice.title"
+  },
+  "voiceTo": "إلى",
+  "@voiceTo": {
+    "description": "voice.to"
+  },
+  "voiceTwice": "مرتين",
+  "@voiceTwice": {
+    "description": "voice.twice"
+  },
+  "voiceWindow": "نافذة الاستقبال",
+  "@voiceWindow": {
+    "description": "voice.window"
+  },
+  "voiceWindowClosed": "النافذة مغلقة الآن",
+  "@voiceWindowClosed": {
+    "description": "voice.windowClosed"
+  },
+  "voiceWindowOffline": "تتكلّم وحدها إذا انقطع الإنترنت",
+  "@voiceWindowOffline": {
+    "description": "voice.windowOffline"
+  },
+  "voicePacksAccepted": "اجتازت النسخة {version} الفحص",
+  "@voicePacksAccepted": {
+    "description": "voicePacks.accepted",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksAcceptedText": "ابدأ الاستماع إليها.",
+  "@voicePacksAcceptedText": {
+    "description": "voicePacks.acceptedText"
+  },
+  "voicePacksAuto": "شغّل التالي وحده بعد كل علامة",
+  "@voicePacksAuto": {
+    "description": "voicePacks.auto"
+  },
+  "voicePacksBack": "رجوع",
+  "@voicePacksBack": {
+    "description": "voicePacks.back"
+  },
+  "voicePacksChecking": "يُفحص كل صوت: الطول، والتشويه، والفراغ، وتساوي مستوى الصوت",
+  "@voicePacksChecking": {
+    "description": "voicePacks.checking"
+  },
+  "voicePacksCheckingNote": "تستطيع إغلاق هذه النافذة؛ الفحص يكمل وحده.",
+  "@voicePacksCheckingNote": {
+    "description": "voicePacks.checkingNote"
+  },
+  "voicePacksChecksMore": "{count, plural, zero {لا غيرها} one {وصوت واحد غيرها} two {وصوتان غيرها} few {و{count} أصوات غيرها} many {و{count} صوتًا غيرها} other {و{count} صوت غيرها}}",
+  "@voicePacksChecksMore": {
+    "description": "voicePacks.checksMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksChimeName": "الجرس",
+  "@voicePacksChimeName": {
+    "description": "voicePacks.chimeName"
+  },
+  "voicePacksChoose": "اختر ملفًا",
+  "@voicePacksChoose": {
+    "description": "voicePacks.choose"
+  },
+  "voicePacksChooseOther": "اختر ملفًا آخر",
+  "@voicePacksChooseOther": {
+    "description": "voicePacks.chooseOther"
+  },
+  "voicePacksClipChoose": "استمع إلى {name}",
+  "@voicePacksClipChoose": {
+    "description": "voicePacks.clipChoose",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksClipKept": "من نسخة سابقة",
+  "@voicePacksClipKept": {
+    "description": "voicePacks.clipKept"
+  },
+  "voicePacksClipRight": "صحيح",
+  "@voicePacksClipRight": {
+    "description": "voicePacks.clipRight"
+  },
+  "voicePacksClipStopped": "موقوف",
+  "@voicePacksClipStopped": {
+    "description": "voicePacks.clipStopped"
+  },
+  "voicePacksClipUnheard": "لم يُسمع بعد",
+  "@voicePacksClipUnheard": {
+    "description": "voicePacks.clipUnheard"
+  },
+  "voicePacksClipWaiting": "ينتظر",
+  "@voicePacksClipWaiting": {
+    "description": "voicePacks.clipWaiting"
+  },
+  "voicePacksClipWrong": "خطأ",
+  "@voicePacksClipWrong": {
+    "description": "voicePacks.clipWrong"
+  },
+  "voicePacksClips": "{count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {{count} أصوات} many {{count} صوتًا} other {{count} صوت}}",
+  "@voicePacksClips": {
+    "description": "voicePacks.clips",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksClipsOf": "{count, plural, zero {لا صوت} one {صوت واحد} two {صوتين} few {{count} أصوات} many {{count} صوتًا} other {{count} صوت}}",
+  "@voicePacksClipsOf": {
+    "description": "voicePacks.clipsOf",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksClose": "إغلاق",
+  "@voicePacksClose": {
+    "description": "voicePacks.close"
+  },
+  "voicePacksDamagedText": "لم يُحفظ شيء. أرسله مرة أخرى.",
+  "@voicePacksDamagedText": {
+    "description": "voicePacks.damagedText"
+  },
+  "voicePacksDamagedTitle": "وصل الملف تالفًا",
+  "@voicePacksDamagedTitle": {
+    "description": "voicePacks.damagedTitle"
+  },
+  "voicePacksDownload": "نزّل قائمة الأخطاء ({count})",
+  "@voicePacksDownload": {
+    "description": "voicePacks.download",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksDownloadFailed": "تعذّر تنزيل القائمة. أعد المحاولة.",
+  "@voicePacksDownloadFailed": {
+    "description": "voicePacks.downloadFailed"
+  },
+  "voicePacksDownloaded": "نُزّلت قائمة الأخطاء",
+  "@voicePacksDownloaded": {
+    "description": "voicePacks.downloaded"
+  },
+  "voicePacksDownloadedText": "أعطها لمولّد الصوت ليعيدها وحدها.",
+  "@voicePacksDownloadedText": {
+    "description": "voicePacks.downloadedText"
+  },
+  "voicePacksDropHere": "اسحب الملف إلى هنا",
+  "@voicePacksDropHere": {
+    "description": "voicePacks.dropHere"
+  },
+  "voicePacksEmptyFile": "الملف فارغ.",
+  "@voicePacksEmptyFile": {
+    "description": "voicePacks.emptyFile"
+  },
+  "voicePacksFailedCheckText": "ولّد هذه الأصوات من جديد وارفع الملف مرة أخرى برقم نسخة جديد.",
+  "@voicePacksFailedCheckText": {
+    "description": "voicePacks.failedCheckText"
+  },
+  "voicePacksFailedCheckTitle": "لم تُقبل الحزمة: {count, plural, zero {لا أصوات} one {صوت واحد لا يجتاز} two {صوتان لا يجتازان} few {{count} أصوات لا تجتاز} many {{count} صوتًا لا يجتاز} other {{count} صوت لا يجتاز}} الفحص",
+  "@voicePacksFailedCheckTitle": {
+    "description": "voicePacks.failedCheckTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksFailedText": "لم يصل الرد من الخادم. العيادات تعمل بما على شاشاتها.",
+  "@voicePacksFailedText": {
+    "description": "voicePacks.failedText"
+  },
+  "voicePacksFailedTitle": "تعذّر تحميل الحزم",
+  "@voicePacksFailedTitle": {
+    "description": "voicePacks.failedTitle"
+  },
+  "voicePacksFilter": "تصفية الأصوات",
+  "@voicePacksFilter": {
+    "description": "voicePacks.filter"
+  },
+  "voicePacksFilterAll": "كل الأصوات",
+  "@voicePacksFilterAll": {
+    "description": "voicePacks.filterAll"
+  },
+  "voicePacksFilterRight": "صحيحة",
+  "@voicePacksFilterRight": {
+    "description": "voicePacks.filterRight"
+  },
+  "voicePacksFilterWaiting": "تنتظر",
+  "@voicePacksFilterWaiting": {
+    "description": "voicePacks.filterWaiting"
+  },
+  "voicePacksFilterWrong": "خطأ",
+  "@voicePacksFilterWrong": {
+    "description": "voicePacks.filterWrong"
+  },
+  "voicePacksGroupBase": "الجرس و«انظر إلى الشاشة»",
+  "@voicePacksGroupBase": {
+    "description": "voicePacks.groupBase"
+  },
+  "voicePacksGroupDestinations": "الوجهات",
+  "@voicePacksGroupDestinations": {
+    "description": "voicePacks.groupDestinations"
+  },
+  "voicePacksGroupHigh": "الأرقام {from} إلى {to}",
+  "@voicePacksGroupHigh": {
+    "description": "voicePacks.groupHigh",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksGroupLater": "بعد النشر، رقمًا رقمًا",
+  "@voicePacksGroupLater": {
+    "description": "voicePacks.groupLater"
+  },
+  "voicePacksGroupLow": "الأرقام {from} إلى {to}",
+  "@voicePacksGroupLow": {
+    "description": "voicePacks.groupLow",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksGroupNeeded": "شرط للنشر",
+  "@voicePacksGroupNeeded": {
+    "description": "voicePacks.groupNeeded"
+  },
+  "voicePacksHintHeard": "هل نُطق كما هو مكتوب؟",
+  "@voicePacksHintHeard": {
+    "description": "voicePacks.hintHeard"
+  },
+  "voicePacksHintListen": "«صحيح» تُفتح بعد سماع الصوت إلى آخره.",
+  "@voicePacksHintListen": {
+    "description": "voicePacks.hintListen"
+  },
+  "voicePacksHintReviewer": "اكتب اسم المستمع أولًا.",
+  "@voicePacksHintReviewer": {
+    "description": "voicePacks.hintReviewer"
+  },
+  "voicePacksHintWrong": "سُجّل «{name}» خطأ.",
+  "@voicePacksHintWrong": {
+    "description": "voicePacks.hintWrong",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksKeptText": "بقيت مراجعة ما لم يتغيّر ملفه حرفًا عن النسخة السابقة.",
+  "@voicePacksKeptText": {
+    "description": "voicePacks.keptText"
+  },
+  "voicePacksKeptTitle": "استمع إلى {clips} فقط قبل النشر",
+  "@voicePacksKeptTitle": {
+    "description": "voicePacks.keptTitle",
+    "placeholders": {
+      "clips": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksKeyListen": "استمع",
+  "@voicePacksKeyListen": {
+    "description": "voicePacks.keyListen"
+  },
+  "voicePacksKeyNext": "التالي",
+  "@voicePacksKeyNext": {
+    "description": "voicePacks.keyNext"
+  },
+  "voicePacksKeySpace": "مسافة",
+  "@voicePacksKeySpace": {
+    "description": "voicePacks.keySpace"
+  },
+  "voicePacksKeys": "مفاتيح لوحة المفاتيح",
+  "@voicePacksKeys": {
+    "description": "voicePacks.keys"
+  },
+  "voicePacksKindBase": "شرط للنشر",
+  "@voicePacksKindBase": {
+    "description": "voicePacks.kindBase"
+  },
+  "voicePacksKindDestinations": "وجهة، شرط للنشر",
+  "@voicePacksKindDestinations": {
+    "description": "voicePacks.kindDestinations"
+  },
+  "voicePacksKindHigh": "رقم، يُستعمل فور اعتماده",
+  "@voicePacksKindHigh": {
+    "description": "voicePacks.kindHigh"
+  },
+  "voicePacksKindLow": "رقم، شرط للنشر",
+  "@voicePacksKindLow": {
+    "description": "voicePacks.kindLow"
+  },
+  "voicePacksLeft": "بقي للنشر {clips}. تستطيع التوقف والعودة.",
+  "@voicePacksLeft": {
+    "description": "voicePacks.left",
+    "placeholders": {
+      "clips": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksLeftMinutes": "بقي للنشر {clips}، نحو {minutes, plural, zero {أقل من دقيقة} one {دقيقة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}. تستطيع التوقف والعودة.",
+  "@voicePacksLeftMinutes": {
+    "description": "voicePacks.leftMinutes",
+    "placeholders": {
+      "clips": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksLeftNone": "اعتُمد كل ما يلزم للنشر.",
+  "@voicePacksLeftNone": {
+    "description": "voicePacks.leftNone"
+  },
+  "voicePacksList": "الأصوات",
+  "@voicePacksList": {
+    "description": "voicePacks.list"
+  },
+  "voicePacksListFailed": "تعذّر تحميل الأصوات.",
+  "@voicePacksListFailed": {
+    "description": "voicePacks.listFailed"
+  },
+  "voicePacksListMore": "المزيد",
+  "@voicePacksListMore": {
+    "description": "voicePacks.listMore"
+  },
+  "voicePacksListNone": "لا أصوات بهذه الحال.",
+  "@voicePacksListNone": {
+    "description": "voicePacks.listNone"
+  },
+  "voicePacksListShown": "يظهر {shown} من {total}",
+  "@voicePacksListShown": {
+    "description": "voicePacks.listShown",
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksListen": "الاستماع إلى النسخة {version}",
+  "@voicePacksListen": {
+    "description": "voicePacks.listen",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksListenAgain": "استمع مرة أخرى",
+  "@voicePacksListenAgain": {
+    "description": "voicePacks.listenAgain"
+  },
+  "voicePacksListenFailed": "تعذّر تشغيل الصوت. أعد المحاولة.",
+  "@voicePacksListenFailed": {
+    "description": "voicePacks.listenFailed"
+  },
+  "voicePacksListenText": "مستمع واحد عربي يكفي. {left} يُحفظ اسم المستمع مع كل علامة.",
+  "@voicePacksListenText": {
+    "description": "voicePacks.listenText",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksLoading": "جارٍ التحميل",
+  "@voicePacksLoading": {
+    "description": "voicePacks.loading"
+  },
+  "voicePacksLostText": "بقي ما وصل محفوظًا. أكمل من حيث توقف.",
+  "@voicePacksLostText": {
+    "description": "voicePacks.lostText"
+  },
+  "voicePacksLostTitle": "انقطع الإرسال",
+  "@voicePacksLostTitle": {
+    "description": "voicePacks.lostTitle"
+  },
+  "voicePacksMarkFailedText": "لم يصل الرد من الخادم. بقيت على الصوت نفسه؛ ضع العلامة مرة أخرى.",
+  "@voicePacksMarkFailedText": {
+    "description": "voicePacks.markFailedText"
+  },
+  "voicePacksMarkFailedTitle": "لم تُحفظ العلامة",
+  "@voicePacksMarkFailedTitle": {
+    "description": "voicePacks.markFailedTitle"
+  },
+  "voicePacksMarkRefusedText": "تغيّرت هذه النسخة وأنت تستمع. حُدّثت القائمة؛ استمع إلى الصوت مرة أخرى.",
+  "@voicePacksMarkRefusedText": {
+    "description": "voicePacks.markRefusedText"
+  },
+  "voicePacksNoneText": "ولّد الحزمة على جهازك كما في دليل الصوت، ثم ارفع ملفها هنا. النداء في العيادات يبقى مكتوبًا حتى تنشر أول حزمة.",
+  "@voicePacksNoneText": {
+    "description": "voicePacks.noneText"
+  },
+  "voicePacksNoneTitle": "لا حزمة صوت بعد",
+  "@voicePacksNoneTitle": {
+    "description": "voicePacks.noneTitle"
+  },
+  "voicePacksNotPackText": "لم يُحفظ شيء. اختر الملف الذي أخرجه مولّد الصوت كما هو، دون فتحه أو ضغطه.",
+  "@voicePacksNotPackText": {
+    "description": "voicePacks.notPackText"
+  },
+  "voicePacksNotPackTitle": "هذا الملف ليس حزمة صوت",
+  "@voicePacksNotPackTitle": {
+    "description": "voicePacks.notPackTitle"
+  },
+  "voicePacksNothingText": "اختر «كل الأصوات» لتسمع أي صوت مرة أخرى.",
+  "@voicePacksNothingText": {
+    "description": "voicePacks.nothingText"
+  },
+  "voicePacksNothingTitle": "لا شيء ينتظر هنا",
+  "@voicePacksNothingTitle": {
+    "description": "voicePacks.nothingTitle"
+  },
+  "voicePacksOpen": "استمع إليها",
+  "@voicePacksOpen": {
+    "description": "voicePacks.open"
+  },
+  "voicePacksOr": "أو",
+  "@voicePacksOr": {
+    "description": "voicePacks.or"
+  },
+  "voicePacksOvertaken": "تغيّرت الحزم قبل ذلك. حُدّثت الصفحة؛ راجعها ثم أعد المحاولة.",
+  "@voicePacksOvertaken": {
+    "description": "voicePacks.overtaken"
+  },
+  "voicePacksPlayer": "الصوت الحالي",
+  "@voicePacksPlayer": {
+    "description": "voicePacks.player"
+  },
+  "voicePacksProblemClipping": "مشوّه: يتجاوز أعلى مستوى",
+  "@voicePacksProblemClipping": {
+    "description": "voicePacks.problemClipping"
+  },
+  "voicePacksProblemFormat": "بصيغة غير المطلوبة",
+  "@voicePacksProblemFormat": {
+    "description": "voicePacks.problemFormat"
+  },
+  "voicePacksProblemHash": "وصل تالفًا",
+  "@voicePacksProblemHash": {
+    "description": "voicePacks.problemHash"
+  },
+  "voicePacksProblemLength": "طوله غير المتوقع",
+  "@voicePacksProblemLength": {
+    "description": "voicePacks.problemLength"
+  },
+  "voicePacksProblemLoudness": "مستوى صوته بعيد عن غيره",
+  "@voicePacksProblemLoudness": {
+    "description": "voicePacks.problemLoudness"
+  },
+  "voicePacksProblemMissing": "غير موجود في الملف",
+  "@voicePacksProblemMissing": {
+    "description": "voicePacks.problemMissing"
+  },
+  "voicePacksProblemSilent": "فارغ: لا صوت فيه",
+  "@voicePacksProblemSilent": {
+    "description": "voicePacks.problemSilent"
+  },
+  "voicePacksProgress": "{done} من {total}",
+  "@voicePacksProgress": {
+    "description": "voicePacks.progress",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublish": "انشرها لكل العيادات",
+  "@voicePacksPublish": {
+    "description": "voicePacks.publish"
+  },
+  "voicePacksPublishDo": "انشرها",
+  "@voicePacksPublishDo": {
+    "description": "voicePacks.publishDo"
+  },
+  "voicePacksPublishLive": "منشورة. ما تعتمده الآن من الأرقام الباقية يصل إلى الشاشات وحده.",
+  "@voicePacksPublishLive": {
+    "description": "voicePacks.publishLive"
+  },
+  "voicePacksPublishNeeds": "يلزم اعتماد {clips} قبل النشر.",
+  "@voicePacksPublishNeeds": {
+    "description": "voicePacks.publishNeeds",
+    "placeholders": {
+      "clips": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublishOld": "نسخة سابقة. تعود إليها العيادات بزر «ارجع إليها».",
+  "@voicePacksPublishOld": {
+    "description": "voicePacks.publishOld"
+  },
+  "voicePacksPublishReady": "كل ما يلزم للنشر اعتُمد. الأرقام الباقية التي لم تُعتمد يُسمع فيها الجرس فقط.",
+  "@voicePacksPublishReady": {
+    "description": "voicePacks.publishReady"
+  },
+  "voicePacksPublishText": "اعتُمد كل ما يلزم للنشر، و{high} فوقه. الأرقام الباقية يُسمع فيها الجرس فقط حتى تعتمدها.",
+  "@voicePacksPublishText": {
+    "description": "voicePacks.publishText",
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublishTitle": "نشر النسخة {version} في كل العيادات؟",
+  "@voicePacksPublishTitle": {
+    "description": "voicePacks.publishTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublished": "نُشرت {version}",
+  "@voicePacksPublished": {
+    "description": "voicePacks.published",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublishedAt": "نُشرت {date}",
+  "@voicePacksPublishedAt": {
+    "description": "voicePacks.publishedAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublishedText": "تنزّلها كل شاشة وحدها، وتبدّل إليها حين لا يكون نداء.",
+  "@voicePacksPublishedText": {
+    "description": "voicePacks.publishedText"
+  },
+  "voicePacksRefreshFailed": "تعذّر تحديث الصفحة. ما تراه قد يكون قديمًا.",
+  "@voicePacksRefreshFailed": {
+    "description": "voicePacks.refreshFailed"
+  },
+  "voicePacksRefusedText": "لم يُحفظ شيء. أعد المحاولة بعد قليل.",
+  "@voicePacksRefusedText": {
+    "description": "voicePacks.refusedText"
+  },
+  "voicePacksRefusedTitle": "لم يقبل الخادم الملف",
+  "@voicePacksRefusedTitle": {
+    "description": "voicePacks.refusedTitle"
+  },
+  "voicePacksRestore": "ارجع إليها",
+  "@voicePacksRestore": {
+    "description": "voicePacks.restore"
+  },
+  "voicePacksRestoreText": "تنزّلها الشاشات عند اتصالها التالي، وتبقى النسخة الحالية محفوظة هنا. الأصوات التي صُحّحت بعدها تعود كما كانت.",
+  "@voicePacksRestoreText": {
+    "description": "voicePacks.restoreText"
+  },
+  "voicePacksRestoreTitle": "الرجوع إلى النسخة {version}؟",
+  "@voicePacksRestoreTitle": {
+    "description": "voicePacks.restoreTitle",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksRestored": "عادت العيادات إلى {version}",
+  "@voicePacksRestored": {
+    "description": "voicePacks.restored",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksRestoredText": "تصل إلى كل شاشة عند اتصالها.",
+  "@voicePacksRestoredText": {
+    "description": "voicePacks.restoredText"
+  },
+  "voicePacksResume": "أكمل",
+  "@voicePacksResume": {
+    "description": "voicePacks.resume"
+  },
+  "voicePacksRetry": "إعادة المحاولة",
+  "@voicePacksRetry": {
+    "description": "voicePacks.retry"
+  },
+  "voicePacksReviewer": "اسم المستمع",
+  "@voicePacksReviewer": {
+    "description": "voicePacks.reviewer"
+  },
+  "voicePacksRight": "صحيح",
+  "@voicePacksRight": {
+    "description": "voicePacks.right"
+  },
+  "voicePacksScreens": "{count, plural, zero {لا شاشة تعمل بها بعد} one {على شاشة واحدة} two {على شاشتين} few {على {count} شاشات} many {على {count} شاشة} other {على {count} شاشة}}",
+  "@voicePacksScreens": {
+    "description": "voicePacks.screens",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "voicePacksSending": "يُرسل {percent}%",
+  "@voicePacksSending": {
+    "description": "voicePacks.sending",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksSent": "وصل الملف كاملًا: {size} م.ب.",
+  "@voicePacksSent": {
+    "description": "voicePacks.sent",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksShowChecks": "ما لم يجتز الفحص",
+  "@voicePacksShowChecks": {
+    "description": "voicePacks.showChecks"
+  },
+  "voicePacksSize": "{size} م.ب.",
+  "@voicePacksSize": {
+    "description": "voicePacks.size",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksStateChecking": "تُفحص",
+  "@voicePacksStateChecking": {
+    "description": "voicePacks.stateChecking"
+  },
+  "voicePacksStateFailed": "لم تجتز الفحص",
+  "@voicePacksStateFailed": {
+    "description": "voicePacks.stateFailed"
+  },
+  "voicePacksStatePublished": "منشورة",
+  "@voicePacksStatePublished": {
+    "description": "voicePacks.statePublished"
+  },
+  "voicePacksStateReady": "جاهزة للنشر",
+  "@voicePacksStateReady": {
+    "description": "voicePacks.stateReady"
+  },
+  "voicePacksStateReview": "قيد الاستماع",
+  "@voicePacksStateReview": {
+    "description": "voicePacks.stateReview"
+  },
+  "voicePacksStateSuperseded": "سابقة",
+  "@voicePacksStateSuperseded": {
+    "description": "voicePacks.stateSuperseded"
+  },
+  "voicePacksStop": "أوقفه",
+  "@voicePacksStop": {
+    "description": "voicePacks.stop"
+  },
+  "voicePacksStopDo": "أوقف هذا الصوت",
+  "@voicePacksStopDo": {
+    "description": "voicePacks.stopDo"
+  },
+  "voicePacksStopNamed": "أوقف {name}",
+  "@voicePacksStopNamed": {
+    "description": "voicePacks.stopNamed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksStopText": "يتوقف في كل العيادات عند اتصال شاشاتها التالي: يُسمع الجرس ويظهر الرقم. النسخة نفسها لا تتغيّر، ويعود الصوت بنسخة مصحّحة.",
+  "@voicePacksStopText": {
+    "description": "voicePacks.stopText"
+  },
+  "voicePacksStopTitle": "إيقاف صوت «{name}»؟",
+  "@voicePacksStopTitle": {
+    "description": "voicePacks.stopTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksStopUpload": "أوقف",
+  "@voicePacksStopUpload": {
+    "description": "voicePacks.stopUpload"
+  },
+  "voicePacksStopped": "أُوقف صوت «{name}»",
+  "@voicePacksStopped": {
+    "description": "voicePacks.stopped",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksStoppedText": "يُسمع الجرس ويظهر الرقم حتى تنشر نسخة مصحّحة.",
+  "@voicePacksStoppedText": {
+    "description": "voicePacks.stoppedText"
+  },
+  "voicePacksTakenText": "رقم النسخة في الملف موجود هنا. ولّد الحزمة برقم جديد ثم ارفعها.",
+  "@voicePacksTakenText": {
+    "description": "voicePacks.takenText"
+  },
+  "voicePacksTakenTitle": "هذه النسخة مرفوعة من قبل",
+  "@voicePacksTakenTitle": {
+    "description": "voicePacks.takenTitle"
+  },
+  "voicePacksText": "أصوات النداء في كل العيادات: الأرقام والوجهات والجرس. تُولَّد على جهازك، ولا تسمعها عيادة قبل أن يستمع إليها إنسان.",
+  "@voicePacksText": {
+    "description": "voicePacks.text"
+  },
+  "voicePacksTitle": "حزم الصوت",
+  "@voicePacksTitle": {
+    "description": "voicePacks.title"
+  },
+  "voicePacksTooBig": "الملف أكبر من {size} م.ب. هذا ليس ما يخرجه مولّد الصوت.",
+  "@voicePacksTooBig": {
+    "description": "voicePacks.tooBig",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksUpload": "ارفع حزمة",
+  "@voicePacksUpload": {
+    "description": "voicePacks.upload"
+  },
+  "voicePacksUploadText": "ملف واحد بصيغة tar يخرجه مولّد الصوت على جهازك، أقل من {size} م.ب.",
+  "@voicePacksUploadText": {
+    "description": "voicePacks.uploadText",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksUploadTitle": "ارفع حزمة صوت",
+  "@voicePacksUploadTitle": {
+    "description": "voicePacks.uploadTitle"
+  },
+  "voicePacksUploadedAt": "رُفعت {date} · {name}",
+  "@voicePacksUploadedAt": {
+    "description": "voicePacks.uploadedAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksVersions": "النسخ",
+  "@voicePacksVersions": {
+    "description": "voicePacks.versions"
+  },
+  "voicePacksVersionsText": "نسخة واحدة منشورة لكل العيادات. النسخة المنشورة لا تتغيّر؛ التصحيح نسخة جديدة.",
+  "@voicePacksVersionsText": {
+    "description": "voicePacks.versionsText"
+  },
+  "voicePacksWhy": "ما الخطأ؟ (اختياري)",
+  "@voicePacksWhy": {
+    "description": "voicePacks.why"
+  },
+  "voicePacksWhyCut": "مقطوع",
+  "@voicePacksWhyCut": {
+    "description": "voicePacks.whyCut"
+  },
+  "voicePacksWhyNoise": "مشوّش",
+  "@voicePacksWhyNoise": {
+    "description": "voicePacks.whyNoise"
+  },
+  "voicePacksWhySpeed": "سريع أو بطيء",
+  "@voicePacksWhySpeed": {
+    "description": "voicePacks.whySpeed"
+  },
+  "voicePacksWhyWords": "النطق خطأ",
+  "@voicePacksWhyWords": {
+    "description": "voicePacks.whyWords"
+  },
+  "voicePacksWriteFailed": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@voicePacksWriteFailed": {
+    "description": "voicePacks.writeFailed"
+  },
+  "voicePacksWrong": "خطأ",
+  "@voicePacksWrong": {
+    "description": "voicePacks.wrong"
+  },
+  "voicePacksWrongText": "نزّل قائمتها، وأعد توليدها على جهازك، ثم ارفع نسخة جديدة. ما اعتمدته يبقى معتمدًا.",
+  "@voicePacksWrongText": {
+    "description": "voicePacks.wrongText"
+  },
+  "voicePacksWrongTitle": "{count, plural, zero {لا أصوات خاطئة} one {صوت خاطئ واحد يمنع النشر} two {صوتان خاطئان يمنعان النشر} few {{count} أصوات خاطئة تمنع النشر} many {{count} صوتًا خاطئًا يمنع النشر} other {{count} صوت خاطئ يمنع النشر}}",
+  "@voicePacksWrongTitle": {
+    "description": "voicePacks.wrongTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "waitingRoomQrAhead": "قبلك",
   "@waitingRoomQrAhead": {

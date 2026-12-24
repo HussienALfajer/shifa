@@ -60,6 +60,8 @@ export interface ShellPages extends ClinicPages {
   places?: ComponentType;
   /** Admin web only: «القوائم السريرية» (A-07-15). */
   clinicalLists?: ComponentType;
+  /** Admin web only: «حزم الصوت» (A-10-05). */
+  voicePacks?: ComponentType;
   notFound?: ComponentType;
 }
 
@@ -247,6 +249,7 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     if (pages.clinicalLists) {
       children.push(route('/clinical-lists', 'signed-in', pages.clinicalLists));
     }
+    if (pages.voicePacks) children.push(route('/voice-packs', 'signed-in', pages.voicePacks));
   }
   return root.addChildren(children);
 }

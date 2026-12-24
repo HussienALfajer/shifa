@@ -34,6 +34,10 @@ import reports from './locales/ar/reports.json' with { type: 'json' };
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 // A-08-07: «قوالبي وباقاتي», a bundle on a visit, and «أدوية العيادة».
 import templates from './locales/ar/templates.json' with { type: 'json' };
+// A-10-05: «الصوت» and «سجل النداءات».
+import voice from './locales/ar/voice.json' with { type: 'json' };
+// A-10-05: admin web's «حزم الصوت».
+import voicePacks from './locales/ar/voicePacks.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
 import waitingRoom from './locales/ar/waitingRoom.json' with { type: 'json' };
 
@@ -60,6 +64,8 @@ const RESOURCES = {
     reports,
     scheduling,
     templates,
+    voice,
+    voicePacks,
     waitingRoom,
   },
 } satisfies Record<string, Record<Namespace, object>>;
@@ -122,6 +128,8 @@ export function createI18n(): i18n {
       'reports',
       'scheduling',
       'templates',
+      'voice',
+      'voicePacks',
       'waitingRoom',
     ],
     defaultNS: 'common',
