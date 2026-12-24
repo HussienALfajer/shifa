@@ -16,6 +16,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { isEmpty, keptOf, partsOfVisit, partsView } from './bundle-parts.ts';
 import {
@@ -49,15 +50,20 @@ export function freeName(name: string, held: readonly string[]): string {
 
 @Injectable()
 export class BundlesService {
+  readonly #lists: MemberLimit;
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DIAGNOSIS_LISTS) private readonly lists: DiagnosisLists,
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
-  ) {}
+  ) {
+    this.#lists = new MemberLimit({ max: BUNDLE_RULES.listsPerMinute, windowMs: 60_000 }, clock);
+  }
 
-  list(scope: RequestScope, from: 'mine' | 'shared'): Promise<PlanBundles> {
+  async list(scope: RequestScope, from: 'mine' | 'shared'): Promise<PlanBundles> {
+    if (!this.#lists.take(scope)) throw new ApiError(429, 'rate_limited');
     return this.tenants.run(scope, async (tx) => {
       const me = await memberOfUser(tx, scope.userId);
       const rows =

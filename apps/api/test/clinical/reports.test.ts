@@ -5,8 +5,8 @@
 import { randomUUID } from 'node:crypto';
 import { DRUGS_2026_1 } from '@shifa/clinical-templates';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { addDays } from '../../src/modules/scheduling/index.ts';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
+import { addDays } from '../../src/modules/scheduling/index.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { archive, chartOf, registered } from '../patients/support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
@@ -180,7 +180,8 @@ describe('writing it', () => {
     const views = (await clinicalAudit(tenantId(), 'clinical.chart_viewed')).filter(
       (r) => r.targetId === patientId,
     );
-    expect(views.map((r) => (r.data as { part?: string }).part)).toEqual(['report', 'report']);
+    const opened = { part: 'report', visitId };
+    expect(views.map((r) => r.data)).toMatchObject([opened, opened]);
   });
 
   it('is saved over its version; a stale one gives back what the server holds', async () => {

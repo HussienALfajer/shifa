@@ -40,6 +40,7 @@ import { DIAGNOSIS_LISTS, type DiagnosisLists, namedOf, sameDiagnosis } from './
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { dayAfter } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
+import { says } from './plan-words.ts';
 import { linesOf } from './prescription-store.ts';
 import { draftHeads, prescriptionView } from './prescription-view.ts';
 import type { RxActor } from './prescription-writes.ts';
@@ -275,7 +276,7 @@ export class VisitBundlesService {
 
   async #advice(tx: Tx, row: VisitRow, text: string): Promise<BundlePreview['advice']> {
     const plan = (await sectionsOf(tx, row.id)).get(PLAN)?.text ?? '';
-    return { text, fits: planWith(row, plan, text) !== null };
+    return { text, already: says(plan, text), fits: planWith(row, plan, text) !== null };
   }
 
   /** The day `interval` after the visit's, in its branch. */

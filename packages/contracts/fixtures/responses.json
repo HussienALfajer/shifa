@@ -8183,7 +8183,7 @@
             }
           }
         ],
-        "advice": { "text": "راحة وسوائل دافئة", "fits": true },
+        "advice": { "text": "راحة وسوائل دافئة", "already": false, "fits": true },
         "followUp": {
           "planned": { "interval": "1w", "date": "2026-12-29" },
           "replaces": { "interval": "1m", "date": "2027-01-22" }

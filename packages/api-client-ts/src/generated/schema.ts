@@ -6086,6 +6086,7 @@ export interface components {
             visitVersion: number;
         };
         BundlePreviewAdvice: {
+            already: boolean;
             fits: boolean;
             text: string;
         };
@@ -17219,6 +17220,15 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

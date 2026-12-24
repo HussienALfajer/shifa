@@ -3,15 +3,19 @@
 // them, and a shared one stays usable once its owner left.
 import { randomUUID } from 'node:crypto';
 import { DRUGS_2026_1 } from '@shifa/clinical-templates';
+import { BUNDLE_RULES } from '@shifa/contracts';
 import { planBundle } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { freeName } from '../../src/modules/clinical/bundles.service.ts';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
-import { DAY, type DayWorld, dayWorld, type Member, post } from '../queue/support.ts';
+import { memberWith } from '../appointments/support.ts';
+import { DAY, type DayWorld, dayWorld, get, type Member, post } from '../queue/support.ts';
 import {
   addBundle,
+  applied,
+  applyBundle,
   bundle,
   bundlesOf,
   changeBundle,
@@ -22,6 +26,7 @@ import {
   partsWith,
   previewBundle,
   removeBundle,
+  undoBundle,
   written,
 } from './bundles-support.ts';
 import { addOf as diagnose, enableList, listed, typed } from './diagnoses-support.ts';
@@ -250,8 +255,14 @@ describe('sharing (criterion 45)', () => {
 
   it('never with another clinic', async () => {
     const { id } = await kept('عيادتنا فقط', { shared: true });
-    const { cookie } = (await w.world.clinic()).owner;
+    const { visitId } = await visitFor(w, doctor);
+    const { applicationId } = await applied(w, doctor.cookie, visitId, id);
+    const { cookie } = await memberWith(w.world, await w.world.clinic(), 'doctor', []);
+    const body = { bundleId: id, bundleVersion: 1, expectVersion: 1, parts: ['advice'] };
     for (const res of [
+      await previewBundle(w, cookie, visitId, id),
+      await applyBundle(w, cookie, visitId, body),
+      await undoBundle(w, cookie, visitId, applicationId),
       await copyBundle(w, cookie, id),
       await removeBundle(w, cookie, id, 1),
       await changeBundle(w, cookie, id, {
@@ -261,9 +272,28 @@ describe('sharing (criterion 45)', () => {
         parts: PARTS,
       }),
     ]) {
-      expect([403, 404]).toContain(res.statusCode);
+      expect(res.statusCode, res.body).toBe(404);
     }
+    expect((await bundlesOf(w, cookie, 'shared')).items).toEqual([]);
   });
+});
+
+it('half of a surrogate pair is refused as text, not met by the database', async () => {
+  const broken = await addBundle(w, doctor.cookie, 'سعال \ud83d', { parts: PARTS });
+  expect(refused(broken).code).toBe('validation_failed');
+  const parts = partsWith({ lines: [freeLine('غرغرة \ud83d')] });
+  expect(refused(await addBundle(w, doctor.cookie, 'سعال', { parts })).code).toBe(
+    'validation_failed',
+  );
+});
+
+it('its lists are opened so often a minute by one member', async () => {
+  const { cookie } = await w.doctor();
+  const list = () => get(w.world.app, '/clinical/bundles?scope=mine', cookie);
+  const opened = await Promise.all(Array.from({ length: BUNDLE_RULES.listsPerMinute }, list));
+  expect(opened.every((r) => r.statusCode === 200)).toBe(true);
+  expect((await list()).statusCode).toBe(429);
+  expect((await bundlesOf(w, doctor.cookie, 'mine')).limit).toBeGreaterThan(0);
 });
 
 it('a copy’s name gains the first free number, within the longest name', () => {

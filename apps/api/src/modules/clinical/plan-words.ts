@@ -16,6 +16,9 @@ function placesOf(text: string, words: string): number[] {
   return places;
 }
 
+/** Whether `text` says `advice` already, on lines of its own. */
+export const says = (text: string, advice: string): boolean => placesOf(text, advice).length > 0;
+
 /**
  * `text` without what was `added`, or null when that is no longer there word for word on its own
  * lines, or is there twice: then nobody can tell which words are the bundle's. The break it was put

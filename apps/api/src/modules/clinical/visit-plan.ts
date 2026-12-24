@@ -18,7 +18,7 @@ import {
 } from './bundles-store.ts';
 import { diagnosesOf, insertDiagnosis, removeDiagnosis } from './diagnoses-store.ts';
 import { type DiagnosisLists, namedOf, sameDiagnosis } from './diagnosis-list.ts';
-import { addedTo, without } from './plan-words.ts';
+import { addedTo, says, without } from './plan-words.ts';
 import {
   deletePrescription,
   findPrescription,
@@ -78,15 +78,16 @@ export async function addDiagnoses(
   return added;
 }
 
-/** `advice` on a line after the plan's words; answers what was put there. */
+/** `advice` on a line after the plan's words; answers what was put there, null when it was there. */
 export async function addAdvice(
   tx: Tx,
   actor: RxActor,
   visit: VisitRow,
   advice: string,
-): Promise<string> {
+): Promise<string | null> {
   const current = (await sectionsOf(tx, visit.id)).get(PLAN);
   const text = current?.text ?? '';
+  if (says(text, advice)) return null;
   const next = planWith(visit, text, advice);
   if (next === null) throw refuse('section_too_long');
   await writePlan(tx, actor, visit, next);
@@ -116,7 +117,10 @@ const markOf = (hashes: ClinicalHashKey, row: LineRow) => ({
   hash: hashes.of(saidOf(row)),
 });
 
-/** The lines its draft prescription does not have, after those it has; a new draft without one. */
+/**
+ * The lines whose drug its draft prescription does not have, after those it has; a new draft without
+ * one. Two of the bundle's own of one drug, as a dose taken down in steps, both go in.
+ */
 export async function addLines(
   tx: Tx,
   actor: RxActor,
@@ -127,11 +131,9 @@ export async function addLines(
   const draft = await draftOf(tx, visitId);
   const rows = draft ? await linesOf(tx, [draft.id]) : [];
   const held = rows.map((row) => ({ ...saidOf(row), id: row.id }));
-  const added: KeptLine[] = [];
-  for (const line of lines) {
-    if ([...held, ...added].some((l) => sameLine(l, line))) continue;
-    added.push({ ...line, id: randomUUID() });
-  }
+  const added = lines
+    .filter((line) => !held.some((l) => sameLine(l, line)))
+    .map((line) => ({ ...line, id: randomUUID() }));
   if (added.length === 0) return { prescriptionId: null, prescriptionBegun: false, lines: [] };
   const all = [...held, ...added];
   if (all.length > PRESCRIPTION_RULES.linesMax) throw refuse('too_many_lines');
@@ -140,7 +142,7 @@ export async function addLines(
   if (!draft) await auditRx(tx, actor, 'clinical.prescription_added', joined.id, { visitId });
   await writeLines(tx, tenantId, joined.id, all);
   await savedLines(tx, actor, joined.id, all.length);
-  const ids = new Set(added.map((l) => l.id));
+  const ids = new Set<string>(added.map((l) => l.id));
   const kept = (await linesOf(tx, [joined.id])).filter((l) => ids.has(l.id));
   return {
     prescriptionId: joined.id,

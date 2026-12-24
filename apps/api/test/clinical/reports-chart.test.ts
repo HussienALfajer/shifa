@@ -1,17 +1,20 @@
 // Spec A-08 criteria 33, 50 (slice A-08-05, part 1): the clinic's own fields on a report are those
 // marked for print that its doctor may see; a merged chart takes the other's; no clinic reaches
 // another's.
-import { patientField } from '@shifa/db';
+import { patientField, permissionOverride, reportDraft } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { memberWith } from '../appointments/support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { registered } from '../patients/support.ts';
 import { fieldOf } from '../patients/values-support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
+import { addBranch } from '../team/support.ts';
 import { documentOf, visitFor } from './prescriptions-support.ts';
 import {
   addReport,
+  discardReport,
   ENOUGH,
   issuedReport,
   issueReport,
@@ -82,13 +85,47 @@ it('a merged chart takes the drafts and the papers of the other (criterion 50)',
 it('another clinic reaches none of it', async () => {
   const { patientId } = await visitFor(w, doctor);
   const { id } = report(await begin(patientId, { kind: 'referral' }));
-  const { cookie } = (await w.world.clinic()).owner;
+  const { cookie } = await memberWith(w.world, await w.world.clinic(), 'doctor', []);
   for (const res of [
     await reportRaw(w, cookie, id),
     await addReport(w, cookie, patientId, { kind: 'referral' }),
+    await saveReport(w, cookie, id, 1, {}),
     await issueReport(w, cookie, id, 1),
+    await discardReport(w, cookie, id, 1),
   ]) {
-    expect([403, 404]).toContain(res.statusCode);
+    expect(res.statusCode, res.body).toBe(404);
     expect(res.body).not.toContain(id);
   }
+});
+
+it('a doctor who may no longer read notes reaches no draft of theirs', async () => {
+  const m = await w.doctor();
+  const { patientId } = await visitFor(w, m);
+  const { id } = report(await addReport(w, m.cookie, patientId, { kind: 'referral' }));
+  await superuserDb(workerDatabaseName()).insert(permissionOverride).values({
+    tenantId: w.clinic.clinicId,
+    membershipId: m.membershipId,
+    key: 'clinical.notes.view',
+    granted: false,
+  });
+  for (const res of [
+    await reportRaw(w, m.cookie, id),
+    await saveReport(w, m.cookie, id, 1, {}),
+    await issueReport(w, m.cookie, id, 1),
+    await discardReport(w, m.cookie, id, 1),
+  ]) {
+    expect(res.statusCode, res.body).toBe(403);
+  }
+});
+
+it('a draft without a visit is of the branch it was begun in', async () => {
+  const { patientId } = await visitFor(w, doctor);
+  const { id } = report(await begin(patientId, { kind: 'medical_report' }));
+  expect(report(await begin(patientId, { kind: 'medical_report' })).id).toBe(id);
+  const branchId = await addBranch(w.clinic.clinicId, 'فرع التقارير');
+  await superuserDb(workerDatabaseName())
+    .update(reportDraft)
+    .set({ branchId })
+    .where(eq(reportDraft.id, id));
+  expect(report(await begin(patientId, { kind: 'medical_report' })).id).not.toBe(id);
 });

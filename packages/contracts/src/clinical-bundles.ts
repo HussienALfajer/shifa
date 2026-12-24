@@ -40,6 +40,8 @@ export const BUNDLE_RULES = {
   nameMax: 80,
   diagnosesMax: 10,
   adviceMax: 2000,
+  /** Lists a member opens; each holds every part of every bundle. */
+  listsPerMinute: 60,
 } as const;
 
 /** The parts of a bundle that are one thing: what is ticked is these, and the ids of the others. */
@@ -104,14 +106,14 @@ export type PlanBundles = z.infer<typeof PlanBundles>;
 
 // ---- What it is sent as ----
 
-/** PostgreSQL text holds no NUL character. */
+/** PostgreSQL text holds no NUL character, and its JSON no half of a surrogate pair. */
 const typed = (max: number) =>
   z
     .string()
     .trim()
     .min(1)
     .max(max)
-    .refine((t) => !t.includes('\u0000'));
+    .refine((t) => !t.includes('\u0000') && t.isWellFormed());
 
 /** `code` and `listVersion` with kind `list`, `text` with free text; the others null. */
 export const BundleDiagnosisInput = z
@@ -206,6 +208,8 @@ export const PreviewLine = BundleLine.extend({
 export const PreviewAdvice = z
   .object({
     text: z.string(),
+    /** The plan says it on lines of its own, so it is not added again. */
+    already: z.boolean(),
     /** False: the plan would be longer than the note takes, so it cannot be ticked. */
     fits: z.boolean(),
   })
@@ -283,7 +287,7 @@ export const clinicalBundles = defineContract({
   path: '/clinical/bundles',
   summary: '«باقاتي», or those the clinic’s other doctors share',
   request: { query: BundlesQuery },
-  responses: { 200: PlanBundles },
+  responses: { 200: PlanBundles, 429: ErrorEnvelope },
 });
 
 export const clinicalBundleAdd = defineContract({

@@ -29,7 +29,7 @@ import {
   undoBundle,
   written,
 } from './bundles-support.ts';
-import { addOf as diagnose, changeOf, diagnosed, enableList, listed } from './diagnoses-support.ts';
+import { changeOf, addOf as diagnose, diagnosed, enableList, listed } from './diagnoses-support.ts';
 import { addItemOf, item } from './history-support.ts';
 import {
   AMOXICILLIN,
@@ -39,8 +39,8 @@ import {
   issueRaw,
   line,
   lineRows,
-  pageRaw,
   PARACETAMOL,
+  pageRaw,
   prescriptionRow,
   refused,
   saved,
@@ -182,7 +182,7 @@ describe('applying', () => {
       [true, 'unchecked'],
     ]);
     expect(shown).toMatchObject({
-      advice: { text: ADVICE, fits: true },
+      advice: { text: ADVICE, already: false, fits: true },
       prescription: { id: draft.id },
       linesLeft: 13,
     });
@@ -210,6 +210,24 @@ describe('applying', () => {
     const last = planned(await apply(visitId, allOf(next)));
     expect([last.followUp?.interval, last.prescription?.lines.length]).toEqual(['1m', 4]);
     expect((await visit(visitId)).bundles).toHaveLength(2);
+  });
+
+  it('a dose taken down in steps goes in whole; applied again it adds nothing', async () => {
+    const steps = [line(CEFIXIME), line(CEFIXIME, { note: 'ثم نصف الجرعة' })];
+    const { id } = await keep({ lines: steps, advice: ADVICE });
+    const { visitId } = await visitFor(w, doctor);
+    const first = await applied(w, doctor.cookie, visitId, id);
+    expect(first.prescription?.lines.map((l) => l.note)).toEqual([null, 'ثم نصف الجرعة']);
+    const again = await preview(visitId, id);
+    expect([again.advice?.already, again.lines.map((l) => l.already)]).toEqual([
+      true,
+      [true, true],
+    ]);
+    const second = planned(await apply(visitId, allOf(again)));
+    expect([second.plan.text, second.prescription?.lines.length]).toEqual([ADVICE, 2]);
+    // Undoing the second takes nothing of the first's.
+    const left = planned(await undoBundle(w, doctor.cookie, visitId, second.applicationId));
+    expect([left.plan.text, left.prescription?.lines.length]).toEqual([ADVICE, 2]);
   });
 });
 

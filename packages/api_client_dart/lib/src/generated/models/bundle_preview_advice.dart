@@ -8,11 +8,16 @@ part 'bundle_preview_advice.g.dart';
 
 @JsonSerializable()
 class BundlePreviewAdvice {
-  const BundlePreviewAdvice({required this.fits, required this.text});
+  const BundlePreviewAdvice({
+    required this.already,
+    required this.fits,
+    required this.text,
+  });
 
   factory BundlePreviewAdvice.fromJson(Map<String, Object?> json) =>
       _$BundlePreviewAdviceFromJson(json);
 
+  final bool already;
   final bool fits;
   final String text;
 

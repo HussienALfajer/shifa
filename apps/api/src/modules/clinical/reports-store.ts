@@ -40,10 +40,13 @@ export async function lockStart(tx: Tx, memberId: string, patientId: string): Pr
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext('report'), hashtext(${key}))`);
 }
 
-/** The doctor's open draft of this kind from this visit, or from the chart; the newest one. */
+/**
+ * The doctor's open draft of this kind from this visit, or from the chart in this branch, whose
+ * paper it is; the newest one.
+ */
 export async function openDraft(
   tx: Tx,
-  of: { memberId: string; patientId: string; kind: ReportKind; visitId: string | null },
+  of: Pick<ReportRow, 'memberId' | 'patientId' | 'visitId' | 'branchId'> & { kind: ReportKind },
 ): Promise<ReportRow | undefined> {
   const [row] = await tx
     .select()
@@ -53,6 +56,7 @@ export async function openDraft(
         eq(reportDraft.memberId, of.memberId),
         eq(reportDraft.patientId, of.patientId),
         eq(reportDraft.kind, of.kind),
+        eq(reportDraft.branchId, of.branchId),
         eq(reportDraft.state, 'draft'),
         of.visitId === null ? isNull(reportDraft.visitId) : eq(reportDraft.visitId, of.visitId),
         isNull(reportDraft.replacesDocumentId),

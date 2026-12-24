@@ -3727,6 +3727,9 @@
       },
       "BundlePreviewAdvice": {
         "properties": {
+          "already": {
+            "type": "boolean"
+          },
           "fits": {
             "type": "boolean"
           },
@@ -3736,6 +3739,7 @@
         },
         "required": [
           "text",
+          "already",
           "fits"
         ],
         "type": "object"
@@ -37991,6 +37995,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "«باقاتي», or those the clinic’s other doctors share",

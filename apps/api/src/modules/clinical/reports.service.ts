@@ -125,7 +125,7 @@ export class ReportsService {
         });
       }
       if (row.documentId !== null) throw documentIssued(row.documentId);
-      await writeView(tx, who, reportViewRow(who, chart.id, requestId));
+      await writeView(tx, who, reportViewRow(who, { row, chart }, requestId));
       return reportView(tx, this, who, { row, chart });
     });
   }
@@ -143,13 +143,13 @@ export class ReportsService {
     const branchId = visit?.branchId ?? who.scope.branchId;
     if (!branchId || !mayWrite(who, branchId)) throw new ApiError(403, 'forbidden');
     const visitId = visit?.id ?? null;
-    const place = { memberId, patientId: chart.id, visitId };
+    const place = { memberId, patientId: chart.id, visitId, branchId };
     const open = await openDraft(tx, { ...place, kind });
     if (open) return open;
     const today = todayIn(await branchZone(tx, branchId), this.clock);
     const prefill = await prefillOf(tx, this.lists, chart.id, visit);
     const answers = startingAnswers(kind, prefill, today);
-    const row = await insertReport(tx, actor, { ...place, branchId, kind, answers });
+    const row = await insertReport(tx, actor, { ...place, kind, answers });
     const data = { patientId: chart.id, visitId, kind };
     await auditReport(tx, actor, 'clinical.report_added', row.id, data);
     return row;
@@ -208,7 +208,7 @@ export class ReportsService {
       };
       return {
         answer: { answer, wanted: picturesNow(frozen, signer) },
-        row: reportViewRow(who, chart.id, requestId),
+        row: reportViewRow(who, held, requestId),
       };
     });
     return { ...answer, images: await this.pictures.forScreen(who.scope, wanted) };
@@ -223,24 +223,23 @@ export class ReportsService {
     return settledReport(this.tenants, who, requestId, async (tx) => {
       const held = await this.#draft(tx, who, id);
       const { row, chart } = held;
-      const chartId = chart.id;
       const current = () => reportView(tx, this, who, held);
       if (saysTheSame(answers, row.answers)) {
         // Saved already: a lost answer, or another tab with the same words.
-        await writeView(tx, who, reportViewRow(who, chartId, requestId));
-        return { answer: await current(), chartId };
+        await writeView(tx, who, reportViewRow(who, held, requestId));
+        return { answer: await current(), held };
       }
-      if (row.version !== expectVersion) return { answer: staleReport(await current()), chartId };
+      if (row.version !== expectVersion) return { answer: staleReport(await current()), held };
       const actor = this.#actor(who, requestId);
       const next = await touchReport(tx, actor, id, { answers: answersFor(row, answers) });
       await auditReport(tx, actor, 'clinical.report_saved', id, {
-        patientId: chartId,
+        patientId: chart.id,
         visitId: next.visitId,
         kind: next.kind,
         version: next.version,
         count: next.answers.length,
       });
-      return { answer: await reportView(tx, this, who, { row: next, chart }), chartId };
+      return { answer: await reportView(tx, this, who, { row: next, chart }), held };
     });
   }
 
@@ -250,7 +249,7 @@ export class ReportsService {
       const { row, chart } = held;
       if (row.documentId !== null) throw documentIssued(row.documentId);
       if (row.version !== expectVersion) {
-        return { answer: staleReport(await reportView(tx, this, who, held)), chartId: chart.id };
+        return { answer: staleReport(await reportView(tx, this, who, held)), held };
       }
       await deleteReport(tx, id);
       await auditReport(tx, this.#actor(who, requestId), 'clinical.report_discarded', id, {
@@ -259,7 +258,7 @@ export class ReportsService {
         kind: row.kind,
         version: row.version,
       });
-      return { answer: undefined, chartId: chart.id };
+      return { answer: undefined, held };
     });
   }
 
@@ -278,7 +277,6 @@ export class ReportsService {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await heldReport(tx, who, id);
       const { row, chart } = held;
-      const chartId = chart.id;
       if (command) {
         const same =
           command.kind === 'report_issue' &&
@@ -291,11 +289,11 @@ export class ReportsService {
       if (row.documentId !== null) {
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued report without its document');
-        return { answer: await documentHead(tx, who, row.memberId, issued), chartId };
+        return { answer: await documentHead(tx, who, row.memberId, issued), held };
       }
       assertActive(chart);
       const report = await reportView(tx, this, who, held);
-      if (row.version !== expectVersion) return { answer: staleReport(report), chartId };
+      if (row.version !== expectVersion) return { answer: staleReport(report), held };
       if (report.missing.length > 0) {
         throw new RequestValidationError(
           report.missing.map((linkId) => ({
@@ -316,7 +314,7 @@ export class ReportsService {
       });
       const document = await findDocument(tx, documentId);
       if (!document) throw new Error('a report issued and not found');
-      return { answer: await documentHead(tx, who, row.memberId, document), chartId };
+      return { answer: await documentHead(tx, who, row.memberId, document), held };
     });
     this.pdfs.nudge(who.scope);
     return head;

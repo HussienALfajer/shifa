@@ -36,7 +36,10 @@ export interface HeldReport {
 async function reached(tx: Tx, who: ClinicalWho, row: ReportRow | undefined): Promise<HeldReport> {
   const me = await memberOfUser(tx, who.scope.userId);
   if (row === undefined || me === null || row.memberId !== me) throw new NotFoundException();
-  if (!mayWrite(who, row.branchId)) throw new ApiError(403, 'forbidden');
+  // The draft shows the chart as it is now, so reading it needs the key that may be switched off.
+  if (!mayRead(who, row.branchId) || !mayWrite(who, row.branchId)) {
+    throw new ApiError(403, 'forbidden');
+  }
   const roles = rolesIn(who.principal, row.branchId);
   const chart = await clinicalChart(tx, who.scope, roles, row.patientId);
   if (!chart) throw new NotFoundException();
@@ -157,9 +160,15 @@ export async function reportPage(
   };
 }
 
-/** The read row of an answer carrying a report. */
-export const reportViewRow = (who: ClinicalWho, chartId: string, requestId: string): ReadAudit =>
-  recordViewRow(who, chartId, 'report', requestId);
+/** The read row of an answer carrying a report: with a visit, its note is offered and so is read. */
+export function reportViewRow(
+  who: ClinicalWho,
+  { row: { visitId }, chart }: HeldReport,
+  requestId: string,
+): ReadAudit {
+  const read = recordViewRow(who, chart.id, 'report', requestId);
+  return visitId === null ? read : { ...read, data: { ...read.data, visitId } };
+}
 
 /** 409 `stale` with the draft as the server holds it, so no typed word is lost. */
 export function staleReport(reportDraft: ReportDraft): Refusal {
@@ -176,12 +185,12 @@ export async function settledReport<T>(
   tenants: TenantDb,
   who: ClinicalWho,
   requestId: string,
-  work: (tx: Tx) => Promise<{ answer: T | Refusal; chartId: string }>,
+  work: (tx: Tx) => Promise<{ answer: T | Refusal; held: HeldReport }>,
 ): Promise<T> {
   const answer = await tenants.run(who.scope, async (tx) => {
     const done = await work(tx);
     if (done.answer instanceof Refusal) {
-      await writeView(tx, who, reportViewRow(who, done.chartId, requestId));
+      await writeView(tx, who, reportViewRow(who, done.held, requestId));
     }
     return done.answer;
   });

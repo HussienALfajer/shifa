@@ -41,8 +41,8 @@ export const ReportAnswerInput = z
     text: z
       .string()
       .trim()
-      // PostgreSQL text holds no NUL character.
-      .refine((t) => !t.includes('\u0000'))
+      // PostgreSQL JSON holds no NUL character and no half of a surrogate pair.
+      .refine((t) => !t.includes('\u0000') && t.isWellFormed())
       .refine((t) => t.length <= REPORT_RULES.textMax, { params: { reason: 'section_too_long' } }),
   })
   .meta({ id: 'ReportAnswerInput' });
