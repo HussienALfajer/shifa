@@ -16,7 +16,7 @@ import {
   useToast,
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useIsPhone } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type PhraseBook, usePhrases, type Visit } from '../data.ts';
@@ -32,6 +32,7 @@ import type { NoteDraft, NoteSaver, NoteView } from './note-saver.ts';
 const CHIPS = 8;
 /** Never copied from an earlier visit (criterion 34). */
 const COMPLAINT = 'chief_complaint';
+const PLAN = 'plan';
 
 function chipsOf(book: PhraseBook | undefined, linkId: string): NotePhrase[] {
   const section = book?.sections.find((s) => s.linkId === linkId);
@@ -99,6 +100,7 @@ export function NoteCard({
   copying,
   onCopying,
   complaintError,
+  planAction,
 }: {
   tenantId: string;
   visit: Visit;
@@ -112,6 +114,8 @@ export function NoteCard({
   onCopying: (copying: boolean) => void;
   /** Under the chief complaint after a refused signing. */
   complaintError: string | null;
+  /** «باقة», under the plan. */
+  planAction: ReactNode;
 }) {
   const text = useClinicalText();
   const { shell } = useShell();
@@ -214,52 +218,54 @@ export function NoteCard({
             );
           const complaint = linkId === COMPLAINT;
           return (
-            <NoteSection
-              key={linkId}
-              title={sectionTitle(text, linkId)}
-              // Signing asks for the complaint or a diagnosis, not for both.
-              required={complaint && visit.diagnoses.length === 0}
-              value={draft.text}
-              textareaRef={texts.refOf(linkId)}
-              maxLength={limits.get(linkId)}
-              onValueChange={(value) => {
-                saver.edit(linkId, value);
-              }}
-              phrases={chipsOf(book, linkId)}
-              onPhrase={(id, at) => {
-                use(draft, id, at);
-              }}
-              {...(complaint && visit.reasonForVisit !== null
-                ? { hint: text('reasonHint', { reason: visit.reasonForVisit }) }
-                : {})}
-              {...(complaint && complaintError !== null ? { error: complaintError } : {})}
-              disabled={locked}
-              copyDisabled={!online || copying}
-              {...(canCopy && !complaint && !none.has(linkId)
-                ? {
-                    onCopyPrevious: () => {
-                      void copy(linkId);
-                    },
-                  }
-                : {})}
-              {...(copiedFrom === null
-                ? {}
-                : {
-                    copied: {
-                      text: text('copiedFrom', {
-                        date: dateOn(copiedFrom.signedAt, visit.timeZone),
-                        name: copiedFrom.doctorName,
-                      }),
-                      ...(draft.beforeCopy === null
-                        ? {}
-                        : {
-                            onUndo: () => {
-                              saver.undoCopy(linkId);
-                            },
-                          }),
-                    },
-                  })}
-            />
+            <Fragment key={linkId}>
+              <NoteSection
+                title={sectionTitle(text, linkId)}
+                // Signing asks for the complaint or a diagnosis, not for both.
+                required={complaint && visit.diagnoses.length === 0}
+                value={draft.text}
+                textareaRef={texts.refOf(linkId)}
+                maxLength={limits.get(linkId)}
+                onValueChange={(value) => {
+                  saver.edit(linkId, value);
+                }}
+                phrases={chipsOf(book, linkId)}
+                onPhrase={(id, at) => {
+                  use(draft, id, at);
+                }}
+                {...(complaint && visit.reasonForVisit !== null
+                  ? { hint: text('reasonHint', { reason: visit.reasonForVisit }) }
+                  : {})}
+                {...(complaint && complaintError !== null ? { error: complaintError } : {})}
+                disabled={locked}
+                copyDisabled={!online || copying}
+                {...(canCopy && !complaint && !none.has(linkId)
+                  ? {
+                      onCopyPrevious: () => {
+                        void copy(linkId);
+                      },
+                    }
+                  : {})}
+                {...(copiedFrom === null
+                  ? {}
+                  : {
+                      copied: {
+                        text: text('copiedFrom', {
+                          date: dateOn(copiedFrom.signedAt, visit.timeZone),
+                          name: copiedFrom.doctorName,
+                        }),
+                        ...(draft.beforeCopy === null
+                          ? {}
+                          : {
+                              onUndo: () => {
+                                saver.undoCopy(linkId);
+                              },
+                            }),
+                      },
+                    })}
+              />
+              {linkId === PLAN && <div className="pb-4">{planAction}</div>}
+            </Fragment>
           );
         })}
       </div>

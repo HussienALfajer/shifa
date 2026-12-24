@@ -1,10 +1,11 @@
 // «املأ من» (slice A-08-06; `A08Prescription` states `draft`, `last`; spec A-08 criteria 38, 40, 45):
 // the chart's last issued prescription, or one of the doctor's own templates, after the lines that
-// are here. «باقة» joins them with bundles (A-08-05).
+// are here; or a bundle, which adds its other parts to the visit too (A-08-07).
 
 import type { Schemas } from '@shifa/api-client-ts';
 import { Button, Menu, MenuContent, MenuItem, MenuTrigger } from '@shifa/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import type { LastPrescription, RxTemplate } from './data.ts';
 import { drugsCount, useRxText } from './text.ts';
 
@@ -12,6 +13,7 @@ export function FillFrom({
   last,
   lastDate,
   templates,
+  bundle,
   online,
   onLast,
   onTemplate,
@@ -20,6 +22,8 @@ export function FillFrom({
   /** Of the last one, on the clinic's clock. */
   lastDate: string;
   templates: UseQueryResult<Schemas['MyRxTemplates']>;
+  /** «باقة», while the visit is still written. */
+  bundle: ReactNode;
   online: boolean;
   onLast: (last: LastPrescription) => void;
   onTemplate: (template: RxTemplate) => void;
@@ -68,6 +72,7 @@ export function FillFrom({
           </span>
         )
       )}
+      {bundle}
     </div>
   );
 }

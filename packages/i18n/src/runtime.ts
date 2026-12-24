@@ -30,6 +30,8 @@ import queueSetup from './locales/ar/queueSetup.json' with { type: 'json' };
 import reports from './locales/ar/reports.json' with { type: 'json' };
 // A-04-08: the scheduling settings' words.
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
+// A-08-07: «قوالبي وباقاتي», a bundle on a visit, and «أدوية العيادة».
+import templates from './locales/ar/templates.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
 import waitingRoom from './locales/ar/waitingRoom.json' with { type: 'json' };
 
@@ -54,6 +56,7 @@ const RESOURCES = {
     queueSetup,
     reports,
     scheduling,
+    templates,
     waitingRoom,
   },
 } satisfies Record<string, Record<Namespace, object>>;
@@ -114,6 +117,7 @@ export function createI18n(): i18n {
       'queueSetup',
       'reports',
       'scheduling',
+      'templates',
       'waitingRoom',
     ],
     defaultNS: 'common',

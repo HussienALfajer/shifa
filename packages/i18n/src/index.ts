@@ -17,6 +17,7 @@ export type {
   QueueSetupKey,
   ReportsKey,
   SchedulingKey,
+  TemplatesKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';
 export {

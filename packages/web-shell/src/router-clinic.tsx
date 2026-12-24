@@ -60,6 +60,10 @@ export interface ClinicPages {
   unsigned?: ComponentType;
   /** «الإعدادات السريرية» (A-07-15, `clinical.setup.manage`). */
   clinicalSetup?: ComponentType;
+  /** «قوالبي وباقاتي» (A-08-07) of a doctor, and «أدوية العيادة» from the account and the settings. */
+  templates?: ComponentType;
+  myClinicDrugs?: ComponentType;
+  clinicDrugs?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -100,6 +104,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/visits/$id', 'visit'],
   ['/visits/$id/prescriptions/$prescriptionId', 'prescription'],
   ['/account/phrases', 'phrases'],
+  ['/account/templates', 'templates'],
+  ['/account/clinic-drugs', 'myClinicDrugs'],
+  ['/settings/clinic-drugs', 'clinicDrugs'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

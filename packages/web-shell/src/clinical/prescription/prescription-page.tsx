@@ -159,6 +159,7 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
         page={page}
         visit={visit.data}
         reread={reread}
+        rereadVisit={visit.refetch}
         onAllergy={() => {
           void refetch();
         }}

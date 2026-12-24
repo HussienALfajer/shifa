@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { Crumbs } from '../crumbs.tsx';
 import type { Visit } from '../data.ts';
+import { useBundles } from '../templates/bundle-button.tsx';
 import { useClinicalText } from '../text.ts';
 import { takeCopied } from './copied-lines.ts';
 import {
@@ -140,6 +141,7 @@ export function PrescriptionView({
   page,
   visit,
   reread,
+  rereadVisit,
   onAllergy,
   gone,
 }: {
@@ -148,6 +150,7 @@ export function PrescriptionView({
   visit: Visit;
   /** Reads the draft again. */
   reread: () => void;
+  rereadVisit: () => Promise<unknown>;
   /** An allergy was recorded here. */
   onAllergy: () => void;
   /** The draft was issued or deleted elsewhere: what says so, unless words of it are still here. */
@@ -175,6 +178,23 @@ export function PrescriptionView({
   const last = useLastPrescription(tenantId, patient.id, writing);
   const templates = useRxTemplates(tenantId, writing);
   const facts = { view, visit, writing, online };
+  // A bundle adds to the visit, and its drugs to the visit's last draft.
+  const bundling = writing && visit.allowed.includes('edit_note');
+  const bundles = useBundles({
+    tenantId,
+    visit,
+    online,
+    here: prescription.id,
+    flush: () => saver.flush(),
+    around: async (write) => {
+      const done = await write();
+      if (done) {
+        reread();
+        await rereadVisit();
+      }
+      return done;
+    },
+  });
   // Issued from here, the dialog still says so and prints it.
   if (gone !== null && !saver.unsaved && asked === null && !over) return gone;
   return (
@@ -190,6 +210,8 @@ export function PrescriptionView({
         replaces={prescription.replaces?.number ?? null}
         hidden={start.data?.listState.state === 'hidden'}
       />
+      {bundles.applied}
+      {bundling && bundles.dialog}
       {view.theirs !== null ? (
         <StaleChoice visit={visit} saver={saver} view={view} theirs={view.theirs} />
       ) : (
@@ -206,6 +228,7 @@ export function PrescriptionView({
               start={start.data}
               last={last.data ?? null}
               templates={templates}
+              bundle={bundling ? bundles.button : null}
               change={change}
               undo={undo}
               onUndoClose={close}

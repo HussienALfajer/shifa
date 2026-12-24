@@ -31,11 +31,16 @@ import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
+import {
+  ClinicDrugsSettingsPage,
+  MyClinicDrugsPage,
+} from './clinical/clinic-drugs/clinic-drugs-page.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
 import { PrescriptionPage } from './clinical/prescription/prescription-page.tsx';
 import { NewReportPage } from './clinical/reports/new-page.tsx';
 import { ReportPage } from './clinical/reports/report-page.tsx';
 import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
+import { TemplatesPage } from './clinical/templates/templates-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
@@ -265,6 +270,9 @@ export const shellPages: ShellPages = {
   phrases: PhrasesPage,
   unsigned: UnsignedPage,
   clinicalSetup: ClinicalSetupPage,
+  templates: TemplatesPage,
+  myClinicDrugs: MyClinicDrugsPage,
+  clinicDrugs: ClinicDrugsSettingsPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

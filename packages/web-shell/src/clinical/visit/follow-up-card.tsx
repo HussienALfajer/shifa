@@ -75,7 +75,14 @@ export function FollowUpCard({
       )}
       {next === null && !mayBook && <Nothing>{text('followUpNone')}</Nothing>}
       {mayBook && (
-        <PickFollowUp tenantId={tenantId} visit={visit} online={online} onBook={setBooking} />
+        // Another proposal of a bundle is picked anew.
+        <PickFollowUp
+          key={plannedOf(visit)}
+          tenantId={tenantId}
+          visit={visit}
+          online={online}
+          onBook={setBooking}
+        />
       )}
       {booking !== null && (
         <BookAppointment
@@ -97,6 +104,10 @@ export function FollowUpCard({
   );
 }
 
+/** What the last bundle added to the visit proposes (A-08-07); it is booked from here. */
+const plannedOf = ({ bundles }: Visit): FollowUpInterval | null =>
+  bundles.findLast((b) => b.followUp !== null)?.followUp?.interval ?? null;
+
 function PickFollowUp({
   tenantId,
   visit,
@@ -111,7 +122,7 @@ function PickFollowUp({
   const text = useClinicalText();
   const words = useAppointmentText();
   const today = todayIn(visit.timeZone);
-  const [interval, setInterval] = useState<FollowUpInterval>('2w');
+  const [interval, setInterval] = useState<FollowUpInterval>(plannedOf(visit) ?? '2w');
   const [other, setOther] = useState<string | null>(null);
   const date = interval === 'other' ? other : dayAfter(today, interval);
   const doctorId = visit.doctor.memberId;

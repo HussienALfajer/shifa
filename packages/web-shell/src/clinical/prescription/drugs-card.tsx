@@ -5,7 +5,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { PRESCRIPTION_RULES } from '@shifa/contracts';
 import { Button, EmptyState, PrescriptionLine, PrescriptionLineList, useToast } from '@shifa/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { wallClock } from '../../appointments/time.ts';
 import { useBelowDesktop, useIsTouch } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
@@ -67,6 +67,7 @@ export interface DrugsCardProps {
   start: DrugStart | undefined;
   last: LastPrescription | null;
   templates: UseQueryResult<Schemas['MyRxTemplates']>;
+  bundle: ReactNode;
   change: Change;
   undo: Undo | null;
   onUndoClose: () => void;
@@ -157,6 +158,7 @@ export function DrugsCard(props: DrugsCardProps) {
               last={props.last}
               lastDate={props.last === null ? '' : dateOn(props.last.issuedAt, visit.timeZone)}
               templates={props.templates}
+              bundle={props.bundle}
               online={online}
               onLast={({ issuedAt, lines: from }) => {
                 const date = dateOn(issuedAt, visit.timeZone);

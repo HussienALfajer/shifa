@@ -136,6 +136,9 @@ const draftOf = (line: LineContent, id: string, mark: LineMark | null): DraftLin
   mark,
 });
 
+/** A line of a template or a bundle, to be written here (A-08-07). */
+export const lineOf = (line: LineContent): DraftLine => draftOf(line, newId(), null);
+
 /** The server's lines, each keeping the mark it has on this screen. */
 export function draftOfServer(
   server: Pick<Prescription, 'lines' | 'advice'>,

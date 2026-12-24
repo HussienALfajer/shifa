@@ -44,7 +44,7 @@ const asked = (query: string) => {
 };
 
 /** The search as one types: only the last text typed is answered. */
-function useDrugSearch(prescriptionId: string, online: boolean) {
+function useDrugSearch(prescriptionId: string | null, online: boolean) {
   const { shell } = useShell();
   const [state, setState] = useState(NOTHING);
   const turn = useRef(0);
@@ -64,7 +64,9 @@ function useDrugSearch(prescriptionId: string, online: boolean) {
     if (!asks) return;
     timer.current = setTimeout(() => {
       void clinicalResult(() =>
-        shell.api.POST('/clinical/drugs/search', { body: { query: words, prescriptionId } }),
+        shell.api.POST('/clinical/drugs/search', {
+          body: { query: words, ...(prescriptionId === null ? {} : { prescriptionId }) },
+        }),
       ).then((result) => {
         if (turn.current !== mine) return;
         const ok = result.kind === 'ok';
@@ -139,7 +141,8 @@ function groupsOf(
 }
 
 export interface DrugFieldProps {
-  prescriptionId: string;
+  /** Null in a template or a bundle: there is no patient, so no allergy to compare with. */
+  prescriptionId: string | null;
   start: DrugStart | undefined;
   /** 15 lines: nothing more is added. */
   full: boolean;
