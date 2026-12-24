@@ -34,7 +34,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A called number on the waiting-room display (A-05): it covers its positioned parent (the screen) for `duration` (8000 ms by default) on the brand colour inside a gold frame: «الرقم», the number (448 px on 1080p), «← العيادة 3», and `queued` calls named at the bottom. `onDone` runs with the call’s id when it ends; the same `call.id` again (a reconnect replaying it) is reported done at once and never shown twice. Always dark; the frame breathes twice, never under reduced motion.\n\n**Accessibility.** A `role="alert"`, so a screen reader says the number and the room at once; no keyboard interaction. The call is also spoken and chimed by the screen (A-05-12).',
+          'A called number on the waiting-room display (A-05): it covers its positioned parent (the screen) for `duration` (8000 ms by default) on the brand colour inside a gold frame: «الرقم», the number (448 px on 1080p), «← العيادة 3», and `queued` calls named at the bottom. `onDone` runs with the call’s id when it ends; the same `call.id` again (a reconnect replaying it) is reported done at once and never shown twice. The speaking screen (A-10-04) keeps its own time with `duration={null}`: the call stays while it is given. `sounds` shows the moving bars, `call.recall` «إعادة نداء», `test` the calmer sound test. Always dark; the frame breathes twice, never under reduced motion.\n\n**Accessibility.** A `role="alert"`, so a screen reader says the number and the room at once; no keyboard interaction. The call is also spoken and chimed by the screen (A-05-12).',
       },
     },
   },
@@ -54,6 +54,17 @@ export const Queued: Story = {
       { number: 4, to: 'العيادة 2' },
     ],
   },
+};
+
+/** Heard: the bars move (A-10-04). */
+export const Heard: Story = { args: { sounds: true } };
+
+/** The same number called again. */
+export const Recall: Story = { args: { call: { ...CALL, recall: true }, sounds: true } };
+
+/** A sound test: it calls nobody. */
+export const Test: Story = {
+  args: { call: { id: 't1', number: 1, to: '' }, sounds: true, test: true },
 };
 
 /** At 1280×720. */

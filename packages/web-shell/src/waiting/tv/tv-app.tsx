@@ -3,12 +3,15 @@
 // and reads its screen; without one, or once revoked, it shows the pairing code. Tier 1,
 // `/tv?local=<branch>`, is the reception's second window: it draws what the reception posts on
 // the branch's BroadcastChannel and reads nothing from the network.
-import { useCallback, useState } from 'react';
-import { useLocalScreen } from '../local-screen.tsx';
+import { useCallback, useRef, useState } from 'react';
 import { useWaitingText } from '../public-frame.tsx';
+import { useLocalWindow } from './local-window.ts';
 import { type ScreenClientFactory, useDeviceScreen } from './screen-source.ts';
 import { TvPairing } from './tv-pairing.tsx';
 import { TvFrame, TvMiddle, TvScreen, TvTest } from './tv-screen.tsx';
+import type { VoiceEngine } from './voice/engine.ts';
+import { DEVICE_SCOPE, forgetReports, openVoiceStore } from './voice/store.ts';
+import { useDeviceVoice, type VoiceParts } from './voice/use-voice.ts';
 
 export type { ScreenClientLike } from './screen-source.ts';
 
@@ -39,14 +42,22 @@ function Device({
   createClient,
   origin,
   onRevoked,
+  parts,
 }: {
   token: string;
   createClient: ScreenClientFactory | undefined;
   origin: string | undefined;
   onRevoked: () => void;
+  parts: VoiceParts | undefined;
 }) {
   const t = useWaitingText();
-  const screen = useDeviceScreen({ token, createClient, origin, onRevoked });
+  const engine = useRef<VoiceEngine | null>(null);
+  const onSoundTest = useCallback(() => {
+    engine.current?.test();
+  }, []);
+  const screen = useDeviceScreen({ token, createClient, origin, onRevoked, onSoundTest });
+  const voice = useDeviceVoice({ state: screen.state, token, listKey: screen.voiceKey, parts });
+  engine.current = voice.engine;
   if (!screen.state) {
     return (
       <TvFrame label={t('tvRegion')}>
@@ -61,13 +72,14 @@ function Device({
       polling={screen.connection === 'polling'}
       failed={screen.failed}
       test={screen.test}
+      voice={voice.view}
     />
   );
 }
 
-function Local({ branchId }: { branchId: string }) {
+function Local({ branchId, parts }: { branchId: string; parts: VoiceParts | undefined }) {
   const t = useWaitingText();
-  const { screen, test } = useLocalScreen(branchId);
+  const { screen, test, voice } = useLocalWindow(branchId, parts);
   if (!screen) {
     return (
       <TvFrame label={t('tvRegion')}>
@@ -76,7 +88,7 @@ function Local({ branchId }: { branchId: string }) {
       </TvFrame>
     );
   }
-  return <TvScreen state={screen} polling={false} failed={false} test={test} />;
+  return <TvScreen state={screen} polling={false} failed={false} test={test} voice={voice} />;
 }
 
 export function TvApp({
@@ -84,6 +96,7 @@ export function TvApp({
   storage,
   createClient,
   origin,
+  voiceParts,
 }: {
   tier: TvTier;
   /** Where the device token is kept (`localStorage` on the device). */
@@ -91,15 +104,19 @@ export function TvApp({
   createClient?: ScreenClientFactory;
   /** The page's origin, for the socket and the pairing QR (`location.origin` by default). */
   origin?: string;
+  /** What a test puts in the place of the browser's sound and storage. */
+  voiceParts?: VoiceParts;
 }) {
   const t = useWaitingText();
   const [token, setToken] = useState(() => readToken(storage));
   const [revoked, setRevoked] = useState(false);
+  const storeOf = voiceParts?.store;
   const onRevoked = useCallback(() => {
     writeToken(storage, null);
     setRevoked(true);
     setToken(null);
-  }, [storage]);
+    void forgetReports((storeOf ?? openVoiceStore)(), DEVICE_SCOPE);
+  }, [storage, storeOf]);
   const onPaired = useCallback(
     (next: string) => {
       writeToken(storage, next);
@@ -109,7 +126,7 @@ export function TvApp({
     [storage],
   );
 
-  if (tier.kind === 'local') return <Local branchId={tier.branchId} />;
+  if (tier.kind === 'local') return <Local branchId={tier.branchId} parts={voiceParts} />;
   if (token === null) {
     return (
       <TvFrame label={t('tvRegion')}>
@@ -117,5 +134,13 @@ export function TvApp({
       </TvFrame>
     );
   }
-  return <Device token={token} createClient={createClient} origin={origin} onRevoked={onRevoked} />;
+  return (
+    <Device
+      token={token}
+      createClient={createClient}
+      origin={origin}
+      onRevoked={onRevoked}
+      parts={voiceParts}
+    />
+  );
 }
