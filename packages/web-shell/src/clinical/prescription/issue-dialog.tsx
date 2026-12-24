@@ -228,7 +228,9 @@ export function IssueDialog({
   const rx = useRxText();
   const phone = useIsPhone();
   const [sheet, setSheet] = useState(false);
-  const issuing = useIssue(tenantId, asked, onStale);
+  const issuing = useIssue(tenantId, asked, onStale, () => {
+    onClose(true);
+  });
   const { phase, busy, printing, preview, paper } = issuing;
   const { lines } = asked.view;
   const issued = phase.kind === 'issued';
@@ -250,7 +252,8 @@ export function IssueDialog({
         title={text(issued ? 'issuedTitle' : 'issueTitle')}
         description={subtitleOf(text, page, drugsCount(rx, lines.length))}
         closeLabel={text('close')}
-        className="w-fit overflow-hidden max-md:inset-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none"
+        // As wide as what is in it, inside the margins on every side.
+        className="w-auto max-w-fit overflow-hidden max-md:inset-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none"
       >
         <div
           data-testid="issue-dialog"

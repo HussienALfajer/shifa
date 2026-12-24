@@ -102,6 +102,7 @@ export function useIssue(
   tenantId: string,
   asked: Asked,
   onStale: (prescription: Prescription) => void,
+  onElsewhere: () => void,
 ): Issuing {
   const { shell } = useShell();
   const printing = usePrintDocument();
@@ -140,6 +141,11 @@ export function useIssue(
     if (code === 'stale' && error.prescription) {
       onStale(error.prescription);
       setPhase({ kind: 'stale' });
+      return;
+    }
+    // Issued elsewhere from another version: not this paper, so its page says so and opens it.
+    if (code === 'document_issued') {
+      onElsewhere();
       return;
     }
     setPhase({ kind: 'choose' });

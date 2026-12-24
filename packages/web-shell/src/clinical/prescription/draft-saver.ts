@@ -4,10 +4,9 @@
 //   the first; a line just added goes at once, so its allergy check is not waited for;
 // * one save at a time, over the version it was typed on; a save without an answer goes again as it
 //   was (same `commandId`) before anything newer;
-// * the check, the acknowledgements and the version are the server's word: held beside the lines and
-//   taken whole from each answer, so a line it has not seen has none;
+// * the check, the acknowledgements, the version and each drug's own words are the server's: taken
+//   whole from each answer, so a line it has not seen has no check;
 // * a draft changed elsewhere keeps both versions until the doctor picks one, or joins them.
-// Nothing typed here is stored on the device yet (A-08-08).
 import {
   type AckAnswer,
   checksOf,
@@ -30,6 +29,7 @@ import {
   type Prescription,
   type SaveRequest,
   savedPart,
+  withDrugsOf,
 } from './model.ts';
 
 export type { AckAnswer, DraftAnswer, DraftView } from './draft-types.ts';
@@ -359,6 +359,7 @@ export class DraftSaver {
   #takeChecks(prescription: Prescription): void {
     this.#checks = checksOf(prescription);
     this.#summary = prescription.safety;
+    this.#content = withDrugsOf(this.#content, prescription);
   }
 
   #contentOf(prescription: Prescription): DraftContent {

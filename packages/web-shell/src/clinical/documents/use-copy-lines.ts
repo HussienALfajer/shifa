@@ -2,6 +2,7 @@
 // a new draft in an open visit of one's own, which takes the lines when it opens. The chart does
 // not say which of its open visits is the member's, so the server is asked: it refuses the others.
 import type { DocumentsKey } from '@shifa/i18n';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { dayIn, fullDate } from '../../appointments/time.ts';
@@ -11,8 +12,9 @@ import { holdCopied } from '../prescription/copied-lines.ts';
 import type { DocumentView } from './data.ts';
 import { documentTitle, useDocumentText } from './text.ts';
 
-export function useCopyLines(openVisits: readonly string[]) {
+export function useCopyLines(tenantId: string, openVisits: readonly string[]) {
   const text = useDocumentText();
+  const client = useQueryClient();
   const { shell } = useShell();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -44,8 +46,7 @@ export function useCopyLines(openVisits: readonly string[]) {
     const begun = await begin();
     if (typeof begun === 'string') setProblem(begun);
     else {
-      holdCopied({
-        prescriptionId: begun.id,
+      holdCopied(client, tenantId, begun.id, {
         lines: page.content.lines,
         date: fullDate(dayIn(document.issuedAt, page.timeZone)),
         from: documentTitle(text, document),

@@ -173,7 +173,7 @@ describe('another device', () => {
     await until(() => !noDialog(), 'the question');
     const updatedAt = at('10:50');
     shown = rxVisit({
-      prescriptions: [{ draft: { id: RX_ID, lineCount: 4, updatedAt }, document: null, drugs: [] }],
+      prescriptions: [{ ...draftRow(), draft: { id: RX_ID, lineCount: 4, updatedAt } }],
     });
     server.api.answers[RX_API] = () => json(200, rxPage(prescription(undefined, { updatedAt })));
     await click(buttonNamed(dialog(), 'احذف المسودة ووقّع'));

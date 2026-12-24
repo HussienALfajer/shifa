@@ -11,7 +11,7 @@ import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
 import { oneLine } from '../prescription/model.ts';
 import type { CancelRequest, DocumentView } from './data.ts';
-import { type DocumentHead, documentTitle, useDocumentText } from './text.ts';
+import { type DocumentHead, documentTitle, drugsLine, useDocumentText } from './text.ts';
 
 const CHIPS = [
   { word: 'cancelDose', reasonKey: 'wrong_content' },
@@ -59,7 +59,7 @@ export function CancelDialog({
     const body = {
       reasonKey: chip?.reasonKey ?? ('other' as const),
       note: wrongPatient ? null : said,
-      endMedications: ending && medicationsAdded > 0,
+      endMedications: ending && medicationsAdded.length > 0,
       replace,
     };
     const key = JSON.stringify(body);
@@ -115,11 +115,11 @@ export function CancelDialog({
             </ToggleChip>
           ))}
         </div>
-        {medicationsAdded > 0 && (
+        {medicationsAdded.length > 0 && (
           <div role="group" aria-label={text('cancelMedications')} className="flex flex-col">
             <strong className="text-data leading-heading">{text('cancelMedications')}</strong>
             <Checkbox checked={ending} onCheckedChange={setEnding}>
-              {text('cancelMedicationsEnd', { count: medicationsAdded })}
+              {text('cancelMedicationsEnd', { drugs: drugsLine(medicationsAdded) })}
             </Checkbox>
           </div>
         )}

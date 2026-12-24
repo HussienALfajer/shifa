@@ -20555,12 +20555,12 @@
   "@documentsCancelMedications": {
     "description": "documents.cancelMedications"
   },
-  "documentsCancelMedicationsEnd": "{count, plural, zero {لا دواء يُنهى} one {أنهِ الدواء الذي أضافته إلى «الأدوية الحالية»} two {أنهِ الدواءين اللذين أضافتهما إلى «الأدوية الحالية»} few {أنهِ {count} أدوية أضافتها إلى «الأدوية الحالية»} many {أنهِ {count} دواءً أضافتها إلى «الأدوية الحالية»} other {أنهِ {count} دواء أضافتها إلى «الأدوية الحالية»}}",
+  "documentsCancelMedicationsEnd": "أنهِ {drugs} من «الأدوية الحالية»",
   "@documentsCancelMedicationsEnd": {
     "description": "documents.cancelMedicationsEnd",
     "placeholders": {
-      "count": {
-        "type": "num"
+      "drugs": {
+        "type": "String"
       }
     }
   },
@@ -20751,7 +20751,7 @@
   "@documentsIssuedDone": {
     "description": "documents.issuedDone"
   },
-  "documentsIssuedOnlyText": "لم تُطبع بعد. تطبعها الآن، أو يطبعها الاستقبال من «أوراق اليوم».",
+  "documentsIssuedOnlyText": "لم تُطبع بعد. تطبعها الآن، أو لاحقًا من الزيارة.",
   "@documentsIssuedOnlyText": {
     "description": "documents.issuedOnlyText"
   },

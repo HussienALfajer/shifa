@@ -102,9 +102,15 @@ describe('the card', () => {
   });
 
   it('of another doctor’s visit is read, with nothing to begin', async () => {
-    await open(rxVisit({ own: false, allowed: [], prescriptions: [draftRow()] }));
+    await open(rxVisit({ own: false, allowed: [], prescriptions: [draftRow(2, 0, [])] }));
     expect(hasButton(card(), 'وصفة جديدة')).toBe(false);
     expect(card().querySelector('a')?.textContent).toBe('اقرأ');
+  });
+
+  it('a replacement’s draft is gone on with in a signed visit too', async () => {
+    await open(rxVisit({ allowed: [], prescriptions: [draftRow()] }));
+    expect(hasButton(card(), 'وصفة جديدة')).toBe(false);
+    expect(card().querySelector('a')?.textContent).toBe('أكمل');
   });
 });
 

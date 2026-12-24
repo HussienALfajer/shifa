@@ -43,7 +43,6 @@ import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { addMedications } from './prescribed-medications.ts';
 import {
-  drugsChangedSince,
   findPrescription,
   tickMedications,
   touchPrescription,
@@ -52,8 +51,10 @@ import { prescriptionView } from './prescription-view.ts';
 import {
   assertDraft,
   auditRx,
+  documentIssued,
   type HeldPrescription,
   heldPrescription,
+  movedByDrugs,
   Refusal,
   type RxActor,
   settled,
@@ -188,6 +189,8 @@ export class IssuingService {
         if (!same) throw new ApiError(409, 'command_id_taken');
       }
       if (row.documentId !== null) {
+        // Asked for from another version than was issued: this document is not the paper seen there.
+        if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued prescription without its document');
         return { answer: await documentHead(tx, who, visit.me, issued), visit };
@@ -197,18 +200,14 @@ export class IssuingService {
       await lockHistory(tx, visit.chart.id);
       const draft = await prescriptionView(tx, this, who, visit, row);
       if (row.version !== expectVersion) return { answer: staleDraft(draft), visit };
-      if (await drugsChangedSince(tx, row)) {
-        // Another version, so the doctor reads the lines as they would be printed now.
-        const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
-        const next = await touchPrescription(tx, actor, id);
-        await signalRx(tx, tenantId, next);
-        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, next)), visit };
-      }
+      const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
+      const moved = await movedByDrugs(tx, actor, held);
+      if (moved)
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, moved)), visit };
       this.#assertReady(draft, medicationLineIds);
       const refused = unacknowledged(draft.lines);
       if (refused) return { answer: refused, visit };
       const page = await prescriptionPage(tx, this, who, visit, row, draft.lines, body);
-      const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
       await tickMedications(tx, id, medicationLineIds);
       const documentId = await this.#write(tx, actor, held, page, medicationLineIds.length);
       const ticked = draft.lines.filter((l) => medicationLineIds.includes(l.id));

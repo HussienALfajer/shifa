@@ -232,6 +232,16 @@ describe('when it is not issued', () => {
     expect(field(part('advice'), ADVICE).value).toBe('سوائل');
   });
 
+  it('issued elsewhere from another version: its own page, never this paper with its number', async () => {
+    const { api } = await ask();
+    const gone = () => errorAnswer(409, 'document_issued', { documentId: HEAD.id });
+    api.answers[ISSUE_API] = gone;
+    api.answers[RX_API] = gone;
+    await click(buttonNamed(dialog(), 'إصدار فقط'));
+    await until(() => hasButton(document, 'افتح الوصفة'), 'the way to it');
+    expect(noDialog()).toBe(true);
+  });
+
   it.each([
     [409, 'patient_archived', undefined, 'الملف مؤرشف'],
     [409, 'visit_signed', undefined, 'وُقّعت الزيارة'],

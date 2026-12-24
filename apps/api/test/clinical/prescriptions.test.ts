@@ -98,6 +98,7 @@ describe('a draft', () => {
         draft: { id: first.id, lineCount: 0, updatedAt: first.updatedAt },
         document: null,
         drugs: [],
+        allowed: first.allowed,
       },
     ]);
     // Something is in it: it is no empty draft to sweep away.

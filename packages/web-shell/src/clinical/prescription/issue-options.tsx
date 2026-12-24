@@ -95,7 +95,7 @@ export function IssueSummary({
   const text = useDocumentText();
   return (
     <Part title={text('summary')}>
-      <ol className="m-0 flex flex-col gap-2 ps-5 text-data leading-body">
+      <ol className="m-0 flex list-decimal flex-col gap-2 ps-5 text-data leading-body">
         {lines.map((line) => (
           <li key={line.id}>
             <strong className="block break-words">

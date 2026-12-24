@@ -231,6 +231,8 @@ export const VisitPrescription = z
     document: DocumentHead.nullable(),
     /** What the issued one names, as printed («Paracetamol 500 mg»); empty for a draft. */
     drugs: z.array(z.string()),
+    /** With the draft: one that replaces is still written in a signed visit. The document has its own. */
+    allowed: z.array(ClinicalAction),
   })
   .meta({ id: 'VisitPrescription' });
 export type VisitPrescription = z.infer<typeof VisitPrescription>;

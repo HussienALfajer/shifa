@@ -113,6 +113,11 @@ describe('cancelling', () => {
     if (draftId === null) throw new Error('no draft');
     expect(cancelled(await cancel(first.id, body)).draftId).toBe(draftId);
     const { prescription } = await pageOf(w, doctor.cookie, draftId);
+    // The visit's card says it can be gone on with, to its doctor alone.
+    const cardOf = async (cookie: string) =>
+      visited(await visitOf(w, cookie, visitId)).prescriptions.find((p) => p.draft !== null);
+    expect((await cardOf(doctor.cookie))?.allowed).toContain('edit_prescription');
+    expect((await cardOf((await w.doctor()).cookie))?.allowed).toEqual([]);
     expect(prescription.replaces).toEqual({ documentId: first.id, number: first.number });
     expect(prescription.lines.map((l) => l.drug?.id ?? l.freeText?.name)).toEqual([
       PARACETAMOL,
@@ -193,15 +198,17 @@ describe('the current medications', () => {
     expect(fields.find((f) => f.clinicDrugId === own.drug.id)?.documentId).toBe(first.id);
     const joined = fields.find((f) => f.drugId === PARACETAMOL);
     expect(joined?.documentId).toBeUndefined();
-    expect((await documentOf(w, doctor.cookie, first.id)).medicationsAdded).toBe(3);
+    expect(new Set((await documentOf(w, doctor.cookie, first.id)).medicationsAdded)).toEqual(
+      new Set(fields.filter((f) => f.documentId === first.id).map((f) => f.name)),
+    );
     expect(history(await historyOf(w, doctor.cookie, patientId))).toBeDefined();
 
     // Again from a second prescription: no second item, and still the first's, until that goes.
     const again = [line(WARFARIN)];
     const second = await give(visitId, again, { medicationLineIds: again.map((l) => l.id) });
     expect(await medicines(patientId)).toHaveLength(4);
-    expect((await documentOf(w, doctor.cookie, second.id)).medicationsAdded).toBe(0);
-    expect((await documentOf(w, doctor.cookie, first.id)).medicationsAdded).toBe(2);
+    expect((await documentOf(w, doctor.cookie, second.id)).medicationsAdded).toEqual([]);
+    expect((await documentOf(w, doctor.cookie, first.id)).medicationsAdded).toHaveLength(2);
 
     // The blood thinner goes on: the second prescription still gives it.
     await cancel(first.id, { endMedications: true });
@@ -212,7 +219,8 @@ describe('the current medications', () => {
     const active = async () =>
       (await medicines(patientId)).filter((r) => r.endedOn === null).map((r) => r.fields.drugId);
     expect(new Set(await active())).toEqual(new Set([PARACETAMOL, WARFARIN]));
-    expect((await documentOf(w, doctor.cookie, second.id)).medicationsAdded).toBe(1);
+    const { medicationsAdded } = await documentOf(w, doctor.cookie, second.id);
+    expect(medicationsAdded).toEqual(['Warfarin 5 mg']);
     await cancel(second.id, { endMedications: true });
     expect(await active()).toEqual([PARACETAMOL]);
   });

@@ -29,7 +29,7 @@ class DocumentView {
   final DocumentHead document;
   @JsonKey(includeIfNull: true)
   final PageImages? images;
-  final int medicationsAdded;
+  final List<String> medicationsAdded;
   final PageData page;
   final String patientId;
   final List<DocumentPrint> prints;

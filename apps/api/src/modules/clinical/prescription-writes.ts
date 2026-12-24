@@ -8,7 +8,12 @@ import { type AuditEventName, auditEvent, type Tx } from '@shifa/db';
 import type { TenantDb } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { prescriptionSignal } from '../realtime/index.ts';
-import { findPrescription, type PrescriptionRow } from './prescription-store.ts';
+import {
+  drugsChangedSince,
+  findPrescription,
+  type PrescriptionRow,
+  touchPrescription,
+} from './prescription-store.ts';
 import { writable } from './prescription-view.ts';
 import { assertOwn, type ClinicalWho, type ReadableVisit, readable } from './visit-access.ts';
 import { type ClinicalActor, lockVisit } from './visit-store.ts';
@@ -79,6 +84,21 @@ export async function heldPrescription(
 export function assertDraft({ row, visit }: HeldPrescription): void {
   if (row.documentId !== null) throw documentIssued(row.documentId);
   if (!writable(row, visit)) throw new ApiError(409, 'visit_signed');
+}
+
+/**
+ * Null, or the draft as another version when one of the clinic's own drugs in it was changed since:
+ * the doctor reads its lines as they would be printed now before anything is written over them.
+ */
+export async function movedByDrugs(
+  tx: Tx,
+  actor: RxActor,
+  { row }: HeldPrescription,
+): Promise<PrescriptionRow | null> {
+  if (!(await drugsChangedSince(tx, row))) return null;
+  const next = await touchPrescription(tx, actor, row.id);
+  await signalRx(tx, actor.tenantId, next);
+  return next;
 }
 
 /** One audit row of a prescription or a document: ids, keys and versions only (criterion 35). */

@@ -42,6 +42,7 @@ import {
   auditRx,
   documentIssued,
   heldPrescription,
+  movedByDrugs,
   type RxActor,
   settled,
   signalRx,
@@ -153,6 +154,9 @@ export class PrescriptionsService {
       if (held.row.version !== expectVersion) return { answer: staleDraft(await current()), visit };
       assertLines(await drugBook(tx, this.drugs, lines), lines);
       const actor = this.#actor(who, requestId);
+      const moved = await movedByDrugs(tx, actor, held);
+      if (moved)
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, moved)), visit };
       await writeLines(tx, tenantId, id, lines);
       const row = await touchPrescription(tx, actor, id, { advice });
       if (usedTemplateId !== undefined && visit.me !== null) {
@@ -214,6 +218,9 @@ export class PrescriptionsService {
       // A reason answers what was read, and an allergy changes without moving the draft's version.
       if (!sawAll(met.safety, seen)) return { answer: staleDraft(before), visit };
       const actor = this.#actor(who, requestId);
+      const moved = await movedByDrugs(tx, actor, held);
+      if (moved)
+        return { answer: staleDraft(await prescriptionView(tx, this, who, visit, moved)), visit };
       const itemIds = allergies.map((a) => a.historyItemId);
       const at = { prescriptionId: id, id: lineId };
       await acknowledgeLine(tx, actor, at, reason, state, allergies);

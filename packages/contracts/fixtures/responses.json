@@ -5281,7 +5281,8 @@
               "updatedAt": "2026-12-22T09:00:00.000Z"
             },
             "document": null,
-            "drugs": []
+            "drugs": [],
+            "allowed": ["edit_prescription", "issue_prescription", "discard_prescription"]
           }
         ],
         "signed": null,
@@ -7333,7 +7334,7 @@
         "patientId": "01960000-0000-7000-8000-0000000000c1",
         "visitId": "01960000-0000-7000-8000-0000000000e1",
         "prints": [{ "at": "2026-12-22T09:10:00.000Z", "byName": null, "copy": false }],
-        "medicationsAdded": 1
+        "medicationsAdded": ["Omeprazole 20 mg"]
       }
     },
     {

@@ -333,7 +333,7 @@ test('(6) after signing, it is cancelled and replaced; the chart keeps both', as
   await viewer().getByRole('button', { name: 'ألغِها' }).click();
   const question = doctor.getByRole('dialog', { name: /^إلغاء الوصفة/ });
   await question.getByRole('button', { name: 'خطأ في الجرعة' }).click();
-  await question.getByRole('checkbox', { name: /^أنهِ الدواء الذي أضافته/ }).check();
+  await question.getByRole('checkbox', { name: /^أنهِ .* من «الأدوية الحالية»/ }).check();
   await lookAtAll(doctor, 'cancel');
   await question.getByRole('button', { name: 'ألغِ وأصدر بديلًا' }).click();
   await expect(doctor.getByTestId('document-cancelled')).toContainText('أُلغيت الآن');

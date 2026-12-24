@@ -6755,7 +6755,7 @@ export interface components {
         DocumentView: {
             document: components["schemas"]["DocumentHead"];
             images: components["schemas"]["PageImages"] | null;
-            medicationsAdded: number;
+            medicationsAdded: string[];
             page: components["schemas"]["PageData"];
             /** Format: uuid */
             patientId: string;
@@ -10883,6 +10883,7 @@ export interface components {
             version: number;
         };
         VisitPrescription: {
+            allowed: components["schemas"]["ClinicalAction"][];
             document: components["schemas"]["DocumentHead"] | null;
             draft: components["schemas"]["PrescriptionDraft"] | null;
             drugs: string[];

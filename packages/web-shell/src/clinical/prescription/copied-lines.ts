@@ -1,10 +1,11 @@
 // The lines of an issued prescription on their way to a new draft (slice A-08-06; improvement 13): held
 // in memory from «انسخ أدويتها إلى وصفة جديدة» until that draft opens, and taken once. Never in an
-// address or in the browser's storage: they are what a patient takes.
+// address or in the browser's storage: they are what a patient takes. They wait in the query cache,
+// which the router empties when the person, the session or the clinic changes.
+import type { QueryClient } from '@tanstack/react-query';
 import type { LineContent } from './model.ts';
 
 export interface CopiedLines {
-  prescriptionId: string;
   lines: readonly LineContent[];
   /** Of the prescription they come from, on the clinic's clock. */
   date: string;
@@ -12,15 +13,25 @@ export interface CopiedLines {
   from: string;
 }
 
-let held: CopiedLines | null = null;
+const copiedKey = (tenantId: string, prescriptionId: string) =>
+  ['clinic', tenantId, 'copied-lines', prescriptionId] as const;
 
-export function holdCopied(copied: CopiedLines): void {
-  held = copied;
+export function holdCopied(
+  client: QueryClient,
+  tenantId: string,
+  prescriptionId: string,
+  copied: CopiedLines,
+): void {
+  client.setQueryData<CopiedLines>(copiedKey(tenantId, prescriptionId), copied);
 }
 
-export function takeCopied(prescriptionId: string): CopiedLines | null {
-  const copied = held;
-  // What was held for another draft is never wanted again.
-  held = null;
-  return copied?.prescriptionId === prescriptionId ? copied : null;
+export function takeCopied(
+  client: QueryClient,
+  tenantId: string,
+  prescriptionId: string,
+): CopiedLines | null {
+  const queryKey = copiedKey(tenantId, prescriptionId);
+  const copied = client.getQueryData<CopiedLines>(queryKey) ?? null;
+  client.removeQueries({ queryKey, exact: true });
+  return copied;
 }

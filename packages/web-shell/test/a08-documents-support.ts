@@ -99,7 +99,7 @@ export const documentView = (head: Head = HEAD, extra: Partial<View> = {}): View
   patientId: PATIENT.id,
   visitId: VISIT_ID,
   prints: [],
-  medicationsAdded: 0,
+  medicationsAdded: [],
   ...extra,
 });
 
@@ -125,7 +125,7 @@ export const boxNamed = (root: ParentNode, words: string): HTMLElement =>
 export const documentRow = (
   document: Head,
   drugs: string[] = ['Paracetamol 500 mg'],
-): Schemas['VisitPrescription'] => ({ draft: null, document, drugs });
+): Schemas['VisitPrescription'] => ({ draft: null, document, drugs, allowed: [] });
 /** As the chart's timeline lists it. */
 export const documentItem = (
   document: Head,

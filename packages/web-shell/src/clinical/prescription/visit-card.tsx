@@ -29,9 +29,18 @@ const PAGE = '/visits/$id/prescriptions/$prescriptionId';
 const ROW =
   'flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border-default py-3 first:border-t-0';
 
-function DraftRow({ visit, draft }: { visit: Visit; draft: Draft }) {
+function DraftRow({
+  visit,
+  draft,
+  allowed,
+}: {
+  visit: Visit;
+  draft: Draft;
+  /** By the draft, not the visit: a replacement is written in a signed one too. */
+  allowed: Schemas['VisitPrescription']['allowed'];
+}) {
   const text = useRxText();
-  const mine = visit.allowed.includes('write_prescription');
+  const mine = allowed.includes('edit_prescription');
   return (
     <li className={ROW}>
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
@@ -162,9 +171,9 @@ export function PrescriptionsCard({
         <Nothing>{text('cardNone')}</Nothing>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
-          {prescriptions.map(({ draft, document, drugs }) =>
+          {prescriptions.map(({ draft, document, drugs, allowed }) =>
             draft !== null ? (
-              <DraftRow key={draft.id} visit={visit} draft={draft} />
+              <DraftRow key={draft.id} visit={visit} draft={draft} allowed={allowed} />
             ) : document !== null ? (
               <DocumentRow
                 key={document.id}

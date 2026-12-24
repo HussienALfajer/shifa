@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { wallClock } from '../../appointments/time.ts';
 import type { Alert } from '../alerts.tsx';
 import type { Visit } from '../data.ts';
+import { drugsLine } from '../documents/text.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { ageOfHead, dateOn, useClinicalText } from '../text.ts';
 import { type CheckRow, checkRows } from './checks.ts';
@@ -159,7 +160,7 @@ export function FromFileCard({ page, visit }: { page: PrescriptionPage; visit: V
             ? text('medicationsNone')
             : medications.map((m) => (
                 <span key={m.historyItemId} className="flex flex-col">
-                  <bdi>{m.name}</bdi>
+                  <bdi>{drugsLine([m.name])}</bdi>
                   {m.dose !== null && <Sub>{m.dose}</Sub>}
                 </span>
               ))}

@@ -597,4 +597,5 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-08-06 (the prescription screen)
 - A history write sends no signal: an open prescription learns of an allergy recorded elsewhere with its next save only.
 - «الأدوية الحالية» of the chart opens the prescription that added a medicine, but does not name its number (drawn): the answer has `documentId` only. Add the number to `CurrentMedication`.
+- The viewer offers no way to the stored PDF and does not list who printed and when: neither is drawn. Draw both if a clinic asks.
 - The chart does not say which of its open visits is the member's own: copying a prescription's drugs from the chart asks the server for each. Add `own` to `ChartVisit`.

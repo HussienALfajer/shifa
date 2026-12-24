@@ -161,7 +161,7 @@ describe('adding a drug', () => {
 
   it('to the clinic’s own drugs, once, and into the prescription', async () => {
     const { api } = await open(empty());
-    const added = drug(EYE_DROPS.id, { source: 'clinic', nameAr: 'مرهم زنك', form: 'ointment' });
+    const added = drug(EYE_DROPS.id.replace(/.$/, 'f'), { source: 'clinic', nameAr: 'مرهم زنك', form: 'ointment' });
     api.answers['/api/clinical/clinic-drugs'] = () =>
       errorAnswer(409, 'duplicate_drug', { drug: { ...added, state: 'archived' } });
     await search('مرهم زنك');

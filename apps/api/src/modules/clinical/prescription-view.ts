@@ -132,6 +132,7 @@ export async function visitPrescriptions(
       draft: drafts.get(r.id) ?? null,
       document: heads.get(r.documentId ?? '') ?? null,
       drugs: issued ? drugsIn(issued) : [],
+      allowed: allowedOn(who, visit, r),
     };
   });
 }

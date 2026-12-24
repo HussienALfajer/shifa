@@ -171,9 +171,15 @@ async function partedBy(tx: Tx, lists: DrugLists, { id, patientId }: DocumentOf)
   });
 }
 
-/** How many current medications end with the document. */
-export const endingWith = async (tx: Tx, lists: DrugLists, document: DocumentOf): Promise<number> =>
-  (await partedBy(tx, lists, document)).filter((p) => p.heir === null).length;
+/** The names of the current medications that end with the document. */
+export async function endingWith(
+  tx: Tx,
+  lists: DrugLists,
+  document: DocumentOf,
+): Promise<string[]> {
+  const ending = (await partedBy(tx, lists, document)).filter((p) => p.heir === null);
+  return ending.map(({ row }) => row.fields.name ?? '');
+}
 
 /**
  * Ends them today; answers how many. One that another issued document was ticked for goes on, as

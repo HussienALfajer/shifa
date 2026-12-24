@@ -104,8 +104,11 @@ describe('the viewer', () => {
   });
 
   it('a cancelled one says who, why and what took its place, and leads there and back', async () => {
-    const replaced = { ...CANCELLED, replacedBy: REPLACEMENT.ref };
+    const earlier = { id: REPLACEMENT.document.id.replace(/.$/, 'f'), number: '2026-000099' };
+    const replaced = { ...CANCELLED, replaces: earlier, replacedBy: REPLACEMENT.ref };
     const { api } = await fromVisit(documentView(replaced));
+    // It took another's place itself: that one is not lost.
+    expect(hasButton(viewer(), 'افتح الملغاة \u20662026-000099\u2069')).toBe(true);
     const other = { ...REPLACEMENT.document, replaces: { id: HEAD.id, number: HEAD.number } };
     api.answers[documentApi(other.id)] = () => json(200, documentView(other));
     expect(one('[data-testid="document-cancelled"]').textContent).toContain('خطأ في الجرعة');
@@ -163,13 +166,13 @@ describe('«ألغِها»', () => {
   const sent = (api: FakeApi) => bodiesOf(api, CANCEL.slice(4));
 
   it('needs a reason, and with a replacement leads to its draft', async () => {
-    const { api } = await ask(documentView(HEAD, { medicationsAdded: 2 }));
+    const { api } = await ask(documentView(HEAD, { medicationsAdded: ['Omeprazole 20 mg', 'شاي'] }));
     api.answers[CANCEL] = () => json(200, { document: CANCELLED, draftId: RX_ID });
     await click(buttonNamed(cancelBox(), 'ألغِ وأصدر بديلًا'));
     expect(cancelBox().textContent).toContain('اكتب سبب الإلغاء');
     expect(sent(api)).toHaveLength(0);
     await click(buttonNamed(cancelBox(), 'خطأ في الجرعة'));
-    await click(boxNamed(cancelBox(), 'أنهِ الدواءين اللذين أضافتهما إلى «الأدوية الحالية»'));
+    await click(boxNamed(cancelBox(), 'أنهِ \u2066Omeprazole 20 mg\u2069، شاي من «الأدوية'));
     await click(buttonNamed(cancelBox(), 'ألغِ وأصدر بديلًا'));
     await until(() => viewer().textContent.includes('أُلغيت الآن'), 'the cancelling');
     const [body] = sent(api);

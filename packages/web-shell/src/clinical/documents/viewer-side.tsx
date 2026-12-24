@@ -47,7 +47,11 @@ export function Happened({
   const { cancelled, replaces, replacedBy } = document;
   const zone = page.timeZone;
   const draftId = cancelledHere?.draftId ?? null;
-  const other = replacedBy ?? replaces;
+  // One that took a place and was replaced in turn leads both ways.
+  const others = [
+    ...(replacedBy === null ? [] : [{ ...replacedBy, word: 'openReplacement' as const }]),
+    ...(replaces === null ? [] : [{ ...replaces, word: 'openReplaced' as const }]),
+  ];
   const printedFile = page.patient.fileNumber;
   const late =
     document.storedCopy === 'pending' && Date.now() - Date.parse(document.issuedAt) > LATE_MS;
@@ -93,22 +97,20 @@ export function Happened({
           {text('replacementText')}
         </Callout>
       )}
-      {other !== null && (
-        <span>
+      {others.map(({ id, word, number }) => (
+        <span key={id}>
           <Button
             variant="secondary"
             size="sm"
             startIcon="eye"
             onClick={() => {
-              onOpen(other.id);
+              onOpen(id);
             }}
           >
-            {text(replacedBy === null ? 'openReplaced' : 'openReplacement', {
-              number: numberWords(other.number),
-            })}
+            {text(word, { number: numberWords(number) })}
           </Button>
         </span>
-      )}
+      ))}
       {late && (
         <Callout tone="info" icon="clock" title={text('pendingTitle')}>
           {text('pendingText')}
@@ -188,6 +190,7 @@ export function Actions({
   view,
   online,
   support,
+  draftWaits,
   printing,
   copying,
   onPrint,
@@ -196,6 +199,8 @@ export function Actions({
   view: DocumentView;
   online: boolean;
   support: boolean;
+  /** Its replacement is still to be issued: that comes first. */
+  draftWaits: boolean;
   printing: Printing;
   copying: ReturnType<typeof useCopyLines>;
   onPrint: () => void;
@@ -212,7 +217,7 @@ export function Actions({
       {may('print_document') && (
         <>
           <Button
-            variant="primary"
+            variant={draftWaits ? 'secondary' : 'primary'}
             size="lg"
             startIcon="printer"
             loading={printing.busy}

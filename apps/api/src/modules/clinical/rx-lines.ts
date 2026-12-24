@@ -7,13 +7,13 @@ import {
   type Dose,
   type Drug,
   type DrugRef,
-  Frozen,
   type RxLineContent,
   type RxTemplateLineInput,
   type ValidationIssue,
 } from '@shifa/contracts';
 import { clinicDrug, type clinicalDocument, type prescriptionLine, type Tx } from '@shifa/db';
 import { inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { drugById, versionsGiven } from '../clinical-lists/index.ts';
 import { squashed } from './diagnosis-list.ts';
@@ -65,9 +65,31 @@ export async function drugBook(
 }
 
 /** The printed name and strength in one, as «الأدوية الحالية» names it. */
-export function drugTitle({ nameLatin, nameAr, strength }: Drug): string {
+export function drugTitle({
+  nameLatin,
+  nameAr,
+  strength,
+}: Pick<Drug, 'nameLatin' | 'nameAr' | 'strength'>): string {
   return [nameLatin ?? nameAr ?? '', strength].filter((p) => p !== null).join(' ');
 }
+
+/** Of a frozen page, its drugs' names alone: a list of documents never fails for the rest of one. */
+const Named = z.object({
+  content: z.object({
+    lines: z.array(
+      z.object({
+        drug: z
+          .object({
+            nameLatin: z.string().nullable(),
+            nameAr: z.string().nullable(),
+            strength: z.string().nullable(),
+          })
+          .nullable(),
+        freeText: z.object({ name: z.string() }).nullable(),
+      }),
+    ),
+  }),
+});
 
 /** What an issued prescription names, from what was frozen; none for another kind of document. */
 export function drugsIn({
@@ -75,7 +97,8 @@ export function drugsIn({
   content,
 }: Pick<typeof clinicalDocument.$inferSelect, 'kind' | 'content'>): string[] {
   if (kind !== 'prescription') return [];
-  return Frozen.parse(content).content.lines.map(({ drug, freeText }) =>
+  const lines = Named.safeParse(content).data?.content.lines ?? [];
+  return lines.map(({ drug, freeText }) =>
     drug === null ? (freeText?.name ?? '') : drugTitle(drug),
   );
 }

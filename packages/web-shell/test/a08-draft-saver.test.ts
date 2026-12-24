@@ -365,6 +365,21 @@ it('free text without its instruction is held here and said so', async () => {
   expect(names()).toEqual(['Paracetamol', 'شاي بابونج']);
 });
 
+it('a drug edited or withdrawn since it was copied is said as the server has it now', async () => {
+  const now = { ...AMOXICILLIN, strength: '875 mg', state: 'archived' as const };
+  const { saver } = begin((body) => {
+    const answer = kept(body);
+    const lines = answer.lines.map((l) => (l.drug?.id === now.id ? { ...l, drug: now } : l));
+    return { kind: 'saved', prescription: { ...answer, lines } };
+  });
+  const { l, next } = added();
+  saver.change(next, { now: true });
+  expect(await saver.flush()).toBe(true);
+  expect(saver.view().lines.find((x) => x.id === l.id)?.drug).toEqual(now);
+  // Nothing of the doctor's changed by it: nothing goes again.
+  expect(saver.view().state.kind).toBe('saved');
+});
+
 it('one line changed twice is saved as it ends', async () => {
   const { saver, sent } = begin();
   const dosed = (amount: string) => (c: DraftContent) => ({

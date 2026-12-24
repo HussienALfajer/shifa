@@ -8029,9 +8029,10 @@
             ]
           },
           "medicationsAdded": {
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "page": {
             "$ref": "#/components/schemas/PageData"
@@ -28683,6 +28684,12 @@
       },
       "VisitPrescription": {
         "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalAction"
+            },
+            "type": "array"
+          },
           "document": {
             "anyOf": [
               {
@@ -28713,7 +28720,8 @@
         "required": [
           "draft",
           "document",
-          "drugs"
+          "drugs",
+          "allowed"
         ],
         "type": "object"
       },

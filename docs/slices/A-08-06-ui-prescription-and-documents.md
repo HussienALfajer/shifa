@@ -86,10 +86,18 @@ All by Claude (delegated), none against the spec or the drawings.
 - «مريض آخر» cancels without a replacement and sends no note: nothing of another person's sheet is copied or repeated.
 - «انسخ أدويتها» holds the lines in memory until the new draft opens. From the chart it tries the patient's open visits in turn, and the server refuses those that are not one's own.
 - Leaving the prescription's page reads the visit again, so its card has the new, issued or deleted draft.
+- A clinic drug edited after the draft stops a save and an acknowledgement too, as it stops the issue: the draft comes back as another version with the drug as it is now. Every saved line shows the drug by the server's words, so a copied line never keeps an old strength.
+- A prescription issued elsewhere from another version answers 409 `document_issued`: the dialog closes and the page opens the one issued. The same version from a second tab still answers its document.
+- The cancel dialog names the medicines it would end, as drawn.
+- The viewer keeps its actions beside the paper from the tablet's width up.
+- Copied lines wait in the query cache, which is emptied when the person, the session or the clinic changes.
+- «إصدار فقط» does not name «أوراق اليوم», which A-08-08 builds.
 - A paper prints a doctor's title once, also when the team wrote «د.» in the name.
 
 ## Not here yet
 - Reports, bundles and «باقة» among the copy sources: A-08-07, on A-08-05's API. The viewer, the timeline and its «التقارير» filter take them once `@shifa/print-templates` has their papers.
+- The stored PDF (`GET /clinical/documents/:id/file`) and who printed each time (`prints[].byName`, `copy`) have no place in the drawings: the browser prints the same paper, and the viewer gives the number of prints and the last time (backlog).
+- The link from «توقيع وختم بالصورة» to «طباعتي» (criterion 30): with that screen, in A-08-08.
 - A draft kept on the device: A-08-08; until then, leaving with an unsaved draft asks first.
 
 ## Evidence of parts 1 and 2
@@ -102,7 +110,20 @@ All by Claude (delegated), none against the spec or the drawings.
 - Deferred to backlog: the server half of the reason, and a signal that names its prescription.
 
 ## Evidence of part 3
-EVIDENCE
+- Web: 141 page tests of A-08 (issue dialog, viewer, cancelling, printed page, visit card, chart, draft saver) and A-07's chart and visit tests; `PrescriptionLine` 22 browser tests; `print-templates` 34.
+- API: acknowledgement (`acknowledging.test.ts`), issuing (11), prescriptions and documents (22).
+- End-to-end: `clinic-web-a08-prescription.spec.ts`, 6 of 6: write, issue, print as the original, sign, cancel, replace, both in the chart. axe clean in light and dark at 390, 768 and 1280.
+- Screenshots compared with `A08Issue`, `A08IssueDialog` and `A08Documents`: the drugs' line in the timeline corrected.
+- Reviews (`reviewer`, `security-reviewer`, `critic`). Fixed: a clinic drug whose strength changed could be issued unread after a save or an acknowledgement; copied lines kept an old strength; the preview could take the number of another version issued elsewhere; a reason typed for one warning stayed under the next; a replaced replacement lost its link back; one unreadable document failed the visit and the chart; copied lines outlived a sign-out; a drug's strength and dose ran together in «من الملف»; a replacement's draft read «اقرأ» in a signed visit; the dialog and the viewer at the tablet's width; the medicines named when cancelling; line numbers on the phone. Not changed: the cancel buttons stay active and say what is missing (drawn disabled).
+
+### Locked test changes
+All after the first commit of part 3; no assertion was removed or loosened.
+- `a08-documents.test.tsx`: number and drugs asserted apart, as drawn (their own line); the cancel dialog names its medicines; a link back added.
+- `a08-visit-card.test.tsx`: Latin parts isolated; the return to the visit re-reads it; `allowed` of the draft.
+- `issuing.test.ts` (A-08-03): a second tab's issue answers the document from the same version; from another, 409 `document_issued` (security review 2).
+- `documents.test.ts`, `prescriptions.test.ts` (A-08-03, A-08-04): `medicationsAdded` holds names; `allowed` beside `drugs`.
+- `a07-live`, `a08-live`: signals name their prescription and are gathered for five seconds; `a08-prescription`, `a08-review`: `seen` in the acknowledgement, a clinic drug of its own id.
+- The journey's signing step looks for no «وصفة جديدة» instead of no button: «افتح» stays.
 
 ## Notes for the next session
 - A-08-07 adds its papers to `documentHtml`; `clinical/documents/` (viewer, cancelling, printing) takes a document of any kind.

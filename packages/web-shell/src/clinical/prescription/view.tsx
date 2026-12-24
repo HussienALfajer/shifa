@@ -2,6 +2,7 @@
 // 13–16, 38–42): written by the visit's doctor alone, by what `allowed` says, read by the others.
 // Issued from its bar (issue-bar.tsx, issue-dialog.tsx).
 import { Callout } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
@@ -30,10 +31,11 @@ import type { Asked } from './use-issue.ts';
 import { type Change, useUndo } from './use-undo.ts';
 
 /** «انسخ أدويتها إلى وصفة جديدة» led here: its lines join the draft, marked to be looked at. */
-function useCopiedHere(id: string, saver: DraftSaver, change: Change): void {
+function useCopiedHere(tenantId: string, id: string, saver: DraftSaver, change: Change): void {
   const text = useRxText();
+  const client = useQueryClient();
   useEffect(() => {
-    const copied = takeCopied(id);
+    const copied = takeCopied(client, tenantId, id);
     if (copied === null) return;
     const mark = { kind: 'copied', date: copied.date } as const;
     const added = withCopied(saver.view().lines, copied.lines, mark);
@@ -43,7 +45,7 @@ function useCopiedHere(id: string, saver: DraftSaver, change: Change): void {
       addedWords(text, added, copied.from),
     );
     // `change` is a new function at each draw; what was held is taken once, so nothing repeats.
-  }, [id, saver, change, text]);
+  }, [client, tenantId, id, saver, change, text]);
 }
 
 export function RxCrumbs({ visit }: { visit: Visit }) {
@@ -158,7 +160,7 @@ export function PrescriptionView({
   useDraftSignals(saver, prescription.id, reread);
   const { change, undo, close } = useUndo(saver, view);
   useFreshAlerts(view, alerts, reread);
-  useCopiedHere(prescription.id, saver, change);
+  useCopiedHere(tenantId, prescription.id, saver, change);
   const navigate = useNavigate();
   // The issue dialog, over the draft as it was when it was opened.
   const [asked, setAsked] = useState<Asked | null>(null);
