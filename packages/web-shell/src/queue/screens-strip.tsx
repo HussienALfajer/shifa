@@ -4,6 +4,7 @@
 // something to do, and the reception's own window last. «اختبار الصوت» plays the chime and «الرقم
 // واحد» there (`queue.manage` over the whole board); where the branch has no voice, and for a doctor
 // held to their own queue, «اختبار الشاشة» only shows «اختبار». «اكتم الصوت» silences them all.
+import type { SoundReport } from '@shifa/contracts';
 import { Badge, type BadgeTone, Button, cn, Icon } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
@@ -82,6 +83,8 @@ export interface ScreensStripProps {
   mute: Mute | undefined;
   /** This device's own window is open. */
   windowOpen: boolean;
+  /** What that window said last of its sound. */
+  windowSaid: SoundReport | null;
   /** This device has a connection. */
   online: boolean;
 }
@@ -95,6 +98,7 @@ export function ScreensStrip({
   hasVoice,
   mute,
   windowOpen,
+  windowSaid,
   online,
 }: ScreensStripProps) {
   const { text, writes, toast } = board;
@@ -109,6 +113,20 @@ export function ScreensStrip({
     (s) => s.state === 'quiet',
   );
   const windowName = text('localScreen');
+  // Without a connection the window speaks whatever its switch says (criterion 19), and only the
+  // window itself knows whether it can.
+  const windowSound: QueueToday['voice']['windowSound'] =
+    online || voice.window === null
+      ? voice.windowSound
+      : {
+          ...voice.windowSound,
+          state: windowSaid?.state ?? 'unknown',
+          percent: windowSaid?.percent ?? null,
+          silentSince: null,
+        };
+  const windowBlocked = windowOpen && voice.enabled && windowSound.state === 'blocked';
+  // It hears a test over the browser's own channel, with a connection or without.
+  const windowTest = voice.enabled && mute !== undefined;
 
   const test = async (s: QueueScreen) => {
     const result = await writes.testScreen(s.id, withSound);
@@ -123,14 +141,14 @@ export function ScreensStrip({
     if (said) toast.show(said);
     else board.refused('', result);
   };
-  const testButton = (name: string, onClick: () => void) => (
+  const testButton = (name: string, aloud: boolean, onClick: () => void) => (
     <Button
       variant="ghost"
       size="sm"
-      aria-label={text(withSound ? 'soundTestFor' : 'screenTestFor', { name })}
+      aria-label={text(aloud ? 'soundTestFor' : 'screenTestFor', { name })}
       onClick={onClick}
     >
-      {text(withSound ? 'soundTest' : 'screenTest')}
+      {text(aloud ? 'soundTest' : 'screenTest')}
     </Button>
   );
 
@@ -162,7 +180,7 @@ export function ScreensStrip({
     // Where nobody speaks there is nothing to confirm.
     const fate =
       s.lastCall !== null && !voice.enabled ? 'unsaid' : fateOf(s.lastCall, s.sound, now);
-    const replaced = offline && windowOpen && voice.enabled;
+    const replaced = offline && windowOpen && voice.enabled && windowSound.state === 'on';
     return (
       <Cell
         key={s.id}
@@ -171,7 +189,7 @@ export function ScreensStrip({
           offline ||
           (voice.enabled && (s.sound.state === 'blocked' || s.sound.silentSince !== null))
         }
-        test={!readOnly && !offline && testButton(s.name, () => void test(s))}
+        test={!readOnly && !offline && testButton(s.name, withSound, () => void test(s))}
         chips={
           <>
             <Badge tone={offline ? TONE.offline : TONE[s.status]}>
@@ -197,7 +215,7 @@ export function ScreensStrip({
                 offline && s.lastSeenAt
                   ? text('screenSeen', { time: wallClock(s.lastSeenAt, zone) })
                   : null,
-                replaced && voice.windowSound.state === 'on' ? text('screenReplaced') : noteOf(s),
+                replaced ? text('screenReplaced') : noteOf(s),
                 lastCallWords(s.lastCall, fate, zone, text),
               ]
             : [text('screenNoNetwork'), replaced ? text('screenReplaced') : null]
@@ -209,20 +227,31 @@ export function ScreensStrip({
   // The window reports to the server: open on another device when it is not on this one.
   const elsewhere =
     !windowOpen && !['unknown', 'off', 'show_only'].includes(voice.windowSound.state);
+  // Since when it ought to have spoken and did not (criterion 40), while it is open somewhere.
+  const windowSilent =
+    voice.enabled && (windowOpen || elsewhere) && !windowBlocked ? windowSound.silentSince : null;
   const windowCell = (
     <Cell
       key={WINDOW}
       name={windowName}
-      warn={windowOpen && online && voice.enabled && voice.windowSound.state === 'blocked'}
+      warn={windowBlocked || windowSilent !== null}
       test={
         !readOnly &&
         windowOpen &&
-        testButton(windowName, () => {
-          postLocalScreenTest(branchId, withSound);
-          if (withSound) testing.start(WINDOW);
-          toast.show({
-            title: text(withSound ? 'soundTestSent' : 'screenTestSent', { name: windowName }),
-          });
+        testButton(windowName, windowTest, () => {
+          // The server refuses a TV's test while muted; here nobody else would say it.
+          const said =
+            windowTest && muted
+              ? soundTestToast(text, windowName, { kind: 'refused', code: 'muted' })
+              : {
+                  title: text(windowTest ? 'soundTestSent' : 'screenTestSent', {
+                    name: windowName,
+                  }),
+                };
+          if (said) toast.show(said);
+          if (windowTest && muted) return;
+          postLocalScreenTest(branchId, windowTest);
+          if (windowTest) testing.start(WINDOW);
         })
       }
       chips={
@@ -239,12 +268,7 @@ export function ScreensStrip({
           {hasVoice &&
             (windowOpen || elsewhere ? (
               <ScreenSound
-                // Without a connection the window speaks whatever its switch says (criterion 19).
-                sound={
-                  online || voice.window === null
-                    ? voice.windowSound
-                    : { ...voice.windowSound, state: 'on' }
-                }
+                sound={windowSound}
                 status="online"
                 timeZone={zone}
                 testing={testing.id === WINDOW}
@@ -260,14 +284,17 @@ export function ScreensStrip({
         </>
       }
       meta={[
-        windowOpen && !online && voice.window !== null
+        windowOpen && !online && windowSound.state === 'on'
           ? text('windowOfflineBody')
           : windowOpen
             ? text('windowHere')
             : elsewhere
               ? text('windowElsewhere')
               : null,
-        windowOpen && online && voice.windowSound.state === 'blocked' ? text('screenPress') : null,
+        windowBlocked ? text('screenPress') : null,
+        windowSilent !== null
+          ? text('screenSilent', { time: wallClock(windowSilent, zone) })
+          : null,
       ]}
     >
       {!readOnly && !windowOpen && (
@@ -305,11 +332,11 @@ export function ScreensStrip({
           {text('screensTitle')}
         </h2>
         {note !== null && <span className="text-caption text-text-muted">{note}</span>}
+        {/* Beside the title: at the far end the Toast of a call covers it just when it is wanted. */}
         {mute && speaking && (muted || !quiet) && (
           <Button
             variant="secondary"
             size="sm"
-            className="ms-auto"
             startIcon={muted ? 'volume-loud' : 'volume-cross'}
             loading={muted && mute.busy}
             onClick={() => {
@@ -322,9 +349,8 @@ export function ScreensStrip({
         )}
       </div>
       <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
-        {online
-          ? [...screens.map(screenCell), windowCell]
-          : [windowCell, ...screens.map(screenCell)]}
+        {screens.map(screenCell)}
+        {windowCell}
       </ul>
       {screens.length === 0 && (
         <p

@@ -69,14 +69,16 @@ export function faultOf(
       if (s.status !== 'offline' || !ought(s.sound)) continue;
       found.push({ name: s.name, since: s.lastSeenAt, silent: s.sound.silentSince !== null });
     }
-  } else if (cause === 'blocked') {
+  } else {
     const all = [
       ...day.screens.filter((s) => s.status !== 'offline'),
       { name: null, sound: day.voice.windowSound },
     ];
     for (const { name, sound } of all) {
-      if (sound.state !== 'blocked') continue;
-      found.push({ name, since: sound.silentSince, silent: sound.silentSince !== null });
+      const silent = sound.silentSince !== null;
+      if (cause === 'blocked' ? sound.state === 'blocked' : silent) {
+        found.push({ name, since: sound.silentSince, silent });
+      }
     }
   }
   const silent = found.filter((f) => f.silent);

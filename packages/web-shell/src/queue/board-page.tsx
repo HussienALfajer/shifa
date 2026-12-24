@@ -290,7 +290,8 @@ function BoardBody({
           day={sounding}
           now={now}
           text={text}
-          windowOpen={windowOpen}
+          // Offered to who can also confirm what it said.
+          canOpenWindow={manage && wide && !windowOpen}
           isBusy={(queueId) => board.busy.has(queueId)}
           onRecall={recall}
           onOpenWindow={() => {
@@ -342,6 +343,7 @@ function BoardBody({
         hasVoice={hasVoice}
         mute={manage && wide ? mute : undefined}
         windowOpen={windowOpen}
+        windowSaid={localWindow.said}
         online={offline.online}
       />
       {mute.asking && <MuteDialog mute={mute} branchName={place.branchName} />}

@@ -3,6 +3,7 @@
 // branch is muted for a while and given its sound back; a doctor alone gets no button of the whole
 // branch, and a reader gets none at all.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LocalBus } from '../src/waiting/local-channel.ts';
 import { must } from './a03-support.ts';
 import { BRANCH } from './a04-support.ts';
 import {
@@ -138,6 +139,15 @@ describe('the strip', () => {
     expect(cell('نافذة الاستقبال').textContent).toContain('لا صوت');
   });
 
+  it('a screen that says it speaks and answered nothing is not shown as sounding', async () => {
+    const silent = { ...HALL_ON, sound: sound('on', { silentSince: at('10:31') }) };
+    await open({ cards: [unheard('no_answer')], screens: [silent, DOOR] });
+    expect(cell('شاشة الصالة').textContent).not.toContain('الصوت يعمل');
+    expect(cell('شاشة الصالة').textContent).toContain('10:31');
+    expect(cell('شاشة المدخل').textContent).toContain('الصوت يعمل');
+    expect(alertBar()?.textContent).toContain('لا رد من «شاشة الصالة».');
+  });
+
   it('tests the sound: the state says so meanwhile, and a refusal says why', async () => {
     const { api, root } = await open();
     const TEST = `/api/queue/screens/${SCREEN_HALL}/test`;
@@ -191,10 +201,28 @@ describe('mute', () => {
     api.answers['/api/queue/voice/mute'] = () => json(200, {});
     const bar = must(mutedBar(), 'muted');
     expect(bar.textContent).toContain('النداء الصوتي مكتوم حتى 10:55');
-    expect(bar.textContent).toContain('كتمه ريم.');
+    expect(bar.textContent).toContain('بطلب من ريم.');
     await click(buttonNamed(bar, 'أعد الصوت الآن'));
     await flush(60);
     expect(api.bodies['/api/queue/voice/mute']).toEqual([{ branchId: BRANCH, off: true }]);
+  });
+
+  it('muted: the reception’s own window refuses a sound test too, and says why', async () => {
+    const got: string[] = [];
+    const page = LocalBus.open(BRANCH, (message) => got.push(message.type));
+    const { root } = await open({
+      voice: voiceOn({ mutedUntil: at('10:55'), mutedByName: 'ريم' }),
+    });
+    page?.post({ type: 'hello' });
+    await vi.waitFor(async () => {
+      await flush(20);
+      expect(hasButton(strip(), 'اختبار الصوت على نافذة الاستقبال')).toBe(true);
+    });
+    await click(buttonNamed(strip(), 'اختبار الصوت على نافذة الاستقبال'));
+    await flush(60);
+    expect(root.textContent).toContain('الصوت مكتوم الآن. أعد الصوت ثم اختبر.');
+    expect(got).not.toContain('test');
+    page?.close();
   });
 });
 
@@ -205,6 +233,13 @@ describe('who may do what', () => {
     expect(hasButton(strip(), 'اكتم الصوت')).toBe(false);
     expect(hasButton(strip(), 'اختبار الصوت على شاشة الصالة')).toBe(false);
     expect(hasButton(strip(), 'اختبار الشاشة: شاشة الصالة')).toBe(true);
+  });
+
+  it('a doctor alone is not sent to a window whose results nobody takes from them', async () => {
+    const off = { ...HALL_ON, status: 'offline' as const, lastSeenAt: at('10:20') };
+    await open({ cards: [unheard('offline')], screens: [off] }, 'doctor');
+    expect(alertBar()?.textContent).toContain('نادِ المريض بنفسك');
+    expect(hasButton(must(alertBar(), 'alert'), 'افتح نافذة الاستقبال')).toBe(false);
   });
 
   it('a reader sees the states without a button', async () => {

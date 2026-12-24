@@ -303,4 +303,16 @@ describe('the sound test', () => {
     // It is a call of nobody: never reported.
     expect(p.reports).toEqual([]);
   });
+
+  it('a test is heard on a screen that only shows, and never through a mute', async () => {
+    const p = player(all);
+    p.read(speaking([], { ...VOICE, speaks: false }));
+    p.made.test();
+    await run(6000);
+    expect(p.speaker.played.map((x) => x.volume)).toEqual([80]);
+    p.read(speaking([], { ...VOICE, mutedUntil: '2026-12-02T09:00:00.000Z' }));
+    p.made.test();
+    await run(6000);
+    expect(p.speaker.played).toHaveLength(1);
+  });
 });

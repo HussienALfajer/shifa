@@ -212,8 +212,8 @@ describe('the window that speaks', () => {
         callId: callId(14),
         result: 'voice',
       });
+      expect(w.store.reports.size).toBe(0);
     });
-    expect(w.store.reports.size).toBe(0);
 
     await w.show([called(1, now(), 3)]);
     await until(() => {
@@ -267,16 +267,39 @@ describe('the window that speaks', () => {
     });
   }, 20_000);
 
-  it('sounds a test the reception asks for', async () => {
+  it('only showing, it asks for the press at once: the first call offline would be lost', async () => {
     const w = await open();
-    await w.show([called(12, at(-600), 1)], true);
+    w.speaker.allowed = false;
+    await w.show([called(12, at(-600), 1)]);
+    const bar = () => w.root.querySelector<HTMLElement>('[data-slot="tv-tap"]');
     await until(() => {
-      expect(text(w.root)).toContain('العيادة 3');
-      expect(w.reports.length).toBeGreaterThan(0);
+      expect(bar()).not.toBeNull();
     });
-    postLocalScreenTest(BRANCH, true);
+    expect(w.reports.at(-1)?.sound.state).toBe('show_only');
+    bar()?.click();
     await until(() => {
-      expect(w.speaker.played[0]?.keys).toEqual([CHIME_KEY, 'n.1']);
+      expect(bar()).toBeNull();
+    });
+    await w.show([called(14, now(), 2)], true);
+    await until(() => {
+      expect(w.speaker.played.at(-1)?.keys).toContain('n.14');
     });
   }, 20_000);
+
+  it.each([false, true])(
+    'sounds a test the reception asks for (offline: %s)',
+    async (offline) => {
+      const w = await open();
+      await w.show([called(12, at(-600), 1)], offline);
+      await until(() => {
+        expect(text(w.root)).toContain('العيادة 3');
+        expect(w.reports.length).toBeGreaterThan(0);
+      });
+      postLocalScreenTest(BRANCH, true);
+      await until(() => {
+        expect(w.speaker.played[0]?.keys).toEqual([CHIME_KEY, 'n.1']);
+      });
+    },
+    20_000,
+  );
 });

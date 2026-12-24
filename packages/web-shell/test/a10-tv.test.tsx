@@ -165,6 +165,23 @@ describe('TV: a call that is heard', () => {
     expect(t.store.reports.size).toBe(0);
   });
 
+  it('unpaired, it forgets what it did not send: the next clinic’s screen sends its own', async () => {
+    const t = await tv(speaking([]));
+    t.answers.results = 503;
+    await t.call(speaking([call(13)]));
+    await until(() => {
+      expect(t.speaker.played).toHaveLength(1);
+    });
+    await advance(3500);
+    expect(t.store.reports.size).toBe(1);
+    t.api.answers[STATE] = () => json(401, {});
+    await t.signal({ kind: 'screen', version: 9 });
+    await until(() => {
+      expect(t.store.reports.size).toBe(0);
+    });
+    expect(localStorage.getItem(TV_TOKEN_KEY)).toBeNull();
+  });
+
   it('marks a recall', async () => {
     const t = await tv(speaking([]));
     await t.call(speaking([call(13, 0, { recall: true })]));

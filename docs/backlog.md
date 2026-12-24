@@ -628,6 +628,13 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A screen whose sound flaps** (`on`, `blocked`, `on`…) signals the board at each change, up to 60 a minute (security review): hold these signals to one every few seconds per screen.
 - **An unknown key in `plan_feature`** makes a running earlier instance refuse every plan limit (both reviews): warn and skip it when resolving, keep the refusal at the start.
 
+## From slice A-10-04 (the speaking screen)
+- **The reception's window is fed only while «الدور اليوم» is open:** on another page of the same browser it keeps the last numbers and gets no call. Host it above the pages, or say so in the window.
+- **The TV shows a doctor's name twice** when the screen shows doctors and the branch's label is doctor and room (A-05): show the room under the name.
+- **Who runs the whole board** is guessed from the roles in the browser: a doctor who is also receptionist in a clinic with «my patients only» sees mute and sound-test buttons that the API refuses. Let `GET /queue/today` say it.
+- **A TV paired today** reports the calls made before it was paired as «late»: the call log would show them so.
+- **«الدور اليوم» on a wide desktop:** the header and the search leave the cards low on the page, and the strip's third column stays empty with two screens (critic, both older than this slice).
+
 ## From slice A-12-05 (report pages)
 - **Data drawn and not in the API:** equivalents of the money received in each currency, the previous period as a column, expenses by currency and without a photo, paid installments as a filter, deleting one's own file before its 24 hours, the phone beside an unbooked follow-up, whether a drawer's difference waits for approval, and how many closings had one. Add those the clinics ask for.
 - **Names of the doctors for the filter:** an accountant without `patients.manage` sees only the doctors of the reports already read. A small route of names under `reports.view` closes it.

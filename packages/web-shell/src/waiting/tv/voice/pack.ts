@@ -8,6 +8,7 @@
 import type { PlayList } from '@shifa/contracts';
 import { CHIME_KEY, LOOK_KEY } from '@shifa/contracts/voice';
 import { jittered } from '../../../deadline.ts';
+import { isPlayList } from '../tv-model.ts';
 import type { StoredPack, VoiceStore } from './store.ts';
 
 export const PACK_RULES = {
@@ -90,8 +91,10 @@ export class VoicePack {
     ]);
     if (this.#closed) return;
     this.#held = held;
-    this.#current ??= current ?? null;
-    this.#next ??= next ?? null;
+    // One that is not a play list is as if it were not there: the server's is asked for anew.
+    const sane = (pack: StoredPack | undefined) => (pack && isPlayList(pack.list) ? pack : null);
+    this.#current ??= sane(current);
+    this.#next ??= sane(next);
     this.#tell();
     this.#fetchMissing();
   }
@@ -167,6 +170,12 @@ export class VoicePack {
     this.#attempt = 0;
     this.#tell();
     this.#fetchMissing();
+  }
+
+  /** Asks for what is still missing without waiting for the next round. */
+  retry(): void {
+    this.#attempt = 0;
+    if (!this.#running && this.#missing().length > 0) this.#fetchMissing();
   }
 
   /** A version is never changed while a call sounds. */

@@ -7,11 +7,13 @@ import { hearingAt, type ScreenSound, soundNow } from './hearing.ts';
 import { VoicePack } from './pack.ts';
 import { CallPlayer, type PlayerView } from './player.ts';
 import type { Speaker } from './speaker.ts';
-import type { ReportScope, VoiceStore } from './store.ts';
+import { DEVICE_SCOPE, type ReportScope, type VoiceStore } from './store.ts';
 
 export const ENGINE_RULES = {
   /** A quiet time begins and ends by the clock: looked at this often. */
   tickMs: 10_000,
+  /** The server takes the results of today's calls: older ones are never asked for. */
+  keepMs: 24 * 60 * 60_000,
 } as const;
 
 export interface VoiceView extends PlayerView {
@@ -108,6 +110,8 @@ export class VoiceEngine {
   async open(): Promise<void> {
     const told = await this.#deps.store.reports(this.#deps.scope).catch(() => []);
     this.#player.skip(told.map((r) => r.callId));
+    const old = told.filter((r) => Date.now() - Date.parse(r.at) > ENGINE_RULES.keepMs);
+    if (old.length > 0) await this.sent(old.map((r) => r.callId));
     await this.#pack.open().catch(() => undefined);
   }
 
@@ -132,13 +136,20 @@ export class VoiceEngine {
     if (this.#state?.now !== state.now) this.#offset = Date.parse(state.now) - Date.now();
     this.#state = state;
     this.#player.update(state);
-    // Whether the browser lets it sound is asked once it ought to, not at the first call.
-    if (!this.#asked && state.voice?.speaks) void this.#ask();
+    // Whether the browser lets it sound is asked once it ought to, not at the first call. The
+    // reception's window that only shows is asked too: it speaks the moment the internet is lost.
+    const window = this.#deps.scope !== DEVICE_SCOPE;
+    if (!this.#asked && state.voice && (state.voice.speaks || window)) void this.#ask();
     this.#tell();
   }
 
   offer(list: PlayList, etag: string | null = null): void {
     if (!this.#closed) void this.#pack.offer(list, etag);
+  }
+
+  /** The network is back, or the server answered: clips still missing are asked for now. */
+  retry(): void {
+    if (!this.#closed) this.#pack.retry();
   }
 
   test(): void {
@@ -192,7 +203,9 @@ export class VoiceEngine {
   #tell() {
     if (this.#closed) return;
     const sound = this.#sound();
-    this.#deps.onView({ ...this.#calls, sound, tap: sound.state === 'blocked' });
+    // One that only shows is reported as such, and still says that it needs the press.
+    const tap = this.#blocked && sound.state !== 'off';
+    this.#deps.onView({ ...this.#calls, sound, tap });
     const told = JSON.stringify(reportOf(sound));
     if (told === this.#told || this.#state === null) return;
     this.#told = told;

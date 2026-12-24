@@ -1,7 +1,7 @@
 // What a speaking screen keeps on the device (slice A-10-04; spec A-10 criteria 12, 19, 21): the
 // clips by their SHA-256, the play list in use and the one being downloaded, and what it did with
 // the calls until the server took it. IndexedDB, one store for the browser: the pack is the same
-// for every clinic, and it holds no clinic and no patient. Where the browser refuses storage the
+// for every clinic; of a clinic it holds a branch's id and calls' ids, and nothing of a patient. Where the browser refuses storage the
 // same store lives in memory: the screen speaks until it is reloaded.
 import type { CallReport, PlayList } from '@shifa/contracts';
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
@@ -116,6 +116,20 @@ function databaseStore(db: IDBPDatabase<Schema>): VoiceStore {
       await tx.done;
     },
   };
+}
+
+/** The device is no screen any more: what the next pairing sends is its own. */
+export async function forgetReports(opened: Promise<VoiceStore>, scope: ReportScope) {
+  try {
+    const store = await opened;
+    const kept = await store.reports(scope);
+    await store.dropReports(
+      scope,
+      kept.map((r) => r.callId),
+    );
+  } catch {
+    // They go by themselves within a day.
+  }
 }
 
 /** Opens the browser's store, or one in memory where the browser refuses it. */

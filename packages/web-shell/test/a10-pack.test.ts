@@ -6,6 +6,7 @@ import 'fake-indexeddb/auto';
 import type { PlayList } from '@shifa/contracts';
 import { CHIME_KEY } from '@shifa/contracts/voice';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isPlayList } from '../src/waiting/tv/tv-model.ts';
 import { VoicePack } from '../src/waiting/tv/voice/pack.ts';
 import { DEVICE_SCOPE, openVoiceStore } from '../src/waiting/tv/voice/store.ts';
 import { bytesOf, callId, fakeStore, hashOf, playList } from './a10-voice-support.ts';
@@ -122,6 +123,33 @@ describe('the pack on the device', () => {
     });
     expect(fetched).toEqual([hashOf('n.1')]);
     expect(await made.sound('n.1')).not.toBeNull();
+  });
+
+  it('a list kept that is no play list is left out, whatever wrote it', async () => {
+    const broken = { packVersion: '2026.1', clips: { 'n.1': null } } as unknown as PlayList;
+    expect(isPlayList(broken)).toBe(false);
+    const path = { packVersion: '2026.1', clips: { 'n.1': { sha256: '../../me', ms: 1 } } };
+    expect(isPlayList(path)).toBe(false);
+    expect(isPlayList(playList(['n.1']))).toBe(true);
+    const { made } = await pack({ held: ['n.1'], list: broken });
+    expect(made.state.version).toBeNull();
+    expect(made.etag).toBeNull();
+  });
+
+  it('what is missing is asked for at once when the network is back', async () => {
+    const { made, server } = await pack({});
+    await made.offer(playList(['n.1']));
+    await vi.waitFor(() => {
+      expect(made.state.percent).toBe(0);
+    });
+    server.set(hashOf('n.1'), bytesOf('n.1'));
+    await vi.waitFor(
+      () => {
+        made.retry();
+        expect(made.has('n.1')).toBe(true);
+      },
+      { timeout: 2000 },
+    );
   });
 
   it('bytes that are not the clip asked for are never kept', async () => {

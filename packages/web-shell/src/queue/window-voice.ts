@@ -3,7 +3,7 @@
 // holds, what it may play, and takes what it did with the calls to the server. Offline the window
 // speaks whatever its switch says, from the calls this device makes; its results stay in the
 // browser until the calls themselves were sent (the outbox is empty), then it is asked for them.
-import type { CallReport } from '@shifa/contracts';
+import type { CallReport, SoundReport } from '@shifa/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import type { OfflineValue } from '../offline/use-offline.tsx';
@@ -50,8 +50,9 @@ function useWindowClips(tenantId: string, branchId: string, packVersion: string 
 
 export interface WindowScreen {
   screen: ReturnType<typeof screenFromToday> | null;
-  /** Undefined where this member's board does not speak for the reception. */
-  voice: HostVoice | undefined;
+  voice: HostVoice;
+  /** What the window said last of its sound: the only word on it without internet. */
+  said: SoundReport | null;
 }
 
 export function useWindowScreen({
@@ -76,6 +77,7 @@ export function useWindowScreen({
 }): WindowScreen {
   const { shell } = useShell();
   const [memory] = useState(() => new CallMemory());
+  const [said, setSaid] = useState<SoundReport | null>(null);
   const { clinicName, branchName } = place;
   const unsent = useMemo(
     () => new Set(offline.outbox.map((queued) => queued.command.commandId)),
@@ -101,25 +103,28 @@ export function useWindowScreen({
   const ready = offline.online && offline.outbox.length === 0;
   const onReport = useCallback(
     async ({ results, sound }: WindowReport): Promise<readonly string[]> => {
+      setSaid(sound);
       if (!ready) return [];
       const now: CallReport[] = results.slice(0, RESULTS_MAX);
+      // The board of a doctor held to their own queue: the server takes none from them.
+      if (!manage) return now.map((r) => r.callId);
       try {
         const { response } = await shell.api.POST('/queue/voice/results', {
           body: { branchId, results: now, sound },
         });
-        // 400: these will never be taken.
-        const answered = response.status === 202 || response.status === 400;
+        // 400, 403: these will never be taken.
+        const answered = [202, 400, 403].includes(response.status);
         return answered ? now.map((r) => r.callId) : [];
       } catch {
         return [];
       }
     },
-    [ready, shell.api, branchId],
+    [ready, manage, shell.api, branchId],
   );
   const list = clips.data ?? null;
-  const host = useMemo<HostVoice | undefined>(
-    () => (manage ? { clips: list, onReport, ready } : undefined),
-    [manage, list, onReport, ready],
+  const host = useMemo<HostVoice>(
+    () => ({ clips: list, onReport, ready }),
+    [list, onReport, ready],
   );
-  return { screen, voice: host };
+  return { screen, voice: host, said };
 }
