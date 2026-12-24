@@ -4,6 +4,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { AppModule } from './app.module.ts';
@@ -87,6 +88,7 @@ export async function createApp({
   logger,
   realtime,
   storage,
+  pdf,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -99,6 +101,8 @@ export async function createApp({
   realtime?: RealtimeOptions | undefined;
   /** Garage and the root keys of files (A-07-08). */
   storage?: StorageConfig | undefined;
+  /** The service that makes the PDFs of issued documents (A-08-04). */
+  pdf?: PdfServiceConfig | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
@@ -111,6 +115,7 @@ export async function createApp({
       clinicWebUrl,
       realtime,
       storage,
+      pdf,
       testRoutes,
     }),
     createAdapter(logger),

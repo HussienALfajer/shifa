@@ -190,7 +190,7 @@ export const DocumentCancelled = z
 export const DocumentRef = z
   .object({ id: z.uuid(), number: DocumentNumber })
   .meta({ id: 'DocumentRef' });
-/** Of the PDF kept with the document; `pending` until A-08-04 makes it. */
+/** Of the PDF kept with the document; `pending` until the PDF service made it. */
 export const StoredCopyState = z.enum(['pending', 'ready']).meta({ id: 'StoredCopyState' });
 export const DocumentPrinted = z
   .object({ firstAt: Stamp, count: z.int().min(1) })
@@ -210,7 +210,7 @@ export const DocumentHead = z
     replaces: DocumentRef.nullable(),
     replacedBy: DocumentRef.nullable(),
     storedCopy: StoredCopyState,
-    /** Null until a print was asked for (A-08-04). */
+    /** Null until a print was asked for; its prints after a cancelling are counted too. */
     printed: DocumentPrinted.nullable(),
     allowed: z.array(ClinicalAction),
   })

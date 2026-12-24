@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { missingParts } from '@shifa/clinical-templates/instruction';
 import {
+  DOCUMENT_PRINT_RULES,
   type DocumentHead,
   type IssuePrescriptionRequest,
   PRESCRIPTION_RULES,
@@ -24,9 +25,13 @@ import { ApiError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { MemberLimit } from '../patients/index.ts';
+import { signal } from '../realtime/index.ts';
 import { auditedRead } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
+import { owePdf } from './document-copies-store.ts';
 import { type Page, prescriptionPage } from './document-page.ts';
+import { branchZone, DocumentPictures, picturesNow } from './document-paper.ts';
+import { DocumentPdfs } from './document-pdfs.ts';
 import {
   documentHead,
   findDocument,
@@ -91,6 +96,7 @@ function unacknowledged(lines: readonly PrescriptionLine[]): Refusal | null {
 @Injectable()
 export class IssuingService {
   readonly #limit: MemberLimit;
+  readonly #previews: MemberLimit;
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -100,19 +106,24 @@ export class IssuingService {
     @Inject(DRUG_LISTS) readonly drugs: DrugLists,
     @Inject(AllergyChecks) readonly checks: AllergyChecks,
     @Inject(StoredFiles) readonly files: StoredFiles,
+    @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
+    @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
   ) {
     const max = PRESCRIPTION_RULES.issuesPerMinute;
     this.#limit = new MemberLimit({ max, windowMs: 60_000 }, clock);
+    const { readsPerMinute } = DOCUMENT_PRINT_RULES;
+    this.#previews = new MemberLimit({ max: readsPerMinute, windowMs: 60_000 }, clock);
   }
 
   /** «إصدار الوصفة» before the press: the page without its number; nothing is written. */
-  preview(
+  async preview(
     who: ClinicalWho,
     id: string,
     choice: { signing: SigningChoice; diagnosis: boolean },
     requestId: string,
   ): Promise<PrescriptionPreview> {
-    return auditedRead(this.tenants, who, async (tx) => {
+    if (!this.#previews.take(who.scope)) throw new ApiError(429, 'rate_limited');
+    const { preview, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findPrescription(tx, id);
       if (!row) throw new NotFoundException();
       const visit = await readableVisit(tx, who, row.visitId);
@@ -120,7 +131,7 @@ export class IssuingService {
       assertDraft({ row, visit });
       const { lines, safety } = await prescriptionView(tx, this, who, visit, row);
       const page = await prescriptionPage(tx, this, who, visit, row, lines, choice);
-      const answer: PrescriptionPreview = {
+      const preview = {
         page: {
           ...page.frozen,
           number: null,
@@ -129,17 +140,32 @@ export class IssuingService {
               ? null
               : await numberOfDocument(tx, row.replacesDocumentId),
           mark: null,
+          timeZone: await branchZone(tx, visit.row.branchId),
         },
         signing: { default: page.signer.signing, imageAvailable: page.signer.signature !== null },
         diagnoses: page.diagnoses,
         safety,
         incomplete: incompleteIn(lines),
       };
+      const answer = { preview, wanted: picturesNow(page.frozen, page.signer) };
       return { answer, row: visitViewRow(who, visit.row, requestId) };
     });
+    return { ...preview, images: await this.pictures.forScreen(who.scope, wanted) };
   }
 
-  issue(
+  /** The PDF kept with it is made after the answer (criterion 22). */
+  async issue(
+    who: ClinicalWho,
+    id: string,
+    body: IssuePrescriptionRequest,
+    requestId: string,
+  ): Promise<DocumentHead> {
+    const head = await this.#issue(who, id, body, requestId);
+    this.pdfs.nudge(who.scope);
+    return head;
+  }
+
+  #issue(
     who: ClinicalWho,
     id: string,
     body: IssuePrescriptionRequest,
@@ -252,6 +278,7 @@ export class IssuingService {
       logoFileId: frozen.clinic.logo?.fileId ?? null,
       replacesDocumentId: row.replacesDocumentId,
     });
+    await owePdf(tx, { tenantId, documentId: id, at });
     const closed = await touchPrescription(tx, actor, row.id, { state: 'issued', documentId: id });
     await auditRx(tx, actor, 'clinical.document_issued', id, {
       patientId: visit.chart.id,
@@ -265,6 +292,8 @@ export class IssuingService {
       replacesDocumentId: row.replacesDocumentId,
     });
     await signalRx(tx, tenantId, closed);
+    const { branchId } = visit.row;
+    await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
     return id;
   }
 }

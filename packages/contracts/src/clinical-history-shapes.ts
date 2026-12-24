@@ -128,6 +128,8 @@ export const CurrentMedication = z
     dose: z.string().nullable(),
     anticoagulant: z.boolean(),
     source: HistorySource,
+    /** The issued prescription that added it (A-08-04); null for one typed in the history. */
+    documentId: z.uuid().nullable(),
   })
   .meta({ id: 'CurrentMedication' });
 export type CurrentMedication = z.infer<typeof CurrentMedication>;

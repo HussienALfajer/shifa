@@ -30,6 +30,7 @@ export type PlatformAppOptions = Pick<
   | 'settings'
   | 'realtime'
   | 'storage'
+  | 'pdf'
   | 'forwardLogs'
   | 'clinicalContent'
 >;

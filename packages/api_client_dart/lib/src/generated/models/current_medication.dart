@@ -12,6 +12,7 @@ part 'current_medication.g.dart';
 class CurrentMedication {
   const CurrentMedication({
     required this.anticoagulant,
+    required this.documentId,
     required this.dose,
     required this.historyItemId,
     required this.name,
@@ -22,6 +23,8 @@ class CurrentMedication {
       _$CurrentMedicationFromJson(json);
 
   final bool anticoagulant;
+  @JsonKey(includeIfNull: true)
+  final String? documentId;
   @JsonKey(includeIfNull: true)
   final String? dose;
   final String historyItemId;

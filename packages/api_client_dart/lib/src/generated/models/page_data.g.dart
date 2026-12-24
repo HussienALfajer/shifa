@@ -29,6 +29,7 @@ PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
   signing: $enumDecode(_$SigningChoiceEnumMap, json['signing']),
   stamped: json['stamped'] as bool,
   template: DocumentTemplate.fromJson(json['template'] as Map<String, dynamic>),
+  timeZone: json['timeZone'] as String,
 );
 
 Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
@@ -48,6 +49,7 @@ Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
   'signing': instance.signing,
   'stamped': instance.stamped,
   'template': instance.template,
+  'timeZone': instance.timeZone,
 };
 
 const _$DocumentKindEnumMap = {

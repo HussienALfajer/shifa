@@ -77,7 +77,11 @@ export function localBilling(stored: StoredBilling, outbox: readonly OutboxEntry
     for (const inv of made.invoices) invoices.set(inv.id, inv);
     if (made.receipt) {
       receipts.push(made.receipt);
-      if (made.print) prints.set(made.receipt.id, made.print);
+      if (made.print) {
+        // One saved by an app older than A-08-04 has no `branding`.
+        const branding = { printedName: made.print.clinicName, logo: null };
+        prints.set(made.receipt.id, Object.assign({ branding }, made.print));
+      }
     }
   }
   const cash = new Map<string, bigint>();

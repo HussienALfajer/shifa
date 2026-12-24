@@ -26,6 +26,13 @@ export const PRESCRIPTION_ROWS: Matrix = {
   'GET /clinical/patients/:id/last-prescription': noteWriters,
   'GET /clinical/documents/:id': noteReaders,
   'POST /clinical/documents/:id/cancel': noteWriters,
+  // A-08-04: `clinical.documents.print` by role default, the doctor and the assistant
+  'POST /clinical/documents/:id/prints': noteReaders,
+  'GET /clinical/documents/:id/file': noteReaders,
+  'POST /clinical/documents/:id/recovered': noteReaders,
+  // Of the active branch, and the matrix has none (prints.test.ts opens both with one)
+  'POST /clinical/documents/today': { ...noteReaders, doctor: 403, assistant: 403 },
+  'GET /clinical/blank-sheet': { ...noteReaders, doctor: 403, assistant: 403 },
   'GET /me/prescription-templates': { ...noteWriters, doctor: 200 },
   'POST /me/prescription-templates': { ...noteWriters, doctor: 400 },
   'PUT /me/prescription-templates/:id': { ...noteWriters, doctor: 403 },
@@ -79,6 +86,21 @@ export const PRESCRIPTION_SAMPLES: Readonly<Record<string, Sample>> = {
       replace: false,
     },
   }),
+  'POST /clinical/documents/:id/prints': () => ({
+    url: `/clinical/documents/${randomUUID()}/prints`,
+    body: { commandId: randomUUID() },
+  }),
+  'GET /clinical/documents/:id/file': () => ({
+    url: `/clinical/documents/${randomUUID()}/file`,
+  }),
+  'POST /clinical/documents/:id/recovered': () => ({
+    url: `/clinical/documents/${randomUUID()}/recovered`,
+    body: { commandId: randomUUID() },
+  }),
+  'POST /clinical/documents/today': () => ({
+    body: { query: null, doctorId: null, state: null },
+  }),
+  'GET /clinical/blank-sheet': () => ({ url: `/clinical/blank-sheet?doctorId=${randomUUID()}` }),
   // No line: 400, nothing added.
   'POST /me/prescription-templates': () => ({
     body: { commandId: randomUUID(), name: 'مصفوفة', lines: [] },

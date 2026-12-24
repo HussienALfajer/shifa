@@ -38,6 +38,9 @@ export const FILE_PURPOSES = [
   'stamp',
 ] as const;
 export type FilePurposeName = (typeof FILE_PURPOSES)[number];
+/** What is stored: what was uploaded, and the PDFs the API makes of issued documents (A-08-04). */
+const STORED_PURPOSES = [...FILE_PURPOSES, 'document'] as const;
+export type StoredPurposeName = (typeof STORED_PURPOSES)[number];
 export const FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export type FileTypeName = (typeof FILE_TYPES)[number];
 export const UPLOAD_STATES = ['open', 'committed', 'cancelled', 'expired'] as const;
@@ -140,7 +143,7 @@ export const storedFile = pgTable(
   {
     tenantId: tenantId(),
     id: uuid('id').notNull(),
-    purpose: text('purpose').$type<FilePurposeName>().notNull(),
+    purpose: text('purpose').$type<StoredPurposeName>().notNull(),
     createdBy: uuid('created_by').notNull(),
     /** Found by content, never the declared one. */
     mime: text('mime').$type<FileTypeName>().notNull(),
@@ -161,7 +164,7 @@ export const storedFile = pgTable(
     primaryKey({ name: 'stored_file_pkey', columns: [t.tenantId, t.id] }),
     check(
       'stored_file_check',
-      sql`${t.purpose} in (${words(FILE_PURPOSES)}) and ${t.mime} in (${words(FILE_TYPES)}) and ${t.size} between 1 and ${sql.raw(String(MAX_FILE_BYTES))}`,
+      sql`${t.purpose} in (${words(STORED_PURPOSES)}) and ${t.mime} in (${words(FILE_TYPES)}) and ${t.size} between 1 and ${sql.raw(String(MAX_FILE_BYTES))}`,
     ),
     check(
       'stored_file_shape_check',

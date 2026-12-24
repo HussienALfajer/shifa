@@ -11,6 +11,9 @@ PrescriptionPreview _$PrescriptionPreviewFromJson(Map<String, dynamic> json) =>
       diagnoses: (json['diagnoses'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
+      images: json['images'] == null
+          ? null
+          : PageImages.fromJson(json['images'] as Map<String, dynamic>),
       incomplete: (json['incomplete'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -23,6 +26,7 @@ Map<String, dynamic> _$PrescriptionPreviewToJson(
   PrescriptionPreview instance,
 ) => <String, dynamic>{
   'diagnoses': instance.diagnoses,
+  'images': instance.images,
   'incomplete': instance.incomplete,
   'page': instance.page,
   'safety': instance.safety,

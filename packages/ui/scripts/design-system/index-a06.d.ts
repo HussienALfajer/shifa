@@ -95,6 +95,8 @@ export type ReceiptLine =
 export interface ReceiptProps {
   /** 80 mm roll (default), 58 mm, A5 or A4. */
   width?: 80 | 58 | 'a5' | 'a4';
+  /** The clinic's logo, a `data:` URL; printed in black above the name. */
+  logo?: string;
   clinic: string;
   branch: string;
   /** «إيصال», «فاتورة», «تقرير Z · صندوق …». */

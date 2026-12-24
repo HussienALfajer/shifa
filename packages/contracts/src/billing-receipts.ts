@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { Equivalents, InvoicePatient, PrintCopy, RatesFooterItem } from './billing-invoices.ts';
 import { NextInstallment } from './billing-plans.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
+import { ReceiptBranding } from './page-images.ts';
 
 export const RECEIPT_RULES = {
   invoicesMax: 20,
@@ -197,6 +198,8 @@ export const ReceiptPrint = z
   .object({
     width: ReceiptWidth,
     clinicName: z.string(),
+    /** The printed name and logo of «هوية العيادة والطباعة» (A-08-04). */
+    branding: ReceiptBranding,
     branchName: z.string(),
     timeZone: z.string(),
     title: ReceiptTitle,

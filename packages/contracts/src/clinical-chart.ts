@@ -8,6 +8,7 @@ import { DiagnosisListVisibility } from './clinical-diagnoses.ts';
 import { Problem } from './clinical-diagnosis-shapes.ts';
 import { ClinicalChartParams, HistoryReviewed } from './clinical-history.ts';
 import { AlertChip, ChartVisit, CurrentMedication } from './clinical-history-shapes.ts';
+import { DocumentHead } from './clinical-prescription-shapes.ts';
 import { ClinicalAction, PatientHead } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { VitalMark, VitalsSet } from './clinical-vital-shapes.ts';
@@ -69,7 +70,10 @@ export const ChartSummary = z
   .meta({ id: 'ChartSummary' });
 export type ChartSummary = z.infer<typeof ChartSummary>;
 
-export const TimelineType = z.enum(['all', 'visits', 'files']).meta({ id: 'TimelineType' });
+/** `reports`: sick leaves, medical reports and referrals. */
+export const TimelineType = z
+  .enum(['all', 'visits', 'files', 'prescriptions', 'reports'])
+  .meta({ id: 'TimelineType' });
 
 export const TimelineQuery = z
   .object({
@@ -85,17 +89,21 @@ export const TimelineQuery = z
   })
   .meta({ id: 'TimelineQuery' });
 
-export const TimelineItemKind = z.enum(['visit', 'attachment']).meta({ id: 'TimelineItemKind' });
+export const TimelineItemKind = z
+  .enum(['visit', 'attachment', 'document'])
+  .meta({ id: 'TimelineItemKind' });
 
 export const TimelineItem = z
   .object({
     kind: TimelineItemKind,
-    /** When the visit was opened, or the file attached. */
+    /** When the visit was opened, the file attached, or the document issued. */
     at: Stamp,
     /** With kind `visit`, null otherwise. */
     visit: ChartVisit.nullable(),
     /** With kind `attachment` (A-07-09), null otherwise. */
     attachment: AttachmentSummary.nullable(),
+    /** With kind `document` (A-08-04), null otherwise. */
+    document: DocumentHead.nullable(),
   })
   .meta({ id: 'TimelineItem' });
 export type TimelineItem = z.infer<typeof TimelineItem>;
@@ -108,11 +116,11 @@ export type TimelineDoctor = z.infer<typeof TimelineDoctor>;
 export const ChartTimeline = z
   .object({
     /**
-     * Newest first; visits of the branches the member reads, and the chart's attachments that are
-     * not hidden (with `doctorId`, those of that doctor's visits).
+     * Newest first; visits and issued documents of the branches the member reads, and the chart's
+     * attachments that are not hidden (with `doctorId`, those of that doctor's visits).
      */
     items: z.array(TimelineItem),
-    /** Every doctor with a visit on the chart, for the filter. */
+    /** Every doctor with a visit or a document on the chart, for the filter. */
     doctors: z.array(TimelineDoctor),
     /** The next page's `before`; null on the last. */
     next: z.string().nullable(),
@@ -168,7 +176,7 @@ export const clinicalChartTimeline = defineContract({
   operationId: 'clinicalChartTimeline',
   method: 'GET',
   path: '/clinical/patients/:id/timeline',
-  summary: 'The chart’s visits and files newest first, by page, filtered by type and doctor',
+  summary: 'The chart’s visits, files and documents newest first, by page, by type and doctor',
   request: { params: ClinicalChartParams, query: TimelineQuery },
   responses: { 200: ChartTimeline, 404: ErrorEnvelope },
 });

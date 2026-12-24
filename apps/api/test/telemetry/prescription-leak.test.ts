@@ -1,4 +1,4 @@
-// Spec A-08 (slice A-08-03; `docs/compliance/data-handling.md`): the drugs, instructions, advice,
+// Spec A-08 (slices A-08-03, A-08-04; `docs/compliance/data-handling.md`): the drugs, instructions, advice,
 // reasons and names of a prescription go through its saves, checks, refusals, issue, cancelling and
 // templates, some failing in the database, then appear nowhere but in its own tables: not in local
 // logs, exported spans or log records, error events, audit rows, kept commands or realtime signals.
@@ -9,6 +9,7 @@ import { auditEvent, clinicalCommand, clinicalDocument, realtimeOutbox } from '@
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { DocumentPdfs } from '../../src/modules/clinical/document-pdfs.ts';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import {
   flushErrors,
@@ -16,6 +17,7 @@ import {
   stopErrorReporting,
 } from '../../src/telemetry/errors.ts';
 import { enableList } from '../clinical/diagnoses-support.ts';
+import { type FakePdfService, startFakePdfService } from '../clinical/pdf-service.ts';
 import {
   AMOXICILLIN,
   freeLine,
@@ -47,6 +49,7 @@ const SECRETS = {
 let test: TestTelemetry;
 let errors: ErrorSink;
 let w: DayWorld;
+let service: FakePdfService;
 
 beforeAll(async () => {
   test = startTestTelemetry();
@@ -57,8 +60,10 @@ beforeAll(async () => {
     environment: 'test',
     transport: errors.transport,
   });
+  service = await startFakePdfService();
   w = await dayWorld(2027_03_15, {
     forwardLogs: true,
+    pdf: service.config,
     clinicalContent: {
       ...PUBLISHED_CONTENT,
       drugs: [DRUGS_2026_1],
@@ -82,7 +87,8 @@ beforeAll(async () => {
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     const text = await res.text();
-    return { status: res.status, body: JSON.parse(text === '' ? '{}' : text) as { id?: string } };
+    const answer = (text.startsWith('{') ? JSON.parse(text) : {}) as { id?: string };
+    return { status: res.status, body: answer };
   };
   const allergy = { type: 'allergy', flagged: false, agent: SECRETS.agent };
   expect((await send('POST', `/clinical/patients/${patientId}/history`, allergy)).status).toBe(200);
@@ -132,6 +138,19 @@ beforeAll(async () => {
   expect(head.status).toBe(200);
   const document = `/clinical/documents/${head.body.id ?? ''}`;
   expect((await send('GET', document)).status).toBe(200);
+  // A-08-04: printed, listed by the patient's name, its copy made and refused by the missing store.
+  const command = () => ({ commandId: randomUUID() });
+  expect((await send('POST', `${document}/prints`, command())).status).toBe(200);
+  await db.execute(
+    sql`alter table document_print add constraint refused check (mark = 'x') not valid`,
+  );
+  expect((await send('POST', `${document}/prints`, command())).status).toBe(500);
+  await db.execute(sql`alter table document_print drop constraint refused`);
+  const list = { query: SECRETS.given, doctorId: null, state: null };
+  expect((await send('POST', '/clinical/documents/today', list)).status).toBe(200);
+  expect((await send('GET', `${document}/file`)).status).toBe(409);
+  await w.world.app.app.get(DocumentPdfs).settled();
+  expect(service.pages.at(-1)).toContain(SECRETS.drug);
   expect((await send('GET', `/clinical/patients/${patientId}/last-prescription`)).status).toBe(200);
   const cancel = {
     commandId: randomUUID(),
@@ -141,6 +160,8 @@ beforeAll(async () => {
     replace: true,
   };
   expect((await send('POST', `${document}/cancel`, cancel)).status).toBe(200);
+  expect((await send('GET', `${document}/file`)).status).toBe(200);
+  expect((await send('POST', `${document}/recovered`, command())).status).toBe(200);
   const template = () => ({
     commandId: randomUUID(),
     name: SECRETS.template,
@@ -154,6 +175,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await stopErrorReporting();
   await w.world.app.app.close();
+  await service.stop();
   await test.telemetry.shutdown();
 });
 

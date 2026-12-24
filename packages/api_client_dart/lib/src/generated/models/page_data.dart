@@ -37,6 +37,7 @@ class PageData {
     required this.signing,
     required this.stamped,
     required this.template,
+    required this.timeZone,
   });
 
   factory PageData.fromJson(Map<String, Object?> json) =>
@@ -62,6 +63,7 @@ class PageData {
   final SigningChoice signing;
   final bool stamped;
   final DocumentTemplate template;
+  final String timeZone;
 
   Map<String, Object?> toJson() => _$PageDataToJson(this);
 }

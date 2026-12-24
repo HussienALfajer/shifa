@@ -176,4 +176,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   allergy_unacknowledged: 'A line meets a recorded allergy and has no reason yet',
   draft_prescription: 'The visit still has a prescription that was not issued',
   already_cancelled: 'The document is cancelled already',
+  copy_pending: 'The stored copy is still being made',
+  not_cancelled: 'The document was not cancelled after it was printed',
 };

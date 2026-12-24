@@ -4,6 +4,7 @@ export {
   type FileBytes,
   type NamedFile,
   type OpenFile,
+  type PrintPurpose,
   StoredFiles,
 } from './stored-files.service.ts';
 export { UploadCleaner } from './upload-cleaner.ts';

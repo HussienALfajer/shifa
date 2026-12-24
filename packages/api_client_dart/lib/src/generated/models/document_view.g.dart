@@ -8,6 +8,9 @@ part of 'document_view.dart';
 
 DocumentView _$DocumentViewFromJson(Map<String, dynamic> json) => DocumentView(
   document: DocumentHead.fromJson(json['document'] as Map<String, dynamic>),
+  images: json['images'] == null
+      ? null
+      : PageImages.fromJson(json['images'] as Map<String, dynamic>),
   medicationsAdded: (json['medicationsAdded'] as num).toInt(),
   page: PageData.fromJson(json['page'] as Map<String, dynamic>),
   patientId: json['patientId'] as String,
@@ -20,6 +23,7 @@ DocumentView _$DocumentViewFromJson(Map<String, dynamic> json) => DocumentView(
 Map<String, dynamic> _$DocumentViewToJson(DocumentView instance) =>
     <String, dynamic>{
       'document': instance.document,
+      'images': instance.images,
       'medicationsAdded': instance.medicationsAdded,
       'page': instance.page,
       'patientId': instance.patientId,

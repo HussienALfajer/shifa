@@ -75,6 +75,17 @@ describe('ci.yml verify jobs', () => {
     assert.equal(upload.with.path, 'packages/ui/screenshots/results/');
   });
 
+  // Slice A-08-04: packages/print-templates needs its PDF service and Chromium before verify.
+  it('the node job pulls the pinned PDF service and installs Chromium', () => {
+    const order = ci.jobs.node.steps.map((s) => s.name ?? s.uses ?? s.run);
+    const verifyAt = order.indexOf('verify full --part node');
+    const pull = stepNamed('node', 'Pull the PDF service image').run.trim();
+    assert.equal(pull, `docker pull --quiet "$(sed -n 's/^ *image: //p' infra/pdf/compose.yml)"`);
+    for (const step of ['Pull the PDF service image', 'Install Chromium']) {
+      assert.ok(order.indexOf(step) !== -1 && verifyAt > order.indexOf(step), step);
+    }
+  });
+
   it('runs code jobs only after scope and caches succeeded; parts only in full mode', () => {
     for (const id of CODE_JOBS) {
       const cond = oneLine(ci.jobs[id].if);

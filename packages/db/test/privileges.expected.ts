@@ -73,6 +73,9 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   prescription_template: ['SELECT', 'INSERT', 'DELETE'],
   clinical_document: ['SELECT', 'INSERT'],
   document_counter: ['SELECT', 'INSERT'],
+  // A-08-04: the PDF kept with a document (its file by column, once), and its prints
+  document_pdf: ['SELECT', 'INSERT'],
+  document_print: ['SELECT', 'INSERT'],
 };
 
 export const AUTH_AND_PLATFORM: Readonly<

@@ -56,6 +56,9 @@ export const CLINICAL_TABLES: TableClassification = {
   prescription_template: { kind: 'tenant' },
   clinical_document: { kind: 'tenant' },
   document_counter: { kind: 'tenant' },
+  // A-08-04: the PDF kept with an issued document (named once, by a guard), and its prints
+  document_pdf: { kind: 'tenant' },
+  document_print: { kind: 'tenant', access: 'append-only' },
   doctor_phrase: {
     kind: 'global',
     reason:

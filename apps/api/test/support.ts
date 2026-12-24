@@ -6,6 +6,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { type Contract, defineContract, type HttpMethod } from '@shifa/contracts';
 import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -164,6 +165,7 @@ export async function buildTestApp({
   forwardLogs = false,
   realtime,
   storage,
+  pdf,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -200,6 +202,8 @@ export async function buildTestApp({
   realtime?: RealtimeOptions;
   /** Garage (A-07-08; test/files/support.ts); unset: the file routes answer 503. */
   storage?: StorageConfig;
+  /** The PDF service (A-08-04; test/clinical/pdf-service.ts); unset: stored copies wait. */
+  pdf?: PdfServiceConfig;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -223,6 +227,7 @@ export async function buildTestApp({
         clinicalContent,
         realtime,
         storage,
+        pdf,
         testRoutes,
       }),
     ],

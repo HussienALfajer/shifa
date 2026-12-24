@@ -8,12 +8,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   clinicalDocument,
   documentCounter,
+  documentPdf,
   patient,
   prescription,
   prescriptionLine,
+  storedFile,
   type Tx,
 } from '../src/index.ts';
 import { createTestTenants, fixtureId, ownerDb, testDb } from '../test-harness/index.ts';
+import { fileRow } from './isolation/cases/files.ts';
 import { chartId } from './isolation/cases/patients.ts';
 import {
   DOCUMENT,
@@ -141,6 +144,45 @@ describe('an issued document', () => {
     );
     const back = { state: 'issued' as const, cancelledAt: null, cancelledBy: null };
     expect(await setDocument({ ...back, cancelReason: null, version: 3 })).toBe('42501');
+  });
+
+  // A-08-04: «استُرجعت الورقة»
+  it('is marked recovered once, after it is cancelled only', async () => {
+    const recovered = { recoveredAt: AT, recoveredBy: ACTOR };
+    expect(await setDocument({ ...recovered, version: 2 })).toBe('42501');
+    expect(await setDocument({ ...CANCEL, ...recovered })).toBe('42501');
+    expect(await setDocument(CANCEL)).toBeUndefined();
+    expect(await setDocument({ recoveredAt: AT, version: 3 })).toBe('23514');
+    expect(await setDocument(recovered)).toBe('42501');
+    expect(await setDocument({ ...recovered, version: 3 })).toBeUndefined();
+    const later = { recoveredAt: new Date(AT.getTime() + 60_000), version: 4 };
+    expect(await setDocument(later)).toBe('42501');
+    expect(await setDocument({ recoveredAt: null, recoveredBy: null, version: 4 })).toBe('42501');
+  });
+
+  // A-08-04 (criterion 21): one PDF is kept, and nothing replaces it.
+  it('keeps the first PDF made of it', async () => {
+    const file = {
+      ...fileRow(TENANT),
+      purpose: 'document' as const,
+      claimedAt: AT,
+    };
+    const second = { ...file, id: fixtureId('second pdf') };
+    await inClinic(async (tx) => {
+      await tx.insert(storedFile).values([file, second]);
+      await tx
+        .insert(documentPdf)
+        .values({ tenantId: TENANT, documentId: DOCUMENT, nextAttemptAt: AT });
+    });
+    const set = (values: Partial<typeof documentPdf.$inferInsert>) =>
+      refusal(inClinic((tx) => tx.update(documentPdf).set(values)));
+    expect(await set({ attempts: 1, nextAttemptAt: AT })).toBeUndefined();
+    expect(await set({ fileId: file.id })).toBe('23514');
+    expect(await set({ fileId: file.id, storedAt: AT })).toBeUndefined();
+    expect(await set({ fileId: second.id })).toBe('42501');
+    expect(await set({ fileId: null, storedAt: null })).toBe('42501');
+    expect(await refusal(asOwner(sql`delete from document_pdf`))).toBe('42501');
+    expect(await refusal(asOwner(sql`delete from stored_file`))).toBe('42501');
   });
 
   it('moves with its chart, naming where it was issued, cancelled or not', async () => {

@@ -7,6 +7,7 @@ const unit = [
   'test/config-host-env.test.ts',
   'test/config-identity.test.ts',
   'test/config-storage.test.ts',
+  'test/config-pdf.test.ts',
   'test/files/inspect.test.ts',
   'test/files/sharing.test.ts',
   'test/logging.test.ts',

@@ -304,6 +304,9 @@ export const ErrorCode = z
     'allergy_unacknowledged',
     'draft_prescription',
     'already_cancelled',
+    // printing documents (A-08-04): the stored PDF is still being made; no paper to take back
+    'copy_pending',
+    'not_cancelled',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;

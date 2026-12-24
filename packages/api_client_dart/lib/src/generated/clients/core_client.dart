@@ -47,6 +47,7 @@ import '../models/attachment_type.dart';
 import '../models/billing_context.dart';
 import '../models/billing_currency.dart';
 import '../models/billing_settings.dart';
+import '../models/blank_sheet.dart';
 import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
@@ -239,8 +240,10 @@ import '../models/prescription_page.dart';
 import '../models/prescription_preview.dart';
 import '../models/preview_prescription_request.dart';
 import '../models/previous_section.dart';
+import '../models/print_document_request.dart';
 import '../models/print_profile.dart';
 import '../models/print_settings.dart';
+import '../models/printed_document.dart';
 import '../models/problem.dart';
 import '../models/public_queue_status.dart';
 import '../models/queue_arrive_result.dart';
@@ -276,6 +279,7 @@ import '../models/receipt_print.dart';
 import '../models/receipt_width.dart';
 import '../models/recent_patients.dart';
 import '../models/record_vitals_request.dart';
+import '../models/recover_document_request.dart';
 import '../models/recovery_codes.dart';
 import '../models/refund_preview.dart';
 import '../models/refund_preview_request.dart';
@@ -343,6 +347,9 @@ import '../models/ticket.dart';
 import '../models/time_zone_preview.dart';
 import '../models/time_zone_preview_request.dart';
 import '../models/timeline_type.dart';
+import '../models/today_document.dart';
+import '../models/today_documents.dart';
+import '../models/today_documents_request.dart';
 import '../models/totp_challenge.dart';
 import '../models/totp_enrol_confirm.dart';
 import '../models/totp_enrol_start.dart';
@@ -922,6 +929,12 @@ abstract class CoreClient {
   @DioResponseType(ResponseType.stream)
   Stream<String> clinicalAttachmentThumbnail({@Path('id') required String id});
 
+  /// The letterhead of the active branch with a doctor’s name, for an outage
+  @GET('/clinical/blank-sheet')
+  Future<BlankSheet> clinicalBlankSheet({
+    @Query('doctorId') required String doctorId,
+  });
+
   /// Add a drug of the clinic’s own; a repeated command answers what it added
   @POST('/clinical/clinic-drugs')
   Future<ClinicDrug> clinicalClinicDrugAdd({
@@ -953,6 +966,12 @@ abstract class CoreClient {
     @Query('patientId') required String patientId,
   });
 
+  /// Papers issued today in the active branch, without their content
+  @POST('/clinical/documents/today')
+  Future<TodayDocuments> clinicalDocumentsToday({
+    @Body() required TodayDocumentsRequest body,
+  });
+
   /// An issued document (writes one `clinical.document_opened` audit row)
   @GET('/clinical/documents/{id}')
   Future<DocumentView> clinicalDocumentGet({@Path('id') required String id});
@@ -962,6 +981,25 @@ abstract class CoreClient {
   Future<CancelledDocument> clinicalDocumentCancel({
     @Path('id') required String id,
     @Body() required CancelDocumentRequest body,
+  });
+
+  /// The stored PDF; of a cancelled document, a PDF that says so
+  @GET('/clinical/documents/{id}/file')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> clinicalDocumentFile({@Path('id') required String id});
+
+  /// The page to print now, as an original, a copy or cancelled; one record for a command
+  @POST('/clinical/documents/{id}/prints')
+  Future<PrintedDocument> clinicalDocumentPrint({
+    @Path('id') required String id,
+    @Body() required PrintDocumentRequest body,
+  });
+
+  /// The paper of a document cancelled after printing was taken back
+  @POST('/clinical/documents/{id}/recovered')
+  Future<TodayDocument> clinicalDocumentRecovered({
+    @Path('id') required String id,
+    @Body() required RecoverDocumentRequest body,
   });
 
   /// Drugs by Arabic or Latin, generic or trade name
@@ -1061,7 +1099,7 @@ abstract class CoreClient {
   @GET('/clinical/patients/{id}/summary')
   Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
 
-  /// The chart’s visits and files newest first, by page, filtered by type and doctor
+  /// The chart’s visits, files and documents newest first, by page, by type and doctor
   @GET('/clinical/patients/{id}/timeline')
   Future<ChartTimeline> clinicalChartTimeline({
     @Path('id') required String id,

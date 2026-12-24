@@ -384,7 +384,11 @@ enum ErrorCode {
   @JsonValue('draft_prescription')
   draftPrescription('draft_prescription'),
   @JsonValue('already_cancelled')
-  alreadyCancelled('already_cancelled');
+  alreadyCancelled('already_cancelled'),
+  @JsonValue('copy_pending')
+  copyPending('copy_pending'),
+  @JsonValue('not_cancelled')
+  notCancelled('not_cancelled');
 
   const ErrorCode(this.json);
 

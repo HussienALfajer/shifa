@@ -105,7 +105,8 @@ describe('issuing', () => {
       printed: null,
     });
     expect(head.number).toMatch(/^\d{4}-000001$/);
-    expect(head.allowed).toEqual(['cancel_document', 'replace_document', 'copy_lines']);
+    const own = ['cancel_document', 'replace_document', 'copy_lines', 'print_document'];
+    expect(head.allowed).toEqual(own);
     // The same command, and another tab's: the same document.
     expect(issued(await issue(draft.id, 2, { commandId }))).toEqual(head);
     expect(issued(await issue(draft.id, 1))).toEqual(head);

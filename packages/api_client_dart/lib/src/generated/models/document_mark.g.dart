@@ -7,6 +7,9 @@ part of 'document_mark.dart';
 // **************************************************************************
 
 DocumentMark _$DocumentMarkFromJson(Map<String, dynamic> json) => DocumentMark(
+  cancelledAt: json['cancelledAt'] == null
+      ? null
+      : DateTime.parse(json['cancelledAt'] as String),
   kind: $enumDecode(_$DocumentMarkKindEnumMap, json['kind']),
   printedAt: json['printedAt'] == null
       ? null
@@ -15,6 +18,7 @@ DocumentMark _$DocumentMarkFromJson(Map<String, dynamic> json) => DocumentMark(
 
 Map<String, dynamic> _$DocumentMarkToJson(DocumentMark instance) =>
     <String, dynamic>{
+      'cancelledAt': instance.cancelledAt?.toIso8601String(),
       'kind': instance.kind,
       'printedAt': instance.printedAt?.toIso8601String(),
     };

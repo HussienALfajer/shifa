@@ -28,8 +28,11 @@ export interface InvoiceWorld {
   services: { visit: string; implant: string; cleaning: string };
 }
 
-export async function invoiceWorld(seed: number): Promise<InvoiceWorld> {
-  const day = await dayWorld(seed);
+export async function invoiceWorld(
+  seed: number,
+  options: Parameters<typeof dayWorld>[1] = {},
+): Promise<InvoiceWorld> {
+  const day = await dayWorld(seed, options);
   const { owner } = day;
   const doctor = await day.doctor();
   const otherDoctor = await day.doctor();

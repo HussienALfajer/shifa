@@ -43,6 +43,9 @@ export const CLINICAL_OWNED: readonly string[] = [
   'prescriptionTemplate',
   'clinicalDocument',
   'documentCounter',
+  // A-08-04: a document's prints and the PDF kept with it
+  'documentPrint',
+  'documentPdf',
   'auditEvent',
 ];
 

@@ -9,7 +9,9 @@ enum TimelineItemKind {
   @JsonValue('visit')
   visit('visit'),
   @JsonValue('attachment')
-  attachment('attachment');
+  attachment('attachment'),
+  @JsonValue('document')
+  document('document');
 
   const TimelineItemKind(this.json);
 

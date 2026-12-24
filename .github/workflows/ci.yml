@@ -224,6 +224,13 @@ jobs:
             exit 1
           fi
           for image in $images; do docker pull --quiet "$image"; done
+      # packages/print-templates compares the papers its PDF service makes with goldens, and with
+      # the print of the pinned Playwright's Chromium.
+      - name: Pull the PDF service image
+        run: |
+          docker pull --quiet "$(sed -n 's/^ *image: //p' infra/pdf/compose.yml)"
+      - name: Install Chromium
+        run: pnpm --filter @shifa/print-templates exec playwright install --with-deps chromium
       - name: verify full --part node
         run: node scripts/verify.mjs full --part node
       - name: Show verify logs

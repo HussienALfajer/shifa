@@ -147,11 +147,26 @@ export function createLogger({
  */
 const CONTEXT = /^[A-Za-z0-9_.-]{1,64}$/;
 
+/** A plain object, as code writes its fields; an error or a library's own object is neither. */
+const isFields = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+
 export class NestPinoLogger implements LoggerService {
   constructor(private readonly logger: Logger) {}
 
   #write(level: 'info' | 'error' | 'warn' | 'debug' | 'trace' | 'fatal', args: unknown[]) {
     const [message, ...rest] = args;
+    const [text, from] = rest;
+    // Our own background work, as `request.log`: `(fields, message)`, then Nest's context.
+    if (isFields(message) && typeof text === 'string' && typeof from === 'string') {
+      // An error under any name is described: a database error's own fields hold values.
+      const fields = Object.entries(message).map(([name, value]) => [
+        name,
+        value instanceof Error ? describeError(value) : value,
+      ]);
+      this.logger[level]({ ...Object.fromEntries(fields), context: from }, text);
+      return;
+    }
     const last = rest.at(-1);
     // A context is a short class name; a lone stack trace passed as last argument is not.
     const context = typeof last === 'string' && CONTEXT.test(last) ? last : undefined;

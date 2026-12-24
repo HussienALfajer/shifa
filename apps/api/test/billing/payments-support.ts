@@ -55,8 +55,11 @@ export const FLOAT = [
   { currency: 'USD', minor: '10000' },
 ];
 
-export async function paymentWorld(seed: number): Promise<PaymentWorld> {
-  const w = await invoiceWorld(seed);
+export async function paymentWorld(
+  seed: number,
+  options: Parameters<typeof invoiceWorld>[1] = {},
+): Promise<PaymentWorld> {
+  const w = await invoiceWorld(seed, options);
   for (const [currency, receive, give] of [
     ['SYP', '130', '128'],
     ['TRY', '40', '39.5'],

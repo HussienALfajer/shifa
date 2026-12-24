@@ -8,6 +8,7 @@ part of 'invoice_print.dart';
 
 InvoicePrint _$InvoicePrintFromJson(Map<String, dynamic> json) => InvoicePrint(
   branchName: json['branchName'] as String,
+  branding: ReceiptBranding.fromJson(json['branding'] as Map<String, dynamic>),
   clinicName: json['clinicName'] as String,
   copy: json['copy'] == null
       ? null
@@ -40,6 +41,7 @@ InvoicePrint _$InvoicePrintFromJson(Map<String, dynamic> json) => InvoicePrint(
 Map<String, dynamic> _$InvoicePrintToJson(InvoicePrint instance) =>
     <String, dynamic>{
       'branchName': instance.branchName,
+      'branding': instance.branding,
       'clinicName': instance.clinicName,
       'copy': instance.copy,
       'doctor': instance.doctor,

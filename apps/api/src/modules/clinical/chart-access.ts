@@ -93,13 +93,18 @@ export const fileOpenedRow = (
   requestId: string,
 ): ReadAudit => readRow(who, chartId, requestId, 'clinical.attachment_opened', { attachmentId });
 
-/** The row of one opening of an issued document (A-08 criterion 35). */
+/** The row of one opening of an issued document, on the screen or as its PDF (A-08 criterion 35). */
 export const documentOpenedRow = (
   who: ClinicalWho,
   chartId: string,
   documentId: string,
   requestId: string,
-): ReadAudit => readRow(who, chartId, requestId, 'clinical.document_opened', { documentId });
+  part?: 'file',
+): ReadAudit =>
+  readRow(who, chartId, requestId, 'clinical.document_opened', {
+    documentId,
+    ...(part ? { part } : {}),
+  });
 
 function readRow(
   who: ClinicalWho,

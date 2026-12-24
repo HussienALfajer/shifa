@@ -21,6 +21,7 @@ import {
   trimToOutbox,
 } from '../src/offline/store.ts';
 import { invoice, paid } from './a06-invoice-support.ts';
+import { receiptPrint } from './a06-print-support.ts';
 import { at, ID, NOW, rate, ratesNow, tile } from './a06-support.ts';
 import {
   DATE,
@@ -154,6 +155,21 @@ describe('the local billing view (the stored billing with the outbox on top)', (
     const row = local.unpaid.find((u) => u.id === ID(31));
     expect(row?.number).toBeNull();
     expect(row?.balance).toEqual({ currency: 'SYP', minor: '222625' });
+  });
+
+  it('a print an older app saved, without `branding`, still prints the clinic’s name', async () => {
+    const store = await stored();
+    const result = paid();
+    const { branding, ...old } = receiptPrint();
+    await enqueue(store, command('pay', {}), {
+      number: '7',
+      billing: { ...result, print: old as ReturnType<typeof receiptPrint> },
+    });
+    const local = localBilling(must(await readBilling(store)), await pendingCommands(store));
+    expect(local.prints.get(result.receipt.id)?.branding).toEqual({
+      printedName: branding.printedName,
+      logo: null,
+    });
   });
 
   it('moves the invoice and the drawer with a payment queued on the device', async () => {

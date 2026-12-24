@@ -83,12 +83,13 @@ describe('cancelling', () => {
       state: 'cancelled',
       cancelled: { reasonKey: 'other', note: 'كُتبت بالخطأ', at: w.clock.now().toISOString() },
     });
-    expect([draftId, document.allowed]).toEqual([null, ['copy_lines']]);
+    expect([draftId, document.allowed]).toEqual([null, ['copy_lines', 'print_document']]);
     expect(cancelled(await cancel(id, body)).document).toEqual(document);
     expect(refused(await cancel(id, { ...body, note: 'غير ذلك' })).code).toBe('command_id_taken');
     expect(refused(await cancel(id)).code).toBe('already_cancelled');
     const { page } = await documentOf(w, doctor.cookie, id);
-    expect(page.mark).toEqual({ kind: 'cancelled', printedAt: null });
+    const cancelledAt = document.cancelled?.at;
+    expect(page.mark).toEqual({ kind: 'cancelled', printedAt: null, cancelledAt });
     const after = visited(await visitOf(w, doctor.cookie, visitId));
     expect([after.state, after.version]).toEqual(['signed', signed.version]);
     const [row] = await clinicalAudit(tenantId(), 'clinical.document_cancelled');
@@ -146,7 +147,9 @@ describe('cancelling', () => {
     for (const cookie of [doctor.cookie, w.desk.cookie, tab]) {
       expect((await cancelRaw(w, cookie, id)).statusCode).toBe(403);
     }
-    expect((await documentOf(w, doctor.cookie, id)).document.allowed).toEqual(['copy_lines']);
+    // Another doctor prints it, for `clinical.documents.print` is theirs by role.
+    const theirs = ['copy_lines', 'print_document'];
+    expect((await documentOf(w, doctor.cookie, id)).document.allowed).toEqual(theirs);
     expect((await documentOf(w, tab, id)).document.allowed).toEqual([]);
     expect((await documentRaw(w, w.desk.cookie, id)).statusCode).toBe(403);
     const url = `/team/members/${leaving.membershipId}/deactivate`;

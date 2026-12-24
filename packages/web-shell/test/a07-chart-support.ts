@@ -54,6 +54,7 @@ export const visitItem = (visit: ChartVisit): Timeline['items'][number] => ({
   at: visit.at,
   visit,
   attachment: null,
+  document: null,
 });
 
 export const DRAFT = chartVisit(1, { state: 'draft', diagnosisLabel: null, diagnosisCount: 0 });
@@ -90,6 +91,7 @@ export const paperItem = (extra: Partial<typeof PAPER> = {}): Timeline['items'][
   at: PAPER.uploadedAt,
   visit: null,
   attachment: { ...PAPER, ...extra },
+  document: null,
 });
 
 export const timeline = (extra: Partial<Timeline> = {}): Timeline => ({
@@ -132,6 +134,7 @@ export const summary = (extra: Partial<Summary> = {}): Summary => ({
       dose: 'حبة مساءً',
       anticoagulant: true,
       source: 'clinic',
+      documentId: null,
     },
     {
       historyItemId: AID(844),
@@ -139,6 +142,7 @@ export const summary = (extra: Partial<Summary> = {}): Summary => ({
       dose: null,
       anticoagulant: false,
       source: 'self_reported',
+      documentId: null,
     },
   ],
   lastVisits: [DRAFT, SIGNED, OLD_VISIT],

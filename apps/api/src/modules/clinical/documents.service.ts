@@ -6,25 +6,23 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CancelDocumentRequest,
   type CancelledDocument,
+  DOCUMENT_PRINT_RULES,
   type DocumentView,
-  Frozen,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import { clinicalChart } from '../patients/index.ts';
+import { MemberLimit } from '../patients/index.ts';
+import { signal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
-import {
-  cancelDocument,
-  type DocumentRow,
-  documentHead,
-  findDocument,
-  numberOf,
-  numberOfDocument,
-} from './documents-store.ts';
+import { owePdf, printsOf } from './document-copies-store.ts';
+import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
+import { DocumentPdfs } from './document-pdfs.ts';
+import { cancelDocument, type DocumentRow, documentHead, findDocument } from './documents-store.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { endingWith, endMedications } from './prescribed-medications.ts';
@@ -36,45 +34,65 @@ import {
   writeLines,
 } from './prescription-store.ts';
 import { auditRx, type RxActor, signalRx } from './prescription-writes.ts';
+import { readsInChart } from './print-access.ts';
 import { saidOf } from './rx-lines.ts';
-import { type ClinicalWho, mayRead, mayWrite, readable, rolesIn } from './visit-access.ts';
+import { type ClinicalWho, mayWrite, readable } from './visit-access.ts';
 import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
 
 @Injectable()
 export class DocumentsService {
+  readonly #reads: MemberLimit;
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
-  ) {}
+    @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
+    @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+  ) {
+    this.#reads = new MemberLimit(
+      { max: DOCUMENT_PRINT_RULES.readsPerMinute, windowMs: 60_000 },
+      clock,
+    );
+  }
 
-  get(who: ClinicalWho, id: string, requestId: string): Promise<DocumentView> {
-    return auditedRead(this.tenants, who, async (tx) => {
+  async get(who: ClinicalWho, id: string, requestId: string): Promise<DocumentView> {
+    const { scope } = who;
+    if (!this.#reads.take(scope)) throw new ApiError(429, 'rate_limited');
+    const { view, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findDocument(tx, id);
-      if (!row || !mayRead(who, row.branchId)) throw new NotFoundException();
-      const roles = rolesIn(who.principal, row.branchId);
-      if (!(await clinicalChart(tx, who.scope, roles, row.patientId))) {
-        throw new NotFoundException();
+      if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();
+      const me = await memberOfUser(tx, scope.userId);
+      const document = await documentHead(tx, who, me, row);
+      // One issued before copies were kept is owed its own from its first opening.
+      if (document.storedCopy === 'pending' && scope.readOnly !== true) {
+        const { tenantId } = scope;
+        await owePdf(tx, { tenantId, documentId: id, at: this.clock.now() });
       }
-      const me = await memberOfUser(tx, who.scope.userId);
-      const { replacesDocumentId } = row;
-      const answer: DocumentView = {
-        document: await documentHead(tx, who, me, row),
-        page: {
-          ...Frozen.parse(row.content),
-          number: numberOf(row),
-          replacesNumber:
-            replacesDocumentId === null ? null : await numberOfDocument(tx, replacesDocumentId),
-          mark: row.state === 'cancelled' ? { kind: 'cancelled', printedAt: null } : null,
-        },
+      const prints = await printsOf(tx, id);
+      const names = await namesByUser(
+        tx,
+        prints.map((p) => p.printedBy),
+      );
+      const page = await pageOf(tx, row, cancelledMark(row));
+      const view = {
+        document,
+        page,
         patientId: row.patientId,
         visitId: row.visitId,
-        prints: [],
+        prints: prints.map(({ printedAt, printedBy, mark }) => ({
+          at: printedAt.toISOString(),
+          byName: names.get(printedBy) ?? null,
+          copy: mark !== 'original',
+        })),
         medicationsAdded: await endingWith(tx, this.drugs, row),
       };
+      const answer = { view, wanted: picturesOf(row, page) };
       return { answer, row: documentOpenedRow(who, row.patientId, id, requestId) };
     });
+    this.pdfs.nudge(scope);
+    return { ...view, images: await this.pictures.forScreen(scope, wanted) };
   }
 
   cancel(
@@ -127,6 +145,8 @@ export class DocumentsService {
         userId,
       });
       await signalRx(tx, tenantId, { visitId, version });
+      const { branchId } = row;
+      await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
       return { document: await documentHead(tx, who, me, cancelled), draftId };
     });
   }

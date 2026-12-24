@@ -2849,6 +2849,36 @@
         ],
         "type": "object"
       },
+      "BlankSheet": {
+        "properties": {
+          "clinic": {
+            "$ref": "#/components/schemas/FrozenClinic"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/FrozenDoctor"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/PrintLayout"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "clinic",
+          "doctor",
+          "layout",
+          "logo"
+        ],
+        "type": "object"
+      },
       "BmiCategory": {
         "enum": [
           "underweight",
@@ -7181,6 +7211,18 @@
           "anticoagulant": {
             "type": "boolean"
           },
+          "documentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "dose": {
             "type": [
               "string",
@@ -7204,7 +7246,8 @@
           "name",
           "dose",
           "anticoagulant",
-          "source"
+          "source",
+          "documentId"
         ],
         "type": "object"
       },
@@ -7836,6 +7879,18 @@
       },
       "DocumentMark": {
         "properties": {
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "kind": {
             "$ref": "#/components/schemas/DocumentMarkKind"
           },
@@ -7854,7 +7909,8 @@
         },
         "required": [
           "kind",
-          "printedAt"
+          "printedAt",
+          "cancelledAt"
         ],
         "type": "object"
       },
@@ -7958,6 +8014,16 @@
           "document": {
             "$ref": "#/components/schemas/DocumentHead"
           },
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageImages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "medicationsAdded": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -7993,6 +8059,7 @@
         "required": [
           "document",
           "page",
+          "images",
           "patientId",
           "visitId",
           "prints",
@@ -9200,7 +9267,9 @@
           "document_issued",
           "allergy_unacknowledged",
           "draft_prescription",
-          "already_cancelled"
+          "already_cancelled",
+          "copy_pending",
+          "not_cancelled"
         ],
         "type": "string"
       },
@@ -11230,6 +11299,9 @@
           "branchName": {
             "type": "string"
           },
+          "branding": {
+            "$ref": "#/components/schemas/ReceiptBranding"
+          },
           "clinicName": {
             "type": "string"
           },
@@ -11319,6 +11391,7 @@
         },
         "required": [
           "clinicName",
+          "branding",
           "branchName",
           "number",
           "provisionalNumber",
@@ -15055,6 +15128,9 @@
           },
           "template": {
             "$ref": "#/components/schemas/DocumentTemplate"
+          },
+          "timeZone": {
+            "type": "string"
           }
         },
         "required": [
@@ -15073,7 +15149,48 @@
           "template",
           "number",
           "replacesNumber",
-          "mark"
+          "mark",
+          "timeZone"
+        ],
+        "type": "object"
+      },
+      "PageImages": {
+        "properties": {
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stamp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "logo",
+          "signature",
+          "stamp"
         ],
         "type": "object"
       },
@@ -18014,6 +18131,16 @@
             },
             "type": "array"
           },
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageImages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "incomplete": {
             "items": {
               "format": "uuid",
@@ -18034,6 +18161,7 @@
         },
         "required": [
           "page",
+          "images",
           "signing",
           "diagnoses",
           "safety",
@@ -18151,11 +18279,29 @@
         ],
         "type": "object"
       },
+      "PrintDocumentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId"
+        ],
+        "type": "object"
+      },
       "PrintHeader": {
         "enum": [
           "system",
           "preprinted"
         ],
+        "type": "string"
+      },
+      "PrintImageUrl": {
+        "pattern": "^data:image\\/png;base64,[A-Za-z0-9+/]+=*$",
         "type": "string"
       },
       "PrintLayout": {
@@ -18364,6 +18510,27 @@
           "large"
         ],
         "type": "string"
+      },
+      "PrintedDocument": {
+        "properties": {
+          "images": {
+            "$ref": "#/components/schemas/PageImages"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageData"
+          },
+          "printedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "images",
+          "printedAt"
+        ],
+        "type": "object"
       },
       "Problem": {
         "properties": {
@@ -21191,6 +21358,28 @@
         ],
         "type": "object"
       },
+      "ReceiptBranding": {
+        "properties": {
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "printedName",
+          "logo"
+        ],
+        "type": "object"
+      },
       "ReceiptKind": {
         "enum": [
           "payment",
@@ -21300,6 +21489,9 @@
           },
           "branchName": {
             "type": "string"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/ReceiptBranding"
           },
           "cashierName": {
             "type": [
@@ -21460,6 +21652,7 @@
         "required": [
           "width",
           "clinicName",
+          "branding",
           "branchName",
           "timeZone",
           "title",
@@ -21717,6 +21910,20 @@
           "patientId",
           "takenAt",
           "values"
+        ],
+        "type": "object"
+      },
+      "RecoverDocumentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId"
         ],
         "type": "object"
       },
@@ -26055,6 +26262,16 @@
               }
             ]
           },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "kind": {
             "$ref": "#/components/schemas/TimelineItemKind"
           },
@@ -26073,14 +26290,16 @@
           "kind",
           "at",
           "visit",
-          "attachment"
+          "attachment",
+          "document"
         ],
         "type": "object"
       },
       "TimelineItemKind": {
         "enum": [
           "visit",
-          "attachment"
+          "attachment",
+          "document"
         ],
         "type": "string"
       },
@@ -26088,7 +26307,224 @@
         "enum": [
           "all",
           "visits",
-          "files"
+          "files",
+          "prescriptions",
+          "reports"
+        ],
+        "type": "string"
+      },
+      "TodayCounts": {
+        "properties": {
+          "all": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cancelled": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "printed": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "waiting": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "waiting",
+          "printed",
+          "cancelled"
+        ],
+        "type": "object"
+      },
+      "TodayDoctor": {
+        "properties": {
+          "memberId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TodayDocument": {
+        "properties": {
+          "cancelledAfterPrint": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/TodayPatient"
+          },
+          "printed": {
+            "type": "boolean"
+          },
+          "recoveredAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "patient",
+          "doctorName",
+          "issuedAt",
+          "printed",
+          "cancelledAt",
+          "cancelledAfterPrint",
+          "recoveredAt"
+        ],
+        "type": "object"
+      },
+      "TodayDocuments": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/TodayCounts"
+          },
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/TodayDoctor"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TodayDocument"
+            },
+            "type": "array"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "doctors",
+          "timeZone"
+        ],
+        "type": "object"
+      },
+      "TodayDocumentsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "doctorId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "query",
+          "doctorId",
+          "state"
+        ],
+        "type": "object"
+      },
+      "TodayPatient": {
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "fileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "displayName",
+          "fileNumber"
+        ],
+        "type": "object"
+      },
+      "TodayState": {
+        "enum": [
+          "waiting",
+          "printed",
+          "cancelled"
         ],
         "type": "string"
       },
@@ -35967,6 +36403,87 @@
         "x-permission": "clinical.notes.view"
       }
     },
+    "/clinical/blank-sheet": {
+      "get": {
+        "operationId": "clinicalBlankSheet",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "doctorId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlankSheet"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "The letterhead of the active branch with a doctor’s name, for an outage",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
     "/clinical/clinic-drugs": {
       "post": {
         "operationId": "clinicalClinicDrugAdd",
@@ -36336,6 +36853,75 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/clinical/documents/today": {
+      "post": {
+        "operationId": "clinicalDocumentsToday",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodayDocumentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayDocuments"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Papers issued today in the active branch, without their content",
+        "x-permission": "clinical.documents.print"
+      }
+    },
     "/clinical/documents/{id}": {
       "get": {
         "operationId": "clinicalDocumentGet",
@@ -36401,6 +36987,16 @@
               }
             },
             "description": "Not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "An issued document (writes one `clinical.document_opened` audit row)",
@@ -36496,6 +37092,310 @@
         },
         "summary": "Cancel one’s own document with a reason, also after the visit is signed",
         "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/documents/{id}/file": {
+      "get": {
+        "operationId": "clinicalDocumentFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The stored PDF; of a cancelled document, a PDF that says so",
+        "x-permission": "clinical.documents.print"
+      }
+    },
+    "/clinical/documents/{id}/prints": {
+      "post": {
+        "operationId": "clinicalDocumentPrint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintedDocument"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The page to print now, as an original, a copy or cancelled; one record for a command",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
+    "/clinical/documents/{id}/recovered": {
+      "post": {
+        "operationId": "clinicalDocumentRecovered",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayDocument"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "The paper of a document cancelled after printing was taken back",
+        "x-permission": "clinic.capabilities.view"
       }
     },
     "/clinical/drugs/search": {
@@ -37876,7 +38776,7 @@
             "description": "Not found"
           }
         },
-        "summary": "The chart’s visits and files newest first, by page, filtered by type and doctor",
+        "summary": "The chart’s visits, files and documents newest first, by page, by type and doctor",
         "x-permission": "clinical.notes.view"
       }
     },
@@ -38419,6 +39319,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "The page as it would be issued now, without a number; nothing is kept",

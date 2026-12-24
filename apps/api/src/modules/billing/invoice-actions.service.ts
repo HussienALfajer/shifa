@@ -23,6 +23,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { bookedCharts } from '../patients/index.ts';
+import { PrintBranding } from '../print/index.ts';
 import { dayBounds, todayIn } from '../scheduling/index.ts';
 import { reachIn, readReach, visibleCharts, type Who, writeReach } from './invoice-access.ts';
 import { storedDiscount } from './invoice-checks.ts';
@@ -60,6 +61,7 @@ export class BillingInvoiceActionsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(VISIT_INVOICES_PORT) private readonly visits: VisitInvoicesPort,
+    @Inject(PrintBranding) private readonly branding: PrintBranding,
   ) {}
 
   void(
@@ -270,7 +272,12 @@ export class BillingInvoiceActionsService {
     });
   }
 
-  print(who: Who, id: string, copy: boolean, withPlan = false): Promise<InvoicePrint> {
+  async print(who: Who, id: string, copy: boolean, withPlan = false): Promise<InvoicePrint> {
+    const { named, ...printed } = await this.#printed(who, id, copy, withPlan);
+    return { ...printed, branding: await this.branding.withLogo(who.scope, named) };
+  }
+
+  #printed(who: Who, id: string, copy: boolean, withPlan: boolean) {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await findInvoice(tx, id);
       if (!row) throw new NotFoundException();
@@ -283,8 +290,10 @@ export class BillingInvoiceActionsService {
         .innerJoin(tenant, eq(tenant.id, branch.tenantId))
         .where(eq(branch.id, row.branchId));
       const lines = await linesOf(tx, [row.id]);
+      const clinicName = names?.clinic ?? '';
       return {
-        clinicName: names?.clinic ?? '',
+        clinicName,
+        named: await this.branding.names(tx, clinicName),
         branchName: names?.branch ?? '',
         number: view.number,
         provisionalNumber: view.provisionalNumber,
@@ -307,7 +316,7 @@ export class BillingInvoiceActionsService {
         ratesFooter: ratesFooter(m),
         sypDisplay: m.sypDisplay,
         copy: copy ? { printedAt: this.clock.now().toISOString() } : null,
-      };
+      } satisfies Omit<InvoicePrint, 'branding'> & { named: object };
     });
   }
 
