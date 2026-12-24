@@ -3054,6 +3054,7 @@ export type CommonKey =
   | 'enrolWhyOwner'
   | 'featureOff'
   | 'featureOn'
+  | 'featureWhatsapp'
   | 'fieldClinicName'
   | 'fieldClinicType'
   | 'fieldEnd'

@@ -96,6 +96,7 @@ test('(1) an override raises the doctors’ limit and the tab shows the new effe
     'limits.branches',
     'limits.custom_fields',
     'limits.practitioners',
+    'messaging.whatsapp',
   ]);
   for (const item of ent.items) {
     expect(Object.keys(item).sort()).toEqual(
@@ -137,6 +138,7 @@ test('(1) an override raises the doctors’ limit and the tab shows the new effe
   await openTab(admin, 'الاشتراك والحدود');
   const doctors = row(admin, 'limits.practitioners');
   await expect(doctors).toContainText('30');
+  await expect(row(admin, 'messaging.whatsapp')).toContainText('رسائل واتساب');
   await look(admin, 'a02-limits');
   await doctors.getByRole('button', { name: 'تجاوز' }).click();
   const dialog = admin.getByRole('dialog', { name: 'تجاوز حد الأطباء' });

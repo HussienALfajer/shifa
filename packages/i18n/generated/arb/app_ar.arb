@@ -16599,6 +16599,10 @@
   "@commonFeatureOn": {
     "description": "common.featureOn"
   },
+  "commonFeatureWhatsapp": "رسائل واتساب",
+  "@commonFeatureWhatsapp": {
+    "description": "common.featureWhatsapp"
+  },
   "commonFieldClinicName": "اسم العيادة",
   "@commonFieldClinicName": {
     "description": "common.fieldClinicName"
