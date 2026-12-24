@@ -19,6 +19,8 @@ export interface FileToSend {
   fileName: string;
   /** With a chart: an attachment; without: the photo of an expense's paper. */
   patientId: string | null;
+  /** What a paper prints (A-08-08); neither of the above. */
+  purpose?: 'logo' | 'signature' | 'stamp';
 }
 
 export type SendOutcome =
@@ -123,7 +125,7 @@ const start = (api: Api, file: FileToSend, signal: AbortSignal) =>
       api.POST('/files/uploads', {
         signal,
         body: {
-          purpose: file.patientId === null ? 'expense_photo' : 'attachment',
+          purpose: file.purpose ?? (file.patientId === null ? 'expense_photo' : 'attachment'),
           ...(file.patientId === null ? {} : { patientId: file.patientId }),
           declaredMime: file.mime,
           size: file.blob.size,

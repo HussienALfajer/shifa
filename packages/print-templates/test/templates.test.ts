@@ -149,6 +149,8 @@ describe('what is printed', () => {
     expect(text.match(/<img/g)).toHaveLength(1);
     expect(text).not.toMatch(/2026-|عدد الأدوية/);
     expect(text.match(/<div class="rule">/g)).toHaveLength(9);
+    const three = blankSheetHtml({ clinic, doctor, layout: LAYOUT, logo: null }, options, 3);
+    expect(three.match(/<section class="doc">/g)).toHaveLength(3);
   });
 
   it('the measuring sheet covers what the settings take; the sample is nobody’s', () => {

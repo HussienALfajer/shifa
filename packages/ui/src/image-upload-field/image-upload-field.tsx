@@ -149,10 +149,12 @@ export function ImageUploadField({
               variant="secondary"
               startIcon="plus"
               disabled={locked}
-              aria-describedby={cn(
-                hint !== undefined && `${id}-hint`,
-                refused && error !== undefined && `${id}-error`,
-              )}
+              aria-describedby={
+                cn(
+                  hint !== undefined && `${id}-hint`,
+                  refused && error !== undefined && `${id}-error`,
+                ) || undefined
+              }
               aria-label={`${picture === undefined ? words.pick : words.replace}: ${label}`}
               onClick={() => {
                 input.current?.click();

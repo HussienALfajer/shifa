@@ -120,7 +120,7 @@ function FoundItems({ list, version }: { list: ListKey; version: string }) {
                 { value: ALL, label: text('browseAllGroups') },
                 ...groups.map(({ key, nameAr, count }) => ({
                   value: key,
-                  label: text('browseGroupItem', { name: nameAr, count: String(count) }),
+                  label: `${nameAr} · ${String(count)}`,
                 })),
               ]}
               onValueChange={(group) => {

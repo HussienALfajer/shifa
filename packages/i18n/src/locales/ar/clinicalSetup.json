@@ -251,7 +251,6 @@
   "browseSearch": "ابحث",
   "browseGroup": "المجموعة",
   "browseAllGroups": "كل المجموعات",
-  "browseGroupItem": "{name} · {count}",
   "browseSpecial": "يحتاج وصفة خاصة",
   "browseNotSpecial": "دون وصفة خاصة",
   "browseNone": "لا شيء بهذا البحث.",

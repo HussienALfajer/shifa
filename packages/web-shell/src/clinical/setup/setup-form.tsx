@@ -4,24 +4,15 @@
 // starts from what the server answered.
 import type { VitalBand } from '@shifa/clinical-templates/vitals';
 import { CLINICAL_SETTING_RULES, DEFAULT_TIME_ZONE } from '@shifa/contracts';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  Button,
-  Callout,
-  DecimalField,
-  useToast,
-  VitalTile,
-} from '@shifa/ui';
+import { Button, Callout, DecimalField, useToast, VitalTile } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useBlocker } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { wallClock } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type ErrorBody } from '../data.ts';
+import { Leave } from '../leave.tsx';
 import { Panel } from '../panel.tsx';
 import { dateOn } from '../text.ts';
 import { plain } from '../vitals/model.ts';
@@ -113,30 +104,6 @@ function Sample({
         {text('sampleRange', { low: plain(low), high: plain(high) })}
       </span>
     </div>
-  );
-}
-
-function Leave({ dirty }: { dirty: boolean }) {
-  const text = useSetupText();
-  const blocker = useBlocker({
-    shouldBlockFn: ({ next }) => dirty && next.pathname !== '/sign-in',
-    enableBeforeUnload: () => dirty,
-    withResolver: true,
-  });
-  return (
-    <AlertDialog
-      open={blocker.status === 'blocked'}
-      onOpenChange={(open) => {
-        if (!open) blocker.reset?.();
-      }}
-    >
-      <AlertDialogContent tone="danger" title={text('leaveTitle')} description={text('leaveText')}>
-        <AlertDialogCancel>{text('leaveStay')}</AlertDialogCancel>
-        <AlertDialogAction onAction={() => blocker.proceed?.()}>
-          {text('leaveGo')}
-        </AlertDialogAction>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 

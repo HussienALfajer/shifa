@@ -13,6 +13,7 @@ export type {
   Namespace,
   PatientsKey,
   PrescriptionsKey,
+  PrintingKey,
   QueueKey,
   QueueSetupKey,
   SchedulingKey,

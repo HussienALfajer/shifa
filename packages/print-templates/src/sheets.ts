@@ -9,10 +9,11 @@ const RULES: Readonly<Record<PaperSize, number>> = { a5: 9, a4: 15 };
 const toFill = (label: string, className: string) =>
   `<div class="${className}"><span class="k">${label}:</span><span class="rule"></span></div>`;
 
-/** The letterhead, the doctor and lines to write on: always signed by hand. */
+/** The letterhead, the doctor and lines to write on: always signed by hand; `copies` of them. */
 export function blankSheetHtml(
   { clinic, doctor, layout, logo }: BlankSheet,
   options: PageOptions,
+  copies = 1,
 ): string {
   const rules = '<div class="rule"></div>'.repeat(RULES[layout.paper]);
   const html = `<div class="${paperClass(layout)}">${headOf({ clinic, doctor }, layout, logo)}<div class="who">${[
@@ -23,7 +24,8 @@ export function blankSheetHtml(
   ].join('')}</div>${RX}<div class="rules">${rules}</div><span class="space"></span>${signature(
     null,
   )}${footOf(clinic, layout)}</div>`;
-  return pageHtml('ورقة وصفة فارغة', [{ paper: layout.paper, html }], options);
+  const sheets = Array.from({ length: copies }, () => ({ paper: layout.paper, html }));
+  return pageHtml('ورقة وصفة فارغة', sheets, options);
 }
 
 const EVERY_MM = 5;

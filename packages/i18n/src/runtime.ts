@@ -22,6 +22,8 @@ import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
 import patients from './locales/ar/patients.json' with { type: 'json' };
 // A-08-06: the prescription, its card in a visit and the question at signing.
 import prescriptions from './locales/ar/prescriptions.json' with { type: 'json' };
+// A-08-08: «هوية العيادة والطباعة», «طباعتي» and «أوراق اليوم».
+import printing from './locales/ar/printing.json' with { type: 'json' };
 // A-05-11: the queue screens' words.
 import queue from './locales/ar/queue.json' with { type: 'json' };
 // A-05-15: «إعدادات الدور» and «الشاشات».
@@ -48,6 +50,7 @@ const RESOURCES = {
     myQueue,
     patients,
     prescriptions,
+    printing,
     queue,
     queueSetup,
     scheduling,
@@ -107,6 +110,7 @@ export function createI18n(): i18n {
       'myQueue',
       'patients',
       'prescriptions',
+      'printing',
       'queue',
       'queueSetup',
       'scheduling',
