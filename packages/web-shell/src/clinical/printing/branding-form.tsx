@@ -131,13 +131,13 @@ export function BrandingForm({
     const [of, how] = JSON.parse(sample) as [typeof clinic, typeof layout];
     return measures
       ? measureHtml(how.paper)
-      : paperHtml(sampleOf(text, of, how, today), {
+      : paperHtml(sampleOf(text, of, how, today, kind), {
           logo: logo ?? null,
           signature: null,
           stamp: null,
         });
     // Without `text`: a new function at each render that says the same words.
-  }, [sample, measures, logo, today]);
+  }, [sample, measures, logo, today, kind]);
   const shown: Shown =
     tab === 'receipt'
       ? {

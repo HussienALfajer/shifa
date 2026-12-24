@@ -1,7 +1,7 @@
 // What this member keeps on this device in this clinic (slice A-07-16; spec A-07 criteria 27, 39, 43,
 // 58), apart from React: one per session, above every page.
-// * The note of each open visit is kept as it is typed (`open-note.ts`); vitals and diagnoses
-//   recorded without a connection join a queue.
+// * The note of each open visit and the draft of each open prescription (A-08-08) are kept as they are
+//   typed (`open-page.ts`); vitals and diagnoses recorded without a connection join a queue.
 // * What no page has open goes by itself: at the start of the session, when the connection is back,
 //   and every 2 s to 60 s after a lost answer; oldest first, one tab at a time.
 // * A conflict or a refusal stops its row, which waits for its member (`problem`).
@@ -12,9 +12,22 @@ import { retryDelay } from '../../offline/outbox.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
 import type { NoteSaver } from '../visit/note-saver.ts';
 import { holdLock, tryLock } from './locks.ts';
-import { OpenNote } from './open-note.ts';
-import { type KeptOutcome, sendDraft, sendWrite } from './send-kept.ts';
-import { type DeviceStore, draftsName, type KeptDraft, type KeptWrite } from './store.ts';
+import {
+  notePlace,
+  type OpenNote,
+  OpenPage,
+  type OpenPrescription,
+  type PageSaver,
+  rxPlace,
+} from './open-page.ts';
+import { sendDraft, sendRx, sendWrite } from './send-kept.ts';
+import {
+  type DeviceStore,
+  draftsName,
+  type KeptDraft,
+  type KeptRx,
+  type KeptWrite,
+} from './store.ts';
 
 export interface DeviceView {
   /** The device keeps what is written without a connection. */
@@ -46,6 +59,7 @@ export class ClinicalDevice {
   readonly #listeners = new Set<() => void>();
   readonly #sent = new Set<(row: KeptDraft | KeptWrite) => void>();
   readonly #notes = new Set<OpenNote>();
+  readonly #drafts = new Set<OpenPrescription>();
   #store: DeviceStore | null = null;
   #view: DeviceView = { ready: false, drafts: [], writes: [] };
   /** The reads of the store, counted: the last one begun, and the one shown. */
@@ -71,7 +85,7 @@ export class ClinicalDevice {
         this.wake();
         return;
       }
-      if (event.data === 'cleared') for (const note of this.#notes) note.forget();
+      if (event.data === 'cleared') for (const page of this.#pages()) page.forget();
       // Another tab types: what waits after a lost answer keeps its own time.
       void this.#reload().then(() => {
         if (!this.#resting) this.wake();
@@ -104,13 +118,13 @@ export class ClinicalDevice {
 
   /** A visit's note is being written on this page. */
   open(visitId: string, patientName: string, saver: NoteSaver): OpenNote {
-    const note = new OpenNote({
+    const note: OpenNote = new OpenPage({
+      id: visitId,
       visitId,
       patientName,
       saver,
-      store: this.#options.store,
-      lockName: this.#lockOf(visitId),
-      onChanged: () => void this.#changed(),
+      place: notePlace(visitId, patientName),
+      ...this.#ofPage(visitId),
     });
     this.#notes.add(note);
     // The tray leaves it to its page.
@@ -118,9 +132,39 @@ export class ClinicalDevice {
     return note;
   }
 
-  async closeNote(note: OpenNote): Promise<void> {
-    await note.close();
-    this.#notes.delete(note);
+  /** A prescription's draft is being written on this page (A-08-08). */
+  openPrescription(
+    { id, visitId, patientName }: { id: string; visitId: string; patientName: string },
+    saver: PageSaver<KeptRx>,
+  ): OpenPrescription {
+    const draft: OpenPrescription = new OpenPage({
+      id,
+      visitId,
+      patientName,
+      saver,
+      place: rxPlace(id, visitId, patientName),
+      ...this.#ofPage(id),
+    });
+    this.#drafts.add(draft);
+    void this.#reload();
+    return draft;
+  }
+
+  readonly #ofPage = (id: string) => ({
+    store: this.#options.store,
+    lockName: this.#lockOf(id),
+    onChanged: () => void this.#changed(),
+  });
+
+  #pages(): readonly (OpenNote | OpenPrescription)[] {
+    return [...this.#notes, ...this.#drafts];
+  }
+
+  /** The page is left. */
+  async leave(page: OpenNote | OpenPrescription): Promise<void> {
+    await page.close();
+    this.#notes.delete(page as OpenNote);
+    this.#drafts.delete(page as OpenPrescription);
     await this.#changed();
     this.wake();
   }
@@ -155,14 +199,14 @@ export class ClinicalDevice {
 
   /** Everything typed on the open pages goes now, or is on the device. False when some is neither. */
   async settle(ms: number): Promise<boolean> {
-    const notes = [...this.#notes].filter((n) => n.kept() !== null);
+    const pages = this.#pages().filter((p) => p.kept() !== null);
     if (this.#options.online())
       await Promise.race([
-        Promise.all(notes.map((n) => n.send())),
+        Promise.all(pages.map((p) => p.send())),
         new Promise((resolve) => setTimeout(resolve, ms)),
       ]);
-    const kept = (await Promise.all(notes.map((n) => n.persist()))).every(Boolean);
-    if (notes.length > 0) await this.#changed();
+    const kept = (await Promise.all(pages.map((p) => p.persist()))).every(Boolean);
+    if (pages.length > 0) await this.#changed();
     return kept;
   }
 
@@ -177,9 +221,27 @@ export class ClinicalDevice {
     return [...this.#view.drafts.filter((d) => !open.has(d.id)), ...here];
   }
 
+  /** The rest the server does not have: what is queued, and the drafts of the pages open here. */
+  writes(): readonly KeptWrite[] {
+    const here = [...this.#drafts].flatMap((page): KeptWrite[] => {
+      const draft = page.kept();
+      const { id, visitId, patientName, at } = page;
+      return draft === null
+        ? []
+        : [{ kind: 'prescription', id, visitId, patientName, at, draft, problem: null }];
+    });
+    const open = this.openDrafts();
+    return [...this.#view.writes.filter((w) => !open.has(w.id)), ...here];
+  }
+
+  /** The prescriptions whose draft a page of this tab has open. */
+  openDrafts(): ReadonlySet<string> {
+    return new Set([...this.#drafts].map((page) => page.id));
+  }
+
   /** Something here has not reached the server. */
   waiting(): boolean {
-    return this.notes().length + this.#view.writes.length > 0;
+    return this.notes().length + this.writes().length > 0;
   }
 
   /** Sends all that may go; false when something is left (a conflict, a refusal, no answer). */
@@ -190,10 +252,11 @@ export class ClinicalDevice {
     // Another tab may be the one that sends, resting after a lost answer.
     this.#channel?.postMessage('wake' satisfies Message);
     const until = Date.now() + ms;
-    const open = new Set([...this.#notes].map((n) => n.visitId));
+    // Those of an open page went with it.
+    const open = new Set(this.#pages().map((p) => p.id));
     const moving = () =>
-      [...this.#view.drafts.filter((d) => !open.has(d.id)), ...this.#view.writes].some(
-        (row) => row.problem === null,
+      [...this.#view.drafts, ...this.#view.writes].some(
+        (row) => !open.has(row.id) && row.problem === null,
       );
     while (moving()) {
       if (this.#lost > before || Date.now() > until || this.#stop.signal.aborted) return false;
@@ -204,7 +267,7 @@ export class ClinicalDevice {
 
   /** Deletes everything kept here, typed or queued, and keeps nothing more. */
   async clear(): Promise<void> {
-    for (const note of this.#notes) note.forget();
+    for (const page of this.#pages()) page.forget();
     this.#channel?.postMessage('cleared' satisfies Message);
     await this.#store?.clear();
     await this.#reload();
@@ -215,12 +278,12 @@ export class ClinicalDevice {
     this.#stop.abort();
     this.#listeners.clear();
     this.#sent.clear();
-    await Promise.all([...this.#notes].map((note) => note.close()));
+    await Promise.all(this.#pages().map((page) => page.close()));
     this.#channel?.close();
     (await this.#options.store)?.close();
   }
 
-  readonly #lockOf = (visitId: string) => `${this.#name}:${visitId}`;
+  readonly #lockOf = (id: string) => `${this.#name}:${id}`;
 
   async #open(): Promise<void> {
     const store = await this.#options.store;
@@ -317,6 +380,10 @@ export class ClinicalDevice {
     for (const row of await store.writes.all()) {
       if (this.#stop.signal.aborted) return false;
       if (row.problem !== null) continue;
+      if (row.kind === 'prescription') {
+        if (await this.#passDraft(store, row.id)) return true;
+        continue;
+      }
       const outcome = await sendWrite(api, owner, row);
       if (outcome.kind === 'later') return true;
       if (outcome.kind === 'sent') await store.writes.remove(row.id);
@@ -327,8 +394,31 @@ export class ClinicalDevice {
     return false;
   }
 
-  async #told(row: KeptDraft | KeptWrite, outcome: KeptOutcome): Promise<void> {
-    if (outcome.kind === 'sent') for (const listener of this.#sent) listener(row);
+  /** A prescription's draft, unless a page of any tab has it open; true when the answer was lost. */
+  async #passDraft({ writes }: DeviceStore, id: string): Promise<boolean> {
+    const { api, owner } = this.#options;
+    const release = await tryLock(this.#lockOf(id));
+    if (release === null) {
+      this.#skipped = true;
+      return false;
+    }
+    try {
+      const row = await writes.get(id);
+      if (row?.kind !== 'prescription') return false;
+      const outcome = await sendRx(api, owner, row);
+      if (outcome.kind === 'later') return true;
+      if (outcome.kind === 'sent') await writes.remove(id);
+      else if (await writes.get(id))
+        await writes.put({ ...row, draft: outcome.draft, problem: outcome.problem });
+      await this.#told(row, outcome);
+      return false;
+    } finally {
+      release();
+    }
+  }
+
+  async #told(row: KeptDraft | KeptWrite, { kind }: { kind: string }): Promise<void> {
+    if (kind === 'sent') for (const listener of this.#sent) listener(row);
     await this.#changed();
   }
 

@@ -10676,6 +10676,18 @@
       }
     }
   },
+  "clinicalKeptDraftChanged": "تغيّرت الوصفة على جهاز آخر. افتحها واختر النسخة التي تبقى.",
+  "@clinicalKeptDraftChanged": {
+    "description": "clinical.keptDraftChanged"
+  },
+  "clinicalKeptDraftClosed": "أُصدرت الوصفة أو حُذفت قبل وصول هذه الأسطر. انقل ما يلزم إلى وصفة جديدة.",
+  "@clinicalKeptDraftClosed": {
+    "description": "clinical.keptDraftClosed"
+  },
+  "clinicalKeptDraftIncomplete": "حُفظ الباقي. سطر النص الحر ينتظر تعليماته: افتح الوصفة وأكمله.",
+  "@clinicalKeptDraftIncomplete": {
+    "description": "clinical.keptDraftIncomplete"
+  },
   "clinicalKeptDuplicate": "التشخيص موجود في الزيارة.",
   "@clinicalKeptDuplicate": {
     "description": "clinical.keptDuplicate"
@@ -10704,6 +10716,19 @@
   "clinicalKeptOpenNow": "مفتوحة الآن في هذه الصفحة",
   "@clinicalKeptOpenNow": {
     "description": "clinical.keptOpenNow"
+  },
+  "clinicalKeptOpenRx": "افتح الوصفة",
+  "@clinicalKeptOpenRx": {
+    "description": "clinical.keptOpenRx"
+  },
+  "clinicalKeptOpenRxOf": "افتح وصفة {name}",
+  "@clinicalKeptOpenRxOf": {
+    "description": "clinical.keptOpenRxOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "clinicalKeptOpenVisit": "افتح الزيارة",
   "@clinicalKeptOpenVisit": {
@@ -10739,6 +10764,19 @@
         "type": "String"
       }
     }
+  },
+  "clinicalKeptRx": "وصفة: {drugs}",
+  "@clinicalKeptRx": {
+    "description": "clinical.keptRx",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalKeptRxAdvice": "نصائح الوصفة",
+  "@clinicalKeptRxAdvice": {
+    "description": "clinical.keptRxAdvice"
   },
   "clinicalKeptSigned": "وُقّعت الزيارة قبل وصوله. انسخ ما يلزم وأضفه ملحقًا.",
   "@clinicalKeptSigned": {
@@ -12075,6 +12113,15 @@
       }
     }
   },
+  "clinicalSignOutLostRx": "أسطر وصفة {name}",
+  "@clinicalSignOutLostRx": {
+    "description": "clinical.signOutLostRx",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "clinicalSignOutLostVitals": "علامات {name}",
   "@clinicalSignOutLostVitals": {
     "description": "clinical.signOutLostVitals",
@@ -12151,6 +12198,10 @@
         "type": "String"
       }
     }
+  },
+  "clinicalSignOutRowRx": "وصفة لم تُرسل",
+  "@clinicalSignOutRowRx": {
+    "description": "clinical.signOutRowRx"
   },
   "clinicalSignOutRowVitals": "علامات لم تُرسل",
   "@clinicalSignOutRowVitals": {
@@ -25476,6 +25527,15 @@
   "@prescriptionsChecksCaption": {
     "description": "prescriptions.checksCaption"
   },
+  "prescriptionsChecksCaptionOffline": "على تنبيهات حُمّلت {time}، ويُعاد عند الإصدار",
+  "@prescriptionsChecksCaptionOffline": {
+    "description": "prescriptions.checksCaptionOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionsClinicDrugAdd": "أضف إلى العيادة والوصفة",
   "@prescriptionsClinicDrugAdd": {
     "description": "prescriptions.clinicDrugAdd"
@@ -26119,6 +26179,10 @@
   "@prescriptionsNoteField": {
     "description": "prescriptions.noteField"
   },
+  "prescriptionsOfflineKeptText": "الأسطر تُحفظ على هذا الجهاز وتُرسل وحدها عند عودة الاتصال. الإصدار والطباعة والقوالب تحتاج اتصالًا.",
+  "@prescriptionsOfflineKeptText": {
+    "description": "prescriptions.offlineKeptText"
+  },
   "prescriptionsOfflineText": "أبقِ هذه الصفحة مفتوحة: تُرسل أسطرك وحدها عند عودة الاتصال. الإصدار والقوالب والبحث في القائمة تحتاج اتصالًا.",
   "@prescriptionsOfflineText": {
     "description": "prescriptions.offlineText"
@@ -26218,6 +26282,19 @@
   "prescriptionsSaveItself": "تُحفظ وحدها",
   "@prescriptionsSaveItself": {
     "description": "prescriptions.saveItself"
+  },
+  "prescriptionsSaveKept": "محفوظة على الجهاز {time}",
+  "@prescriptionsSaveKept": {
+    "description": "prescriptions.saveKept",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsSaveKeptWaiting": "على الجهاز: تُعاد المحاولة",
+  "@prescriptionsSaveKeptWaiting": {
+    "description": "prescriptions.saveKeptWaiting"
   },
   "prescriptionsSaveOffline": "لم تُحفظ بعد: غير متصل",
   "@prescriptionsSaveOffline": {

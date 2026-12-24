@@ -43,7 +43,7 @@ export async function deleteLeft(device: ClinicalDevice | null, owner: QueueOwne
 export function leftOf(device: ClinicalDevice | null, uploads: UploadQueue | null): Left {
   return {
     notes: device?.notes() ?? [],
-    writes: device?.view().writes ?? [],
+    writes: device?.writes() ?? [],
     files: uploads?.view().files.filter((f) => f.state !== 'done') ?? [],
   };
 }

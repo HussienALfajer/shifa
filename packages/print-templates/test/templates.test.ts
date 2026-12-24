@@ -13,6 +13,7 @@ import {
   fontCss,
   measuringSheetHtml,
   samplePage,
+  sampleReportPage,
 } from '../src/index.ts';
 import { fontAssets } from '../src/node.ts';
 import { PAGES_SCRIPT, PAGES_SCRIPT_HASH } from '../src/pages-script.ts';
@@ -160,6 +161,11 @@ describe('what is printed', () => {
     expect(sheet).toContain('bottom:40mm');
     const sample = samplePage(page().clinic, LAYOUT, '2026-12-24');
     expect([sample.signing, sample.number]).toEqual(['hand', null]);
+    const said = bodyOf(
+      documentHtml(sampleReportPage(page().clinic, LAYOUT, '2026-12-24'), IMAGES, options),
+    );
+    for (const words of ['تقرير طبي', 'القصة المرضية', 'الفحص', 'التشخيص', 'التوصية'])
+      expect(said).toContain(words);
   });
 
   it('refuses a report without its words', () => {

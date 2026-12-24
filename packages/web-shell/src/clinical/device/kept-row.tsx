@@ -15,9 +15,21 @@ const PROBLEM: Readonly<Record<string, ClinicalKey>> = {
   vital_implausible: 'keptImplausible',
   not_found: 'keptMissing',
   forbidden: 'keptMissing',
+  draft_changed: 'keptDraftChanged',
+  draft_closed: 'keptDraftClosed',
+  draft_incomplete: 'keptDraftIncomplete',
 };
 /** The same row again would only hear the same. */
-const FINAL = new Set(['visit_signed', 'duplicate_diagnosis', 'taken_at', 'vital_implausible']);
+const FINAL = new Set([
+  'visit_signed',
+  'duplicate_diagnosis',
+  'taken_at',
+  'vital_implausible',
+  'draft_changed',
+  'draft_closed',
+  'draft_incomplete',
+  'draft_refused',
+]);
 
 export function KeptRow({
   name,

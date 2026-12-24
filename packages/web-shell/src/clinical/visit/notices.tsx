@@ -12,10 +12,10 @@ import {
 import { useState } from 'react';
 import type { SessionView } from '../../session.ts';
 import { type Visit, writesNotes } from '../data.ts';
+import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { Panel } from '../panel.tsx';
 import { momentOn, sectionTitle, useClinicalText } from '../text.ts';
 import type { NoteView } from './note-saver.ts';
-import type { KeptOnDevice } from './use-note.ts';
 
 export function VisitNotices({
   visit,

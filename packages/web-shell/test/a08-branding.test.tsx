@@ -194,6 +194,17 @@ describe('the papers', () => {
     });
   });
 
+  it('the sample is of the paper being set', async () => {
+    await open();
+    await press('ورقة الوصفة');
+    await flush(350);
+    expect(sampleHtml()).toContain('Paracetamol');
+    await press('أوراق التقارير');
+    await flush(350);
+    expect(sampleHtml()).toContain('القصة المرضية');
+    expect(sampleHtml()).not.toContain('Paracetamol');
+  });
+
   it('a branch prints its own words, and the clinic’s where it has none', async () => {
     const bench = await open();
     await press('الفروع');

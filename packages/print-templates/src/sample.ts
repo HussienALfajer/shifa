@@ -53,6 +53,35 @@ const LINES: readonly RxLineContent[] = [
   ),
 ];
 
+const REPORT_WORDS = [
+  [
+    'history',
+    'سعال جاف مع حرارة منذ أربعة أيام، يزداد ليلًا. لا ضيق نفس ولا ألم صدري. تناولت خافض حرارة وتحسنت جزئيًا.',
+  ],
+  ['findings', 'الحرارة 37.8. البلعوم محتقن دون نتحة. الصدر صافٍ على الجانبين.'],
+  ['diagnosis', 'التهاب بلعوم فيروسي حاد.'],
+  ['recommendation', 'راحة وسوائل دافئة، ومراجعة بعد أسبوع إن لم تتحسن.'],
+] as const;
+
+/** A medical report of nobody, likewise: what the layout of the reports looks like. */
+export const sampleReportPage = (
+  clinic: PageData['clinic'],
+  layout: PrintLayout,
+  today: string,
+): PageData => ({
+  ...samplePage(clinic, layout, today),
+  kind: 'medical_report',
+  content: { lines: [], advice: null },
+  template: { url: 'shifa:print/report', version: 1 },
+  report: {
+    template: { url: 'shifa:core/medical-report', version: 1 },
+    answers: REPORT_WORDS.map(([linkId, text]) => ({ linkId, text })),
+    visitDay: today,
+    ownVisit: true,
+    leave: null,
+  },
+});
+
 /** A prescription of nobody, with this letterhead and layout as they are on the screen, saved or not. */
 export const samplePage = (
   clinic: PageData['clinic'],

@@ -1,13 +1,15 @@
 // What has not reached the server, in words (slice A-07-16; drawing `A07Extras`): the lines of the
 // sign-out warning, what a deletion would lose, and how far a last sending is.
+import type { ClinicalKey } from '@shifa/i18n';
 import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
 import type { NamedDiagnosis } from '../diagnosis/model.ts';
 import { nameOf } from '../diagnosis/model.ts';
 import { sizeText } from '../files/formats.ts';
 import type { QueueFileView } from '../files/queue-view.ts';
+import { nameOf as drugOf, isolated } from '../prescription/model.ts';
 import { type ClinicalText, sectionTitle } from '../text.ts';
 import { lineOf, sentValues } from '../vitals/model.ts';
-import type { KeptDraft, KeptWrite } from './store.ts';
+import type { KeptDraft, KeptPrescription, KeptWrite } from './store.ts';
 
 /** The clinics' own; a kept row does not carry its branch's. */
 const ZONE = 'Asia/Damascus';
@@ -43,11 +45,29 @@ const listOf = (parts: readonly string[]) =>
 export const sectionsOf = (text: ClinicalText, { note }: KeptDraft) =>
   listOf(note.sections.map((s) => `«${sectionTitle(text, s.linkId)}»`));
 
-/** A write in one line: the values, or the diagnosis. */
-export const detailOf = (row: KeptWrite): string =>
-  row.kind === 'vitals'
-    ? lineOf(sentValues(row.body.values))
-    : nameOf(row.named satisfies NamedDiagnosis);
+/** «Paracetamol، Ibuprofen»; the advice alone says itself so. */
+export const drugsOf = (text: ClinicalText, { draft }: KeptPrescription): string =>
+  draft.content.lines.length === 0
+    ? text('keptRxAdvice')
+    : draft.content.lines.map((l) => isolated(drugOf(l))).join('، ');
+
+/** A write in one line: the values, the diagnosis, or the drugs. */
+export const detailOf = (text: ClinicalText, row: KeptWrite): string => {
+  switch (row.kind) {
+    case 'vitals':
+      return lineOf(sentValues(row.body.values));
+    case 'diagnosis':
+      return nameOf(row.named satisfies NamedDiagnosis);
+    case 'prescription':
+      return drugsOf(text, row);
+  }
+};
+
+const WHAT = {
+  vitals: 'signOutRowVitals',
+  diagnosis: 'signOutRowDiagnosis',
+  prescription: 'signOutRowRx',
+} as const satisfies Record<KeptWrite['kind'], ClinicalKey>;
 
 function byPatient(files: readonly QueueFileView[]) {
   const of = new Map<string, { name: string; files: QueueFileView[] }>();
@@ -70,9 +90,9 @@ export function linesOf(text: ClinicalText, { notes, writes, files }: Left): Lef
     })),
     ...writes.map((row) => ({
       key: row.id,
-      what: text(row.kind === 'vitals' ? 'signOutRowVitals' : 'signOutRowDiagnosis'),
+      what: text(WHAT[row.kind]),
       whose: text('signOutRowOf', { name: row.patientName }),
-      detail: detailOf(row),
+      detail: detailOf(text, row),
     })),
     ...byPatient(files).map(([id, chart]) => ({
       key: `files:${id}`,
@@ -91,11 +111,13 @@ export const lostOf = (text: ClinicalText, { notes, writes, files }: Left): stri
     ...notes.map((note) =>
       text('signOutLostNote', { sections: sectionsOf(text, note), name: note.patientName }),
     ),
-    ...writes.map((row) =>
-      row.kind === 'vitals'
-        ? text('signOutLostVitals', { name: row.patientName })
-        : text('signOutLostDiagnosis', { diagnosis: nameOf(row.named), name: row.patientName }),
-    ),
+    ...writes.map((row) => {
+      const name = row.patientName;
+      if (row.kind === 'vitals') return text('signOutLostVitals', { name });
+      return row.kind === 'prescription'
+        ? text('signOutLostRx', { name })
+        : text('signOutLostDiagnosis', { diagnosis: nameOf(row.named), name });
+    }),
     ...(files.length === 0 ? [] : [text('signOutLostFiles', { count: files.length })]),
   ]);
 

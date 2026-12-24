@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { AlertChips } from '../alerts.tsx';
 import type { Visit } from '../data.ts';
+import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { HistoryEditor } from '../history/editor.tsx';
 import { CARDS } from '../history/model.ts';
 import { useHistoryWrites } from '../history/use-history-writes.ts';
@@ -48,7 +49,7 @@ interface Mark {
   aloud: boolean;
 }
 
-function useMark({ visit, view, writing, online }: SaveFacts): Mark {
+function useMark({ visit, view, writing, online, kept }: SaveFacts): Mark {
   const text = useRxText();
   const { state } = view;
   const good = 'text-status-success-fg';
@@ -75,9 +76,24 @@ function useMark({ visit, view, writing, online }: SaveFacts): Mark {
       return { icon: 'pencil', words: text('saveItself'), look: plain, aloud: false };
     return { icon: 'cloud-check', words: text('saveSaved', time), look: good, aloud: false };
   }
-  if (!online) return { icon: 'wifi-slash', words: text('saveOffline'), look: wary, aloud: true };
+  const at = kept.at();
+  if (!online)
+    return {
+      icon: 'wifi-slash',
+      words:
+        at === null
+          ? text('saveOffline')
+          : text('saveKept', { time: momentOn(new Date(at).toISOString(), visit) }),
+      look: wary,
+      aloud: true,
+    };
   if (state.kind === 'waiting')
-    return { icon: 'warning', words: text('saveWaiting'), look: wary, aloud: true };
+    return {
+      icon: 'warning',
+      words: text(at === null ? 'saveWaiting' : 'saveKeptWaiting'),
+      look: wary,
+      aloud: true,
+    };
   return { icon: 'clock', words: text('saveSaving'), look: plain, aloud: false };
 }
 
@@ -86,6 +102,7 @@ interface SaveFacts {
   view: DraftView;
   writing: boolean;
   online: boolean;
+  kept: KeptOnDevice;
 }
 
 /** «سجّل الحساسية الآن»: without leaving the prescription; then everything is checked again. */

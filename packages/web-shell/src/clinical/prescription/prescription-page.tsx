@@ -184,6 +184,7 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
       <PrescriptionView
         tenantId={tenantId}
         page={page}
+        readAt={draft.dataUpdatedAt}
         visit={visit.data}
         reread={reread}
         onAllergy={() => {

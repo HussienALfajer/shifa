@@ -1,7 +1,7 @@
 // The live sample of «هوية العيادة والطباعة» and «طباعتي» (slice A-08-08; spec A-08 criteria 29, 52, 53):
 // the clinic's own letterhead around nobody. The same page the printer gets, saved or not.
 import type { Schemas } from '@shifa/api-client-ts';
-import { samplePage } from '@shifa/print-templates';
+import { samplePage, sampleReportPage } from '@shifa/print-templates';
 import type { PageData } from '../../print/document-page.ts';
 import type { PrintSettings } from './data.ts';
 import type { PrintingText } from './text.ts';
@@ -45,8 +45,10 @@ export function sampleOf(
   clinic: Clinic,
   layout: PageData['layout'],
   today: string,
+  kind: 'prescription' | 'report' = 'prescription',
 ): PageData {
-  const page = samplePage(clinic, whole(layout), today);
+  const make = kind === 'report' ? sampleReportPage : samplePage;
+  const page = make(clinic, whole(layout), today);
   return {
     ...page,
     doctor: { ...page.doctor, name: text('sampleDoctor') },
