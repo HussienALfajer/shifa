@@ -56,6 +56,48 @@ After booking
 28. On the day it shows A-05's public view: now, your number, ahead, expected time, delay. A-05's ticket page is unchanged.
 29. Confirmation, moves, reminders and delays go through A-09's events.
 
+From the drawings (A-11a-01, waiting for the owner's approval): gap answers
+30. The clinic page orders its doctors by nearest free time, then by name.
+31. For a doctor in two branches the patient chooses the branch before any time is shown.
+32. A browser closed while the code is being sent goes on from the same step when it is opened again on that device.
+33. «أحتاج وقتًا أكثر» adds 5 minutes to a hold, 15 minutes in all (adds to 17).
+34. Whoever books for someone else also gives their own name (adds to 19).
+35. A page opened inside Facebook's browser offers «افتح في المتصفح» before the code.
+36. The fee shown at booking is kept with the appointment; the final one is the clinic's.
+37. A move that needs approval keeps the old time until the clinic accepts, and for good if it declines or does not answer.
+38. A patient moves one appointment at most three times.
+39. A decline has one of four reasons, worded as the patient reads them; no free text.
+40. A similar chart can be joined until the first visit; the new, empty chart is then archived.
+41. «طلبات الحجز» shows in the menu when a doctor uses approval or a request waits.
+42. Publishing needs one doctor ready to show, a branch address, a public phone and published hours.
+43. A stopped page says so and gives the phone; bookings and the address stay.
+44. An old address redirects for 12 months (completes 7).
+45. Switching online booking off cancels neither bookings nor requests.
+46. A doctor who is not listed sees which condition is missing.
+47. A doctor has one photo and text for all clinics, and agrees to show clinic by clinic.
+48. When two super admins open one request the first decision counts, and the second sees it.
+49. Papers are viewed, not downloaded.
+50. A wrong branch address goes back to the owner with a note, and the page is not affected.
+51. A stopped doctor reads the reason and how to write to us, and sends again only once reopened.
+52. A changed privacy text is asked at the next booking.
+53. A queue number is cancelled by the patient until it is called; the deadline of 14 is for times (amends 24).
+54. In booking, each type shows the price of its own linked service, or «السعر في العيادة» when it has none or the owner chose that for the doctor (completes 10).
+
+Improvements kept
+55. A branch may give a nearby landmark, shown under the address.
+56. An appointment type may say what to bring; it shows in the review, the result and «مواعيدي».
+57. The result and the page can be shared from the phone.
+58. A past appointment offers «احجز مرة ثانية».
+59. A declined or unanswered request offers the nearest free times.
+60. Reception sees a time held online as «يُحجز الآن من الإنترنت», without a person.
+61. The owner sees the page's visits, bookings and cancellations since publishing, as counts only.
+62. A dark photo or one with several faces is pointed out before it is saved, on the device, and never refused.
+63. The super admin is warned when a licence number belongs to another account.
+
+From the contract's review: gap answers
+64. An approval always leaves time to answer: with approval, times are offered from 3 hours ahead; a request for a number stays at least 30 minutes, or until 2 hours before its expected time if that is later, and ends with the shift (completes 22).
+65. A proven number that has an account asks the holder's birth year on a new device before anything is shown, with A-11b's rule 3: three wrong answers send to reception, and «هذا الرقم جديد لي» starts an empty account.
+
 ## Edge cases
 - A leave added after booking: the appointment enters «مواعيد تحتاج نقلاً»; nothing is cancelled by itself.
 - A doctor stopped by the platform: bookings stay with the clinic, which is told; the page says «الحجز عبر الإنترنت متوقف».
@@ -95,6 +137,9 @@ Support sessions read these pages without papers, names in requests, or phones.
 | 22–26 | API tests with a fake clock: approve, decline, both expiries; deadline to the minute; each limit; a stranger cannot exhaust another phone |
 | 27–29 | Browser tests: another device sees nothing, sign-out, the day's view; the A-09 event for each change |
 | Tenancy | Isolation cases; route permission matrix with the new public and patient principals; leak test with synthetic data |
+| 30–54 | With the criterion each one adds to: API tests of the contract's rows, and the browser journeys of A-11a-05 |
+| 64, 65 | API tests with a fake clock for both ends; no name or booking in any answer before the year matches |
+| 55–63 | API and component tests; 61 leaves no trace of a visitor; 62 sends nothing before saving |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; axe and RTL on phone sizes |
 
 ## Screens (inventory; drawn before the API, ADR-0047)
@@ -108,6 +153,8 @@ Clinic web (desktop, tablet, phone):
 - Marks for `web`, `app` and similar chart in the calendar, queue, appointment and chart; map pin in the branch form.
 - **«توثيق حسابي»** and the doctor's public profile, in «حسابي»: every state of 1.
 Admin web: **«توثيق الأطباء»**: queue, one request with its papers, return, stop, changed address; empty.
+
+Drawn in [A-11a-01](../../slices/A-11a-01-design-and-screen-contract.md); routes in the [screen contract](A-11a-screen-contract.md).
 
 ## Dependencies
 Needs A-09-02 (phone proof) for booking, and A-09-03 and A-09-04 for messages and the bell. Verification, the public page and the rules (1–15) need merged work only, so their slice can run beside A-09. The specialty column and the account of ADR-0063 are used by A-11b.
