@@ -405,6 +405,10 @@ enum ErrorCode {
   notRestorable('not_restorable'),
   @JsonValue('no_pack')
   noPack('no_pack'),
+  @JsonValue('installment_paid')
+  installmentPaid('installment_paid'),
+  @JsonValue('report_timeout')
+  reportTimeout('report_timeout'),
   @JsonValue('voice_off')
   voiceOff('voice_off'),
   @JsonValue('muted')

@@ -235,7 +235,17 @@ enum ValidationIssueReason {
   @JsonValue('unknown_room')
   unknownRoom('unknown_room'),
   @JsonValue('unknown_screen')
-  unknownScreen('unknown_screen');
+  unknownScreen('unknown_screen'),
+  @JsonValue('period_too_long')
+  periodTooLong('period_too_long'),
+  @JsonValue('period_reversed')
+  periodReversed('period_reversed'),
+  @JsonValue('unknown_rows')
+  unknownRows('unknown_rows'),
+  @JsonValue('unknown_group_by')
+  unknownGroupBy('unknown_group_by'),
+  @JsonValue('promise_in_past')
+  promiseInPast('promise_in_past');
 
   const ValidationIssueReason(this.json);
 

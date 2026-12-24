@@ -1,5 +1,5 @@
 -- A-10-03 (expand): row security and grants of a branch's voice, the call results and the plans'
--- `queue.voice` (20261224121151_a10_branch_voice). Runs as shifa_owner, which is NOBYPASSRLS.
+-- `queue.voice` (20261224131219_a10_branch_voice). Runs as shifa_owner, which is NOBYPASSRLS.
 -- * queue_voice, queue_voice_room, queue_voice_screen (tenant): shifa_app reads, adds and changes
 --   its clinic's rows and never deletes one.
 -- * queue_call_result (tenant, append-only): shifa_app reads and adds.

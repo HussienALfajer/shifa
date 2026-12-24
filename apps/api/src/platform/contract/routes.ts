@@ -12,6 +12,7 @@ import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
 import type { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
 import type { Contract } from '@shifa/contracts';
 import {
+  ANY_PERMISSION_METADATA,
   BEFORE_MFA_METADATA,
   currentPrincipalFactory,
   PERMISSION_METADATA,
@@ -44,6 +45,7 @@ export interface RouteHandler {
   platformAdmin: boolean;
   /** @BeforeMfa(): reachable before the second factor (never answers an MFA 403). */
   beforeMfa: boolean;
+  /** The route's key, or its keys joined by ` | ` (@RequireAnyPermission). */
   permission: string | undefined;
 }
 
@@ -108,7 +110,10 @@ export function routeHandlers({ discovery, scanner, reflector }: RouteDiscovery)
         reflector.get<unknown>(VERSION_METADATA, handler) !== undefined ||
         reflector.get<unknown>(VERSION_METADATA, metatype as Type) !== undefined;
       const methodValue = reflector.get<RequestMethod | undefined>(METHOD_METADATA, handler);
-      const permission = reflector.get<unknown>(PERMISSION_METADATA, handler);
+      const any = reflector.get<unknown>(ANY_PERMISSION_METADATA, handler);
+      const permission = Array.isArray(any)
+        ? any.map(String).join(' | ')
+        : reflector.get<unknown>(PERMISSION_METADATA, handler);
       const httpCode = reflector.get<unknown>(HTTP_CODE_METADATA, handler);
       const isPost = methodValue === RequestMethod.POST;
       handlers.push({

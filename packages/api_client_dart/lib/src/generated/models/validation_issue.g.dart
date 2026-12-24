@@ -154,4 +154,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.unknownPhrase: 'unknown_phrase',
   ValidationIssueReason.unknownRoom: 'unknown_room',
   ValidationIssueReason.unknownScreen: 'unknown_screen',
+  ValidationIssueReason.periodTooLong: 'period_too_long',
+  ValidationIssueReason.periodReversed: 'period_reversed',
+  ValidationIssueReason.unknownRows: 'unknown_rows',
+  ValidationIssueReason.unknownGroupBy: 'unknown_group_by',
+  ValidationIssueReason.promiseInPast: 'promise_in_past',
 };

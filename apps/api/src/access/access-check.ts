@@ -6,6 +6,7 @@ import { Inject, Injectable, type OnApplicationBootstrap, RequestMethod } from '
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { DiscoveryService, MetadataScanner, ModuleRef, Reflector } from '@nestjs/core';
 import {
+  ANY_PERMISSION_METADATA,
   BEFORE_MFA_METADATA,
   ENTITLEMENT_GATE_METADATA,
   FLAG_GATE_METADATA,
@@ -40,6 +41,8 @@ export class AccessAnnotationError extends Error {
 export interface AccessAnnotations {
   isPublic: boolean;
   permission: string | undefined;
+  /** @RequireAnyPermission(…keys) (A-12-02): one of them is enough to pass the guard. */
+  anyPermission: readonly string[] | undefined;
   signedIn: boolean;
   platformAdmin: boolean;
   beforeMfa: boolean;
@@ -61,9 +64,12 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     const value = reflector.get<unknown>(key, handler as never);
     return typeof value === 'string' ? value : undefined;
   };
+  const any = reflector.get<unknown>(ANY_PERMISSION_METADATA, handler as never);
   return {
     isPublic: flag(PUBLIC_METADATA),
     permission: text(PERMISSION_METADATA),
+    // An empty list is kept: it grants nobody, and the start-up check refuses it.
+    anyPermission: Array.isArray(any) ? any.map(String) : undefined,
     signedIn: flag(SIGNED_IN_METADATA),
     platformAdmin: flag(PLATFORM_ADMIN_METADATA),
     beforeMfa: flag(BEFORE_MFA_METADATA),
@@ -75,10 +81,15 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
   };
 }
 
-/** How many of the four access annotations a handler carries (exactly one is valid). */
+/** How many access annotations a handler carries (exactly one is valid). */
 export function annotationCount(a: AccessAnnotations): number {
-  return [a.isPublic, a.permission !== undefined, a.signedIn, a.platformAdmin].filter(Boolean)
-    .length;
+  return [
+    a.isPublic,
+    a.permission !== undefined,
+    a.anyPermission !== undefined,
+    a.signedIn,
+    a.platformAdmin,
+  ].filter(Boolean).length;
 }
 
 @Injectable()
@@ -120,9 +131,14 @@ export class AccessCheck implements OnApplicationBootstrap {
   /** `Controller.method: key` for every @RequirePermission key the catalogue does not list. */
   unknownKeys(): string[] {
     return this.#handlers()
-      .filter(({ access }) => access.permission !== undefined)
-      .filter(({ access }) => !this.catalogue.has(access.permission ?? ''))
-      .map(({ label, access }) => `  ${label}: ${access.permission ?? ''}`)
+      .flatMap(({ label, access }) => {
+        const one = access.permission === undefined ? [] : [access.permission];
+        // @RequireAnyPermission without a key would lock its route for everyone.
+        const any = access.anyPermission?.length === 0 ? [''] : (access.anyPermission ?? []);
+        return [...one, ...any].map((key) => ({ label, key }));
+      })
+      .filter(({ key }) => !this.catalogue.has(key))
+      .map(({ label, key }) => `  ${label}: ${key}`)
       .sort();
   }
 

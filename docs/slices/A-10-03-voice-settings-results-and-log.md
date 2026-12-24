@@ -40,7 +40,7 @@ All by Claude (delegated).
 Changes of the [contract](../specs/scheduling/A-10-screen-contract.md), marked "A-10-03" there: names of the reception's window are null; `lastCall` gains `callId` and `phraseKey`; the board's `voice` gains `mutedByName` and `window`; the log's items gain `state`, the log `timeZone`.
 
 ## Database
-Migrations `20261224121151_a10_branch_voice` and `20261224121152_a10_branch_voice_policies`: tables `queue_voice`, `queue_voice_room`, `queue_voice_screen`, `queue_call_result`, column `queue_call.voice`. The entitlement `queue.voice` is on in the three plans.
+Migrations `20261224131219_a10_branch_voice` and `20261224131221_a10_branch_voice_policies`: tables `queue_voice`, `queue_voice_room`, `queue_voice_screen`, `queue_call_result`, column `queue_call.voice`. The entitlement `queue.voice` is on in the three plans.
 Deploy: replace the running instances together with the migration. An instance that does not know the key `queue.voice` refuses every plan-limit check once it sees it in `plan_feature`.
 Rollback: delete the three `queue.voice` rows of `plan_feature` first (lift FORCE RLS for it as the migration does), or the earlier build does not start. The tables and the nullable `queue_call.voice` may stay.
 

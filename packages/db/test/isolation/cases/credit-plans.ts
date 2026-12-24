@@ -52,7 +52,7 @@ export const patientCreditEntryCase = defineIsolationCase({
 });
 
 /** The plan of the receipt cases' invoice in each clinic. */
-async function preparePlan(ctx: PrepareContext): Promise<void> {
+export async function preparePlan(ctx: PrepareContext): Promise<void> {
   await prepareReceipt(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) =>

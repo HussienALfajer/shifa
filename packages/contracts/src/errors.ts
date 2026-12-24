@@ -322,6 +322,10 @@ export const ErrorCode = z
     'not_ready',
     'not_restorable',
     'no_pack',
+    // reports (A-12-02): a call about an installment that is paid (or of a voided invoice); a
+    // report past the database's time limit
+    'installment_paid',
+    'report_timeout',
     // a branch's voice (A-10-03): it is switched off; it is muted now
     'voice_off',
     'muted',
