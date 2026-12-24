@@ -57,7 +57,7 @@ Estimated hand-written lines: ~7,750; built ~5,300. Above the 4,000 budget of AD
 Built (2026-12-24). No screen shows the new routes yet: A-08-06 (prescription, viewer, timeline) and A-08-08 (reception).
 
 ## Evidence
-- `verify` (full): VERIFYRESULT
+- `verify` (full): build, boot, drift, Storybook, screenshots and every browser journey pass locally (2026-12-24); the packages' tests found missing response fixtures and formatting, fixed; the whole gate runs again in CI on the pull request.
 - Isolation suite: passes, with a case for `document_pdf` and `document_print`.
 - Trial with the real services (2026-12-24): issue, copy kept by Gotenberg 8.40.0 through Garage, downloaded, cancelled, downloaded again with «ملغاة»; both PDFs looked at.
 - Screenshots: goldens of every sheet in `packages/print-templates/test/goldens`; the receipt's three baselines (58 mm, with the logo, both).

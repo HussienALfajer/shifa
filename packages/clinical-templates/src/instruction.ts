@@ -64,6 +64,7 @@ const COUNTED: Partial<Record<DoseUnitKey, Noun>> = {
   injection: noun('حقنة', 'حقنتان', 'حقن', 'حقنة'),
 };
 const LOZENGE = noun('قرص', 'قرصان', 'أقراص', 'قرصًا', true);
+const PATCH = noun('لصاقة', 'لصاقتان', 'لصاقات', 'لصاقة');
 const LAYER = 'طبقة رقيقة';
 const MEASURED: Partial<Record<DoseUnitKey, string>> = { ml: 'مل', mg: 'ملغ', iu: 'وحدة دولية' };
 
@@ -79,13 +80,16 @@ export function doseText(
   form?: string,
 ): string | null {
   if (unit === null) return null;
+  // Applied too, but a patch is one thing stuck on, never a layer spread.
+  const patch = unit === 'application' && form === 'patch';
   const n = amount === null ? null : Number(amount);
-  if (unit === 'application' && (n === null || n === 1)) return LAYER;
+  if (unit === 'application' && !patch && (n === null || n === 1)) return LAYER;
   if (n === null) return null;
   const measured = MEASURED[unit];
   if (measured !== undefined) return `${String(n)} ${measured}`;
-  if (unit === 'application') return `${LAYER} × ${String(n)}`;
-  const thing = unit === 'tablet' && form === 'lozenge' ? LOZENGE : COUNTED[unit];
+  if (unit === 'application' && !patch) return `${LAYER} × ${String(n)}`;
+  const own = patch ? PATCH : unit === 'tablet' && form === 'lozenge' ? LOZENGE : null;
+  const thing = own ?? COUNTED[unit];
   if (!thing) return null;
   const half = 'ونصف';
   switch (n) {
@@ -180,9 +184,11 @@ export function instructionOf(dose: InstructionDose, form?: string): string {
 export type MissingPart = 'amount' | 'frequency' | 'duration';
 
 /** What a line needs before it is issued (criterion 39): dose, frequency and duration. */
-export function missingParts(dose: InstructionDose): MissingPart[] {
+export function missingParts(dose: InstructionDose, form?: string): MissingPart[] {
   const missing: MissingPart[] = [];
-  if (dose.unit === null || (dose.amount === null && dose.unit !== 'application')) {
+  // A layer needs no number; patches are counted.
+  const layer = dose.unit === 'application' && form !== 'patch';
+  if (dose.unit === null || (dose.amount === null && !layer)) {
     missing.push('amount');
   }
   if (dose.frequency === null) missing.push('frequency');

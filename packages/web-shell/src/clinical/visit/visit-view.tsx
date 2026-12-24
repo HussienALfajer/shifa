@@ -14,6 +14,7 @@ import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
+import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
@@ -186,6 +187,7 @@ export function VisitView({
             online={online}
             around={around}
           />
+          <PrescriptionsCard visit={visit} online={online} />
           <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
           <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
         </div>

@@ -73,7 +73,9 @@ const invalid = (
 
 /** Lines still without a dose, a frequency or a duration (criterion 39). */
 const incompleteIn = (lines: readonly PrescriptionLine[]): string[] =>
-  lines.filter((l) => l.dose !== null && missingParts(l.dose).length > 0).map((l) => l.id);
+  lines
+    .filter((l) => l.dose !== null && missingParts(l.dose, l.drug?.form).length > 0)
+    .map((l) => l.id);
 
 /** 409 with the lines that meet an allergy and have no reason for it (criterion 14). */
 function unacknowledged(lines: readonly PrescriptionLine[]): Refusal | null {

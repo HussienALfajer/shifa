@@ -97,10 +97,13 @@ export function HistoryEditor({
   item,
   noKnownAllergy,
   writes,
+  quiet = false,
   onClose,
 }: {
   tenantId: string;
   card: HistoryCard;
+  /** No toast: the page behind says it, and a toast would cover what it asks. */
+  quiet?: boolean;
   /** The item being changed, as the history holds it now; null for a new one. */
   item: HistoryItem | null;
   /** «لا حساسية معروفة» stands: a new allergy ends it. */
@@ -143,11 +146,12 @@ export function HistoryEditor({
       return;
     }
     const { name } = readItem(text, result.value.type, result.value);
-    toast.show({
-      type: 'success',
-      title: text(before === null ? 'historyAdded' : 'historyChanged', { name }),
-      description: text('historySavedText'),
-    });
+    if (!quiet)
+      toast.show({
+        type: 'success',
+        title: text(before === null ? 'historyAdded' : 'historyChanged', { name }),
+        description: text('historySavedText'),
+      });
     onClose();
   };
 
