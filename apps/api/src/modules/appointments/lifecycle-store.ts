@@ -28,6 +28,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { DetailChart } from '../patients/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { isByPatient, replyLines } from './patient-answers.ts';
 import { deviceLabels } from './queue-facts.ts';
 
 type EventKind = (typeof appointmentEvent.$inferInsert)['kind'];
@@ -70,10 +71,13 @@ export async function namesByMember(
 /** 409 `stale` (who and when) unless the row still carries the stamp the screen read. */
 export async function assertFresh(tx: Tx, row: AppointmentRow, expected: string): Promise<void> {
   if (row.updatedAt.getTime() === Date.parse(expected)) return;
-  const names = await namesByUser(tx, [row.updatedBy]);
+  // The patient or the system may have changed it last: then no member is named.
+  const last = await lastEventOf(tx, row.id);
+  const by = last?.by === null ? null : row.updatedBy;
+  const names = await namesByUser(tx, [by]);
   const change: StaleChange = {
     updatedAt: row.updatedAt.toISOString(),
-    updatedByName: names.get(row.updatedBy) ?? null,
+    updatedByName: names.get(by ?? '') ?? null,
   };
   throw ApiError.stale(change);
 }
@@ -188,7 +192,7 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
     tx,
     rows.map((r) => r.deviceId),
   );
-  return rows.map((r) => {
+  const events = rows.map((r): AppointmentHistoryEntry => {
     const skewed =
       r.deviceTime !== null && Math.abs(r.deviceTime.getTime() - r.at.getTime()) > DEVICE_SKEW_MS;
     return {
@@ -200,13 +204,29 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
       queueNumber: num(r.data, 'queueNumber'),
       reason: text(r.data, 'reason') as CancelReason | null,
       channel: text(r.data, 'channel') as ConfirmChannel | null,
-      actorKind: r.by === null ? ('system' as const) : ('member' as const),
+      actorKind: isByPatient(r) ? 'patient' : r.by === null ? 'system' : 'member',
       deviceLabel: r.deviceId === null ? null : (labels.get(r.deviceId) ?? null),
       deviceTime: skewed ? (r.deviceTime?.toISOString() ?? null) : null,
       ticketNumber: num(r.data, 'ticketNumber'),
     };
   });
+  const lines = (await replyLines(tx, id)).map((line) => ({ ...NO_DETAIL, ...line }));
+  if (lines.length === 0) return events;
+  // Newest first; the events keep their own order.
+  return [...events, ...lines.reverse()].sort((a, b) => b.at.localeCompare(a.at));
 }
+
+/** A line with nothing but what happened, when and by whom. */
+const NO_DETAIL = {
+  from: null,
+  fromQueueNumber: null,
+  queueNumber: null,
+  reason: null,
+  channel: null,
+  deviceLabel: null,
+  deviceTime: null,
+  ticketNumber: null,
+} as const;
 
 /** What the detail adds for the day (A-05 criteria 3, 39): the day's refusal and a late arrival. */
 export interface DetailDay {

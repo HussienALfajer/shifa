@@ -23,14 +23,25 @@ import { ClinicNumber } from './clinic-number.service.ts';
 import { MessageEngine, PUSH } from './engine/engine.service.ts';
 import { NO_PATIENT_APP, PATIENT_APP_PORT, type PatientAppPort } from './engine/ports.ts';
 import { type PushOptions, PushService } from './engine/push.ts';
+import { Truth } from './engine/truth-ports.ts';
 import { MessagingEventsController } from './events.controller.ts';
 import { MessagingEventsService } from './events.service.ts';
 import { type GatewayOptions, WhatsAppGateway } from './gateway.ts';
 import { WhatsAppHealth } from './health.service.ts';
+import { MessageHistoryController } from './history/history.controller.ts';
+import { MessageHistoryService } from './history/history.service.ts';
+import { SendAgain } from './history/send-again.ts';
+import { NoticesController } from './notices/notices.controller.ts';
+import { NoticesService } from './notices/notices.service.ts';
 import { PlatformEvents } from './platform-events.ts';
 import { PlatformMessagingController } from './platform-messaging.controller.ts';
 import { PlatformMessagingAdmin } from './platform-messaging.service.ts';
 import { SessionRemoval } from './removal.ts';
+import { RepliesController } from './replies/replies.controller.ts';
+import { RepliesService } from './replies/replies.service.ts';
+import { FollowUpRemindersService } from './tasks/follow-ups.service.ts';
+import { MessagingTasksController } from './tasks/tasks.controller.ts';
+import { TasksService } from './tasks/tasks.service.ts';
 import { GATEWAY, MESSAGING_PLATFORM_DB, WHATSAPP_CONFIG } from './tokens.ts';
 import { Trials } from './trials.service.ts';
 import { WhatsAppWebhookController } from './webhook.controller.ts';
@@ -98,8 +109,14 @@ export class MessagingModule {
     const { config, health = false, engine = false, gateway, push, pushOptions } = options;
     return {
       module: MessagingModule,
+      // SendAgain is the appointments module's to call, in its own transaction.
+      global: true,
       imports: [identity, entitlements],
       controllers: [
+        MessagingTasksController,
+        RepliesController,
+        MessageHistoryController,
+        NoticesController,
         WhatsAppController,
         MessagingEventsController,
         PlatformMessagingController,
@@ -111,6 +128,13 @@ export class MessagingModule {
         { provide: PATIENT_APP_PORT, useValue: options.patientApp ?? NO_PATIENT_APP },
         MessageEngine,
         MessagingEventsService,
+        Truth,
+        TasksService,
+        FollowUpRemindersService,
+        RepliesService,
+        MessageHistoryService,
+        SendAgain,
+        NoticesService,
         { provide: WHATSAPP_CONFIG, useValue: config ?? null },
         { provide: RUN_HEALTH, useValue: health },
         { provide: MESSAGING_PLATFORM_DB, useValue: platformDb },
@@ -127,7 +151,7 @@ export class MessagingModule {
         WhatsAppHealth,
         MessagingLifecycle,
       ],
-      exports: [Background, WhatsAppHealth, MessageEngine],
+      exports: [Background, WhatsAppHealth, MessageEngine, SendAgain],
     };
   }
 }

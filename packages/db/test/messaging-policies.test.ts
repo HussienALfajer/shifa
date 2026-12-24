@@ -130,6 +130,12 @@ describe('whatsapp_sessions_due()', () => {
         'message.state',
         'message.tenant_id',
         'message.updated_at',
+        'message_task.closes_at',
+        'message_task.noticed_at',
+        'message_task.state',
+        'message_task.tenant_id',
+        'notice.at',
+        'notice.tenant_id',
         'tenant.id',
         'whatsapp_session.checked_at',
         'whatsapp_session.removal_owed',
@@ -141,8 +147,10 @@ describe('whatsapp_sessions_due()', () => {
       runs: ['shifa_app'],
       members: ['shifa_owner false'],
     };
-    // installments_due_clinics, messages_due, messages_waiting_count, whatsapp_sessions_due
-    expect(rows).toEqual([gateway, gateway, { ...gateway, runs: ['shifa_platform'] }, gateway]);
+    // installments_due_clinics, message_tasks_due, messages_due, messages_waiting_count,
+    // whatsapp_sessions_due
+    const platform = { ...gateway, runs: ['shifa_platform'] };
+    expect(rows).toEqual([gateway, gateway, gateway, platform, gateway]);
   });
 });
 

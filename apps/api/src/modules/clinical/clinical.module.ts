@@ -3,11 +3,13 @@
 // queue opens a visit through this module's surface in its own transaction, charts go through the
 // patients module, appointments, types and branches through theirs. Tenant work through TenantDb
 // (the guard's scope); the clock from identity. Global: it provides the realtime module's
-// VISIT_CHANNELS_PORT, the appointments module's FOLLOW_UP_PORT and billing's VISIT_INVOICES_PORT.
+// VISIT_CHANNELS_PORT, the appointments module's FOLLOW_UP_PORT, billing's VISIT_INVOICES_PORT and
+// messaging's UNBOOKED_FOLLOW_UPS_PORT.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { FOLLOW_UP_PORT } from '../appointments/index.ts';
 import { VISIT_INVOICES_PORT } from '../billing/index.ts';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
+import { UNBOOKED_FOLLOW_UPS_PORT } from '../messaging/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
 import { AttachmentViews } from './attachment-views.ts';
 import { AttachmentsController } from './attachments.controller.ts';
@@ -51,6 +53,7 @@ import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
+import { UnbookedFollowUps } from './unbooked-follow-ups-port.ts';
 import { UnsignedService } from './unsigned.service.ts';
 import { VisitBundlesService } from './visit-bundles.service.ts';
 import { VisitChannels } from './visit-channels.ts';
@@ -146,8 +149,9 @@ export class ClinicalModule {
         { provide: VISIT_CHANNELS_PORT, useClass: VisitChannels },
         { provide: FOLLOW_UP_PORT, useClass: FollowUps },
         { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },
+        { provide: UNBOOKED_FOLLOW_UPS_PORT, useClass: UnbookedFollowUps },
       ],
-      exports: [VISIT_CHANNELS_PORT, FOLLOW_UP_PORT, VISIT_INVOICES_PORT],
+      exports: [VISIT_CHANNELS_PORT, FOLLOW_UP_PORT, VISIT_INVOICES_PORT, UNBOOKED_FOLLOW_UPS_PORT],
     };
   }
 }

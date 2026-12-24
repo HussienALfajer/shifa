@@ -9,13 +9,10 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   clinicsWithInstallmentsDue,
   clinicsWithMessagesDue,
-  message,
-  messageAttempt,
-  messageTask,
+  clinicsWithTasksDue,
   type ShifaDb,
   type Tx,
 } from '@shifa/db';
-import { asc, inArray, lt } from 'drizzle-orm';
 import { gatewayScope, TenantDb } from '../../../access/index.ts';
 import { CLOCK, type Clock } from '../../../platform/clock.ts';
 import { SHIFA_DB } from '../../../platform/database.module.ts';
@@ -33,15 +30,16 @@ import {
   type InstallmentsPort,
   PATIENT_APP_PORT,
   type PatientAppPort,
+  UNBOOKED_FOLLOW_UPS_PORT,
+  type UnbookedFollowUpsPort,
 } from './ports.ts';
 import type { PushOutcome, PushService } from './push.ts';
+import { forget, keepTasks } from './upkeep.ts';
 
 const TICK_MS = 5000;
 const SLOWEST_MS = 60_000;
 const BATCH = 200;
 const PLAN_MS = 10 * 60_000;
-const KEPT_MONTHS = 12;
-const PURGE_BATCH = 1000;
 
 /** The PushService of the configured credentials, or null. */
 export const PUSH = Symbol('PUSH');
@@ -65,8 +63,9 @@ export class MessageEngine {
     @Inject(Background) private readonly background: Background,
     @Inject(INSTALLMENTS_PORT) installments: InstallmentsPort,
     @Inject(PATIENT_APP_PORT) app: PatientAppPort,
+    @Inject(UNBOOKED_FOLLOW_UPS_PORT) followUps: UnbookedFollowUpsPort,
   ) {
-    this.#ports = { installments, app, pushOn: push !== null };
+    this.#ports = { installments, followUps, app, pushOn: push !== null };
   }
 
   start(): void {
@@ -114,6 +113,15 @@ export class MessageEngine {
       if (this.#stopped && this.#running) return;
       await this.#one(tenantId, () => this.#clinic(tenantId));
     }
+    for (const tenantId of await clinicsWithTasksDue(this.db, now, BATCH)) {
+      if (this.#stopped && this.#running) return;
+      await this.#one(tenantId, () =>
+        this.tenants.run(gatewayScope({ tenantId }), async (tx) => {
+          await sessionRow(tx, { lock: true });
+          await keepTasks(tx, tenantId, this.#ports, this.clock.now());
+        }),
+      );
+    }
   }
 
   /** Several installments of a chart on one day are one message; a day is planned again and again. */
@@ -145,7 +153,7 @@ export class MessageEngine {
       const now = this.clock.now();
       // First the clinic's row, then its messages: the order of every writer here.
       await sessionRow(tx, { lock: true });
-      await endLostSends(tx, this.#ports.installments, now);
+      await endLostSends(tx, this.#ports, now);
       await forget(tx, now);
       return lookAt(tx, tenantId, this.#ports, now, { claim: true });
     });
@@ -171,9 +179,9 @@ export class MessageEngine {
 
   async #send(tenantId: string, one: Claimed): Promise<void> {
     const to = { phoneE164: one.phoneE164 };
-    const { installments } = this.#ports;
+    const ports = this.#ports;
     const goes = await this.tenants.run(gatewayScope({ tenantId }), (tx) =>
-      stillToSend(tx, tenantId, one, installments, this.clock.now()),
+      stillToSend(tx, tenantId, one, ports, this.clock.now()),
     );
     if (!goes) return;
     const sent: SendOutcome =
@@ -184,7 +192,7 @@ export class MessageEngine {
       recordSend(tx, one, sent, {
         now: this.clock.now(),
         random: randomInt(1000) / 1000,
-        installments,
+        ports,
       }),
     );
   }
@@ -212,21 +220,4 @@ export class MessageEngine {
       await recordPush(tx, one, outcomes, this.clock.now());
     });
   }
-}
-
-/** A year after what they spoke of, messages go; the day's counts stay (messaging_daily). */
-async function forget(tx: Tx, now: Date): Promise<void> {
-  const before = new Date(now);
-  before.setUTCMonth(before.getUTCMonth() - KEPT_MONTHS);
-  const old = await tx
-    .select({ id: message.id })
-    .from(message)
-    .where(lt(message.endsAt, before))
-    .orderBy(asc(message.endsAt))
-    .limit(PURGE_BATCH);
-  if (old.length === 0) return;
-  const ids = old.map((o) => o.id);
-  await tx.delete(messageAttempt).where(inArray(messageAttempt.messageId, ids));
-  await tx.delete(messageTask).where(inArray(messageTask.messageId, ids));
-  await tx.delete(message).where(inArray(message.id, ids));
 }

@@ -13,6 +13,7 @@ import {
   appointmentsCreate,
   appointmentsDetail,
   appointmentsReschedule,
+  type CancelledAppointment,
   type FreeTime,
   type RequestBody,
   type RequestParams,
@@ -108,7 +109,7 @@ export class AppointmentsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<AppointmentDetail> {
+  ): Promise<CancelledAppointment> {
     const actor = { scope, permissions: this.permissions, principal };
     return this.lifecycle.cancel(actor, params.id, body, request.requestId);
   }

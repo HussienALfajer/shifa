@@ -15,6 +15,10 @@ QueueEntry _$QueueEntryFromJson(Map<String, dynamic> json) => QueueEntry(
   calledAt: json['calledAt'] == null
       ? null
       : DateTime.parse(json['calledAt'] as String),
+  confirmedVia: $enumDecodeNullable(
+    _$ConfirmedViaEnumMap,
+    json['confirmedVia'],
+  ),
   emergencyReason: $enumDecodeNullable(
     _$EmergencyReasonEnumMap,
     json['emergencyReason'],
@@ -34,6 +38,7 @@ QueueEntry _$QueueEntryFromJson(Map<String, dynamic> json) => QueueEntry(
   noShowBy: $enumDecodeNullable(_$NoShowByEnumMap, json['noShowBy']),
   patient: QueueEntryPatient.fromJson(json['patient'] as Map<String, dynamic>),
   recallCount: (json['recallCount'] as num).toInt(),
+  reply: $enumDecodeNullable(_$AppointmentReplyEnumMap, json['reply']),
   slotStart: json['slotStart'] == null
       ? null
       : DateTime.parse(json['slotStart'] as String),
@@ -55,6 +60,7 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'appointmentId': instance.appointmentId,
       'arrivedAt': instance.arrivedAt?.toIso8601String(),
       'calledAt': instance.calledAt?.toIso8601String(),
+      'confirmedVia': instance.confirmedVia,
       'emergencyReason': instance.emergencyReason,
       'expectedAt': instance.expectedAt?.toIso8601String(),
       'inRoomSince': instance.inRoomSince?.toIso8601String(),
@@ -64,6 +70,7 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'noShowBy': instance.noShowBy,
       'patient': instance.patient,
       'recallCount': instance.recallCount,
+      'reply': instance.reply,
       'slotStart': instance.slotStart?.toIso8601String(),
       'source': instance.source,
       'status': instance.status,
@@ -71,6 +78,13 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'type': instance.type,
       'visit': ?instance.visit,
     };
+
+const _$ConfirmedViaEnumMap = {
+  ConfirmedVia.phone: 'phone',
+  ConfirmedVia.whatsapp: 'whatsapp',
+  ConfirmedVia.inPerson: 'in_person',
+  ConfirmedVia.patient: 'patient',
+};
 
 const _$EmergencyReasonEnumMap = {
   EmergencyReason.pain: 'pain',
@@ -91,6 +105,11 @@ const _$QueueMarkEnumMap = {
 const _$NoShowByEnumMap = {
   NoShowBy.manual: 'manual',
   NoShowBy.system: 'system',
+};
+
+const _$AppointmentReplyEnumMap = {
+  AppointmentReply.cancelRequested: 'cancel_requested',
+  AppointmentReply.unclear: 'unclear',
 };
 
 const _$AppointmentSourceEnumMap = {

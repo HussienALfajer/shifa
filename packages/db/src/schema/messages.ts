@@ -91,6 +91,8 @@ export const DROP_REASONS = [
   'settled',
   'clinic_suspended',
   'told_at_booking',
+  // A member decided that it is not sent (A-09-04).
+  'dismissed',
 ] as const;
 export type DropReason = (typeof DROP_REASONS)[number];
 
@@ -182,11 +184,19 @@ export const message = pgTable(
     sentAt: at('sent_at'),
     deliveredAt: at('delivered_at'),
     readAt: at('read_at'),
+    /** The member's command that asked for it (A-09-04): repeated, it writes nothing. */
+    commandId: uuid('command_id'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     primaryKey({ name: 'message_pkey', columns: [t.tenantId, t.id] }),
+    index('message_tenant_id_command_id_idx')
+      .on(t.tenantId, t.commandId)
+      .where(sql`${t.commandId} is not null`),
+    index('message_tenant_id_visit_id_idx')
+      .on(t.tenantId, t.visitId)
+      .where(sql`${t.visitId} is not null`),
     uniqueIndex('message_tenant_id_key_key').on(t.tenantId, t.key),
     // The worker's queue, and the list of clinics with something due.
     index('message_tenant_id_due_at_waiting_idx')
@@ -308,6 +318,7 @@ export const messageAttempt = pgTable(
 
 export const MESSAGE_TASK_STATES = ['open', 'done', 'dismissed', 'closed'] as const;
 export type MessageTaskState = (typeof MESSAGE_TASK_STATES)[number];
+export const MESSAGE_TASK_WAYS = ['whatsapp', 'call'] as const;
 
 export const messageTask = pgTable(
   'message_task',
@@ -320,6 +331,17 @@ export const messageTask = pgTable(
     state: text('state').$type<MessageTaskState>().notNull().default('open'),
     /** It closes by itself when its appointment or due date passes. */
     closesAt: at('closes_at').notNull(),
+    /** A-09-04: the member who opened it (a membership id), so that a second one sees that. */
+    takenBy: uuid('taken_by'),
+    takenAt: at('taken_at'),
+    /** Who sent it by hand, called, or put it aside. */
+    handledBy: uuid('handled_by'),
+    handledAt: at('handled_at'),
+    way: text('way').$type<(typeof MESSAGE_TASK_WAYS)[number]>(),
+    /** The last command: repeated, it changes nothing. */
+    commandId: uuid('command_id'),
+    /** When the branch was told that its time is near. */
+    noticedAt: at('noticed_at'),
     version: integer('version').notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -343,5 +365,23 @@ export const messageTask = pgTable(
     check('message_task_reason_check', sql`${t.reason} in (${oneOf(TASK_REASONS)})`),
     check('message_task_state_check', sql`${t.state} in (${oneOf(MESSAGE_TASK_STATES)})`),
     check('message_task_version_check', sql`${t.version} > 0`),
+    foreignKey({
+      name: 'message_task_taken_by_fk',
+      columns: [t.tenantId, t.takenBy],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    foreignKey({
+      name: 'message_task_handled_by_fk',
+      columns: [t.tenantId, t.handledBy],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    check(
+      'message_task_taken_check',
+      sql`(${t.takenBy} is null) = (${t.takenAt} is null) and (${t.handledBy} is null) = (${t.handledAt} is null)`,
+    ),
+    check(
+      'message_task_way_check',
+      sql`${t.way} in (${oneOf(MESSAGE_TASK_WAYS)}) and (${t.way} is null or ${t.state} = 'done')`,
+    ),
   ],
 );

@@ -37,7 +37,13 @@ enum AppointmentAction {
   @JsonValue('emergency')
   emergency('emergency'),
   @JsonValue('moved_in_queue')
-  movedInQueue('moved_in_queue');
+  movedInQueue('moved_in_queue'),
+  @JsonValue('cancel_requested')
+  cancelRequested('cancel_requested'),
+  @JsonValue('request_kept')
+  requestKept('request_kept'),
+  @JsonValue('unclear_reply')
+  unclearReply('unclear_reply');
 
   const AppointmentAction(this.json);
 

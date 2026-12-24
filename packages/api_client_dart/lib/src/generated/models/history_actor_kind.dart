@@ -9,7 +9,9 @@ enum HistoryActorKind {
   @JsonValue('member')
   member('member'),
   @JsonValue('system')
-  system('system');
+  system('system'),
+  @JsonValue('patient')
+  patient('patient');
 
   const HistoryActorKind(this.json);
 

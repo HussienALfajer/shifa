@@ -21,6 +21,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { roomRefs, typeRefs } from '../scheduling/index.ts';
 import type { Busy } from './free-time.ts';
+import { patientMarks } from './patient-answers.ts';
 import { expectedByAppointment } from './queue-expected.ts';
 import {
   aheadByAppointment,
@@ -388,7 +389,7 @@ export async function cardsOf(
     tx,
     rows.map((r) => r.patientId),
   );
-  const queues = await queueOf(tx, rows, now);
+  const [queues, marks] = [await queueOf(tx, rows, now), await patientMarks(tx, rows)];
   return rows.map((r) => {
     const chart = charts.get(r.patientId);
     const type = types.get(r.typeId);
@@ -407,6 +408,7 @@ export async function cardsOf(
       overbooked: r.overbooked,
       source: r.source,
       updatedAt: r.updatedAt.toISOString(),
+      ...marks(r),
     };
   });
 }

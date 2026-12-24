@@ -10,6 +10,10 @@ AppointmentCard _$AppointmentCardFromJson(
   Map<String, dynamic> json,
 ) => AppointmentCard(
   branchId: json['branchId'] as String,
+  confirmedVia: $enumDecodeNullable(
+    _$ConfirmedViaEnumMap,
+    json['confirmedVia'],
+  ),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
   id: json['id'] as String,
@@ -18,6 +22,7 @@ AppointmentCard _$AppointmentCardFromJson(
   queue: json['queue'] == null
       ? null
       : AppointmentQueue.fromJson(json['queue'] as Map<String, dynamic>),
+  reply: $enumDecodeNullable(_$AppointmentReplyEnumMap, json['reply']),
   room: json['room'] == null
       ? null
       : AppointmentRoom.fromJson(json['room'] as Map<String, dynamic>),
@@ -31,12 +36,14 @@ AppointmentCard _$AppointmentCardFromJson(
 Map<String, dynamic> _$AppointmentCardToJson(AppointmentCard instance) =>
     <String, dynamic>{
       'branchId': instance.branchId,
+      'confirmedVia': instance.confirmedVia,
       'doctor': instance.doctor,
       'end': instance.end.toIso8601String(),
       'id': instance.id,
       'overbooked': instance.overbooked,
       'patient': instance.patient,
       'queue': instance.queue,
+      'reply': instance.reply,
       'room': instance.room,
       'source': instance.source,
       'start': instance.start.toIso8601String(),
@@ -44,6 +51,18 @@ Map<String, dynamic> _$AppointmentCardToJson(AppointmentCard instance) =>
       'type': instance.type,
       'updatedAt': instance.updatedAt.toIso8601String(),
     };
+
+const _$ConfirmedViaEnumMap = {
+  ConfirmedVia.phone: 'phone',
+  ConfirmedVia.whatsapp: 'whatsapp',
+  ConfirmedVia.inPerson: 'in_person',
+  ConfirmedVia.patient: 'patient',
+};
+
+const _$AppointmentReplyEnumMap = {
+  AppointmentReply.cancelRequested: 'cancel_requested',
+  AppointmentReply.unclear: 'unclear',
+};
 
 const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
