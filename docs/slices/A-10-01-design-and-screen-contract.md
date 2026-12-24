@@ -1,6 +1,6 @@
 # A-10-01 Design slice: every voice-calling screen and the screen-to-API contract
 
-Status: In review (drawn, waiting for the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-10-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-10-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), section "Screens" (all of it), criteria 1–29 as seen on screen · Requirements: VOX-01, VOX-02, VOX-05, VOX-06, VOX-09 to VOX-20, VOX-24, VOX-25, VOX-27, VOX-29 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0059, OD-264, OD-270 to OD-272
 
 First slice of A-10: nothing of A-10 is built before its drawings, contract and kept improvements are approved. No product code.
@@ -18,12 +18,12 @@ Tests written first: none (no code). Proof: the owner's approval, the contract r
 Estimated hand-written lines: ~600 in the repository.
 
 ## Stopped at
-Drawn and reviewed; the owner's approval of the screens, the gap answers, the improvements and the slice count.
+Done. The owner approved every screen on 2026-12-24 with all gap answers ف1–ف12, improvements 1–9 and five slices. They are criteria 2, 22 and 26 (amended) and 30–45 of the spec, the contract is final, and A-10-02 to A-10-05 have slice files. Next: A-10-02.
 
 ## What is drawn
 Page "Proposals" of "Shifa Screens · Clinic web", below everything already there: `A10Voice` «الصوت», `A10Board` «الدور اليوم» with its source `A10QueueCard`, `A10MyQueue` «دوري», `A10Screens` «الشاشات», `A10CallLog` «سجل النداءات» (tablet and phone beside them), `A10Tv`, `A10Tv720`, `A10SheetComponents`. On "Shifa Screens · Admin web": `A10VoicePacks` and its phone. The A-05 boards are copied, not changed. Drawings are silent: the text shows what the hall would hear.
 
-Spec gaps answered on the drawing (amber «ف»); approved answers become criteria from 30 or amend the criterion named:
+Spec gaps answered on the drawing (amber «ف»); approved, they are criteria 30–36 or amend the criterion named:
 
 | # | Gap | Answer drawn | Touches |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Spec gaps answered on the drawing (amber «ف»); approved answers become criter
 | ف11 | A wrong clip found after publishing | Marked wrong, it stops at once (chime with the flash); the correction is a new version | Criteria 10, 11; A-10-02 |
 | ف12 | A second window left on «show only» would be silent when the internet drops (criterion 19) | It speaks by itself while the internet is down, whatever its switch says | Amends criterion 26; A-10-03, A-10-04 |
 
-Improvements (blue numbers), each the owner keeps or drops:
+Improvements (blue numbers), all kept by the owner, criteria 37–45:
 
 | # | Improvement | Source | Adds | Lines | Slices |
 |---|---|---|---|---|---|
@@ -59,7 +59,7 @@ The links rest on search summaries; the pages were not read in full. [RN-15] fou
 **New components** on `A10SheetComponents` with every state: SoundState, VolumeSlider, PlayButton, CallConfirm; and eight icons of the same set (Solar Broken) missing from the bundle: volume-loud, volume-small, volume-cross, play, pause, stop, upload, restart.
 
 ## Re-estimate
-Few and large, as the owner asked for A-08 (OD-264); above the size budget of ADR-0032 and built and reviewed part by part. The count waits for the owner's approval.
+Few and large, as the owner asked for A-08 (OD-264); above the size budget of ADR-0032 and built and reviewed part by part. The owner approved the count on 2026-12-24.
 
 | Slice | What it does | Tier | Lines |
 |---|---|---|---|
@@ -71,6 +71,7 @@ Few and large, as the owner asked for A-08 (OD-264); above the size budget of AD
 02 then 03 (both change the schema); 04 and 05 can run together once 04's components are merged. A real pack needs the owner's computer to generate it and about 25 minutes of a native speaker's listening before a clinic hears it; the code does not wait for either.
 
 ## Evidence
+- Owner's approval 2026-12-24 (decision card): all drawings, gap answers, improvements and the count
 - Critic: one round, ten findings, all fixed: the unheard call could be missed below the fold (now an alert at the top that stays while scrolling, cards in their usual order); a recall offered where it cannot help (now worded by cause, with «افتح نافذة الاستقبال»; the warning stays until a result); the second window silent offline (ف12); board, strip, totals and log that disagreed; a false count of reviewed clips; a TV that looked healthy while cut off; the current tab off screen on a phone; small controls; notes written as product text. Not taken: the place of the TV's «غير متصل» chip, which is A-05's approved drawing
 - Local renders of all 242 board states without page errors, unfilled holes or overflow. The canvas viewer itself could not be checked from the session
 

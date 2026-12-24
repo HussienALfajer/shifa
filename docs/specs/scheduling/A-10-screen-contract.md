@@ -1,6 +1,6 @@
 # A-10 screen-to-API contract
 
-Status: Draft, waiting for the owner's approval of the drawings ([A-10-01](../../slices/A-10-01-design-and-screen-contract.md)) · Date: 2026-12-24 · Owner: product owner
+Status: Final for A-10-02 to A-10-05. Drawn in [A-10-01](../../slices/A-10-01-design-and-screen-contract.md) and approved by the owner 2026-12-24 · Date: 2026-12-24 · Owner: product owner
 Companion of [spec A-10](A-10-voice-calling.md) (ADR-0047). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it
@@ -45,7 +45,7 @@ The rules of [A-05's contract](A-05-screen-contract.md) hold unchanged: one row 
 | Screens strip and «الشاشات»: sound, download, last result | `GET /queue/screens` and the strip's part of `GET /queue/today` | | `QueueScreen` gains `sound` (`SoundState`), `lastCall.result`; the board gains `voice` (`enabled`, `mutedUntil`, `windowSound`) | `sound: unknown` for a screen that never reported | as today | A-10-03 |
 | Alarm «شاشة بلا صوت منذ…» (improvement 4) | the same read | | `silentSince` | ends by itself with the next `voice`, `partial` or `chime` | `queue.view` | A-10-03 |
 | «اكتم الصوت», «أعد الصوت» (improvement 5) | `PUT /queue/voice/mute` (new) | `branchId`, `minutes` (15, 30, 60) or `restOfDay`, or `off` | `mutedUntil`; signal `voice`; one audit row | 409 `voice_off` | `queue.manage` | A-10-03 |
-| «اختبار الصوت» | `POST /queue/screens/:id/test` (A-05) | `sound: true` | 202; the TV shows «اختبار», plays the chime and «الرقم واحد» at the general volume (gap 8) and reports `sound` | 409 `screen_offline`, `voice_off`, `no_pack` | `queue.manage` | A-10-03 |
+| «اختبار الصوت» | `POST /queue/screens/:id/test` (A-05) | `sound: true` | 202; the TV shows «اختبار», plays the chime and «الرقم واحد» at the general volume (gap 8) and reports `sound` | 409 `screen_offline`, `voice_off`, `muted`, `no_pack` | `queue.manage` | A-10-03 |
 
 ### «سجل النداءات» (`A10CallLog`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
