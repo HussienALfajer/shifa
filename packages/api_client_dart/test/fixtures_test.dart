@@ -265,6 +265,13 @@ final _decoders = <String, Object Function(_Json)>{
   'Report': (json) => Report.fromJson(json).toJson(),
   'ReportRows': (json) => ReportRows.fromJson(json).toJson(),
   'ReportsHome': (json) => ReportsHome.fromJson(json).toJson(),
+  'ReportFile': (json) => ReportFile.fromJson(json).toJson(),
+  'ReportFileList': (json) => ReportFileList.fromJson(json).toJson(),
+  'Statement': (json) => Statement.fromJson(json).toJson(),
+  'StatementList': (json) => StatementList.fromJson(json).toJson(),
+  'MyStatements': (json) => MyStatements.fromJson(json).toJson(),
+  'PayoutPreview': (json) => PayoutPreview.fromJson(json).toJson(),
+  'LiveStatement': (json) => LiveStatement.fromJson(json).toJson(),
   'InstallmentCallResult': (json) =>
       InstallmentCallResult.fromJson(json).toJson(),
 };

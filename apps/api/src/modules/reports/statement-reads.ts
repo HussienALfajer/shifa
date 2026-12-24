@@ -265,7 +265,8 @@ export interface LabSource {
   share: bigint;
 }
 
-export async function labSources(tx: Tx): Promise<LabSource[]> {
+export async function labSources(tx: Tx, memberIds: readonly string[]): Promise<LabSource[]> {
+  if (memberIds.length === 0) return [];
   const { rows } = await tx.execute<Raw>(sql`
     select s.member_id::text as member, f.month, f.allocation_id::text as allocation,
       f.receipt_id::text as receipt, f.invoice_line_id::text as line, f.day_on::text as day,
@@ -283,7 +284,7 @@ export async function labSources(tx: Tx): Promise<LabSource[]> {
       from ${doctorStatementLine} x join ${doctorStatement} xs on xs.id = x.statement_id
       where x.cause = 'lab_cost' group by 1, 2, 3
     ) c on c.allocation_id = f.allocation_id and c.month = f.month and c.rule_id = f.rule_id
-    where f.cause is distinct from 'lab_cost'
+    where f.cause is distinct from 'lab_cost' and s.member_id = any(${idsSql(memberIds)})
       and coalesce(l.lab_cost_minor, 0) <> coalesce(c.cost, f.lab_cost_minor, 0)
     order by f.month, f.day_on, f.id`);
   return rows.map((r) => ({

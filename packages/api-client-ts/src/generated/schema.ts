@@ -8149,7 +8149,7 @@ export interface components {
             maxPct?: string;
             message: string;
             missing?: number;
-            month?: string;
+            month?: components["schemas"]["StatementMonth"];
             offset?: number;
             paid?: components["schemas"]["Money"];
             payoutPreview?: components["schemas"]["PayoutPreview"];
@@ -8979,7 +8979,7 @@ export interface components {
             roles: components["schemas"]["InvitationRole"][];
         };
         MyLiveStatement: {
-            month: string;
+            month: components["schemas"]["StatementMonth"];
             share: components["schemas"]["Money"];
         };
         MyPatientsImpact: {
@@ -9019,7 +9019,7 @@ export interface components {
             session: components["schemas"]["Session"] | null;
         };
         MyStatementHead: {
-            month: string;
+            month: components["schemas"]["StatementMonth"];
             paid: components["schemas"]["Money"];
             remaining: components["schemas"]["Money"];
             share: components["schemas"]["Money"];
@@ -12163,7 +12163,7 @@ export interface components {
             adjustments: components["schemas"]["StatementAdjustment"][];
             allowed: components["schemas"]["StatementAction"][];
             approval: components["schemas"]["StatementApproval"] | null;
-            blockedBy: string | null;
+            blockedBy: components["schemas"]["StatementMonth"] | null;
             checks: components["schemas"]["StatementChecks"] | null;
             collected: components["schemas"]["Money"];
             ladder: components["schemas"]["StatementLadder"];
@@ -12172,7 +12172,7 @@ export interface components {
             liveForDoctor: boolean;
             /** Format: uuid */
             memberId: string;
-            month: string;
+            month: components["schemas"]["StatementMonth"];
             name: string;
             nextCursor: string | null;
             paid: components["schemas"]["Money"] | null;
@@ -12191,7 +12191,7 @@ export interface components {
             causeKey: components["schemas"]["StatementCause"];
             /** Format: uuid */
             invoiceId: string;
-            month: string;
+            month: components["schemas"]["StatementMonth"];
             on: string;
             patientName: string | null;
             service: string;
@@ -12211,11 +12211,11 @@ export interface components {
         StatementHead: {
             active: boolean;
             allowed: components["schemas"]["StatementAction"][];
-            blockedBy: string | null;
+            blockedBy: components["schemas"]["StatementMonth"] | null;
             collected: components["schemas"]["Money"];
             /** Format: uuid */
             memberId: string;
-            month: string;
+            month: components["schemas"]["StatementMonth"];
             name: string;
             paid: components["schemas"]["Money"] | null;
             remaining: components["schemas"]["Money"] | null;
@@ -12251,8 +12251,8 @@ export interface components {
         };
         StatementList: {
             items: components["schemas"]["StatementHead"][];
-            month: string;
-            months: string[];
+            month: components["schemas"]["StatementMonth"];
+            months: components["schemas"]["StatementMonth"][];
             totals: components["schemas"]["StatementTotals"];
         };
         StatementMissingLab: {
@@ -12261,6 +12261,7 @@ export interface components {
             on: string;
             service: string;
         };
+        StatementMonth: string;
         StatementOpenSession: {
             branchDay: string;
             memberName: string | null;
@@ -24009,7 +24010,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                month: string;
+                month: components["schemas"]["StatementMonth"];
             };
             cookie?: never;
         };
@@ -24163,7 +24164,7 @@ export interface operations {
     statementsList: {
         parameters: {
             query?: {
-                month?: string;
+                month?: components["schemas"]["StatementMonth"];
             };
             header?: never;
             path?: never;
@@ -24236,7 +24237,7 @@ export interface operations {
             header?: never;
             path: {
                 memberId: string;
-                month: string;
+                month: components["schemas"]["StatementMonth"];
             };
             cookie?: never;
         };
@@ -24313,7 +24314,7 @@ export interface operations {
             header?: never;
             path: {
                 memberId: string;
-                month: string;
+                month: components["schemas"]["StatementMonth"];
             };
             cookie?: never;
         };
@@ -24394,7 +24395,7 @@ export interface operations {
             header?: never;
             path: {
                 memberId: string;
-                month: string;
+                month: components["schemas"]["StatementMonth"];
             };
             cookie?: never;
         };
@@ -24475,7 +24476,7 @@ export interface operations {
             header?: never;
             path: {
                 memberId: string;
-                month: string;
+                month: components["schemas"]["StatementMonth"];
             };
             cookie?: never;
         };

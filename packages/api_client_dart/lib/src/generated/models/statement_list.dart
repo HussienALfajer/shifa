@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'statement_head.dart';
+import 'statement_month.dart';
 import 'statement_totals.dart';
 
 part 'statement_list.g.dart';
@@ -22,8 +23,8 @@ class StatementList {
       _$StatementListFromJson(json);
 
   final List<StatementHead> items;
-  final String month;
-  final List<String> months;
+  final StatementMonth month;
+  final List<StatementMonth> months;
   final StatementTotals totals;
 
   Map<String, Object?> toJson() => _$StatementListToJson(this);

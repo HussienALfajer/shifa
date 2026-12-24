@@ -14,8 +14,16 @@ import { money } from './report-parts.ts';
 import type { ReportScope, Who } from './report-scope.ts';
 import { sessionRows, sessionsReport } from './sessions-report.ts';
 
-/** Paid to the doctors in the period, reversals taken off, each at the rate of its moment. */
-async function paidToDoctors(tx: Tx, who: Who, s: ReportScope): Promise<Money | null> {
+interface PaidToDoctors {
+  paid: Money;
+  unconverted: Report['unconverted'];
+}
+
+/**
+ * Paid to the doctors in the period, reversals taken off, each at the rate of its moment; what had
+ * none stays in the base currency, outside it.
+ */
+async function paidToDoctors(tx: Tx, who: Who, s: ReportScope): Promise<PaidToDoctors | null> {
   const [first] = s.branches;
   const whole = s.branches.length === s.ofBranches && s.memberIds.length === 0;
   if (!first || !whole || (s.key !== 'revenue' && s.key !== 'expenses')) return null;
@@ -31,11 +39,22 @@ async function paidToDoctors(tx: Tx, who: Who, s: ReportScope): Promise<Money | 
     .from(doctorPayout)
     .leftJoin(cashSession, eq(cashSession.id, doctorPayout.sessionId))
     .where(and(gte(doctorPayout.createdAt, lo), lt(doctorPayout.createdAt, hi)));
-  const sum = rows.reduce((n, r) => {
+  let paid = 0n;
+  let missed = 0n;
+  let count = 0;
+  for (const r of rows) {
     const of = { branchId: r.branchId ?? first.id, currency: s.base, own: r.base, at: r.at };
-    return n + (worthAt(s, of) ?? 0n);
-  }, 0n);
-  return money(s.currency, sum);
+    const worth = worthAt(s, of);
+    if (worth === null) {
+      missed += r.base;
+      count += 1;
+    } else paid += worth;
+  }
+  return {
+    paid: money(s.currency, paid),
+    unconverted:
+      count === 0 ? [] : [{ figure: 'doctorPayouts', amount: money(s.base, missed), count }],
+  };
 }
 
 const mayExport = ({ permissions, principal }: Who): boolean =>
@@ -50,9 +69,11 @@ export async function reportOf(tx: Tx, who: Who, s: ReportScope): Promise<Report
       : s.key === 'installments'
         ? await installments(tx, who, s)
         : await sessionsReport(tx, s);
+  const doctors = await paidToDoctors(tx, who, s);
   return {
     ...report,
-    doctorPayouts: await paidToDoctors(tx, who, s),
+    unconverted: [...report.unconverted, ...(doctors?.unconverted ?? [])],
+    doctorPayouts: doctors?.paid ?? null,
     allowed: [...(mayExport(who) ? (['export'] as const) : []), ...report.allowed],
   };
 }

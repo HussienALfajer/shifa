@@ -395,6 +395,7 @@ import '../models/start_voice_pack_request.dart';
 import '../models/starter_set_request.dart';
 import '../models/statement.dart';
 import '../models/statement_list.dart';
+import '../models/statement_month.dart';
 import '../models/stop_all_messaging.dart';
 import '../models/stop_clinic_messaging.dart';
 import '../models/subscription.dart';
@@ -1510,7 +1511,7 @@ abstract class CoreClient {
   /// One of the doctor’s own months; 404 for one not approved, or the open one not shown
   @GET('/commissions/mine/{month}')
   Future<Statement> myStatementRead({
-    @Path('month') required String month,
+    @Path('month') required StatementMonth month,
     @Query('cursor') String? cursor,
   });
 
@@ -1523,13 +1524,13 @@ abstract class CoreClient {
 
   /// The doctors’ statements of a month (the last ended one when none is named)
   @GET('/commissions/statements')
-  Future<StatementList> statementsList({@Query('month') String? month});
+  Future<StatementList> statementsList({@Query('month') StatementMonth? month});
 
   /// One doctor’s statement of a month; 404 before they joined and for a month to come
   @GET('/commissions/statements/{memberId}/{month}')
   Future<Statement> statementRead({
     @Path('memberId') required String memberId,
-    @Path('month') required String month,
+    @Path('month') required StatementMonth month,
     @Query('all') String? all,
     @Query('cursor') String? cursor,
   });
@@ -1538,7 +1539,7 @@ abstract class CoreClient {
   @POST('/commissions/statements/{memberId}/{month}/approve')
   Future<Statement> statementApprove({
     @Path('memberId') required String memberId,
-    @Path('month') required String month,
+    @Path('month') required StatementMonth month,
     @Body() required ApproveStatementRequest body,
   });
 
@@ -1546,7 +1547,7 @@ abstract class CoreClient {
   @POST('/commissions/statements/{memberId}/{month}/payouts')
   Future<Statement> payoutCreate({
     @Path('memberId') required String memberId,
-    @Path('month') required String month,
+    @Path('month') required StatementMonth month,
     @Body() required PayoutRequest body,
   });
 
@@ -1554,7 +1555,7 @@ abstract class CoreClient {
   @POST('/commissions/statements/{memberId}/{month}/payouts/preview')
   Future<PayoutPreview> payoutPreview({
     @Path('memberId') required String memberId,
-    @Path('month') required String month,
+    @Path('month') required StatementMonth month,
     @Body() required PayoutPreviewRequest body,
   });
 

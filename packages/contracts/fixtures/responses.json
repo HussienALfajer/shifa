@@ -8860,6 +8860,127 @@
       }
     },
     {
+      "name": "error pdf_unavailable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "pdf_unavailable",
+          "message": "No PDF can be made now; print the page from the browser"
+        }
+      }
+    },
+    {
+      "name": "error storage_unavailable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "storage_unavailable", "message": "The file storage is not available" }
+      }
+    },
+    {
+      "name": "error total_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "total_changed",
+          "message": "The total of the statement changed since it was read"
+        }
+      }
+    },
+    {
+      "name": "error month_open",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "month_open", "message": "The month has not ended yet" } }
+    },
+    {
+      "name": "error earlier_month_open",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "earlier_month_open",
+          "message": "An earlier month must be approved first",
+          "month": "2026-10"
+        }
+      }
+    },
+    {
+      "name": "error no_rule",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_rule",
+          "message": "The doctor has no commission rule; accept a share of zero"
+        }
+      }
+    },
+    {
+      "name": "error already_approved",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_approved", "message": "The statement is approved already" }
+      }
+    },
+    {
+      "name": "error not_approved",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_approved", "message": "The statement is not approved yet" }
+      }
+    },
+    {
+      "name": "error drawer_short",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "drawer_short",
+          "message": "The drawer holds less than the payment",
+          "holds": { "currency": "SYP", "minor": "500000" }
+        }
+      }
+    },
+    {
+      "name": "error above_remaining",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "above_remaining", "message": "The payment is more than what is left" }
+      }
+    },
+    {
+      "name": "error rate_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "rate_changed",
+          "message": "The rate changed since the payment was worked out",
+          "payoutPreview": {
+            "source": "outside",
+            "currency": "SYP",
+            "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+            "rate": "128",
+            "rounded": { "currency": "SYP", "minor": "128000" },
+            "baseEquivalent": { "currency": "USD", "minor": "1000" },
+            "fraction": { "currency": "USD", "minor": "0" },
+            "closes": false,
+            "drawerHolds": null,
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "error own_statement",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "own_statement", "message": "Nobody pays or reverses their own share" }
+      }
+    },
+    {
+      "name": "error already_reversed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_reversed", "message": "The payment is reversed already" }
+      }
+    },
+    {
       "name": "error too_many_rows",
       "schema": "ErrorEnvelope",
       "body": {

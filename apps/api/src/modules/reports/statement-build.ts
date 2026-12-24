@@ -139,12 +139,21 @@ export async function waitingMonths(tx: Tx, today: string): Promise<number> {
   const current = monthOf(today);
   const frozen = Map.groupBy(await frozenStatements(tx), (s) => s.memberId);
   const active = await monthsOf(tx);
+  const members = [...frozen.keys()];
+  const rules = Map.groupBy(await rulesOf(tx, members), (r) => r.memberId);
+  const changed = new Set((await labChanges(tx, members, rules)).map((x) => x.memberId));
   let waiting = 0;
-  for (const member of new Set([...frozen.keys(), ...active.keys()])) {
+  for (const member of new Set([...members, ...active.keys()])) {
     const closed = frozen.get(member)?.at(-1);
-    const months = new Set((active.get(member) ?? []).map((a) => a.month));
-    // A negative total waits in the month after it, whatever else is there.
-    if (closed && closed.totalMinor < 0n) months.add(shiftMonth(closed.month, 1));
+    const mine = active.get(member) ?? [];
+    const months = new Set(mine.map((a) => a.month));
+    // A negative total and what changed behind an approved month wait in the one after it.
+    const behind =
+      closed !== undefined &&
+      (closed.totalMinor < 0n ||
+        changed.has(member) ||
+        mine.some((a) => a.left && a.month <= closed.month));
+    if (behind) months.add(shiftMonth(closed.month, 1));
     for (const m of months) if (m > (closed?.month ?? '') && m < current) waiting += 1;
   }
   return waiting;
@@ -250,6 +259,40 @@ function linesOfRow(
   });
 }
 
+/** What a lab cost set or changed since the approval leaves each of `members` or takes back. */
+async function labChanges(
+  tx: Tx,
+  members: readonly string[],
+  rules: ReadonlyMap<string, readonly RuleRow[]>,
+): Promise<{ memberId: string; line: BuiltLine }[]> {
+  const sources = await labSources(tx, members);
+  const facts = await lineFacts(tx, [...new Set(sources.map((s) => s.lineId))]);
+  return sources.flatMap((s) => {
+    const line = facts.get(s.lineId);
+    const rule = rules.get(s.memberId)?.find((r) => r.id === s.ruleId);
+    if (!line || !rule) throw new Error('settled line without its rule');
+    const now = shareOf(s.collected, { net: line.net, labCost: line.labCost ?? 0n }, rule);
+    if (now.share === s.share) return [];
+    const change: BuiltLine = {
+      kind: 'adjustment',
+      cause: 'lab_cost',
+      month: s.month,
+      allocationId: s.allocationId,
+      receiptId: s.receiptId,
+      lineId: s.lineId,
+      day: s.day,
+      own: 0n,
+      currency: s.currency,
+      collected: 0n,
+      lab: now.lab - s.lab,
+      share: now.share - s.share,
+      ruleId: s.ruleId,
+      labCost: line.labCost ?? 0n,
+    };
+    return [{ memberId: s.memberId, line: change }];
+  });
+}
+
 /** What changed behind each doctor's last approved month, for their first open one. */
 async function settlements(
   tx: Tx,
@@ -276,35 +319,8 @@ async function settlements(
       add(r.memberId, linesOfRow(r, priced, l.rules.get(r.memberId) ?? [], true));
     }
   }
-  if (l.frozen.size > 0) {
-    const sources = (await labSources(tx)).filter((s) => members.includes(s.memberId));
-    const facts = await lineFacts(tx, [...new Set(sources.map((s) => s.lineId))]);
-    for (const s of sources) {
-      const line = facts.get(s.lineId);
-      const rule = l.rules.get(s.memberId)?.find((r) => r.id === s.ruleId);
-      if (!line || !rule) throw new Error('settled line without its rule');
-      const now = shareOf(s.collected, { net: line.net, labCost: line.labCost ?? 0n }, rule);
-      if (now.share === s.share) continue;
-      add(s.memberId, [
-        {
-          kind: 'adjustment',
-          cause: 'lab_cost',
-          month: s.month,
-          allocationId: s.allocationId,
-          receiptId: s.receiptId,
-          lineId: s.lineId,
-          day: s.day,
-          own: 0n,
-          currency: s.currency,
-          collected: 0n,
-          lab: now.lab - s.lab,
-          share: now.share - s.share,
-          ruleId: s.ruleId,
-          labCost: line.labCost ?? 0n,
-        },
-      ]);
-    }
-  }
+  const closed = members.filter((m) => l.frozen.has(m));
+  for (const x of await labChanges(tx, closed, l.rules)) add(x.memberId, [x.line]);
   return out;
 }
 

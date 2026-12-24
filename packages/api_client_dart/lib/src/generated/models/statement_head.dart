@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'commission_rule.dart';
 import 'money.dart';
 import 'statement_action.dart';
+import 'statement_month.dart';
 import 'statement_state.dart';
 
 part 'statement_head.g.dart';
@@ -35,10 +36,10 @@ class StatementHead {
   final bool active;
   final List<StatementAction> allowed;
   @JsonKey(includeIfNull: true)
-  final String? blockedBy;
+  final StatementMonth? blockedBy;
   final Money collected;
   final String memberId;
-  final String month;
+  final StatementMonth month;
   final String name;
   @JsonKey(includeIfNull: true)
   final Money? paid;

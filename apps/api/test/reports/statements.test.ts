@@ -18,7 +18,7 @@ import {
   setKey,
 } from '../billing/payments-support.ts';
 import type { Member } from '../queue/support.ts';
-import { figures, receivedOn, reportOf, rewritten } from './reports-support.ts';
+import { figures, homeOf, receivedOn, reportOf, rewritten } from './reports-support.ts';
 import {
   adjustmentsOf,
   approve,
@@ -220,6 +220,12 @@ describe('a month worked out live', () => {
       remaining: usd('0'),
       awaiting: usd('2127'),
     });
+    // The home counts them: A and B both months, C the last one.
+    const home = await homeOf({ app: w.day.world.app, cookie: w.owner });
+    expect(home.statements).toEqual({ waiting: 5 });
+    expect(home.attention.find((x) => x.key === 'unapproved')).toMatchObject({ count: 5 });
+    const desk = await homeOf({ app: w.day.world.app, cookie: w.desk.cookie });
+    expect(desk.statements).toBeNull();
   });
 });
 

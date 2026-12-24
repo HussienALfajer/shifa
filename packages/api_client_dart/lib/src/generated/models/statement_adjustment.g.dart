@@ -11,7 +11,7 @@ StatementAdjustment _$StatementAdjustmentFromJson(Map<String, dynamic> json) =>
       amount: Money.fromJson(json['amount'] as Map<String, dynamic>),
       causeKey: $enumDecode(_$StatementCauseEnumMap, json['causeKey']),
       invoiceId: json['invoiceId'] as String,
-      month: json['month'] as String,
+      month: json['month'] as StatementMonth,
       onValue: json['on'] as String,
       patientName: json['patientName'] as String?,
       service: json['service'] as String,

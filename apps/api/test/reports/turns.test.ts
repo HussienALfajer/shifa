@@ -3,8 +3,8 @@
 import { REPORT_LIMITS } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/index.ts';
-import type { Who } from '../../src/modules/reports/report-scope.ts';
 import { ReportReads } from '../../src/modules/reports/report-reads.ts';
+import type { Who } from '../../src/modules/reports/report-scope.ts';
 import { ReportsService } from '../../src/modules/reports/reports.service.ts';
 import { Turns } from '../../src/modules/reports/turns.ts';
 import { ApiError } from '../../src/platform/errors.ts';

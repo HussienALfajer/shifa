@@ -1,6 +1,7 @@
 // «ملفاتي» (spec A-12 criteria 27–30, 42; slice A-12-03): asking for a report as a file, the
 // member's own files, and a link of five minutes to one. Nobody else's file exists for them, an
 // owner's included. The making is `report-file-job.ts`.
+import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type FileLink,
@@ -17,7 +18,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { PdfRenderer } from '../print/index.ts';
-import { countRows, MOST_ROWS, makerOf } from './report-file-content.ts';
+import { countRows, keepsRoles, MOST_ROWS, makerOf } from './report-file-content.ts';
 import { ReportFileJob } from './report-file-job.ts';
 import {
   fileOfCommand,
@@ -100,7 +101,10 @@ export class ReportFilesService {
     return { items: rows.map((row) => reportFileView(row, now)) };
   }
 
-  /** The caller must still have the report's right in every branch the file covers. */
+  /**
+   * The caller must still have the report's right in every branch the file covers (404), and the
+   * roles they asked for it with (410: ask again).
+   */
   async link(who: Who, id: string, requestId: string): Promise<FileLink> {
     this.#stored();
     const { scope } = who;
@@ -116,6 +120,8 @@ export class ReportFilesService {
       const { branchIds } = row.filters as ReportFilters;
       const open = readable(who, await clinicFacts(tx, who, {}), key, branchIds);
       if (open.length < branchIds.length) throw new NotFoundException();
+      // Made with a role they no longer have, it may say more than they may read now.
+      if (!keepsRoles(row.maker, who)) throw new ApiError(410, 'expired');
       await this.#audit(tx, who, row.id, 'reports.file_opened', requestId, {
         report: key,
         format: row.format,
@@ -134,11 +140,13 @@ export class ReportFilesService {
   async #replayed(tx: Tx, who: Who, body: ReportFileRequest): Promise<ReportFile | null> {
     const row = await fileOfCommand(tx, body.commandId);
     if (!row) return null;
+    const { reportKey, filters, format } = body;
     const mine =
-      row.createdBy === who.scope.userId &&
-      row.reportKey === body.reportKey &&
-      row.format === body.format;
+      row.createdBy === who.scope.userId && row.reportKey === reportKey && row.format === format;
     if (!mine) throw new ApiError(409, 'command_id_taken');
+    const facts = await clinicFacts(tx, who, filters);
+    const same = filtersOf(reportScope(who, facts, reportKey, filters, this.clock));
+    if (!isDeepStrictEqual(row.filters, { ...same })) throw new ApiError(409, 'command_id_taken');
     return reportFileView(row, this.clock.now());
   }
 

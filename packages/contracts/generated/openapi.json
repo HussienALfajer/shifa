@@ -9911,8 +9911,7 @@
             "type": "integer"
           },
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "offset": {
             "maximum": 9007199254740991,
@@ -14050,8 +14049,7 @@
       "MyLiveStatement": {
         "properties": {
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "share": {
             "$ref": "#/components/schemas/Money"
@@ -14255,8 +14253,7 @@
       "MyStatementHead": {
         "properties": {
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "paid": {
             "$ref": "#/components/schemas/Money"
@@ -29734,8 +29731,7 @@
           "blockedBy": {
             "anyOf": [
               {
-                "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-                "type": "string"
+                "$ref": "#/components/schemas/StatementMonth"
               },
               {
                 "type": "null"
@@ -29778,8 +29774,7 @@
             "type": "string"
           },
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "name": {
             "type": "string"
@@ -29901,8 +29896,7 @@
             "type": "string"
           },
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "on": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
@@ -29996,8 +29990,7 @@
           "blockedBy": {
             "anyOf": [
               {
-                "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-                "type": "string"
+                "$ref": "#/components/schemas/StatementMonth"
               },
               {
                 "type": "null"
@@ -30013,8 +30006,7 @@
             "type": "string"
           },
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "name": {
             "type": "string"
@@ -30191,13 +30183,11 @@
             "type": "array"
           },
           "month": {
-            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-            "type": "string"
+            "$ref": "#/components/schemas/StatementMonth"
           },
           "months": {
             "items": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             },
             "type": "array"
           },
@@ -30234,6 +30224,10 @@
           "on"
         ],
         "type": "object"
+      },
+      "StatementMonth": {
+        "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+        "type": "string"
       },
       "StatementOpenSession": {
         "properties": {
@@ -48210,8 +48204,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           },
           {
@@ -48410,8 +48403,7 @@
             "name": "month",
             "required": false,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           }
         ],
@@ -48500,8 +48492,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           },
           {
@@ -48617,8 +48608,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           }
         ],
@@ -48727,8 +48717,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           }
         ],
@@ -48837,8 +48826,7 @@
             "name": "month",
             "required": true,
             "schema": {
-              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
-              "type": "string"
+              "$ref": "#/components/schemas/StatementMonth"
             }
           }
         ],

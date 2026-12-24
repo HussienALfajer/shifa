@@ -11,9 +11,9 @@ StatementList _$StatementListFromJson(Map<String, dynamic> json) =>
       items: (json['items'] as List<dynamic>)
           .map((e) => StatementHead.fromJson(e as Map<String, dynamic>))
           .toList(),
-      month: json['month'] as String,
+      month: json['month'] as StatementMonth,
       months: (json['months'] as List<dynamic>)
-          .map((e) => e as String)
+          .map((e) => e as StatementMonth)
           .toList(),
       totals: StatementTotals.fromJson(json['totals'] as Map<String, dynamic>),
     );

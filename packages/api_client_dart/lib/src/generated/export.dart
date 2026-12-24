@@ -970,6 +970,7 @@ export 'models/statement_ladder.dart';
 export 'models/statement_line.dart';
 export 'models/statement_list.dart';
 export 'models/statement_missing_lab.dart';
+export 'models/statement_month.dart';
 export 'models/statement_open_session.dart';
 export 'models/statement_state.dart';
 export 'models/statement_totals.dart';

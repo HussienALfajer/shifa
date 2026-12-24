@@ -29,13 +29,14 @@ import {
   heldIn,
   type PayoutMoney,
   payoutMoney,
+  seesHeld,
   writePayoutMovement,
 } from '../billing/index.ts';
 import { money } from './report-parts.ts';
 import { PLAIN, withinTime } from './report-reads.ts';
 import type { Who } from './report-scope.ts';
 import type { BuiltStatement, Ledger } from './statement-build.ts';
-import { inUnits, type PayoutParts, payoutParts } from './statement-math.ts';
+import { inUnits, type PayoutParts, payoutParts, underUnit } from './statement-math.ts';
 import { isOwnUnpaid, type Reader, remainingOf, statementOf, versionOf } from './statement-view.ts';
 import {
   builtOf,
@@ -47,6 +48,7 @@ import {
 } from './statements.service.ts';
 
 type Session = Awaited<ReturnType<typeof drawerFor>>;
+type DoctorPayout = typeof doctorPayout.$inferSelect;
 
 interface Asked {
   source: PayoutSource;
@@ -58,10 +60,22 @@ interface Asked {
 interface Plan {
   session: Session | null;
   holds: bigint | null;
+  /** The payer may be told `holds`; one who counts the drawer blind may not. */
+  tells: boolean;
   at: PayoutMoney;
 }
 
 const ownStatement = () => new ApiError(403, 'own_statement');
+/**
+ * Every answer here is the statement, so paying needs the right to read it too: a member who was
+ * only switched on for `commissions.pay` would else read another doctor's month (criterion 22).
+ */
+const mayRead = ({ permissions, principal }: Who): void => {
+  if (!permissions.holds(principal, 'commissions.view')) throw new ApiError(403, 'forbidden');
+};
+/** An amount the currency's notes cannot make. */
+const noNotes = () =>
+  new RequestValidationError([{ path: 'body.amount', code: 'custom', reason: 'cash_unit' }]);
 
 @Injectable()
 export class PayoutsService {
@@ -97,7 +111,13 @@ export class PayoutsService {
       await lockDoctor(tx, who, memberId);
       const { l, r, s } = await this.#approved(tx, who, memberId, month);
       const { frozen } = s;
-      if (await this.#replayed(tx, who, body.commandId, { statementId: frozen.id })) {
+      const same = {
+        statementId: frozen.id,
+        source: body.source,
+        currency: body.currency,
+        amountMinor: BigInt(body.amount),
+      };
+      if (await this.#replayed(tx, who, body.commandId, same)) {
         return freshStatement(tx, l, r, memberId, month);
       }
       if (versionOf(s) !== body.expectVersion) {
@@ -111,11 +131,7 @@ export class PayoutsService {
           payoutParts({ ...plan.at, left, amount: asked.amount }) ?? this.#parts(s, plan, null);
         throw refusal('rate_changed', { payoutPreview: previewOf(l, s, plan, asked, parts) });
       }
-      if (!inUnits(asked.amount, plan.at.unit)) {
-        throw new RequestValidationError([
-          { path: 'body.amount', code: 'custom', reason: 'cash_unit' },
-        ]);
-      }
+      if (!inUnits(asked.amount, plan.at.unit)) throw noNotes();
       const parts = this.#parts(s, plan, asked.amount);
       this.#covered(plan, asked, parts);
       const at = this.clock.now();
@@ -221,9 +237,10 @@ export class PayoutsService {
     s: BuiltStatement & { frozen: NonNullable<BuiltStatement['frozen']> };
   }> {
     const r = await readerOf(tx, who);
+    if (isOwnUnpaid(r, memberId)) throw ownStatement();
+    mayRead(who);
     const l = await openLedger(tx, who, this.clock);
     const s = await builtOf(tx, l, memberId, month);
-    if (isOwnUnpaid(r, memberId)) throw ownStatement();
     const { frozen } = s;
     if (frozen === null) throw new ApiError(409, 'not_approved');
     return { l, r, s: { ...s, frozen } };
@@ -234,18 +251,24 @@ export class PayoutsService {
     tx: Tx,
     who: Who,
     commandId: string,
-    same: { statementId?: string; reversesId?: string },
+    same:
+      | Pick<DoctorPayout, 'statementId' | 'source' | 'currency' | 'amountMinor'>
+      | { reversesId: string },
   ): Promise<boolean> {
     const [held] = await tx
       .select()
       .from(doctorPayout)
       .where(eq(doctorPayout.commandId, commandId));
     if (!held) return false;
-    const mine =
-      held.createdBy === who.scope.userId &&
-      held.reversesId === (same.reversesId ?? null) &&
-      (same.statementId === undefined || held.statementId === same.statementId);
-    if (!mine) throw new ApiError(409, 'command_id_taken');
+    const again =
+      'reversesId' in same
+        ? held.reversesId === same.reversesId
+        : held.reversesId === null &&
+          held.statementId === same.statementId &&
+          held.source === same.source &&
+          held.currency === same.currency &&
+          held.amountMinor === same.amountMinor;
+    if (!again || held.createdBy !== who.scope.userId) throw new ApiError(409, 'command_id_taken');
     return true;
   }
 
@@ -255,6 +278,7 @@ export class PayoutsService {
     return {
       session,
       holds: session ? await heldIn(tx, session, currency) : null,
+      tells: session !== null && seesHeld(who, session),
       at: await payoutMoney(tx, who, this.clock, {
         currency,
         branchId: session?.branchId ?? null,
@@ -263,13 +287,15 @@ export class PayoutsService {
   }
 
   #parts(s: BuiltStatement, plan: Plan, amount: bigint | null): PayoutParts {
-    const parts = payoutParts({ ...plan.at, left: remainingOf(s), amount });
-    if (!parts) throw new ApiError(409, 'above_remaining');
-    return parts;
+    const asked = { ...plan.at, left: remainingOf(s), amount };
+    const parts = payoutParts(asked);
+    if (parts) return parts;
+    throw underUnit(asked) ? noNotes() : new ApiError(409, 'above_remaining');
   }
 
   #covered(plan: Plan, { currency }: Asked, { rounded }: PayoutParts): void {
     if (plan.holds !== null && plan.holds < rounded) {
+      if (!plan.tells) throw new ApiError(409, 'drawer_short');
       throw refusal('drawer_short', { holds: money(currency, plan.holds) });
     }
   }
@@ -310,7 +336,7 @@ export class PayoutsService {
 function previewOf(
   l: Ledger,
   s: BuiltStatement,
-  { at, holds }: Plan,
+  { at, holds, tells }: Plan,
   { source, currency }: Asked,
   parts: PayoutParts,
 ): PayoutPreview {
@@ -323,7 +349,7 @@ function previewOf(
     baseEquivalent: money(l.scope.base, parts.base),
     fraction: money(l.scope.base, parts.fraction),
     closes: parts.closes,
-    drawerHolds: holds === null ? null : money(currency, holds),
+    drawerHolds: holds === null || !tells ? null : money(currency, holds),
     version: versionOf(s),
   };
 }

@@ -8,7 +8,7 @@ part of 'my_statement_head.dart';
 
 MyStatementHead _$MyStatementHeadFromJson(Map<String, dynamic> json) =>
     MyStatementHead(
-      month: json['month'] as String,
+      month: json['month'] as StatementMonth,
       paid: Money.fromJson(json['paid'] as Map<String, dynamic>),
       remaining: Money.fromJson(json['remaining'] as Map<String, dynamic>),
       share: Money.fromJson(json['share'] as Map<String, dynamic>),

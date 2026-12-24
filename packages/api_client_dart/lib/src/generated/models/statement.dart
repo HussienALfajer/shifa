@@ -13,6 +13,7 @@ import 'statement_approval.dart';
 import 'statement_checks.dart';
 import 'statement_ladder.dart';
 import 'statement_line.dart';
+import 'statement_month.dart';
 import 'statement_state.dart';
 
 part 'statement.g.dart';
@@ -54,7 +55,7 @@ class Statement {
   @JsonKey(includeIfNull: true)
   final StatementApproval? approval;
   @JsonKey(includeIfNull: true)
-  final String? blockedBy;
+  final StatementMonth? blockedBy;
   @JsonKey(includeIfNull: true)
   final StatementChecks? checks;
   final Money collected;
@@ -63,7 +64,7 @@ class Statement {
   final List<StatementLine> lines;
   final bool liveForDoctor;
   final String memberId;
-  final String month;
+  final StatementMonth month;
   final String name;
   @JsonKey(includeIfNull: true)
   final String? nextCursor;

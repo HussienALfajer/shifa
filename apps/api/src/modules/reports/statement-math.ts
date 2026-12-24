@@ -149,8 +149,8 @@ const toUnit = (n: Decimal, unit: bigint): bigint => rounded(n.div(dec(unit))) *
 
 /**
  * A payment as it would be made; null when it is nothing or above what is left. It closes the
- * statement when what would remain is less than the cash unit can pay; `fraction` is that rest:
- * + kept by the clinic, − added by it.
+ * statement when it is all that is left in the currency's notes, or when what would remain is less
+ * than they can pay; `fraction` is that rest: + kept by the clinic, − added by it.
  */
 export function payoutParts({ left, rate, unit, amount }: PayoutAsk): PayoutParts | null {
   const inCurrency = (base: bigint) => toUnit(dec(base).mul(dec(rate)), unit);
@@ -158,10 +158,16 @@ export function payoutParts({ left, rate, unit, amount }: PayoutAsk): PayoutPart
   if (left <= 0n || paid <= 0n) return null;
   const base = rounded(dec(paid).div(dec(rate)));
   const rest = left - base;
-  const closes = inCurrency(rest) === 0n;
+  // The rest alone does not tell: `base` is rounded to whole cents, which can push it past half a
+  // note, and paying everything must never be refused or leave some.
+  const closes = paid === inCurrency(left) || inCurrency(rest) === 0n;
   if (rest < 0n && !closes) return null;
   return { rounded: paid, base, fraction: closes ? rest : 0n, closes };
 }
+
+/** Whether the payment asked for is less than the smallest note. */
+export const underUnit = ({ left, rate, unit, amount }: PayoutAsk): boolean =>
+  left > 0n && toUnit(amount === null ? dec(left).mul(dec(rate)) : dec(amount), unit) <= 0n;
 
 /** Whether an amount can be paid in notes of `unit`. */
 export const inUnits = (amount: bigint, unit: bigint): boolean => amount % unit === 0n;

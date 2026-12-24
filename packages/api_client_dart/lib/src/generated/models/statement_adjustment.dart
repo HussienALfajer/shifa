@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'money.dart';
 import 'statement_cause.dart';
+import 'statement_month.dart';
 
 part 'statement_adjustment.g.dart';
 
@@ -27,7 +28,7 @@ class StatementAdjustment {
   final Money amount;
   final StatementCause causeKey;
   final String invoiceId;
-  final String month;
+  final StatementMonth month;
 
   /// The name has been replaced because it contains a keyword. Original name: `on`.
   @JsonKey(name: 'on')

@@ -15,7 +15,10 @@ export const STATEMENT_LIMITS = {
 } as const;
 
 /** `2026-11`. */
-export const StatementMonth = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
+export const StatementMonth = z
+  .string()
+  .regex(/^20\d{2}-(0[1-9]|1[0-2])$/)
+  .meta({ id: 'StatementMonth' });
 
 /**
  * `open`: the month has not ended; `ready`: it has, and waits for approval; `approved`: nothing paid
@@ -210,7 +213,7 @@ export const PayoutPreview = z
     fraction: Money,
     /** Nothing is left after it. */
     closes: z.boolean(),
-    /** What the drawer holds in the currency; null outside. */
+    /** What the drawer holds in the currency; null outside, and for a payer who counts it blind. */
     drawerHolds: Money.nullable(),
     /** The statement's version it was worked out on. */
     version: z.number().int().min(0),

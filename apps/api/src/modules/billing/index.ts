@@ -35,6 +35,7 @@ export {
   heldIn,
   type PayoutMoney,
   payoutMoney,
+  seesHeld,
   writePayoutMovement,
 } from './payout-drawer.ts';
 export { fill, type InstallmentRow } from './plans-store.ts';

@@ -38,6 +38,12 @@ export function whoOf(maker: Record<string, unknown>, permissions: PermissionChe
   return { principal, permissions, scope: { tenantId, branchId, userId } };
 }
 
+/** Whether the reader still has every role they asked for the file with. */
+export const keepsRoles = (maker: Record<string, unknown>, { principal }: Who): boolean =>
+  parsePrincipal(maker).roles.every((was) =>
+    principal.roles.some((r) => r.role === was.role && r.branchId === was.branchId),
+  );
+
 const narrow = (s: ReportScope, limits: ReportScope['limits']): ReportScope => ({ ...s, limits });
 
 /** How many rows the file would hold: the lists' lines, or the documents behind the figures. */

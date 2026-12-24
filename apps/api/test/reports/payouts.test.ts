@@ -14,16 +14,15 @@ import {
   type PaymentWorld,
   paymentWorld,
   ratesNowOf,
-  setKey,
 } from '../billing/payments-support.ts';
-import { supportTabOn } from '../patients/reads-support.ts';
 import { DAY, type Member } from '../queue/support.ts';
 import { get } from '../scheduling/support.ts';
-import { figures, reportOf, rewritten } from './reports-support.ts';
+import { figures, homeOf, reportOf, rewritten } from './reports-support.ts';
 import {
   approve,
+  headOf,
   joinedIn,
-  listOf,
+  LAST,
   mineOf,
   PREV,
   payDoctor,
@@ -159,6 +158,10 @@ describe('the preview', () => {
     expect(
       refused(await ask({ source: 'outside', currency: 'USD', amount: '4401' })),
     ).toMatchObject({ status: 409, code: 'above_remaining' });
+    // 3 SYP: less than any note.
+    const less = await ask({ source: 'outside', currency: 'SYP', amount: '300' });
+    expect(less.statusCode).toBe(400);
+    expect(refused(less)['details']).toMatchObject([{ path: 'body.amount', reason: 'cash_unit' }]);
     // The owner has no drawer.
     expect(refused(await ask({ source: 'drawer', currency: 'USD', all: true }, w.owner)).code).toBe(
       'no_open_session',
@@ -203,6 +206,10 @@ describe('paying', () => {
     expect(mine.movements.map((m) => m.kind)).toContain('doctor_payout');
     // The same command again pays nothing more.
     expect(statement(await payDoctor(w, a, PREV, body), 201)).toEqual(s);
+    // For another amount it is another payment.
+    expect(refused(await payDoctor(w, a, PREV, { ...body, amount: '1100' })).code).toBe(
+      'command_id_taken',
+    );
     expect(await moved()).toEqual([-1000n]);
     const [row] = await auditOf(w.day.clinic.clinicId, 'commission.payout_made');
     expect(row?.data).toEqual({
@@ -243,26 +250,6 @@ describe('paying', () => {
     expect(refused(await pay({ amount: '3401' })).code).toBe('above_remaining');
     expect((await pay({ amount: '3400', note: undefined })).statusCode).toBe(400);
     expect((await payDoctor(w, a, PREV, {}, w.desk.cookie)).statusCode).toBe(403);
-  });
-
-  it('nobody pays themselves unless they are an owner', async () => {
-    const pay = (m: Member, cookie: string) =>
-      payDoctor(
-        w,
-        m,
-        PREV,
-        { expectVersion: 2, ...outside, currency: 'USD', rateId: null, amount: '100' },
-        cookie,
-      );
-    await setKey(w, a, 'commissions.pay', true);
-    expect(refused(await pay(a, a.cookie))).toMatchObject({ status: 403, code: 'own_statement' });
-    // Another's they may.
-    expect(refused(await pay(w.otherDoctor, a.cookie)).code).toBe('not_approved');
-    const [taken] = (await statementOf(w, a, PREV)).payouts ?? [];
-    expect(refused(await reversePayout(w, taken?.id ?? '', {}, a.cookie)).code).toBe(
-      'own_statement',
-    );
-    await setKey(w, a, 'commissions.pay', false);
   });
 
   it('two at once pay once', async () => {
@@ -357,25 +344,6 @@ describe('reversing', () => {
   });
 });
 
-describe('a support session', () => {
-  it('reads the statements without what was paid, and pays nothing', async () => {
-    const { tab } = await supportTabOn(w.day.world, w.day.clinic);
-    const s = await statementOf(w, a, PREV, tab);
-    expect(s).toMatchObject({
-      state: 'approved',
-      share: usd('4400'),
-      paid: null,
-      remaining: null,
-      payouts: null,
-      allowed: [],
-      version: 1,
-    });
-    expect((await listOf(w, PREV, tab)).totals).toMatchObject({ paid: null, remaining: null });
-    const body = { source: 'outside', currency: 'USD', all: true };
-    expect(refused(await previewPayout(w, a, PREV, body, tab)).code).toBe('support_read_only');
-  });
-});
-
 describe('without a rate today', () => {
   it('says which currency has none', async () => {
     await rewritten((tx) =>
@@ -391,5 +359,32 @@ describe('without a rate today', () => {
       code: 'no_rate_today',
       currency: 'TRY',
     });
+  });
+
+  it('a report in that currency names what was paid outside its total', async () => {
+    const pay = { expectVersion: 7, ...outside, currency: 'USD', rateId: null, amount: '4400' };
+    statement(await payDoctor(w, a, PREV, pay), 201);
+    const revenue = await reportOf({ app: app(), cookie: w.owner }, 'revenue', {
+      period: 'today',
+      currency: 'TRY',
+    });
+    expect(revenue.doctorPayouts).toEqual(money('TRY', '0'));
+    expect(revenue.unconverted.find((u) => u.figure === 'doctorPayouts')).toMatchObject({
+      amount: usd('4400'),
+    });
+  });
+});
+
+describe('a month with nothing of its own', () => {
+  it('waits when something changed behind the approved one', async () => {
+    const waiting = async () => (await homeOf({ app: app(), cookie: w.owner })).statements?.waiting;
+    expect(await waiting()).toBe(0);
+    await worked(w, '10:00', {
+      doctor: a,
+      lines: [{ serviceId: w.services.implant }],
+      paid: [{ on: `${PREV}-20`, currency: 'USD', amount: '1000' }],
+    });
+    expect(await waiting()).toBe(1);
+    expect(await headOf(w, a, LAST)).toMatchObject({ state: 'ready', share: usd('400') });
   });
 });

@@ -43,8 +43,8 @@ import {
   type Reading,
   remainingOf,
   rulesIn,
-  stateOf,
   statementOf,
+  stateOf,
 } from './statement-view.ts';
 
 const LINES_AT_ONCE = 500;

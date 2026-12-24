@@ -8,7 +8,7 @@ part of 'my_live_statement.dart';
 
 MyLiveStatement _$MyLiveStatementFromJson(Map<String, dynamic> json) =>
     MyLiveStatement(
-      month: json['month'] as String,
+      month: json['month'] as StatementMonth,
       share: Money.fromJson(json['share'] as Map<String, dynamic>),
     );
 

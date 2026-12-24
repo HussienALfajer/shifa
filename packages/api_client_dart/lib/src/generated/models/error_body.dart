@@ -29,6 +29,7 @@ import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
 import 'statement.dart';
+import 'statement_month.dart';
 import 'support_ended.dart';
 import 'unacknowledged_line.dart';
 import 'validation_issue.dart';
@@ -175,7 +176,7 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final int? missing;
   @JsonKey(includeIfNull: false)
-  final String? month;
+  final StatementMonth? month;
   @JsonKey(includeIfNull: false)
   final int? offset;
   @JsonKey(includeIfNull: false)

@@ -49,14 +49,17 @@ What the shapes above became; the drawings are unchanged.
 - **A support session** reads statements with `paid`, `remaining` and `payouts` null, and pays nothing.
 - **Approve** also answers `already_approved` for a month behind an approved one that held nothing. `acceptNoRule` is needed when any line has no rule, not only when the whole month has none.
 - **Pay**: the body has `amount` (the preview's `rounded`) and `rateId` (null for dollars); 409 `not_approved` before the approval; 400 `cash_unit` for an amount the notes cannot make. The preview's `amount` or `all: true`, never both.
+- Every payout route needs `commissions.view` beside `commissions.pay` (403 `forbidden`), since each answers a statement. A drawer pays only while its member is a cashier there.
+- `drawerHolds` is null, and `drawer_short` has no `holds`, for a payer who counts the drawer blind (no `billing.cash.approve`): «ادفع ما في الصندوق» is not offered then. An amount smaller than any note answers 400 `cash_unit`.
 - **Reverse** of a payment made outside the drawer needs no open drawer.
 - **Live switch** off removes the member's override; it is the same row as the team screen's.
 - `reversedBy` and `reverses` are the ids of payments.
 - **Report files**: `filters` in the ask are the report's own query. 429 `rate_limited` past five files of one member on their way. `rows` is what the file lists. `bytes` and `expiresAt` are null until it is ready; the 24 hours start then. An expired file's line stays one more day.
 - 409 `pdf_unavailable` when the PDF service is not set up; when it is only away for a while the file is tried three times, then `failed`.
+- The link answers 410 `expired` («اطلبه من جديد») also when its maker no longer has a role they asked with.
 - The link answers the file `inline` like every file link; the page names it with the `download` attribute.
 - **The Excel file** has what the page has: the figures, one sheet for each group and one for the rows, an amount beside its currency. The drawing's «الخدمة» and «الطبيب» on every row and the column of the previous period are only there where the report's own rows have them.
-- The `revenue` report gains `doctorPayouts`, beside the figures and never in them; `rounding` gains the payouts' fractions; the sessions and the Z report gain `doctor_payout`; the home gains `unapproved`.
+- The `revenue` and `expenses` reports gain `doctorPayouts`, beside the figures and never in them (without a rate: in `unconverted[]`); `rounding` gains the payouts' fractions; the sessions and the Z report gain `doctor_payout`; the home gains `unapproved`.
 
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.

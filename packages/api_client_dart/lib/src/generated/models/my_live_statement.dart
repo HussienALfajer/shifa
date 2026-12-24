@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'money.dart';
+import 'statement_month.dart';
 
 part 'my_live_statement.g.dart';
 
@@ -15,7 +16,7 @@ class MyLiveStatement {
   factory MyLiveStatement.fromJson(Map<String, Object?> json) =>
       _$MyLiveStatementFromJson(json);
 
-  final String month;
+  final StatementMonth month;
   final Money share;
 
   Map<String, Object?> toJson() => _$MyLiveStatementToJson(this);

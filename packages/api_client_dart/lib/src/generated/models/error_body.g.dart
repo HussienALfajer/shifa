@@ -84,7 +84,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
   missing: (json['missing'] as num?)?.toInt(),
-  month: json['month'] as String?,
+  month: json['month'] as StatementMonth?,
   offset: (json['offset'] as num?)?.toInt(),
   paid: json['paid'] == null
       ? null

@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'money.dart';
+import 'statement_month.dart';
 import 'statement_state.dart';
 
 part 'my_statement_head.g.dart';
@@ -22,7 +23,7 @@ class MyStatementHead {
   factory MyStatementHead.fromJson(Map<String, Object?> json) =>
       _$MyStatementHeadFromJson(json);
 
-  final String month;
+  final StatementMonth month;
   final Money paid;
   final Money remaining;
   final Money share;

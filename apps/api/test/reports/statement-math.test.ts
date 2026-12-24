@@ -10,6 +10,7 @@ import {
   type ShareRule,
   shareOf,
   splitBy,
+  underUnit,
 } from '../../src/modules/reports/statement-math.ts';
 import { randomOf } from './random.ts';
 
@@ -123,6 +124,22 @@ describe('a payment', () => {
     });
   });
 
+  it('of all that is left closes it where the cents or half a note would not', () => {
+    const all = (left: bigint, at: { rate: string; unit: bigint } = syp) => {
+      const { rounded, base, fraction, closes } = payoutParts({ left, ...at, amount: null }) ?? {};
+      return [rounded, base, fraction, closes];
+    };
+    // 44.02 × 128 = 5,634.56 → 5,630 = 43.98; 44.18 × 128 = 5,655.04 → 5,660 = 44.22.
+    expect(all(4_402n)).toEqual([563_000n, 4_398n, 4n, true]);
+    expect(all(4_418n)).toEqual([566_000n, 4_422n, -4n, true]);
+    // The base currency itself, at exactly half a note.
+    expect(all(1_250n, { rate: '1', unit: 500n })).toEqual([1_500n, 1_500n, -250n, true]);
+    // The same amount sent back pays the same.
+    expect(payoutParts({ left: 4_418n, ...syp, amount: 566_000n })).toMatchObject({ closes: true });
+    expect(underUnit({ left: 3n, ...syp, amount: null })).toBe(true);
+    expect(underUnit({ left: 4_400n, ...syp, amount: 565_000n })).toBe(false);
+  });
+
   it('of a part leaves the rest, and above it is none', () => {
     expect(payoutParts({ left: 4_400n, ...syp, amount: 123_456n })).toEqual({
       rounded: 123_000n,
@@ -143,6 +160,11 @@ describe('a payment', () => {
       const rate = ['1', '39.5', '128'][below(3)] ?? '1';
       const amount = below(2) === 0 ? null : BigInt(1 + below(50_000_000));
       const p = payoutParts({ left, rate, unit, amount });
+      // All that is left is always payable, but for less than half a note, and always closes it.
+      if (amount === null) {
+        expect(p === null).toBe(underUnit({ left, rate, unit, amount }));
+        if (p) expect(p.closes).toBe(true);
+      }
       if (!p) continue;
       expect(inUnits(p.rounded, unit)).toBe(true);
       expect(p.rounded > 0n).toBe(true);

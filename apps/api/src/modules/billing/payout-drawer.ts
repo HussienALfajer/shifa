@@ -11,14 +11,15 @@ import { memberOfUser } from '../scheduling/index.ts';
 import { moneyOf } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
 import { openSessionFor } from './payments-plan.ts';
-import type { Who } from './session-access.ts';
+import { approverIn, assertCashier, type Who } from './session-access.ts';
 import { expectedCash, type SessionRow, zoneOf } from './sessions-store.ts';
 import { markFirstPosting, saveSession } from './sessions-writes.ts';
 import { activeBranches, billingValues } from './settings-store.ts';
 
 /**
  * The payer's own open drawer, the one in the branch they work in first; 409 `no_open_session`
- * without one, and a payment's other refusals (awaiting approval, past its day).
+ * without one, 403 for a member no longer a cashier there, and a payment's other refusals (awaiting
+ * approval, past its day).
  */
 export async function drawerFor(
   tx: Tx,
@@ -40,6 +41,7 @@ export async function drawerFor(
     mine.find((s) => s.state === 'open') ??
     mine[0];
   if (!found) throw new ApiError(409, 'no_open_session');
+  assertCashier(who, found.branchId);
   return openSessionFor(tx, who, found.branchId, await zoneOf(tx, found.branchId), clock, lock);
 }
 
@@ -83,6 +85,10 @@ export async function heldIn(tx: Tx, session: SessionRow, currency: Currency): P
   if (held === undefined) throw invalid('body.currency', 'currency_off');
   return held;
 }
+
+/** Whether the payer may be told what the drawer holds: whoever counts it blind may not. */
+export const seesHeld = (who: Who, session: SessionRow): boolean =>
+  approverIn(who, session.branchId);
 
 /** The movement of a payment (`amount` below zero) or of its reversal, in the locked `session`. */
 export async function writePayoutMovement(

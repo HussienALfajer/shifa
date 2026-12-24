@@ -2,6 +2,7 @@
 // spreadsheet is ever read. Every sheet goes right to left; the first says what the file is.
 // * Text is stored as text, whatever it begins with: `=1+1` is a name, never a formula.
 // * An amount is a number with its currency in the column after it; a date is a date.
+import { setImmediate } from 'node:timers/promises';
 import type { ReportCell } from '@shifa/contracts';
 import { type Currency, minorToMajor } from '@shifa/money';
 import { codeText, type PaperTable, type ReportPaper } from '@shifa/print-templates';
@@ -147,8 +148,21 @@ function namesOf(tables: readonly { sheet: string }[]): string[] {
   });
 }
 
+/**
+ * One file at a time in the process, whichever clinic asked: a sheet is built in one go on the main
+ * thread (some 2 s at 50,000 rows), so several together would hold up every clinic's requests.
+ */
 export class ExcelReportWriter implements ReportWriter {
-  async write(paper: ReportPaper): Promise<Buffer> {
+  #last: Promise<unknown> = Promise.resolve();
+
+  write(paper: ReportPaper): Promise<Buffer> {
+    // Requests that waited get their turn between two files.
+    const made = this.#last.then(() => setImmediate()).then(() => this.#file(paper));
+    this.#last = made.catch(() => undefined);
+    return made;
+  }
+
+  #file(paper: ReportPaper): Promise<Buffer> {
     const [groups, ...others] = paper.tables;
     const sheets = [
       { sheet: 'عن الملف', data: about(paper), columns: [{ width: 14 }, { width: 48 }] },

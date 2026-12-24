@@ -12,10 +12,10 @@ StatementHead _$StatementHeadFromJson(Map<String, dynamic> json) =>
       allowed: (json['allowed'] as List<dynamic>)
           .map((e) => $enumDecode(_$StatementActionEnumMap, e))
           .toList(),
-      blockedBy: json['blockedBy'] as String?,
+      blockedBy: json['blockedBy'] as StatementMonth?,
       collected: Money.fromJson(json['collected'] as Map<String, dynamic>),
       memberId: json['memberId'] as String,
-      month: json['month'] as String,
+      month: json['month'] as StatementMonth,
       name: json['name'] as String,
       paid: json['paid'] == null
           ? null

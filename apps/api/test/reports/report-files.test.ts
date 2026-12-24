@@ -269,6 +269,18 @@ describe('whose file it is', () => {
     expect((await linkTo(file.id, w.accountant.cookie)).statusCode).toBe(404);
     await setKey(w, w.accountant, 'reports.finance', true);
     expect((await linkTo(file.id, w.accountant.cookie)).statusCode).toBe(200);
+    // Made with a role they no longer have: asked for again.
+    const [row] = await db().select().from(reportFile).where(eq(reportFile.id, file.id));
+    const { tenantId } = row ?? { tenantId: '' };
+    const roles = [{ role: 'owner', tenantId, branchId: null }];
+    await db()
+      .update(reportFile)
+      .set({ maker: { ...row?.maker, roles } })
+      .where(eq(reportFile.id, file.id));
+    expect(refused(await linkTo(file.id, w.accountant.cookie))).toMatchObject({
+      status: 410,
+      code: 'expired',
+    });
   });
 
   it('asked for and opened are in the audit log, by ids and codes', async () => {
@@ -287,7 +299,10 @@ describe('limits', () => {
     const commandId = randomUUID();
     const first = fileOf(await ask({ commandId }));
     expect(fileOf(await ask({ commandId })).id).toBe(first.id);
-    expect(refused(await ask({ commandId, format: 'pdf' })).code).toBe('command_id_taken');
+    const other = { ...FILTERS, period: 'last_month' };
+    for (const body of [{ format: 'pdf' }, { filters: other }]) {
+      expect(refused(await ask({ commandId, ...body })).code).toBe('command_id_taken');
+    }
     await job.settled();
   });
 
@@ -344,6 +359,16 @@ describe('what does not go well', () => {
     expect(await row()).toMatchObject({ state: 'failed', attempts: 3, fileId: null });
     expect((await mine()).find((f) => f.id === id)).toMatchObject({ state: 'failed' });
     expect((await linkTo(id)).statusCode).toBe(404);
+  });
+
+  it('one whose last try ended with its process is not taken again', async () => {
+    const { id } = await made();
+    await db()
+      .update(reportFile)
+      .set({ state: 'preparing', attempts: 3, bytes: null, expiresAt: null, fileId: null })
+      .where(eq(reportFile.id, id));
+    await ranAt(1);
+    expect((await mine()).find((f) => f.id === id)).toMatchObject({ state: 'failed' });
   });
 
   it('one the service makes on its second try is ready', async () => {

@@ -35,7 +35,7 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by
 | 16, 17, 18 | `statements.test.ts` (two months worked out by hand: a rule change, three lab modes, a half-paid line, no rule), `statement-math.test.ts` |
 | 19, 45, 46, 47, 58 | `statements.test.ts` («approving»), frozen rows in `packages/db/test/statement-guards.test.ts` |
 | 20 | `statements.test.ts` («after the approval») |
-| 21, 49, 54 | `payouts.test.ts`, `statement-math.test.ts` («a payment»), `test/billing/sessions*.test.ts` |
+| 21, 49, 54 | `payouts.test.ts`, `payout-rights.test.ts`, `statement-math.test.ts` («a payment»), `test/billing/sessions*.test.ts` |
 | 22, 50 | `statements.test.ts` («كشفي») |
 | 48 | `sample-month.test.ts`, `report-files.test.ts` (the figure «حصص الأطباء المدفوعة») |
 | 27, 30, 42 | `report-files.test.ts` (real storage) |
@@ -45,7 +45,10 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by
 | Isolation, roles, support session | `packages/db/test/isolation/cases/statements.ts`, `test/architecture/` (route matrix, table access), `test/support-access/support-matrix.test.ts` |
 
 ## Review
-`reviewer` and `security-reviewer` run before the PR.
+`reviewer` and `security-reviewer` ran on the first version; every finding below is fixed with a test, except those named in the [backlog](../backlog.md) («Statements and report files: small follow-ups»).
+- Blocking (correctness): «كل الباقي» in SYP or TRY was refused, or left cents nobody could pay, for about one amount in ten.
+- Blocking (security): a payout's preview told a cashier who counts blind what the drawer holds; a member no longer a cashier could still pay from a drawer left open; `commissions.pay` alone read a statement through a refused payment (it now needs `commissions.view` too).
+- Also: the home missed a month that only settles an earlier one; a file whose last try ended with its process was tried for ever; payouts without a rate counted as nothing in a report; the same command with other content passed as a repeat; «كشفي» read the clinic's settled lines once a month; an old file opened after its maker lost a role; several Excel files at once held up every clinic (now one at a time).
 
 ## Notes for the next session
 - A-12-04 reuses `report_file`'s pattern (a job by timer and by the next ask, `StoredFiles.keepReport`, the 5-minute link), not its table.

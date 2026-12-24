@@ -7,7 +7,7 @@ import {
   type ReportQuery,
 } from '@shifa/contracts';
 import { reportFile, type Tx } from '@shifa/db';
-import { and, asc, desc, eq, gt, lte, min, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, lte, min, or, sql } from 'drizzle-orm';
 
 export type ReportFileRow = typeof reportFile.$inferSelect;
 
@@ -105,15 +105,23 @@ export async function ownFile(
   return row ?? null;
 }
 
-/** Takes the oldest file due, until `until`: another process leaves it alone meanwhile. */
+/**
+ * Takes the oldest file due, until `until`: another process leaves it alone meanwhile. One whose
+ * last try never came back (the process ended in it) has failed: it is not tried for ever.
+ */
 export async function claimFile(
   tx: Tx,
   { at, until }: { at: Date; until: Date },
 ): Promise<ReportFileRow | null> {
+  const isDue = and(eq(reportFile.state, 'preparing'), lte(reportFile.nextAttemptAt, at));
+  await tx
+    .update(reportFile)
+    .set({ state: 'failed' })
+    .where(and(isDue, gte(reportFile.attempts, TRIES)));
   const [due] = await tx
     .select({ id: reportFile.id, attempts: reportFile.attempts })
     .from(reportFile)
-    .where(and(eq(reportFile.state, 'preparing'), lte(reportFile.nextAttemptAt, at)))
+    .where(isDue)
     .orderBy(asc(reportFile.nextAttemptAt), asc(reportFile.id))
     .limit(1)
     .for('update', { skipLocked: true });

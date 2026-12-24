@@ -17,7 +17,7 @@ Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(
   approval: json['approval'] == null
       ? null
       : StatementApproval.fromJson(json['approval'] as Map<String, dynamic>),
-  blockedBy: json['blockedBy'] as String?,
+  blockedBy: json['blockedBy'] as StatementMonth?,
   checks: json['checks'] == null
       ? null
       : StatementChecks.fromJson(json['checks'] as Map<String, dynamic>),
@@ -29,7 +29,7 @@ Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(
       .toList(),
   liveForDoctor: json['liveForDoctor'] as bool,
   memberId: json['memberId'] as String,
-  month: json['month'] as String,
+  month: json['month'] as StatementMonth,
   name: json['name'] as String,
   nextCursor: json['nextCursor'] as String?,
   paid: json['paid'] == null
