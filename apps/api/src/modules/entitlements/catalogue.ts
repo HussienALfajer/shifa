@@ -33,6 +33,11 @@ export const PRODUCTION_ENTITLEMENTS = [
     kind: 'feature',
     description: 'The clinic’s own WhatsApp number and its automatic messages (A-09-02)',
   },
+  {
+    key: 'queue.voice',
+    kind: 'feature',
+    description: 'Calling by voice on the waiting-room screens (A-10 criterion 28)',
+  },
 ] as const satisfies readonly EntitlementDefinition[];
 
 /** Injection token of the EntitlementCatalogue. */

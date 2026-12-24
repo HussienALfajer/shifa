@@ -108,7 +108,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-04-04: appointments, their history and the queue counters (audited per booking)
   appointments: ['appointment', 'appointmentEvent', 'appointmentQueueCounter', 'auditEvent'],
-  // A-05: the queue (table-access.queue.ts)
+  // A-05 and A-10-03: the queue (table-access.queue.ts)
   queue: QUEUE_OWNED,
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],

@@ -62,6 +62,7 @@ describe('GET /clinic/capabilities (criterion 5)', () => {
         entitlements: {
           'messaging.whatsapp': true,
           'public.booking': true,
+          'queue.voice': true,
           'test.feature': false,
           'test.other_feature': false,
         },
@@ -117,11 +118,16 @@ describe('GET /clinic/subscription (criterion 6)', () => {
         { key: 'limits.branches', limit: 1, used: 1 },
         { key: 'limits.custom_fields', limit: 20, used: 0 },
       ],
-      features: ['public.booking', 'messaging.whatsapp'],
+      features: ['public.booking', 'messaging.whatsapp', 'queue.voice'],
     });
     await override(other, 'test.feature', true);
     const after = Subscription.parse((await subscription(other.owner.cookie)).json());
-    expect(after.features).toEqual(['public.booking', 'messaging.whatsapp', 'test.feature']);
+    expect(after.features).toEqual([
+      'public.booking',
+      'messaging.whatsapp',
+      'queue.voice',
+      'test.feature',
+    ]);
   });
 
   it('any other member: 403 forbidden', async () => {

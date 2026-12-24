@@ -132,6 +132,7 @@ const KEY_WORD: Record<string, CommonKey> = {
   'limits.custom_fields': 'limitCustomFields',
   'public.booking': 'featurePublicBooking',
   'messaging.whatsapp': 'featureWhatsapp',
+  'queue.voice': 'featureQueueVoice',
   'session.idle_minutes': 'settingIdle',
 };
 

@@ -115,6 +115,7 @@ describe('type change (row `typeSaved`, criteria 1, 3, 18, 20)', () => {
       ['limits.custom_fields', 20, 20],
       ['public.booking', true, true],
       ['messaging.whatsapp', true, true],
+      ['queue.voice', true, true],
     ]);
 
     const audit = await platformAuditRows();

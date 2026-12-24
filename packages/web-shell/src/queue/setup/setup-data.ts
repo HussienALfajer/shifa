@@ -149,7 +149,7 @@ export const setupWrites = (api: Api) => ({
   revoke: (id: string) =>
     outcome(() => api.POST('/queue/screens/{id}/revoke', { params: { path: { id } } })),
   test: (id: string) =>
-    outcome(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } } })),
+    outcome(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } }, body: {} })),
 });
 
 export type SetupWrites = ReturnType<typeof setupWrites>;

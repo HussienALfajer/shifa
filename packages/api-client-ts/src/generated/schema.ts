@@ -5438,6 +5438,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queue/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The branch’s calls of today and what each screen did with them */
+        get: operations["queueCallLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queue/calls/{callId}/undo": {
         parameters: {
             query?: never;
@@ -5652,7 +5669,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Show «اختبار» on a paired screen for 3 s */
+        /** Show «اختبار» on a paired screen for 3 s, or test its sound */
         post: operations["queueScreenTest"];
         delete?: never;
         options?: never;
@@ -5745,6 +5762,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queue/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A branch’s voice document, the ready phrases and what applies now */
+        get: operations["queueVoice"];
+        /** Save the branch’s voice document; its screens follow within seconds */
+        put: operations["queueVoiceSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queue/voice/clips": {
         parameters: {
             query?: never;
@@ -5756,6 +5791,40 @@ export interface paths {
         get: operations["queueVoiceClips"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queue/voice/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mute the branch’s screens for a while, or give the sound back */
+        put: operations["queueVoiceMute"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queue/voice/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the reception’s own window did with the calls, and its sound */
+        post: operations["queueVoiceResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6527,6 +6596,23 @@ export interface paths {
         get: operations["screenVoiceClips"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/screen/voice/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the paired screen did with the calls, and its sound */
+        post: operations["screenVoiceResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7679,6 +7765,66 @@ export interface components {
             shifts: components["schemas"]["CalendarShift"][];
             today: boolean;
         };
+        CallConfirm: {
+            cause: components["schemas"]["CallConfirmCause"] | null;
+            /** Format: date-time */
+            confirmBy: string;
+            results: components["schemas"]["CallResult"][];
+            state: components["schemas"]["CallConfirmState"];
+        };
+        /** @enum {string} */
+        CallConfirmCause: "offline" | "blocked" | "no_answer";
+        /** @enum {string} */
+        CallConfirmState: "waiting" | "heard" | "unconfirmed" | "not_expected";
+        CallLog: {
+            items: components["schemas"]["CallLogItem"][];
+            nextCursor: string | null;
+            summary: components["schemas"]["CallLogSummary"];
+            timeZone: string;
+            voiceEnabled: boolean;
+        };
+        CallLogItem: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            callId: string;
+            calledBy: string | null;
+            destination: string;
+            doctorName: string;
+            kind: components["schemas"]["CallLogKind"];
+            results: components["schemas"]["CallResult"][];
+            state: components["schemas"]["CallConfirmState"];
+            ticketNumber: number;
+            undone: boolean;
+        };
+        /** @enum {string} */
+        CallLogKind: "call" | "recall";
+        CallLogSummary: {
+            calls: number;
+            heard: number;
+            recalls: number;
+            unheard: number;
+        };
+        /** @enum {string} */
+        CallOutcome: "voice" | "partial" | "chime" | "silent" | "missed";
+        /** @enum {string} */
+        CallOutcomeReason: "blocked" | "quiet" | "muted" | "show_only" | "clip_missing" | "clip_stopped" | "undone" | "late" | "voice_off";
+        CallReport: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            callId: string;
+            reason: components["schemas"]["CallOutcomeReason"] | null;
+            result: components["schemas"]["CallOutcome"];
+        };
+        CallResult: {
+            /** Format: date-time */
+            at: string;
+            reason: components["schemas"]["CallOutcomeReason"] | null;
+            result: components["schemas"]["CallOutcome"];
+            screenId: string | null;
+            screenName: string | null;
+        };
         CancelAppointmentRequest: {
             /** Format: date-time */
             expectedUpdatedAt: string;
@@ -8737,12 +8883,13 @@ export interface components {
             /** Format: date-time */
             until?: string;
             visitIds?: string[];
+            voice?: components["schemas"]["VoiceSettings"];
         };
         /**
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "voice_off" | "muted";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -9547,6 +9694,15 @@ export interface components {
             /** Format: uuid */
             fileId: string;
         };
+        MuteQueueVoice: {
+            /** Format: uuid */
+            branchId: string;
+            minutes?: number;
+            /** @constant */
+            off?: true;
+            /** @constant */
+            restOfDay?: true;
+        };
         MyAnnouncement: {
             body: string;
             endsAt: string | null;
@@ -9988,6 +10144,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            phraseKey: string | null;
         };
         OfflineSession: {
             branchDay: string;
@@ -10016,10 +10173,12 @@ export interface components {
             /** Format: date-time */
             now: string;
             patients: components["schemas"]["OfflinePatient"][];
+            playList: components["schemas"]["PlayList"] | null;
             rooms: components["schemas"]["OfflineRoom"][];
             settings: components["schemas"]["OfflineSettings"];
             timeZone: string;
             types: components["schemas"]["OfflineType"][];
+            voice: components["schemas"]["ScreenVoice"] | null;
         };
         OfflineTender: {
             amount: string;
@@ -11453,8 +11612,12 @@ export interface components {
         QueueLastCall: {
             /** Format: date-time */
             at: string;
+            /** Format: uuid */
+            callId: string;
+            confirm: components["schemas"]["CallConfirm"] | null;
             deviceLabel: string | null;
             number: number;
+            phraseKey: string | null;
         };
         QueueList: {
             doctor: components["schemas"]["QueueDoctor"];
@@ -11575,6 +11738,7 @@ export interface components {
             pairedAt: string | null;
             rooms: components["schemas"]["ScreenItemRef"][];
             showBy: components["schemas"]["ScreenShowBy"];
+            sound: components["schemas"]["SoundState"];
             status: components["schemas"]["ScreenListStatus"];
             /** Format: date-time */
             updatedAt: string;
@@ -11584,6 +11748,7 @@ export interface components {
             at: string;
             label: string;
             number: number;
+            result: components["schemas"]["CallResult"] | null;
         };
         QueueScreenList: {
             items: components["schemas"]["QueueScreen"][];
@@ -11599,6 +11764,7 @@ export interface components {
             lastCall: components["schemas"]["QueueScreenCall"] | null;
             lastSeenAt: string | null;
             name: string;
+            sound: components["schemas"]["SoundState"];
             status: components["schemas"]["QueueScreenState"];
         };
         QueueSearchActions: {
@@ -11669,6 +11835,20 @@ export interface components {
             summary: components["schemas"]["QueueSummary"];
             ticketLabel: components["schemas"]["QueueTicketLabel"];
             timeZone: string;
+            voice: components["schemas"]["QueueTodayVoice"];
+        };
+        QueueTodayVoice: {
+            enabled: boolean;
+            mutedByName: string | null;
+            mutedUntil: string | null;
+            window: components["schemas"]["ScreenVoice"] | null;
+            windowSound: components["schemas"]["SoundState"];
+        };
+        QueueVoice: {
+            now: components["schemas"]["VoiceNow"];
+            pack: components["schemas"]["VoicePackInUse"] | null;
+            phrases: components["schemas"]["VoicePhrase"][];
+            settings: components["schemas"]["VoiceSettings"];
         };
         QueueWalkInDoctor: {
             ahead: number;
@@ -12501,9 +12681,30 @@ export interface components {
             expectVersion: number;
             text: string | null;
         };
+        SaveQueueVoice: {
+            /** Format: uuid */
+            branchId: string;
+            enabled: boolean;
+            expectedUpdatedAt: string | null;
+            periods: components["schemas"]["VoicePeriod"][];
+            rooms: components["schemas"]["SaveVoiceRoom"][];
+            screens: components["schemas"]["SaveVoiceScreen"][];
+            times: number;
+            volume: number;
+        };
         SaveReportRequest: {
             answers: components["schemas"]["ReportAnswerInput"][];
             expectVersion: number;
+        };
+        SaveVoiceRoom: {
+            phraseKey: string | null;
+            /** Format: uuid */
+            roomId: string;
+        };
+        SaveVoiceScreen: {
+            correction: number;
+            screenId: string | null;
+            speaks: boolean;
         };
         Schedule: {
             /** Format: uuid */
@@ -12586,8 +12787,11 @@ export interface components {
             /** Format: uuid */
             callId: string;
             label: string;
+            phraseKey: string | null;
             recall: boolean;
+            reported: boolean;
             ticketNumber: number;
+            undone: boolean;
         };
         ScreenColumn: {
             delayMinutes: number | null;
@@ -12648,6 +12852,19 @@ export interface components {
             /** Format: date-time */
             now: string;
             timeZone: string;
+            voice: components["schemas"]["ScreenVoice"] | null;
+        };
+        ScreenVoice: {
+            mutedUntil: string | null;
+            packVersion: string;
+            periods: components["schemas"]["VoicePeriod"][];
+            speaks: boolean;
+            times: number;
+            volume: number;
+        };
+        ScreenVoiceReport: {
+            results: components["schemas"]["CallReport"][];
+            sound: components["schemas"]["SoundReport"];
         };
         SearchClinicalListRequest: {
             cursor: number | null;
@@ -13023,6 +13240,22 @@ export interface components {
             contrast: components["schemas"]["ImageContrast"];
             original: string;
         };
+        SoundReport: {
+            packVersion: string | null;
+            percent: number | null;
+            state: components["schemas"]["SoundReportState"];
+        };
+        /** @enum {string} */
+        SoundReportState: "on" | "blocked" | "downloading" | "quiet" | "muted" | "show_only" | "off";
+        SoundState: {
+            packVersion: string | null;
+            percent: number | null;
+            silentSince: string | null;
+            state: components["schemas"]["SoundStateName"];
+            until: string | null;
+        };
+        /** @enum {string} */
+        SoundStateName: "on" | "blocked" | "downloading" | "quiet" | "muted" | "show_only" | "off" | "unknown";
         StaleChange: {
             /** Format: date-time */
             updatedAt: string;
@@ -13143,6 +13376,10 @@ export interface components {
             branchId?: string | null;
             /** Format: uuid */
             tenantId: string;
+        };
+        TestQueueScreen: {
+            /** @constant */
+            sound?: true;
         };
         TestWhatsApp: {
             /** Format: uuid */
@@ -13546,7 +13783,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past";
         /** @enum {string} */
         VerificationAction: "upload" | "send";
         VerificationCounts: {
@@ -13879,6 +14116,8 @@ export interface components {
             values: components["schemas"]["VitalValues"];
             version: number;
         };
+        /** @enum {string} */
+        VoiceAction: "save";
         VoiceClip: {
             group: components["schemas"]["VoiceClipGroup"];
             key: string;
@@ -13912,6 +14151,17 @@ export interface components {
         };
         /** @enum {string} */
         VoiceClipProblem: "missing" | "hash" | "format" | "length" | "clipping" | "silent" | "loudness";
+        VoiceMute: {
+            mutedByName: string | null;
+            mutedUntil: string | null;
+        };
+        VoiceNow: {
+            source: components["schemas"]["VoiceNowSource"];
+            until: string | null;
+            volume: number | null;
+        };
+        /** @enum {string} */
+        VoiceNowSource: "general" | "period" | "mute";
         /** @enum {string} */
         VoicePackAction: "review" | "publish" | "restore";
         VoicePackChangeRequest: {
@@ -13940,6 +14190,9 @@ export interface components {
             uploadedBy: string;
             version: string;
         };
+        VoicePackInUse: {
+            version: components["schemas"]["VoicePackVersion"];
+        };
         VoicePackList: {
             items: components["schemas"]["VoicePackHead"][];
         };
@@ -13951,6 +14204,52 @@ export interface components {
         };
         /** @enum {string} */
         VoicePackState: "checking" | "failed" | "in_review" | "ready" | "published" | "superseded";
+        /** @description The year and the pack’s number in it: 2026.1. */
+        VoicePackVersion: string;
+        VoicePeriod: {
+            from: string;
+            to: string;
+            volume: number | null;
+        };
+        VoicePhrase: {
+            group: components["schemas"]["VoicePhraseGroup"];
+            key: string;
+            text: string;
+        };
+        /** @enum {string} */
+        VoicePhraseGroup: "clinic" | "room" | "chair" | "place";
+        VoiceRoom: {
+            doctorName: string | null;
+            name: string;
+            phraseKey: string | null;
+            renamedFrom: string | null;
+            /** Format: uuid */
+            roomId: string;
+            sharedWith: components["schemas"]["VoiceRoomRef"][];
+            suggestedKey: string | null;
+        };
+        VoiceRoomRef: {
+            name: string;
+            /** Format: uuid */
+            roomId: string;
+        };
+        VoiceScreen: {
+            correction: number;
+            name: string | null;
+            screenId: string | null;
+            sound: components["schemas"]["SoundState"];
+            speaks: boolean;
+        };
+        VoiceSettings: {
+            allowed: components["schemas"]["VoiceAction"][];
+            enabled: boolean;
+            periods: components["schemas"]["VoicePeriod"][];
+            rooms: components["schemas"]["VoiceRoom"][];
+            screens: components["schemas"]["VoiceScreen"][];
+            times: number;
+            updatedAt: string | null;
+            volume: number;
+        };
         /** @enum {string} */
         VoiceVerdict: "right" | "wrong";
         VoidInvoiceRequest: {
@@ -14035,6 +14334,12 @@ export interface components {
         };
         WhatsAppVersion: {
             expectVersion: number;
+        };
+        WindowVoiceReport: {
+            /** Format: uuid */
+            branchId: string;
+            results: components["schemas"]["CallReport"][];
+            sound: components["schemas"]["SoundReport"];
         };
         ZReport: {
             approval: components["schemas"]["ZReportApproval"] | null;
@@ -36000,6 +36305,67 @@ export interface operations {
             };
         };
     };
+    queueCallLog: {
+        parameters: {
+            query: {
+                branchId: string;
+                cursor?: string;
+                memberId?: string;
+                unheard?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLog"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     queueCallUndo: {
         parameters: {
             query?: never;
@@ -36894,7 +37260,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestQueueScreen"];
+            };
+        };
         responses: {
             /** @description Accepted */
             202: {
@@ -37270,6 +37640,133 @@ export interface operations {
             };
         };
     };
+    queueVoice: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueVoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueVoiceSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveQueueVoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueVoice"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     queueVoiceClips: {
         parameters: {
             query: {
@@ -37335,6 +37832,142 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueVoiceMute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MuteQueueVoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceMute"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queueVoiceResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WindowVoiceReport"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40573,6 +41206,55 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    screenVoiceResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreenVoiceReport"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

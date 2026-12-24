@@ -52,6 +52,24 @@ function summaryOf(cards: readonly StoredCard[]): LocalToday['summary'] {
   };
 }
 
+/** The branch's voice as the device keeps it; how the window sounds is known only online. */
+function voiceOf(stored: StoredDay): Schemas['QueueToday']['voice'] {
+  const kept = stored.meta.voice ?? null;
+  return {
+    enabled: kept !== null,
+    mutedUntil: kept?.mutedUntil ?? null,
+    mutedByName: null,
+    windowSound: {
+      state: 'unknown',
+      percent: null,
+      until: null,
+      silentSince: null,
+      packVersion: null,
+    },
+    window: kept,
+  };
+}
+
 export function localDay(
   stored: StoredDay,
   outbox: readonly OutboxEntry[],
@@ -95,6 +113,7 @@ export function localDay(
       summary: summaryOf(cards),
       screens: [],
       ticketLabel: stored.settings.branch.ticketLabel,
+      voice: voiceOf(stored),
     },
     receivedAt: stored.meta.pulledAt,
     pending: state.pending,

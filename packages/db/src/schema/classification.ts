@@ -21,7 +21,7 @@ import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
 import { PUBLIC_TABLES } from './classification-public.ts';
-import { VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
+import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -105,6 +105,7 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
 
 export const TABLE_CLASSIFICATION: TableClassification = {
   ...VOICE_TABLES,
+  ...BRANCH_VOICE_TABLES,
   ...ENTITLEMENT_TABLES,
   // A-02-04: the settings cascade (criteria 8–10). shifa_app writes its own unlocked values only
   // (restrictive policies for shifa_app need no reason here).

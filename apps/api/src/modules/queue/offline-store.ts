@@ -14,6 +14,8 @@ export interface Cursor {
   date: string;
   branchId: string;
   seq: number;
+  /** What the branch said when the snapshot was taken (`voiceMark`, A-10-03): `.v…`; none: off. */
+  voice?: string | null | undefined;
   /** The snapshot carried a billing block (A-06-08): `.b` at the end. */
   billing?: boolean | undefined;
 }
@@ -24,21 +26,34 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const cursorTooOld = () => new ApiError(410, 'cursor_too_old');
 
 export const formatCursor = (c: Cursor): string =>
-  `${c.date}.${c.branchId}.${String(c.seq)}${c.billing ? '.b' : ''}`;
+  [
+    c.date,
+    c.branchId,
+    String(c.seq),
+    ...(c.voice ? [`v${c.voice}`] : []),
+    ...(c.billing ? ['b'] : []),
+  ].join('.');
 
 /** The cursor's parts, or 410 for anything the server never wrote. */
 export function parseCursor(value: string): Cursor {
-  const [date = '', branchId = '', seq = '', flag, ...rest] = value.split('.');
+  const [date = '', branchId = '', seq = '', ...flags] = value.split('.');
+  const [, voice, billing] = /^(?:v([0-9a-f]{12}))?\.?(b)?$/.exec(flags.join('.')) ?? [];
+  const cursor = {
+    date,
+    branchId,
+    seq: Number(seq),
+    voice: voice ?? null,
+    billing: billing === 'b',
+  };
   if (
-    rest.length > 0 ||
-    (flag !== undefined && flag !== 'b') ||
     !DATE.test(date) ||
     !UUID.test(branchId) ||
-    !/^\d{1,15}$/.test(seq)
+    !/^\d{1,15}$/.test(seq) ||
+    formatCursor(cursor) !== value
   ) {
     throw cursorTooOld();
   }
-  return { date, branchId, seq: Number(seq), billing: flag === 'b' };
+  return cursor;
 }
 
 /** The clinic's counter: the last number given and the highest pruned (0 and 0 before any). */

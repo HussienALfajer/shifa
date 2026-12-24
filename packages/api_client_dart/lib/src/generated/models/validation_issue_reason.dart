@@ -242,6 +242,18 @@ enum ValidationIssueReason {
   nothingChanged('nothing_changed'),
   @JsonValue('ended')
   ended('ended'),
+  @JsonValue('periods_overlap')
+  periodsOverlap('periods_overlap'),
+  @JsonValue('period_empty')
+  periodEmpty('period_empty'),
+  @JsonValue('too_many_periods')
+  tooManyPeriods('too_many_periods'),
+  @JsonValue('unknown_phrase')
+  unknownPhrase('unknown_phrase'),
+  @JsonValue('unknown_room')
+  unknownRoom('unknown_room'),
+  @JsonValue('unknown_screen')
+  unknownScreen('unknown_screen'),
   @JsonValue('period_too_long')
   periodTooLong('period_too_long'),
   @JsonValue('period_reversed')

@@ -20,9 +20,10 @@ import {
   voicePackClip,
   voicePackRelease,
 } from '@shifa/db';
-import { desc, eq, inArray, max, sql } from 'drizzle-orm';
+import { desc, eq, getColumns, inArray, max, sql } from 'drizzle-orm';
 
-export type PackRow = typeof voicePack.$inferSelect;
+/** `screens`: how many paired screens, in every clinic, last said they hold it whole. */
+export type PackRow = typeof voicePack.$inferSelect & { screens: number };
 export type ReleaseRow = typeof voicePackRelease.$inferSelect;
 
 /** A clip of a pack with the last mark of its key and sound, in whichever version it was given. */
@@ -39,11 +40,16 @@ export async function lockPacks(tx: PlatformTx): Promise<void> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('voice_packs', 0))`);
 }
 
+const PACK = {
+  ...getColumns(voicePack),
+  screens: sql<number>`voice_pack_screens(${voicePack.version})`,
+};
+
 export const packRows = (tx: PlatformTx): Promise<PackRow[]> =>
-  tx.select().from(voicePack).orderBy(desc(voicePack.uploadedAt), desc(voicePack.id));
+  tx.select(PACK).from(voicePack).orderBy(desc(voicePack.uploadedAt), desc(voicePack.id));
 
 export async function packRow(tx: PlatformTx, id: string): Promise<PackRow | null> {
-  const [row] = await tx.select().from(voicePack).where(eq(voicePack.id, id));
+  const [row] = await tx.select(PACK).from(voicePack).where(eq(voicePack.id, id));
   return row ?? null;
 }
 
@@ -164,8 +170,7 @@ export function headOf(
     })),
     // While it is checked the machine has not said its last word.
     checks: pack.state === 'failed' ? pack.checks.map((c) => VoicePackCheck.parse(c)) : [],
-    // Screens report what they run from A-10-03 on.
-    screens: 0,
+    screens: pack.screens,
     updatedAt: new Date(Math.max(...times)).toISOString(),
     allowed: [...ALLOWED[state]],
   };

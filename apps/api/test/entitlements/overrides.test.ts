@@ -90,9 +90,17 @@ describe('a clinic’s entitlements (criterion 1, row `sub`)', () => {
           effective: true,
           used: null,
         },
-        // A-09-02: on in every plan; a feature has no use.
+        // A-09-02, A-10-03: on in every plan; a feature has no use.
         {
           key: 'messaging.whatsapp',
+          kind: 'feature',
+          planValue: true,
+          override: null,
+          effective: true,
+          used: null,
+        },
+        {
+          key: 'queue.voice',
           kind: 'feature',
           planValue: true,
           override: null,

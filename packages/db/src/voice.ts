@@ -3,6 +3,7 @@
 // it is platform data, the same for every clinic, and the public clip route knows no clinic.
 import { sql } from 'drizzle-orm';
 import { type ShifaDb, withoutContext } from './client.ts';
+import type { Tx } from './transaction.ts';
 
 export interface PlayableClips {
   /** 2026.1 */
@@ -28,6 +29,14 @@ export async function playableClips(db: ShifaDb): Promise<PlayableClips | null> 
         from voice_pack p where p.id = ${IN_USE}`),
   );
   return rows[0] ?? null;
+}
+
+/** The version in use, for a clinic's own read; null while nothing is published. */
+export async function voicePackInUse(tx: Tx): Promise<string | null> {
+  const { rows } = await tx.execute<{ version: string }>(
+    sql`select p.version from voice_pack p where p.id = ${IN_USE}`,
+  );
+  return rows[0]?.version ?? null;
 }
 
 const HASH = /^[0-9a-f]{64}$/;

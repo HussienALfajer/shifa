@@ -9,9 +9,7 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  drug: json['drug'] == null
-      ? null
-      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
+  existingName: json['existingName'] as String?,
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -45,11 +43,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   drafts: (json['drafts'] as List<dynamic>?)
       ?.map((e) => PrescriptionDraft.fromJson(e as Map<String, dynamic>))
       .toList(),
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
-  existingName: json['existingName'] as String?,
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
@@ -87,10 +87,12 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   pageChecks: (json['pageChecks'] as List<dynamic>?)
       ?.map((e) => PublicPageCheck.fromJson(e as Map<String, dynamic>))
       .toList(),
-  visitIds: (json['visitIds'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  paid: json['paid'] == null
+      ? null
+      : Money.fromJson(json['paid'] as Map<String, dynamic>),
+  voice: json['voice'] == null
+      ? null
+      : VoiceSettings.fromJson(json['voice'] as Map<String, dynamic>),
   prescription: json['prescription'] == null
       ? null
       : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
@@ -126,9 +128,10 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
-  paid: json['paid'] == null
-      ? null
-      : Money.fromJson(json['paid'] as Map<String, dynamic>),
+  visitIds: (json['visitIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -188,6 +191,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'supportEnded': ?instance.supportEnded,
   'until': ?instance.until?.toIso8601String(),
   'visitIds': ?instance.visitIds,
+  'voice': ?instance.voice,
 };
 
 const _$ErrorCodeEnumMap = {
@@ -412,6 +416,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.noPack: 'no_pack',
   ErrorCode.installmentPaid: 'installment_paid',
   ErrorCode.reportTimeout: 'report_timeout',
+  ErrorCode.voiceOff: 'voice_off',
+  ErrorCode.muted: 'muted',
 };
 
 const _$BillingCurrencyEnumMap = {
@@ -429,8 +435,6 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.payment: 'payment',
   CurrencyLockReason.deposit: 'deposit',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
 
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
@@ -456,3 +460,5 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
+
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

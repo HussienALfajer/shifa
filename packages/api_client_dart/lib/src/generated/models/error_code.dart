@@ -448,7 +448,11 @@ enum ErrorCode {
   @JsonValue('installment_paid')
   installmentPaid('installment_paid'),
   @JsonValue('report_timeout')
-  reportTimeout('report_timeout');
+  reportTimeout('report_timeout'),
+  @JsonValue('voice_off')
+  voiceOff('voice_off'),
+  @JsonValue('muted')
+  muted('muted');
 
   const ErrorCode(this.json);
 

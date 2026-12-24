@@ -4320,7 +4320,169 @@
         ],
         "summary": { "waiting": 1, "inRoom": 0, "done": 0, "noShow": 0, "avgWaitMinutes": null },
         "screens": [],
-        "ticketLabel": "doctor_and_room"
+        "ticketLabel": "doctor_and_room",
+        "voice": {
+          "enabled": true,
+          "mutedUntil": "2026-12-09T08:00:00.000Z",
+          "mutedByName": "سمر قدور",
+          "windowSound": {
+            "state": "muted",
+            "percent": null,
+            "until": "2026-12-09T08:00:00.000Z",
+            "silentSince": null,
+            "packVersion": "2026.1"
+          },
+          "window": {
+            "packVersion": "2026.1",
+            "speaks": true,
+            "times": 2,
+            "volume": 70,
+            "periods": [{ "from": "14:00", "to": "16:00", "volume": null }],
+            "mutedUntil": "2026-12-09T08:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "a branch's voice before its first save, no version published",
+      "schema": "QueueVoice",
+      "body": {
+        "settings": {
+          "enabled": false,
+          "times": 2,
+          "volume": 70,
+          "periods": [],
+          "rooms": [
+            {
+              "roomId": "0193a4c2-7d1e-7a00-8000-000000000a01",
+              "name": "العيادة رقم 3",
+              "doctorName": "د. سامر",
+              "phraseKey": null,
+              "suggestedKey": "d.clinic.3",
+              "renamedFrom": null,
+              "sharedWith": []
+            }
+          ],
+          "screens": [
+            {
+              "screenId": null,
+              "name": null,
+              "speaks": true,
+              "correction": 0,
+              "sound": {
+                "state": "off",
+                "percent": null,
+                "until": null,
+                "silentSince": null,
+                "packVersion": null
+              }
+            }
+          ],
+          "updatedAt": null,
+          "allowed": ["save"]
+        },
+        "phrases": [{ "key": "d.clinic.3", "group": "clinic", "text": "العيادة رقم 3" }],
+        "now": { "volume": 70, "source": "general", "until": null },
+        "pack": null
+      }
+    },
+    {
+      "name": "the branch muted for a while",
+      "schema": "VoiceMute",
+      "body": { "mutedUntil": "2026-12-09T08:00:00.000Z", "mutedByName": "سمر قدور" }
+    },
+    {
+      "name": "the branch's calls of today: one heard, one that no screen said",
+      "schema": "CallLog",
+      "body": {
+        "timeZone": "Asia/Damascus",
+        "items": [
+          {
+            "callId": "0193a4c2-7d1e-7a00-8000-000000000a11",
+            "at": "2026-12-09T07:31:00.000Z",
+            "ticketNumber": 15,
+            "destination": "العيادة رقم 3",
+            "doctorName": "د. سامر",
+            "calledBy": null,
+            "kind": "recall",
+            "undone": false,
+            "state": "unconfirmed",
+            "results": [
+              {
+                "screenId": "0193a4c2-7d1e-7a00-8000-000000000a21",
+                "screenName": "شاشة الصالة",
+                "result": "silent",
+                "reason": "blocked",
+                "at": "2026-12-09T07:31:02.000Z"
+              }
+            ]
+          },
+          {
+            "callId": "0193a4c2-7d1e-7a00-8000-000000000a12",
+            "at": "2026-12-09T07:30:00.000Z",
+            "ticketNumber": 15,
+            "destination": "العيادة رقم 3",
+            "doctorName": "د. سامر",
+            "calledBy": "سمر قدور",
+            "kind": "call",
+            "undone": false,
+            "state": "heard",
+            "results": [
+              {
+                "screenId": null,
+                "screenName": null,
+                "result": "voice",
+                "reason": null,
+                "at": "2026-12-09T07:30:04.000Z"
+              }
+            ]
+          }
+        ],
+        "summary": { "calls": 2, "heard": 1, "unheard": 1, "recalls": 1 },
+        "voiceEnabled": true,
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "a waiting-room screen that speaks, one call taken back",
+      "schema": "ScreenState",
+      "body": {
+        "clinicName": "عيادة تجريبية",
+        "branchName": "الفرع الرئيسي",
+        "timeZone": "Asia/Damascus",
+        "now": "2026-12-09T07:31:05.000Z",
+        "columns": [],
+        "lastCalls": [
+          {
+            "callId": "0193a4c2-7d1e-7a00-8000-000000000a11",
+            "ticketNumber": 15,
+            "label": "العيادة رقم 3",
+            "at": "2026-12-09T07:31:00.000Z",
+            "recall": true,
+            "phraseKey": "d.clinic.3",
+            "undone": false,
+            "reported": false
+          },
+          {
+            "callId": "0193a4c2-7d1e-7a00-8000-000000000a13",
+            "ticketNumber": 9,
+            "label": "د. ديما",
+            "at": "2026-12-09T07:30:50.000Z",
+            "recall": false,
+            "phraseKey": null,
+            "undone": true,
+            "reported": true
+          }
+        ],
+        "nextShift": null,
+        "voice": {
+          "packVersion": "2026.1",
+          "speaks": true,
+          "times": 2,
+          "volume": 80,
+          "periods": [],
+          "mutedUntil": null
+        }
       }
     },
     {
@@ -8893,6 +9055,18 @@
           }
         }
       }
+    },
+    {
+      "name": "error voice_off",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "voice_off", "message": "Voice calling is switched off in this branch" }
+      }
+    },
+    {
+      "name": "error muted",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "muted", "message": "The sound of this branch is muted now" } }
     },
     {
       "name": "error not_a_pack",

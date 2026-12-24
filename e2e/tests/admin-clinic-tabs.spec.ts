@@ -98,6 +98,7 @@ test('(1) an override raises the doctors’ limit and the tab shows the new effe
     'limits.practitioners',
     'messaging.whatsapp',
     'public.booking',
+    'queue.voice',
   ]);
   for (const item of ent.items) {
     expect(Object.keys(item).sort()).toEqual(

@@ -19,6 +19,7 @@ import {
   A04_SCHEDULING_SAMPLES,
 } from './route-matrix.samples.ts';
 import { A04_SCHEDULE_SAMPLES, type DoctorSchedule } from './route-matrix.schedules.ts';
+import { VOICE_CREDENTIAL_ROUTES } from './route-matrix.voice.ts';
 
 export type Caller = 'anonymous' | Role;
 /**
@@ -156,10 +157,7 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'POST /screen-devices/pairing-codes/poll',
   'GET /screen/state',
   'GET /screen/realtime-token',
-  // A-10-02: what the paired screen may play.
-  'GET /screen/voice/clips',
-  // A-10-02: the clip's hash in the path.
-  'GET /voice/clips/:sha256',
+  ...VOICE_CREDENTIAL_ROUTES,
   // A-05-07: the ticket's token in the path.
   'GET /public/queue/:token',
   // A-11a-02: a published clinic's address in the path; the map needs its file.

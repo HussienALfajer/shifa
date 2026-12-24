@@ -32,6 +32,12 @@ import { branch, membership } from './tenancy.ts';
 
 /** A call into the room, or the bell again for the patient there. */
 export const QUEUE_CALL_KINDS = ['call', 'recall'] as const;
+/**
+ * What the call owed the hall when it was made (A-10-03): `due` a screen ought to say it; `none`
+ * nothing ought to (voice off, muted, quiet time); `late` it came from a device that was offline,
+ * over a minute after it was made, so no screen says it.
+ */
+export const QUEUE_CALL_VOICE = ['due', 'none', 'late'] as const;
 /** A delay in minutes, «بدأ» (the doctor started), or the delay cleared. */
 export const QUEUE_DELAY_KINDS = ['minutes', 'started', 'cleared'] as const;
 /** «تأخير» reason keys (spec gap 1). */
@@ -70,6 +76,8 @@ export const queueCall = pgTable(
     /** The occurrence's version after the call (an undo needs it unchanged). */
     versionAfter: integer('version_after').notNull(),
     undoneAt: at('undone_at'),
+    /** Null: made before A-10-03; read as `none`. */
+    voice: text('voice').$type<(typeof QUEUE_CALL_VOICE)[number]>(),
     createdAt: createdAt(),
   },
   (t) => [
@@ -101,6 +109,10 @@ export const queueCall = pgTable(
       foreignColumns: [memberDevice.tenantId, memberDevice.id],
     }),
     check('queue_call_kind_check', sql`${t.kind} in (${sql.raw(keys(QUEUE_CALL_KINDS))})`),
+    check(
+      'queue_call_voice_check',
+      sql`${t.voice} is null or ${t.voice} in (${sql.raw(keys(QUEUE_CALL_VOICE))})`,
+    ),
     check('queue_call_ticket_number_check', sql`${t.ticketNumber} >= 1`),
     check('queue_call_version_after_check', sql`${t.versionAfter} >= 1`),
     check(

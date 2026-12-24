@@ -20,6 +20,9 @@ ScreenState _$ScreenStateFromJson(Map<String, dynamic> json) => ScreenState(
       : ScreenNextShift.fromJson(json['nextShift'] as Map<String, dynamic>),
   now: DateTime.parse(json['now'] as String),
   timeZone: json['timeZone'] as String,
+  voice: json['voice'] == null
+      ? null
+      : ScreenVoice.fromJson(json['voice'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ScreenStateToJson(ScreenState instance) =>
@@ -31,4 +34,5 @@ Map<String, dynamic> _$ScreenStateToJson(ScreenState instance) =>
       'nextShift': instance.nextShift,
       'now': instance.now.toIso8601String(),
       'timeZone': instance.timeZone,
+      'voice': instance.voice,
     };

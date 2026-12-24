@@ -214,6 +214,14 @@ export const ValidationIssueReason = z
     'paper_missing',
     'nothing_changed',
     'ended',
+    // a branch's voice (A-10-03): two of its periods overlap, one lasts no time, more than four;
+    // a phrase, a room or a screen that is not one of the ready list or the branch's
+    'periods_overlap',
+    'period_empty',
+    'too_many_periods',
+    'unknown_phrase',
+    'unknown_room',
+    'unknown_screen',
     // reports (A-12-02): a period over 366 days, or ending before it starts; a rows key the report
     // does not have; a grouping it does not have; a promise to pay on a day gone by
     'period_too_long',
