@@ -134,7 +134,7 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-05 and A-10: calls, signals, screens and voice; A-07: visits and the clinical record;
-    // A-09-02: messaging (privileges.expected.ts)
+    // A-09-02: messaging; A-12-03: statements and report files (privileges.expected.ts)
     ...AREAS_APP,
     // A-10-02: the released voice pack's clips and sounds; the rest by column
     voice_pack_clip: ['SELECT'],

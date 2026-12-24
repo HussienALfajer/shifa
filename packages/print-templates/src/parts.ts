@@ -30,23 +30,30 @@ const POLICY = [
   "form-action 'none'",
 ].join('; ');
 
-/** The whole page. `title` names the kind and the number only: a PDF keeps it, a browser shows it. */
-export const pageHtml = (title: string, sheets: readonly Sheet[], { fontCss }: PageOptions) =>
+/** Everything around a page's content: its policy, its style and the script that says it is ready. */
+export const documentShell = (title: string, css: string, body: string) =>
   `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${POLICY}">
 <title>${esc(title)}</title>
-<style>${fontCss}
-${pageCss(sheets.map((s) => s.paper))}${STYLE}</style>
+<style>${css}</style>
 </head>
 <body>
-${sheets.map(({ html }) => `<section class="doc">${html}</section>`).join('\n')}
+${body}
 <script>${PAGES_SCRIPT}</script>
 </body>
 </html>
 `;
+
+/** The whole page. `title` names the kind and the number only: a PDF keeps it, a browser shows it. */
+export const pageHtml = (title: string, sheets: readonly Sheet[], { fontCss }: PageOptions) =>
+  documentShell(
+    title,
+    `${fontCss}\n${pageCss(sheets.map((s) => s.paper))}${STYLE}`,
+    sheets.map(({ html }) => `<section class="doc">${html}</section>`).join('\n'),
+  );
 
 const PICTURE = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
 /** A picture the server made, or nothing: an address never reaches the page. */
@@ -127,7 +134,7 @@ export function footOf({ footer, address, phones }: Clinic, layout: PrintLayout)
 }
 
 /** CSS text of words: nothing in them ends the string or the style. */
-const cssText = (words: string) => `"${words.replace(/["\\<\n]/g, '')}"`;
+export const cssText = (words: string) => `"${words.replace(/["\\<\n]/g, '')}"`;
 
 /**
  * The page as a screen shows it, with the two spaces left on paper printed beforehand outlined and

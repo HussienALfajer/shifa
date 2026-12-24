@@ -87,6 +87,7 @@ export function frameOf(s: ReportScope): Report {
     reconciliation: null,
     byWeekday: [],
     byLeadTime: [],
+    doctorPayouts: null,
     generatedAt: s.now.toISOString(),
     timeZone: s.timeZone,
     allowed: [],

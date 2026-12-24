@@ -7,7 +7,12 @@
 //   name, debts of the charts they treat), whatever the request names;
 // * archived branches count: their past does not change;
 // * days are each branch's own; «today» and the answer's zone are the first branch's.
-import type { ReportGroupBy, ReportKey, ReportQuery } from '@shifa/contracts';
+import {
+  REPORT_LIMITS,
+  type ReportGroupBy,
+  type ReportKey,
+  type ReportQuery,
+} from '@shifa/contracts';
 import { branch, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { asc } from 'drizzle-orm';
@@ -58,7 +63,14 @@ export interface ReportScope {
   timeZone: string;
   /** Receive rates by branch and currency. */
   rates: ReadonlyMap<string, Readonly<Record<Currency, RateSeries>>>;
+  /** The most groups of an answer and rows of a page: a file takes more than a screen (A-12-03). */
+  limits: { groups: number; rows: number };
 }
+
+export const SCREEN_LIMITS: ReportScope['limits'] = {
+  groups: REPORT_LIMITS.maxGroups,
+  rows: REPORT_LIMITS.rowsPage,
+};
 
 type Right = 'finance' | 'activity' | 'debts';
 export const RIGHT_OF: Readonly<Record<ReportKey, Right>> = {
@@ -198,6 +210,7 @@ export function reportScope(
     today,
     timeZone,
     rates: facts.rates,
+    limits: SCREEN_LIMITS,
   };
 }
 

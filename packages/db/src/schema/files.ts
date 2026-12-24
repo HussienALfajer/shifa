@@ -38,11 +38,18 @@ export const FILE_PURPOSES = [
   'stamp',
 ] as const;
 export type FilePurposeName = (typeof FILE_PURPOSES)[number];
-/** What is stored: what was uploaded, and the PDFs the API makes of issued documents (A-08-04). */
-const STORED_PURPOSES = [...FILE_PURPOSES, 'document'] as const;
+/**
+ * What is stored: what was uploaded, the PDFs the API makes of issued documents (A-08-04) and the
+ * reports it makes as files (A-12-03: never claimed, so that they can be deleted).
+ */
+const STORED_PURPOSES = [...FILE_PURPOSES, 'document', 'report'] as const;
 export type StoredPurposeName = (typeof STORED_PURPOSES)[number];
 export const FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export type FileTypeName = (typeof FILE_TYPES)[number];
+/** What is stored beside what may be uploaded: an Excel file the API made (A-12-03). */
+export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const STORED_TYPES = [...FILE_TYPES, XLSX_TYPE] as const;
+export type StoredTypeName = (typeof STORED_TYPES)[number];
 export const UPLOAD_STATES = ['open', 'committed', 'cancelled', 'expired'] as const;
 export type UploadStateName = (typeof UPLOAD_STATES)[number];
 /** 20 MB (OD-231). */
@@ -146,7 +153,7 @@ export const storedFile = pgTable(
     purpose: text('purpose').$type<StoredPurposeName>().notNull(),
     createdBy: uuid('created_by').notNull(),
     /** Found by content, never the declared one. */
-    mime: text('mime').$type<FileTypeName>().notNull(),
+    mime: text('mime').$type<StoredTypeName>().notNull(),
     size: integer('size').notNull(),
     sha256: text('sha256').notNull(),
     /** A PDF's pages where the file says so plainly; an image's size as shown. */
@@ -164,11 +171,11 @@ export const storedFile = pgTable(
     primaryKey({ name: 'stored_file_pkey', columns: [t.tenantId, t.id] }),
     check(
       'stored_file_check',
-      sql`${t.purpose} in (${words(STORED_PURPOSES)}) and ${t.mime} in (${words(FILE_TYPES)}) and ${t.size} between 1 and ${sql.raw(String(MAX_FILE_BYTES))}`,
+      sql`${t.purpose} in (${words(STORED_PURPOSES)}) and ${t.mime} in (${words(STORED_TYPES)}) and (${t.mime} <> '${sql.raw(XLSX_TYPE)}' or ${t.purpose} = 'report') and ${t.size} between 1 and ${sql.raw(String(MAX_FILE_BYTES))}`,
     ),
     check(
       'stored_file_shape_check',
-      sql`(${t.mime} = 'application/pdf') = (${t.width} is null) and (${t.width} is null) = (${t.height} is null) and (${t.width} is null) = (not ${t.thumbnail}) and (${t.width} is null or (${t.width} >= 1 and ${t.height} >= 1)) and (${t.pages} is null or (${t.pages} >= 1 and ${t.mime} = 'application/pdf'))`,
+      sql`(${t.mime} in ('application/pdf', '${sql.raw(XLSX_TYPE)}')) = (${t.width} is null) and (${t.width} is null) = (${t.height} is null) and (${t.width} is null) = (not ${t.thumbnail}) and (${t.width} is null or (${t.width} >= 1 and ${t.height} >= 1)) and (${t.pages} is null or (${t.pages} >= 1 and ${t.mime} = 'application/pdf'))`,
     ),
     check(
       'stored_file_sealed_check',

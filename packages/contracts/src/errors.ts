@@ -27,6 +27,7 @@ import { BillingCurrency, Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { PrintSettings } from './print-settings-shapes.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
+import { PayoutPreview, Statement, StatementMonth } from './statement-shapes.ts';
 import { ValidationIssue } from './validation-issue.ts';
 import { VoiceSettings } from './voice-sound.ts';
 
@@ -345,6 +346,26 @@ export const ErrorCode = z
     // report past the database's time limit
     'installment_paid',
     'report_timeout',
+    // report files (A-12-03): more rows than the format takes (with `limit`, `rows`); no PDF
+    // service; no file storage, or it does not answer
+    'too_many_rows',
+    'pdf_unavailable',
+    'storage_unavailable',
+    // statements (A-12-03): approving a total that changed, twice, before the month ended, before
+    // an earlier month (with `month`), or without a rule unasked
+    'total_changed',
+    'month_open',
+    'earlier_month_open',
+    'no_rule',
+    'already_approved',
+    // payouts (A-12-03): of a month not approved; the drawer holds less (with `holds`); above what
+    // is left; the rate changed (with `payoutPreview`); one's own; reversed already
+    'not_approved',
+    'drawer_short',
+    'above_remaining',
+    'rate_changed',
+    'own_statement',
+    'already_reversed',
     // a branch's voice (A-10-03): it is switched off; it is muted now
     'voice_off',
     'muted',
@@ -489,6 +510,17 @@ export const ErrorBody = z
     reportDraft: ReportDraft.optional(),
     /** Clips still to be approved: only with `not_ready` on a voice pack (A-10-02). */
     missing: z.int().min(0).optional(),
+    /** The most rows the format takes, and how many there are: only with `too_many_rows` (A-12-03). */
+    limit: z.int().min(0).optional(),
+    rows: z.int().min(0).optional(),
+    /** The month to approve first: only with `earlier_month_open` (A-12-03). */
+    month: StatementMonth.optional(),
+    /** As it is now: with `total_changed`, `already_approved`, and `stale` on a payout (A-12-03). */
+    statement: Statement.optional(),
+    /** What the drawer holds: only with `drawer_short` (A-12-03). */
+    holds: Money.optional(),
+    /** The payment at the rate in force now: only with `rate_changed` (A-12-03). */
+    payoutPreview: PayoutPreview.optional(),
     /** The branch's voice as it is now: only with `stale` on its save (A-10-03). */
     voice: VoiceSettings.optional(),
   })

@@ -230,6 +230,12 @@ export const Report = z
     /** «المواعيد والحضور» only; empty elsewhere. */
     byWeekday: z.array(ReportBreakdown),
     byLeadTime: z.array(ReportBreakdown),
+    /**
+     * «حصص الأطباء المدفوعة» of the period (A-12-03): beside `revenue` and `expenses`, in no total
+     * of theirs. Null in the other reports, for some branches or members only, and for a reader
+     * without the statements.
+     */
+    doctorPayouts: Money.nullable(),
     generatedAt: z.iso.datetime(),
     timeZone: z.string(),
     allowed: z.array(z.enum(['export', 'call']).meta({ id: 'ReportAction' })),

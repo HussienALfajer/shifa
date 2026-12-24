@@ -1,7 +1,7 @@
 // The rows of uploads and stored files (slice A-07-08): every statement of the module, in the
 // caller's transaction. Never holds one open across a call to Garage.
 import { FILE_RULES, type UploadedFile } from '@shifa/contracts';
-import { storedFile, type Tx, tenantStorage, uploadSession } from '@shifa/db';
+import { storedFile, type Tx, tenantStorage, uploadSession, XLSX_TYPE } from '@shifa/db';
 import type { FileRef, TenantBucket, WrappedKey } from '@shifa/storage';
 import { and, asc, eq, exists, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 
@@ -272,12 +272,16 @@ export async function deleteUpload(tx: Tx, id: string): Promise<void> {
   await tx.delete(uploadSession).where(eq(uploadSession.id, id));
 }
 
-export const fileView = (row: FileRow): UploadedFile => ({
-  fileId: row.id,
-  mime: row.mime,
-  size: row.size,
-  pages: row.pages,
-  width: row.width,
-  height: row.height,
-  hasThumbnail: row.thumbnail,
-});
+export function fileView(row: FileRow): UploadedFile {
+  // A report is never an attachment, an expense's photo or a print's picture.
+  if (row.mime === XLSX_TYPE) throw new Error('a report is not an uploaded file');
+  return {
+    fileId: row.id,
+    mime: row.mime,
+    size: row.size,
+    pages: row.pages,
+    width: row.width,
+    height: row.height,
+    hasThumbnail: row.thumbnail,
+  };
+}
