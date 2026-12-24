@@ -288,6 +288,7 @@ function delay(state: DayState, c: OfflineCommand, p: Payload) {
       reason: (p.reason ?? null) as NonNullable<StoredCard['delay']>['reason'],
       recordedByName: null,
       recordedAt: c.deviceTime,
+      told: null,
     };
     shiftFrom(card, 0, (minutes - before) * MINUTE);
   }

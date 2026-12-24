@@ -69,10 +69,10 @@ describe('sending', () => {
     expect(fake.sent()).toHaveLength(1);
   });
 
-  it('calls a send that reached nobody failed', async () => {
+  it('calls a send that reached nobody failed, and says that nothing left (A-09-03)', async () => {
     const { url } = fake;
     await fake.close();
-    expect(await send(gatewayOf(null, url))).toEqual({ kind: 'failed' });
+    expect(await send(gatewayOf(null, url))).toEqual({ kind: 'failed', notSent: true });
   });
 
   it('sends nothing to a phone outside the allowlist, whatever its chat', async () => {

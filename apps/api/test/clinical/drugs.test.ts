@@ -283,13 +283,17 @@ describe('who searches', () => {
   });
 
   it('a member past the limit waits', async () => {
-    const calls = Array.from({ length: DRUG_RULES.searchesPerMinute + 1 }, () =>
-      searchRaw(w, other.cookie, 'amoxi'),
-    );
-    const answers = await Promise.all(calls);
-    const limited = answers.filter((r) => r.statusCode === 429);
-    expect(limited.length).toBeGreaterThan(0);
-    expect(limited[0] && errorOf(limited[0]).code).toBe('rate_limited');
+    w.clock.advanceBy(60_000);
+    // Ten at a time, the size of the database pool: all at once, a slow machine lets one wait past
+    // the pool's limit (503) before it is counted.
+    const statuses: number[] = [];
+    while (statuses.length < DRUG_RULES.searchesPerMinute) {
+      const ten = Array.from({ length: 10 }, () => searchRaw(w, other.cookie, 'amoxi'));
+      statuses.push(...(await Promise.all(ten)).map((r) => r.statusCode));
+    }
+    expect(new Set(statuses)).toEqual(new Set([200]));
+    const limited = await searchRaw(w, other.cookie, 'amoxi');
+    expect([limited.statusCode, errorOf(limited).code]).toEqual([429, 'rate_limited']);
     w.clock.advanceBy(60_000);
     expect((await searchRaw(w, other.cookie, 'amoxi')).statusCode).toBe(200);
   });

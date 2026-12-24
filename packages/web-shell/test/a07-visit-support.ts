@@ -106,6 +106,7 @@ export function visit(extra: Partial<Visit> = {}): Visit {
     services: [],
     servicesVersion: 'services-1',
     followUp: null,
+    plannedFollowUp: null,
     attachments: [],
     prescriptions: [],
     bundles: [],

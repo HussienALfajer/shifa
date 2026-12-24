@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'planned_follow_up.dart';
+import 'visit_planned_follow_up.dart';
 
 part 'bundle_preview_follow_up.g.dart';
 
@@ -17,7 +18,7 @@ class BundlePreviewFollowUp {
 
   final PlannedFollowUp planned;
   @JsonKey(includeIfNull: true)
-  final PlannedFollowUp? replaces;
+  final VisitPlannedFollowUp? replaces;
 
   Map<String, Object?> toJson() => _$BundlePreviewFollowUpToJson(this);
 }

@@ -27,7 +27,7 @@ import {
   rxText,
 } from './clinical-prescription-shapes.ts';
 import { ExpectVersionQuery } from './clinical-prescriptions.ts';
-import { ClinicalAction, VisitSection } from './clinical-shapes.ts';
+import { ClinicalAction, VisitPlannedFollowUp, VisitSection } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -217,8 +217,8 @@ export const PreviewAdvice = z
 export const PreviewFollowUp = z
   .object({
     planned: PlannedFollowUp,
-    /** The one an earlier bundle proposed, which this one takes the place of. */
-    replaces: PlannedFollowUp.nullable(),
+    /** The one picked in the visit or proposed by an earlier bundle, which this one replaces. */
+    replaces: VisitPlannedFollowUp.nullable(),
   })
   .meta({ id: 'BundlePreviewFollowUp' });
 export const BundlePreview = z
@@ -270,7 +270,8 @@ export const VisitPlan = z
     diagnoses: z.array(Diagnosis),
     /** The draft the lines are in, with its check; null when there is none. */
     prescription: Prescription.nullable(),
-    followUp: PlannedFollowUp.nullable(),
+    /** What the visit's follow-up is now (`plannedFollowUp` there). */
+    followUp: VisitPlannedFollowUp.nullable(),
   })
   .meta({ id: 'VisitPlan' });
 export type VisitPlan = z.infer<typeof VisitPlan>;

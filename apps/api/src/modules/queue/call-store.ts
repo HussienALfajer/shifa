@@ -189,16 +189,22 @@ export interface NewDelay {
   reason: DelayRow['reason'];
 }
 
-export async function insertDelay(tx: Tx, actor: QueueActor, delay: NewDelay): Promise<void> {
+/** Writes the delay; its id. */
+export async function insertDelay(tx: Tx, actor: QueueActor, delay: NewDelay): Promise<string> {
   if (actor.userId === null) throw new Error('a delay needs a member');
   const at = sql<Date>`greatest(${actor.at.toISOString()}::timestamptz, (select max(${queueDelay.at}) + interval '1 millisecond' from ${queueDelay} where ${queueDelay.queueId} = ${delay.queueId}))`;
-  await tx.insert(queueDelay).values({
-    tenantId: actor.tenantId,
-    ...delay,
-    recordedBy: actor.userId,
-    deviceId: actor.deviceId,
-    at,
-  });
+  const [row] = await tx
+    .insert(queueDelay)
+    .values({
+      tenantId: actor.tenantId,
+      ...delay,
+      recordedBy: actor.userId,
+      deviceId: actor.deviceId,
+      at,
+    })
+    .returning({ id: queueDelay.id });
+  if (!row) throw new Error('delay not written');
+  return row.id;
 }
 
 /** Each occurrence's newest delay row (a `cleared` one means none). */

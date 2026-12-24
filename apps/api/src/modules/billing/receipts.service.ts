@@ -27,7 +27,7 @@ import {
   moneyOf,
   numberText,
 } from './invoices-store.ts';
-import { nextOf, planView } from './plans-store.ts';
+import { nextOf, planFacts } from './plans-store.ts';
 import {
   findReceipt,
   type ReceiptInvoiceRow,
@@ -222,6 +222,6 @@ export class BillingReceiptsService {
     const inv = await findInvoice(tx, only.invoiceId);
     if (!inv) return null;
     const m = await moneyOf(tx, inv.tenantId, inv.branchId, this.clock);
-    return nextOf(inv, await planView(tx, inv, m.today));
+    return nextOf(inv, await planFacts(tx, inv, m.today));
   }
 }

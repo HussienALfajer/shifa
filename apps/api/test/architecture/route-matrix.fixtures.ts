@@ -14,6 +14,7 @@ import {
   city,
   createClinic,
   membership,
+  message,
   patient,
   patientField,
   platformAdmin,
@@ -276,7 +277,8 @@ export async function appointmentTypeOf(
 /** Removes every appointment type of `tenantId` with its links (the starter needs none). */
 export async function clearTypesOf(tenantId: string): Promise<void> {
   const db = superuserDb(workerDatabaseName());
-  // A-04-04: the matrix's bookings refer to types; they go first (history, then appointments).
+  // A-04-04: the matrix's bookings refer to types; they go first (messages, history, appointments).
+  await db.delete(message).where(eq(message.tenantId, tenantId));
   await db.delete(appointmentEvent).where(eq(appointmentEvent.tenantId, tenantId));
   await db.delete(appointment).where(eq(appointment.tenantId, tenantId));
   await db.delete(appointmentTypeDoctor).where(eq(appointmentTypeDoctor.tenantId, tenantId));

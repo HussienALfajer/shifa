@@ -223,6 +223,8 @@ enum ErrorCode {
   undoExpired('undo_expired'),
   @JsonValue('recall_too_soon')
   recallTooSoon('recall_too_soon'),
+  @JsonValue('event_locked')
+  eventLocked('event_locked'),
   @JsonValue('risk_changed')
   riskChanged('risk_changed'),
   @JsonValue('already_linked')

@@ -1,7 +1,8 @@
-// Messaging (spec A-09; slice A-09-02; ADR-0036): the WhatsApp gateway's webhook and calls, the
-// clinic's number for its owner, the platform's number and stops for the super admin, and the
-// health check. Proving a phone is identity's; this module carries its messages. Without a
-// configured gateway no number can be linked or verified and nothing runs.
+// Messaging (spec A-09; slices A-09-02, A-09-03; ADR-0036, ADR-0064): the WhatsApp gateway's webhook
+// and calls, the clinic's number for its owner, the platform's number and stops for the super admin,
+// the health check, and patients' messages with their worker (engine/). Proving a phone is
+// identity's; this module carries its messages. Without a configured gateway no number can be
+// linked or verified, and every patient's message becomes a member's task.
 import {
   type BeforeApplicationShutdown,
   type DynamicModule,
@@ -12,12 +13,18 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import type { PlatformDb } from '@shifa/db';
+import type { PushConfig } from '../../config/push.ts';
 import type { WhatsAppConfig } from '../../config/whatsapp.ts';
 import { PlatformNumber } from '../identity/index.ts';
 import { Background } from './background.ts';
 import { ClinicEvents } from './clinic-events.ts';
 import { ClinicMessagingAdmin } from './clinic-messaging.service.ts';
 import { ClinicNumber } from './clinic-number.service.ts';
+import { MessageEngine, PUSH } from './engine/engine.service.ts';
+import { NO_PATIENT_APP, PATIENT_APP_PORT, type PatientAppPort } from './engine/ports.ts';
+import { type PushOptions, PushService } from './engine/push.ts';
+import { MessagingEventsController } from './events.controller.ts';
+import { MessagingEventsService } from './events.service.ts';
 import { type GatewayOptions, WhatsAppGateway } from './gateway.ts';
 import { WhatsAppHealth } from './health.service.ts';
 import { PlatformEvents } from './platform-events.ts';
@@ -35,13 +42,21 @@ export interface WhatsAppOptions {
   config?: WhatsAppConfig | undefined;
   /** Run the health check on its timer (production); tests call it. */
   health?: boolean;
+  /** Run the message worker on its timer (production); tests call it. */
+  engine?: boolean;
   /** Times of the gateway client; tests shorten them. */
   gateway?: GatewayOptions;
+  /** Firebase's credentials (A-09-03); unset: no push is sent. */
+  push?: PushConfig | undefined;
+  pushOptions?: PushOptions;
+  /** The patient app's accounts and devices (A-11); until then nobody has the app. */
+  patientApp?: PatientAppPort;
 }
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
 
 const RUN_HEALTH = Symbol('RUN_HEALTH');
+const RUN_ENGINE = Symbol('RUN_ENGINE');
 
 @Injectable()
 class MessagingLifecycle implements OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -51,9 +66,13 @@ class MessagingLifecycle implements OnApplicationBootstrap, BeforeApplicationShu
     @Inject(PlatformNumber) private readonly number: PlatformNumber,
     @Inject(WhatsAppHealth) private readonly health: WhatsAppHealth,
     @Inject(Background) private readonly background: Background,
+    @Inject(RUN_ENGINE) private readonly runEngine: boolean,
+    @Inject(MessageEngine) private readonly engine: MessageEngine,
   ) {}
 
   onApplicationBootstrap(): void {
+    // Without a gateway too: what no channel carries becomes a member's task.
+    if (this.runEngine) this.engine.start();
     if (this.config === null) return;
     this.number.enable();
     if (this.runHealth) this.health.start();
@@ -61,7 +80,7 @@ class MessagingLifecycle implements OnApplicationBootstrap, BeforeApplicationShu
 
   /** Before any module's shutdown, so the pools are still open for what is running. */
   async beforeApplicationShutdown(): Promise<void> {
-    await this.health.stop();
+    await Promise.all([this.health.stop(), this.engine.stop()]);
     await this.background.settled();
   }
 }
@@ -74,13 +93,24 @@ export class MessagingModule {
       identity,
       entitlements,
     }: { platformDb: PlatformDb; identity: Import; entitlements: Import },
-    { config, health = false, gateway }: WhatsAppOptions = {},
+    options: WhatsAppOptions = {},
   ): DynamicModule {
+    const { config, health = false, engine = false, gateway, push, pushOptions } = options;
     return {
       module: MessagingModule,
       imports: [identity, entitlements],
-      controllers: [WhatsAppController, PlatformMessagingController, WhatsAppWebhookController],
+      controllers: [
+        WhatsAppController,
+        MessagingEventsController,
+        PlatformMessagingController,
+        WhatsAppWebhookController,
+      ],
       providers: [
+        { provide: RUN_ENGINE, useValue: engine },
+        { provide: PUSH, useValue: push ? new PushService(push, pushOptions) : null },
+        { provide: PATIENT_APP_PORT, useValue: options.patientApp ?? NO_PATIENT_APP },
+        MessageEngine,
+        MessagingEventsService,
         { provide: WHATSAPP_CONFIG, useValue: config ?? null },
         { provide: RUN_HEALTH, useValue: health },
         { provide: MESSAGING_PLATFORM_DB, useValue: platformDb },
@@ -97,7 +127,7 @@ export class MessagingModule {
         WhatsAppHealth,
         MessagingLifecycle,
       ],
-      exports: [Background, WhatsAppHealth],
+      exports: [Background, WhatsAppHealth, MessageEngine],
     };
   }
 }

@@ -11,13 +11,14 @@ import {
   appointment,
   appointmentEvent,
   invoice,
+  message,
   patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
   type Tx,
   uploadSession,
 } from '@shifa/db';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 import { mergeFieldValues } from './fields/field-merge.ts';
 import {
   moveAttachments,
@@ -141,6 +142,45 @@ async function moveUploads(tx: Tx, { tenantId, keepId, otherId }: MergeContext):
 }
 
 /**
+ * Messages (A-09-03): the other chart's go on for the kept one, to the phone it has when they leave.
+ * An installment's reminder is one per chart and day, so one still waiting is dropped and planned
+ * again for the kept chart; one that went counts as the kept chart's, which hears nothing twice.
+ */
+async function moveMessages(
+  tx: Tx,
+  { tenantId, keepId, otherId, at }: MergeContext,
+): Promise<void> {
+  const others = and(eq(message.tenantId, tenantId), eq(message.patientId, otherId));
+  await tx
+    .update(message)
+    .set({ state: 'dropped', reason: 'changed', updatedAt: at })
+    .where(and(others, eq(message.event, 'installment'), eq(message.state, 'waiting')));
+  const kept = await tx
+    .select({ day: message.dueDay })
+    .from(message)
+    .where(
+      and(
+        eq(message.tenantId, tenantId),
+        eq(message.patientId, keepId),
+        eq(message.event, 'installment'),
+      ),
+    );
+  const went = await tx
+    .select({ id: message.id, day: message.dueDay })
+    .from(message)
+    .where(and(others, eq(message.event, 'installment'), ne(message.state, 'dropped')));
+  const days = new Set(kept.map((k) => k.day));
+  for (const { id, day } of went) {
+    if (day === null || days.has(day)) continue;
+    await tx
+      .update(message)
+      .set({ key: `installment:${keepId}:${day}` })
+      .where(and(eq(message.tenantId, tenantId), eq(message.id, id)));
+  }
+  await tx.update(message).set({ patientId: keepId }).where(others);
+}
+
+/**
  * Duplicate flags of a chart registered offline (A-05-09, OD-179): kept as they are, both sides
  * (append-only history of what sync found; a flag whose chart was merged reads as resolved in the
  * owner's list, A-03's merge work).
@@ -223,6 +263,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'clinical_document_patient_fk', run: moveDocuments },
   { constraint: 'clinical_document_from_patient_fk', run: keepOrigin },
   { constraint: 'report_draft_patient_fk', run: moveReports },
+  { constraint: 'message_patient_fk', run: moveMessages },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));
