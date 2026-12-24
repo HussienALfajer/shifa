@@ -22,7 +22,10 @@ import {
   Icon,
   IconButton,
   Input,
+  MessageBubble,
+  MessageState,
   MultiCombobox,
+  NoticeItem,
   NumberInput,
   OtpInput,
   PairingCode,
@@ -57,6 +60,7 @@ import {
   PrescriptionLine,
   ToggleChip,
 } from './compound-a08.tsx';
+import { MessageTaskRow } from './compound-a09.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
@@ -151,6 +155,10 @@ const COMPONENTS = {
   VolumeSlider,
   PlayButton,
   CallConfirm,
+  MessageState,
+  MessageBubble,
+  MessageTaskRow,
+  NoticeItem,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

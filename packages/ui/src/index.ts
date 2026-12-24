@@ -190,6 +190,7 @@ export {
   Submenu,
   type SubmenuProps,
 } from './menu/menu.tsx';
+export * from './messaging.ts';
 export { MultiCombobox, type MultiComboboxProps } from './multi-combobox/multi-combobox.tsx';
 export { NumberInput, type NumberInputProps } from './number-input/number-input.tsx';
 export { OtpInput, type OtpInputProps } from './otp-input/otp-input.tsx';
