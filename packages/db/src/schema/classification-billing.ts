@@ -46,4 +46,6 @@ export const BILLING_TABLES: TableClassification = {
   installment_plan: { kind: 'tenant' },
   installment: { kind: 'tenant' },
   commission_rule: { kind: 'tenant', access: 'append-only' },
+  // A-12-02: the calls about unpaid installments (append-only).
+  installment_call: { kind: 'tenant', access: 'append-only' },
 };

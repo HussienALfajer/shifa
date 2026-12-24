@@ -31,8 +31,10 @@ export default [
   // to 1,349 files and 53,893 lines; raised to about 1.2 × that, for the rest of A-07's routes
   // (services, signing, addenda, attachments). A-08-03 (prescriptions, templates and documents: 14
   // routes and their named schemas) took it to 1,670 files and 66,282 lines; raised to about
-  // 1.1 × that, for the rest of A-08's routes (printing, reports).
-  apiClientDartCheck({ budget: { files: 1840, lines: 73000 } }),
+  // 1.1 × that, for the rest of A-08's routes (printing, reports). A-10-02 (voice packs) and
+  // A-12-02 (the reports: 4 routes and their named schemas) took it to 1,874 files and 74,008 lines;
+  // raised to about 1.1 × that, for the rest of A-09, A-10 and A-12.
+  apiClientDartCheck({ budget: { files: 2060, lines: 81500 } }),
   i18nCheck(),
   tokensCheck(),
 ];

@@ -404,7 +404,11 @@ enum ErrorCode {
   @JsonValue('not_restorable')
   notRestorable('not_restorable'),
   @JsonValue('no_pack')
-  noPack('no_pack');
+  noPack('no_pack'),
+  @JsonValue('installment_paid')
+  installmentPaid('installment_paid'),
+  @JsonValue('report_timeout')
+  reportTimeout('report_timeout');
 
   const ErrorCode(this.json);
 

@@ -61,6 +61,9 @@ const unit = [
   'test/clinical/age.test.ts',
   'test/clinical/diagnosis-search.test.ts',
   'test/clinical/plan-words.test.ts',
+  'test/reports/periods.test.ts',
+  'test/reports/rate-series.test.ts',
+  'test/reports/turns.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg
@@ -110,8 +113,9 @@ const withIdentityTimeout = (project: ReturnType<typeof dbTestProject>) =>
 // Too slow for the inner loop: A-03 criterion 5's search benchmark writes 100,000 charts (about
 // 70 s of one worker and load on the shared database) and also asserts no cross-clinic hit at
 // that size. Only `verify fast` sets SHIFA_SKIP_SLOW_TESTS=1 (OD-195); every other run, CI's api
-// parts and a plain `vitest run` included, keeps it, so the gate fails closed.
-const slow = ['test/patients/search-bench.test.ts'];
+// parts and a plain `vitest run` included, keeps it, so the gate fails closed. A-12 criterion 7
+// writes a year of 45,000 visits the same way.
+const slow = ['test/patients/search-bench.test.ts', 'test/reports/year-speed.test.ts'];
 const skipSlow = process.env['SHIFA_SKIP_SLOW_TESTS'] === '1';
 const db = withIdentityTimeout(
   dbTestProject({ name: 'db', exclude: [...unit, ...telemetry, ...(skipSlow ? slow : [])] }),

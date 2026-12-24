@@ -148,4 +148,9 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.dayRange: 'day_range',
   ValidationIssueReason.missingRequired: 'missing_required',
   ValidationIssueReason.emptyBundle: 'empty_bundle',
+  ValidationIssueReason.periodTooLong: 'period_too_long',
+  ValidationIssueReason.periodReversed: 'period_reversed',
+  ValidationIssueReason.unknownRows: 'unknown_rows',
+  ValidationIssueReason.unknownGroupBy: 'unknown_group_by',
+  ValidationIssueReason.promiseInPast: 'promise_in_past',
 };

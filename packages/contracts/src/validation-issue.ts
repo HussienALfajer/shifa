@@ -202,6 +202,13 @@ export const ValidationIssueReason = z
     'missing_required',
     // plan bundles (A-08-05): one with nothing in it
     'empty_bundle',
+    // reports (A-12-02): a period over 366 days, or ending before it starts; a rows key the report
+    // does not have; a grouping it does not have; a promise to pay on a day gone by
+    'period_too_long',
+    'period_reversed',
+    'unknown_rows',
+    'unknown_group_by',
+    'promise_in_past',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

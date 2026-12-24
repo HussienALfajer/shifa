@@ -53,13 +53,17 @@ const BILLING_SENSITIVE = [
   'billing.refund',
   'billing.void',
 ];
-// A-08-02: printing issued documents, last in the catalogue.
-const printToggle = (held: boolean) => ({
-  key: 'clinical.documents.print',
+const toggle = (key: string, held: boolean) => ({
+  key,
   roleDefault: held,
   granted: held,
   overridden: false,
 });
+// A-08-02: printing issued documents; A-12-02: the money reports, last in the catalogue.
+const lastToggles = (print: boolean, finance: boolean) => [
+  toggle('clinical.documents.print', print),
+  toggle('reports.finance', finance),
+];
 const billingToggles = (held: readonly string[]) =>
   BILLING_SENSITIVE.map((key) => ({
     key,
@@ -191,7 +195,7 @@ describe('team list and member detail', () => {
         // A-04-04: «حجز إضافي», the owner's by default
         { key: 'appointments.overbook', roleDefault: true, granted: true, overridden: false },
         ...billingToggles(BILLING_SENSITIVE),
-        printToggle(false),
+        ...lastToggles(false, true),
       ],
     });
   });
@@ -217,7 +221,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false },
         ...billingToggles([]),
-        printToggle(true),
+        ...lastToggles(true, false),
       ],
     });
 
@@ -233,7 +237,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: false, overridden: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles([]),
-        printToggle(true),
+        ...lastToggles(true, false),
       ],
     });
 
@@ -252,7 +256,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles(['billing.charge', 'billing.cash.session']),
-        printToggle(false),
+        ...lastToggles(false, false),
       ],
     });
   });

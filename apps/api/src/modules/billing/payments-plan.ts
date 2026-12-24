@@ -117,6 +117,8 @@ export interface Plan {
   lines: PlanLine[];
   parts: InvoicePart[];
   allocations: PlanAllocation[];
+  /** The cashier chose the lines (audited: it steers whose collections they are). */
+  chosenByCashier: boolean;
   /** The rate ids in force today in the branch (`ratesSeen`). */
   seen: string[];
   /** The overridden currencies with today's rate row they replaced. */
@@ -363,6 +365,7 @@ export async function paymentPlan(
     lines: planLines,
     parts,
     allocations,
+    chosenByCashier: !draft && req.allocation !== undefined,
     seen,
     overrides,
   };

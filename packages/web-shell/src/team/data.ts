@@ -68,6 +68,8 @@ export const PERMISSION_WORD: Record<string, CommonKey> = {
   'billing.void': 'permBillingVoid',
   // A-08-02: printing issued prescriptions and reports (OD-261)
   'clinical.documents.print': 'permDocumentsPrint',
+  // A-12-02: the money reports (spec A-12 Permissions)
+  'reports.finance': 'permReportsFinance',
 };
 
 export const NAME_MAX = 200;

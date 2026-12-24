@@ -282,7 +282,8 @@ describe('refund receipts and credit lines', () => {
     expect(await refusal(line({}, 4))).toBe(undefined);
   });
 
-  it('a refund’s allocation is negative, never zero', async () => {
+  // The refund's own side is in receipt-guards.test.ts (A-12-02).
+  it('an allocation is never zero, and negative only on a refund', async () => {
     const allocate = (amountMinor: bigint) =>
       inClinic((tx) =>
         tx.insert(paymentAllocation).values({
@@ -294,7 +295,7 @@ describe('refund receipts and credit lines', () => {
         }),
       );
     expect(await refusal(allocate(0n))).toBe('23514');
-    expect(await refusal(allocate(-50000n))).toBe(undefined);
+    expect(await refusal(allocate(-50000n))).toBe('23514');
   });
 });
 
