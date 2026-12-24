@@ -78,7 +78,7 @@ All by Claude (delegated), none against the spec or the drawings.
 - «باقة» among the copy sources: A-08-07, on A-08-05's API. A draft kept on the device: A-08-08; until then, leaving with an unsaved draft asks first.
 
 ## Evidence
-- `verify` (fast): pending
+- `verify` (fast, 2026-12-24): every step and package passed but two instruction files a few bytes over their budget (trimmed since) and, under load, one wait of `a07-offline.test.tsx` (as in A-08-03), which passes twice alone. The API's prescription and issuing tests ran by path (20 of 20); its whole suite runs in CI.
 - Isolation suite: unchanged (no API or schema change); `verify` (full) in CI.
 - Journey `e2e/tests/clinic-web-a08-prescription.spec.ts`: 4 of 4 on the built API (write with an allergy warning, a stale save, the signing question, axe in light and dark at 390, 768 and 1280 px); its screenshots compared with the approved drawings.
 - `reviewer`, `security-reviewer`, `critic` (2026-12-24). Fixed, each blocking one with a test in `a08-review.test.tsx` or `a08-draft-saver.test.ts`:
