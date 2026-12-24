@@ -1,6 +1,6 @@
 # Spec A-09: messages, clinic WhatsApp and phone verification
 
-Status: Approved by the owner 2026-12-24 · Date: 2026-12-24 · Risk tier: T0 (authentication, tenancy/RLS, patient data, a signed webhook, migrations, permissions) · Owner: product owner
+Status: Approved by the owner 2026-12-24, amended the same day with criteria 33–58 from the drawings ([contract](A-09-screen-contract.md)) · Date: 2026-12-24 · Risk tier: T0 (authentication, tenancy/RLS, patient data, a signed webhook, migrations, permissions) · Owner: product owner
 Builds on [A-01a](../platform/A-01a-clinic-owner-sign-in.md), [A-02](../platform/A-02-settings-entitlements-console.md), [A-03](../patients/A-03-patients.md), [A-04](../scheduling/A-04-appointments.md), [A-05](../scheduling/A-05-queue-and-reception-day.md) and [A-06](../billing/A-06-billing-three-currencies.md). Domain: [messaging-and-verification](../../domain/messaging-and-verification.md). Decisions: ADR-0016, ADR-0017, ADR-0036, ADR-0038, ADR-0047, ADR-0053, ADR-0060; OD-12, OD-23, OD-45, OD-46, OD-76, OD-88, OD-91, OD-158.
 
 ## Goal
@@ -44,7 +44,7 @@ The clinic's WhatsApp (MSG-07 to MSG-18; ADR-0036)
 19. Pacing, quiet hours, typing, the hourly cap, at-most-once sending, the breaker, resume by the clinic, health states, `@lid` resolution, signed webhooks and matching of ticks follow ADR-0036. The cap and gaps are platform settings, not the clinic's (OD-12).
 
 «رسائل بانتظار الإرسال» (MSG-16)
-20. One list per branch of what did not go by itself, soonest appointment first: no opt-in, opted out, failed, «ربما أُرسلت», WhatsApp stopped. A confirmation of a booking makes no task (the patient was told at booking); reminder, moved, cancelled, delay and installment do; an installment's task is seen only by members who may view billing.
+20. One list per branch of what did not go by itself, soonest appointment first: no opt-in, opted out, failed, «ربما أُرسلت», WhatsApp stopped. A confirmation of a booking makes no task (the patient was told at booking); reminder, moved, cancelled, delay, a delay cleared, a follow-up reminder and installment do; an installment's task is seen only by members who may view billing.
 21. Each row offers «افتح واتساب» (OD-158's rules: built on the client, no telemetry), «اتصال», «تم» and «تجاهل». Opening does not mark it done; on return the screen asks «هل أُرسلت؟». A task closes by itself when its appointment or due date passes or its reason goes. Two members on one row: the second sees who took it.
 22. An opted-out patient's row offers a call only.
 
@@ -63,6 +63,34 @@ Phone verification (MSG-20 to MSG-22, MSG-24; ADR-0036)
 Platform (PLT-16, PLT-17)
 31. Admin web shows each clinic's session state, last seen, warnings, sent and failed per day, and the platform number's health, with no patient number or text. The super admin can stop a clinic's sending or all sending at once, with a reason; the platform number is linked here.
 32. An entitlement `messaging.whatsapp` (on in all plans) hides and stops WhatsApp when off; the manual list keeps working.
+
+From the approved drawings ([A-09-01](../../slices/A-09-01-design-and-screen-contract.md)); 33–47 answer its gaps, 48–58 are its improvements
+33. The linking QR is opened on a device other than the clinic's phone, and the page says so on a phone.
+34. The QR stops renewing after 5 minutes unscanned; one tap starts again.
+35. Switching an event off drops its waiting messages and makes no task of them (amends 6).
+36. A task row shows who opened it and when; another member may take it over, and the first sees that.
+37. «تجاهل» means the message is not sent. It can be undone, a moved or cancelled one asks first, and the appointment can still be messaged later.
+38. A message «ربما أُرسلت» is never sent again by itself.
+39. An unbooked follow-up leaves the list when booked or 14 days after its date (amends 9). The interval the doctor picks in the visit is saved even when nothing is booked.
+40. When reception keeps an appointment whose patient asked to cancel, no message goes: the screen says to call.
+41. An unclear reply's text is neither kept nor shown (18); the screen says to read it on the clinic's phone and offers a call first.
+42. The opt-in QR prints on tickets and receipts only for phones that never wrote to the clinic.
+43. Notices are kept 30 days.
+44. Verifying a phone serves every chart on it in that clinic.
+45. An owner's number and a number without an account end on the same page (29).
+46. Stopping all sending leaves phone verification working. Allowing it again asks for a reason, and clinics that WhatsApp warned stay paused until their owner resumes.
+47. Clearing a delay after telling patients tells only those whom the first message reached, with their original time.
+48. The owner tries a real message on their own phone after writing to the clinic's number like a patient; it is not counted.
+49. The owner sees how many patients turned reminders on and how many last week.
+50. The poster prints at A4 and A5.
+51. The events page shows on a timeline what a patient receives and when.
+52. Waiting messages can be sent one after another, each still confirmed by itself.
+53. A separate list shows who was reminded and did not answer, for a call; it is not counted as waiting.
+54. The delay dialog shows who gets the message by itself, who by hand and who must be called, the text itself, and never says "told" before it left. Those to call stay in the list until handled.
+55. After a cancellation is accepted, the freed time can be booked for another patient at once.
+56. Notices of one kind are grouped, and all can be marked read.
+57. On a computer the code is offered first as a QR for the person's phone.
+58. The platform page lists the clinics that need attention: paused, unlinked, unseen.
 
 ## Edge cases
 - Several family members on one phone: one opt-in serves the number, each message names its person; an opt-out covers all of them.
@@ -105,6 +133,7 @@ Follow-ups show patient, doctor and date only, never clinical text. Support sess
 | 24–28 | Verification suites on the fake (phrase, digits, expiry, device, sender, reuse, limits that cannot lock a victim, hidden number, platform never initiates); reception claim with permission and audit |
 | 29–30 | API tests on the real sign-in flow: non-owner reset, owner refused, same answer for unknown numbers, sessions ended, TOTP still asked, chooser acceptance only when verified |
 | 31–32 | API tests: no patient data in admin answers, both stops, entitlement off |
+| 33–58 | The contract's rows, each by a contract test in its API slice; 33, 51, 52, 57 by browser tests; 50 by print goldens |
 | Privacy | Leak test with synthetic numbers, names, texts and codes; isolation cases; route permission matrix |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: browser screenshot compared with the approved drawing; Playwright journeys against the real backend and fake WAHA (link → opt-in → reminder → «تأكيد»; delay → tasks; warning → resume; forgotten password) |
 | Real WhatsApp | One owner's run on two dedicated numbers (OD-45) before the pilot |
