@@ -29,8 +29,11 @@ export function NowPanel({
   timeZone,
   now,
   visit,
+  heard,
 }: {
   entry: QueueEntry | null;
+  /** Whether the call was heard (A-10-04), under who was called. */
+  heard?: ReactNode;
   /** «فتح الزيارة» (A-07-11), before «فتح الملف». */
   visit?: ReactNode;
   timeZone: string;
@@ -71,6 +74,7 @@ export function NowPanel({
           <span className="text-data text-text-muted">{subline(entry)}</span>
         </span>
       </div>
+      {heard}
       <div className="flex flex-wrap items-center gap-3">
         {visit}
         <Link

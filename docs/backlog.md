@@ -633,6 +633,13 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A screen whose sound flaps** (`on`, `blocked`, `on`…) signals the board at each change, up to 60 a minute (security review): hold these signals to one every few seconds per screen.
 - **An unknown key in `plan_feature`** makes a running earlier instance refuse every plan limit (both reviews): warn and skip it when resolving, keep the refusal at the start.
 
+## From slice A-10-04 (the speaking screen)
+- **The reception's window is fed only while «الدور اليوم» is open:** on another page of the same browser it keeps the last numbers and gets no call. Host it above the pages, or say so in the window.
+- **The TV shows a doctor's name twice** when the screen shows doctors and the branch's label is doctor and room (A-05): show the room under the name.
+- **Who runs the whole board** is guessed from the roles in the browser: a doctor who is also receptionist in a clinic with «my patients only» sees mute and sound-test buttons that the API refuses. Let `GET /queue/today` say it.
+- **A TV paired today** reports the calls made before it was paired as «late»: the call log would show them so.
+- **«الدور اليوم» on a wide desktop:** the header and the search leave the cards low on the page, and the strip's third column stays empty with two screens (critic, both older than this slice).
+
 ## From slice A-09-05 (the messages' screens)
 - **The WhatsApp state and QR answers do not name their clinic** (security review): the page asks whose session it is after each answer, so another window's switch shows nothing wrong. Add `clinicId` to `WhatsAppState` and `WhatsAppQr` in the next messaging API slice and drop the second request.
 - **A clinic switch is not announced to the other tabs:** each hears of it at its next focus. A word on `TAB_CHANNEL`, as at sign-out, would help every page.

@@ -3,24 +3,15 @@
 // shows, its state, last seen, last call, the device), the note that the reception's own window
 // needs no pairing (tier 1), «إضافة شاشة» in three steps (its own URL, so the TV's QR opens it with
 // the code filled, I19), rename and what it shows, «اختبار الشاشة», and revoke asked once (G20).
-// `queue.setup.manage`; a support session reads.
+// `queue.setup.manage`; a support session reads. The card itself, with its sound: `screen-card.tsx`.
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  Badge,
-  type BadgeTone,
   Button,
   Callout,
-  DescriptionList,
   EmptyState,
-  Icon,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuSeparator,
-  MenuTrigger,
   SkeletonGroup,
   SkeletonText,
   toWesternDigits,
@@ -28,11 +19,13 @@ import {
 } from '@shifa/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
-import { wallClock } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
 import { SchedulingFrame, type SchedulingPlace } from '../../scheduling/frame.tsx';
+import { soundTestToast, useHasVoice, useTesting } from '../screen-sound.tsx';
+import { useQueueText } from '../text.ts';
 import { AddScreenDialog } from './add-screen.tsx';
 import { EditScreenDialog } from './edit-screen.tsx';
+import { ScreenCard } from './screen-card.tsx';
 import type { Pickable } from './screen-form.tsx';
 import {
   type QueueScreen,
@@ -41,7 +34,7 @@ import {
   useQueueScreens,
   useQueueSettings,
 } from './setup-data.ts';
-import { DEVICE_WORD, type SetupText, testToast, useSetupText } from './text.ts';
+import { testToast, useSetupText } from './text.ts';
 
 const PAGE = '/settings/screens';
 const ADD = '/settings/screens/add';
@@ -70,13 +63,6 @@ function Screens({ adding }: { adding: boolean }) {
   );
 }
 
-const STATUS: Record<QueueScreen['status'], { key: Parameters<SetupText>[0]; tone: BadgeTone }> = {
-  online: { key: 'statusOnline', tone: 'success' },
-  polling: { key: 'statusPolling', tone: 'info' },
-  offline: { key: 'statusOffline', tone: 'warning' },
-  unpaired: { key: 'statusUnpaired', tone: 'neutral' },
-};
-
 type Ask = { kind: 'edit' | 'revoke' | 'pair'; screen: QueueScreen } | null;
 
 function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolean }) {
@@ -93,6 +79,14 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
   const [ask, setAsk] = useState<Ask>(null);
   const [revoked, setRevoked] = useState<string | null>(null);
   const readOnly = access.readOnly;
+  const words = useQueueText();
+  const testing = useTesting();
+  const hasVoice = useHasVoice(
+    tenantId,
+    branchId,
+    (list.data ?? []).some((s) => s.sound.state !== 'off'),
+    (list.data ?? []).length > 0,
+  );
   const pick: Pickable = {
     doctors: (settings.data?.doctors ?? []).map((d) => ({ id: d.memberId, name: d.name })),
     rooms: settings.data?.rooms ?? [],
@@ -116,6 +110,13 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
   const test = async (screen: QueueScreen) => {
     const result = await writes.test(screen.id);
     toast.show(testToast(text, screen.name, result));
+  };
+  const testSound = async (screen: QueueScreen) => {
+    const result = await writes.test(screen.id, true);
+    if (result.kind === 'ok') testing.start(screen.id);
+    // Refused: the screen or its sound is not what the card says.
+    else if (result.kind === 'refused') reread();
+    toast.show(soundTestToast(words, screen.name, result) ?? testToast(text, screen.name, result));
   };
   const revoke = async (screen: QueueScreen) => {
     const result = await writes.revoke(screen.id);
@@ -185,8 +186,11 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
             screen={screen}
             zone={zone}
             readOnly={readOnly}
+            hasVoice={hasVoice}
+            testing={testing.id === screen.id}
             onAction={(action) => {
               if (action === 'test') void test(screen);
+              else if (action === 'sound') void testSound(screen);
               else setAsk({ kind: action, screen });
             }}
           />
@@ -266,132 +270,4 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
       )}
     </div>
   );
-}
-
-type CardAction = 'edit' | 'test' | 'revoke' | 'pair';
-
-function ScreenCard({
-  screen,
-  zone,
-  readOnly,
-  onAction,
-}: {
-  screen: QueueScreen;
-  zone: string;
-  readOnly: boolean;
-  onAction: (action: CardAction) => void;
-}) {
-  const text = useSetupText();
-  const status = STATUS[screen.status];
-  const shows = (screen.showBy === 'doctor' ? screen.members : screen.rooms)
-    .map((item) => item.name)
-    .join('، ');
-  const call = screen.lastCall;
-  const device = screen.deviceKind ? text(DEVICE_WORD[screen.deviceKind]) : null;
-  const paired = screen.pairedAt ? day(screen.pairedAt, zone) : null;
-  return (
-    <section
-      data-testid="screen-card"
-      aria-label={screen.name}
-      className="flex flex-col gap-3 rounded-surface border border-border-default bg-bg-surface p-4"
-    >
-      <div className="flex items-center gap-2">
-        <Icon name="share" />
-        <h2 className="m-0 min-w-0 flex-1 truncate text-heading-sm font-semibold">{screen.name}</h2>
-        <Badge tone={status.tone}>{text(status.key, { seconds: 15 })}</Badge>
-        {!readOnly && (
-          <Menu
-            onAction={(value) => {
-              onAction(value as CardAction);
-            }}
-          >
-            <MenuTrigger
-              icon="dots"
-              aria-label={text('actions', { name: screen.name })}
-              variant="ghost"
-              size="sm"
-            />
-            <MenuContent>
-              {screen.status === 'unpaired' && (
-                <MenuItem value="pair" icon="check-circle">
-                  {text('pairNow')}
-                </MenuItem>
-              )}
-              <MenuItem value="edit" icon="pencil">
-                {text('rename')}
-              </MenuItem>
-              <MenuItem value="edit" icon="users">
-                {text('choose')}
-              </MenuItem>
-              {screen.status !== 'unpaired' && (
-                <MenuItem value="test" icon="bell">
-                  {text('test')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem value="revoke" icon="x-circle" danger>
-                {text('revoke')}
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        )}
-      </div>
-      <DescriptionList
-        aria-label={screen.name}
-        sections={[
-          {
-            id: screen.id,
-            rows: [
-              {
-                id: 'shows',
-                label: text('shows'),
-                value: screen.showBy === 'room' ? text('showsRooms', { names: shows }) : shows,
-              },
-              {
-                id: 'seen',
-                label: text('lastSeen'),
-                value:
-                  screen.lastSeenAt === null
-                    ? text('neverSeen')
-                    : screen.status === 'offline'
-                      ? text('seenRetrying', {
-                          time: wallClock(screen.lastSeenAt, zone),
-                          seconds: 15,
-                        })
-                      : wallClock(screen.lastSeenAt, zone),
-              },
-              {
-                id: 'call',
-                label: text('lastCall'),
-                value: call
-                  ? text('lastCallValue', {
-                      number: call.number,
-                      label: call.label,
-                      time: wallClock(call.at, zone),
-                    })
-                  : '',
-              },
-              {
-                id: 'device',
-                label: text('device'),
-                value:
-                  device && paired
-                    ? text('deviceValue', { device, date: paired })
-                    : text('notPaired'),
-              },
-            ],
-          },
-        ]}
-      />
-    </section>
-  );
-}
-
-/** «28/11» in the branch's zone. */
-function day(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('ar-SY-u-nu-latn', {
-    timeZone,
-    day: 'numeric',
-    month: 'numeric',
-  }).format(new Date(instant));
 }

@@ -1,7 +1,7 @@
 // Slice A-09-05: the messages' screens against the built API, a real database and stand-ins of the
 // WhatsApp gateway whose webhooks are real (spec A-09 criteria 13, 14, 24–28, 32–34, 46, 48–51, 58 as
-// seen on screen). In order: (1) the eighth super admin links the platform's number; (2) the
-// twenty-eighth clinic's owner links theirs, a patient turns reminders on by writing to it, and
+// seen on screen). In order: (1) the ninth super admin links the platform's number; (2) the
+// twenty-ninth clinic's owner links theirs, a patient turns reminders on by writing to it, and
 // the owner tries it on their own phone; (3) the poster prints; the events' switches and a wording
 // are saved; (4) the owner proves their own phone; (5) a member with a second factor forgets the
 // password, proves the phone, sets another and still passes the challenge; the owner is sent
@@ -43,8 +43,8 @@ let doctorKey = '';
 let world: A05World;
 
 const clinic = () => {
-  const found = seeded().clinics[27];
-  if (!found) throw new Error('the twenty-eighth seeded clinic is missing');
+  const found = seeded().clinics[28];
+  if (!found) throw new Error('the twenty-ninth seeded clinic is missing');
   return found;
 };
 const line = () => clinicOf(clinic().tenantId);

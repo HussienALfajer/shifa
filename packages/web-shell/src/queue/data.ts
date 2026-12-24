@@ -26,6 +26,9 @@ export type DelayReason = Schemas['QueueDelayReason'];
 export type MoveTo = Schemas['QueueMoveTo'];
 export type EntryStatus = Schemas['AppointmentStatus'];
 
+/** How long the branch's screens stay silent, or `off`. */
+export type MuteFor = { minutes: number } | { restOfDay: true } | { off: true };
+
 /** The contract's limits the screens draw (`QUEUE_RULES`, `QUEUE_CALL_RULES`). */
 export const QUEUE_LIMITS = {
   searchPhoneDigitsMin: 4,
@@ -227,8 +230,17 @@ export const queueWrites = (api: Api) => ({
     queueResult(() =>
       api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...env, roomId } }),
     ),
-  testScreen: (id: string) =>
-    queueResult(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } }, body: {} })),
+  /** «اختبار» on the TV; with `sound` the chime and «الرقم واحد» too (A-10-04). */
+  testScreen: (id: string, sound = false) =>
+    queueResult(() =>
+      api.POST('/queue/screens/{id}/test', {
+        params: { path: { id } },
+        body: sound ? { sound: true } : {},
+      }),
+    ),
+  /** «اكتم الصوت» for a while, or `off` to give the sound back (A-10-04). */
+  mute: (branchId: string, how: MuteFor) =>
+    queueResult(() => api.PUT('/queue/voice/mute', { body: { branchId, ...how } })),
   ticket: (appointmentId: string) =>
     queueResult(() => api.GET('/queue/entries/{appointmentId}/ticket', entryPath(appointmentId))),
   search: (branchId: string, text: string) =>
