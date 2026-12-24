@@ -51,8 +51,12 @@ function useReach({ session, access, branches }: ReportsPlace): string {
 
 const monthBefore = (day: string): string => addDays(`${day.slice(0, 7)}-01`, -1).slice(0, 7);
 
-/** Nothing this month, the month before or now: a clinic that has not begun. */
-const isFresh = ({ cards, attention }: ReportsHome): boolean =>
+/**
+ * Nothing this month, the month before or now: a clinic that has not begun. Another month says
+ * nothing of a clinic that began in this one.
+ */
+const isFresh = ({ month, cards, attention }: ReportsHome, today: string): boolean =>
+  today.startsWith(month) &&
   attention.length === 0 &&
   cards.length > 0 &&
   cards.every(
@@ -204,7 +208,7 @@ function Figures({
           </div>
         )}
       </div>
-      {isFresh(home) ? (
+      {isFresh(home, today) ? (
         <Room>
           <EmptyState
             icon="chart"
@@ -215,7 +219,7 @@ function Figures({
         </Room>
       ) : (
         <>
-          <AttentionStrip items={home.attention} change={change} />
+          <AttentionStrip items={home.attention} today={today} change={change} />
           <CardSections cards={home.cards} />
         </>
       )}

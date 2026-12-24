@@ -77,7 +77,7 @@ export function Unbooked({
                           <Link
                             to="/patients/$id"
                             params={{ id: row.link.id }}
-                            className="text-brand-primary underline underline-offset-4"
+                            className="inline-flex items-center text-data text-brand-primary underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-border-focus max-lg:min-h-(--shifa-size-control-lg)"
                           >
                             {text('unbookedOpen')}
                           </Link>

@@ -41,11 +41,19 @@ function callText(
   return [said, shortDay(dayIn(at, zone)), ...(byName ? [byName] : [])].join(' · ');
 }
 
-function StateBadge({ installment, left }: { installment: Installment; left: Cell | undefined }) {
+function StateBadge({
+  installment,
+  left,
+  dueToday,
+}: {
+  installment: Installment;
+  left: Cell | undefined;
+  dueToday: boolean;
+}) {
   const { text } = useWords();
   if (isNothing(left)) return <Badge tone="success">{text('installmentDone')}</Badge>;
   const { overdueDays: count } = installment;
-  return count > 0 ? (
+  return count > 0 || dueToday ? (
     <Badge tone="warning">{text('overdueDays', { count, n: countText(count) })}</Badge>
   ) : (
     <Badge>{text('installmentAhead')}</Badge>
@@ -56,10 +64,12 @@ function Line({
   report,
   group,
   installment,
+  today,
   onOpen,
   onCall,
 }: {
   report: Report;
+  today: string;
   group: Group;
   installment: Installment;
   onOpen: OpenRows;
@@ -98,7 +108,7 @@ function Line({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted tabular-nums">
-          <StateBadge installment={installment} left={left} />
+          <StateBadge installment={installment} left={left} dueToday={dueDate?.date === today} />
           {lastCall && <Badge icon="phone">{callText(text, report.timeZone, lastCall)}</Badge>}
           <span>
             {[
@@ -163,8 +173,12 @@ export function Calls({
   const queryClient = useQueryClient();
   const [all, setAll] = useState(false);
   const [calling, setCalling] = useState<{ installment: Installment; name: string } | null>(null);
+  // Paid while the page was open: out of the list at once, before the report is read again.
+  const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
   const lines = report.groups.flatMap((group) =>
-    group.installment ? [{ group, installment: group.installment }] : [],
+    group.installment && !paid.has(group.installment.id)
+      ? [{ group, installment: group.installment }]
+      : [],
   );
   const shown = all || lines.length <= FIRST + 3 ? lines : lines.slice(0, FIRST);
   const column = report.columns.findIndex((c) => c.key === 'remaining');
@@ -191,6 +205,7 @@ export function Calls({
             report={report}
             group={group}
             installment={installment}
+            today={today}
             onOpen={onOpen}
             onCall={
               mayCall && !isNothing(group.values[column])
@@ -227,6 +242,10 @@ export function Calls({
           today={today}
           onSaved={(call) => {
             saved(calling.installment.id, call);
+          }}
+          onPaid={() => {
+            setPaid((known) => new Set([...known, calling.installment.id]));
+            void queryClient.invalidateQueries({ queryKey: reportsKey(tenantId) });
           }}
           onClose={() => {
             setCalling(null);

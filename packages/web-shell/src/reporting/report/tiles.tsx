@@ -86,7 +86,8 @@ export function Tiles({ report, onOpen }: { report: Report; onOpen: OpenRows }) 
       )}
     </FigureTiles>
   );
-  if (doctorPayouts === null || key === 'expenses') return tiles;
+  if (doctorPayouts === null || key === 'expenses' || isNothing({ money: doctorPayouts }))
+    return tiles;
   return (
     <div className="flex flex-col gap-3">
       {tiles}

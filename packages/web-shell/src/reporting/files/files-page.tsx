@@ -77,7 +77,9 @@ function useHolds(file: ReportFile, place: ReportsPlace): string {
   const named = count === 1 ? place.branches.find((b) => b.id === branchIds[0])?.name : undefined;
   return [
     text(format === 'pdf' ? 'exportPdf' : 'exportXlsx'),
-    from === null || to === null ? text('fileNow') : `${dayText(from)} – ${dayText(to)}`,
+    from === null || to === null
+      ? text('fileNow')
+      : text('rowsRange', { from: dayText(from), to: dayText(to) }),
     ...(place.branches.length < 2
       ? []
       : [
@@ -187,7 +189,12 @@ function FileLine({
 
 type Trouble = 'download' | 'gone' | 'storage' | 'print' | AskProblem['kind'];
 
-function TroubleNote({ trouble }: { trouble: Trouble }) {
+const OVER = {
+  pdf: { word: 'exportOverPdf', max: REPORT_FILE_LIMITS.pdfRows },
+  xlsx: { word: 'exportOverXlsx', max: REPORT_FILE_LIMITS.xlsxRows },
+} as const;
+
+function TroubleNote({ trouble, format }: { trouble: Trouble; format: ReportFile['format'] }) {
   const text = useReportingText();
   if (trouble === 'storage')
     return (
@@ -204,7 +211,7 @@ function TroubleNote({ trouble }: { trouble: Trouble }) {
   if (trouble === 'too_many')
     return (
       <Callout tone="warning">
-        {text('exportOverXlsx', { max: countText(REPORT_FILE_LIMITS.xlsxRows) })}
+        {text(OVER[format].word, { max: countText(OVER[format].max) })}
       </Callout>
     );
   const words = {
@@ -229,6 +236,7 @@ function Files({ place }: { place: ReportsPlace }) {
   const { tenantId } = place;
   const files = useReportFiles(tenantId, true);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [askedAs, setAskedAs] = useState<ReportFile['format']>('xlsx');
   // One command for each line asked again, so a press after no answer asks for the same file.
   const commands = useRef(new Map<string, string>());
   const refresh = () => queryClient.invalidateQueries({ queryKey: filesKey(tenantId) });
@@ -247,6 +255,7 @@ function Files({ place }: { place: ReportsPlace }) {
     },
     again: async (file) => {
       setTrouble(null);
+      setAskedAs(file.format);
       const commandId = commands.current.get(file.id) ?? crypto.randomUUID();
       commands.current.set(file.id, commandId);
       const answer = await askForFile(shell.api, {
@@ -295,7 +304,9 @@ function Files({ place }: { place: ReportsPlace }) {
               })}
         </Offline>
       )}
-      {(down || trouble !== null) && <TroubleNote trouble={trouble ?? 'storage'} />}
+      {(down || trouble !== null) && (
+        <TroubleNote trouble={trouble ?? 'storage'} format={askedAs} />
+      )}
       {data?.some(isLate) && (
         <Callout tone="warning" title={text('filesPdfTitle')}>
           {text('filesPdfText')}

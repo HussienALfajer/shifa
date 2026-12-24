@@ -30828,7 +30828,7 @@
   "@reportingCallOffline": {
     "description": "reporting.callOffline"
   },
-  "reportingCallPaid": "دُفع هذا القسط. حدّث التقرير لتراه مدفوعًا.",
+  "reportingCallPaid": "دُفع هذا القسط قبل قليل، فلا حاجة إلى الاتصال.",
   "@reportingCallPaid": {
     "description": "reporting.callPaid"
   },
@@ -30912,10 +30912,6 @@
   "reportingChangeNone": "كما كان",
   "@reportingChangeNone": {
     "description": "reporting.changeNone"
-  },
-  "reportingChangeNothing": "لا مقارنة",
-  "@reportingChangeNothing": {
-    "description": "reporting.changeNothing"
   },
   "reportingChangeUp": "أعلى بـ {n} بالمئة",
   "@reportingChangeUp": {
@@ -31014,6 +31010,18 @@
   "reportingCutTitle": "التقرير أطول مما تعرضه الصفحة",
   "@reportingCutTitle": {
     "description": "reporting.cutTitle"
+  },
+  "reportingDeniedBranchGo": "كل فروعي",
+  "@reportingDeniedBranchGo": {
+    "description": "reporting.deniedBranchGo"
+  },
+  "reportingDeniedBranchText": "اعرضه لكل الفروع المفتوحة لك، أو اختر فرعًا آخر.",
+  "@reportingDeniedBranchText": {
+    "description": "reporting.deniedBranchText"
+  },
+  "reportingDeniedBranchTitle": "هذا التقرير غير مفتوح لك في هذا الفرع",
+  "@reportingDeniedBranchTitle": {
+    "description": "reporting.deniedBranchTitle"
   },
   "reportingDeniedText": "يفتحه المالك من صفحتك في «الفريق».",
   "@reportingDeniedText": {
@@ -31718,7 +31726,7 @@
   "@reportingOfflineTitle": {
     "description": "reporting.offlineTitle"
   },
-  "reportingOver": "مرات الزيادة",
+  "reportingOver": "الزيادة",
   "@reportingOver": {
     "description": "reporting.over"
   },
@@ -31816,6 +31824,21 @@
   "reportingPrintBrowser": "اطبع من المتصفح",
   "@reportingPrintBrowser": {
     "description": "reporting.printBrowser"
+  },
+  "reportingPrintCut": "{title}، أول {shown} من {all}",
+  "@reportingPrintCut": {
+    "description": "reporting.printCut",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "reportingPrintFailed": "لم تُفتح الطباعة. أعد المحاولة.",
   "@reportingPrintFailed": {
@@ -32239,7 +32262,7 @@
       }
     }
   },
-  "reportingSessionsNoApprover": "لم يوافق أحد",
+  "reportingSessionsNoApprover": "دون موافقة",
   "@reportingSessionsNoApprover": {
     "description": "reporting.sessionsNoApprover"
   },
@@ -32302,7 +32325,7 @@
   "@reportingSessionsZOpen": {
     "description": "reporting.sessionsZOpen"
   },
-  "reportingShort": "مرات النقص",
+  "reportingShort": "النقص",
   "@reportingShort": {
     "description": "reporting.short"
   },

@@ -250,7 +250,11 @@ const drawer = (
   );
 export const [DRAWER_1, DRAWER_2, DRAWER_3] = [ID(71), ID(72), ID(73)];
 export const SESSIONS = base('sessions', {
-  figures: [figure('sessions', count(12)), figure('short', count(2)), figure('over', count(0))],
+  figures: [
+    figure('sessions', count(12)),
+    figure('short', money('500')),
+    figure('over', money('100')),
+  ],
   columns: [
     col('countedOn', 'date', false),
     col('branch', 'text', false),

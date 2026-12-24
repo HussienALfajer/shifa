@@ -49,10 +49,20 @@ type Cells = Readonly<Record<string, Cell | undefined>>;
 const nameOf = (cells: Cells): string | undefined =>
   [cells['patient'], cells['category'], cells['cashier']].find((c) => c?.text)?.text;
 
+/** Figures whose rows are receipts: one the reader may not open has no link to say it. */
+const OF_RECEIPTS: ReadonlySet<string> = new Set(['collected', 'received', 'rounding', 'rateGain']);
+
 /** «إيصال 2026-000012 · 05/11/2026 · د. سامر · الشهباء». */
-function detailsOf({ text }: Words, report: Report, row: ReportRow, cells: Cells): string {
+function detailsOf(
+  { text }: Words,
+  report: Report,
+  row: ReportRow,
+  cells: Cells,
+  figure: string,
+): string {
   const { number, note, doctor, branch, since, days, dueDate, status } = cells;
-  const named = row.link?.kind === 'receipt' ? 'rowReceipt' : 'rowInvoice';
+  const kind = row.link?.kind ?? (OF_RECEIPTS.has(figure) ? 'receipt' : 'invoice');
+  const named = kind === 'receipt' ? 'rowReceipt' : 'rowInvoice';
   const count = days?.count;
   return [
     number?.text === undefined ? undefined : text(named, { n: number.text }),
@@ -76,11 +86,14 @@ function Row({
   report,
   row,
   cells,
+  figure,
   onOpen,
 }: {
   report: Report;
   row: ReportRow;
   cells: Cells;
+  /** The figure the rows are of. */
+  figure: string;
   onOpen: ((link: Link) => void) | null;
 }) {
   const words = useWords();
@@ -109,7 +122,7 @@ function Row({
           <span className="text-body leading-body font-medium">{name}</span>
         )}
         <span className="text-caption leading-body text-text-muted tabular-nums">
-          {detailsOf(words, report, row, cells)}
+          {detailsOf(words, report, row, cells, figure)}
         </span>
       </span>
       {(money !== undefined || original !== null) && (
@@ -277,9 +290,10 @@ export function RowsDrawer({
                       report={report}
                       row={row}
                       cells={cells}
+                      figure={rowsKey.split(':')[0] ?? ''}
                       onOpen={
-                        // A print would be recorded as the clinic's own.
-                        access.support && row.link?.kind === 'session'
+                        // A support session prints nothing and is given no photo's link.
+                        access.support && ['session', 'expense'].includes(row.link?.kind ?? '')
                           ? null
                           : (to) => {
                               open(to, cells);

@@ -68,7 +68,7 @@ export function sizeOf(cell: Cell | undefined): number {
 export const isNothing = (cell: Cell | null | undefined): boolean =>
   !cell || (sizeOf(cell) === 0 && cell.text === undefined && cell.date === undefined);
 
-/** «أعلى بـ 12.5 بالمئة», «أقل بـ …», «كما كان»; nothing to compare with: «لا مقارنة». */
+/** «أعلى بـ 12.5 بالمئة», «أقل بـ …» or «كما كان». */
 export function changeOf(
   text: ReportingText,
   figure: Figure,
@@ -76,7 +76,9 @@ export function changeOf(
   if (figure.previous === null) return undefined;
   // A rate says what it was; a percentage of a percentage would mislead.
   if (figure.previous.percent !== undefined || figure.value.percent !== undefined) return undefined;
-  if (figure.changePct === null) return { trend: 'none', text: text('changeNothing') };
+  // From nothing there is no percentage: what it was says it.
+  if (figure.changePct === null)
+    return isNothing(figure.value) ? { trend: 'none', text: text('changeNone') } : undefined;
   const by = Number(figure.changePct);
   if (by === 0) return { trend: 'none', text: text('changeNone') };
   const n = Number.isFinite(by) ? Math.abs(by).toLocaleString('en-US') : figure.changePct;

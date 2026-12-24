@@ -76,8 +76,14 @@ export async function laidOut(
   }
 }
 
-/** Prints a paper from a hidden page, which is then removed; throws when it was not printed. */
-export async function printHtml(html: string): Promise<void> {
+/**
+ * Prints a paper from a hidden page, which is then removed; throws when it was not printed. Laying
+ * it out takes a moment: nothing opens once `stillHere` says that who asked has left.
+ */
+export async function printHtml(
+  html: string,
+  stillHere: () => boolean = () => true,
+): Promise<void> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
@@ -96,6 +102,7 @@ export async function printHtml(html: string): Promise<void> {
     await laidOut(frame);
     const win = frame.contentWindow;
     if (win === null) throw new Error('the print page did not open');
+    if (!stillHere()) return;
     win.focus();
     win.print();
   } finally {

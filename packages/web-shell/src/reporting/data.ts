@@ -4,7 +4,7 @@
 // what the figure counted.
 import type { Schemas } from '@shifa/api-client-ts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { QUIET } from '../billing/data.ts';
+import { QUIET, reportsKey } from '../billing/data.ts';
 import { refusalOf } from '../billing/errors.ts';
 import type { ShellClient } from '../client.ts';
 import { isSupport } from '../guard.ts';
@@ -72,7 +72,7 @@ async function answered<T>(
 
 const FRESH_MS = 60_000;
 
-export const reportsKey = (tenantId: string) => ['clinic', tenantId, 'reports'] as const;
+export { reportsKey };
 export const reportKeyOf = (tenantId: string, key: ReportKey, query: ReportQuery) =>
   [...reportsKey(tenantId), 'one', key, query] as const;
 

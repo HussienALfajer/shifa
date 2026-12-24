@@ -238,7 +238,10 @@ function Cells({
               type="button"
               aria-label={`${column}، ${row}: ${cell.text}`}
               onClick={cell.onOpen}
-              className={FIGURE}
+              className={cn(
+                FIGURE,
+                cell.tone === 'warning' && 'text-status-warning-fg hover:text-status-warning-fg',
+              )}
             >
               {cell.text}
             </button>

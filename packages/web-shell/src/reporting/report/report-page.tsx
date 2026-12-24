@@ -2,18 +2,20 @@
 // criteria 1–15, 23–26, 51, 52, 55–57): one page for the nine, with the figures, the comparison, the
 // chart and the groups as the server answers them. Any figure opens its rows; the filters stay.
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
-import { Badge, Button, Callout, EmptyState } from '@shifa/ui';
+import { Badge, Button, Callout, EmptyState, Icon } from '@shifa/ui';
 import { Link, Navigate, useParams } from '@tanstack/react-router';
 import { type ReactNode, useRef, useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { dayIn, timeIn } from '../../billing/format.ts';
 import { CURRENCY_NAME } from '../../billing/text.ts';
+import { holds } from '../../patients/data.ts';
 import { todayIn } from '../../scheduling/format.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { kindOf, useReport } from '../data.ts';
 import {
   type Filters,
+  hasPeriod,
   OF_MONEY,
   periodProblem,
   queryOf,
@@ -57,8 +59,12 @@ export function ReportsOnePage() {
   );
 }
 
-const isEmpty = ({ rowCount, figures }: Report): boolean =>
-  rowCount === 0 && figures.every((f) => isNothing(f.value) && f.own.length === 0);
+const isEmpty = ({ rowCount, figures, doctorPayouts, unconverted }: Report): boolean =>
+  rowCount === 0 &&
+  figures.every((f) => isNothing(f.value) && f.own.length === 0) &&
+  // Doctors paid in a period with no other money are still to be read.
+  (doctorPayouts === null || isNothing({ money: doctorPayouts })) &&
+  unconverted.length === 0;
 
 /** What is wrong with the figures, before they are read (criteria 3, 9, 13). */
 function Warnings({ report }: { report: Report }) {
@@ -150,7 +156,11 @@ function Body({
           onOpen={open}
         />
       ) : key === 'sessions' ? (
-        <SessionsTable report={report} support={place.access.support} onOpen={open} />
+        <SessionsTable
+          report={report}
+          mayPrint={!place.access.support && holds(place.session, 'billing.cash.approve')}
+          onOpen={open}
+        />
       ) : extra !== null ? (
         <BreakdownTable report={report} by={extra} />
       ) : (
@@ -190,7 +200,7 @@ function OneReport({ place, reportKey }: { place: ReportsPlace; reportKey: Repor
   const now = todayIn(DEFAULT_TIME_ZONE);
   // While a chosen period is unfinished, the report of the last whole one stays.
   const good = useRef<ReportQuery | null>(null);
-  const problem = periodProblem(filters);
+  const problem = hasPeriod(reportKey, filters) ? periodProblem(filters) : null;
   if (problem === null || good.current === null) good.current = queryOf(reportKey, filters, now);
   const query = good.current;
   const read = useReport(place.tenantId, reportKey, query, true);
@@ -221,8 +231,9 @@ function OneReport({ place, reportKey }: { place: ReportsPlace; reportKey: Repor
     <AppFrame current="reports" title="" description="">
       <Link
         to="/reports"
-        className="self-start text-data leading-body text-brand-primary no-underline hover:underline"
+        className="inline-flex items-center gap-1 self-start text-data leading-body text-brand-primary no-underline outline-none hover:underline focus-visible:outline-2 focus-visible:outline-border-focus max-lg:min-h-(--shifa-size-control-lg)"
       >
+        <Icon name="caret-back" />
         {text('back')}
       </Link>
       <Head
@@ -247,14 +258,14 @@ function OneReport({ place, reportKey }: { place: ReportsPlace; reportKey: Repor
           )
         }
       />
-      {!denied && (
+      {(!denied || query.branchIds !== undefined) && (
         <div className="flex flex-col gap-2">
           <FilterBar
             place={place}
             reportKey={reportKey}
             filters={filters}
             change={changeFilters}
-            report={report}
+            report={denied ? undefined : report}
             held={isHeld}
             today={now}
             disabled={!online}
@@ -266,7 +277,7 @@ function OneReport({ place, reportKey }: { place: ReportsPlace; reportKey: Repor
           >
             {problem === 'missing'
               ? text('periodMissing')
-              : report && !read.isPlaceholderData
+              : report && !denied && !read.isPlaceholderData
                 ? summaryOf(text, report, filters.branchId !== null)
                 : read.isFetching
                   ? text('loading')
@@ -291,7 +302,17 @@ function OneReport({ place, reportKey }: { place: ReportsPlace; reportKey: Repor
       {online && report && read.isError && !denied && <Late time={time} retry={again} />}
       {report === undefined || denied ? (
         read.isError ? (
-          <ReportFailed error={read.error} retry={again} />
+          <ReportFailed
+            error={read.error}
+            retry={again}
+            everyBranch={
+              query.branchIds === undefined
+                ? null
+                : () => {
+                    changeFilters({ branchId: null });
+                  }
+            }
+          />
         ) : (
           online && <Loading />
         )

@@ -5,13 +5,15 @@ import { reportPaper } from '@shifa/print-templates';
 import { useProfile } from '../../account/data.ts';
 import { useSameMember } from '../../clinical/same-member.ts';
 import { printHtml, reportPaperHtml } from '../../print/document-page.ts';
-import type { Report } from '../format.ts';
+import { countText, type Report } from '../format.ts';
 import type { ReportsPlace } from '../frame.tsx';
+import { useReportingText } from '../text.ts';
 
 /** Prints a report; false when it was not printed. */
 export function useReportPrint({ session, branches, clinicName }: ReportsPlace) {
   const maker = useProfile(session.userId).data?.name ?? '';
   const sameMember = useSameMember();
+  const text = useReportingText();
   return async (read: () => Promise<Report>): Promise<boolean> => {
     const here = sameMember();
     try {
@@ -38,7 +40,17 @@ export function useReportPrint({ session, branches, clinicName }: ReportsPlace) 
         memberNames: memberIds.flatMap((id) => names.get(id) ?? []),
         count: report.rowCount,
       });
-      await printHtml(reportPaperHtml(paper));
+      const shown = report.groups.length;
+      // The total is of them all: a paper with only the first of them says so in its title.
+      const title =
+        report.rowCount > shown
+          ? text('printCut', {
+              title: paper.title,
+              shown: countText(shown),
+              all: countText(report.rowCount),
+            })
+          : paper.title;
+      await printHtml(reportPaperHtml({ ...paper, title }), here);
       return true;
     } catch {
       return false;

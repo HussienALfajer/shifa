@@ -3,6 +3,7 @@
 // The server answers a line for each drawer and currency; here they are only laid side by side.
 import { Badge, Button, Callout, ReportTable, type ReportTableCell, ToggleChip } from '@shifa/ui';
 import { useState } from 'react';
+import { formatPrice } from '../../billing/format.ts';
 import { useBillingPrint } from '../../billing/print/use-print.tsx';
 import { CURRENCY_SHORT } from '../../billing/text.ts';
 import { Nothing, Panel } from '../../clinical/panel.tsx';
@@ -56,11 +57,12 @@ export function closingsOf(report: Report): Closing[] {
 
 export function SessionsTable({
   report,
-  support,
+  mayPrint,
   onOpen,
 }: {
   report: Report;
-  support: boolean;
+  /** The Z report of another's drawer: whoever approves drawers, and no support session. */
+  mayPrint: boolean;
   onOpen: OpenRows;
 }) {
   const words = useWords();
@@ -79,10 +81,12 @@ export function SessionsTable({
     const group = closing.lines[currency];
     const difference = group && valueOf(report, group, 'difference')?.money;
     if (!group || !difference) return { text: NONE, tone: 'muted' };
-    const sub = text('sessionsMath', {
-      expected: cellText(words, valueOf(report, group, 'expected')),
-      counted: cellText(words, valueOf(report, group, 'counted')),
-    });
+    // The column names the currency.
+    const bare = (key: string) => {
+      const amount = valueOf(report, group, key)?.money;
+      return amount ? formatPrice(amount) : NONE;
+    };
+    const sub = text('sessionsMath', { expected: bare('expected'), counted: bare('counted') });
     if (!isOff(report, group)) return { text: text('sessionsMatch'), sub, tone: 'muted' };
     const short = difference.minor.startsWith('-');
     const amount = moneyText(words, { ...difference, minor: difference.minor.replace('-', '') });
@@ -137,7 +141,7 @@ export function SessionsTable({
               text('sessionsHead'),
               ...currencies.map((c) => money(CURRENCY_SHORT[c])),
               text('sessionsApprover'),
-              ...(support ? [] : [text('sessionsZ')]),
+              ...(mayPrint ? [text('sessionsZ')] : []),
             ]}
             rows={shown.map((closing) => ({
               key: closing.sessionId,
@@ -152,12 +156,10 @@ export function SessionsTable({
                   text:
                     closing.approver ??
                     text(closing.differs ? 'sessionsNoApprover' : 'sessionsNotNeeded'),
-                  tone:
-                    closing.approver === null && closing.differs
-                      ? ('warning' as const)
-                      : ('muted' as const),
+                  // A small difference needs no approval, and the report does not say which do.
+                  tone: 'muted' as const,
                 },
-                ...(support
+                ...(!mayPrint
                   ? []
                   : [
                       {

@@ -208,7 +208,7 @@ describe('«ملفاتي»', () => {
       file(3, { state: 'failed', format: 'pdf', bytes: null, expiresAt: null }),
       file(4, { state: 'expired', createdAt: at('08:00', '2026-12-01'), expiresAt: at('08:01') }),
     ]);
-    expect(line('ready')).toContain('ملف Excel · 01/11/2026 – 30/11/2026 · كل الفروع');
+    expect(line('ready')).toContain('ملف Excel · من 01/11/2026 إلى 30/11/2026 · كل الفروع');
     expect(line('ready')).toContain('طُلب اليوم 10:30 · 57 صفًا · 180 كيلوبايت');
     expect(line('ready')).toContain('يُحذف غدًا الساعة 10:31');
     expect(line('failed')).toContain('اطبع من المتصفح');

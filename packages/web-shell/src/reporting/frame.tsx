@@ -15,7 +15,7 @@ import {
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { type BillingContext, contextKey, useBillingContext } from '../billing/data.ts';
@@ -60,14 +60,19 @@ export function ReportsPlaceGate({ children }: { children: (place: ReportsPlace)
   if (tenantId === null) return null;
   const access = reportsAccess(session);
   if (!access.view) return <Navigate to="/" replace />;
-  return children({
-    session,
-    tenantId,
-    access,
-    owner: { tenantId, userId: session.userId, support: access.support },
-    branches: clinic?.branches ?? supported ?? [],
-    clinicName: clinic?.name ?? session.support?.clinicName ?? '',
-  });
+  // Another clinic or member begins a page of their own: no filter and no figure crosses over.
+  return (
+    <Fragment key={`${tenantId}:${session.userId}:${String(access.support)}`}>
+      {children({
+        session,
+        tenantId,
+        access,
+        owner: { tenantId, userId: session.userId, support: access.support },
+        branches: clinic?.branches ?? supported ?? [],
+        clinicName: clinic?.name ?? session.support?.clinicName ?? '',
+      })}
+    </Fragment>
+  );
 }
 
 const PATHS = { home: '/reports', files: '/reports/files' } as const;
@@ -176,9 +181,35 @@ export function Failed({
 }
 
 /** What stands in place of a report that was not answered. */
-export function ReportFailed({ error, retry }: { error: unknown; retry: () => void }) {
+export function ReportFailed({
+  error,
+  retry,
+  everyBranch,
+}: {
+  error: unknown;
+  retry: () => void;
+  /** Asks without the branch chosen; null when none was. */
+  everyBranch: (() => void) | null;
+}) {
   const text = useReportingText();
   const kind = kindOf(error);
+  // Read here and not there, or a branch the reader left: never a page with no way out.
+  if (kind === 'denied' && everyBranch !== null)
+    return (
+      <Room>
+        <EmptyState
+          icon="eye-slash"
+          headingLevel={2}
+          title={text('deniedBranchTitle')}
+          description={text('deniedBranchText')}
+          actions={
+            <Button variant="primary" onClick={everyBranch}>
+              {text('deniedBranchGo')}
+            </Button>
+          }
+        />
+      </Room>
+    );
   if (kind === 'denied')
     return (
       <Room>

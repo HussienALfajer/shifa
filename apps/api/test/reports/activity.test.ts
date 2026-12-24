@@ -340,6 +340,9 @@ describe('«المتابعات»', () => {
     expect(JSON.stringify([r, rows])).not.toContain(typed);
     const own = await allRows(mine, 'follow_ups', { ...period, rowsKey: 'unbooked' });
     expect(own.items.map((x) => x.link?.id)).toEqual([waiting.patientId]);
+    // The home's card says who still waits for a date, not who came.
+    const card = (await homeOf(owner)).cards.find((c) => c.key === 'follow_ups');
+    expect(card?.figure?.key).toBe('unbooked');
     // A week ahead is not a call for today; four days later it is.
     const waits = async () =>
       (await homeOf(owner)).attention.find((a) => a.key === 'unbooked')?.count ?? 0;

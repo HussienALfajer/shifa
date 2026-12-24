@@ -277,10 +277,11 @@ describe('the drawers', () => {
     await open('sessions');
     const table = () => one('table').textContent;
     expect(table()).toContain('ناقص 5.00 دولار');
-    expect(table()).toContain('المتوقع 500.00 دولار · المعدود 495.00 دولار');
+    expect(table()).toContain('المتوقع 500.00 · المعدود 495.00');
     expect(table()).toContain(APPROVER);
     expect(table()).toContain('زائد 1.00 دولار');
-    expect(table()).toContain('لم يوافق أحد');
+    // Never a warning: a small difference needs no approval.
+    expect(table()).toContain('دون موافقة');
     expect(table()).toContain('فيه حركة وصلت متأخرة');
     expect(one('table').querySelectorAll('tbody tr')).toHaveLength(2);
     await click(buttonNamed(document, 'كل الإغلاقات (3)'));
@@ -406,6 +407,7 @@ describe('what the server refuses', () => {
         figures: REVENUE.figures.map((f) => ({ ...f, value: zero, own: [] })),
         groups: [],
         rowCount: 0,
+        doctorPayouts: null,
       }),
     );
     expect(page()).toContain('لا بيانات في هذه المدة');

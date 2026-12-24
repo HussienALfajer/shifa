@@ -35,6 +35,7 @@ export function CallDialog({
   name,
   today,
   onSaved,
+  onPaid,
   onClose,
 }: {
   installment: Installment;
@@ -43,6 +44,8 @@ export function CallDialog({
   /** The branch's day: a promise is of it or after it. */
   today: string;
   onSaved: (call: NonNullable<Installment['lastCall']>) => void;
+  /** Somebody paid it meanwhile: the list is out of date. */
+  onPaid: () => void;
   onClose: () => void;
 }) {
   const text = useReportingText();
@@ -62,8 +65,10 @@ export function CallDialog({
       result,
       ...(promised && day !== null ? { promisedOn: day } : {}),
     });
-    if (!answer.ok) setProblem(answer.problem);
-    else if (answer.call) onSaved(answer.call);
+    if (!answer.ok) {
+      setProblem(answer.problem);
+      if (answer.problem === 'paid') onPaid();
+    } else if (answer.call) onSaved(answer.call);
   };
   return (
     <Dialog

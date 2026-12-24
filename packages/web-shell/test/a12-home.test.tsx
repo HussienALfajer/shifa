@@ -150,6 +150,7 @@ describe('the states of the home', () => {
   it('a clinic that has not begun', async () => {
     const zero = { money: { minor: '0', currency: 'USD' as const } };
     await answer({
+      month: '2026-12',
       cards: HOME.cards.map((c) => ({
         ...c,
         figure: c.figure && { ...c.figure, value: zero, previous: null },
