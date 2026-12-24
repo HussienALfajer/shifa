@@ -233,9 +233,11 @@ export interface LineEditorProps {
   usual?: { saved: boolean; busy: boolean; onSave: () => void } | undefined;
   /** On a phone the arrows are here: there is no room beside the name. */
   move?: { up: boolean; down: boolean; onMove: (by: -1 | 1) => void } | undefined;
+  /** Only the dose is written, as one's usual one (A-08-07): no number of pieces, no note. */
+  doseOnly?: { label: string; busy: boolean } | undefined;
 }
 
-export function LineEditor({ line, onChange, onDone, usual, move }: LineEditorProps) {
+export function LineEditor({ line, onChange, onDone, usual, move, doseOnly }: LineEditorProps) {
   const text = useRxText();
   const place = useRef<HTMLDivElement>(null);
   const [unit, setUnit] = useState<SpanUnit>(() => {
@@ -296,23 +298,25 @@ export function LineEditor({ line, onChange, onDone, usual, move }: LineEditorPr
             <DurationRow text={text} dose={dose} set={set} unit={unit} onUnit={setUnit} />
           )}
           {/* Bottles and tubes are not counted (criterion 42). */}
-          {isCountable(dose.unit) && (
+          {isCountable(dose.unit) && doseOnly === undefined && (
             <QuantityRow text={text} line={line} dose={dose} onChange={onChange} />
           )}
         </>
       )}
-      <Row label={text('note')}>
-        <Input
-          label={text('noteField')}
-          dir="auto"
-          value={line.note}
-          maxLength={PRESCRIPTION_RULES.noteMax}
-          onValueChange={(note) => {
-            onChange({ ...line, note });
-          }}
-          className="w-full"
-        />
-      </Row>
+      {doseOnly === undefined && (
+        <Row label={text('note')}>
+          <Input
+            label={text('noteField')}
+            dir="auto"
+            value={line.note}
+            maxLength={PRESCRIPTION_RULES.noteMax}
+            onValueChange={(note) => {
+              onChange({ ...line, note });
+            }}
+            className="w-full"
+          />
+        </Row>
+      )}
       <p
         role="status"
         data-testid="will-print"
@@ -361,8 +365,8 @@ export function LineEditor({ line, onChange, onDone, usual, move }: LineEditorPr
             {text(usual.saved ? 'usualSaved' : 'usualSave')}
           </Button>
         )}
-        <Button variant="primary" onClick={onDone}>
-          {text('done')}
+        <Button variant="primary" loading={doseOnly?.busy === true} onClick={onDone}>
+          {doseOnly?.label ?? text('done')}
         </Button>
       </div>
     </div>

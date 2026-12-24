@@ -59,7 +59,13 @@ export const PrefillSection = z
   .meta({ id: 'ReportPrefillSection' });
 /** A recorded allergy as a referral says it; `agent` alone is what a letter must not leave out. */
 export const PrefillAllergy = z
-  .object({ historyItemId: z.uuid(), agent: z.string(), text: z.string() })
+  .object({
+    historyItemId: z.uuid(),
+    agent: z.string(),
+    text: z.string(),
+    /** Moves with each change of the item. */
+    revision: z.int().min(0),
+  })
   .meta({ id: 'ReportPrefillAllergy' });
 
 /** What the record offers now, for the doctor to take: nothing of it is in the report by itself. */

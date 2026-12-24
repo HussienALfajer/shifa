@@ -9,12 +9,14 @@ import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
-import type { Visit } from '../data.ts';
+import { type Visit, writesNotes } from '../data.ts';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
+import { ReportsCard } from '../reports/entry.tsx';
+import { useBundles } from '../templates/bundle-button.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
@@ -130,6 +132,14 @@ export function VisitView({
   const diagnosing = visit.allowed.includes('add_diagnosis');
   const start = useDiagnosisStart(tenantId, visit.patient.id, diagnosing);
   const canOpen = holds(session, 'patients.view');
+  const bundles = useBundles({
+    tenantId,
+    visit,
+    // Being signed: nothing joins what is signed.
+    online: online && !signing.locked,
+    flush: async () => (await saver.flush()) === 'saved',
+    around,
+  });
 
   if (gone !== null)
     return (
@@ -160,6 +170,8 @@ export function VisitView({
         savedAt={saver.savedAt}
       />
       {writing && problem !== null && <SignNotice problem={problem} />}
+      {bundles.applied}
+      {writing && bundles.dialog}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           {writing ? (
@@ -173,6 +185,7 @@ export function VisitView({
               copying={copying}
               onCopying={setCopying}
               complaintError={problem === 'empty' ? text('refusedSign') : null}
+              planAction={bundles.button}
             />
           ) : (
             <ReadNote visit={visit} />
@@ -193,6 +206,7 @@ export function VisitView({
             online={online}
             onChanged={filesChanged}
           />
+          {writesNotes(session) && <ReportsCard patientId={visit.patient.id} visitId={visit.id} />}
           <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
           <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
         </div>

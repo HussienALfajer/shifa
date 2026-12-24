@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { listOf, ROLE_TEXT, type Role } from '../chooser/chooser-text.ts';
 import { PhrasesCard } from '../clinical/phrases/phrases-card.tsx';
 import { MyPrintCard } from '../clinical/printing/my-print-page.tsx';
+import { TemplatesCard } from '../clinical/templates/templates-card.tsx';
 import { isSupport } from '../guard.ts';
 import { useText } from '../text.ts';
 import { AppFrame } from './app-frame.tsx';
@@ -138,6 +139,7 @@ export function AccountPage() {
         <PasswordCard tell={setNote} />
         <MfaCard tell={setNote} />
         <PhrasesCard />
+        <TemplatesCard />
         <MyPrintCard />
         <DevicesCard tell={setNote} />
       </div>

@@ -2,7 +2,9 @@
 // timeline beside the active problems, the current medications and the vitals over time.
 import { Button, Callout, Card, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useState } from 'react';
+import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { writesNotes } from '../data.ts';
 import { DocumentViewer } from '../documents/viewer.tsx';
 import { Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
@@ -51,6 +53,7 @@ export function ClinicalTab({
 }) {
   const text = useClinicalText();
   const online = useOnline();
+  const session = useSignedIn();
   const { summary, timeline, filter, setFilter } = record;
   const [document, setDocument] = useState<string | null>(null);
   if (summary.isPending) return <Loading />;
@@ -130,6 +133,8 @@ export function ClinicalTab({
             onFilter={setFilter}
             lastVisit={data.lastVisits[0]}
             attaches={data.allowed.includes('attach')}
+            // Nothing is written in a chart whose history is closed: an archived one.
+            reports={writesNotes(session) && data.allowed.includes('edit_history')}
             online={online}
             onDocument={setDocument}
           />

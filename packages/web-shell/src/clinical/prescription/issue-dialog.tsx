@@ -62,7 +62,7 @@ function AllergyRefused({
 }
 
 /** Read and focused at once: what the doctor waited for. */
-function Outcome({ children }: { children: ReactNode }) {
+export function Outcome({ children }: { children: ReactNode }) {
   const place = useRef<HTMLDivElement>(null);
   useEffect(() => {
     place.current?.focus();

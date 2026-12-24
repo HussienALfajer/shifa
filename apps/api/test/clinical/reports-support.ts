@@ -83,8 +83,22 @@ export async function reportIssued(
   const where = visitId === undefined ? {} : { visitId };
   const { id, version } = report(await addReport(w, cookie, patientId, { kind, ...where }));
   const next = report(await saveReport(w, cookie, id, version, answers));
-  return issuedReport(await issueReport(w, cookie, id, next.version));
+  return issuedReport(await issueReport(w, cookie, id, next.version, seenIn(next)));
 }
+
+/** What a referral is issued over: the allergies its draft showed. */
+export const seenIn = ({ kind, prefill }: ReportDraft): Body =>
+  kind === 'referral'
+    ? {
+        seen: {
+          state: prefill.allergyState,
+          allergies: prefill.allergies.map(({ historyItemId, revision }) => ({
+            historyItemId,
+            revision,
+          })),
+        },
+      }
+    : {};
 
 export const addressees = async (w: DayWorld, cookie: string, kind: Kind) =>
   ReportAddressees.parse(

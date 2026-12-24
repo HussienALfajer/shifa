@@ -1,31 +1,28 @@
 // The two small forms of the prescription screen (slice A-08-06; `A08Prescription` state `clinicDrug`;
 // spec A-08 criteria 4, 45, 54): a drug the lists do not have, kept for every doctor of the clinic,
 // and the lines kept as one's own template. A refusal stands beside its field.
-import { DRUG_GROUPS_2026_1 } from '@shifa/clinical-templates/drug-groups';
-import { DRUG_RULES, DrugForm, PRESCRIPTION_RULES } from '@shifa/contracts';
+import { DRUG_RULES, PRESCRIPTION_RULES } from '@shifa/contracts';
 import type { PrescriptionsKey } from '@shifa/i18n';
 import {
   Button,
   Callout,
-  Combobox,
   Dialog,
   DialogActions,
   DialogClose,
   DialogContent,
   Input,
-  Select,
 } from '@shifa/ui';
 import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
+import { templateLines } from '../templates/model.ts';
+import { type ClinicDrugDraft, ClinicDrugFields, clinicDrugSaid } from './clinic-drug-fields.tsx';
 import type { RxTemplate } from './data.ts';
-import { type DraftLine, type Drug, type DrugForm as Form, inputOf } from './model.ts';
-import { FORM_WORD, useRxText } from './text.ts';
+import type { DraftLine, Drug } from './model.ts';
+import { useRxText } from './text.ts';
 
 type Refusal = Exclude<ClinicalResult<unknown>, { kind: 'ok' }>;
 type Problem = { on: 'name' | 'form'; word: PrescriptionsKey } | null;
-
-const typed = (text: string) => (text.trim() === '' ? null : text.trim());
 
 function drugProblem(result: Refusal): Problem {
   if (result.kind === 'refused') {
@@ -52,25 +49,21 @@ export function ClinicDrugDialog({
 }) {
   const text = useRxText();
   const { shell } = useShell();
-  const [name, setName] = useState(searched.slice(0, DRUG_RULES.nameMax));
-  const [strength, setStrength] = useState('');
-  const [form, setForm] = useState<Form>('tablet');
-  const [tradeName, setTradeName] = useState('');
-  const [group, setGroup] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ClinicDrugDraft>({
+    name: searched.slice(0, DRUG_RULES.nameMax),
+    strength: '',
+    form: 'tablet',
+    tradeName: '',
+    group: null,
+  });
   const [problem, setProblem] = useState<Problem>(null);
   const [busy, setBusy] = useState(false);
   // One command until something is changed: pressed again after a lost answer it adds nothing twice.
   const command = useRef({ id: crypto.randomUUID(), said: '' });
 
   const save = async () => {
-    const said = {
-      name: typed(name) ?? '',
-      strength: typed(strength),
-      form,
-      tradeName: typed(tradeName),
-      group,
-    };
-    if (said.name === '') {
+    const said = clinicDrugSaid(draft);
+    if (said === null) {
       setProblem({ on: 'name', word: 'clinicDrugNameMissing' });
       return;
     }
@@ -97,49 +90,13 @@ export function ClinicDrugDialog({
     >
       <DialogContent title={text('clinicDrugTitle')} description={text('clinicDrugText')}>
         {problem?.on === 'form' && <Callout tone="danger">{text(problem.word)}</Callout>}
-        <Input
-          label={text('clinicDrugName')}
-          dir="auto"
-          required
-          value={name}
-          maxLength={DRUG_RULES.nameMax}
-          onValueChange={setName}
-          {...(problem?.on === 'name' ? { error: text(problem.word) } : {})}
-        />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Input
-            label={text('clinicDrugStrength')}
-            dir="auto"
-            placeholder="500 mg"
-            value={strength}
-            maxLength={DRUG_RULES.strengthMax}
-            onValueChange={setStrength}
-          />
-          <Select
-            label={text('clinicDrugForm')}
-            value={form}
-            items={DrugForm.options.map((f) => ({ value: f, label: text(FORM_WORD[f]) }))}
-            onValueChange={(value) => {
-              const next = DrugForm.options.find((f) => f === value);
-              if (next !== undefined) setForm(next);
-            }}
-          />
-        </div>
-        <Input
-          label={text('clinicDrugTrade')}
-          dir="auto"
-          value={tradeName}
-          maxLength={DRUG_RULES.tradeNameMax}
-          onValueChange={setTradeName}
-        />
-        <Combobox
-          label={text('clinicDrugGroup')}
-          placeholder={text('clinicDrugGroupNone')}
-          emptyMessage={text('clinicDrugGroupMissing')}
-          hint={text('clinicDrugGroupHint')}
-          value={group}
-          items={DRUG_GROUPS_2026_1.map((g) => ({ value: g.key, label: g.nameAr }))}
-          onValueChange={setGroup}
+        <ClinicDrugFields
+          value={draft}
+          onChange={(part) => {
+            setDraft((d) => ({ ...d, ...part }));
+          }}
+          error={problem?.on === 'name' ? text(problem.word) : null}
+          groupHint={text('clinicDrugGroupHint')}
         />
         <DialogActions>
           <DialogClose>{text('cancel')}</DialogClose>
@@ -166,15 +123,6 @@ function templateProblem(result: Refusal): Problem {
   return { on: 'form', word: 'templateFailed' };
 }
 
-/** What a template keeps of the lines: free text without its words is not one. */
-export const templateLines = (lines: readonly DraftLine[]) =>
-  lines.flatMap((line) => {
-    const input = inputOf(line);
-    if (input === null) return [];
-    const { drug, freeText, dose, quantity, note } = input;
-    return [{ drug, freeText, dose, quantity, note }];
-  });
-
 export function TemplateDialog({
   lines,
   online,
@@ -193,8 +141,8 @@ export function TemplateDialog({
   const [busy, setBusy] = useState(false);
   const command = useRef({ id: crypto.randomUUID(), said: '' });
   const save = async () => {
-    const said = typed(name);
-    if (said === null) {
+    const said = name.trim();
+    if (said === '') {
       setProblem({ on: 'name', word: 'templateNameMissing' });
       return;
     }

@@ -52,11 +52,18 @@ export interface ClinicPages {
   visit?: ComponentType;
   /** «الوصفة» (A-08-06): a prescription of a visit, written before it is issued. */
   prescription?: ComponentType;
+  /** «تقرير جديد» and a report's draft (A-08-07), of a patient, from a visit or from the chart. */
+  reportNew?: ComponentType;
+  report?: ComponentType;
   phrases?: ComponentType;
   /** «بانتظار التوقيع» (A-07-12): a doctor's own drafts; the owner's counts by doctor. */
   unsigned?: ComponentType;
   /** «الإعدادات السريرية» (A-07-15, `clinical.setup.manage`). */
   clinicalSetup?: ComponentType;
+  /** «قوالبي وباقاتي» (A-08-07) of a doctor, and «أدوية العيادة» from the account and the settings. */
+  templates?: ComponentType;
+  myClinicDrugs?: ComponentType;
+  clinicDrugs?: ComponentType;
   /** «هوية العيادة والطباعة» (A-08-08, `clinic.settings.manage`) and a doctor's own «طباعتي». */
   branding?: ComponentType;
   myPrint?: ComponentType;
@@ -73,6 +80,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/patients/$id', 'patient'],
   ['/patients/$id/merge', 'patientMerge'],
   ['/patients/$id/reads', 'patientReads'],
+  ['/patients/$id/reports/new', 'reportNew'],
+  ['/patients/$id/reports/$reportId', 'report'],
   ['/settings/patient-fields', 'patientFields'],
   ['/settings/scheduling/hours', 'schedulingHours'],
   ['/settings/scheduling/exceptions', 'schedulingExceptions'],
@@ -100,6 +109,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/visits/$id', 'visit'],
   ['/visits/$id/prescriptions/$prescriptionId', 'prescription'],
   ['/account/phrases', 'phrases'],
+  ['/account/templates', 'templates'],
+  ['/account/clinic-drugs', 'myClinicDrugs'],
+  ['/settings/clinic-drugs', 'clinicDrugs'],
   ['/settings/print', 'branding'],
   ['/account/print', 'myPrint'],
   ['/papers', 'papers'],

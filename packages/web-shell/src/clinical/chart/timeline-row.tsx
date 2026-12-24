@@ -215,7 +215,7 @@ function DocumentRow({
   online: boolean;
   onOpen: (id: string) => void;
 }) {
-  const text = useDocumentText();
+  const text = useDocumentText(document.kind);
   const { replaces, replacedBy } = document;
   return (
     <Row

@@ -11,6 +11,7 @@ ReportPrefillAllergy _$ReportPrefillAllergyFromJson(
 ) => ReportPrefillAllergy(
   agent: json['agent'] as String,
   historyItemId: json['historyItemId'] as String,
+  revision: (json['revision'] as num).toInt(),
   text: json['text'] as String,
 );
 
@@ -19,5 +20,6 @@ Map<String, dynamic> _$ReportPrefillAllergyToJson(
 ) => <String, dynamic>{
   'agent': instance.agent,
   'historyItemId': instance.historyItemId,
+  'revision': instance.revision,
   'text': instance.text,
 };

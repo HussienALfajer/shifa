@@ -202,7 +202,7 @@ export const PreviewDiagnosis = BundleDiagnosis.extend({ already: z.boolean() })
 /** `already`: the draft prescription has this medicine, so it is not added again. */
 export const PreviewLine = BundleLine.extend({
   already: z.boolean(),
-  /** The check against the chart now: a match or a related drug is left unticked. */
+  /** The check against the chart now: a match is left unticked, a related drug is warned of. */
   safety: LineSafety,
 }).meta({ id: 'BundlePreviewLine' });
 export const PreviewAdvice = z

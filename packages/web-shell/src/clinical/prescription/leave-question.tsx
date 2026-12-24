@@ -6,24 +6,45 @@ import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { holdSignOut } from '../../sign-out-guard.tsx';
 import type { KeptOnDevice } from '../device/use-open-page.ts';
-import type { DraftSaver, DraftView } from './draft-saver.ts';
 import { useRxText } from './text.ts';
 
 /** How long leaving waits for the last save before it asks. */
 const LEAVE_MS = 3000;
 
+/** A draft's saver, of a prescription or of a report (A-08-07). */
+interface Leaves {
+  readonly unsaved: boolean;
+  flush: () => Promise<boolean>;
+}
+export interface LeaveWords {
+  title: string;
+  text: string;
+  stay: string;
+  go: string;
+}
+
 export function LeaveQuestion({
   saver,
   view,
   online,
+  words,
   kept,
 }: {
-  saver: DraftSaver;
-  view: DraftView;
+  saver: Leaves;
+  view: { state: { kind: string } };
   online: boolean;
-  kept: KeptOnDevice;
+  /** A prescription's when left out. */
+  words?: LeaveWords;
+  /** Left out where nothing is kept on the device: a report is not. */
+  kept?: KeptOnDevice;
 }) {
   const text = useRxText();
+  const { title, stay, go, ...said } = words ?? {
+    title: text('leaveTitle'),
+    text: text('leaveText'),
+    stay: text('leaveStay'),
+    go: text('leaveGo'),
+  };
   const safe = useCallback(async () => {
     const done = () => !saver.unsaved;
     if (done()) return true;
@@ -33,12 +54,12 @@ export function LeaveQuestion({
       });
       await Promise.race([saver.flush(), late]);
     }
-    return done() || kept.persist();
+    return done() || (kept?.persist() ?? false);
   }, [saver, online, kept]);
   const blocker = useBlocker({
     // The session is over, or its end was agreed to below.
     shouldBlockFn: async ({ next }) => next.pathname !== '/sign-in' && !(await safe()),
-    enableBeforeUnload: () => saver.unsaved && !kept.safe(),
+    enableBeforeUnload: () => saver.unsaved && kept?.safe() !== true,
     withResolver: true,
   });
   const [signingOut, setSigningOut] = useState<{ answer: (leave: boolean) => void } | null>(null);
@@ -78,15 +99,15 @@ export function LeaveQuestion({
         if (!open) answer(false);
       }}
     >
-      <AlertDialogContent tone="danger" title={text('leaveTitle')} description={text('leaveText')}>
-        <AlertDialogCancel>{text('leaveStay')}</AlertDialogCancel>
+      <AlertDialogContent tone="danger" title={title} description={said.text}>
+        <AlertDialogCancel>{stay}</AlertDialogCancel>
         <AlertDialogAction
           variant="danger"
           onAction={() => {
             answer(true);
           }}
         >
-          {text('leaveGo')}
+          {go}
         </AlertDialogAction>
       </AlertDialogContent>
     </AlertDialog>

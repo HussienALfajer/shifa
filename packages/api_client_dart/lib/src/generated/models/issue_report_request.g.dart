@@ -11,12 +11,16 @@ IssueReportRequest _$IssueReportRequestFromJson(Map<String, dynamic> json) =>
       commandId: json['commandId'] as String,
       expectVersion: (json['expectVersion'] as num).toInt(),
       signing: $enumDecode(_$SigningChoiceEnumMap, json['signing']),
+      seen: json['seen'] == null
+          ? null
+          : SeenAllergies.fromJson(json['seen'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$IssueReportRequestToJson(IssueReportRequest instance) =>
     <String, dynamic>{
       'commandId': instance.commandId,
       'expectVersion': instance.expectVersion,
+      'seen': ?instance.seen,
       'signing': instance.signing,
     };
 

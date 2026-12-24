@@ -9,8 +9,8 @@ import { z } from 'zod';
 import { PageData, SigningOffer } from './clinical-documents.ts';
 import { ClinicalChartParams } from './clinical-history.ts';
 import { AlertChip } from './clinical-history-shapes.ts';
-import { DocumentHead } from './clinical-prescription-shapes.ts';
-import { ExpectVersionQuery } from './clinical-prescriptions.ts';
+import { AllergyRecordState, DocumentHead } from './clinical-prescription-shapes.ts';
+import { ExpectVersionQuery, SeenAllergy } from './clinical-prescriptions.ts';
 import { REPORT_RULES, ReportDraft, ReportKind } from './clinical-report-shapes.ts';
 import { PatientHead } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
@@ -75,11 +75,19 @@ export const ReportPage = z
   .meta({ id: 'ReportPage' });
 export type ReportPage = z.infer<typeof ReportPage>;
 
+/** The chart's allergies as `prefill` had them on the screen. */
+export const SeenAllergies = z
+  .strictObject({ state: AllergyRecordState, allergies: z.array(SeenAllergy).max(500) })
+  .meta({ id: 'SeenAllergies' });
+export type SeenAllergies = z.infer<typeof SeenAllergies>;
+
 export const IssueReportRequest = z
   .strictObject({
     commandId: z.uuid(),
     expectVersion: z.int().min(1),
     signing: SigningChoice,
+    /** With a referral, always: a letter goes out only over the allergies its doctor read. */
+    seen: SeenAllergies.optional(),
   })
   .meta({ id: 'IssueReportRequest' });
 export type IssueReportRequest = z.infer<typeof IssueReportRequest>;
@@ -148,7 +156,8 @@ export const clinicalReportIssue = defineContract({
   summary:
     'Issue one’s own report: a number, frozen content; issued already, it answers its document',
   // 400 `validation_failed` with `missing_required` for each field it still needs, `no_signature_image`;
-  // 409 `stale` with `reportDraft`, `patient_archived`, `command_id_taken`; 429 `rate_limited`.
+  // 409 `stale` with `reportDraft`, also of the same version: a referral's chart has other allergies
+  // now than those `seen`; `patient_archived`, `command_id_taken`; 429 `rate_limited`.
   request: { params: ReportParams, body: IssueReportRequest },
   responses: { 200: DocumentHead, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });

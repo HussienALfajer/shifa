@@ -9,9 +9,10 @@ export type DocumentHead = Schemas['DocumentHead'];
 export type DocumentKind = DocumentHead['kind'];
 export type DocumentText = (key: DocumentsKey, values?: Record<string, unknown>) => string;
 
-export function useDocumentText(): DocumentText {
+/** `kind`: of the document spoken of, for «صدرت الوصفة» and «صدر التقرير». */
+export function useDocumentText(kind: DocumentKind = 'prescription'): DocumentText {
   const { t } = useTranslation('documents');
-  return (key, values) => t(key, values ?? {});
+  return (key, values) => t(key, { kind, ...values });
 }
 
 /** «وصفة» in a list. */

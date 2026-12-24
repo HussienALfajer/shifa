@@ -33,11 +33,11 @@ import { writeDocument } from './document-issue.ts';
 import { branchZone, DocumentPictures, picturesNow } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { documentHead, findDocument } from './documents-store.ts';
-import { activeHistory } from './history-store.ts';
+import { activeHistory, lockHistory } from './history-store.ts';
 import { documentIssued } from './prescription-writes.ts';
 import { readsInChart } from './print-access.ts';
 import { answersFor, saysTheSame } from './report-answers.ts';
-import { prefillOf, startingAnswers } from './report-facts.ts';
+import { prefillOf, sawAllergies, startingAnswers } from './report-facts.ts';
 import {
   assertActive,
   type HeldReport,
@@ -271,8 +271,8 @@ export class ReportsService {
   ): Promise<DocumentHead> {
     if (!this.#issues.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const { tenantId, userId } = who.scope;
-    const { commandId, expectVersion, signing } = body;
-    const hash = this.hashes.of([expectVersion, signing]);
+    const { commandId, expectVersion, signing, seen } = body;
+    const hash = this.hashes.of([expectVersion, signing, seen ?? null]);
     const head = await settledReport(this.tenants, who, requestId, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await heldReport(tx, who, id);
@@ -287,13 +287,19 @@ export class ReportsService {
       }
       // Whichever tab asks, it was issued once.
       if (row.documentId !== null) {
+        // Asked for from another version than was issued: this document is not the paper seen there.
+        if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued report without its document');
         return { answer: await documentHead(tx, who, row.memberId, issued), held };
       }
       assertActive(chart);
+      // An allergy being recorded now is either seen here or waits for this issue.
+      await lockHistory(tx, chart.id);
       const report = await reportView(tx, this, who, held);
-      if (row.version !== expectVersion) return { answer: staleReport(report), held };
+      if (row.version !== expectVersion || !sawAllergies(row.kind, report.prefill, seen)) {
+        return { answer: staleReport(report), held };
+      }
       if (report.missing.length > 0) {
         throw new RequestValidationError(
           report.missing.map((linkId) => ({

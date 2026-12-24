@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   CardBody,
-  EmptyState,
   type IconName,
   RecordHeader,
   SkeletonGroup,
@@ -21,6 +20,7 @@ import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
 import { useVisit, VisitDenied, VisitMissing, visitKey } from '../data.ts';
 import { DocumentViewer } from '../documents/viewer.tsx';
+import { Whole } from '../whole.tsx';
 import { NoDraft, usePrescription } from './data.ts';
 import { useRxText } from './text.ts';
 import { PrescriptionView } from './view.tsx';
@@ -56,33 +56,6 @@ const GONE = {
   missing: { icon: 'magnifying-glass', title: 'missingTitle', text: 'missingText' },
   issued: { icon: 'check-circle', title: 'issuedTitle', text: 'issuedText' },
 } as const satisfies Record<NoDraft['why'], { icon: IconName; title: string; text: string }>;
-
-function Whole({
-  icon,
-  title,
-  text,
-  action,
-}: {
-  icon: IconName;
-  title: string;
-  text: string;
-  action: ReactNode;
-}) {
-  return (
-    <Card>
-      <CardBody>
-        <EmptyState
-          icon={icon}
-          size="page"
-          headingLevel={1}
-          title={title}
-          description={text}
-          actions={action}
-        />
-      </CardBody>
-    </Card>
-  );
-}
 
 const goneOf = (...errors: (Error | null)[]): NoDraft['why'] | null => {
   for (const error of errors) {
@@ -187,6 +160,7 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
         readAt={draft.dataUpdatedAt}
         visit={visit.data}
         reread={reread}
+        rereadVisit={visit.refetch}
         onAllergy={() => {
           void refetch();
         }}

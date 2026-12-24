@@ -12410,6 +12410,9 @@
             "minimum": 1,
             "type": "integer"
           },
+          "seen": {
+            "$ref": "#/components/schemas/SeenAllergies"
+          },
           "signing": {
             "$ref": "#/components/schemas/SigningChoice"
           }
@@ -23497,6 +23500,11 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "text": {
             "type": "string"
           }
@@ -23504,7 +23512,8 @@
         "required": [
           "historyItemId",
           "agent",
-          "text"
+          "text",
+          "revision"
         ],
         "type": "object"
       },
@@ -25595,6 +25604,26 @@
           "visitId",
           "doctorName",
           "signedAt"
+        ],
+        "type": "object"
+      },
+      "SeenAllergies": {
+        "additionalProperties": false,
+        "properties": {
+          "allergies": {
+            "items": {
+              "$ref": "#/components/schemas/SeenAllergy"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AllergyRecordState"
+          }
+        },
+        "required": [
+          "state",
+          "allergies"
         ],
         "type": "object"
       },

@@ -27,6 +27,7 @@ import { errorFacts } from '../client.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
 import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
+import { useTemplateText } from '../clinical/templates/text.ts';
 import { useShell } from '../providers.tsx';
 import { sessionQueryKey } from '../session.ts';
 import { OwnerSupportLog } from '../support/owner-support.tsx';
@@ -197,6 +198,7 @@ function IdleCard({ tenantId }: { tenantId: string }) {
 export function SettingsPage() {
   const text = useText();
   const clinical = useSetupText();
+  const templates = useTemplateText();
   const printing = usePrintingText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
@@ -219,9 +221,14 @@ export function SettingsPage() {
             </Link>
           )}
           {session.permissions.includes('clinical.setup.manage') && (
-            <Link to="/settings/clinical" className={buttonLinkClass('secondary')}>
-              {clinical('title')}
-            </Link>
+            <>
+              <Link to="/settings/clinic-drugs" className={buttonLinkClass('secondary')}>
+                {templates('clinicDrugs')}
+              </Link>
+              <Link to="/settings/clinical" className={buttonLinkClass('secondary')}>
+                {clinical('title')}
+              </Link>
+            </>
           )}
         </>
       }

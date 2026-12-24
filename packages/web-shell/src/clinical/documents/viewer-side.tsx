@@ -42,9 +42,9 @@ export function Happened({
   /** Another document: the replaced one or the one that took its place. */
   onOpen: (id: string) => void;
 }) {
-  const text = useDocumentText();
-  const { document, page, visitId } = view;
-  const { cancelled, replaces, replacedBy } = document;
+  const { document, page, visitId, patientId } = view;
+  const { cancelled, replaces, replacedBy, kind } = document;
+  const text = useDocumentText(kind);
   const zone = page.timeZone;
   const draftId = cancelledHere?.draftId ?? null;
   // One that took a place and was replaced in turn leads both ways.
@@ -80,7 +80,16 @@ export function Happened({
           {draftId !== null && <> · {text('cancelledDraft')}</>}
         </Callout>
       )}
-      {draftId !== null && visitId !== null && (
+      {draftId !== null && kind !== 'prescription' && (
+        <Link
+          to="/patients/$id/reports/$reportId"
+          params={{ id: patientId, reportId: draftId }}
+          className={buttonLinkClass('primary')}
+        >
+          {text('openDraft')}
+        </Link>
+      )}
+      {draftId !== null && kind === 'prescription' && visitId !== null && (
         <Link
           to="/visits/$id/prescriptions/$prescriptionId"
           params={{ id: visitId, prescriptionId: draftId }}
@@ -126,8 +135,8 @@ export function Happened({
 }
 
 export function Facts({ view }: { view: DocumentView }) {
-  const text = useDocumentText();
   const { document, page, prints } = view;
+  const text = useDocumentText(document.kind);
   const zone = page.timeZone;
   const last = prints[0]?.at ?? document.printed?.firstAt;
   return (
@@ -206,8 +215,8 @@ export function Actions({
   onPrint: () => void;
   onCancel: () => void;
 }) {
-  const text = useDocumentText();
   const { document } = view;
+  const text = useDocumentText(document.kind);
   const may = (action: DocumentHead['allowed'][number]) => document.allowed.includes(action);
   const [label, note] = printWords(document);
   const live = document.cancelled === null;
