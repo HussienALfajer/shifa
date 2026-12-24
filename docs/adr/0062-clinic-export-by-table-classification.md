@@ -1,6 +1,6 @@
 # ADR-0062: A clinic's full export is decided table by table, and Excel is written without ExcelJS
 
-Status: Proposed · Date: 2026-12-24 · Deciders: product owner (with Claude) · Amends: [ADR-0021](0021-supporting-services.md) (Excel library) · Relates to: [ADR-0004](0004-postgresql-pooled-tenancy-rls.md), [ADR-0054](0054-patient-files-encrypted-in-the-api.md), OD-273, OD-274
+Status: Accepted (owner, 2026-12-24) · Date: 2026-12-24 · Deciders: product owner (with Claude) · Amends: [ADR-0021](0021-supporting-services.md) (Excel library) · Relates to: [ADR-0004](0004-postgresql-pooled-tenancy-rls.md), [ADR-0054](0054-patient-files-encrypted-in-the-api.md), OD-273, OD-274
 
 ## Context
 PLT-49 lets an owner take all of the clinic's data away. The schema has over a hundred tables and grows with every spec (A-09 and A-11 come next), so a hand-kept export list would silently miss new ones, or carry a secret out. `packages/db/src/schema/classification.ts` already lists every table once, and a test fails for a missing one.

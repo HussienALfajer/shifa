@@ -126,4 +126,4 @@ One deployable NestJS application with strict module boundaries, enforced by lin
 | Messaging | FCM, WAHA (GOWS engine) | 0017 |
 | Imaging | Orthanc, OHIF, Cornerstone3D | 0019 |
 | Voice | Self-hosted SILMA TTS (generation only; no cloud vendor) | 0020, 0037 |
-| Infra | Garage, Valkey, Gotenberg, ExcelJS, Docker Compose + Kamal, pgBackRest, OpenTelemetry, GlitchTip, Infisical | 0021, 0022 |
+| Infra | Garage, Valkey, Gotenberg, `write-excel-file`, Docker Compose + Kamal, pgBackRest, OpenTelemetry, GlitchTip, Infisical | 0021, 0022, 0062 |
